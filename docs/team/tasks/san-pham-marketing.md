@@ -1,6 +1,6 @@
 # Việc của vai trò: Sản phẩm và marketing (trọng tâm, wireframe, slide, tài chính)
 
-Bảng việc trên BuildToLaunch đang trống. Hãy tạo đúng các việc dưới đây: mỗi việc một mục trên bảng, tiêu đề chép nguyên văn, phần "Mô tả" dán nguyên khối bốn dòng, các "Việc nhỏ" nhập vào ô Việc nhỏ. Quy ước chung ở [Hướng dẫn nhóm](../README.md).
+Các việc dưới đây đã có trên bảng việc BuildToLaunch, mỗi việc một mục, với đúng tiêu đề, mô tả, người phụ trách, ngày, nhãn và việc nhỏ ghi ở đây. Người phụ trách tự cập nhật trạng thái khi bắt đầu và khi xong. Quy ước chung ở [Hướng dẫn nhóm](../README.md).
 
 Tổng cộng 10 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
@@ -22,13 +22,16 @@ Tổng cộng 10 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 10/12 · **Hạn:** 11/12 · **Nhãn:** phân tích
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Cả nhóm thống nhất một phân khúc và một kênh, có lý do bảo vệ được.
-Đầu vào: docs/proposal/proposal.md mục 5; docs/research/09-market-research.md mục Q4 và Q7.
-Kết quả: Một trang tiếng Anh: phân khúc và kênh trọng tâm, lý do, ba phương án đã cân nhắc, điểm yếu và cách trả lời.
-Xong khi: Cả nhóm đồng ý trong nhóm chat; nội dung dùng được cho mục "target segment" của BRD; nếu đổi trọng tâm thì báo hai kỹ sư trước 12/12.
+Mục đích: Cả nhóm thống nhất một phân khúc và một kênh, có lý do bảo vệ được.
+Kết quả bàn giao: Một trang tiếng Anh: phân khúc và kênh trọng tâm, lý do, ba phương án đã cân nhắc, điểm yếu và cách trả lời.
+Tiêu chí nghiệm thu:
+- Cả nhóm đồng ý trong nhóm chat.
+- Nội dung đáp ứng mục "target segment" của BRD.
+- Nếu đổi trọng tâm, hai kỹ sư được báo trước 12/12.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 5; docs/research/09-market-research.md mục Q4 và Q7.
 ```
 
 ## PD-02 · [PD] Wireframe sáu màn hình chính
@@ -36,13 +39,15 @@ Xong khi: Cả nhóm đồng ý trong nhóm chat; nội dung dùng được cho 
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 10/12 · **Hạn:** 12/12 · **Nhãn:** thiết kế
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Kỹ sư có bản vẽ để dựng giao diện từ 13/12.
-Đầu vào: docs/proposal/proposal.md mục 6 (bảng màn hình); docs/proposal/architecture.md mục 8.3.
-Kết quả: Wireframe sáu màn: Tổng quan merchant; Việc cần làm kèm danh sách Đang chờ; Hồ sơ đơn; Hành động và phê duyệt; Khuyến nghị kênh với phương án VPBank; Chấp thuận.
-Xong khi: Mỗi màn có một câu giải thích dễ hiểu ở trên cùng và nút chuyển Việt/Anh; kỹ sư fullstack xác nhận đủ để dựng. Đây là sản phẩm nộp số 5; bản cuối thay bằng ảnh màn hình thật ngày 21/12.
+Mục đích: Kỹ sư có bản vẽ để dựng giao diện từ 13/12.
+Kết quả bàn giao: Wireframe sáu màn: Tổng quan merchant; Việc cần làm kèm danh sách Đang chờ; Hồ sơ đơn; Hành động và phê duyệt; Khuyến nghị kênh với phương án VPBank; Chấp thuận. Đây là sản phẩm nộp số 5; bản cuối do PD-10 thay bằng ảnh màn hình thật ngày 21/12.
+Tiêu chí nghiệm thu:
+- Mỗi màn có một câu giải thích dễ hiểu ở trên cùng và nút chuyển Việt/Anh.
+- Kỹ sư fullstack xác nhận bản vẽ đủ để dựng giao diện.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 6 (bảng màn hình); docs/proposal/architecture.md mục 8.3.
 ```
 
 ## PD-03 · [PD] BRD: bối cảnh thị trường, phân khúc mục tiêu, phát biểu vấn đề
@@ -50,13 +55,17 @@ Xong khi: Mỗi màn có một câu giải thích dễ hiểu ở trên cùng v�
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 12/12 · **Hạn:** 13/12 · **Nhãn:** tài liệu
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Phần phân tích kinh doanh chiếm 30% điểm có nghiên cứu thị trường đáng tin.
-Đầu vào: docs/research/09-market-research.md và tệp nguồn đi kèm.
-Kết quả: Mục Market context, target segment and problem statement của BRD, bằng tiếng Anh.
-Xong khi: Mọi con số có nguồn và ngày. Tách rõ ba loại thông tin: nghiên cứu thị trường; quan sát từ dữ liệu của BTC; giả định. Nêu thẳng những chỗ bằng chứng còn mỏng. Không dùng dữ liệu giả lập làm bằng chứng thị trường.
+Mục đích: Bảo đảm phần phân tích kinh doanh, chiếm 30% tổng điểm, dựa trên nghiên cứu thị trường đáng tin cậy.
+Kết quả bàn giao: Mục Market context, target segment and problem statement của BRD, bằng tiếng Anh.
+Tiêu chí nghiệm thu:
+- Mọi con số có nguồn và ngày.
+- Ba loại thông tin được tách rõ: nghiên cứu thị trường; quan sát từ dữ liệu của BTC; giả định.
+- Những chỗ bằng chứng còn mỏng được nêu thẳng.
+- Dữ liệu giả lập không được dùng làm bằng chứng thị trường.
+Tài liệu tham khảo: docs/research/09-market-research.md và tệp nguồn đi kèm.
 ```
 
 ## PD-04 · [PD] Dàn ý slide tổng quan (tối đa 10 slide)
@@ -64,13 +73,15 @@ Xong khi: Mọi con số có nguồn và ngày. Tách rõ ba loại thông tin: 
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 14/12 · **Hạn:** 15/12 · **Nhãn:** tài liệu
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Có mạch kể trước khi làm slide.
-Đầu vào: docs/proposal/proposal.md mục 1, 5, 7, 10 và 12; đề, mục 8 (sản phẩm số 1).
-Kết quả: Dàn ý không quá 10 slide: vấn đề, giải pháp, luồng làm việc, kiến trúc, giá trị kinh doanh, tài chính (một đến hai slide).
-Xong khi: Mỗi slide có một ý chính viết thành câu; cả nhóm góp ý xong trước 16/12.
+Mục đích: Có mạch kể trước khi làm slide.
+Kết quả bàn giao: Dàn ý không quá 10 slide: vấn đề, giải pháp, luồng làm việc, kiến trúc, giá trị kinh doanh, tài chính (một đến hai slide).
+Tiêu chí nghiệm thu:
+- Mỗi slide có một ý chính viết thành câu.
+- Cả nhóm góp ý xong trước 16/12.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 1, 5, 7, 10 và 12; đề, mục 8 (sản phẩm số 1).
 ```
 
 ## PD-05 · [PD] Mô hình tài chính: CapEx, OpEx, lợi ích, ROI ba kịch bản
@@ -78,13 +89,19 @@ Xong khi: Mỗi slide có một ý chính viết thành câu; cả nhóm góp ý
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** tài chính
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Phương án kinh doanh trung thực, dùng đúng tham số của đề.
-Đầu vào: docs/proposal/proposal.md mục 12; Phụ lục B của đề; docs/research/10-model-cost.md (chi phí AI cho mỗi merchant).
-Kết quả: Bảng tính có CapEx, OpEx, lợi ích, ROI và NPV cho ba kịch bản thấp, cơ sở, cao.
-Xong khi: Dùng đúng mặc định Phụ lục B (3 năm, 12%, 1.760 giờ mỗi FTE, 20/50/80%, 6 giờ mỗi tuần); mọi giả định khác có nhãn "giả định" và lý do; giá trị nào đổi so với mặc định thì ghi trong BRD kèm nguồn; giữ kịch bản thấp bị lỗ; chi phí biến đổi 200.000 ₫ mỗi merchant ở kịch bản cơ sở được tách thành hai phần cho rõ, không cộng thêm: chi phí AI (ước tính khoảng 54.000 ₫) và phần còn lại cho triển khai và hỗ trợ; tổng của mục 12 không đổi.
+Mục đích: Phương án kinh doanh trung thực, dùng đúng tham số của đề.
+Kết quả bàn giao: Bảng tính có CapEx, OpEx, lợi ích, ROI và NPV cho ba kịch bản thấp, cơ sở, cao.
+Tiêu chí nghiệm thu:
+- Dùng đúng mặc định Phụ lục B (3 năm, 12%, 1.760 giờ mỗi FTE, 20/50/80%, 6 giờ mỗi tuần).
+- Mọi giả định khác có nhãn "giả định" và lý do.
+- Giá trị nào đổi so với mặc định được ghi trong BRD kèm nguồn.
+- Kịch bản thấp được giữ ở trạng thái lỗ.
+- Chi phí biến đổi 200.000 ₫ mỗi merchant ở kịch bản cơ sở được tách thành hai phần, không cộng thêm: chi phí AI (ước tính khoảng 54.000 ₫) và phần còn lại cho triển khai và hỗ trợ.
+- Tổng của mục 12 không đổi.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 12; Phụ lục B của đề; docs/research/10-model-cost.md (chi phí AI cho mỗi merchant).
 ```
 
 ## PD-06 · [PD] BRD: chỉ số thành công và lợi ích kỳ vọng
@@ -92,13 +109,16 @@ Xong khi: Dùng đúng mặc định Phụ lục B (3 năm, 12%, 1.760 giờ m�
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Nêu được sản phẩm thành công nghĩa là gì, với merchant và với ngân hàng.
-Đầu vào: docs/proposal/proposal.md mục 1 và 12; ghi chú thực hành ngân hàng trong Phụ lục C của đề.
-Kết quả: Mục Success metrics and expected benefits của BRD, bằng tiếng Anh.
-Xong khi: Có chỉ số cho merchant (giờ đối soát tiết kiệm, tiền thu hồi) và cho ngân hàng (thời gian xử lý, số dư CASA, tỷ lệ rời bỏ, chi phí phục vụ); mỗi chỉ số có cách đo.
+Mục đích: Nêu được sản phẩm thành công nghĩa là gì, với merchant và với ngân hàng.
+Kết quả bàn giao: Mục Success metrics and expected benefits của BRD, bằng tiếng Anh.
+Tiêu chí nghiệm thu:
+- Có chỉ số cho merchant (giờ đối soát tiết kiệm, tiền thu hồi).
+- Có chỉ số cho ngân hàng (thời gian xử lý, số dư CASA, tỷ lệ rời bỏ, chi phí phục vụ).
+- Mỗi chỉ số có cách đo.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 1 và 12; ghi chú thực hành ngân hàng trong Phụ lục C của đề.
 ```
 
 ## PD-07 · [PD] Bản nháp slide đầy đủ
@@ -106,13 +126,15 @@ Xong khi: Có chỉ số cho merchant (giờ đối soát tiết kiệm, tiền 
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** tài liệu
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Cả nhóm xem được bản slide đầu tiên trước khi số liệu chốt.
-Đầu vào: Dàn ý (PD-04); mô hình tài chính (PD-05); ảnh màn hình thật.
-Kết quả: Bản nháp .pptx không quá 10 slide, bằng tiếng Anh.
-Xong khi: Đủ sáu nội dung đề yêu cầu; chỗ nào còn chờ số liệu được đánh dấu rõ.
+Mục đích: Cả nhóm xem được bản slide đầu tiên trước khi số liệu được chốt.
+Kết quả bàn giao: Bản nháp .pptx không quá 10 slide, bằng tiếng Anh.
+Tiêu chí nghiệm thu:
+- Đủ sáu nội dung đề yêu cầu.
+- Mọi con số còn chờ bảng số liệu chốt được gắn nhãn "chờ chốt".
+Tài liệu tham khảo: Dàn ý (PD-04); mô hình tài chính (PD-05); ảnh màn hình thật.
 ```
 
 ## PD-09 · [PD] Bảng điều khoản VPBank: phí đã công bố và các giả định
@@ -120,13 +142,16 @@ Xong khi: Đủ sáu nội dung đề yêu cầu; chỗ nào còn chờ số li�
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** phân tích
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Phần so sánh với VPBank dùng số thật có nguồn, và ghi rõ chỗ nào là giả định.
-Đầu vào: docs/research/09-market-research.md mục Q8 và tệp nguồn; docs/proposal/proposal.md mục 10.
-Kết quả: Một bảng (CSV) các điều khoản chấp nhận thanh toán của VPBank: dịch vụ, mức phí, phí tháng, ngưỡng miễn phí, nguồn, ngày, trạng thái "đã công bố" hoặc "giả định".
-Xong khi: Mỗi dòng "đã công bố" có đường dẫn nguồn và ngày hiệu lực 01/08/2026; thời gian tiền về, tệp đối soát và QR theo từng đơn được ghi là "giả định"; kỹ sư AI và dữ liệu nạp được tệp mà không phải sửa.
+Mục đích: Phần so sánh với VPBank dùng số liệu thật có nguồn và ghi rõ chỗ nào là giả định.
+Kết quả bàn giao: Một bảng (CSV) các điều khoản chấp nhận thanh toán của VPBank: dịch vụ, mức phí, phí tháng, ngưỡng miễn phí, nguồn, ngày, trạng thái "đã công bố" hoặc "giả định".
+Tiêu chí nghiệm thu:
+- Mỗi dòng "đã công bố" có đường dẫn nguồn và ngày hiệu lực 01/08/2026.
+- Thời gian tiền về, tệp đối soát và QR theo từng đơn được ghi là "giả định".
+- Kỹ sư AI và dữ liệu nạp được tệp mà không phải sửa.
+Tài liệu tham khảo: docs/research/09-market-research.md mục Q8 và tệp nguồn; docs/proposal/proposal.md mục 10.
 ```
 
 ## PD-08 · [PD] Slide bản cuối với số liệu đã chốt
@@ -134,13 +159,17 @@ Xong khi: Mỗi dòng "đã công bố" có đường dẫn nguồn và ngày hi
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 19/12 · **Hạn:** 20/12 · **Nhãn:** tài liệu
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Slide nộp bài không có con số nào khác với mã.
-Đầu vào: Bảng số liệu sinh từ mã (đóng băng ngày 19/12; phần so sánh kênh bổ sung ngày 20/12).
-Kết quả: Tệp .pptx cuối cùng (sản phẩm nộp số 1).
-Xong khi: Không quá 10 slide; mọi con số trùng với bảng số liệu; phí VPBank ghi kèm nguồn và ngày, các con số chưa công bố ghi là giả định.
+Mục đích: Slide nộp bài không có con số nào khác với mã.
+Kết quả bàn giao: Tệp .pptx cuối cùng (sản phẩm nộp số 1).
+Tiêu chí nghiệm thu:
+- Không quá 10 slide.
+- Mọi con số trùng với bảng số liệu.
+- Phí VPBank ghi kèm nguồn và ngày.
+- Các con số chưa công bố ghi là giả định.
+Tài liệu tham khảo: Bảng số liệu sinh từ mã (đóng băng ngày 19/12; phần so sánh kênh bổ sung ngày 20/12).
 ```
 
 ## PD-10 · [PD] Bộ wireframe và ảnh giao diện bản cuối
@@ -148,11 +177,14 @@ Xong khi: Không quá 10 slide; mọi con số trùng với bảng số liệu; 
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 21/12 · **Hạn:** 21/12 · **Nhãn:** thiết kế
 
-Dán vào ô Mô tả:
+Mô tả trên bảng:
 
 ```text
-Mục tiêu: Sản phẩm nộp số 5 khớp với sản phẩm thật.
-Đầu vào: Ảnh chụp các màn hình thật do kỹ sư fullstack cung cấp sáng 21/12, từ bản đã ngừng thêm tính năng.
-Kết quả: Bộ wireframe và UI mockup bản cuối: sáu màn hình chính, mỗi màn một ảnh thật kèm chú thích ngắn bằng tiếng Anh.
-Xong khi: Đủ sáu màn; không ảnh nào lộ tên hay số điện thoại người mua; số liệu trên ảnh trùng với bảng số liệu đã đóng băng.
+Mục đích: Sản phẩm nộp số 5 khớp với sản phẩm thật.
+Kết quả bàn giao: Bộ wireframe và UI mockup bản cuối: sáu màn hình chính, mỗi màn một ảnh thật kèm chú thích ngắn bằng tiếng Anh.
+Tiêu chí nghiệm thu:
+- Đủ sáu màn.
+- Không ảnh nào lộ tên hay số điện thoại người mua.
+- Số liệu trên ảnh trùng với bảng số liệu đã đóng băng.
+Tài liệu tham khảo: Ảnh chụp các màn hình thật do kỹ sư fullstack cung cấp sáng 21/12, từ bản đã ngừng thêm tính năng.
 ```

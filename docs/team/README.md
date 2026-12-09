@@ -1,6 +1,6 @@
 # Hướng dẫn làm việc của nhóm trên BuildToLaunch
 
-Tài liệu này là cách cả nhóm dùng BuildToLaunch trong Vòng 2. Bảng việc đang trống, nên nhóm nhập lại từ đầu theo đúng kế hoạch.
+Tài liệu này là cách cả nhóm dùng BuildToLaunch trong Vòng 2.
 
 Vì sao cần làm cẩn thận: Space của nhóm thuộc tổ chức Hack4Biz, nên các cố vấn của ban tổ chức (BTC) đọc được toàn bộ việc, cập nhật và retro của nhóm.
 
@@ -33,53 +33,74 @@ Toàn bộ 51 việc nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-ta
 | 2 | Đặt mảng phụ trách cho cả 5 thành viên, đúng với bảng vai trò ở mục 2 | PM | Tab Thành viên → nút "Sửa mảng phụ trách", hoặc "+ Chọn mảng phụ trách" với thành viên chưa có mảng |
 | 3 | Kiểm tra có 1 đến 2 Quản lý ngoài Chủ Space | PM | Tab Thành viên |
 | 4 | Bấm "Từ chối" cho từng việc trong mục "Beamy đề xuất 4 việc, chờ bạn duyệt". Không bấm "Chấp nhận cả 4" hay "Thêm cả 4" | PM | Tab Việc → chế độ xem Bảng |
-| 5 | Đặt mục tiêu tuần 1 (câu chữ ở mục 6). Phải làm trước khi cả nhóm nhập việc | PM | Tab Việc → khung Mục tiêu → "Đặt mục tiêu" |
+| 5 | Đặt mục tiêu tuần 1 (câu chữ ở mục 6) | PM | Tab Việc → khung Mục tiêu → "Đặt mục tiêu" |
 | 6 | Kết nối repo GitHub của nhóm với Space | Kỹ sư fullstack | Cài đặt → GitHub → "Kết nối GitHub" |
 
 Câu giới thiệu gợi ý: "5 braincells xây dựng một AI agent giúp người bán hàng nhỏ biết tiền từng đơn đã về đủ chưa, vì sao lệch và cần làm gì, cho Hack4Biz Vòng 2, Chủ đề 2 (VPBank)."
 
-Bước 5 phải đi trước việc nhập: ô "Tính vào mục tiêu tuần này" của mỗi việc bị khóa khi tuần chưa có mục tiêu.
+Ô "Tính vào mục tiêu tuần này" của mỗi việc bị khóa khi tuần chưa có mục tiêu. Sau bước 5, mỗi người mở các việc có hạn trong tuần của mình và đánh dấu ô đó.
 
-## 4. Tạo việc: mỗi người tự nhập việc của mình
+## 4. Việc trên bảng, và cách thêm việc mới
 
-Mỗi thành viên mở tờ việc của vai trò mình và tạo từng việc theo ba bước:
+Cả 51 việc trong các tờ việc đã được nhập lên bảng, mỗi việc có sẵn mô tả, người phụ trách, ngày bắt đầu, hạn, nhãn và việc nhỏ. Mỗi thành viên bấm **Của tôi** ở tab Việc để xem việc của mình, đọc lại mô tả, và báo PM nếu có điểm chưa đúng.
 
-1. Bấm **Việc mới**, dán tiêu đề vào ô "Việc mới", bấm **Thêm**.
-2. Mở việc vừa tạo.
-3. Điền các ô theo bảng dưới đây.
+### Thêm một việc mới
+
+Chỉ thêm việc khi phát sinh việc chưa có trong tờ việc, và báo PM trước.
+
+1. Bấm **Việc mới**, nhập tiêu đề vào ô "Việc mới", bấm **Thêm**.
+2. Mở việc vừa tạo (hộp "Sửa việc").
+3. Điền các ô theo bảng dưới đây, rồi bấm **Lưu việc**.
 
 | Ô trên BuildToLaunch | Điền gì |
 |---|---|
-| Tiêu đề | Chép nguyên văn tiêu đề trong tờ việc, kể cả phần trong ngoặc vuông như [PM], [ENG-FS], [ENG-AI], [PD], [BA] |
-| Mô tả | Dán nguyên khối bốn dòng: Mục tiêu, Đầu vào, Kết quả, Xong khi |
-| Người phụ trách | Đánh dấu "Giao cho" tên mình. Việc ghi "đồng phụ trách" thì đánh dấu cả hai kỹ sư |
-| Ngày bắt đầu và Hạn | Theo tờ việc, năm 2026 |
-| Nhãn | Theo tờ việc |
-| Việc nhỏ | Nhập từng dòng trong mục "Việc nhỏ" của tờ việc, nếu có |
-| Tính vào mục tiêu tuần này | Đánh dấu cho các việc có hạn trong tuần hiện tại |
+| Tiêu đề | Bắt đầu bằng thẻ vai trò trong ngoặc vuông ([PM], [ENG-FS], [ENG-AI], [ENG], [PD], [BA]), sau đó là việc cần làm |
+| Mô tả | Bốn phần theo quy tắc bên dưới |
+| Người phụ trách | Đánh dấu "Giao cho" đúng người làm. Việc do hai người cùng làm thì đánh dấu cả hai. Không giao cho Beamy |
+| Ngày bắt đầu và Hạn | Hạn là ngày việc phải xong |
+| Nhãn | Gõ nhãn rồi nhấn **Enter** để nhãn hiện thành thẻ. Chỉ gõ mà không nhấn Enter thì nhãn không được lưu. Một số từ được nền tảng đổi sang nhãn có sẵn, ví dụ `api` thành `backend` |
+| Việc nhỏ | Gõ từng việc nhỏ vào ô "Thêm việc nhỏ" rồi nhấn Enter |
+| Tính vào mục tiêu tuần này | Đánh dấu cho các việc có hạn trong tuần hiện tại. Ô này chỉ dùng được khi tuần đã có mục tiêu |
 
-Quy tắc:
+### Quy tắc viết mô tả
 
-- **Một việc, một kết quả.** Không gộp nhiều việc vào một mục. Việc không có trong tờ việc thì báo PM trước khi tạo.
-- **Không đổi tiêu đề.** Tiêu đề thống nhất giúp cả nhóm và cố vấn tìm việc nhanh.
-- **Hạn là ngày việc phải xong, không phải ngày bắt đầu làm.** Nếu thấy không kịp, báo PM trước hạn ít nhất một ngày và ghi lý do vào việc đó.
+Mô tả phải rõ ràng, đúng trọng tâm và đọc được như một phần của kế hoạch dự án. Mỗi mô tả có bốn phần, theo đúng thứ tự:
+
+```text
+Mục đích: việc này phục vụ điều gì trong dự án. Một câu, không lặp lại tiêu đề.
+Kết quả bàn giao: sản phẩm cụ thể phải có khi xong (tệp, màn hình, bảng, tài liệu).
+Tiêu chí nghiệm thu:
+- mỗi dòng là một điều kiểm tra được về kết quả
+- nêu con số, lệnh chạy hoặc điều kiện cụ thể
+Tài liệu tham khảo: đường dẫn và số mục cần đọc.
+```
+
+- **Tiêu chí nghiệm thu nêu trạng thái kiểm tra được.** Không kể lại cách công cụ vốn hoạt động, không lặp lại kết quả bàn giao. Mỗi việc có từ hai đến sáu tiêu chí; mỗi tiêu chí chỉ nêu một điều kiện.
+- **Viết câu đầy đủ, giọng trung tính.** Không dùng lời nói thường ngày, không nối nhiều ý bằng dấu chấm phẩy.
+- **Con số chép từ bảng số liệu,** không gõ theo trí nhớ.
+
+Quy tắc chung:
+
+- **Một việc, một kết quả.** Không gộp nhiều việc vào một mục.
+- **Không đổi tiêu đề của việc đã có.** Tiêu đề thống nhất giúp cả nhóm và cố vấn tìm việc nhanh.
+- **Nếu thấy không kịp hạn,** báo PM trước hạn ít nhất một ngày và ghi lý do vào phần bình luận của việc.
 - **Tài liệu nộp bài viết bằng tiếng Anh.** Tiêu đề và mô tả việc viết bằng tiếng Việt.
-- **Nhập tay, không dùng nút "Nhập việc".** Nút này nhận danh sách dán vào hoặc tệp CSV, TSV, Trello JSON, Excel, nhưng chỉ nhận ba cột: Tiêu đề, Ghi chú, Trạng thái. Người phụ trách, ngày và nhãn vẫn phải đặt tay cho từng việc.
+- **Không dùng nút "Nhập việc" để nhập hàng loạt.** Nút này chỉ nhận ba cột: Tiêu đề, Ghi chú, Trạng thái.
 
 ## 5. Vòng đời của một việc
 
-Bảng có bốn cột trạng thái.
+Bảng có bốn cột trạng thái. Để đổi trạng thái, mở chế độ xem **Bảng** và bấm nút "Chuyển sang …" trên thẻ của việc đó.
 
 | Trạng thái | Nghĩa là | Ai chuyển |
 |---|---|---|
 | Chưa bắt đầu | Đã lên kế hoạch, chưa làm | Mặc định khi tạo |
 | Đang làm | Đã bắt đầu | Người phụ trách |
 | Chờ duyệt | Đã có kết quả, cần một người khác xem | Người phụ trách |
-| Hoàn thành | Đạt đúng dòng "Xong khi" trong mô tả | Người xem lại |
+| Hoàn thành | Đạt đủ các dòng trong "Tiêu chí nghiệm thu" của mô tả | Người xem lại |
 
 Việc có code:
 
-1. Tạo việc trên bảng **trước** khi bắt đầu làm.
+1. Việc phải có trên bảng **trước** khi bắt đầu làm.
 2. Dùng đúng tên nhánh mà bảng cấp cho việc đó. Tên nhánh chỉ hiện sau khi Space đã kết nối với repo.
 3. Pull request trỏ vào nhánh `develop`.
 4. Mỗi pull request cần một người khác trong nhóm xem trước khi merge.
@@ -154,7 +175,7 @@ Không lưu ở đây: khóa API, mật khẩu, và bộ dữ liệu của BTC.
 
 ## 9. Những điều không làm
 
-- Không để việc ở "Đang làm" khi chưa bắt đầu, và không chuyển sang "Hoàn thành" khi chưa đạt dòng "Xong khi".
+- Không để việc ở "Đang làm" khi chưa bắt đầu, và không chuyển sang "Hoàn thành" khi chưa đạt đủ tiêu chí nghiệm thu.
 - Không chấp nhận hàng loạt các việc do Beamy đề xuất.
 - Không đăng tên, số điện thoại của người mua hay số tài khoản từ bộ dữ liệu lên bất kỳ đâu trên nền tảng.
 - Không gõ số liệu vào tài liệu theo trí nhớ. Số liệu lấy từ bảng số liệu sinh từ mã.
@@ -163,7 +184,7 @@ Không lưu ở đây: khóa API, mật khẩu, và bộ dữ liệu của BTC.
 
 | Ngày | Mốc |
 |---|---|
-| 10/12 | Duyệt đề xuất giải pháp; thiết lập Space; mỗi người nhập việc của mình |
+| 10/12 | Duyệt đề xuất giải pháp; thiết lập Space; cả 51 việc có trên bảng |
 | 11/12 | Engine Phụ lục A đạt 50/50; chốt nhóm người dùng; RTM bản 1; sơ đồ As-Is |
 | 12/12 | Wireframe xong; hợp đồng API cố định |
 | 14/12 | Tổng số khớp với nghiên cứu; có API key; workshop giữa vòng |

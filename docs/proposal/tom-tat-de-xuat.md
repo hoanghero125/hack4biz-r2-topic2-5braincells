@@ -98,4 +98,4 @@ Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở 
 | 4 | Có API key Anthropic với khoảng 150 USD trước 14/12 | Kỹ sư fullstack |
 | 5 | Xác nhận nhóm người dùng mục tiêu | Sản phẩm và marketing |
 | 6 | Gửi năm câu hỏi làm rõ cho ban tổ chức | PM |
-| 7 | Nhập việc của mình lên bảng | Mỗi thành viên |
+| 7 | Xem lại việc của mình trên bảng và cập nhật trạng thái | Mỗi thành viên |
