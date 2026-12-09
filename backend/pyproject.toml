@@ -1,0 +1,38 @@
+[project]
+name = "mra"
+version = "0.1.0"
+description = "Merchant revenue assurance: contractual net and expected payout date under Appendix A"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.scripts]
+mra = "mra.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "mypy"]
+
+[build-system]
+requires = ["hatchling>=1.33,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mra"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-rs"
+markers = ["data: needs the organisers' data package (set MRA_DATA_DIR)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+files = ["src", "tests"]

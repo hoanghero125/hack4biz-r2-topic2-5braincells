@@ -1,0 +1,41 @@
+# Project rules
+
+These are the rules a change must keep. The design behind them is in `docs/proposal/architecture.md`.
+
+## Commands
+
+| Purpose | Command |
+|---|---|
+| Install | `npm run setup` |
+| Test | `npm test` |
+| Lint and types | `npm run lint` |
+| Fast check on the real data | `npm run check` |
+
+npm's own messages are silenced by `.npmrc`, so `npm run check` prints the gate line first; add `--loglevel=notice` to see them.
+
+Before a pull request: `npm run lint`, `npm test` and `npm run check` all pass, and the gate line printed by `npm run check` is pasted into the pull request description. CI cannot run the data tests, because the organisers' data is not in the repository.
+
+## Money and dates
+
+- Money is a Python `int` in whole VND. No `float`, no `/`, no `round()` in `backend/src/mra/core/`. A percentage of an amount is `(amount * bps + 5000) // 10000`.
+- Every amount and payout date is computed in `mra.core`.
+- The practice-set gate (50 of 50 on net and on date) must pass before any other result is trusted. A change to forecast or calendar logic is re-run against it first.
+- Thresholds, dates and rule choices live in `core/params.py` with a source or a reason each. Nothing of that kind is written inline. The SLA and cut-off hour come from the contract row.
+
+## Evidence
+
+- No rule reads the wording of a description, memo or note, the shape of an identifier, or the order of rows in a file. Identifiers are opaque. Payments are chosen by status and time.
+- A figure that rests on an assumed card rail carries its label everywhere it is shown.
+- No order or merchant id is written into product code.
+
+## Tenants and personal data
+
+- Only the loader holds the whole data set. Everything below it takes a `MerchantScope`.
+- No function takes a merchant id together with the data set, except `Dataset.scope`.
+- Personal and free-text columns (names, phone, account numbers, addresses, notes, descriptions, memos) are not loaded.
+
+## Git
+
+- GitFlow: work lands in `develop` through a pull request per task; `main` holds releases. Work uses `feature/<short-slug>`.
+- Conventional Commits. No attribution lines of any kind in commit messages or pull request text.
+- The data package, `.env`, `var/` and `out/` are never committed.

@@ -15,3 +15,16 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Tool output
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+*.egg-info/
+dist/
+/out/
+/var/
