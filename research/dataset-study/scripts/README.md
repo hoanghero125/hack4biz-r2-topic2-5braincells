@@ -17,5 +17,6 @@ Every script prints the practice-set gate first (`PRACTICE SET GATE: net 50 of 5
 | `s05_measures.py` | F1 the Analyze measures for MCH-018 and MCH-011 by channel; F2 one line per merchant, by family and by business type; F3 contract fee against effective fee |
 | `s06_demo_candidates.py` | G1 household merchants; G2 the candidate pool; G3 full record trails for six candidates, including ORD-02095 and the pair ORD-01482 / ORD-01483; G4 reserves |
 | `s07_surprises.py` | H1 document claims checked against the data; H2 the SLA clock; H3 rule sensitivity; H4 the practice set and the fixed orders; H5 the undetermined card rail; H6 other observations |
+| `s08_model_cost.py` | I1 the workload; I2 exceptions a rule marks as hard; I3 prices and cost per job for three models; I4 cost per exception under five designs; I5 cost per merchant per year; I6 what the build spends. Prices and token estimates are constants at the top of the file |
 
 Modules, not run directly: `common.py` (loader, calendar, contract lookup, the practice-set gate), `engine.py` (per-order signature tests, structured bank-line classification, transfer matching, ungated signals), `scan_replica.py` (a copy of the labelling behind note 05, used only to list where it differs).
