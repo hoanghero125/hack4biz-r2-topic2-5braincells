@@ -60,7 +60,7 @@ Source: the data package under `assignment/dataset/ai-merchant-revenue-assurance
 | `cod_shipments.order_id`, `gl_journal.order_id`, `ar_subledger.order_id`, `ops_tickets.order_id` | `sales_orders.order_id` | Direct |
 | `cash_drawer_daily` (`merchant_id`, `business_date`) | `CASH` payments of the same merchant and day | Cash has no payout |
 
-When `payments.order_id` and `payments.provider_order_ref` point at different orders, the gateway reference is the correct one.
+When `payments.order_id` and `payments.provider_order_ref` point at different orders, the data package says to trust the gateway reference, and we follow that for the link. The evidence is not one-sided, though: on all 8 such payments the payer's name matches the customer of the order the OMS chose. See section D10 of [08-dataset-study.md](08-dataset-study.md).
 
 ## Values worth knowing
 
