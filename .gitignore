@@ -1,0 +1,17 @@
+# The organisers' data package. Each person places their own copy (see README.md).
+/assignment/dataset/
+
+# The organisers' platform guide: its screenshots show people's names (see assignment/README.md).
+/assignment/*Buildtolaunch*.pdf
+
+# Markers Windows adds to downloaded files
+*:Zone.Identifier
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
