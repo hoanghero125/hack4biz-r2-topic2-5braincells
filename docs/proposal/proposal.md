@@ -529,8 +529,8 @@ Replies to help questions on the platform send no notification, so someone must 
 
 | No. | What | Who |
 |---|---|---|
-| 1 | **Review this proposal.** Nothing is built until that is done | The whole team; the repository owner's merge of pull request 2 records the approval |
-| 2 | **Merge pull request 1** (project setup and the first research notes) **and pull request 2** (the dataset study, the market research, this proposal and the team guide), and add the collaborators to the repository | Fullstack engineer, as repository owner |
+| 1 | **Review this proposal.** Nothing is built until the team has approved it. Its presence on `develop` is not that approval | The whole team; the repository owner confirms the approval |
+| 2 | **Add the collaborators to the repository,** so every member can read these documents and open pull requests | Fullstack engineer, as repository owner |
 | 3 | **Connect the BuildToLaunch Space to the repository** (Cài đặt → GitHub). It needs the repository owner's GitHub authorisation | Fullstack engineer |
 | 4 | **Arrange an Anthropic API key with about USD 300 of credit by 14 December.** No key is set on the build machine today | Fullstack engineer |
 | 5 | **Confirm the focus** in section 5, or change it | Product and marketing |
