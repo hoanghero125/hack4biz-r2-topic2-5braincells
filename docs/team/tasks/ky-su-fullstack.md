@@ -10,7 +10,7 @@ Tổng cộng 13 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 | ENG-01 | [ENG] Engine Phụ lục A: tiền phải nhận và ngày tiền về (đạt 50/50) (đồng phụ trách) | 11/12 | 11/12 | engine |
 | FS-02 | [ENG-FS] Hợp đồng API và bản stub | 12/12 | 12/12 | api |
 | FS-03 | [ENG-FS] Khung giao diện song ngữ và màn Đơn hàng | 13/12 | 13/12 | giao diện |
-| FS-05 | [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 300 USD | 12/12 | 14/12 | vận hành |
+| FS-05 | [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD | 12/12 | 14/12 | vận hành |
 | FS-04 | [ENG-FS] Kho luồng duyệt: đề xuất, phê duyệt, chấp thuận, nhật ký kiểm toán | 14/12 | 14/12 | luồng duyệt |
 | FS-06 | [ENG-FS] Màn Hồ sơ đơn, Việc cần làm và Đang chờ | 15/12 | 15/12 | giao diện |
 | FS-07 | [ENG-FS] Duyệt hai người, quyết định khi bằng chứng mâu thuẫn, chấp thuận trên màn hình | 16/12 | 16/12 | luồng duyệt |
@@ -81,7 +81,7 @@ Kết quả: Bố cục, điều hướng, chuyển ngôn ngữ, đăng nhập d
 Xong khi: Chuyển Việt/Anh được ở mọi chỗ; danh sách đơn phân trang và lọc được trên stub; thiếu một bản dịch thì bản build báo lỗi.
 ```
 
-## FS-05 · [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 300 USD
+## FS-05 · [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD
 
 - **Người phụ trách:** Kỹ sư fullstack
 - **Bắt đầu:** 12/12 · **Hạn:** 14/12 · **Nhãn:** vận hành
@@ -90,8 +90,8 @@ Dán vào ô Mô tả:
 
 ```text
 Mục tiêu: Có khóa API hoạt động trước 14/12 để phần agent bắt đầu đúng ngày 17/12.
-Đầu vào: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5.
-Kết quả: Tài khoản Claude Console có khoảng 300 USD; khóa đặt trên máy của hai kỹ sư, không đưa vào repo.
+Đầu vào: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5; docs/research/10-model-cost.md.
+Kết quả: Tài khoản Claude Console có khoảng 150 USD; khóa đặt trên máy của hai kỹ sư, không đưa vào repo.
 Xong khi: Một lời gọi thử thành công; tệp .env không nằm trong git; cả hai kỹ sư chạy được.
 ```
 

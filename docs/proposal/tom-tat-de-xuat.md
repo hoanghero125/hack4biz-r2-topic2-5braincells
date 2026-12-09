@@ -53,7 +53,21 @@ Tình huống biên tiêu biểu: ORD-01482 và ORD-01483, một thanh toán mà
 
 ## Công nghệ
 
-Python và FastAPI cho phần lõi, agent và API; tiền là số nguyên VND; React cho giao diện song ngữ Việt và Anh; mô hình `claude-opus-5-5` qua API của Anthropic, chi phí ước tính khoảng 300 USD đến hạn nộp. Sản phẩm vẫn chạy trọn hành trình khi không có API key, ở chế độ chỉ dùng quy tắc.
+Python và FastAPI cho phần lõi, agent và API; tiền là số nguyên VND; React cho giao diện song ngữ Việt và Anh; mô hình Claude qua API của Anthropic, chi phí ước tính khoảng 150 USD đến hạn nộp. Sản phẩm vẫn chạy trọn hành trình khi không có API key, ở chế độ chỉ dùng quy tắc.
+
+## Chi phí AI khi vận hành
+
+Sản phẩm cho người bán nhỏ thì phải rẻ khi chạy. Nhóm đã tính chi phí cho từng chỗ sản phẩm gọi mô hình, dựa trên số lượng thật trong bộ dữ liệu và bảng giá công bố của nhà cung cấp (ghi chú nghiên cứu 10).
+
+| Việc | Tỷ trọng | Mô hình | Chi phí ước tính |
+|---|---|---|---|
+| Đơn khớp và đơn đang chờ | 85% số đơn | Không gọi mô hình, chỉ dùng quy tắc | 0 |
+| Ngoại lệ thông thường | 87% số ngoại lệ | `claude-haiku-5-5`, mô hình nhỏ nhất | 0,0024 USD mỗi ca |
+| Ngoại lệ khó, và ca thông thường không qua được kiểm tra | 13% theo quy tắc, cộng khoảng 10% số ca thông thường giả định phải chạy lại: tổng cộng khoảng 22% số ngoại lệ | `claude-opus-5-5` | 0,090 USD mỗi ca |
+
+Tính ra khoảng 0,022 USD cho mỗi ngoại lệ, bằng 24% so với phương án dùng mô hình mạnh nhất cho mọi ca. Với một merchant ở kịch bản cơ sở (doanh thu 1,2 tỷ ₫ mỗi năm, 5% số đơn có ngoại lệ), chi phí AI khoảng 2 USD mỗi năm, tức khoảng 54.000 ₫, thay vì khoảng 244.000 ₫.
+
+Các con số này là ước tính: số token mỗi ca chưa được đo, và chất lượng của từng mô hình trên bài toán này chưa được kiểm chứng. Khi có API key, nhóm chạy cả 467 ca đánh giá trên ba mô hình một lần (khoảng 64 USD) rồi chốt bảng phân việc theo kết quả đo.
 
 ## Kế hoạch
 
@@ -81,7 +95,7 @@ Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở 
 | 1 | Đọc và duyệt đề xuất này | Cả nhóm |
 | 2 | Merge hai pull request và thêm thành viên vào repo | Kỹ sư fullstack (chủ repo) |
 | 3 | Kết nối Space với repo GitHub | Kỹ sư fullstack |
-| 4 | Có API key Anthropic với khoảng 300 USD trước 14/12 | Kỹ sư fullstack |
+| 4 | Có API key Anthropic với khoảng 150 USD trước 14/12 | Kỹ sư fullstack |
 | 5 | Xác nhận nhóm người dùng mục tiêu | Sản phẩm và marketing |
 | 6 | Gửi năm câu hỏi làm rõ cho ban tổ chức | PM |
 | 7 | Nhập việc của mình lên bảng | Mỗi thành viên |

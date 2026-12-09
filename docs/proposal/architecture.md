@@ -37,7 +37,7 @@ Counts quoted in this document are the dataset study's figures. Nothing in the s
 | Data package | Read from the CSV files with the standard `csv` module into frozen, typed records; checked against `data/_manifest.json` (row counts and MD5) |
 | Derived results | Recomputed in memory at start-up by pure functions. The dataset study's scripts ([`research/dataset-study/scripts/`](../../research/dataset-study/scripts/)) load the 36,705 rows and classify every order in under a second on the build machine |
 | Stored state | SQLite through the standard `sqlite3` module, one file, for what people and the agent do: investigations, proposals, approvals, determinations, consents, audit events, users |
-| AI | Anthropic Python SDK, Messages API, a hand-written tool loop, model `claude-opus-5-5` |
+| AI | Anthropic Python SDK, Messages API, a hand-written tool loop; `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones |
 | Front end | React with TypeScript, built by Vite; Tailwind CSS with shadcn/ui components; TanStack Query; React Router; Recharts |
 | Languages on screen | Two typed dictionaries (`vi`, `en`) with the same keys, checked by the compiler; numbers and dates through `Intl` |
 | Tests and lint | pytest, ruff (lint and format), mypy; Vitest, ESLint, `tsc`; Playwright for a local end-to-end smoke |
@@ -389,15 +389,32 @@ Exact schemas and request parameters are in `agent-contracts.md`. This section g
 
 | Job | Calls | Model | Effort | Shape |
 |---|---|---|---|---|
-| Investigate an exception and draft the action | One conversation per order, two to four turns | `claude-opus-5-5` | `medium` | Tool loop, structured final output |
-| Channel recommendation per merchant | One call per merchant | `claude-opus-5-5` | `medium` | Single call over a fact sheet built by the core, structured output |
-| Answer a merchant's question (first to be cut) | One conversation per question | `claude-opus-5-5` | `low` | Tool loop over findings and measures |
+| Investigate a routine exception and draft the action | One conversation per order, two to four turns | `claude-haiku-5-5` | `medium` | Tool loop, structured final output |
+| Investigate a hard exception, or a routine one that failed a check | The same loop and prompt | `claude-opus-5-5` | `medium` | The same, with the server-side refusal fallback |
+| Channel recommendation per merchant | One call per merchant | `claude-haiku-5-5` | `medium` | Single call over a fact sheet built by the core, structured output |
+| Answer a merchant's question (outside the plan) | One conversation per question | `claude-haiku-5-5` | `low` | Tool loop over findings and measures |
 
-Common settings: adaptive thinking (always on for this model; `thinking: {"type": "adaptive"}`), thinking display left at its default so no reasoning text is stored or shown, `max_tokens` 16,000 per request (thinking counts toward it), no sampling parameters (the model rejects them), tool choice `auto` (the model rejects forced tool use), `strict: true` on every tool, the final answer constrained by `output_config.format` with a JSON schema, server-side refusal fallback enabled (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) with the serving model recorded on every investigation.
+Common settings: adaptive thinking (`thinking: {"type": "adaptive"}`; always on for `claude-opus-5-5`, on by default for `claude-haiku-5-5`), thinking display left at its default so no reasoning text is stored or shown, `max_tokens` 16,000 per request (thinking counts toward it), no sampling parameters (both models reject them), tool choice `auto` (`claude-opus-5-5` rejects forced tool use), `strict: true` on every tool, the final answer constrained by `output_config.format` with a JSON schema, server-side refusal fallback enabled on the upper model (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`), and the tier and the serving model recorded on every investigation. `claude-haiku-5-5` has no server-side fallback, so a refusal on the routine tier sends the case to the upper tier. Support for strict tools and structured output on both models is confirmed with the Models API at the first call.
 
-**Why one model, and this one.** The job is judgement over evidence with a cost of error, where the vendor's guidance is to use the most capable Opus and tune effort before introducing a second model. One model also means one prompt cache, one prompt engineering document and one set of behaviours to evaluate. The whole first pass costs about USD 33 (section 4.5), so a cheaper model would save little against the risk it adds. Cheaper models stay available to the team as a cost decision, with the evaluation harness as the instrument that would justify a switch (section 16).
+**Why two models, routed by a rule.** The first design ran `claude-opus-5-5` on every exception. That costs about USD 0.090 per exception and, at a real merchant's volume, more per merchant than the business case allows for model usage, onboarding and support together. The costing in research note 10 showed where the money goes: `claude-opus-5-5` costs 38 times as much as `claude-haiku-5-5` per investigation, and most exceptions are routine, because the core already holds the cause and the amount. So the routine cases run on the small model and only the hard ones on the strongest.
 
-**Why the Messages API with our own loop.** The vendor's default for a new agent is Managed Agents, where Anthropic hosts the loop. It was rejected here: the tools are in-process functions over local data that must stay bound to one merchant; every tool call must be masked, logged and written to our audit trail as it happens; the product must run the same journey with no network; session history would be retained on the vendor's side until deleted; and the prompt engineering document is checked against the code at the Hackathon, which is simplest when the model, parameters, prompt and loop are plain code in the repository. The SDK's tool runner (beta) was rejected for the same logging and gating reasons; its own documentation recommends the manual loop for them. The Batches API was rejected because one batch request is one model call, so a tool loop would need a batch round per turn and hours of waiting to save about USD 16, and it does not accept the fallback parameter.
+**The routing rule.** It is computed by the core from the records, before any model is called, and it is configuration.
+
+| A case is hard when | Orders in the dataset study |
+|---|---:|
+| Two identifiers point at different orders (a mis-linked payment) | 16 |
+| The card rail had to be assumed | 4 |
+| The amount rests on a projected date (a held payment) | 15 |
+| More than VND 1,000,000 is at stake on the order (its exposure) | 19 |
+| Any of the four | 49 of 367 (13.4%) |
+
+The last signal uses the order's exposure, which is simpler than the action amount of the approval rule (section 5.2); the two differ on one order in the study, ORD-01801. Needing a second approver does not by itself make a case hard: 175 routine cases need one only because they change the books.
+
+A routine case is run again on the upper model when its result fails a check: the checker rejects it, it does not agree with the core, it reports low confidence, or the model declines. The plan assumes this happens to 10% of routine cases; the evaluation measures it. A cause can be moved between tiers in the routing table without touching code.
+
+The two tiers share one loop, one system prompt, one tool list and one output schema. Each has its own prompt cache, because a cache belongs to a model. The vendor's guidance is to choose a model last and against an evaluation, so the split above is a plan: section 4.10 says what confirms or changes it.
+
+**Why the Messages API with our own loop.** The vendor's default for a new agent is Managed Agents, where Anthropic hosts the loop. It was rejected here: the tools are in-process functions over local data that must stay bound to one merchant; every tool call must be masked, logged and written to our audit trail as it happens; the product must run the same journey with no network; session history would be retained on the vendor's side until deleted; and the prompt engineering document is checked against the code at the Hackathon, which is simplest when the model, parameters, prompt and loop are plain code in the repository. The SDK's tool runner (beta) was rejected for the same logging and gating reasons; its own documentation recommends the manual loop for them. The Batches API was rejected because one batch request is one model call, so a tool loop would need a batch round per turn and hours of waiting to save about USD 4 on a pass over the exceptions, and it does not accept the fallback parameter.
 
 ### 4.2 What the agent is told, and what it is not
 
@@ -443,7 +460,13 @@ So a number on the screen is either the core's or absent. The alternative, letti
 
 **Prompt caching.** The system prompt and tool definitions are identical for every case and carry no timestamp, merchant or random value. One explicit cache breakpoint sits on the last system block (which caches tools and system together), and top-level automatic caching covers the growing tail of each conversation. Tool results are serialised with sorted keys. The run reports `cache_read_input_tokens`; a full run in which it stays at zero fails the smoke check.
 
-**Cost arithmetic.** Prices for `claude-opus-5-5` per million tokens: input USD 4.00, output USD 20.00, cache read USD 0.20, five-minute cache write USD 5.00. Token counts below are estimates to be replaced by the measured `usage` of a 20-case smoke run before the first full pass.
+**Cost arithmetic.** Prices in USD per million tokens, from the vendor's pricing page on 10 December 2026. Token counts are estimates to be replaced by the measured `usage` of a 20-case trial run on each tier before the first full pass. Every figure here is printed by `research/dataset-study/scripts/s08_model_cost.py` and explained in research note 10.
+
+| Model | Input | Output | Cache read | Five-minute cache write |
+|---|---:|---:|---:|---:|
+| `claude-haiku-5-5` (prompts up to 100,000 tokens) | 0.10 | 0.50 | 0.01 | 0.125 |
+| `claude-sonnet-5-5` | 2.00 | 10.00 | 0.10 | 2.50 |
+| `claude-opus-5-5` | 4.00 | 20.00 | 0.20 | 5.00 |
 
 | Quantity | Estimate | Basis |
 |---|---|---|
@@ -453,29 +476,38 @@ So a number on the screen is either the core's or absent. The alternative, letti
 | Output per case, thinking included | 3,000 tokens | Two short tool turns and one answer in two languages |
 
 ```text
-cache reads    3 × 8,000 = 24,000 tokens × $0.20 / 1,000,000 = $0.0048
-tail input                  6,250 tokens × $4.00 / 1,000,000 = $0.0250
-output                      3,000 tokens × $20.00 / 1,000,000 = $0.0600
-per case                                                        $0.0898
+one investigation = 3 × 8,000 cache-read tokens + 6,250 input tokens + 3,000 output tokens
 
-367 exception orders        367 × $0.0898 = $32.96
-100 control orders          100 × $0.0898 =  $8.98
-full evaluation pass        467 × $0.0898 = $41.94
-without prompt caching      24,000 × $4.00 / 1,000,000 = $0.0960 in place of $0.0048, so $0.1810 per case and $66.43 for 367
-recommendations             40 merchants × (4,000 × $0.20 + 3,000 × $4.00 + 3,500 × $20.00) / 1,000,000 = 40 × $0.0828 = $3.31
+claude-haiku-5-5    (24,000 × $0.01 + 6,250 × $0.10 + 3,000 × $0.50)  / 1,000,000 = $0.0024
+claude-sonnet-5-5   (24,000 × $0.10 + 6,250 × $2.00 + 3,000 × $10.00) / 1,000,000 = $0.0449
+claude-opus-5-5     (24,000 × $0.20 + 6,250 × $4.00 + 3,000 × $20.00) / 1,000,000 = $0.0898
+
+routed, per exception:
+  routine share 86.6% × $0.0024                                   = $0.0020
+  upper share (13.4% hard + 86.6% × 10% run again) = 22.0% × $0.0898 = $0.0198
+  per exception                                                    = $0.0218   (24% of $0.0898)
+
+367 exception orders        367 × $0.0218 =  $8.01    (all on claude-opus-5-5: $32.96)
+full evaluation pass        467 × $0.0218 = $10.19    (all on claude-opus-5-5: $41.94)
+one channel advice          (4,000 × $0.01 + 3,000 × $0.10 + 3,500 × $0.50) / 1,000,000 = $0.0021 on claude-haiku-5-5
 ```
 
-The estimate leans high on the tail, which is priced as uncached on every request. One cache write of the prefix (8,000 × $5.00 / 1,000,000 = $0.04) per cold start is not material.
+The upper model is 91% of the routed spend, so the two numbers to watch are the share of cases that reach it and which model it is. Supplying the records up front and using the half-price batch interface would save USD 0.0014 per routine case, which does not justify a second code path. A cache write of the prefix per cold start is not material on either tier.
 
 **Budget to the deadline.**
 
 ```text
-prompt iteration on a 40-case subset   25 runs × 40 × $0.0898 =  $89.80
-full passes of 467                      4 × $41.94            = $167.76
-recommendation passes                   3 × $3.31             =   $9.93
-questions, live reruns, video takes     allowance             =  $20.00
-total                                                           $287.49   → ask for a ceiling of $300
+prompt work on claude-haiku-5-5: 25 runs of a 40-case subset      $2.36
+prompt work on claude-opus-5-5: 10 runs of 20 hard cases         $17.96
+comparison, once: all 467 cases on each of the three models      $64.01
+one routed pass of 467 on the release commit                     $10.19
+reserve: three more routed passes if the prompt changes          $30.57
+channel advice: 3 passes of 40 merchants                          $0.25
+questions, live reruns, video takes     allowance                $15.00
+total                                                           $140.34   → ask for a ceiling of $150
 ```
+
+The first design budgeted $287.49 for the same period.
 
 **Time.** Assuming 50 output tokens per second and 3 seconds of overhead per request (an assumption, to be measured): 3,000 / 50 + 3 × 3 = 69 seconds per case.
 
@@ -484,10 +516,11 @@ total                                                           $287.49   → as
 367 cases, 4 at a time                    6,331 s ≈ 1.8 h
 367 cases, 8 at a time                    3,165 s ≈ 53 min
 467 cases, 4 at a time       467 × 69 / 4 = 8,056 s ≈ 2.2 h
+comparison of three models   3 × 2.2 h ≈ 6.7 h, one model after another: an overnight run
 load at 4 at a time          about 10 requests, 10,400 output tokens and 21,700 uncached input tokens per minute
 ```
 
-The account's rate limits for this model are not known yet. The runner honours the SDK's automatic retries, is resumable, and takes the concurrency as an option, so a low limit lengthens the run and breaks nothing. A full pass is planned as an unattended run.
+The account's rate limits for the two models are not known yet. The runner honours the SDK's automatic retries, is resumable, and takes the concurrency as an option, so a low limit lengthens the run and breaks nothing. A full pass is planned as an unattended run.
 
 ### 4.6 Agreement with the rule engine
 
@@ -498,6 +531,8 @@ The account's rate limits for this model are not known yet. The runner honours t
 | `DISAGREE` | Anything else, including an exception the agent sees on an order the core cleared and the reverse | Both readings side by side with their evidence | Person |
 | `NO_OPINION` | The agent answers `UNDETERMINED` or low confidence | "AI could not decide" | Person |
 | `NOT_RUN`, `FAILED` | Deterministic mode, refusal, timeout, error | "Rules only" | Proposal from the core with a deterministic draft, labelled |
+
+A case that ran on the routine tier and came out as `PARTIAL`, `DISAGREE` or `NO_OPINION`, or whose answer the checker rejected, is run once more on the upper tier before anything is shown. The outcome of that second run is the one in the table. Both runs are stored.
 
 A person resolving a disagreement can confirm the core's finding or defer the case. The agent's alternative reading is recorded and shown, but cannot by itself become the basis of an action in the MVP, because every figure must come from the core. Disagreements are also the list an engineer reads to find a gap in a rule.
 
@@ -549,7 +584,7 @@ C11 inspects the model's own wording, not any field of the data. It is a second 
 | Failure | Detection | What the user gets |
 |---|---|---|
 | No credentials, no network, authentication error | SDK error on the first call | The stored investigation if one exists (labelled "recorded on <date>"); otherwise a deterministic draft (labelled). The banner says AI is offline |
-| Refusal | `stop_reason` is `refusal`, checked before reading content | The server-side fallback has already retried on another model and the serving model is recorded. If the final answer is still a refusal: "Rules only", case to a person. No tool from that turn is executed |
+| Refusal | `stop_reason` is `refusal`, checked before reading content | On the routine tier the case is run again on the upper tier. On the upper tier the server-side fallback has already retried on another model and the serving model is recorded. If the final answer is still a refusal: "Rules only", case to a person. No tool from that turn is executed |
 | Truncated | `stop_reason` is `max_tokens` | One retry with a doubled limit, then failed |
 | Malformed | Schema validation fails | Cannot occur at a normal end of turn under structured output; treated as failed if it does |
 | Timeout or a loop that does not end | 180 seconds per request, 300 seconds per case, at most 8 model turns and 12 tool calls | Failed, "Rules only" |
@@ -578,9 +613,11 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Not mixed into the score | Refusals, timeouts, truncations and API errors go to an errors file with a class, never into the results as a wrong answer. The model that served each case is asserted; a case served by a fallback model is reported separately |
 | Wiring checks that need no key | An oracle (the deterministic stand-in, which must score 100% and pass the checker) and a null agent (always "matched, no action", which must fail on every exception) |
 | Leak check | A test that the prompt and every tool result for a case contain no cause for that case, and that `mra.agent` does not import the classification modules |
+| Model comparison | Once, every case on each of `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5` (about USD 64): agreement per cause and per model, and cost and time per case from `usage`. The routing table is set from it. A cause stays on the small model only if, on that cause, three things hold: the small model agrees with the core as often as `claude-opus-5-5` does, or within one case of it; it gives no in-window order an action; and its answers pass the checker as often. Each cause rests on 15 to 30 cases from one run, so a difference of one case is treated as noise, and a larger difference moves the cause to the upper model. `claude-sonnet-5-5` replaces `claude-opus-5-5` on the upper tier only if it meets the same bar on the hard cases. This run is the first full run: it starts on the evening of 18 December and runs unattended |
+| Routed result | Assembled from the stored runs of the comparison, with no further calls: the small model's run where the case is routine and passed its checks, otherwise the upper model's. It gives the share of routine cases run again, agreement against the all-Opus run and cost per case. A real routed pass runs on the release commit |
 | Repeats | One run per case for the full pass; three runs on a 40-case subset to report how often the answer changes between runs |
 | Trace | Every message, tool call and result is stored per case, so a surprising score can be read without rerunning |
-| Output | `docs/generated/agent-eval.md` and a JSON file, stamped with the prompt version, model, effort and commit |
+| Output | `docs/generated/agent-eval.md` and a JSON file, stamped with the prompt version, tier, model, effort and commit |
 | Command | `mra agent eval` (needs a key and the data); `mra agent eval --offline` runs the wiring checks |
 
 ## 5. Approvals, audit and consent
@@ -969,8 +1006,8 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 | 8 | Policy, deterministic drafts, checker | Standard | B | 4 | `core/policy.py`, `agent/deterministic.py`, `guard/` | T12 passes; every exception has a deterministic draft that passes the checker |
 | 9 | Case, Actions and Watching screens | Standard | A | 4, 5, 6 | `frontend/src/screens/{case,actions,watching,home}` | The four situations and the pair can be walked in deterministic mode, plain view first |
 | 10 | Approval, determination, consent and history on screen | Standard | A | 6, 9 | Same screens, `routes_workflow.py` | Two-approver flow with two users; determination gate; consent gate; history shows sources and names |
-| 11 | Agent: tools, registry, loop, prompts, runner | Full | B | 4, 8 | `agent/` | T14 passes; the five-case live smoke passes with cache reads above zero |
-| 12 | Evaluation harness | Standard | B | 11 | `eval/` | Oracle 100%, null fails; a full pass writes the report |
+| 11 | Agent: tools, registry, loop, prompts, runner, the routing rule with one re-run on the upper tier, and the list of the 467 evaluation cases (the exceptions and the 100 chosen controls) that the first full run walks | Full | B | 4, 8 | `agent/` | T14 passes; the five-case live smoke passes on each tier with cache reads above zero; a routine case that fails a check is run again on the upper tier |
+| 12 | Evaluation harness, with the three-model comparison and the routed pass | Standard | B | 11 | `eval/` | Oracle 100%, null fails; a full pass writes the report per tier and per model, with cost per case |
 | 13 | Analyze screens | Standard | A | 7, 5 | `frontend/src/screens/analyze` | Both merchant views show every measure with labels |
 | 14 | Investigation tab and live re-run | Standard | A | 11, 9 | `routes_agent.py`, case screen tab | Trace, hypotheses, checks and agreement render; a live run appears step by step |
 | 15 | Recommendation engine and narrative | Standard | B | 7, 11 | `core/recommend.py`, `agent/recommender.py`, `reference/` | Every channel has a verdict; re-pricing equals hand computation; a `published` row without a source is refused |
@@ -1008,8 +1045,8 @@ Each backlog item should be entered on the task board before it starts, so its b
 | Tue 15 | 7 with the figures and rules export from item 17, 8, 9 | Use cases and stories with acceptance criteria, including "no action, wait"; slides storyline | |
 | Wed 16 | 8, 10 | Financial case on the Appendix B defaults; sequence diagram from section 3 | **Whole journey in deterministic mode** |
 | Thu 17 | 11, 13 | BRD: scope, exclusions, assumptions, risks; success metrics and expected benefits; VPBank terms table started | First live investigations |
-| Fri 18 | 11, 14 | Slides draft; VPBank terms table | First full agent run starts in the evening |
-| Sat 19 | 12, 16 on stub data, prompt iteration | Video script; BRD assembly starts | **Figures pack frozen for the documents**, except the channel comparison |
+| Fri 18 | 11, 14 | Slides draft; VPBank terms table | First full run starts in the evening: every case on each model, unattended overnight |
+| Sat 19 | 12 with the routing table set from the comparison, 16 on stub data, prompt iteration | Video script; BRD assembly starts | **Figures pack frozen for the documents**, except the channel comparison |
 | Sun 20 | 15 with the channel comparison added to the figures pack by 15:00, 16 wired to it, the rest of 17, 18 | API specification page from `openapi.json`; BRD and slides take final figures | **Feature freeze**; figures pack final |
 | Mon 21 | Fixes only; README with the Testing section; prompt engineering document, generated part plus guardrails and edge cases; final agent run on the release commit; release pull request and tag | Every document checked against `docs/generated/figures.md`; mock-ups from the real screens | **Release commit** |
 | Tue 22 | Stand by for the recording | Video recorded from the tagged commit, hash on screen; edit | |
@@ -1119,7 +1156,7 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | AD-06 | REST with one error shape, pagination, generated OpenAPI and generated front-end types | The API specification is a deliverable and must match the code; two people build either side of it | Hand-written specification; GraphQL |
 | AD-07 | Root npm scripts as the task runner; one CI job; CI runs on a hand-written mini fixture | Works on every teammate's machine; the organisers' data is not in the repository | Makefile; `just`; committing the data |
 | AD-08 | Messages API with our own tool loop | Tools are local and bound to one merchant; every call is masked, logged and audited; the product must run offline; the prompt document must match the code | Managed Agents (the vendor's default for agents); the SDK tool runner; the Batches API |
-| AD-09 | One model, `claude-opus-5-5`, effort `medium` for investigation and recommendation and `low` for questions | Judgement with a cost of error; one cache and one prompt document; the first pass costs about USD 33 | A cheaper model for bulk work; a two-model cascade |
+| AD-09 | Two models routed by a rule: `claude-haiku-5-5` for routine exceptions, channel advice and questions; `claude-opus-5-5` for the exceptions a rule marks as hard and for routine cases that fail a check. One loop, one prompt, a model name per tier | About USD 0.022 per exception instead of USD 0.090, and about VND 54,000 per merchant a year instead of VND 244,000 in the base case (research note 10). The hard 13% keep the strongest model | `claude-opus-5-5` on every exception: four times the cost, and more than the business case allows per merchant. `claude-haiku-5-5` on everything: cheapest, but the hard cases are where a wrong reading costs most. A second code path with batching: saves USD 0.0014 per case |
 | AD-10 | The agent writes references, never figures; the checker rejects any digit | A number on screen is the core's or absent; formatting per language comes free | Letting the model write numbers and validating them afterwards |
 | AD-11 | The agent investigates without seeing the core's cause or exposure | Agreement then carries information | Giving the model the core's verdict to explain |
 | AD-12 | Tenant isolation by a per-merchant scope object passed to every stage, tool and route | A leak materially reduces marks; isolation by construction is testable | Filtering by merchant id inside each query |
@@ -1146,7 +1183,7 @@ These are the choices this design asks the team to confirm, and the questions it
 | Point | Options | Recommendation |
 |---|---|---|
 | The stack | As section 1; or Python with Streamlit; or TypeScript everywhere | As section 1 |
-| API spending and the model | `claude-opus-5-5`, ceiling USD 300 (section 4.5). Or `claude-sonnet-5-5`: about USD 0.045 per case, USD 21 per full pass, roughly half overall. Or `claude-haiku-5-5`: about USD 1 per full pass (assuming its cache reads are priced at a tenth of input). Or no live AI | `claude-opus-5-5` with the ceiling of USD 300. A cheaper model only after the evaluation shows the same agreement on the 40-case subset |
+| API spending and the models | Routed: `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones, ceiling USD 150 (section 4.5). Or `claude-opus-5-5` on everything: about USD 290. Or `claude-sonnet-5-5` on the hard cases: lower again, if the comparison supports it. Or no live AI | Routed, with the ceiling of USD 150. The comparison run decides whether `claude-sonnet-5-5` takes over the hard cases |
 | Refusal fallback | Enabled: a request the model declines is retried by the vendor on another Claude model, and the serving model is recorded. Or disabled: a refusal goes straight to "Rules only" | Enabled |
 | Merchant data sent to the model provider | Masked order, payment and book figures of synthetic merchants go to the Anthropic API. Or deterministic mode only | Send; state it in the README and as a production risk in the BRD |
 | Who hosts the agent loop | Our own loop on the Messages API; or Managed Agents, in beta, hosted by the vendor, billed for session time and keeping session history until deleted | Our own loop |
@@ -1157,7 +1194,7 @@ These are the choices this design asks the team to confirm, and the questions it
 
 ### 16.2 Open questions
 
-1. Will a Claude Console account or API key with about USD 300 be available by 14 December, and at which rate-limit tier?
+1. Will a Claude Console account or API key with about USD 150 be available by 14 December, and at which rate-limit tier?
 2. Who may record a determination on conflicting evidence: any approver of the merchant (assumed), or the merchant owner only? May the person who records it also be the first approver (assumed yes; the second must differ)?
 3. Is the dispute handling charge of VND 100,000, taken from the package's worked example, acceptable as a sandbox parameter, and should the reliance on it be raised in the organisers' Q&A channel?
 4. Is 7 days from the cancellation the right target for a merchant's own refund of a cancelled order?

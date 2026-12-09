@@ -34,7 +34,7 @@ Working product name: **Tiền Về** ("has the money come in?"), the question e
 
 1. **The numbers are right, and we can show it.** Our reading of the binding payout rules reproduces all 50 practice orders, counting one card order whose rail cannot be determined as blank, as the practice set does. The classification of all 2,400 orders was worked out twice, with separately written logic, and the two agree order by order (research note 08).
 2. **It does not cry wolf.** 220 orders in the data are only waiting: 219 are inside their payout window and one is a COD order not yet delivered. Dropping the one-day grace rule alone would wrongly flag 75 of them, worth VND 35.9 million. Showing money in transit as a loss is one of the three errors the case says materially reduce marks.
-3. **The AI is used where judgement is needed, and rules check it.** The agent investigates each exception on its own and is compared with the rule engine. Agreement means the evidence has been read twice; disagreement goes to a person. A checker blocks any agent text that contains a typed figure or calls waiting money a loss, and the rule engine's finding then stands.
+3. **The AI is used where judgement is needed, rules check it, and it is designed to be cheap to run.** The agent investigates each exception on its own and is compared with the rule engine. Agreement means the evidence has been read twice; disagreement goes to a person. A checker blocks any agent text that contains a typed figure or calls waiting money a loss, and the rule engine's finding then stands. Rules settle 85% of orders with no model at all, routine exceptions run on the smallest model and only the hard ones on the strongest. That is an estimated USD 2 per merchant a year in the base case.
 4. **It is honest about the bank.** VPBank publishes its acceptance fees, so the VPBank alternative uses real, dated numbers, and VPBank is ranked first only where the evidence supports it.
 5. **The market timing is real.** In 2026 household businesses lost the lump-sum tax regime and must declare actual revenue. Our reading, which is an inference: declaring actual revenue means being able to show where the money for each sale went, and the case itself describes household businesses as needing checks "without accounting staff".
 
@@ -204,6 +204,24 @@ Real merchant data is messier than this dataset: references go missing, formats 
 
 A plain-language question box ("Tiền tuần này về đủ chưa?") is designed but sits outside the planned days. It is built only if something finishes early.
 
+### Which model does which job, and what it costs
+
+A product for small sellers has to be cheap to run. We costed every place the product calls a model, from the data's real volumes and the vendor's published prices (research note 10).
+
+| Work | Share | Model | Estimated cost |
+|---|---|---|---|
+| Clean and waiting orders | 85% of orders | None: rules only | Nothing |
+| Routine exceptions | 87% of exceptions | `claude-haiku-5-5`, the smallest current model | USD 0.0024 each |
+| Hard exceptions, and routine ones that fail a check | 13% by rule, plus an assumed 10% of routine cases run again: about 22% of exceptions in all | `claude-opus-5-5` | USD 0.090 each |
+| Channel advice | Once a month per merchant | `claude-haiku-5-5` | USD 0.002 each |
+
+A rule marks a case as hard before any model is called: two identifiers point at different orders, the card rail had to be assumed, the amount rests on a projected date, or the amount is above VND 1,000,000. A routine case is run again on the stronger model when the checker rejects its result, it disagrees with the rule engine, it reports low confidence, or the model declines.
+
+- **Per exception:** about USD 0.022, against USD 0.090 if the strongest model handled everything.
+- **Per merchant a year, base case** (VND 1.2 billion of revenue, 5% of orders in exception): about USD 2, or VND 54,000. Running the strongest model on everything would cost about VND 244,000, more than the business case allows per merchant for model usage, onboarding and support together.
+
+Three limits. The token counts are estimates until a first trial run. No model has been run on these cases yet, so the split is a plan: the evaluation runs every case on three models once, and a cause stays on the small model only if, on that cause, it agrees with the rule engine as often as the strongest model or within one case of it, gives no waiting order an action and passes the checker as often. A weak draft that names the right cause is not caught by these checks, so the team also reads a sample of drafts from each model. And the exception rate in real trading is our assumption; the data package's own rate is 15.3%.
+
 ### What the agent never does
 
 - Compute or alter a figure. It writes references to record fields, and the product fills in the engine's values.
@@ -308,7 +326,7 @@ On a VND 436,000 order the carrier's fee is VND 17,540, and the money is out of 
 | Money | Whole VND as integers, rates as integer basis points; a test fails the build on any floating-point arithmetic in the core | Wrong contract arithmetic loses marks directly |
 | Data | The organisers' CSV files read into typed records and checked against their manifest. Findings are recomputed in memory on each start | Findings are a pure function of data and rules; a stored copy could go stale |
 | Stored state | One SQLite file for what people and the agent do: investigations, proposals, approvals, consents, the audit trail | No database server to install |
-| AI | Anthropic Python SDK, `claude-opus-5-5`, our own tool loop | Section 7; details below |
+| AI | Anthropic Python SDK, our own tool loop; `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones | Section 7; details below |
 | Front end | React and TypeScript, with a component library; two typed dictionaries, Vietnamese and English | UX is marked; a missing translation fails the build |
 | Tests and checks | pytest, ruff, mypy, Vitest; one CI job | |
 
@@ -327,14 +345,14 @@ Load → Forecast → Match → Evaluate → Agent investigation → Checker →
 
 | Decision | What | Alternative rejected |
 |---|---|---|
-| Model | `claude-opus-5-5` for every job, at medium effort | A cheaper model or a two-model cascade. A full pass over all exceptions costs about USD 33, so the saving is small against the risk of weaker judgement. The evaluation harness can justify a cheaper model later |
+| Models | `claude-haiku-5-5` for routine exceptions and channel advice; `claude-opus-5-5` for the exceptions a rule marks as hard and for routine cases that fail a check. One loop and one prompt, a model name per tier | `claude-opus-5-5` on every exception: about four times the running cost. `claude-haiku-5-5` on everything: cheapest, but hard cases are where a wrong reading costs most. The evaluation's three-model comparison confirms or changes the split |
 | Who runs the loop | Our own loop on the Messages API | The vendor-hosted agent service. Our tools are local and bound to one merchant, every call must be masked and written to our audit trail, and the product must run offline |
 | Tools | Six read-only tools, each scoped to one merchant: the order's dossier, contract rows compared, the journal, unlinked bank lines, an order search, the cash-drawer day | Tools that write. The agent has no route that changes anything |
 | Figures | The agent writes references to record fields, never digits. The product fills in the values and links each to its source. The checker rejects any text containing a typed number | Letting the model write numbers and checking them afterwards, which is unreliable across Vietnamese and English number styles |
 | Blind investigation | The agent is not told the engine's cause or amount | Giving the model the engine's verdict to explain, which would make agreement meaningless |
 | When the model declines or fails | The case is labelled "rules only" and still gets a draft through the same checker | A separate demo path |
 
-**Cost and time, estimated with the arithmetic in the design.** About USD 0.09 per case; about USD 33 for the 367 exceptions; about USD 42 for a full evaluation pass that adds 100 control orders (50 in transit and 50 clean); a ceiling of **USD 300** to cover prompt iteration and four full passes before the deadline. A full pass takes about two hours at four conversations at a time. These are estimates and will be replaced by measured figures after a 20-case trial run.
+**Cost and time, estimated with the arithmetic in the design.** About USD 0.022 per exception; about USD 8 for the 367 exceptions; about USD 10 for a full evaluation pass that adds 100 control orders (50 in transit and 50 clean); about USD 64 once to run every case on three models; a ceiling of **USD 150** to the deadline. A full pass takes about two hours at four conversations at a time. These are estimates and will be replaced by measured figures after a 20-case trial run on each tier.
 
 **What is sent to the model provider.** Masked order, payment and book figures of synthetic merchants. This is stated in the README, and listed in the BRD as a point that needs a data agreement before any real use.
 
@@ -373,7 +391,7 @@ The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. T
 | Margin on balances | 3% | 3% | 3% | Assumption |
 | CapEx | VND 3.0bn | VND 3.0bn | VND 3.5bn | Assumption: a team of six for six months, plus security and integration |
 | OpEx per year | VND 2.4bn | VND 3.0bn | VND 4.0bn | Assumption: run team, cloud, support |
-| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 150,000 | Assumption: model usage, onboarding and support per merchant |
+| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 150,000 | Assumption: model usage, onboarding and support per merchant. Model usage is estimated at about VND 54,000 of it in the base case (research note 10) |
 
 **Result over three years**
 
@@ -401,6 +419,7 @@ The BRD must state success metrics and expected benefits. Proposed:
 | The merchant | Share of money owed that is claimed with evidence, and share recovered | From approved actions and later payouts |
 | The customer | Paid orders that were cancelled: refund proposed within our 7-day target. Double charges: refund proposed the day the second charge is found | From the worklist |
 | The bank | Handling time per merchant request, current and savings balances, merchant churn, cost to serve | The measures the case's banking notes name |
+| The bank | Model cost per investigated exception and per merchant a year, against the estimate of USD 0.022 and VND 54,000 | From the usage the model provider reports for every call |
 | The MVP | Practice set 50 of 50; no waiting order given an action; agreement between agent and engine, reported per cause; the four situations and two merchant views shown from the submitted commit | From the checks and the evaluation run |
 
 ## 13. The plan to 23 December
@@ -419,8 +438,8 @@ Today is Thursday 10 December. There are 13 days, two engineers, and no spare da
 | Tue 15 | Measures and the command that exports the figures; action policy; case screens | Use cases and stories, including "no action, wait"; slides storyline | |
 | Wed 16 | Checker; approvals on screen | Financial case; sequence diagram | **Whole journey without AI** |
 | Thu 17 | Agent; Analyze screens | BRD: scope, exclusions, assumptions, risks; success metrics and expected benefits; VPBank terms table started | First live investigations |
-| Fri 18 | Agent; investigation view | Slides draft; VPBank terms table | First full agent run starts in the evening |
-| Sat 19 | Evaluation of the agent against the engine; channel screens on stub data | Video script; BRD assembly starts | **Figures frozen for the documents**, except the channel comparison |
+| Fri 18 | Agent, with the routing rule; investigation view | Slides draft; VPBank terms table | First full run starts in the evening: every case on each model, unattended overnight |
+| Sat 19 | Evaluation of the agent against the engine, per model; routing table set from it; channel screens on stub data | Video script; BRD assembly starts | **Figures frozen for the documents**, except the channel comparison |
 | Sun 20 | Channel recommendation, with the channel comparison added to the figures by 15:00; channel screens wired to it; polish; end-to-end checks | API specification; BRD and slides take final figures | **Feature freeze**; figures final |
 | Mon 21 | Fixes only; README with Testing section; prompt engineering document; release | Every document checked against the generated figures; final wireframes from the real screens | **Submission commit** |
 | Tue 22 | Stand by | Video recorded from the submission commit | |
@@ -431,7 +450,7 @@ Today is Thursday 10 December. There are 13 days, two engineers, and no spare da
 1. **11 December.** The engine is due the day after this review. It is realistic in one day for two people because the logic already reproduces 50 of 50; the work is restructuring it with tests.
 2. **16 December.** The journey without AI is the base of the submission. If it slips past the 17th, the cut list below applies at once.
 3. **17 December.** The agent work needs a working API key that morning. It has to be arranged by the 14th.
-4. **The engineers' load.** Both engineers are fully booked from the 12th: each day fits only if every item takes the shortest time its size allows. Two periods are over that limit. On 15 and 16 December the AI and data engineer has the measures, the action policy and checker, and the figures export. On 20 December both engineers are over: the day carries the channel recommendation, the wiring of the channel screens, the API specification and the end-to-end checks. Three documents were already moved off the engineers for this reason (the sequence diagram, the VPBank terms table and the final wireframes). The plan for the 20th is therefore to apply the cut list below that morning if anything from the 19th is unfinished, starting with the bank's portfolio view.
+4. **The engineers' load.** Both engineers are fully booked from the 12th: each day fits only if every item takes the shortest time its size allows. Three periods are over that limit. On 15 and 16 December the AI and data engineer has the measures, the action policy and checker, and the figures export. On 17 to 19 December the same engineer has the agent, which was already the largest item, and now also the routing rule, the re-run and the comparison of models. If those days run short, the third model is dropped from the comparison first, then the automatic re-run; a routine case that fails a check then goes to a person with a rule-based draft, as any failed case does. On 20 December both engineers are over: the day carries the channel recommendation, the wiring of the channel screens, the API specification and the end-to-end checks. Three documents were already moved off the engineers for this reason (the sequence diagram, the VPBank terms table and the final wireframes). The plan for the 20th is therefore to apply the cut list below that morning if anything from the 19th is unfinished, starting with the bank's portfolio view.
 5. **The figures are frozen in two steps.** Everything except the channel comparison is frozen on the 19th. The channel comparison is added by 15:00 on the 20th, and nothing else in the file may change. Until then the video script and the slides use the comparison in section 10, and every document is checked against the final file on the 21st.
 6. **21 to 23 December.** The video must show the product at the submitted commit, and the README is inside that commit. Any change after the release means recording again.
 
@@ -517,7 +536,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | Focus | Small merchants without accounting staff, household businesses first, own online store | Household businesses on every channel |
 | Fourth demo situation | ORD-02095, a bookkeeping case on a household business | The mis-linked pair, now the headline edge case |
 | AI role | Rule engine, blind AI investigator, checker | AI only words the engine's result |
-| Model | `claude-opus-5-5`, about USD 300 to the deadline | `claude-sonnet-5-5` at roughly half the cost |
+| Models | `claude-haiku-5-5` for routine cases, `claude-opus-5-5` for hard ones; about USD 150 to the deadline | `claude-opus-5-5` on everything (four times the running cost), or `claude-sonnet-5-5` on the hard cases if the comparison supports it |
 | Stack | Python and FastAPI, React front end | Python only with a simple UI framework |
 | Mis-linked payments | Follow the gateway reference, carry one order's amount as exposure, always human review | Exposure 0 |
 | Merchant's own refund target | 7 days, labelled as ours | No target |
@@ -532,7 +551,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | 1 | **Review this proposal.** Nothing is built until the team has approved it. Its presence on `develop` is not that approval | The whole team; the repository owner confirms the approval |
 | 2 | **Add the collaborators to the repository,** so every member can read these documents and open pull requests | Fullstack engineer, as repository owner |
 | 3 | **Connect the BuildToLaunch Space to the repository** (Cài đặt → GitHub). It needs the repository owner's GitHub authorisation | Fullstack engineer |
-| 4 | **Arrange an Anthropic API key with about USD 300 of credit by 14 December.** No key is set on the build machine today | Fullstack engineer |
+| 4 | **Arrange an Anthropic API key with about USD 150 of credit by 14 December.** No key is set on the build machine today | Fullstack engineer |
 | 5 | **Confirm the focus** in section 5, or change it | Product and marketing |
 | 6 | **Send the five questions in section 15** to the organisers, and ask in the same message whether the platform's help button is the official Q&A channel | Project manager |
 | 7 | **Enter the tasks on the board,** each member from their own sheet in `docs/team/tasks/` | Everyone |

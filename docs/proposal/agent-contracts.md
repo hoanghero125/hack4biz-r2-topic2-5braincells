@@ -6,17 +6,22 @@ Companion to section 4 of [`architecture.md`](architecture.md), the design behin
 
 ## 1. Request shape
 
-One shape for every turn of an investigation. Nothing in it changes between turns of a conversation except `messages`, which only grows.
+One shape for every turn of an investigation, on either tier. Nothing in it changes between turns of a conversation except `messages`, which only grows. The tier is chosen by the routing rule before the conversation starts (section 4.1 of the design) and never changes inside one.
 
 ```python
+TIERS = {
+    # routine exceptions, channel advice, questions
+    "routine": {"model": "claude-haiku-5-5"},
+    # hard exceptions, and routine ones that failed a check; a declined request is retried on another model by the API
+    "upper": {"model": "claude-opus-5-5", "betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"},
+}
+
 response = client.beta.messages.create(
-    model="claude-opus-5-5",
+    **TIERS[tier],
     max_tokens=16000,                                   # thinking counts toward this
-    betas=["server-side-fallback-2026-07-01"],
-    fallbacks="default",                                # a declined request is retried on another model by the API
-    thinking={"type": "adaptive"},                      # always on for this model; display left at its default
+    thinking={"type": "adaptive"},                      # always on for the upper model, on by default for the routine one
     output_config={
-        "effort": "medium",                             # set explicitly; it is this model's default
+        "effort": "medium",                             # set explicitly; it is the default of both models
         "format": {"type": "json_schema", "schema": INVESTIGATION_SCHEMA},
     },
     cache_control={"type": "ephemeral"},                # automatic caching of the growing tail
@@ -33,15 +38,15 @@ response = client.beta.messages.create(
 | Rule | Reason |
 |---|---|
 | No `temperature`, `top_p` or `top_k` | The model rejects them |
-| No `tool_choice` other than the default `auto` | Forced tool use is rejected by this model. The prompt says to start with `get_order_dossier`; the loop checks that a tool was called and re-asks once if not |
-| No `thinking: {"type": "disabled"}` and no thinking budget | Both are rejected by this model. Effort is the control |
+| No `tool_choice` other than the default `auto` | Forced tool use is rejected by `claude-opus-5-5`, and the two tiers send the same request apart from the upper tier's `betas` and `fallbacks`. The prompt says to start with `get_order_dossier`; the loop checks that a tool was called and re-asks once if not |
+| No `thinking: {"type": "disabled"}` and no thinking budget | `claude-opus-5-5` rejects both, and both models reject a thinking budget. Effort is the control |
 | Check `stop_reason` before reading content | `refusal` and `max_tokens` are handled before anything is parsed or any tool is run |
 | Read content blocks by `type`, never by position | A response can begin with thinking blocks whose text is empty |
 | Append `response.content` to `messages` unchanged, then all tool results in one user message | The model's reasoning blocks are valid only when the earlier conversation is byte-identical; splitting tool results across messages degrades parallel tool use |
-| Record `response.model`, the message id and `response.usage` on every turn | The serving model can differ after a fallback; cost and cache checks come from `usage` |
+| Record the tier, `response.model`, the message id and `response.usage` on every turn | The serving model can differ after a fallback on the upper tier; cost and cache checks come from `usage` |
 | Client: `anthropic.Anthropic()` with no arguments; request timeout 180 seconds; default retries | Credentials resolve from `ANTHROPIC_API_KEY` or an `ant auth login` profile; the SDK retries rate limits and overloads itself |
 
-**To verify on the first smoke call:** that the fallback parameter, structured output and strict tools are accepted together on the beta endpoint with the installed SDK. If the API rejects the combination, drop `betas` and `fallbacks` and call `client.messages.create`; a refusal then goes straight to the "Rules only" path.
+**To verify on the first smoke call, once per tier:** that structured output and strict tools are accepted by both models, and that on the upper tier the fallback parameter is accepted together with them on the beta endpoint with the installed SDK. If the API rejects the combination, drop `betas` and `fallbacks` and call `client.messages.create`; a refusal then goes straight to the "Rules only" path.
 
 Other jobs:
 
