@@ -101,9 +101,9 @@ Dán vào ô Mô tả:
 
 ```text
 Mục tiêu: AI tự điều tra từng ngoại lệ, độc lập với bộ quy tắc.
-Đầu vào: docs/proposal/architecture.md mục 4; docs/proposal/agent-contracts.md.
-Kết quả: Sáu công cụ chỉ đọc gắn với một merchant; vòng lặp trên Messages API với mô hình claude-opus-5-5; agent viết tham chiếu chứ không viết con số; đầu ra có cấu trúc; có cache prompt; có phương án khi mô hình từ chối.
-Xong khi: Chạy thử 5 ca có lượng cache đọc lớn hơn 0; agent không được cho biết nguyên nhân hay số tiền của bộ quy tắc; tên, số điện thoại và nội dung tự do không vào prompt; lượt chạy đầy đủ 367 ngoại lệ đã được khởi chạy trong tối 18/12.
+Đầu vào: docs/proposal/architecture.md mục 4; docs/proposal/agent-contracts.md; docs/research/10-model-cost.md.
+Kết quả: Sáu công cụ chỉ đọc gắn với một merchant; vòng lặp trên Messages API; quy tắc định tuyến chọn mô hình: claude-haiku-5-5 cho ca thông thường, claude-opus-5-5 cho ca khó và cho ca thông thường không qua được kiểm tra; agent viết tham chiếu chứ không viết con số; đầu ra có cấu trúc; có cache prompt; có phương án khi mô hình từ chối; danh sách 467 ca đánh giá (367 ngoại lệ và 100 đơn đối chứng: 50 đơn đang chờ, 50 đơn khớp) được chọn xong trước lượt chạy tối 18/12.
+Xong khi: Chạy thử 5 ca trên mỗi mô hình có lượng cache đọc lớn hơn 0; trên dữ liệu thật quy tắc định tuyến đánh dấu 49 trên 367 ngoại lệ là ca khó; một ca thông thường bị bộ kiểm tra từ chối thì được chạy lại đúng một lần trên mô hình mạnh; số token đo được của 20 ca đầu thay cho ước tính trong ghi chú 10; agent không được cho biết nguyên nhân hay số tiền của bộ quy tắc; tên, số điện thoại và nội dung tự do không vào prompt; lượt chạy đầy đủ đầu tiên đã được khởi chạy trong tối 18/12 và chạy qua đêm: cả 467 ca trên từng mô hình. Nếu thiếu thời gian thì bỏ mô hình thứ ba (claude-sonnet-5-5) trước, rồi đến việc tự chạy lại; khi đó ca thông thường không qua được kiểm tra sẽ chuyển cho người xử lý kèm bản nháp theo quy tắc.
 ```
 
 ## AI-06 · [ENG-AI] Bộ đánh giá agent so với bộ quy tắc và đóng băng bảng số liệu
@@ -115,9 +115,9 @@ Dán vào ô Mô tả:
 
 ```text
 Mục tiêu: Mức đồng thuận giữa AI và bộ quy tắc là một con số nêu được trong README và video. Đây là mức khớp với bộ quy tắc, không phải độ chính xác tuyệt đối.
-Đầu vào: docs/proposal/architecture.md mục 4.10.
-Kết quả: Báo cáo: tỷ lệ đồng thuận giữa agent và bộ quy tắc theo từng nguyên nhân; số đơn đang chờ bị đề xuất hành động (mục tiêu là 0); 100 đơn đối chứng (50 đơn đang chờ và 50 đơn khớp); bảng số liệu bản đóng băng cho tài liệu.
-Xong khi: Bộ đáp án chuẩn đạt 100%, phương án "không làm gì" bị đánh trượt; lượt chạy đầy đủ khởi chạy tối 18/12 đã hoàn tất và ghi ra báo cáo; bảng số liệu trong docs/generated/ được đóng băng và báo cho BA, sản phẩm và PM trong ngày 19/12. Riêng phần so sánh kênh do AI-07 bổ sung ngày 20/12.
+Đầu vào: docs/proposal/architecture.md mục 4.10; docs/research/10-model-cost.md, mục What is measured next.
+Kết quả: Báo cáo: tỷ lệ đồng thuận giữa agent và bộ quy tắc theo từng nguyên nhân và theo từng mô hình (chạy một lần cả 467 ca trên claude-haiku-5-5, claude-sonnet-5-5 và claude-opus-5-5); chi phí và thời gian mỗi ca; tỷ lệ ca thông thường phải chạy lại; bảng định tuyến chốt theo kết quả đo; số đơn đang chờ bị đề xuất hành động (mục tiêu là 0); 100 đơn đối chứng (50 đơn đang chờ và 50 đơn khớp); bảng số liệu bản đóng băng cho tài liệu.
+Xong khi: Bộ đáp án chuẩn đạt 100%, phương án "không làm gì" bị đánh trượt; lượt chạy đầy đủ khởi chạy tối 18/12 đã hoàn tất và ghi ra báo cáo; bảng định tuyến chốt theo ba điều kiện cho từng nguyên nhân: mô hình nhỏ khớp với bộ quy tắc bằng claude-opus-5-5 hoặc chỉ kém một ca, không đề xuất hành động cho đơn đang chờ, và qua bộ kiểm tra không kém; kết quả định tuyến được ghép từ các lượt chạy đã lưu, không gọi thêm mô hình; chi phí đo được cho mỗi ngoại lệ được ghi cạnh con số ước tính 0,022 USD; bảng số liệu trong docs/generated/ được đóng băng và báo cho BA, sản phẩm và PM trong ngày 19/12. Riêng phần so sánh kênh do AI-07 bổ sung ngày 20/12.
 ```
 
 ## AI-07 · [ENG-AI] Khuyến nghị kênh và bảng điều khoản VPBank

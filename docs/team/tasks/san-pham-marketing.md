@@ -82,9 +82,9 @@ Dán vào ô Mô tả:
 
 ```text
 Mục tiêu: Phương án kinh doanh trung thực, dùng đúng tham số của đề.
-Đầu vào: docs/proposal/proposal.md mục 12; Phụ lục B của đề.
+Đầu vào: docs/proposal/proposal.md mục 12; Phụ lục B của đề; docs/research/10-model-cost.md (chi phí AI cho mỗi merchant).
 Kết quả: Bảng tính có CapEx, OpEx, lợi ích, ROI và NPV cho ba kịch bản thấp, cơ sở, cao.
-Xong khi: Dùng đúng mặc định Phụ lục B (3 năm, 12%, 1.760 giờ mỗi FTE, 20/50/80%, 6 giờ mỗi tuần); mọi giả định khác có nhãn "giả định" và lý do; giá trị nào đổi so với mặc định thì ghi trong BRD kèm nguồn; giữ kịch bản thấp bị lỗ.
+Xong khi: Dùng đúng mặc định Phụ lục B (3 năm, 12%, 1.760 giờ mỗi FTE, 20/50/80%, 6 giờ mỗi tuần); mọi giả định khác có nhãn "giả định" và lý do; giá trị nào đổi so với mặc định thì ghi trong BRD kèm nguồn; giữ kịch bản thấp bị lỗ; chi phí biến đổi 200.000 ₫ mỗi merchant ở kịch bản cơ sở được tách thành hai phần cho rõ, không cộng thêm: chi phí AI (ước tính khoảng 54.000 ₫) và phần còn lại cho triển khai và hỗ trợ; tổng của mục 12 không đổi.
 ```
 
 ## PD-06 · [PD] BRD: chỉ số thành công và lợi ích kỳ vọng

@@ -63,9 +63,9 @@ FS-04,"[ENG-FS] Kho luồng duyệt: đề xuất, phê duyệt, chấp thuận,
 Đầu vào: docs/proposal/architecture.md mục 5.
 Kết quả: Bảng lưu đề xuất, phê duyệt, quyết định, chấp thuận và nhật ký kiểm toán chỉ ghi thêm.
 Xong khi: Hành động trên 1.000.000 ₫ hoặc có sửa sổ sách cần hai người khác nhau; cùng một người duyệt lần hai bị từ chối; nhật ký không sửa, không xóa được.",Kỹ sư fullstack,2026-12-14,2026-12-14,luồng duyệt,
-FS-05,[ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 300 USD,"Mục tiêu: Có khóa API hoạt động trước 14/12 để phần agent bắt đầu đúng ngày 17/12.
-Đầu vào: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5.
-Kết quả: Tài khoản Claude Console có khoảng 300 USD; khóa đặt trên máy của hai kỹ sư, không đưa vào repo.
+FS-05,[ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD,"Mục tiêu: Có khóa API hoạt động trước 14/12 để phần agent bắt đầu đúng ngày 17/12.
+Đầu vào: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5; docs/research/10-model-cost.md.
+Kết quả: Tài khoản Claude Console có khoảng 150 USD; khóa đặt trên máy của hai kỹ sư, không đưa vào repo.
 Xong khi: Một lời gọi thử thành công; tệp .env không nằm trong git; cả hai kỹ sư chạy được.",Kỹ sư fullstack,2026-12-12,2026-12-14,vận hành,
 PM-03,[PM] Gửi 5 câu hỏi làm rõ đề cho BTC và theo dõi trả lời,"Mục tiêu: Làm rõ sớm 5 điểm mà đề và bộ dữ liệu chưa nói rõ.
 Đầu vào: Đề xuất giải pháp (docs/proposal/proposal.md), mục 15.
@@ -104,9 +104,9 @@ FS-07,"[ENG-FS] Duyệt hai người, quyết định khi bằng chứng mâu th
 Kết quả: Luồng phê duyệt, bước quyết định của con người, bước chấp thuận và lịch sử trên giao diện.
 Xong khi: Luồng hai người duyệt chạy được với hai tài khoản demo; ca bằng chứng mâu thuẫn bắt buộc có người quyết định trước khi tạo đề xuất; khi chưa có chấp thuận thì API từ chối yêu cầu xem của phía ngân hàng (có kiểm thử); lịch sử hiện bản ghi nguồn và tên người duyệt. Mốc 16/12: trọn hành trình không AI.",Kỹ sư fullstack,2026-12-16,2026-12-16,luồng duyệt,
 PD-05,"[PD] Mô hình tài chính: CapEx, OpEx, lợi ích, ROI ba kịch bản","Mục tiêu: Phương án kinh doanh trung thực, dùng đúng tham số của đề.
-Đầu vào: docs/proposal/proposal.md mục 12; Phụ lục B của đề.
+Đầu vào: docs/proposal/proposal.md mục 12; Phụ lục B của đề; docs/research/10-model-cost.md (chi phí AI cho mỗi merchant).
 Kết quả: Bảng tính có CapEx, OpEx, lợi ích, ROI và NPV cho ba kịch bản thấp, cơ sở, cao.
-Xong khi: Dùng đúng mặc định Phụ lục B (3 năm, 12%, 1.760 giờ mỗi FTE, 20/50/80%, 6 giờ mỗi tuần); mọi giả định khác có nhãn ""giả định"" và lý do; giá trị nào đổi so với mặc định thì ghi trong BRD kèm nguồn; giữ kịch bản thấp bị lỗ.",Sản phẩm và marketing,2026-12-15,2026-12-16,tài chính,
+Xong khi: Dùng đúng mặc định Phụ lục B (3 năm, 12%, 1.760 giờ mỗi FTE, 20/50/80%, 6 giờ mỗi tuần); mọi giả định khác có nhãn ""giả định"" và lý do; giá trị nào đổi so với mặc định thì ghi trong BRD kèm nguồn; giữ kịch bản thấp bị lỗ; chi phí biến đổi 200.000 ₫ mỗi merchant ở kịch bản cơ sở được tách thành hai phần cho rõ, không cộng thêm: chi phí AI (ước tính khoảng 54.000 ₫) và phần còn lại cho triển khai và hỗ trợ; tổng của mục 12 không đổi.",Sản phẩm và marketing,2026-12-15,2026-12-16,tài chính,
 PM-12,[PM] Sơ đồ tuần tự (Sequence diagram),"Mục tiêu: Giám khảo thấy rõ thứ tự tương tác giữa các thành phần.
 Đầu vào: docs/proposal/architecture.md mục 3 và 4; sơ đồ To-Be (PM-05).
 Kết quả: Sơ đồ tuần tự bằng tiếng Anh (sản phẩm nộp số 6): người dùng, ứng dụng, bộ quy tắc, AI, bộ kiểm tra, dữ liệu, hệ thống giả lập.
@@ -124,9 +124,9 @@ PD-06,[PD] BRD: chỉ số thành công và lợi ích kỳ vọng,"Mục tiêu:
 Kết quả: Mục Success metrics and expected benefits của BRD, bằng tiếng Anh.
 Xong khi: Có chỉ số cho merchant (giờ đối soát tiết kiệm, tiền thu hồi) và cho ngân hàng (thời gian xử lý, số dư CASA, tỷ lệ rời bỏ, chi phí phục vụ); mỗi chỉ số có cách đo.",Sản phẩm và marketing,2026-12-17,2026-12-17,tài liệu,
 AI-05,"[ENG-AI] Agent điều tra: công cụ, vòng lặp, prompt, chạy hàng loạt","Mục tiêu: AI tự điều tra từng ngoại lệ, độc lập với bộ quy tắc.
-Đầu vào: docs/proposal/architecture.md mục 4; docs/proposal/agent-contracts.md.
-Kết quả: Sáu công cụ chỉ đọc gắn với một merchant; vòng lặp trên Messages API với mô hình claude-opus-5-5; agent viết tham chiếu chứ không viết con số; đầu ra có cấu trúc; có cache prompt; có phương án khi mô hình từ chối.
-Xong khi: Chạy thử 5 ca có lượng cache đọc lớn hơn 0; agent không được cho biết nguyên nhân hay số tiền của bộ quy tắc; tên, số điện thoại và nội dung tự do không vào prompt; lượt chạy đầy đủ 367 ngoại lệ đã được khởi chạy trong tối 18/12.",Kỹ sư AI và dữ liệu,2026-12-17,2026-12-18,agent,
+Đầu vào: docs/proposal/architecture.md mục 4; docs/proposal/agent-contracts.md; docs/research/10-model-cost.md.
+Kết quả: Sáu công cụ chỉ đọc gắn với một merchant; vòng lặp trên Messages API; quy tắc định tuyến chọn mô hình: claude-haiku-5-5 cho ca thông thường, claude-opus-5-5 cho ca khó và cho ca thông thường không qua được kiểm tra; agent viết tham chiếu chứ không viết con số; đầu ra có cấu trúc; có cache prompt; có phương án khi mô hình từ chối; danh sách 467 ca đánh giá (367 ngoại lệ và 100 đơn đối chứng: 50 đơn đang chờ, 50 đơn khớp) được chọn xong trước lượt chạy tối 18/12.
+Xong khi: Chạy thử 5 ca trên mỗi mô hình có lượng cache đọc lớn hơn 0; trên dữ liệu thật quy tắc định tuyến đánh dấu 49 trên 367 ngoại lệ là ca khó; một ca thông thường bị bộ kiểm tra từ chối thì được chạy lại đúng một lần trên mô hình mạnh; số token đo được của 20 ca đầu thay cho ước tính trong ghi chú 10; agent không được cho biết nguyên nhân hay số tiền của bộ quy tắc; tên, số điện thoại và nội dung tự do không vào prompt; lượt chạy đầy đủ đầu tiên đã được khởi chạy trong tối 18/12 và chạy qua đêm: cả 467 ca trên từng mô hình. Nếu thiếu thời gian thì bỏ mô hình thứ ba (claude-sonnet-5-5) trước, rồi đến việc tự chạy lại; khi đó ca thông thường không qua được kiểm tra sẽ chuyển cho người xử lý kèm bản nháp theo quy tắc.",Kỹ sư AI và dữ liệu,2026-12-17,2026-12-18,agent,
 FS-09,[ENG-FS] Tab Điều tra và chạy lại trực tiếp,"Mục tiêu: Cho thấy AI lập luận thế nào và có khớp với bộ quy tắc không.
 Đầu vào: Agent (AI-05); docs/proposal/architecture.md mục 4.6.
 Kết quả: Tab Điều tra trong hồ sơ đơn.
@@ -140,9 +140,9 @@ PD-09,[PD] Bảng điều khoản VPBank: phí đã công bố và các giả đ
 Kết quả: Một bảng (CSV) các điều khoản chấp nhận thanh toán của VPBank: dịch vụ, mức phí, phí tháng, ngưỡng miễn phí, nguồn, ngày, trạng thái ""đã công bố"" hoặc ""giả định"".
 Xong khi: Mỗi dòng ""đã công bố"" có đường dẫn nguồn và ngày hiệu lực 01/08/2026; thời gian tiền về, tệp đối soát và QR theo từng đơn được ghi là ""giả định""; kỹ sư AI và dữ liệu nạp được tệp mà không phải sửa.",Sản phẩm và marketing,2026-12-17,2026-12-18,phân tích,
 AI-06,[ENG-AI] Bộ đánh giá agent so với bộ quy tắc và đóng băng bảng số liệu,"Mục tiêu: Mức đồng thuận giữa AI và bộ quy tắc là một con số nêu được trong README và video. Đây là mức khớp với bộ quy tắc, không phải độ chính xác tuyệt đối.
-Đầu vào: docs/proposal/architecture.md mục 4.10.
-Kết quả: Báo cáo: tỷ lệ đồng thuận giữa agent và bộ quy tắc theo từng nguyên nhân; số đơn đang chờ bị đề xuất hành động (mục tiêu là 0); 100 đơn đối chứng (50 đơn đang chờ và 50 đơn khớp); bảng số liệu bản đóng băng cho tài liệu.
-Xong khi: Bộ đáp án chuẩn đạt 100%, phương án ""không làm gì"" bị đánh trượt; lượt chạy đầy đủ khởi chạy tối 18/12 đã hoàn tất và ghi ra báo cáo; bảng số liệu trong docs/generated/ được đóng băng và báo cho BA, sản phẩm và PM trong ngày 19/12. Riêng phần so sánh kênh do AI-07 bổ sung ngày 20/12.",Kỹ sư AI và dữ liệu,2026-12-19,2026-12-19,agent,
+Đầu vào: docs/proposal/architecture.md mục 4.10; docs/research/10-model-cost.md, mục What is measured next.
+Kết quả: Báo cáo: tỷ lệ đồng thuận giữa agent và bộ quy tắc theo từng nguyên nhân và theo từng mô hình (chạy một lần cả 467 ca trên claude-haiku-5-5, claude-sonnet-5-5 và claude-opus-5-5); chi phí và thời gian mỗi ca; tỷ lệ ca thông thường phải chạy lại; bảng định tuyến chốt theo kết quả đo; số đơn đang chờ bị đề xuất hành động (mục tiêu là 0); 100 đơn đối chứng (50 đơn đang chờ và 50 đơn khớp); bảng số liệu bản đóng băng cho tài liệu.
+Xong khi: Bộ đáp án chuẩn đạt 100%, phương án ""không làm gì"" bị đánh trượt; lượt chạy đầy đủ khởi chạy tối 18/12 đã hoàn tất và ghi ra báo cáo; bảng định tuyến chốt theo ba điều kiện cho từng nguyên nhân: mô hình nhỏ khớp với bộ quy tắc bằng claude-opus-5-5 hoặc chỉ kém một ca, không đề xuất hành động cho đơn đang chờ, và qua bộ kiểm tra không kém; kết quả định tuyến được ghép từ các lượt chạy đã lưu, không gọi thêm mô hình; chi phí đo được cho mỗi ngoại lệ được ghi cạnh con số ước tính 0,022 USD; bảng số liệu trong docs/generated/ được đóng băng và báo cho BA, sản phẩm và PM trong ngày 19/12. Riêng phần so sánh kênh do AI-07 bổ sung ngày 20/12.",Kỹ sư AI và dữ liệu,2026-12-19,2026-12-19,agent,
 FS-10,"[ENG-FS] Màn Khuyến nghị kênh, phương án VPBank, màn ngân hàng và chấp thuận","Mục tiêu: Khuyến nghị kênh cho từng merchant, trung thực về VPBank.
 Đầu vào: Khuyến nghị kênh (AI-07); docs/proposal/proposal.md mục 10; docs/proposal/architecture.md mục 7.
 Kết quả: Màn khuyến nghị, khối so sánh VPBank, màn dành cho nhân viên ngân hàng, bước chấp thuận.
