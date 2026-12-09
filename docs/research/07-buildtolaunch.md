@@ -57,7 +57,7 @@ Read from the platform on 10 December 2026.
 - **The week's goal:** set with the button **Đặt mục tiêu** in the goal panel (**Mục tiêu**) of the tasks tab.
 - **Space settings (Cài đặt):** three parts, general (**Chung**), **Beamy** and **GitHub**. The general part holds the name, the address, a one-line introduction (**Một câu giới thiệu**), a longer description (**Mô tả**) and a save button (**Lưu thay đổi**). The introduction and the description were empty on 10 December.
 - **The week's main tasks:** the platform's start-up checklist says up to three tasks can be pinned to the top of the list for the week.
-- **Member areas:** on the members tab, each member's area is set with the button **Sửa mảng phụ trách**.
+- **Member areas:** on the members tab, each member's area is changed with the button **Sửa mảng phụ trách**, or set for the first time with **+ Chọn mảng phụ trách**.
 - **Help:** the button **Nhờ Hack4Biz giúp** sits in a panel named **Đang gặp vướng mắc?** on the tasks tab, next to a second button for asking the community (**Hỏi cộng đồng**).
 
 **State on 10 December 2026, later the same day:** the board was empty and no weekly goal was set.

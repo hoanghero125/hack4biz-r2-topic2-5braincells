@@ -30,7 +30,7 @@ Toàn bộ 51 việc nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-ta
 | # | Việc | Ai làm | Ở đâu |
 |---|---|---|---|
 | 1 | Điền ô "Một câu giới thiệu": nhóm làm gì, cho ai. Bấm "Lưu thay đổi" | PM | Cài đặt → Chung |
-| 2 | Đặt mảng phụ trách cho cả 5 thành viên, đúng với bảng vai trò ở mục 2 | PM | Tab Thành viên → nút "Sửa mảng phụ trách" |
+| 2 | Đặt mảng phụ trách cho cả 5 thành viên, đúng với bảng vai trò ở mục 2 | PM | Tab Thành viên → nút "Sửa mảng phụ trách", hoặc "+ Chọn mảng phụ trách" với thành viên chưa có mảng |
 | 3 | Kiểm tra có 1 đến 2 Quản lý ngoài Chủ Space | PM | Tab Thành viên |
 | 4 | Bấm "Từ chối" cho từng việc trong mục "Beamy đề xuất 4 việc, chờ bạn duyệt". Không bấm "Chấp nhận cả 4" hay "Thêm cả 4" | PM | Tab Việc → chế độ xem Bảng |
 | 5 | Đặt mục tiêu tuần 1 (câu chữ ở mục 6). Phải làm trước khi cả nhóm nhập việc | PM | Tab Việc → khung Mục tiêu → "Đặt mục tiêu" |
