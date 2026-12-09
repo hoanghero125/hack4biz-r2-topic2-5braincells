@@ -464,7 +464,7 @@ Today is Thursday 10 December. There are 13 days, two engineers, and no spare da
 | Product and marketing | The focus decision, wireframes (first and final), the market and metrics sections of the BRD, the VPBank terms table, the financial case, the slides |
 | Business analyst | The requirements traceability table, the rest of the BRD and its assembly, use cases and user stories, the final check of every document against the generated figures |
 
-Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates, description and completion test, ready to enter on the board. The guide to how the team uses the board is `docs/team/README.md`. Both are in Vietnamese.
+Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates, description and acceptance criteria. The same tasks are on the board, each assigned to its owner. The guide to how the team uses the board is `docs/team/README.md`. Both are in Vietnamese.
 
 ### What is outside the plan, and what to cut first
 
@@ -492,7 +492,7 @@ Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates
 
 ### What the organisers expect on BuildToLaunch
 
-- **Each member enters their own tasks on the board** from their role sheet in `docs/team/tasks/`, after the project manager has set the week's goal.
+- **All 51 tasks are on the board,** entered from the role sheets in `docs/team/tasks/` and assigned to their owners. Each member keeps the status of their own tasks up to date.
 - **Two updates a week** and **a retro every week**. We suggest updates on Tuesday and Friday.
 - **Every task is on the board before its work starts**, so its branch takes the board's name and the board can follow the pull request. This needs the Space connected to the repository first. Whether the board follows pull requests into `develop` is checked with the first one.
 - **Workshop on Monday 14 December**, listed at 19:00 with the time still to be confirmed. By then the engine and the first causes will be working, which is a good thing to show.
@@ -554,7 +554,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | 4 | **Arrange an Anthropic API key with about USD 150 of credit by 14 December.** No key is set on the build machine today | Fullstack engineer |
 | 5 | **Confirm the focus** in section 5, or change it | Product and marketing |
 | 6 | **Send the five questions in section 15** to the organisers, and ask in the same message whether the platform's help button is the official Q&A channel | Project manager |
-| 7 | **Enter the tasks on the board,** each member from their own sheet in `docs/team/tasks/` | Everyone |
+| 7 | **Check your own tasks on the board** against your sheet in `docs/team/tasks/`, and keep their status up to date | Everyone |
 
 ## Where the evidence is
 
