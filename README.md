@@ -4,7 +4,7 @@ Team 5braincells' entry for **Hack4Biz Season 1, Round 2, Topic 2: AI Merchant R
 
 The challenge: use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across collection channels, and act on it responsibly, while creating sustainable value for both merchants and their bank.
 
-- **Status:** research done, solution proposed. There is no product code yet; building starts once the proposal is approved.
+- **Status:** research done, solution proposed. The Appendix A engine exists: it loads the data package and computes each order's contractual net and expected payout date. The rest of the proposal is not built yet.
 - **Submission deadline:** 23:59, 23 December 2026.
 
 ## What is here
@@ -32,6 +32,21 @@ The data package is not committed to this repository. Each person places their o
 2. Unzip it into `assignment/dataset/`, so that this file exists:
    `assignment/dataset/ai-merchant-revenue-assurance/README.md`
 3. Check your copy against the checksums in [`assignment/README.md`](assignment/README.md).
+
+## Install and run the engine
+
+Needs [uv](https://docs.astral.sh/uv/) and Node.
+
+```bash
+npm run setup
+export MRA_DATA_DIR=<absolute path to the package folder>   # or pass --data <folder> to each command
+npm test          # data tests are skipped, with a notice, when the package is absent
+npm run lint
+npm run check     # first line: PRACTICE SET GATE: net 50 of 50, date 50 of 50
+uv run --project backend mra forecast --out <file>
+```
+
+`.npmrc` silences npm's own messages so that `npm run check` prints the gate line first; add `--loglevel=notice` to see them. `mra` does not read `.env`. The package folder is the one that holds `data/`, `reference/` and `practice_set/`. The project rules are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Working agreement
 

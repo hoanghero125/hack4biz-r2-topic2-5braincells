@@ -254,6 +254,7 @@ The reading of Appendix A in [`../research/03-payout-rules.md`](../research/03-p
 - **Which capture:** among payments with status `success`, or `collected_by_carrier` for COD, the earliest by completion time, falling back to initiation time. If two captures tie on time and the choice would change the contract row or the result, the order is flagged for review; nothing is resolved by position in the file or by comparing identifiers.
 - **Contract row:** the row for that merchant and provider in force on the transaction date. Where two rows are in force (card), the row whose fee equals a fee actually charged; otherwise the domestic row, and the forecast carries `ASSUMED_CARD_RAIL`. That label follows the figure into the exposure, the totals, the screens and the agent's fact sheet.
 - **Clock:** the capture's completion time, falling back to initiation; the order time for COD.
+- **When a figure cannot be given,** the order has no contractual net and no date, and carries the reason: no payment, no capture, a COD order awaiting delivery, two captures tied on time, no contract row in force, overlapping contract rows that the card rule does not settle, or a reference shared by two orders. A payment with a blank reference is linked to no order. None of these is resolved by position in a file.
 - **Held payments:** no contractual figure. A projected net and date are computed with the same functions and carry `PROJECTION`.
 - **Gross receivable** for any ratio is seller basis plus platform subsidy plus customer shipping, from the order's own fields. The sub-ledger's invoice column is evidence about the books, never an input to entitlement.
 
@@ -265,7 +266,7 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 |---|---|---|---|
 | Cut-off date | 2 December 2026 | Binding | Appendix A |
 | Business days | Monday to Friday except 2 September 2026 | Binding | Appendix A |
-| Grace | Read per provider from `sla_policies.csv` (1 everywhere) | Binding | Appendix A |
+| Grace | 1 business day, held as a parameter; a test checks that it equals every provider's grace in `sla_policies.csv` | Binding | Appendix A |
 | SLA and cut-off hour | From the contract row | Binding | Contract file; a test checks it agrees with `sla_policies.csv` |
 | Rounding | Half up to whole VND | Binding | Case and package |
 | Card rail fallback | Domestic, labelled an assumption | Binding | Appendix A |
