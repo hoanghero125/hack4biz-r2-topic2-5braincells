@@ -1,0 +1,178 @@
+# Hướng dẫn làm việc của nhóm trên BuildToLaunch
+
+Tài liệu này là cách cả nhóm dùng BuildToLaunch trong Vòng 2. Bảng việc đang trống, nên nhóm nhập lại từ đầu theo đúng kế hoạch.
+
+Vì sao cần làm cẩn thận: Space của nhóm thuộc tổ chức Hack4Biz, nên các cố vấn của ban tổ chức (BTC) đọc được toàn bộ việc, cập nhật và retro của nhóm.
+
+Các tên nút và tên ô trong tài liệu này được chép từ nền tảng ngày 10/12/2026.
+
+## 1. Bốn việc BTC yêu cầu
+
+1. Đăng cập nhật ít nhất hai lần mỗi tuần.
+2. Giữ bảng việc đúng với thực tế.
+3. Viết retro mỗi tuần.
+4. Bấm "Nhờ Hack4Biz giúp" ngay khi bị vướng.
+
+## 2. Vai trò trong nhóm
+
+| Vai trò | Phụ trách | Tờ việc |
+|---|---|---|
+| Quản lý dự án (PM) | Space và bảng việc, mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be, sơ đồ tuần tự, câu hỏi cho BTC, video, rà soát và nộp bài | [tasks/pm.md](tasks/pm.md) |
+| Kỹ sư fullstack (chủ repo) | API, giao diện, luồng phê duyệt và nhật ký, tab điều tra, tài liệu API; kết nối Space với repo; chuẩn bị API key | [tasks/ky-su-fullstack.md](tasks/ky-su-fullstack.md) |
+| Kỹ sư AI và dữ liệu | Bộ quy tắc tính toán, nguyên nhân và số tiền chênh lệch, bộ chỉ số, bộ kiểm tra đầu ra, agent, đánh giá, khuyến nghị kênh, tài liệu prompt | [tasks/ky-su-ai-du-lieu.md](tasks/ky-su-ai-du-lieu.md) |
+| Sản phẩm và marketing | Chốt nhóm người dùng, wireframe bản đầu và bản cuối, phần thị trường và chỉ số của BRD, bảng điều khoản VPBank, mô hình tài chính, slide | [tasks/san-pham-marketing.md](tasks/san-pham-marketing.md) |
+| Phân tích nghiệp vụ (BA) | Bảng truy vết yêu cầu, các phần còn lại của BRD và ghép BRD, use case và user story, đối chiếu số liệu | [tasks/ba.md](tasks/ba.md) |
+
+Toàn bộ 51 việc nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-tasks.csv).
+
+## 3. Thiết lập Space (làm một lần, ngày 10/12, theo đúng thứ tự)
+
+| # | Việc | Ai làm | Ở đâu |
+|---|---|---|---|
+| 1 | Điền ô "Một câu giới thiệu": nhóm làm gì, cho ai. Bấm "Lưu thay đổi" | PM | Cài đặt → Chung |
+| 2 | Đặt mảng phụ trách cho cả 5 thành viên, đúng với bảng vai trò ở mục 2 | PM | Tab Thành viên → nút "Sửa mảng phụ trách" |
+| 3 | Kiểm tra có 1 đến 2 Quản lý ngoài Chủ Space | PM | Tab Thành viên |
+| 4 | Bấm "Từ chối" cho từng việc trong mục "Beamy đề xuất 4 việc, chờ bạn duyệt". Không bấm "Chấp nhận cả 4" hay "Thêm cả 4" | PM | Tab Việc → chế độ xem Bảng |
+| 5 | Đặt mục tiêu tuần 1 (câu chữ ở mục 6). Phải làm trước khi cả nhóm nhập việc | PM | Tab Việc → khung Mục tiêu → "Đặt mục tiêu" |
+| 6 | Kết nối repo GitHub của nhóm với Space | Kỹ sư fullstack | Cài đặt → GitHub → "Kết nối GitHub" |
+
+Câu giới thiệu gợi ý: "5 braincells xây dựng một AI agent giúp người bán hàng nhỏ biết tiền từng đơn đã về đủ chưa, vì sao lệch và cần làm gì, cho Hack4Biz Vòng 2, Chủ đề 2 (VPBank)."
+
+Bước 5 phải đi trước việc nhập: ô "Tính vào mục tiêu tuần này" của mỗi việc bị khóa khi tuần chưa có mục tiêu.
+
+## 4. Tạo việc: mỗi người tự nhập việc của mình
+
+Mỗi thành viên mở tờ việc của vai trò mình và tạo từng việc theo ba bước:
+
+1. Bấm **Việc mới**, dán tiêu đề vào ô "Việc mới", bấm **Thêm**.
+2. Mở việc vừa tạo.
+3. Điền các ô theo bảng dưới đây.
+
+| Ô trên BuildToLaunch | Điền gì |
+|---|---|
+| Tiêu đề | Chép nguyên văn tiêu đề trong tờ việc, kể cả phần trong ngoặc vuông như [PM], [ENG-FS], [ENG-AI], [PD], [BA] |
+| Mô tả | Dán nguyên khối bốn dòng: Mục tiêu, Đầu vào, Kết quả, Xong khi |
+| Người phụ trách | Đánh dấu "Giao cho" tên mình. Việc ghi "đồng phụ trách" thì đánh dấu cả hai kỹ sư |
+| Ngày bắt đầu và Hạn | Theo tờ việc, năm 2026 |
+| Nhãn | Theo tờ việc |
+| Việc nhỏ | Nhập từng dòng trong mục "Việc nhỏ" của tờ việc, nếu có |
+| Tính vào mục tiêu tuần này | Đánh dấu cho các việc có hạn trong tuần hiện tại |
+
+Quy tắc:
+
+- **Một việc, một kết quả.** Không gộp nhiều việc vào một mục. Việc không có trong tờ việc thì báo PM trước khi tạo.
+- **Không đổi tiêu đề.** Tiêu đề thống nhất giúp cả nhóm và cố vấn tìm việc nhanh.
+- **Hạn là ngày việc phải xong, không phải ngày bắt đầu làm.** Nếu thấy không kịp, báo PM trước hạn ít nhất một ngày và ghi lý do vào việc đó.
+- **Tài liệu nộp bài viết bằng tiếng Anh.** Tiêu đề và mô tả việc viết bằng tiếng Việt.
+- **Nhập tay, không dùng nút "Nhập việc".** Nút này nhận danh sách dán vào hoặc tệp CSV, TSV, Trello JSON, Excel, nhưng chỉ nhận ba cột: Tiêu đề, Ghi chú, Trạng thái. Người phụ trách, ngày và nhãn vẫn phải đặt tay cho từng việc.
+
+## 5. Vòng đời của một việc
+
+Bảng có bốn cột trạng thái.
+
+| Trạng thái | Nghĩa là | Ai chuyển |
+|---|---|---|
+| Chưa bắt đầu | Đã lên kế hoạch, chưa làm | Mặc định khi tạo |
+| Đang làm | Đã bắt đầu | Người phụ trách |
+| Chờ duyệt | Đã có kết quả, cần một người khác xem | Người phụ trách |
+| Hoàn thành | Đạt đúng dòng "Xong khi" trong mô tả | Người xem lại |
+
+Việc có code:
+
+1. Tạo việc trên bảng **trước** khi bắt đầu làm.
+2. Dùng đúng tên nhánh mà bảng cấp cho việc đó. Tên nhánh chỉ hiện sau khi Space đã kết nối với repo.
+3. Pull request trỏ vào nhánh `develop`.
+4. Mỗi pull request cần một người khác trong nhóm xem trước khi merge.
+
+Theo hướng dẫn của nền tảng, mở pull request trên nhánh của việc thì việc tự chuyển sang "Đang làm", merge thì tự chuyển sang "Hoàn thành", còn chỉ đẩy code (push) thì không đổi trạng thái. Nhóm chưa kiểm tra nền tảng có theo dõi pull request vào nhánh `develop` hay không. Kỹ sư fullstack kiểm tra bằng pull request đầu tiên (việc FS-01) và ghi kết quả vào mục này. Cho đến lúc đó, mỗi người tự chuyển trạng thái bằng tay.
+
+Việc tài liệu: đặt tệp vào Dumper, gắn tệp vào việc bằng nút "Gắn từ Dumper", chuyển việc sang "Chờ duyệt" và nhắn người xem lại.
+
+## 6. Nhịp làm việc
+
+### Mục tiêu tuần
+
+| Tuần | Đặt ngày | Mục tiêu |
+|---|---|---|
+| 1 (đến 13/12) | 10/12 | Chốt đề xuất giải pháp; engine Phụ lục A đạt 50/50; wireframe và khung BRD xong |
+| 2 (14–20/12) | 14/12 | Chạy trọn hành trình không cần AI vào 16/12; lượt chạy agent đầy đủ đầu tiên vào tối 18/12; BRD và slide có bản nháp đầy đủ |
+| 3 (21–23/12) | 21/12 | Chốt commit nộp bài ngày 21/12, quay video ngày 22/12, nộp trước 15:00 ngày 23/12 |
+
+Nền tảng cho ghim tối đa 3 việc chính của tuần lên đầu danh sách. PM ghim ba việc gắn với mục tiêu tuần.
+
+### Cập nhật: thứ Ba và thứ Sáu
+
+PM đăng ở tab Cập nhật vào các ngày 11/12, 15/12, 18/12 và 22/12. Mỗi thành viên gửi PM phần của mình trước 18:00 ngày đăng. Mẫu:
+
+```text
+Cập nhật ngày …/12
+
+Đã xong: <việc và kết quả, kèm tên việc hoặc pull request>
+Đang làm: <việc và hạn>
+Vướng mắc: <vướng gì, cần ai giúp; ghi "không có" nếu không vướng>
+Mốc tiếp theo: <mốc và ngày>
+```
+
+### Retro: cuối mỗi tuần
+
+PM ghi ba cột của mục "Retro hằng tuần" ở cuối tab Việc vào các ngày 13/12, 20/12 và 23/12, sau khi hỏi ý cả nhóm.
+
+| Cột | Ghi gì |
+|---|---|
+| Bớt lại | Điều làm chậm nhóm trong tuần, nêu cụ thể |
+| Làm nhiều hơn | Điều đã giúp nhóm đi nhanh hoặc đúng hơn |
+| Giữ nguyên | Điều đang ổn, không cần đổi |
+
+Mỗi cột ít nhất một ý, gắn với một việc hoặc một con số.
+
+### Workshop giữa vòng
+
+Thứ Hai 14/12. Nền tảng ghi 19:00 và giờ còn chờ BTC xác nhận. Vào trang Hack4Biz → thẻ Round 2 → "Mở". Cả 5 người bấm "Tôi tham gia" trước buổi và "Điểm danh" khi buổi bắt đầu.
+
+## 7. Khi bị vướng
+
+- Bấm **Nhờ Hack4Biz giúp** trong khung "Đang gặp vướng mắc?" ở tab Việc. Chọn "Một vướng mắc" khi có việc đang chặn nhóm, hoặc "Một yêu cầu" khi nhóm cần thêm thông tin. Viết một đến hai câu, nêu rõ cần gì và trước ngày nào.
+- **Nền tảng không gửi thông báo khi có người trả lời.** Người hỏi phải mở lại trang để xem. PM kiểm tra mỗi ngày một lần.
+- Hỏi sớm. Đừng chờ đến khi việc đã trễ.
+- Nhóm chưa biết nút này có phải kênh hỏi đáp chính thức của BTC hay không. PM hỏi luôn điều đó trong lần gửi đầu tiên.
+
+Năm câu hỏi cần gửi BTC ngay (việc PM-03):
+
+1. Với các thanh toán bị gắn nhầm đơn, tên người trả khớp với đơn mà hệ thống bán hàng đã gắn, còn mã phía cổng thanh toán lại chỉ sang đơn khác. Có nên tiếp tục tin mã phía cổng không?
+2. Với đơn thẻ không xác định được là thẻ nội địa hay quốc tế, Phụ lục A nói tính theo phí nội địa nhưng bộ luyện tập để trống số tiền. Cách nào đúng?
+3. Thanh toán đang bị giữ hoặc trả thiếu không có ngày tiền về trong bộ luyện tập. Nhóm có được dùng ngày dự kiến tự đặt không?
+4. Hạn nộp chính xác và định dạng nộp sẽ được công bố ở đâu?
+5. Bản ghi các làm rõ (clarifications log) được công bố ở đâu, và đã có nội dung nào chưa?
+
+## 8. Dumper: lưu gì ở đây
+
+- Ghi chú các buổi họp và buổi workshop.
+- Bản ghi câu trả lời của BTC.
+- Các tệp tài liệu đang soạn (BRD, slide, sơ đồ) khi cần cả nhóm xem.
+
+Không lưu ở đây: khóa API, mật khẩu, và bộ dữ liệu của BTC.
+
+## 9. Những điều không làm
+
+- Không để việc ở "Đang làm" khi chưa bắt đầu, và không chuyển sang "Hoàn thành" khi chưa đạt dòng "Xong khi".
+- Không chấp nhận hàng loạt các việc do Beamy đề xuất.
+- Không đăng tên, số điện thoại của người mua hay số tài khoản từ bộ dữ liệu lên bất kỳ đâu trên nền tảng.
+- Không gõ số liệu vào tài liệu theo trí nhớ. Số liệu lấy từ bảng số liệu sinh từ mã.
+
+## 10. Các mốc chính
+
+| Ngày | Mốc |
+|---|---|
+| 10/12 | Duyệt đề xuất giải pháp; thiết lập Space; mỗi người nhập việc của mình |
+| 11/12 | Engine Phụ lục A đạt 50/50; chốt nhóm người dùng; RTM bản 1; sơ đồ As-Is |
+| 12/12 | Wireframe xong; hợp đồng API cố định |
+| 14/12 | Tổng số khớp với nghiên cứu; có API key; workshop giữa vòng |
+| 16/12 | Chạy trọn hành trình không cần AI |
+| 18/12 | Lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
+| 19/12 | Đóng băng bảng số liệu cho tài liệu, trừ phần so sánh kênh |
+| 20/12 | Phần so sánh kênh được bổ sung vào bảng số liệu trước 15:00; ngừng thêm tính năng; BRD và slide bản cuối |
+| 21/12 | Commit nộp bài; đối chiếu mọi tài liệu với bảng số liệu; wireframe bản cuối |
+| 22/12 | Quay video |
+| 23/12 | Nộp trước 15:00; hạn chót 23:59 |
+
+Chi tiết về giải pháp nằm ở [đề xuất giải pháp](../proposal/proposal.md) (tiếng Anh) và [bản tóm tắt tiếng Việt](../proposal/tom-tat-de-xuat.md).

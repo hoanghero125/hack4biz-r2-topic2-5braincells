@@ -4,7 +4,7 @@ Team 5braincells' entry for **Hack4Biz Season 1, Round 2, Topic 2: AI Merchant R
 
 The challenge: use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across collection channels, and act on it responsibly, while creating sustainable value for both merchants and their bank.
 
-- **Status:** study and research. There is no product code yet.
+- **Status:** research done, solution proposed. There is no product code yet; building starts once the proposal is approved.
 - **Submission deadline:** 23:59, 23 December 2026.
 
 ## What is here
@@ -12,12 +12,17 @@ The challenge: use AI to help Vietnamese merchants know what they should have re
 | Path | Contents |
 |---|---|
 | [`assignment/`](assignment/) | The official case study and, on your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
-| [`docs/research/`](docs/research/) | Study notes: the assignment, the dataset, the verified payout rules, the demo situations, the first scan of exceptions, the decisions made so far, and how the team works on BuildToLaunch |
+| [`docs/research/`](docs/research/) | Study notes: the assignment, the dataset, the verified payout rules, the demo situations, the dataset study, the market research, the decisions made so far, and how the team works on BuildToLaunch |
+| [`docs/proposal/`](docs/proposal/) | The solution proposal: what we build, for whom, how it works, and the plan to the deadline. With it: a Vietnamese summary, the detailed design and the agent's contracts |
+| [`docs/team/`](docs/team/) | In Vietnamese: how the team works on the BuildToLaunch board, and each role's tasks with dates and completion tests |
+| [`research/dataset-study/scripts/`](research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
 
 ## Start here
 
 1. [`assignment/README.md`](assignment/README.md): what the organisers provided and which source wins when two disagree.
-2. [`docs/research/README.md`](docs/research/README.md): the index of the study notes, in reading order.
+2. [`docs/proposal/proposal.md`](docs/proposal/proposal.md): the solution proposal. A Vietnamese summary is in [`tom-tat-de-xuat.md`](docs/proposal/tom-tat-de-xuat.md).
+3. [`docs/research/README.md`](docs/research/README.md): the index of the study notes, in reading order.
+4. [`docs/team/README.md`](docs/team/README.md): the team's working guide and task sheets, in Vietnamese.
 
 ## Putting the dataset in place
 
