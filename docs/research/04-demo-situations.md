@@ -90,11 +90,29 @@ Buyer names and phone numbers are left out of this note on purpose.
 
 **Why it matters:** on the surface this order looks the same as situation 1: the same merchant, a COD order, remittance `pending`, an open receivable. Only the date rule separates them. Presenting this order as a loss is one of the errors the case says materially reduces marks.
 
-## Situation 4: team-selected
+## Situation 4: bookkeeping — ORD-02095, MCH-030 (team-selected)
 
 The case asks for a situation that shows our segment or what makes the solution different, for example conflicting identifiers, a household business or a book-versus-payout difference.
 
-**Decided so far:** it will be a household business (see [06-decisions.md](06-decisions.md)). **Not yet chosen:** which merchant and which order. Candidates should come from the full investigation of the data, not from a first impression.
+**Chosen:** ORD-02095, a household business selling on its own website, paid through MoMo. The three fixed orders show a loss, an excess and a delay. This one adds the fourth kind of difference the case names, a bookkeeping issue, on our focus segment and channel. It is decision D-14 in [06-decisions.md](06-decisions.md), and its full record trail is in section G of [08-dataset-study.md](08-dataset-study.md).
+
+**What the records show**
+
+- The provider's fee on the payout is VND 25,170, which is 150 bps of the amount paid. That is the contract rate in force since 15 October 2026.
+- The books recorded a fee of VND 18,458, which is the superseded 110 bps rate.
+- The difference, VND 6,712, sits as an open receivable. The money received is exactly what the contract provides.
+
+**Finding:** root cause `STALE_FEE_SCHEDULE`, loss stage "accounting", default owner `merchant_finance`. Open exposure 0: no money is missing.
+
+**Proposed action:** correct the books to the contract rate and update the fee table the books use. No claim to the provider, which charged correctly. Because the books change, two named approvers are required.
+
+**Why it matters:** an open amount on a MoMo order after 15 October has two possible explanations, a provider overcharge or books on the old rate, and they call for opposite actions. Only the contract in force on the transaction date tells them apart. 15 orders in the dataset are in this position, and 15 others really are overcharged.
+
+## Edge case: conflicting identifiers — ORD-01482 and ORD-01483, MCH-031
+
+One MoMo payment of VND 1,918,000 (PAY-001484). The merchant's system links it to ORD-01482. The gateway's order reference and the payout line name ORD-01483. The payer's name matches the customer of ORD-01482. Both orders are delivered, for the same amount, to different customers.
+
+Whichever reading is right, the bank received one payment and one delivered sale of VND 1,918,000 is unpaid. The link follows the gateway reference, as the data package says. The finding is marked as conflicting evidence and goes to human review, and no customer is to be contacted until a person confirms which order is unpaid. Eight payments in the dataset are like this, and this is the only one on the own-website channel. See section D10 of [08-dataset-study.md](08-dataset-study.md).
 
 ## The two merchant views
 

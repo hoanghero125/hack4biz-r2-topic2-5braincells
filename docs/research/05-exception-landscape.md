@@ -2,6 +2,8 @@
 
 Source: one exploratory pass over all 2,400 orders on 9 December 2026.
 
+**Superseded by [08-dataset-study.md](08-dataset-study.md)**, which classifies every order with tested rules and corrects this scan's figures (for example, held payments are sized at net, and mis-linked pairs carry exposure). This note is kept as the record of the first pass.
+
 **Status: preliminary.** This scan was written quickly to see where differences and money sit. Its rules are a first draft, its money figures use simplified sizing, and it has been spot-checked independently but not fully re-derived (see weakness 10). Use it for orientation only. It does not replace a full investigation of each root cause, and none of its numbers should be quoted in a deliverable until they are reproduced by tested code.
 
 The dataset seeds each kind of exception on purpose and at a higher rate than real life. These counts say nothing about how common each problem is in the market.

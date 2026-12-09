@@ -1,0 +1,87 @@
+# Tóm tắt đề xuất giải pháp
+
+Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Ngày 10/12/2026. Chưa có phần nào của sản phẩm được xây dựng; việc xây dựng bắt đầu sau khi đề xuất được duyệt.
+
+## Chúng ta xây dựng gì
+
+Tên tạm: **Tiền Về**. Một sản phẩm web có AI agent. Với từng đơn hàng, sản phẩm tính số tiền người bán lẽ ra phải nhận và ngày tiền phải về, so với số thực nhận, rồi xếp mỗi chênh lệch vào một trong bốn loại:
+
+| Loại | Nghĩa là | Việc cần làm |
+|---|---|---|
+| Chậm | Tiền còn trong hạn tiền về theo hợp đồng | Chờ, không làm gì |
+| Mất hoặc có nguy cơ mất | Người bán đang thiếu tiền | Khiếu nại, có bằng chứng |
+| Thừa | Người bán đang giữ tiền của khách | Hoàn lại |
+| Sai sổ | Tiền đúng, sổ sai | Sửa sổ |
+
+Với mỗi chênh lệch, sản phẩm nêu nguyên nhân, số tiền, ai nên xử lý và cần ai duyệt. Sản phẩm chỉ đề xuất, không tự chuyển tiền và không tự ghi sổ.
+
+## Cho ai
+
+Người bán nhỏ không có kế toán riêng, trước hết là hộ kinh doanh, bán qua cửa hàng online của chính mình (website, mạng xã hội) và thu bằng COD, QR, chuyển khoản, ví điện tử, thẻ.
+
+Lý do: từ năm 2026 hộ kinh doanh bỏ thuế khoán và phải kê khai doanh thu thực; cả ba đơn demo bắt buộc và hai merchant demo đều thuộc kênh này; đây cũng là nơi tiền rời khỏi tầm nhìn của ngân hàng vì nằm ở hãng vận chuyển và ví.
+
+Điểm yếu cần nói thẳng trong BRD: chưa có nguồn nào đo quy mô nhóm người bán này, và ngân hàng không nhìn thấy tiền COD. Vì thế nhóm không giới thiệu sản phẩm như một dịch vụ phụ thuộc vào việc ngân hàng đã nắm dòng tiền thu của merchant. Nhóm giới thiệu nó như cách để VPBank thu hút merchant và hiểu merchant hơn: sản phẩm đối soát mọi dữ liệu merchant đưa vào, chỉ ra mỗi kênh thật sự tốn bao nhiêu và tiền về nhanh hay chậm, rồi khuyến nghị chuyển dòng tiền thu sang những kênh mà ngân hàng nhìn thấy được.
+
+## Vì sao có thể thắng
+
+1. **Số đúng và kiểm chứng được.** Cách đọc Phụ lục A của nhóm tái lập được 50/50 đơn luyện tập, trong đó một đơn thẻ không xác định được là nội địa hay quốc tế được để trống, giống bộ luyện tập. Việc phân loại 2.400 đơn đã được làm hai lần bằng hai phần logic viết riêng, và hai kết quả khớp nhau từng đơn (ghi chú nghiên cứu 08).
+2. **Không báo động giả.** 220 đơn chỉ đang chờ. Coi tiền đang trên đường về là thất thoát là một trong ba lỗi bị trừ điểm nặng.
+3. **AI dùng đúng chỗ và bị kiểm soát.** Bộ quy tắc tính mọi con số. AI tự điều tra từng ngoại lệ mà không được biết kết luận của bộ quy tắc, rồi hai bên được so với nhau: khớp nghĩa là bằng chứng đã được đọc hai lần, lệch thì chuyển cho người quyết định. Tỷ lệ khớp đo mức đồng thuận với bộ quy tắc, không phải độ chính xác tuyệt đối. Một bộ kiểm tra chặn mọi đầu ra của AI có con số tự gõ hoặc gọi tiền đang chờ là mất.
+4. **Trung thực về VPBank.** VPBank có công bố biểu phí chấp nhận thanh toán (hiệu lực 01/08/2026), nên phần so sánh dùng số thật có nguồn và ngày. Những gì VPBank chưa công bố được ghi là giả định.
+
+## Kết quả nghiên cứu dữ liệu
+
+| Nhóm | Số đơn | Số tiền (₫) |
+|---|---:|---:|
+| Khớp | 1.813 | 0 |
+| Đang chờ, không cần làm gì | 220 | 0 |
+| Ngoại lệ | 367 | Người bán còn thiếu 62.569.719; đang giữ thừa của khách 17.436.254 |
+
+Trong số tiền còn thiếu có ba phần phải ghi nhãn: 7.419.000 là tạm tính (8 cặp đơn gắn nhầm thanh toán, chờ người xác nhận), 10.560.034 là dự kiến (thanh toán bị giữ, theo quy tắc riêng của nhóm) và 85.128 dựa trên giả định rằng thẻ là thẻ nội địa.
+
+## Bốn tình huống demo
+
+| # | Đơn | Loại | Sản phẩm kết luận |
+|---|---|---|---|
+| 1 | ORD-00047 (bắt buộc) | Có nguy cơ mất | Hãng vận chuyển đã thu COD, quá hạn chưa nộp. Khiếu nại 418.460 ₫ sau phí. Một người duyệt |
+| 2 | ORD-00373 (bắt buộc) | Thừa, tiền của khách | Khách bị trừ hai lần 931.000 ₫. Đề xuất hoàn 931.000 ₫, ưu tiên cao nhất. Hai người duyệt vì có sửa sổ |
+| 3 | ORD-02186 (bắt buộc) | Chậm | COD còn trong hạn (dự kiến 02/12, ân hạn đến 03/12). Không làm gì, xem lại sau 03/12 |
+| 4 | ORD-02095 (nhóm chọn) | Sai sổ | Hộ kinh doanh, website riêng. MoMo thu đúng phí mới, sổ vẫn ghi phí cũ. Sửa sổ, không khiếu nại MoMo. Hai người duyệt |
+
+Tình huống biên tiêu biểu: ORD-01482 và ORD-01483, một thanh toán mà hệ thống bán hàng và cổng thanh toán gắn vào hai đơn khác nhau. Sản phẩm nêu rõ bằng chứng mâu thuẫn, chuyển cho người quyết định và không đề xuất liên hệ khách nào trước khi có xác nhận.
+
+## Công nghệ
+
+Python và FastAPI cho phần lõi, agent và API; tiền là số nguyên VND; React cho giao diện song ngữ Việt và Anh; mô hình `claude-opus-5-5` qua API của Anthropic, chi phí ước tính khoảng 300 USD đến hạn nộp. Sản phẩm vẫn chạy trọn hành trình khi không có API key, ở chế độ chỉ dùng quy tắc.
+
+## Kế hoạch
+
+| Ngày | Mốc |
+|---|---|
+| 11/12 | Engine Phụ lục A đạt 50/50 |
+| 14/12 | Tổng số khớp với nghiên cứu; có API key; workshop giữa vòng (nền tảng ghi 19:00, giờ còn chờ BTC xác nhận) |
+| 16/12 | Chạy trọn hành trình không cần AI |
+| 18/12 | Lượt chạy agent đầy đủ đầu tiên |
+| 20/12 | Ngừng thêm tính năng; BRD và slide bản cuối |
+| 21/12 | Commit nộp bài |
+| 22/12 | Quay video |
+| 23/12 | Nộp trước 15:00 |
+
+Từ 12/12 đến 20/12 hai kỹ sư kín lịch, không còn ngày dự phòng.
+
+## Mỗi người làm gì
+
+Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở [docs/team/tasks/](../team/tasks/). Cách dùng BuildToLaunch nằm ở [hướng dẫn nhóm](../team/README.md).
+
+## Cần làm ngay, và ai làm
+
+| # | Việc | Ai |
+|---|---|---|
+| 1 | Đọc và duyệt đề xuất này | Cả nhóm |
+| 2 | Merge hai pull request và thêm thành viên vào repo | Kỹ sư fullstack (chủ repo) |
+| 3 | Kết nối Space với repo GitHub | Kỹ sư fullstack |
+| 4 | Có API key Anthropic với khoảng 300 USD trước 14/12 | Kỹ sư fullstack |
+| 5 | Xác nhận nhóm người dùng mục tiêu | Sản phẩm và marketing |
+| 6 | Gửi năm câu hỏi làm rõ cho ban tổ chức | PM |
+| 7 | Nhập việc của mình lên bảng | Mỗi thành viên |

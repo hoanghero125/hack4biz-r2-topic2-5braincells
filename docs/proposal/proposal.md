@@ -1,0 +1,553 @@
+# Proposal: an AI revenue assurance agent for small online sellers
+
+Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5braincells. Version 1, 10 December 2026.
+Working product name: **Tiền Về** ("has the money come in?"), the question every seller asks. The name is a suggestion.
+
+## How to read this
+
+- This is the full proposal: what we build, for whom, why it should win, how it works, and the plan to 23 December.
+- Every choice is stated as a decision with its reason and the alternatives. Nothing has been built. Building starts only after this is reviewed.
+- Facts come from four places and are kept apart: the case, the data package, dated market research, and our own assumptions. Each claim says which.
+- The detail behind each section is in the research notes under `docs/research/`.
+
+## Words used here
+
+- **Payout:** the money a payment provider, marketplace or carrier sends to the merchant's bank account for a batch of orders.
+- **Payout window:** the time the contract gives the provider to pay (its SLA, counted in business days) plus one business day of grace. Money inside the window is not late.
+- **Contractual net:** what the merchant should receive for an order under its contract, after fees and deductions.
+- **Exposure:** the money at stake on an order. It is owed to the merchant when the merchant is short, and held by the merchant when it has received too much.
+- **Open receivable:** an amount the merchant's books still show as owed to it for an order.
+- **Rail:** the route a payment takes, each with its own fee. For cards the rails are domestic and international.
+- **Seller basis:** the list price minus the merchant's own discount. Commission is charged on it.
+- **Root-cause catalogue:** the organisers' list of 22 cause codes (`reference/root_causes.csv`). Every exception must be mapped to one.
+- **Space:** the team's workspace on BuildToLaunch, the platform the organisers use to follow each team.
+
+## 1. Summary
+
+**The problem.** A Vietnamese merchant collects through cash, QR, wallets, cards, bank transfer, cash on delivery and marketplaces. Each channel pays out on its own schedule, with its own fees and its own report. The merchant cannot tell money that is late from money that is lost, and usually finds out weeks later, if at all.
+
+**What we build.** A web product with an AI agent that, for every order, works out what the merchant should have received and when, compares that with what actually arrived, and sorts each difference into one of four kinds: a **delay** (wait), a **loss** (claim), an **excess** (give back) or a **bookkeeping issue** (correct the books). For each one it names the cause, the amount, who should act, and what approval is needed. It never moves money or changes the books itself.
+
+**Who it is for.** Small merchants without accounting staff, household businesses first, who sell through their own online store.
+
+**Why this should win.**
+
+1. **The numbers are right, and we can show it.** Our reading of the binding payout rules reproduces all 50 practice orders, counting one card order whose rail cannot be determined as blank, as the practice set does. The classification of all 2,400 orders was worked out twice, with separately written logic, and the two agree order by order (research note 08).
+2. **It does not cry wolf.** 220 orders in the data are only waiting: 219 are inside their payout window and one is a COD order not yet delivered. Dropping the one-day grace rule alone would wrongly flag 75 of them, worth VND 35.9 million. Showing money in transit as a loss is one of the three errors the case says materially reduce marks.
+3. **The AI is used where judgement is needed, and rules check it.** The agent investigates each exception on its own and is compared with the rule engine. Agreement means the evidence has been read twice; disagreement goes to a person. A checker blocks any agent text that contains a typed figure or calls waiting money a loss, and the rule engine's finding then stands.
+4. **It is honest about the bank.** VPBank publishes its acceptance fees, so the VPBank alternative uses real, dated numbers, and VPBank is ranked first only where the evidence supports it.
+5. **The market timing is real.** In 2026 household businesses lost the lump-sum tax regime and must declare actual revenue. Our reading, which is an inference: declaring actual revenue means being able to show where the money for each sale went, and the case itself describes household businesses as needing checks "without accounting staff".
+
+**What we need from the team.** Agreement on the focus (section 5) and the plan (section 13), and an owner for each deliverable (section 14).
+
+## 2. What we are asked to do
+
+The case asks: how might we use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across channels, and act on it responsibly, while creating sustainable value for both merchants and their bank?
+
+- **The product must run four steps end to end:** Analyze (measures per merchant and channel), Forecast (contractual net amount and expected payout date per order), Evaluate (exceptions, a root cause from the organisers' catalogue, money at stake, audit trail) and Recommend (an action, owner, approval path and evidence per exception, and a channel recommendation per merchant with a VPBank alternative).
+- **Protections are required:** the agent only proposes; every action has a named approver, and a second one above VND 1,000,000 or for any change to the books; every finding traces to source records; consent is recorded before verified revenue is used for anything else; buyer data is masked; one merchant never sees another's data.
+- **Four situations must be shown** in the video and the README: three fixed orders and one of our choice.
+- **Eleven deliverables are due at 23:59 on 23 December 2026.** There is no live demo this round. Judges see the video, the repository, the slides and the documents.
+
+**How it is marked:** Business Analysis 30%, Solution Design 25%, MVP 25%, Documentation and Presentation 20%.
+
+**What loses marks:** acting without approval; money in transit shown as a loss; data leaking between merchants. **What earns nothing:** rules keyed to the wording of a description, to identifiers or to row order, instead of reconciliation evidence. The number of agents and the size of the model earn nothing by themselves.
+
+## 3. What the data shows
+
+Source: the organisers' synthetic data package (40 merchants, 2,400 orders, 1 September to 2 December 2026). Detail: research notes 02, 03, 04 and 08. These are observations about the dataset, not about the market. The package itself says exceptions are more frequent than in real life.
+
+**Every order falls into exactly one category.**
+
+| Category | Orders | Money (VND) |
+|---|---:|---:|
+| No difference | 1,813 | 0 |
+| Waiting, no action: 219 inside the payout window, 1 COD order not yet delivered | 220 | 0 |
+| Exceptions | 367 | owed to merchants 62,569,719; held by merchants for customers 17,436,254 |
+
+**The 367 exceptions by kind of difference**
+
+| Kind | What it means | Orders | Largest causes |
+|---|---|---:|---|
+| Loss or money at risk | The merchant is short | 189 | Carrier has not remitted COD (25 orders, 19.7M); provider holding a payment (15, 10.6M); payout overdue (25, 9.7M); payment linked to the wrong order (16 orders in 8 pairs, 7.4M); order marked paid with no money behind it (15, 6.4M); chargeback (15, 4.7M) |
+| Excess | The merchant holds a customer's money | 30 | Customer charged twice (15, 9.1M); order cancelled but not refunded (15, 8.4M) |
+| Bookkeeping | Money is right, books or links are wrong | 148 | Fee, commission, withholding or platform subsidy not booked (88); customer transfers received but not matched to their order (25); refund not reversed in the books (20); books on an outdated fee rate (15) |
+
+Three parts of the VND 62.6 million owed are not plain facts, and the product labels them wherever they are shown: VND 7,419,000 is provisional (the 8 mis-linked pairs, awaiting a person's confirmation; see section 6), VND 10,560,034 is projected (held payments, dated by our own rule), and VND 85,128 rests on an assumed card rail.
+
+**Four findings that shape the design**
+
+1. **Only the date rule separates a delay from a loss.** An overdue COD order and an in-window COD order look identical in the records: same merchant, same status, an open receivable. An open receivable is not a reliable alarm either: 220 of the 451 open receivables belong to orders that are only waiting, and 136 exceptions have no open receivable at all.
+2. **The contract, not the bank statement, exposes overcharges.** On 15 orders the provider charged more than the contract allows. The books copied the bank, so the books balance and nothing looks wrong.
+3. **Some "problems" are not the provider's fault.** On 15 orders the provider charged the correct new MoMo rate and the merchant's books still use the old one. The right action is to fix the books. A claim to the provider would be wrong.
+4. **Evidence can conflict.** On 8 payments the merchant's system and the payment gateway name different orders, and the payer's name sides with the merchant's system. One sale in each pair is unpaid. Acting on the wrong reading means chasing a customer who has already paid.
+
+The three fixed demo orders come out of the general logic, with no special handling: ORD-00047 is overdue COD (claim VND 418,460 after the carrier fee), ORD-00373 is a double charge (the customer is owed VND 931,000, and the merchant holds VND 922,807 too much after fees), and ORD-02186 is COD still in transit (expected 2 December, grace to 3 December, no action).
+
+## 4. What the market shows
+
+Source: desk research on 10 December 2026, 65 sources of which 18 are official or primary. Detail and every source: research note 09. The sources behind 16 key claims were re-opened and checked: 11 were fully confirmed and 5 partly, and the corrections are applied here.
+
+**What is well supported**
+
+- **Household businesses face new duties in 2026.** The lump-sum tax regime ended and households declare actual revenue (Decree 68/2026/ND-CP, in force from 5 March 2026, with its thresholds raised to VND 1 billion by Decree 141/2026/ND-CP). According to the Finance Ministry's newspaper, they must also report every business bank account and e-wallet to the tax office. Press reports put the number of household businesses at about 5 million, about 3.6 million of them tax-managed. Take-up is early: in the first nine months of 2025 only about 18,500 households moved from lump-sum to declaration.
+- **VPBank is investing in exactly this.** Its 2025 Annual Report lists "building a modern Merchant ecosystem and acquiring services" among its 2026 pillars, and describes data and AI as the foundation, including using transaction data and AI to shorten time-to-funding. It reports about 200,000 SME customers, names micro SMEs as its market-expansion segment, and describes a VND 20 trillion package for household businesses.
+- **VPBank publishes its acceptance fees.** A schedule on VPBank's own site, effective 1 August 2026, lists, excluding VAT, VietQR Pay at 0.3%, POS and softPOS domestic debit at 0.7%, and EcomPay domestic debit at 0.7% plus a gateway fee of VND 1,500 per transaction. Every figure was re-checked against the bank's document. The organisers' snapshot says fees are not given, so this is something other teams may miss.
+- **VPBank already lends on business documents.** Its e-invoice overdraft offers up to VND 500 million with approval in two to three minutes, based on invoices and financial statements.
+- **QR payments are growing fast.** About 15 million VietQR transfers a day in early November 2025; QR payment value up more than 150% in the first nine months of 2025. The same source calls the number of QR acceptance points "very modest".
+- **Handling of payment complaints is regulated.** A customer has at least 60 days to raise a complaint about a payment transaction, the provider must resolve it within 30 working days, and compensation follows within 5 working days of the result (Circular 15/2024/TT-NHNN, Article 6). This clock starts when the customer raises a complaint, for example about a double charge. The Consumer Protection Law's 30-day refund rule (Law 19/2023/QH15, Article 38) is narrower than it sounds: it covers a distance contract ended because the seller's information was wrong or incomplete, not refunds in general.
+
+**What is thin, and we will say so in the BRD**
+
+- **Nobody has sized own-store sellers.** The bounds are loose: e-commerce projected at about USD 31 billion for 2025, 650,000 video-commerce sellers, and sales-software vendors claiming 230,000 to 300,000 users each.
+- **COD's share cannot be pinned down.** Published figures run from 16% to over 80% and do not measure the same thing.
+- **No Vietnamese study measures reconciliation time or leakage.** The organisers' default of 6 hours a week per merchant is supported by one Australian, vendor-sponsored survey of 435 businesses, which counts accounting and reconciliation together, and is contradicted by nothing.
+- **We did not find settlement times, reconciliation files or a per-order QR on VPBank's pages.** Anything we say about those is an assumption and will be labelled. We also found no public figure for how many merchants use VPBank's acceptance services.
+- **How the personal-data rules apply to a model provider is our reading, not a settled point.** The Personal Data Protection Law (91/2025/QH15, in force 1 January 2026) is confirmed. Its decree (356/2025/ND-CP) was read only in two law-firm summaries. On that reading, sending buyer data to a model provider is a transfer to a third party that needs an agreement with the recipient, and a transfer abroad needs an impact assessment. The exemptions for household businesses and micro-enterprises do not cover anyone who processes sensitive personal data, sells data-processing services or reaches 100,000 data subjects. We found no rule specific to language models. Masking buyer data before any prompt is our answer either way.
+- **One widely reported rule could not be confirmed.** Press reports say that from 1 March 2026 a household business's bank account must carry its registered name (Circular 25/2025/TT-NHNN). We could not read the circular itself, so we do not rely on it.
+
+**Who already solves part of this.** Techcombank links its shop QR to sales software and reconciles its own QR money. VPBank's merchant portal reconciles QR. Sales software such as KiotViet and Sapo covers orders and some COD reconciliation. Carrier portals show their own COD. Nobody in what we found reconciles across COD, card, wallet and transfer with an evidence and investigation layer. That gap is our inference from what we did not find, not a survey.
+
+## 5. The focus
+
+**Decision: small merchants without accounting staff, household businesses first, on the own-online-store channel** (website or social selling, paid by COD, QR and transfer, e-wallet and card). The marking asks for "a clear segment and channel focus", and this names both.
+
+**Why this segment.** It has the strongest dated reason to act now (the 2026 household rules), the case lists it as a user group needing "simple, trustworthy checks without accounting staff", and it is where VPBank says it wants to grow.
+
+**Why this channel.** All three fixed demo orders and both demo merchants are on it. In the data it has the highest exception rate (18.4% of its orders) and the most money at stake, and it is where money leaves the bank's sight, because carriers and wallets hold it.
+
+**The honest weakness, and our answer.** The market research argues against a pure own-store focus on two points: there is little evidence on the size and pain of own-store sellers, and the bank cannot see COD or wallet money. So we do not pitch this as a service that depends on the bank already holding the merchant's collections. We pitch it as a way to win and deepen merchants: the product reconciles whatever the merchant brings, shows what each rail really costs and how fast it pays, and recommends moving collections onto rails the bank can see. That matches VPBank's stated 2026 pillar.
+
+**Alternatives considered**
+
+| Alternative | For | Against |
+|---|---|---|
+| Household businesses on every channel | Strongest market evidence and VPBank fit | No fixed demo order or demo merchant is a household; in the data they are mostly in-store |
+| Marketplace sellers | Fee and deduction pain is documented | The platform holds the money, so the bank can only help with evidence; no fixed demo order |
+| In-store payments | Closest to VPBank's POS and QR products; second-highest money at stake in the data | No fixed demo order is in-store; no market evidence of the pain was found |
+
+The product still runs on every order and every merchant. The focus decides the story, the screens' emphasis and the fourth situation.
+
+Choosing the main user group is the product and marketing member's task. This section is the evidence for it, and that person should confirm or change it.
+
+## 6. The product
+
+### The merchant's journey
+
+1. **Connect.** The merchant brings orders, payment and payout reports, bank statement and books. In the MVP these come from the data package; real connections are simulated.
+2. **See.** One screen answers "has the money come in?": what was sold, what should have arrived by today, what did arrive, and three lists: **act now**, **wait**, **fix the books**.
+3. **Understand.** Each item opens to a plain-language finding first: what happened, how much, how we know (the records, linked), and what we are unsure about. The accounting detail is one click away.
+4. **Act, with approval.** The agent drafts the action: a claim to the carrier or provider with its evidence, a refund proposal, or a book correction. A named person approves. A second named person approves anything above VND 1,000,000 or any change to the books. Nothing is sent or posted by the product.
+5. **Decide on channels.** A per-merchant view of what each channel costs and how fast it pays, with a recommendation and the VPBank alternative.
+
+### Screens
+
+| Screen | Shows | Case requirement |
+|---|---|---|
+| Merchant overview | Match rate, deductions and effective fee, settlement speed, unresolved differences, open exposure with ageing, by channel; sales apart from non-sales credits | Analyze |
+| Worklist | Exceptions in priority order, customer money first; a separate "waiting, no action" list | Evaluate, Recommend |
+| Order investigation | Expected against actual, the evidence trail, the agent's reasoning, the rule engine's view, and whether they agree | Forecast, Evaluate |
+| Action and approval | The drafted action, its evidence pack, the approvers, the audit record | Recommend, protections |
+| Channel recommendation | Keep, change provider, add or drop, with the VPBank alternative and what is an assumption | Recommend, section 6.3 |
+| Consent | The merchant's recorded consent before verified revenue is used for anything else | Protections |
+
+All screens are bilingual: Vietnamese first, with an English switch.
+
+### The four demonstration situations
+
+Together they cover all four kinds of difference the case names.
+
+| # | Order | Kind | What the product shows |
+|---|---|---|---|
+| 1 | ORD-00047, MCH-018 (fixed) | Loss: money at risk | COD collected by the carrier on 3 September, expected 14 September, still unpaid. Claim VND 418,460 after the carrier fee. Owner: carrier operations. One approver |
+| 2 | ORD-00373, MCH-011 (fixed) | Excess: customer money | Two successful charges of VND 931,000 three minutes apart, both paid out. The customer is owed VND 931,000. The merchant received VND 922,807 too much after fees, so a full refund costs it the VND 8,193 fee unless the provider returns it. Refund proposal, top of the queue. Two approvers, because the books also change |
+| 3 | ORD-02186, MCH-018 (fixed) | Delay: no loss, no chase | COD ordered on a Saturday evening, expected 2 December, grace to 3 December. In transit. The product says: do nothing, look again after 3 December |
+| 4 | ORD-02095, MCH-030 (ours) | Bookkeeping | A household business on its own website. MoMo charged VND 25,170, which is correct under the contract in force since 15 October. The books recorded VND 18,458 at the old rate, leaving VND 6,712 open. The agent weighs "provider overcharged" against "books out of date", checks the contract by date, and concludes: correct the books, do not claim. Two approvers, because the books change |
+
+**Why this fourth situation.** The fixed three are a loss, an excess and a delay. This adds the bookkeeping kind, on a household business, on our channel. It also shows the product stopping a wrong action: a claim to a provider that did nothing wrong.
+
+**The headline edge case: when two identifiers disagree** (ORD-01482 and ORD-01483, MCH-031). One MoMo payment of VND 1,918,000. The merchant's system attached it to one order; the gateway and the payout name the other; the payer's name matches the first. Whichever reading is right, exactly one sale is unpaid and the bank received one payment. The product follows the documented rule for the link, flags the conflict, sends it to human review, and proposes no contact with either customer until a person confirms. This goes in the README's Testing section and briefly in the video.
+
+**The two merchant views** required by the case, MCH-018 and MCH-011, come from the same screens. Both collect through non-VPBank providers, so the VPBank alternative applies to both.
+## 7. How the AI is used
+
+**Decision: a rule engine computes, an AI agent investigates and drafts, a checker stands between the agent and the user.**
+
+### Three layers
+
+| Layer | What it does | Why it is built this way |
+|---|---|---|
+| **Rule engine** (code, no AI) | For every order: contractual net, expected payout date, waiting or overdue, matching across payment, payout, bank and books, a candidate cause from the organisers' root-cause catalogue, and the money at stake | Contract arithmetic must be exact and repeatable. Wrong numbers lose marks directly |
+| **AI agent** (Claude) | For each exception, investigates with read-only tools without being told the engine's answer: pulls the records, tests competing explanations, names the cause with the records it rests on, states its confidence. Then drafts the action for its recipient and words the channel advice | This is the work a person does today by phone and message: weighing evidence, explaining, and writing the claim |
+| **Checker** (code, no AI) | Rejects agent output that contains a typed figure, cites a record it was not given or a record of another merchant, calls waiting money a loss, proposes an action not allowed for the cause, or contains buyer data | The case asks for handling of wrong or harmful outputs. When the checker rejects, the engine's finding stands and a rule-based draft replaces the agent's text, labelled "rules only" |
+
+### Two readings, compared
+
+The engine and the agent reach their conclusions separately and are then compared.
+
+- **They agree:** the finding is shown as read twice.
+- **They disagree, the agent cannot decide, or the evidence conflicts:** a person sees both readings side by side and decides.
+
+We will report the share of the 367 exceptions on which the agent agrees with the engine, per cause. Two limits are stated wherever that number appears. It measures agreement with the rule engine, not accuracy against an outside truth. And both read the same loaded records and the same payout arithmetic, which the practice set and the tests cover separately.
+
+### What the agent adds
+
+In this dataset the rule engine can settle every cause on its own: each of the 22 causes has a rule-based signature. So the agent is not there to re-derive what rules settle. It adds:
+
+1. **A second reading of every exception,** reached without the engine's answer.
+2. **The explanation.** It sets out the competing explanations and the records that rule each one out. In situation 4, an open amount on a MoMo order could be a provider overcharge or books on an old rate; the agent shows why it is the second.
+3. **Conflicting evidence stated, not guessed away.** When the gateway reference and the payer's name point at different orders, the agent says so and the case goes to a person (the headline edge case).
+4. **The action in the recipient's terms.** A claim to a carrier with the waybill, delivery time and contract clause. A refund proposal with both captures. A book correction explained in words for an owner with no accountant, then shown as entries.
+5. **Channel advice in plain words,** from the cost and speed the engine measured for each channel.
+
+Real merchant data is messier than this dataset: references go missing, formats differ, and one order can have several problems. That is where a second reading that weighs evidence earns its place.
+
+A plain-language question box ("Tiền tuần này về đủ chưa?") is designed but sits outside the planned days. It is built only if something finishes early.
+
+### What the agent never does
+
+- Compute or alter a figure. It writes references to record fields, and the product fills in the engine's values.
+- Execute anything. It proposes; people approve; the product sends and posts nothing.
+- See another merchant's data, or a buyer's name or phone number. Records are scoped to one merchant and masked before they reach the model.
+- Treat text inside the data as an instruction. Descriptions and notes never reach it.
+
+### If the model is unavailable
+
+The product still runs the whole journey in a clearly labelled rules-only mode. Judges see a video and a README, and the top four teams demo live at the Hackathon, so the product cannot depend on a network call.
+
+## 8. Rules and parameters
+
+These go into the BRD's "business rules and parameters" table, each with its value and its reason.
+
+### Binding rules, taken as given
+
+Appendix A and the contract file: the net formula, fees on the amount the customer paid, commission and withholding on the seller basis, rounding to the nearest dong, the business calendar, the cut-off hour, the SLA, and one business day of grace. Our reading reproduces 50 of 50 practice orders, counting one card order with an undetermined rail as blank, as the practice set does (research note 03).
+
+### Our own rules, where the binding rules are silent
+
+| # | Rule | Value | Reason |
+|---|---|---|---|
+| 1 | What counts as a capture | Payment status `success`, or `collected_by_carrier` for COD | The only reading that scores 50 of 50; counting `partial` and `held` scores 46 |
+| 2 | Which payments belong to an order | The gateway's order reference, over the merchant system's link | The data package's convention; the other reading scores 48 of 50 |
+| 3 | Clock for the payout date | Payment completion time, or initiation if missing; order time for COD | The package's guidance. Only 3 orders' dates differ under the other choice and no verdict changes |
+| 4 | Card order whose rail cannot be determined | Domestic rail, labelled as an assumption | Appendix A says so. Affects 4 orders, VND 85,128 |
+| 5 | Held payment | Projected date on the same clock; an exception once that date plus grace has passed; sized at the projected net; labelled a projection | The catalogue expects holds to be judged; the practice set gives them no date |
+| 6 | Order marked paid with no money behind it | Sized at the amount the customer should have paid | Matches the package's worked example; no fee exists on a payment that never succeeded |
+| 7 | Mis-linked payment | Link follows the gateway reference; exposure is one order's amount per pair; always human review; no customer contacted before confirmation | The evidence conflicts on all 8 pairs. One sale per pair is unpaid either way |
+| 8 | Chargeback | Sized at the full debit, with its breakdown shown | Matches the package's worked example |
+| 9 | COD order not yet delivered | In transit, "awaiting delivery", no payout date yet | Nothing has been collected, so nothing is due |
+| 10 | Penalty on an order that really was late | An explained deduction, not an exception | A penalty is only disputable when delivery was on time. All 15 in the data are on on-time orders |
+| 11 | Bank lines that are not payouts | Classified by counterparty: the merchant's own bank (interest, account fee), the merchant's own account name (owner top-up), a debit from a card acquirer (a card-dispute debit), anyone else (a customer transfer to match) | Uses structured fields, not description wording. Non-sales credits are recorded and classified, never dropped |
+| 12 | Matching a customer transfer to an order | Same merchant, same amount, dated 0 to 2 days after the order's payment was started; one credit to one order; the payer's name only corroborates | Matches 25 of 25 uniquely in the data |
+| 13 | Order-less payout deductions (advertising) | Shown at merchant level, never spread over orders | The package's guidance |
+| 14 | E-invoice timing | No rule in the MVP | No dated source for a deadline. An invoice left unadjusted after a refund is shown as a note only |
+
+### Tolerances
+
+| Parameter | Value | Reason |
+|---|---|---|
+| Amount tolerance | 0 dong | Money is whole VND and the practice set matches exactly. A non-zero tolerance would hide the small overcharges |
+| Grace before "overdue" | 1 business day | Appendix A |
+| Small claims | Each is shown on its own line | The 45 small cases in the data (overcharge, missing shipping, undue penalty; average about VND 25,000) sit with different merchants, providers and months, so grouping would merge almost nothing. Grouping per provider per month matters at real volumes and is left to the roadmap. Customer-money cases are never delayed |
+| Ageing bands | 0–30, 31–60, 61–90, over 90 days | Standard receivables bands |
+
+### Priority order of the worklist
+
+1. **Customer money** (double charge, cancellation not refunded). The case says to handle these first. Once a customer complains about a double charge, the provider has 30 working days to resolve it.
+2. **Losses with a clock** (chargebacks). A missed response deadline loses the money.
+3. **Money at risk with an unlicensed holder** (overdue COD). Carriers are not licensed payment intermediaries.
+4. **Money at risk with a provider** (overdue payout, hold, overcharge, missing shipping, undue penalty).
+5. **Money owed by a customer, or missing in the store** (part payment, order marked paid with no money, cash-drawer shortage, mis-linked pair after confirmation).
+6. **Book corrections.**
+7. **In transit:** listed separately as "waiting, no action".
+
+Within a level: larger amount first, then older.
+
+## 9. Responsible operation
+
+| Requirement | How the product meets it |
+|---|---|
+| The agent proposes and never executes | No function in the product can send a refund, a claim, a chargeback response, a journal entry or a write-off. An approved action produces a document to send or post by hand; the simulated integrations only record that it was approved |
+| A named approver for every action | An action cannot leave "proposed" without a named person |
+| A second approver above VND 1,000,000 or for any change to the books | Enforced in the action's state machine, and the second approver must be a different person |
+| Audit trail | Every finding and action links to the ids of the records it rests on, the engine version, the agent's reasoning, the checker's result and the approvers with times |
+| Consent before verified revenue is used elsewhere | A consent record per merchant with purpose, scope and date. The "verified revenue" summary cannot be opened for a financing purpose without it. Lending itself is a roadmap item |
+| Buyer data masked | Names, phone numbers, addresses and free-text fields are masked everywhere: in every prompt, every log and every screen. There is no unmask switch. The agent works with order, payment and payout ids |
+| One merchant never sees another's data | Every query is scoped to one merchant at the data layer, and the checker rejects any output citing another merchant's record |
+
+Two points go into the BRD's risks. On our reading of the personal-data rules (section 4), sending buyer data to a model provider needs an agreement with the recipient. And a payment complaint, once raised, has a 30-working-day resolution deadline. We found no general legal deadline for a merchant's own refund, so the product uses a target of our own (7 days, a parameter) and labels it as ours.
+
+## 10. Channel recommendation and the VPBank alternative
+
+**Method.** For each merchant and channel the engine measures what the channel really costs (effective fee against the contract rate), how fast it pays (days to payout, and how much is due and unpaid), and how much trouble it causes (exceptions and money at stake). The recommendation is one of: keep, change provider, add or drop.
+
+**The VPBank alternative.** Wherever a recommendation names or keeps a non-VPBank service, the product shows the closest VPBank service, how it compares, and what would make it the better choice.
+
+- VPBank terms sit in a small reference table. Every row carries its source, its date and a status: **published** or **assumption**.
+- Fees are published (schedule effective 1 August 2026). Settlement times and reconciliation data are not published and are labelled as assumptions.
+- The sandbox contracts' fees never stand in for VPBank's.
+- VPBank is ranked first only when the evidence says so.
+
+**What an honest comparison looks like, using MCH-018** (sandbox contract terms are synthetic; VPBank figures are from its published schedule, excluding VAT):
+
+| What MCH-018 uses now | Sandbox contract | Closest VPBank service | VPBank published fee | Honest verdict |
+|---|---|---|---|---|
+| VietQR | 0% | MerchantQR, VietQR Pay | 0.3% | VPBank is not cheaper. It would be the better choice only for its per-order reconciliation data, which is not publicly documented (assumption) |
+| Cards online (OnePay) | 1.76% domestic | EcomPay | 0.7% plus VND 1,500 per transaction, for domestic debit cards | Cheaper above about VND 142,000 per order if the cards are domestic debit. The data does not separate debit from credit, so that is an assumption, and so is the settlement time |
+| COD through carriers | 1.5% plus VND 11,000, paid after 7 business days | MerchantQR, paid before or at delivery | 0.3% | Far cheaper where the buyer accepts paying by QR. That it is also faster, and that a QR can be issued per order at delivery, are assumptions: VPBank publishes neither. Keep COD where buyers insist, and watch it closely |
+
+On a VND 436,000 order the carrier's fee is VND 17,540, and the money is out of the merchant's hands for at least seven business days. The same order paid by VietQR Pay would cost VND 1,308. Two of this merchant's COD orders are overdue, with VND 1,161,970 at stake. That is the recommendation the data supports: move what you can from COD to QR, and it is also the one that brings the collections to the bank.
+
+## 11. Architecture
+
+### The stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Core, agent and API | Python 3.12, FastAPI | Both engineers work in Python, and the research scripts that already pass the practice set are Python, so the rules are restructured, not rewritten |
+| Money | Whole VND as integers, rates as integer basis points; a test fails the build on any floating-point arithmetic in the core | Wrong contract arithmetic loses marks directly |
+| Data | The organisers' CSV files read into typed records and checked against their manifest. Findings are recomputed in memory on each start | Findings are a pure function of data and rules; a stored copy could go stale |
+| Stored state | One SQLite file for what people and the agent do: investigations, proposals, approvals, consents, the audit trail | No database server to install |
+| AI | Anthropic Python SDK, `claude-opus-5-5`, our own tool loop | Section 7; details below |
+| Front end | React and TypeScript, with a component library; two typed dictionaries, Vietnamese and English | UX is marked; a missing translation fails the build |
+| Tests and checks | pytest, ruff, mypy, Vitest; one CI job | |
+
+**Setup for a judge:** put the organisers' data package in place (it is not in the repository), then three commands and one address in the browser. No database server, no Docker, and no API key is needed to see the whole journey.
+
+### How the pieces fit
+
+Load → Forecast → Match → Evaluate → Agent investigation → Checker → Recommendation → Approval → Audit.
+
+- **Isolation by construction.** Every stage, tool and API route receives a scope object for exactly one merchant. A request for anything outside it gets "not found", the same as something that does not exist.
+- **Personal data is wrapped at load.** Names, phone numbers and free-text fields are masked everywhere and are never sent to the model or shown on a screen. This also keeps any instruction-like text hidden in the data away from the agent.
+- **Several findings per order, one primary.** Every rule is tested on every order, so one problem cannot hide another. Money is sized at order level: what the contract provides, minus what arrived.
+- **No rule reads a description.** Bank lines are classified by counterparty and link fields. A chargeback is tied to its order by structure (the acquirer, the timing, the amount); the text only corroborates.
+
+### The agent
+
+| Decision | What | Alternative rejected |
+|---|---|---|
+| Model | `claude-opus-5-5` for every job, at medium effort | A cheaper model or a two-model cascade. A full pass over all exceptions costs about USD 33, so the saving is small against the risk of weaker judgement. The evaluation harness can justify a cheaper model later |
+| Who runs the loop | Our own loop on the Messages API | The vendor-hosted agent service. Our tools are local and bound to one merchant, every call must be masked and written to our audit trail, and the product must run offline |
+| Tools | Six read-only tools, each scoped to one merchant: the order's dossier, contract rows compared, the journal, unlinked bank lines, an order search, the cash-drawer day | Tools that write. The agent has no route that changes anything |
+| Figures | The agent writes references to record fields, never digits. The product fills in the values and links each to its source. The checker rejects any text containing a typed number | Letting the model write numbers and checking them afterwards, which is unreliable across Vietnamese and English number styles |
+| Blind investigation | The agent is not told the engine's cause or amount | Giving the model the engine's verdict to explain, which would make agreement meaningless |
+| When the model declines or fails | The case is labelled "rules only" and still gets a draft through the same checker | A separate demo path |
+
+**Cost and time, estimated with the arithmetic in the design.** About USD 0.09 per case; about USD 33 for the 367 exceptions; about USD 42 for a full evaluation pass that adds 100 control orders (50 in transit and 50 clean); a ceiling of **USD 300** to cover prompt iteration and four full passes before the deadline. A full pass takes about two hours at four conversations at a time. These are estimates and will be replaced by measured figures after a 20-case trial run.
+
+**What is sent to the model provider.** Masked order, payment and book figures of synthetic merchants. This is stated in the README, and listed in the BRD as a point that needs a data agreement before any real use.
+
+### How we know it works
+
+| Test | Passes when |
+|---|---|
+| Practice set | 50 of 50 on net amount and payout date, on every run of the checks |
+| Worked examples | The package's 20 testable examples reproduce |
+| Fixed orders | ORD-00047, ORD-00373 and ORD-02186 give the findings in section 6, with no code that names them |
+| Totals | 1,813 clean, 220 waiting, 367 exceptions; owed 62,569,719, with its provisional, projected and assumed parts labelled; held 17,436,254 |
+| Isolation | No route, tool or prompt can return another merchant's record |
+| Checker | Each rule rejects a hand-made bad output |
+| Agent evaluation | Agreement with the engine is reported per cause, stated as agreement and not as accuracy; the count of in-window orders given an action is zero |
+
+The organisers' data is not in the repository, so the automated checks on GitHub run on a small hand-written data set with one order per cause. The full checks run on a machine that has the data, so each engineer needs a local copy of the data package to run them before every pull request.
+
+## 12. Business case and success metrics
+
+The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. This is a first pass for the product and marketing member to refine.
+
+**Fixed by the case (Appendix B):** 3-year horizon; 12% discount rate; 1,760 productive hours per FTE per year; adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3; 6 hours of reconciliation per merchant per week today.
+
+**Our assumptions, to be labelled as such**
+
+| Assumption | Low | Base | High | Basis |
+|---|---|---|---|---|
+| Target base (merchants) | 5,000 | 20,000 | 50,000 | VPBank reports about 200,000 SME customers; the base case is 10% of that. No customer count for household businesses was found, so this is an assumption about reach, not a measured segment |
+| Share of reconciliation time saved | 50% | 70% | 80% | Assumption |
+| Value of an hour | VND 25,500 | VND 25,500 | VND 25,500 | Region I minimum wage for 2026. A floor, so benefits are understated |
+| Merchant's yearly revenue | VND 600M | VND 1.2bn | VND 2.4bn | Assumption |
+| Revenue recovered | 0.05% | 0.15% | 0.30% | Assumption. No Vietnamese leakage figure exists, and the dataset's rates must not be used |
+| Collections moved to VPBank QR | 10% | 20% | 30% | Assumption |
+| Bank's share of the 0.3% QR fee | 50% | 50% | 50% | Assumption |
+| Extra average balance per merchant | VND 5M | VND 15M | VND 30M | Assumption |
+| Margin on balances | 3% | 3% | 3% | Assumption |
+| CapEx | VND 3.0bn | VND 3.0bn | VND 3.5bn | Assumption: a team of six for six months, plus security and integration |
+| OpEx per year | VND 2.4bn | VND 3.0bn | VND 4.0bn | Assumption: run team, cloud, support |
+| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 150,000 | Assumption: model usage, onboarding and support per merchant |
+
+**Result over three years**
+
+| | Low | Base | High |
+|---|---:|---:|---:|
+| Active merchants in year 3 | 4,000 | 16,000 | 40,000 |
+| Hours saved per merchant per year | 156 | 218 | 250 |
+| Hours saved in year 3, as FTEs | 355 | 1,985 | 5,673 |
+| Value to merchants over 3 years (time and recovered revenue) | VND 32bn | VND 221bn | VND 1,017bn |
+| Bank income over 3 years (QR fees and balances) | VND 1.8bn | VND 24.3bn | VND 148.5bn |
+| Cost over 3 years (CapEx, OpEx and variable cost) | VND 12.1bn | VND 18.0bn | VND 26.8bn |
+| ROI for the bank | −85% | +35% | +455% |
+| NPV at 12% | −VND 8.8bn | +VND 3.8bn | +VND 91.8bn |
+
+**How to read it.** On fee and balance income alone, the product loses money in the low scenario and pays back in the base one. It does not count lower churn or lower cost to serve, which the case lists among the ways a bank measures value, or lending on verified revenue, which the case treats as a roadmap idea. The value to merchants is about nine times the bank's income in the base case, which is the argument for offering it as a free service that brings collections to the bank. Showing a negative low case is deliberate: a business case with no losing scenario is not believable.
+
+### Success metrics
+
+The BRD must state success metrics and expected benefits. Proposed:
+
+| For | Metric | How it is measured |
+|---|---|---|
+| The merchant | Hours a week spent reconciling | Before and after, against the 6-hour default |
+| The merchant | Days from a payout falling due to the difference being flagged | From the engine's dates; today it is found "late, if at all" |
+| The merchant | Share of money owed that is claimed with evidence, and share recovered | From approved actions and later payouts |
+| The customer | Paid orders that were cancelled: refund proposed within our 7-day target. Double charges: refund proposed the day the second charge is found | From the worklist |
+| The bank | Handling time per merchant request, current and savings balances, merchant churn, cost to serve | The measures the case's banking notes name |
+| The MVP | Practice set 50 of 50; no waiting order given an action; agreement between agent and engine, reported per cause; the four situations and two merchant views shown from the submitted commit | From the checks and the evaluation run |
+
+## 13. The plan to 23 December
+
+Today is Thursday 10 December. There are 13 days, two engineers, and no spare day between 12 and 20 December.
+
+### Day by day
+
+| Day | Engineers | Documents | Milestone |
+|---|---|---|---|
+| Thu 10 | Proposal reviewed | BRD outline from the research notes; first wireframes | Proposal approved |
+| Fri 11 | The Appendix A engine | Requirements traceability table; target user group confirmed; As-Is flow | **Engine: 50 of 50** |
+| Sat 12 | Test data set; API contract with stub answers | Wireframes complete; use cases drafted | API contract fixed |
+| Sun 13 | Matching and causes; screen shell | BRD: market, stakeholders, problem | |
+| Mon 14 | Causes and sizing; approvals store | BRD: business requirements and priority; rules and parameters; To-Be flow. **Workshop 19:00** (the platform marks the time as to be confirmed) | Totals reproduce; **API key confirmed** |
+| Tue 15 | Measures and the command that exports the figures; action policy; case screens | Use cases and stories, including "no action, wait"; slides storyline | |
+| Wed 16 | Checker; approvals on screen | Financial case; sequence diagram | **Whole journey without AI** |
+| Thu 17 | Agent; Analyze screens | BRD: scope, exclusions, assumptions, risks; success metrics and expected benefits; VPBank terms table started | First live investigations |
+| Fri 18 | Agent; investigation view | Slides draft; VPBank terms table | First full agent run starts in the evening |
+| Sat 19 | Evaluation of the agent against the engine; channel screens on stub data | Video script; BRD assembly starts | **Figures frozen for the documents**, except the channel comparison |
+| Sun 20 | Channel recommendation, with the channel comparison added to the figures by 15:00; channel screens wired to it; polish; end-to-end checks | API specification; BRD and slides take final figures | **Feature freeze**; figures final |
+| Mon 21 | Fixes only; README with Testing section; prompt engineering document; release | Every document checked against the generated figures; final wireframes from the real screens | **Submission commit** |
+| Tue 22 | Stand by | Video recorded from the submission commit | |
+| Wed 23 | | Submit by 15:00 | Spare until 23:59 |
+
+### Where there is no slack
+
+1. **11 December.** The engine is due the day after this review. It is realistic in one day for two people because the logic already reproduces 50 of 50; the work is restructuring it with tests.
+2. **16 December.** The journey without AI is the base of the submission. If it slips past the 17th, the cut list below applies at once.
+3. **17 December.** The agent work needs a working API key that morning. It has to be arranged by the 14th.
+4. **The engineers' load.** Both engineers are fully booked from the 12th: each day fits only if every item takes the shortest time its size allows. Two periods are over that limit. On 15 and 16 December the AI and data engineer has the measures, the action policy and checker, and the figures export. On 20 December both engineers are over: the day carries the channel recommendation, the wiring of the channel screens, the API specification and the end-to-end checks. Three documents were already moved off the engineers for this reason (the sequence diagram, the VPBank terms table and the final wireframes). The plan for the 20th is therefore to apply the cut list below that morning if anything from the 19th is unfinished, starting with the bank's portfolio view.
+5. **The figures are frozen in two steps.** Everything except the channel comparison is frozen on the 19th. The channel comparison is added by 15:00 on the 20th, and nothing else in the file may change. Until then the video script and the slides use the comparison in section 10, and every document is checked against the final file on the 21st.
+6. **21 to 23 December.** The video must show the product at the submitted commit, and the README is inside that commit. Any change after the release means recording again.
+
+### Who does what
+
+| Role | Owns |
+|---|---|
+| Project manager | The Space and the board, weekly goals, updates and retro, the As-Is and To-Be flows, the sequence diagram, questions to the organisers, the video, the final check and submission |
+| Fullstack engineer | API, screens, approvals and audit, the investigation view, the API specification. Owns the repository, so also connects the Space to it and arranges the API key |
+| AI and data engineer | The engine's rules, causes and sizing, the measures and the figures export, the checker, the agent, the evaluation, the channel recommendation, the prompt engineering document |
+| Product and marketing | The focus decision, wireframes (first and final), the market and metrics sections of the BRD, the VPBank terms table, the financial case, the slides |
+| Business analyst | The requirements traceability table, the rest of the BRD and its assembly, use cases and user stories, the final check of every document against the generated figures |
+
+Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates, description and completion test, ready to enter on the board. The guide to how the team uses the board is `docs/team/README.md`. Both are in Vietnamese.
+
+### What is outside the plan, and what to cut first
+
+**Outside the planned days, built only if something finishes early:** the plain-language question box, grouping of small claims into packs, and a screen that lists the rules and method.
+
+**If time runs short, cut in this order:**
+
+1. The bank's portfolio view (one consent-gated merchant page stays).
+2. Charts (tables stay).
+3. The live re-run of an investigation (the stored result stays).
+4. AI wording of channel advice for merchants other than the demonstration ones (rule-based text stays).
+
+**Never cut:** the four situations and the edge case, both merchant views with the VPBank alternative, two-person approval, the audit trail, the consent step, masking, merchant isolation, the rules-only mode, and the README's Testing section.
+
+### Risks
+
+| Risk | What we do |
+|---|---|
+| No API key in time | The journey without AI is complete and is what anyone gets from a clone plus the data package. But a submission with no live AI loses most of the "meaningful AI" credit, so the key is a task for the team, not a fallback to rely on |
+| The agent disagrees with the engine often | Read the disagreements by cause and fix the tool, the prompt or the rule, capped at two days. If agreement is still low, report the measured number as it is; disagreements go to a person by design |
+| A late clarification changes a rule | Every rule choice is one parameter with a test. Change it, re-run the checks, regenerate the figures |
+| The two engineers collide in the same file | Each item owns its files; the three shared files have one owner each |
+| Pull requests wait for a merge | Give both engineers merge rights, or agree a time each day when merges happen |
+| An engineer has no local copy of the data package | The full checks cannot run before a pull request. Each engineer places the package on the first day, as the README describes |
+
+### What the organisers expect on BuildToLaunch
+
+- **Each member enters their own tasks on the board** from their role sheet in `docs/team/tasks/`, after the project manager has set the week's goal.
+- **Two updates a week** and **a retro every week**. We suggest updates on Tuesday and Friday.
+- **Every task is on the board before its work starts**, so its branch takes the board's name and the board can follow the pull request. This needs the Space connected to the repository first. Whether the board follows pull requests into `develop` is checked with the first one.
+- **Workshop on Monday 14 December**, listed at 19:00 with the time still to be confirmed. By then the engine and the first causes will be working, which is a good thing to show.
+- **Ask early.** Replies to help questions send no notification, so someone has to check back.
+
+## 14. Deliverables
+
+| No. | Deliverable | Comes from | Suggested owner | Ready |
+|---|---|---|---|---|
+| 1 | Project overview slides (at most 10) | Sections 1, 5, 7, 10 and 12 | Product and marketing | 20 Dec |
+| 2 | BRD (.docx), with all seven contents the case lists: market, segment and problem; stakeholders and user needs; As-Is and To-Be; business requirements and their priority; rules and parameters; scope, exclusions, assumptions and risks; success metrics and expected benefits | Research notes 08 and 09; sections 5, 8, 9 and 12; the generated rules table | Business analyst, with product and marketing | 20 Dec |
+| 3 | Business flow, As-Is and To-Be, showing where AI acts and where humans approve | Appendix C of the case; sections 6, 7 and 9 | Project manager | 14 Dec |
+| 4 | Use cases and user stories with acceptance criteria | Section 6; the worklist levels in section 8. Must include a "no action, wait" case: ORD-02186 | Business analyst | 15 Dec |
+| 5 | Wireframes | Section 6 screens, then replaced by the real screens | Product and marketing | 12 Dec, final 21 Dec |
+| 6 | Sequence diagram | Section 11, "how the pieces fit" | Project manager, confirmed by the fullstack engineer | 16 Dec |
+| 7 | API specification | Generated from the code | Fullstack engineer | 20 Dec |
+| 8 | Prompt engineering document | Generated from the prompts in the code, plus guardrails and edge cases. It is checked against the agent at the Hackathon, so it must be generated, not written by hand | AI and data engineer | 21 Dec |
+| 9 | Source code on GitHub | The repository, with the submission commit hash | Both engineers | 21 Dec |
+| 10 | README with setup, assumptions, limitations and a Testing section | The four situations, the two merchant views, the edge cases | Both engineers | 21 Dec |
+| 11 | Video, 3 to 5 minutes | Recorded from the submission commit, hash on screen | Project manager | 22 Dec |
+
+**One rule for every document:** numbers are copied from the generated figures file, never typed from memory. A number in a document that differs from the code is one of the easiest ways to lose marks.
+
+## 15. Questions for the organisers
+
+To raise in the official Q&A channel. For each, we state our assumption now and carry on.
+
+1. **Mis-linked payments.** On all 8, the payer's name matches the order the merchant's system chose, while the gateway reference names the other. Is the gateway reference still to be trusted, and should the unpaid sale carry exposure? Our assumption: rule 7 above.
+2. **Card orders with an undetermined rail.** Appendix A says to use the domestic rail; the practice set leaves the net blank. Our assumption: Appendix A, labelled.
+3. **Held and partly paid orders.** The practice set gives them no expected date. May teams use their own projected date? Our assumption: rule 5 above.
+4. **Submission.** The platform says the exact deadline and submission format are still to be confirmed. Where will they be published?
+5. **The clarifications log.** Where is it published, and has anything been posted yet?
+
+Replies to help questions on the platform send no notification, so someone must check back.
+## 16. Decisions in this proposal, and what is needed next
+
+### Decisions made, each reversible at review
+
+| Decision | Chosen | Main alternative |
+|---|---|---|
+| Focus | Small merchants without accounting staff, household businesses first, own online store | Household businesses on every channel |
+| Fourth demo situation | ORD-02095, a bookkeeping case on a household business | The mis-linked pair, now the headline edge case |
+| AI role | Rule engine, blind AI investigator, checker | AI only words the engine's result |
+| Model | `claude-opus-5-5`, about USD 300 to the deadline | `claude-sonnet-5-5` at roughly half the cost |
+| Stack | Python and FastAPI, React front end | Python only with a simple UI framework |
+| Mis-linked payments | Follow the gateway reference, carry one order's amount as exposure, always human review | Exposure 0 |
+| Merchant's own refund target | 7 days, labelled as ours | No target |
+| Second approver for a household business | A second person the owner names | The bank; or one approver |
+| Buyer names on screen | Always masked | An unmask switch |
+| Product name | Tiền Về | Any other |
+
+### What is needed to start, and from whom
+
+| No. | What | Who |
+|---|---|---|
+| 1 | **Review this proposal.** Nothing is built until the team has approved it. Its presence on `develop` is not that approval | The whole team; the repository owner confirms the approval |
+| 2 | **Add the collaborators to the repository,** so every member can read these documents and open pull requests | Fullstack engineer, as repository owner |
+| 3 | **Connect the BuildToLaunch Space to the repository** (Cài đặt → GitHub). It needs the repository owner's GitHub authorisation | Fullstack engineer |
+| 4 | **Arrange an Anthropic API key with about USD 300 of credit by 14 December.** No key is set on the build machine today | Fullstack engineer |
+| 5 | **Confirm the focus** in section 5, or change it | Product and marketing |
+| 6 | **Send the five questions in section 15** to the organisers, and ask in the same message whether the platform's help button is the official Q&A channel | Project manager |
+| 7 | **Enter the tasks on the board,** each member from their own sheet in `docs/team/tasks/` | Everyone |
+
+## Where the evidence is
+
+| Topic | Note |
+|---|---|
+| The assignment | `docs/research/01-assignment.md` |
+| The dataset | `docs/research/02-dataset.md` |
+| The payout rules, verified 50 of 50 | `docs/research/03-payout-rules.md` |
+| The demonstration situations | `docs/research/04-demo-situations.md` |
+| Decisions | `docs/research/06-decisions.md` |
+| The BuildToLaunch platform | `docs/research/07-buildtolaunch.md` |
+| The detailed design behind section 11 | `docs/proposal/architecture.md`, `docs/proposal/agent-contracts.md` |
+| The team's guide to the board and each role's tasks (Vietnamese) | `docs/team/README.md`, `docs/team/tasks/` |
+| The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |
+| Market research and its 65 sources | `docs/research/09-market-research.md` |
