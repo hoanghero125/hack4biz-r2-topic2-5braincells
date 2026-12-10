@@ -15,6 +15,19 @@ Tên tạm: **Tiền Về**. Một sản phẩm web có AI agent. Với từng �
 
 Với mỗi chênh lệch, sản phẩm nêu nguyên nhân, số tiền, ai nên xử lý và cần ai duyệt. Sản phẩm chỉ đề xuất, không tự chuyển tiền và không tự ghi sổ.
 
+## Phạm vi của vòng này
+
+Vòng này nhóm làm ra 11 sản phẩm nộp nêu ở mục 14 của đề xuất đầy đủ: một MVP chạy được trên bộ dữ liệu của BTC, kèm mã nguồn, README và video, cùng các tài liệu kinh doanh và thiết kế. Đây là bản chứng minh ý tưởng khả thi về kỹ thuật và hợp lý về kinh doanh, chưa phải sản phẩm triển khai thật cho VPBank.
+
+| | Nội dung |
+|---|---|
+| **Trong phạm vi** | Trọn hành trình trên bộ dữ liệu: phân tích, dự báo, đánh giá, khuyến nghị và hành động có phê duyệt. Với mỗi đơn: số tiền phải nhận và ngày tiền về, loại chênh lệch, nguyên nhân và số tiền liên quan. AI agent điều tra từng ngoại lệ, giải thích và soạn đề xuất, có bộ kiểm tra đầu ra. Các màn hình chính (thiết kế gồm mười màn, mục 8.3 của tài liệu kiến trúc). Luồng duyệt một người và hai người, nhật ký kiểm toán, bước chấp thuận của người bán. Khuyến nghị kênh kèm phương án VPBank. Bốn tình huống demo và tình huống biên. 11 sản phẩm nộp |
+| **Ngoài phạm vi** | Thực thi: sản phẩm không chuyển tiền, không ghi sổ, không gửi gì cho nhà cung cấp hay khách hàng. Kết nối thật với ngân hàng, cổng thanh toán, sàn, hãng vận chuyển hay phần mềm kế toán: MVP đọc bộ dữ liệu của BTC. Người bán thật và dữ liệu cá nhân thật. Cho vay dựa trên doanh thu đã xác minh (thuộc lộ trình phát triển sau). Ứng dụng di động. Gộp các khoản khiếu nại nhỏ thành một hồ sơ theo nhà cung cấp (thuộc lộ trình phát triển sau) |
+| **Chỉ làm nếu còn thời gian** | Ô hỏi đáp bằng ngôn ngữ thường ngày, màn hình liệt kê quy tắc và phương pháp |
+| **Trọng tâm, không phải giới hạn** | Sản phẩm và phần trình bày hướng tới người bán nhỏ có kênh online riêng. Đơn từ mọi kênh trong bộ dữ liệu vẫn được xử lý |
+
+Thứ tự cắt giảm khi thiếu thời gian và những phần không bao giờ cắt nằm ở mục 13 của đề xuất đầy đủ.
+
 ## Cho ai
 
 Người bán nhỏ không có kế toán riêng, trước hết là hộ kinh doanh, bán qua cửa hàng online của chính mình (website, mạng xã hội) và thu bằng COD, QR, chuyển khoản, ví điện tử, thẻ.
