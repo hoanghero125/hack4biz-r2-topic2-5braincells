@@ -132,6 +132,19 @@ Choosing the main user group is the product and marketing member's task. This se
 
 ## 6. The product
 
+### Scope of this round
+
+This round delivers two things: a working MVP on the organisers' data package, and the eleven documents in section 14. It is a demonstration that the idea works and makes business sense. It is not a product deployed for VPBank.
+
+| | What |
+|---|---|
+| **In scope** | The whole journey on the data package: collect, evaluate, analyze, recommend, and act with approval. For every order: what the merchant should receive and when, whether a difference is a delay, a loss, an excess or a bookkeeping error, its cause and the money at stake. An AI agent that investigates each exception, explains it and drafts the action, with a checker on its output. The six screens below. One-person and two-person approval, the audit trail and the consent step. The channel recommendation with the VPBank alternative. The four demonstration situations and the edge case. The eleven deliverables |
+| **Out of scope** | Executing anything: the product moves no money, posts nothing to the books and sends nothing to a provider or a customer. Live connections to banks, payment providers, marketplaces, carriers or accounting software: the MVP reads the data package. Real merchants and real personal data. Lending on verified revenue, which is a roadmap idea. A mobile app |
+| **Only if time is left** | The plain-language question box, grouping of small claims, and a screen that lists the rules and method |
+| **Focus, not a limit** | The product and the pitch are aimed at small sellers on their own online store. Orders from every channel in the data are still processed |
+
+What is cut first if time runs short, and what is never cut, is in section 13.
+
 ### The merchant's journey
 
 1. **Connect.** The merchant brings orders, payment and payout reports, bank statement and books. In the MVP these come from the data package; real connections are simulated.
