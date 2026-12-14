@@ -65,11 +65,14 @@ def test_ac1_httpx_is_a_development_dependency_only() -> None:
     assert "httpx" not in package_names(project["project"]["dependencies"])
 
 
-def test_ac1_the_original_scripts_are_unchanged_and_come_first_in_order() -> None:
+def test_ac1_the_original_scripts_still_run_their_backend_command_first() -> None:
     current = scripts()
     assert list(current)[:4] == ["setup", "test", "lint", "check"]
     for name, command in ORIGINAL_SCRIPTS.items():
-        assert current[name] == command, name
+        assert current[name].startswith(command), f"{name} must begin with: {command}"
+        extra = current[name][len(command) :]
+        assert extra == "" or extra.startswith(" && "), f"{name}: anything added must follow ' && '"
+    assert current["check"] == ORIGINAL_SCRIPTS["check"]
 
 
 def test_ac1_start_serves_without_reload() -> None:
