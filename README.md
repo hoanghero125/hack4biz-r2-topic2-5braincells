@@ -102,9 +102,12 @@ uv run --project backend mra audit verify   # add --db PATH to check another fil
 
 It reads the file without changing it and prints one line:
 
-- `AUDIT CHAIN OK: <n> events` (exit 0);
+- `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>`, or `AUDIT CHAIN OK: 0 events, no head` (exit 0);
+- with `--expect <sequence>:<hash>`, a head recorded earlier: `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>, expected <sequence>:<hash> found` (exit 0), or `AUDIT CHAIN BROKEN at sequence <s>:` with `the trail was cut` or `the trail was rewritten` (exit 1);
 - `AUDIT CHAIN BROKEN at sequence <s>: <reason>`, or `AUDIT CHAIN BROKEN: <reason>` when a protecting trigger is missing or altered (exit 1);
 - `no workflow database at <path>`, `not a workflow database: <path>` or `workflow database cannot be read now: <path>` when the file is locked or busy (exit 2).
+
+Write the printed head down outside the database; every exported pack also carries one. With `--expect`, a change or removal of any event up to that head is detected. Events written after the last recorded head are protected by the triggers only: the chain has no key, so a person with write access to the file can rewrite them undetected.
 
 ## Working agreement
 

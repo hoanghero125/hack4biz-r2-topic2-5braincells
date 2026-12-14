@@ -4,6 +4,8 @@ import hashlib
 import importlib
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -248,6 +250,44 @@ def drop_all_triggers(path: Path) -> None:
             conn.execute(f'DROP TRIGGER "{name}"')
     finally:
         conn.close()
+
+
+@contextmanager
+def without_triggers(path: Path) -> Iterator[sqlite3.Connection]:
+    """A raw connection with every trigger dropped; the triggers are put back as they were."""
+    conn = raw_connect(path)
+    saved = conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'trigger'").fetchall()
+    try:
+        for name, _ in saved:
+            conn.execute(f'DROP TRIGGER "{name}"')
+        yield conn
+    finally:
+        for _, sql in saved:
+            conn.execute(sql)
+        conn.close()
+
+
+def rewrite_trail(conn: sqlite3.Connection, events: tuple[AuditEvent, ...], start: int) -> None:
+    """Change the actor of the event at `start`, then recompute every later hash and link."""
+    previous = events[start - 2].hash if start > 1 else None
+    for event in events[start - 1 :]:
+        changed = replace(event, previous_hash=previous)
+        if event.sequence == start:
+            changed = replace(changed, actor_id="U-REWRITTEN")
+        previous = event_hash(changed)
+        conn.execute(
+            "UPDATE audit_events SET actor_id = ?, previous_hash = ?, hash = ? WHERE sequence = ?",
+            (changed.actor_id, changed.previous_hash, previous, event.sequence),
+        )
+
+
+def chain_head(sequence: int, hash_: str) -> Any:
+    """A `ChainHead`, looked up when the test runs."""
+    return workflow_attr("ChainHead")(sequence, hash_)
+
+
+def head_of(event: AuditEvent) -> Any:
+    return chain_head(event.sequence, event.hash)
 
 
 def workflow_attr(name: str) -> Any:

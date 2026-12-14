@@ -31,6 +31,7 @@ from mra.workflow.types import (
     ApprovalRule,
     AuditEvent,
     AuditEventType,
+    ChainHead,
     ChainReport,
     Component,
     ComponentKind,
@@ -726,7 +727,18 @@ class WorkflowStore:
             row = self._one(
                 "SELECT exported_at FROM proposals WHERE proposal_id = ?", (proposal_id,)
             )
-            assert row is not None
+            exported = self._one(
+                "SELECT sequence, hash FROM audit_events WHERE merchant_id = ?"
+                " AND event_type = ? AND subject_type = ? AND subject_id = ?"
+                " ORDER BY sequence LIMIT 1",
+                (
+                    merchant_id,
+                    AuditEventType.PROPOSAL_EXPORTED.value,
+                    SubjectType.PROPOSAL.value,
+                    proposal_id,
+                ),
+            )
+            assert row is not None and exported is not None
         return ExportPack(
             proposal_id=proposal.proposal_id,
             merchant_id=proposal.merchant_id,
@@ -739,6 +751,7 @@ class WorkflowStore:
             approvals=proposal.approvals,
             finding_snapshot_hash=proposal.finding_snapshot_hash,
             exported_at=datetime.fromisoformat(row["exported_at"]),
+            head=ChainHead(int(exported["sequence"]), str(exported["hash"])),
         )
 
     def supersede_if_changed(
@@ -988,6 +1001,9 @@ class WorkflowStore:
             args.append(subject_id)
         return tuple(_event(row) for row in self._all(sql + " ORDER BY sequence", args))
 
-    def verify_chain(self) -> ChainReport:
-        """Recompute every event hash and check links and sequence numbers."""
-        return check_chain(self._all("SELECT * FROM audit_events ORDER BY sequence"))
+    def verify_chain(self, expect: ChainHead | None = None) -> ChainReport:
+        """Recompute every event hash and check links and sequence numbers.
+
+        `expect` is a head recorded earlier; the event it names must still hold that hash.
+        """
+        return check_chain(self._all("SELECT * FROM audit_events ORDER BY sequence"), expect)

@@ -8,9 +8,11 @@ from typing import Any
 
 from mra.workflow.db import AUDIT_TRIGGER_SQL, canonical_json, normalised_sql, sha256_hex
 from mra.workflow.errors import DatabaseUnavailable, NotAWorkflowDatabase
-from mra.workflow.types import ChainReport
+from mra.workflow.types import ChainHead, ChainReport
 
 Row = dict[str, Any]
+TRAIL_CUT = "expected event is missing; the trail was cut"
+TRAIL_REWRITTEN = "hash differs from the expected head; the trail was rewritten"
 EVENT_COLUMNS = {
     "sequence",
     "occurred_at",
@@ -47,14 +49,23 @@ def _row_problem(row: Row, expected: int, previous_hash: str | None) -> str | No
         return f"sequence gap: expected {expected}, found {row['sequence']}"
     if row["previous_hash"] != previous_hash:
         return "previous hash does not match the event before"
-    if event_hash(row, json.loads(row["payload"])) != row["hash"]:
+    payload = json.loads(row["payload"])
+    if canonical_json(payload) != row["payload"]:  # e.g. a duplicate key, or added whitespace
+        return "payload text is not in canonical form"
+    if event_hash(row, payload) != row["hash"]:
         return "hash does not match the content of the event"
     return None
 
 
-def check_chain(rows: Iterable[Row]) -> ChainReport:
-    """Recompute every hash and check links and sequence numbers; never raises on a bad row."""
+def check_chain(rows: Iterable[Row], expect: ChainHead | None = None) -> ChainReport:
+    """Recompute every hash and check links and sequence numbers; never raises on a bad row.
+
+    The report's head is the last event that checked out. When the chain checks out and a
+    head recorded earlier is expected, that event must still be there with the same hash.
+    """
     previous_hash: str | None = None
+    head: ChainHead | None = None
+    expected_found: str | None = None
     checked = 0
     for row in rows:
         try:
@@ -64,10 +75,17 @@ def check_chain(rows: Iterable[Row]) -> ChainReport:
         if problem is not None:
             sequence = row.get("sequence")
             found = sequence if isinstance(sequence, int) else checked + 1
-            return ChainReport(False, checked, found, problem)
+            return ChainReport(False, checked, found, problem, head)
         previous_hash = str(row["hash"])
         checked += 1
-    return ChainReport(True, checked, None, None)
+        head = ChainHead(checked, previous_hash)
+        if expect is not None and checked == expect.sequence:
+            expected_found = previous_hash
+    if expect is not None and expected_found is None:
+        return ChainReport(False, checked, expect.sequence, TRAIL_CUT, head)
+    if expect is not None and expected_found != expect.hash:
+        return ChainReport(False, checked, expect.sequence, TRAIL_REWRITTEN, head)
+    return ChainReport(True, checked, None, None, head)
 
 
 def _trigger_problem(found: dict[str, str]) -> str | None:
@@ -80,10 +98,11 @@ def _trigger_problem(found: dict[str, str]) -> str | None:
     return f"unexpected trigger {extra[0]} on the audit events" if extra else None
 
 
-def verify_file(path: Path) -> ChainReport:
+def verify_file(path: Path, expect: ChainHead | None = None) -> ChainReport:
     """Check the audit chain of a database file, opening it read-only and changing nothing.
 
-    Besides the chain, a missing, altered or extra trigger on the events is reported.
+    `expect` is a head recorded earlier, checked as in `check_chain`. Besides the chain and
+    the expected head, a missing, altered or extra trigger on the events is reported.
     Raises NotAWorkflowDatabase when the file cannot be read as a workflow database, and
     DatabaseUnavailable when SQLite cannot read it now (locked, busy, cannot be opened).
     """
@@ -99,7 +118,9 @@ def verify_file(path: Path) -> ChainReport:
         columns = {c[1] for c in conn.execute("PRAGMA table_info(audit_events)")}
         if not columns >= EVENT_COLUMNS:
             raise NotAWorkflowDatabase(str(path))
-        report = check_chain(query_rows(conn, "SELECT * FROM audit_events ORDER BY sequence"))
+        report = check_chain(
+            query_rows(conn, "SELECT * FROM audit_events ORDER BY sequence"), expect
+        )
         if not report.ok:
             return report
         triggers = {
@@ -111,7 +132,7 @@ def verify_file(path: Path) -> ChainReport:
         }
         problem = _trigger_problem(triggers)
         if problem is not None:
-            return ChainReport(False, report.events_checked, None, problem)
+            return ChainReport(False, report.events_checked, None, problem, report.head)
         return report
     except sqlite3.OperationalError as exc:
         raise DatabaseUnavailable(str(path)) from exc

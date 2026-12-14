@@ -4,6 +4,7 @@ Enum values are upper snake case and equal the API contract's values of the same
 Datetimes are timezone-aware UTC. Money is an `int` number of VND.
 """
 
+import re
 import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
@@ -12,6 +13,9 @@ from enum import StrEnum
 from mra.workflow.errors import InvalidInput
 
 HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Zs", "Zl", "Zp"})
+HASH_PATTERN = re.compile(r"[0-9a-f]{64}")
+HEAD_PATTERN = re.compile(r"([1-9][0-9]{0,18}):([0-9a-f]{64})")
+MAX_SEQUENCE = 2**63 - 1  # SQLite's largest integer, so a head can name any stored sequence
 
 
 class ActorKind(StrEnum):
@@ -317,6 +321,40 @@ class AuditEvent:
 
 
 @dataclass(frozen=True)
+class ChainHead:
+    """One event of the audit trail, written `<sequence>:<hash>`, to be recorded elsewhere.
+
+    A head recorded outside the database pins the trail up to that event: a later check given
+    it finds the event missing (the trail was cut) or changed (the trail was rewritten).
+    """
+
+    sequence: int
+    hash: str
+
+    def __post_init__(self) -> None:
+        if isinstance(self.sequence, bool) or not isinstance(self.sequence, int):
+            raise InvalidInput("a chain head's sequence must be an integer")
+        if not 1 <= self.sequence <= MAX_SEQUENCE:
+            raise InvalidInput(f"a chain head's sequence must be from 1 to {MAX_SEQUENCE}")
+        if not isinstance(self.hash, str) or not HASH_PATTERN.fullmatch(self.hash):
+            raise InvalidInput("a chain head's hash must be 64 lowercase hex characters")
+
+    def __str__(self) -> str:
+        return f"{self.sequence}:{self.hash}"
+
+    @classmethod
+    def parse(cls, text: str) -> "ChainHead":
+        """Read `<sequence>:<hash>` exactly as `str()` writes it; anything else is refused.
+
+        The pattern allows at most 19 digits, so the text is never converted to a huge number.
+        """
+        found = HEAD_PATTERN.fullmatch(text) if isinstance(text, str) else None
+        if found is None:
+            raise InvalidInput("a chain head is <sequence>:<hash> (64 lowercase hex characters)")
+        return cls(int(found[1]), found[2])
+
+
+@dataclass(frozen=True)
 class ExportPack:
     proposal_id: str
     merchant_id: str
@@ -329,6 +367,7 @@ class ExportPack:
     approvals: tuple[Approval, ...]
     finding_snapshot_hash: str
     exported_at: datetime
+    head: ChainHead
     notice_vi: str = "Không có gì được gửi đi."
     notice_en: str = "Nothing was sent."
 
@@ -339,3 +378,4 @@ class ChainReport:
     events_checked: int
     first_bad_sequence: int | None
     reason: str | None
+    head: ChainHead | None = None
