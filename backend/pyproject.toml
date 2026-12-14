@@ -3,13 +3,17 @@ name = "mra"
 version = "0.1.0"
 description = "Merchant revenue assurance: contractual net and expected payout date under Appendix A"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "pydantic>=2.8,<3",
+]
 
 [project.scripts]
 mra = "mra.cli:main"
 
 [dependency-groups]
-dev = ["pytest", "ruff", "mypy"]
+dev = ["pytest", "ruff", "mypy", "httpx"]
 
 [build-system]
 requires = ["hatchling>=1.33,<2"]

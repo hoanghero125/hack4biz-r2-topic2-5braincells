@@ -1,0 +1,838 @@
+"""Every request and response model of the API.
+
+Fields are camelCase on the wire, enum values are upper snake case, money is an integer
+number of VND (names end in `Vnd`), dates are `YYYY-MM-DD` and timestamps carry an offset.
+No model has a field for a buyer or payer name, phone, e-mail, address, account number or
+free text taken from the data package.
+"""
+
+from datetime import date
+from enum import StrEnum
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, JsonValue
+from pydantic.alias_generators import to_camel
+
+from mra.core.forecast import BlankReason
+
+Day = date  # the field `ReferenceDate.date` shadows the name inside its class
+
+
+class ApiModel(BaseModel):
+    """Base of every response model."""
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class RequestModel(ApiModel):
+    """Base of every request body: unknown fields are refused."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+# --- Enums -------------------------------------------------------------------------------------
+
+
+class DataSource(StrEnum):
+    """Where the orders list and order detail come from."""
+
+    ENGINE = "ENGINE"
+    SAMPLE = "SAMPLE"
+
+
+class UserRole(StrEnum):
+    MERCHANT_OWNER = "MERCHANT_OWNER"
+    MERCHANT_ACCOUNTANT = "MERCHANT_ACCOUNTANT"
+    SECOND_APPROVER = "SECOND_APPROVER"
+    BANK_STAFF = "BANK_STAFF"
+
+
+class SortOrder(StrEnum):
+    ASC = "ASC"
+    DESC = "DESC"
+
+
+class LabelCode(StrEnum):
+    """A label that must travel with a figure."""
+
+    ASSUMED_CARD_RAIL = "ASSUMED_CARD_RAIL"
+    PROJECTION = "PROJECTION"
+    REPORTING_CONVENTION = "REPORTING_CONVENTION"
+
+
+class DifferenceType(StrEnum):
+    """Follows from the order's money position."""
+
+    DELAY = "DELAY"
+    LOSS = "LOSS"
+    EXCESS = "EXCESS"
+    BOOKKEEPING = "BOOKKEEPING"
+    NONE = "NONE"
+
+
+class EntitlementBasis(StrEnum):
+    CONTRACTUAL_NET = "CONTRACTUAL_NET"
+    ZERO_CANCELLED = "ZERO_CANCELLED"
+    NET_AFTER_REFUND = "NET_AFTER_REFUND"
+    PROJECTED_NET = "PROJECTED_NET"
+    CUSTOMER_PAYABLE = "CUSTOMER_PAYABLE"
+    DRAWER_COUNT = "DRAWER_COUNT"
+
+
+class EvidenceKind(StrEnum):
+    ORDER = "ORDER"
+    PAYMENT = "PAYMENT"
+    PAYOUT_LINE = "PAYOUT_LINE"
+    PAYOUT = "PAYOUT"
+    BANK_LINE = "BANK_LINE"
+    JOURNAL_LINE = "JOURNAL_LINE"
+
+
+class Priority(StrEnum):
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
+class TieStrength(StrEnum):
+    STRUCTURAL = "STRUCTURAL"
+    STRUCTURAL_AND_TEXT = "STRUCTURAL_AND_TEXT"
+    CONFLICTING = "CONFLICTING"
+
+
+class FindingState(StrEnum):
+    """WATCHING: inside its window. AWAITING_DETERMINATION: a person must answer first."""
+
+    WATCHING = "WATCHING"
+    AWAITING_DETERMINATION = "AWAITING_DETERMINATION"
+    OPEN = "OPEN"
+    PROPOSED = "PROPOSED"
+    CLOSED = "CLOSED"
+
+
+class SubjectType(StrEnum):
+    ORDER = "ORDER"
+    FINDING = "FINDING"
+    INVESTIGATION = "INVESTIGATION"
+    PROPOSAL = "PROPOSAL"
+    CONSENT = "CONSENT"
+    RECOMMENDATION = "RECOMMENDATION"
+
+
+class InvestigationStatus(StrEnum):
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class InvestigationSource(StrEnum):
+    LIVE = "LIVE"
+    DETERMINISTIC = "DETERMINISTIC"
+
+
+class StepKind(StrEnum):
+    TOOL_CALL = "TOOL_CALL"
+    TOOL_RESULT = "TOOL_RESULT"
+    HYPOTHESIS = "HYPOTHESIS"
+
+
+class Agreement(StrEnum):
+    """Whether the investigation's cause agrees with the rule engine's."""
+
+    AGREE = "AGREE"
+    DISAGREE = "DISAGREE"
+    NOT_COMPARED = "NOT_COMPARED"
+
+
+class Confidence(StrEnum):
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
+class DeterminationAnswer(StrEnum):
+    ACCEPT_RULES = "ACCEPT_RULES"
+    ACCEPT_AGENT = "ACCEPT_AGENT"
+    ACCEPT_GATEWAY_LINK = "ACCEPT_GATEWAY_LINK"
+    ACCEPT_OMS_LINK = "ACCEPT_OMS_LINK"
+    DEFER = "DEFER"
+
+
+class ProposalState(StrEnum):
+    NEEDS_DETERMINATION = "NEEDS_DETERMINATION"
+    PROPOSED = "PROPOSED"
+    AWAITING_SECOND = "AWAITING_SECOND"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    SUPERSEDED = "SUPERSEDED"
+    DEFERRED = "DEFERRED"
+    EXPORTED = "EXPORTED"
+
+
+class ActionComponent(StrEnum):
+    WAIT = "WAIT"
+    BOOK_CORRECTION = "BOOK_CORRECTION"
+    LINK_CORRECTION = "LINK_CORRECTION"
+    APPLY_BANK_CREDIT = "APPLY_BANK_CREDIT"
+    CLAIM = "CLAIM"
+    PROVIDE_DOCUMENTS = "PROVIDE_DOCUMENTS"
+    DISPUTE_CHARGEBACK = "DISPUTE_CHARGEBACK"
+    REFUND_CUSTOMER = "REFUND_CUSTOMER"
+    COLLECT_FROM_CUSTOMER = "COLLECT_FROM_CUSTOMER"
+    INTERNAL_REVIEW = "INTERNAL_REVIEW"
+
+
+class RecipientKind(StrEnum):
+    PROVIDER = "PROVIDER"
+    CARRIER = "CARRIER"
+    MARKETPLACE = "MARKETPLACE"
+    CUSTOMER = "CUSTOMER"
+    BANK = "BANK"
+    INTERNAL = "INTERNAL"
+
+
+class ApprovalRule(StrEnum):
+    """Why the number of approvals is what it is."""
+
+    AMOUNT_ABOVE_THRESHOLD = "AMOUNT_ABOVE_THRESHOLD"
+    CHANGES_BOOKS = "CHANGES_BOOKS"
+    SINGLE_APPROVAL = "SINGLE_APPROVAL"
+
+
+class ApprovalDecision(StrEnum):
+    APPROVE = "APPROVE"
+    REJECT = "REJECT"
+
+
+class ReferenceDateKind(StrEnum):
+    """The legal clock and our own target are kept apart."""
+
+    LEGAL_COMPLAINT_UNTIL = "LEGAL_COMPLAINT_UNTIL"
+    LEGAL_RESOLUTION_DUE = "LEGAL_RESOLUTION_DUE"
+    LEGAL_COMPENSATION_DUE = "LEGAL_COMPENSATION_DUE"
+    OUR_TARGET = "OUR_TARGET"
+
+
+class MeasureGroupBy(StrEnum):
+    CHANNEL = "CHANNEL"
+    PROVIDER = "PROVIDER"
+
+
+class Verdict(StrEnum):
+    KEEP = "KEEP"
+    CHANGE_PROVIDER = "CHANGE_PROVIDER"
+    ADD = "ADD"
+    DROP = "DROP"
+    NOT_ENOUGH_DATA = "NOT_ENOUGH_DATA"
+
+
+class FigureStatus(StrEnum):
+    CONTRACT = "CONTRACT"
+    PUBLISHED = "PUBLISHED"
+    ASSUMPTION = "ASSUMPTION"
+
+
+class VpbankFit(StrEnum):
+    DIRECT = "DIRECT"
+    SUBSTITUTE = "SUBSTITUTE"
+    ADJACENT = "ADJACENT"
+
+
+class RecommendationSource(StrEnum):
+    LIVE = "LIVE"
+    DETERMINISTIC = "DETERMINISTIC"
+
+
+class ConsentPurpose(StrEnum):
+    BANK_ADVISORY = "BANK_ADVISORY"
+    FINANCING_PRECHECK = "FINANCING_PRECHECK"
+
+
+class ConsentDecision(StrEnum):
+    GRANT = "GRANT"
+    WITHDRAW = "WITHDRAW"
+
+
+class ConsentStatus(StrEnum):
+    GRANTED = "GRANTED"
+    WITHDRAWN = "WITHDRAWN"
+    NOT_ASKED = "NOT_ASKED"
+
+
+class ActorKind(StrEnum):
+    USER = "USER"
+    AGENT = "AGENT"
+    SYSTEM = "SYSTEM"
+
+
+class AuditEventType(StrEnum):
+    INVESTIGATION_COMPLETED = "INVESTIGATION_COMPLETED"
+    CHECK_REPORTED = "CHECK_REPORTED"
+    AGREEMENT_COMPUTED = "AGREEMENT_COMPUTED"
+    DETERMINATION_RECORDED = "DETERMINATION_RECORDED"
+    PROPOSAL_CREATED = "PROPOSAL_CREATED"
+    APPROVAL_GRANTED = "APPROVAL_GRANTED"
+    APPROVAL_REJECTED = "APPROVAL_REJECTED"
+    PROPOSAL_SUPERSEDED = "PROPOSAL_SUPERSEDED"
+    PROPOSAL_EXPORTED = "PROPOSAL_EXPORTED"
+    CONSENT_GRANTED = "CONSENT_GRANTED"
+    CONSENT_WITHDRAWN = "CONSENT_WITHDRAWN"
+    RECOMMENDATION_GENERATED = "RECOMMENDATION_GENERATED"
+    ACCESS_DENIED = "ACCESS_DENIED"
+
+
+class ParameterKind(StrEnum):
+    BINDING = "BINDING"
+    OURS = "OURS"
+
+
+# --- Lists and pages ---------------------------------------------------------------------------
+
+
+class Pagination(ApiModel):
+    page: int
+    page_size: int
+    total_items: int
+    total_pages: int
+
+
+class Listed[T](ApiModel):
+    """A list that is not paginated."""
+
+    data: list[T]
+
+
+class Paginated[T](ApiModel):
+    """A paginated list."""
+
+    data: list[T]
+    pagination: Pagination
+
+
+# --- Meta, users, session ----------------------------------------------------------------------
+
+
+class Meta(ApiModel):
+    data_source: DataSource
+    ai_available: bool
+    model: str | None
+    prompt_version: str
+    rules_version: str
+    run_id: str
+    cutoff_date: date
+    data_checksum: str | None
+    commit: str | None
+
+
+class DemoUser(ApiModel):
+    user_id: str
+    display_name: str
+    role: UserRole
+    merchant_id: str | None
+
+
+class SessionUser(DemoUser):
+    """The signed-in user."""
+
+
+class SessionRequest(RequestModel):
+    user_id: str = Field(max_length=64)
+
+
+class DemoUserList(Listed[DemoUser]):
+    pass
+
+
+# --- Merchants and overview --------------------------------------------------------------------
+
+
+class BusinessType(StrEnum):
+    COMPANY = "COMPANY"
+    HOUSEHOLD = "HOUSEHOLD"
+
+
+class MerchantRef(ApiModel):
+    merchant_id: str
+    trade_name: str
+    business_type: BusinessType
+    channels: list[str]
+    shared_with_bank: bool
+
+
+class MerchantList(Listed[MerchantRef]):
+    pass
+
+
+class Pile(ApiModel):
+    """Orders in one pile and their amount."""
+
+    order_count: int
+    amount_vnd: int
+
+
+class Piles(ApiModel):
+    matched: Pile
+    on_the_way: Pile
+    needs_action: Pile
+
+
+class ExposureBreakdown(ApiModel):
+    """A total and its labelled parts; the parts add up to the total."""
+
+    total_vnd: int
+    contractual_vnd: int
+    projected_vnd: int
+    assumed_card_rail_vnd: int
+    conflicting_evidence_vnd: int
+
+
+class OverviewTotals(ApiModel):
+    merchant_id: str
+    cutoff_date: date
+    earned_vnd: int
+    received_vnd: int
+    piles: Piles
+    owed: ExposureBreakdown
+    held: ExposureBreakdown
+
+
+class PriorityItem(ApiModel):
+    finding_id: str
+    order_id: str | None
+    root_cause: str
+    priority: Priority
+    exposure_vnd: int
+
+
+class MerchantOverview(OverviewTotals):
+    priorities: list[PriorityItem]
+
+
+# --- Orders ------------------------------------------------------------------------------------
+
+
+class OrderSummary(ApiModel):
+    order_id: str
+    order_time: AwareDatetime
+    channel: str
+    provider: str | None
+    contractual_net_vnd: int | None
+    expected_payout_date: date | None
+    grace_ends: date | None
+    inside_window: bool | None
+    blank_reason: BlankReason | None
+    labels: list[LabelCode]
+    root_cause: str | None
+    difference_type: DifferenceType | None
+    exposure_vnd: int | None
+    is_exception: bool | None
+
+
+class FeeBreakdown(ApiModel):
+    processing_fee_vnd: int
+    commission_vnd: int
+    payout_deduction_vnd: int
+
+
+class MoneyPosition(ApiModel):
+    entitlement_vnd: int
+    basis: EntitlementBasis
+    money_received_vnd: int
+    exposure_vnd: int
+    labels: list[LabelCode]
+
+
+class EvidenceRecord(ApiModel):
+    """One record of the evidence trail: its kind and id, never its personal fields."""
+
+    kind: EvidenceKind
+    record_id: str
+    occurred_at: AwareDatetime | None
+    amount_vnd: int | None
+
+
+class ReferenceDate(ApiModel):
+    kind: ReferenceDateKind
+    date: Day
+    is_legal: bool
+    source: str | None
+
+
+class Finding(ApiModel):
+    finding_id: str
+    order_id: str | None
+    root_cause: str
+    is_primary: bool
+    state: FindingState
+    difference_type: DifferenceType
+    priority: Priority
+    exposure_vnd: int
+    explained_amount_vnd: int | None
+    book_gap_vnd: int | None
+    tie: TieStrength
+    related_order_ids: list[str]
+    labels: list[LabelCode]
+    reference_dates: list[ReferenceDate]
+    proposal_id: str | None
+
+
+class ProposalRef(ApiModel):
+    proposal_id: str
+    state: ProposalState
+
+
+class InvestigationRef(ApiModel):
+    """`reused` is true when the stored investigation for the same inputs is returned."""
+
+    investigation_id: str
+    order_id: str
+    status: InvestigationStatus
+    source: InvestigationSource
+    reused: bool
+
+
+class OrderDetail(OrderSummary):
+    contract_id: str | None
+    capture_payment_id: str | None
+    clock_started_at: AwareDatetime | None
+    base_day: date | None
+    base_day_moved_by_cutoff: bool | None
+    base_day_moved_by_non_business_day: bool | None
+    cutoff_hour: int | None
+    sla_business_days: int | None
+    fees: FeeBreakdown | None
+    findings: list[Finding]
+    money_position: MoneyPosition | None
+    evidence: list[EvidenceRecord]
+    related_order_ids: list[str]
+    latest_investigation: InvestigationRef | None
+    proposal: ProposalRef | None
+
+
+class OrderSummaryPage(Paginated[OrderSummary]):
+    pass
+
+
+class FindingPage(Paginated[Finding]):
+    pass
+
+
+# --- Investigations and determinations ---------------------------------------------------------
+
+
+class InvestigationRequest(RequestModel):
+    force: bool = False
+
+
+class InvestigationStep(ApiModel):
+    sequence: int
+    kind: StepKind
+    tool_name: str | None
+    summary: str | None
+
+
+class InvestigationResult(ApiModel):
+    root_cause: str
+    confidence: Confidence
+    summary: str
+
+
+class CheckResult(ApiModel):
+    """One rule of the checker (C1 to C11) and whether the output passed it."""
+
+    rule: str
+    passed: bool
+    message: str | None
+
+
+class TokenUsage(ApiModel):
+    input_tokens: int
+    output_tokens: int
+    cache_read_tokens: int
+    cache_write_tokens: int
+
+
+class Investigation(ApiModel):
+    investigation_id: str
+    order_id: str
+    status: InvestigationStatus
+    source: InvestigationSource
+    started_at: AwareDatetime
+    completed_at: AwareDatetime | None
+    steps: list[InvestigationStep]
+    result: InvestigationResult | None
+    check_report: list[CheckResult]
+    agreement: Agreement
+    model_served: str | None
+    prompt_version: str
+    usage: TokenUsage | None
+
+
+class DeterminationRequest(RequestModel):
+    answer: DeterminationAnswer
+    note: str = Field(max_length=2000)
+
+
+class DeterminationResult(ApiModel):
+    finding_id: str
+    answer: DeterminationAnswer
+    recorded_by_user_id: str
+    recorded_at: AwareDatetime
+    finding_state: FindingState
+    proposal: ProposalRef | None
+
+
+# --- Proposals and approvals -------------------------------------------------------------------
+
+
+class ApprovalRecord(ApiModel):
+    user_id: str
+    display_name: str
+    decision: ApprovalDecision
+    decided_at: AwareDatetime
+
+
+class JournalLine(ApiModel):
+    account: str
+    debit_vnd: int
+    credit_vnd: int
+
+
+class BilingualText(ApiModel):
+    vi: str
+    en: str
+
+
+class Proposal(ApiModel):
+    proposal_id: str
+    state: ProposalState
+    finding_ids: list[str]
+    components: list[ActionComponent]
+    recipient_kind: RecipientKind
+    recipient_ref: str | None
+    owner_team: str
+    action_amount_vnd: int
+    changes_books: bool
+    approvals_required: int
+    approval_rule: ApprovalRule
+    approvals_given: list[ApprovalRecord]
+    finding_changed_since_snapshot: bool
+    explanation: str
+    journal_lines: list[JournalLine]
+    draft: BilingualText
+    reference_dates: list[ReferenceDate]
+    source: InvestigationSource
+    created_at: AwareDatetime
+
+
+class ProposalPage(Paginated[Proposal]):
+    pass
+
+
+class ApprovalRequest(RequestModel):
+    """A decision and an optional note."""
+
+    decision: ApprovalDecision
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class ApprovalResult(ApiModel):
+    proposal_id: str
+    approval: ApprovalRecord
+    state: ProposalState
+
+
+class ExportPack(ApiModel):
+    """The pack as a document for a person to act on; nothing is sent."""
+
+    proposal_id: str
+    state: ProposalState
+    title: str
+    draft: BilingualText
+    journal_lines: list[JournalLine]
+    reference_dates: list[ReferenceDate]
+    evidence_record_ids: list[str]
+    notice: BilingualText
+
+
+# --- Measures and recommendation ---------------------------------------------------------------
+
+
+class DeductionBreakdown(ApiModel):
+    payment_fee_vnd: int
+    commission_vnd: int
+    withholding_vnd: int
+    shipping_merchant_vnd: int
+    penalties_vnd: int
+
+
+class SettlementSpeed(ApiModel):
+    """The median is an exact decimal string, for example "2.5"."""
+
+    median_days: str | None
+    paid_count: int
+    max_days: int | None
+    on_time_rate_bps: int | None
+
+
+class DifferenceCount(ApiModel):
+    difference_type: DifferenceType
+    count: int
+
+
+class AgeingBucket(ApiModel):
+    from_days: int
+    to_days: int | None
+    owed_vnd: int
+    held_vnd: int
+
+
+class MeasureRow(ApiModel):
+    key: str
+    due_orders: int
+    money_matched_bps: int | None
+    fully_matched_bps: int | None
+    deductions_as_taken: DeductionBreakdown
+    deductions_by_contract: DeductionBreakdown
+    gross_receivable_vnd: int
+    effective_fee_bps: int | None
+    contract_fee_bps: int | None
+    total_deduction_rate_bps: int | None
+    settlement: SettlementSpeed
+    unresolved: list[DifferenceCount]
+    open_owed: ExposureBreakdown
+    open_held: ExposureBreakdown
+    ageing: list[AgeingBucket]
+    low_volume: bool
+
+
+class CreditSummary(ApiModel):
+    """Credits at merchant level; they cannot be assigned to a channel."""
+
+    sales_credits_vnd: int
+    refund_batches_vnd: int
+    chargebacks_vnd: int
+    bank_interest_vnd: int
+    owner_topups_vnd: int
+    other_credits_vnd: int
+
+
+class MeasureSheet(ApiModel):
+    merchant_id: str
+    group_by: MeasureGroupBy
+    rows: list[MeasureRow]
+    credits: CreditSummary
+
+
+class Figure(ApiModel):
+    """A figure with the status that says what it rests on."""
+
+    label: str
+    value_vnd: int | None
+    value_bps: int | None
+    status: FigureStatus
+    source: str | None
+
+
+class VpbankBlock(ApiModel):
+    service: str
+    fit: VpbankFit
+    comparison: list[Figure]
+    better_if: str | None
+
+
+class ChannelVerdict(ApiModel):
+    channel: str
+    provider: str | None
+    verdict: Verdict
+    rule: str
+    summary: str
+    evidence: list[Figure]
+    vpbank: VpbankBlock | None
+
+
+class Recommendation(ApiModel):
+    merchant_id: str
+    source: RecommendationSource
+    input_hash: str
+    generated_at: AwareDatetime
+    verdicts: list[ChannelVerdict]
+
+
+# --- Consents and audit ------------------------------------------------------------------------
+
+
+class Consent(ApiModel):
+    merchant_id: str
+    purpose: ConsentPurpose
+    status: ConsentStatus
+    user_id: str | None
+    text_version: str | None
+    recorded_at: AwareDatetime | None
+
+
+class ConsentRequest(RequestModel):
+    purpose: ConsentPurpose
+    decision: ConsentDecision
+    text_version: str = Field(max_length=64)
+
+
+class ConsentList(Listed[Consent]):
+    pass
+
+
+class AuditEvent(ApiModel):
+    sequence: int
+    occurred_at: AwareDatetime
+    actor_kind: ActorKind
+    actor_id: str
+    actor_display_name: str
+    actor_role: UserRole | None
+    merchant_id: str | None
+    event_type: AuditEventType
+    subject_type: SubjectType
+    subject_id: str
+    payload: dict[str, JsonValue]
+    previous_hash: str | None
+    hash: str
+
+
+class AuditEventPage(Paginated[AuditEvent]):
+    pass
+
+
+# --- Bank --------------------------------------------------------------------------------------
+
+
+class BankMerchantSummary(ApiModel):
+    merchant: MerchantRef
+    consent: Consent
+    totals: OverviewTotals
+    recommendation: Recommendation
+
+
+# --- Reference ---------------------------------------------------------------------------------
+
+
+class RootCause(ApiModel):
+    code: str
+    name_vi: str
+    name_en: str | None
+    is_exception: bool
+    difficulty: str
+    loss_stage: str
+    default_owner: str | None
+
+
+class RootCauseList(Listed[RootCause]):
+    pass
+
+
+class RuleParameter(ApiModel):
+    key: str
+    value: str
+    kind: ParameterKind
+    source: str
+
+
+class RuleParameterList(Listed[RuleParameter]):
+    pass

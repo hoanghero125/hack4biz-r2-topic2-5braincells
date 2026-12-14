@@ -48,6 +48,19 @@ uv run --project backend mra forecast --out <file>
 
 `.npmrc` silences npm's own messages so that `npm run check` prints the gate line first; add `--loglevel=notice` to see them. `mra` does not read `.env`. The package folder is the one that holds `data/`, `reference/` and `practice_set/`. The project rules are in [`CLAUDE.md`](CLAUDE.md).
 
+## Run the API
+
+```bash
+npm run dev:api   # serves on http://127.0.0.1:8000 and reloads when the code changes
+npm start         # the same without reload
+```
+
+The routes answer under `/api`; the generated description of them is [`docs/api/openapi.json`](docs/api/openapi.json).
+
+- **Sample or engine.** Without `MRA_DATA_DIR` every route answers with sample data and `GET /api/meta` says `SAMPLE`. With `MRA_DATA_DIR` set to the package folder, the orders list and the order detail serve the engine's forecast for the signed-in merchant and `GET /api/meta` says `ENGINE`; the demo users are generated from the data. The other merchant routes still answer from the sample for now. An invalid folder stops the start.
+- **Sign-in is simulated.** Pick a seeded user from `GET /api/demo-users` and `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie (`mra_session`). `MRA_SESSION_SECRET` is the signing key; it has a fixed development default, so set your own value anywhere but on a development machine.
+- **The OpenAPI file.** After a change to the routes or models, run `npm run gen:api` to rewrite `docs/api/openapi.json`. A test fails when the committed file differs from what the code generates.
+
 ## Working agreement
 
 - **Branches:** GitFlow. `develop` is the integration branch and `main` holds released code only. Work lands in `develop` through pull requests. A task that is on the team's BuildToLaunch board uses the branch name the board gives it, so the board follows the pull request; other work uses `feature/<short-slug>`. See [`docs/research/07-buildtolaunch.md`](docs/research/07-buildtolaunch.md).

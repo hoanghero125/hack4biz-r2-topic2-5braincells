@@ -1,0 +1,5334 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Merchant revenue assurance API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/meta": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Get Meta",
+        "operationId": "get_meta_api_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo-users": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "List Demo Users",
+        "operationId": "list_demo_users_api_demo_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoUserList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_api_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUser"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Sign In",
+        "description": "Signs in with a signed cookie; an unknown user id is 404 NOT_FOUND.",
+        "operationId": "sign_in_api_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUser"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Sign Out",
+        "description": "Clears the cookie, signed in or not.",
+        "operationId": "sign_out_api_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/merchants": {
+      "get": {
+        "tags": [
+          "merchants"
+        ],
+        "summary": "List Merchants",
+        "operationId": "list_merchants_api_merchants_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/merchants/{merchantId}/overview": {
+      "get": {
+        "tags": [
+          "merchants"
+        ],
+        "summary": "Get Overview",
+        "operationId": "get_overview_api_merchants__merchantId__overview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/orders": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "List Orders",
+        "operationId": "list_orders_api_merchants__merchantId__orders_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "orderTime",
+                "expectedPayoutDate",
+                "contractualNetVnd",
+                "exposureVnd"
+              ],
+              "type": "string",
+              "default": "orderTime",
+              "title": "Sortby"
+            }
+          },
+          {
+            "name": "differenceType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DifferenceType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Differencetype"
+            }
+          },
+          {
+            "name": "rootCause",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rootcause"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider"
+            }
+          },
+          {
+            "name": "isException",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Isexception"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Pagesize"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "ASC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSummaryPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/orders/{orderId}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Get Order",
+        "operationId": "get_order_api_merchants__merchantId__orders__orderId__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Orderid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/orders/{orderId}/investigations": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Start Investigation",
+        "description": "202 for a new investigation; 200 with the stored one for the same inputs.",
+        "operationId": "start_investigation_api_merchants__merchantId__orders__orderId__investigations_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Orderid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InvestigationRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationRef"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationRef"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/investigations/{investigationId}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Get Investigation",
+        "operationId": "get_investigation_api_merchants__merchantId__investigations__investigationId__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "investigationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Investigationid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Investigation"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/findings": {
+      "get": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "List Findings",
+        "description": "The action queue, customer money first; `priority` sorts most urgent first.",
+        "operationId": "list_findings_api_merchants__merchantId__findings_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "priority",
+                "exposureVnd"
+              ],
+              "type": "string",
+              "default": "priority",
+              "title": "Sortby"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FindingState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "differenceType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DifferenceType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Differencetype"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Priority"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Pagesize"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "ASC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/findings/{findingId}/determinations": {
+      "post": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "Record Determination",
+        "operationId": "record_determination_api_merchants__merchantId__findings__findingId__determinations_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "findingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Findingid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeterminationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeterminationResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals": {
+      "get": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "List Proposals",
+        "operationId": "list_proposals_api_merchants__merchantId__proposals_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "createdAt",
+                "actionAmountVnd"
+              ],
+              "type": "string",
+              "default": "createdAt",
+              "title": "Sortby"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProposalState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "awaitingMe",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Awaitingme"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Pagesize"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "ASC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}": {
+      "get": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Get Proposal",
+        "operationId": "get_proposal_api_merchants__merchantId__proposals__proposalId__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proposal"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}/approvals": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Decide Proposal",
+        "description": "403 NOT_AN_APPROVER for a second approver on a proposal with no first approval.",
+        "operationId": "decide_proposal_api_merchants__merchantId__proposals__proposalId__approvals_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}/export": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Export Proposal",
+        "description": "The same pack each time.",
+        "operationId": "export_proposal_api_merchants__merchantId__proposals__proposalId__export_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportPack"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/measures": {
+      "get": {
+        "tags": [
+          "measures"
+        ],
+        "summary": "Get Measures",
+        "operationId": "get_measures_api_merchants__merchantId__measures_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/MeasureGroupBy",
+              "default": "CHANNEL"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasureSheet"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/recommendation": {
+      "get": {
+        "tags": [
+          "measures"
+        ],
+        "summary": "Get Recommendation",
+        "operationId": "get_recommendation_api_merchants__merchantId__recommendation_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recommendation"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/recommendation/regenerate": {
+      "post": {
+        "tags": [
+          "measures"
+        ],
+        "summary": "Regenerate Recommendation",
+        "description": "The stored recommendation for the same inputs.",
+        "operationId": "regenerate_recommendation_api_merchants__merchantId__recommendation_regenerate_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recommendation"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/consents": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "List Consents",
+        "operationId": "list_consents_api_merchants__merchantId__consents_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "Record Consent",
+        "description": "What the change would produce; nothing is stored.",
+        "operationId": "record_consent_api_merchants__merchantId__consents_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/audit-events": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "summary": "List Audit Events",
+        "operationId": "list_audit_events_api_merchants__merchantId__audit_events_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sequence",
+                "occurredAt"
+              ],
+              "type": "string",
+              "default": "sequence",
+              "title": "Sortby"
+            }
+          },
+          {
+            "name": "subjectType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SubjectType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subjecttype"
+            }
+          },
+          {
+            "name": "subjectId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subjectid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Pagesize"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "ASC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEventPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/bank/merchants/{merchantId}/summary": {
+      "get": {
+        "tags": [
+          "bank"
+        ],
+        "summary": "Get Merchant Summary",
+        "operationId": "get_merchant_summary_api_bank_merchants__merchantId__summary_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankMerchantSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/reference/root-causes": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Root Causes",
+        "operationId": "list_root_causes_api_reference_root_causes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RootCauseList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/reference/rules": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Rules",
+        "operationId": "list_rules_api_reference_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleParameterList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionComponent": {
+        "type": "string",
+        "enum": [
+          "WAIT",
+          "BOOK_CORRECTION",
+          "LINK_CORRECTION",
+          "APPLY_BANK_CREDIT",
+          "CLAIM",
+          "PROVIDE_DOCUMENTS",
+          "DISPUTE_CHARGEBACK",
+          "REFUND_CUSTOMER",
+          "COLLECT_FROM_CUSTOMER",
+          "INTERNAL_REVIEW"
+        ],
+        "title": "ActionComponent"
+      },
+      "ActorKind": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "AGENT",
+          "SYSTEM"
+        ],
+        "title": "ActorKind"
+      },
+      "AgeingBucket": {
+        "properties": {
+          "fromDays": {
+            "type": "integer",
+            "title": "Fromdays"
+          },
+          "toDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todays"
+          },
+          "owedVnd": {
+            "type": "integer",
+            "title": "Owedvnd"
+          },
+          "heldVnd": {
+            "type": "integer",
+            "title": "Heldvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fromDays",
+          "toDays",
+          "owedVnd",
+          "heldVnd"
+        ],
+        "title": "AgeingBucket"
+      },
+      "Agreement": {
+        "type": "string",
+        "enum": [
+          "AGREE",
+          "DISAGREE",
+          "NOT_COMPARED"
+        ],
+        "title": "Agreement",
+        "description": "Whether the investigation's cause agrees with the rule engine's."
+      },
+      "ApprovalDecision": {
+        "type": "string",
+        "enum": [
+          "APPROVE",
+          "REJECT"
+        ],
+        "title": "ApprovalDecision"
+      },
+      "ApprovalRecord": {
+        "properties": {
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ApprovalDecision"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decidedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userId",
+          "displayName",
+          "decision",
+          "decidedAt"
+        ],
+        "title": "ApprovalRecord"
+      },
+      "ApprovalRequest": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/ApprovalDecision"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "ApprovalRequest",
+        "description": "A decision and an optional note."
+      },
+      "ApprovalResult": {
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "title": "Proposalid"
+          },
+          "approval": {
+            "$ref": "#/components/schemas/ApprovalRecord"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ProposalState"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proposalId",
+          "approval",
+          "state"
+        ],
+        "title": "ApprovalResult"
+      },
+      "ApprovalRule": {
+        "type": "string",
+        "enum": [
+          "AMOUNT_ABOVE_THRESHOLD",
+          "CHANGES_BOOKS",
+          "SINGLE_APPROVAL"
+        ],
+        "title": "ApprovalRule",
+        "description": "Why the number of approvals is what it is."
+      },
+      "AuditEvent": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurredat"
+          },
+          "actorKind": {
+            "$ref": "#/components/schemas/ActorKind"
+          },
+          "actorId": {
+            "type": "string",
+            "title": "Actorid"
+          },
+          "actorDisplayName": {
+            "type": "string",
+            "title": "Actordisplayname"
+          },
+          "actorRole": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "merchantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchantid"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/AuditEventType"
+          },
+          "subjectType": {
+            "$ref": "#/components/schemas/SubjectType"
+          },
+          "subjectId": {
+            "type": "string",
+            "title": "Subjectid"
+          },
+          "payload": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Payload"
+          },
+          "previousHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previoushash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "occurredAt",
+          "actorKind",
+          "actorId",
+          "actorDisplayName",
+          "actorRole",
+          "merchantId",
+          "eventType",
+          "subjectType",
+          "subjectId",
+          "payload",
+          "previousHash",
+          "hash"
+        ],
+        "title": "AuditEvent"
+      },
+      "AuditEventPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "title": "AuditEventPage"
+      },
+      "AuditEventType": {
+        "type": "string",
+        "enum": [
+          "INVESTIGATION_COMPLETED",
+          "CHECK_REPORTED",
+          "AGREEMENT_COMPUTED",
+          "DETERMINATION_RECORDED",
+          "PROPOSAL_CREATED",
+          "APPROVAL_GRANTED",
+          "APPROVAL_REJECTED",
+          "PROPOSAL_SUPERSEDED",
+          "PROPOSAL_EXPORTED",
+          "CONSENT_GRANTED",
+          "CONSENT_WITHDRAWN",
+          "RECOMMENDATION_GENERATED",
+          "ACCESS_DENIED"
+        ],
+        "title": "AuditEventType"
+      },
+      "BankMerchantSummary": {
+        "properties": {
+          "merchant": {
+            "$ref": "#/components/schemas/MerchantRef"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/Consent"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/OverviewTotals"
+          },
+          "recommendation": {
+            "$ref": "#/components/schemas/Recommendation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchant",
+          "consent",
+          "totals",
+          "recommendation"
+        ],
+        "title": "BankMerchantSummary"
+      },
+      "BilingualText": {
+        "properties": {
+          "vi": {
+            "type": "string",
+            "title": "Vi"
+          },
+          "en": {
+            "type": "string",
+            "title": "En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vi",
+          "en"
+        ],
+        "title": "BilingualText"
+      },
+      "BlankReason": {
+        "type": "string",
+        "enum": [
+          "NO_PAYMENT",
+          "AWAITING_DELIVERY",
+          "NO_CAPTURE",
+          "CAPTURE_TIE",
+          "NO_CONTRACT",
+          "CONTRACT_OVERLAP",
+          "SHARED_REFERENCE"
+        ],
+        "title": "BlankReason"
+      },
+      "BusinessType": {
+        "type": "string",
+        "enum": [
+          "COMPANY",
+          "HOUSEHOLD"
+        ],
+        "title": "BusinessType"
+      },
+      "ChannelVerdict": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Figure"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "vpbank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VpbankBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel",
+          "provider",
+          "verdict",
+          "rule",
+          "summary",
+          "evidence",
+          "vpbank"
+        ],
+        "title": "ChannelVerdict"
+      },
+      "CheckResult": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule",
+          "passed",
+          "message"
+        ],
+        "title": "CheckResult",
+        "description": "One rule of the checker (C1 to C11) and whether the output passed it."
+      },
+      "Confidence": {
+        "type": "string",
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "title": "Confidence"
+      },
+      "Consent": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/ConsentPurpose"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConsentStatus"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          },
+          "textVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Textversion"
+          },
+          "recordedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "purpose",
+          "status",
+          "userId",
+          "textVersion",
+          "recordedAt"
+        ],
+        "title": "Consent"
+      },
+      "ConsentDecision": {
+        "type": "string",
+        "enum": [
+          "GRANT",
+          "WITHDRAW"
+        ],
+        "title": "ConsentDecision"
+      },
+      "ConsentList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Consent"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ConsentList"
+      },
+      "ConsentPurpose": {
+        "type": "string",
+        "enum": [
+          "BANK_ADVISORY",
+          "FINANCING_PRECHECK"
+        ],
+        "title": "ConsentPurpose"
+      },
+      "ConsentRequest": {
+        "properties": {
+          "purpose": {
+            "$ref": "#/components/schemas/ConsentPurpose"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ConsentDecision"
+          },
+          "textVersion": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Textversion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "purpose",
+          "decision",
+          "textVersion"
+        ],
+        "title": "ConsentRequest"
+      },
+      "ConsentStatus": {
+        "type": "string",
+        "enum": [
+          "GRANTED",
+          "WITHDRAWN",
+          "NOT_ASKED"
+        ],
+        "title": "ConsentStatus"
+      },
+      "CreditSummary": {
+        "properties": {
+          "salesCreditsVnd": {
+            "type": "integer",
+            "title": "Salescreditsvnd"
+          },
+          "refundBatchesVnd": {
+            "type": "integer",
+            "title": "Refundbatchesvnd"
+          },
+          "chargebacksVnd": {
+            "type": "integer",
+            "title": "Chargebacksvnd"
+          },
+          "bankInterestVnd": {
+            "type": "integer",
+            "title": "Bankinterestvnd"
+          },
+          "ownerTopupsVnd": {
+            "type": "integer",
+            "title": "Ownertopupsvnd"
+          },
+          "otherCreditsVnd": {
+            "type": "integer",
+            "title": "Othercreditsvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "salesCreditsVnd",
+          "refundBatchesVnd",
+          "chargebacksVnd",
+          "bankInterestVnd",
+          "ownerTopupsVnd",
+          "otherCreditsVnd"
+        ],
+        "title": "CreditSummary",
+        "description": "Credits at merchant level; they cannot be assigned to a channel."
+      },
+      "DataSource": {
+        "type": "string",
+        "enum": [
+          "ENGINE",
+          "SAMPLE"
+        ],
+        "title": "DataSource",
+        "description": "Where the orders list and order detail come from."
+      },
+      "DeductionBreakdown": {
+        "properties": {
+          "paymentFeeVnd": {
+            "type": "integer",
+            "title": "Paymentfeevnd"
+          },
+          "commissionVnd": {
+            "type": "integer",
+            "title": "Commissionvnd"
+          },
+          "withholdingVnd": {
+            "type": "integer",
+            "title": "Withholdingvnd"
+          },
+          "shippingMerchantVnd": {
+            "type": "integer",
+            "title": "Shippingmerchantvnd"
+          },
+          "penaltiesVnd": {
+            "type": "integer",
+            "title": "Penaltiesvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paymentFeeVnd",
+          "commissionVnd",
+          "withholdingVnd",
+          "shippingMerchantVnd",
+          "penaltiesVnd"
+        ],
+        "title": "DeductionBreakdown"
+      },
+      "DemoUser": {
+        "properties": {
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "merchantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchantid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userId",
+          "displayName",
+          "role",
+          "merchantId"
+        ],
+        "title": "DemoUser"
+      },
+      "DemoUserList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DemoUser"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DemoUserList"
+      },
+      "DeterminationAnswer": {
+        "type": "string",
+        "enum": [
+          "ACCEPT_RULES",
+          "ACCEPT_AGENT",
+          "ACCEPT_GATEWAY_LINK",
+          "ACCEPT_OMS_LINK",
+          "DEFER"
+        ],
+        "title": "DeterminationAnswer"
+      },
+      "DeterminationRequest": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/DeterminationAnswer"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer",
+          "note"
+        ],
+        "title": "DeterminationRequest"
+      },
+      "DeterminationResult": {
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "title": "Findingid"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/DeterminationAnswer"
+          },
+          "recordedByUserId": {
+            "type": "string",
+            "title": "Recordedbyuserid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recordedat"
+          },
+          "findingState": {
+            "$ref": "#/components/schemas/FindingState"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "findingId",
+          "answer",
+          "recordedByUserId",
+          "recordedAt",
+          "findingState",
+          "proposal"
+        ],
+        "title": "DeterminationResult"
+      },
+      "DifferenceCount": {
+        "properties": {
+          "differenceType": {
+            "$ref": "#/components/schemas/DifferenceType"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "differenceType",
+          "count"
+        ],
+        "title": "DifferenceCount"
+      },
+      "DifferenceType": {
+        "type": "string",
+        "enum": [
+          "DELAY",
+          "LOSS",
+          "EXCESS",
+          "BOOKKEEPING",
+          "NONE"
+        ],
+        "title": "DifferenceType",
+        "description": "Follows from the order's money position."
+      },
+      "EntitlementBasis": {
+        "type": "string",
+        "enum": [
+          "CONTRACTUAL_NET",
+          "ZERO_CANCELLED",
+          "NET_AFTER_REFUND",
+          "PROJECTED_NET",
+          "CUSTOMER_PAYABLE",
+          "DRAWER_COUNT"
+        ],
+        "title": "EntitlementBasis"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "NOT_SIGNED_IN",
+          "FORBIDDEN_MERCHANT",
+          "CONSENT_REQUIRED",
+          "NOT_AN_APPROVER",
+          "NOT_FOUND",
+          "METHOD_NOT_ALLOWED",
+          "INVALID_STATE",
+          "SECOND_APPROVER_MUST_DIFFER",
+          "ALREADY_DECIDED",
+          "STALE_FINDING",
+          "DETERMINATION_REQUIRED",
+          "INVESTIGATION_IN_PROGRESS",
+          "VALIDATION_ERROR",
+          "INTERNAL"
+        ],
+        "title": "ErrorCode"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "EvidenceKind": {
+        "type": "string",
+        "enum": [
+          "ORDER",
+          "PAYMENT",
+          "PAYOUT_LINE",
+          "PAYOUT",
+          "BANK_LINE",
+          "JOURNAL_LINE"
+        ],
+        "title": "EvidenceKind"
+      },
+      "EvidenceRecord": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/EvidenceKind"
+          },
+          "recordId": {
+            "type": "string",
+            "title": "Recordid"
+          },
+          "occurredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurredat"
+          },
+          "amountVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amountvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "recordId",
+          "occurredAt",
+          "amountVnd"
+        ],
+        "title": "EvidenceRecord",
+        "description": "One record of the evidence trail: its kind and id, never its personal fields."
+      },
+      "ExportPack": {
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "title": "Proposalid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ProposalState"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/BilingualText"
+          },
+          "journalLines": {
+            "items": {
+              "$ref": "#/components/schemas/JournalLine"
+            },
+            "type": "array",
+            "title": "Journallines"
+          },
+          "referenceDates": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDate"
+            },
+            "type": "array",
+            "title": "Referencedates"
+          },
+          "evidenceRecordIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidencerecordids"
+          },
+          "notice": {
+            "$ref": "#/components/schemas/BilingualText"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proposalId",
+          "state",
+          "title",
+          "draft",
+          "journalLines",
+          "referenceDates",
+          "evidenceRecordIds",
+          "notice"
+        ],
+        "title": "ExportPack",
+        "description": "The pack as a document for a person to act on; nothing is sent."
+      },
+      "ExposureBreakdown": {
+        "properties": {
+          "totalVnd": {
+            "type": "integer",
+            "title": "Totalvnd"
+          },
+          "contractualVnd": {
+            "type": "integer",
+            "title": "Contractualvnd"
+          },
+          "projectedVnd": {
+            "type": "integer",
+            "title": "Projectedvnd"
+          },
+          "assumedCardRailVnd": {
+            "type": "integer",
+            "title": "Assumedcardrailvnd"
+          },
+          "conflictingEvidenceVnd": {
+            "type": "integer",
+            "title": "Conflictingevidencevnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totalVnd",
+          "contractualVnd",
+          "projectedVnd",
+          "assumedCardRailVnd",
+          "conflictingEvidenceVnd"
+        ],
+        "title": "ExposureBreakdown",
+        "description": "A total and its labelled parts; the parts add up to the total."
+      },
+      "FeeBreakdown": {
+        "properties": {
+          "processingFeeVnd": {
+            "type": "integer",
+            "title": "Processingfeevnd"
+          },
+          "commissionVnd": {
+            "type": "integer",
+            "title": "Commissionvnd"
+          },
+          "payoutDeductionVnd": {
+            "type": "integer",
+            "title": "Payoutdeductionvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "processingFeeVnd",
+          "commissionVnd",
+          "payoutDeductionVnd"
+        ],
+        "title": "FeeBreakdown"
+      },
+      "Figure": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "valueVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuevnd"
+          },
+          "valueBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuebps"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FigureStatus"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "valueVnd",
+          "valueBps",
+          "status",
+          "source"
+        ],
+        "title": "Figure",
+        "description": "A figure with the status that says what it rests on."
+      },
+      "FigureStatus": {
+        "type": "string",
+        "enum": [
+          "CONTRACT",
+          "PUBLISHED",
+          "ASSUMPTION"
+        ],
+        "title": "FigureStatus"
+      },
+      "Finding": {
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "title": "Findingid"
+          },
+          "orderId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderid"
+          },
+          "rootCause": {
+            "type": "string",
+            "title": "Rootcause"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "title": "Isprimary"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FindingState"
+          },
+          "differenceType": {
+            "$ref": "#/components/schemas/DifferenceType"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "exposureVnd": {
+            "type": "integer",
+            "title": "Exposurevnd"
+          },
+          "explainedAmountVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explainedamountvnd"
+          },
+          "bookGapVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookgapvnd"
+          },
+          "tie": {
+            "$ref": "#/components/schemas/TieStrength"
+          },
+          "relatedOrderIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Relatedorderids"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels"
+          },
+          "referenceDates": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDate"
+            },
+            "type": "array",
+            "title": "Referencedates"
+          },
+          "proposalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposalid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "findingId",
+          "orderId",
+          "rootCause",
+          "isPrimary",
+          "state",
+          "differenceType",
+          "priority",
+          "exposureVnd",
+          "explainedAmountVnd",
+          "bookGapVnd",
+          "tie",
+          "relatedOrderIds",
+          "labels",
+          "referenceDates",
+          "proposalId"
+        ],
+        "title": "Finding"
+      },
+      "FindingPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "title": "FindingPage"
+      },
+      "FindingState": {
+        "type": "string",
+        "enum": [
+          "WATCHING",
+          "AWAITING_DETERMINATION",
+          "OPEN",
+          "PROPOSED",
+          "CLOSED"
+        ],
+        "title": "FindingState",
+        "description": "WATCHING: inside its window. AWAITING_DETERMINATION: a person must answer first."
+      },
+      "Investigation": {
+        "properties": {
+          "investigationId": {
+            "type": "string",
+            "title": "Investigationid"
+          },
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvestigationStatus"
+          },
+          "source": {
+            "$ref": "#/components/schemas/InvestigationSource"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Startedat"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkReport": {
+            "items": {
+              "$ref": "#/components/schemas/CheckResult"
+            },
+            "type": "array",
+            "title": "Checkreport"
+          },
+          "agreement": {
+            "$ref": "#/components/schemas/Agreement"
+          },
+          "modelServed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelserved"
+          },
+          "promptVersion": {
+            "type": "string",
+            "title": "Promptversion"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TokenUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "investigationId",
+          "orderId",
+          "status",
+          "source",
+          "startedAt",
+          "completedAt",
+          "steps",
+          "result",
+          "checkReport",
+          "agreement",
+          "modelServed",
+          "promptVersion",
+          "usage"
+        ],
+        "title": "Investigation"
+      },
+      "InvestigationRef": {
+        "properties": {
+          "investigationId": {
+            "type": "string",
+            "title": "Investigationid"
+          },
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvestigationStatus"
+          },
+          "source": {
+            "$ref": "#/components/schemas/InvestigationSource"
+          },
+          "reused": {
+            "type": "boolean",
+            "title": "Reused"
+          }
+        },
+        "type": "object",
+        "required": [
+          "investigationId",
+          "orderId",
+          "status",
+          "source",
+          "reused"
+        ],
+        "title": "InvestigationRef",
+        "description": "`reused` is true when the stored investigation for the same inputs is returned."
+      },
+      "InvestigationRequest": {
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "title": "Force",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InvestigationRequest"
+      },
+      "InvestigationResult": {
+        "properties": {
+          "rootCause": {
+            "type": "string",
+            "title": "Rootcause"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rootCause",
+          "confidence",
+          "summary"
+        ],
+        "title": "InvestigationResult"
+      },
+      "InvestigationSource": {
+        "type": "string",
+        "enum": [
+          "LIVE",
+          "DETERMINISTIC"
+        ],
+        "title": "InvestigationSource"
+      },
+      "InvestigationStatus": {
+        "type": "string",
+        "enum": [
+          "RUNNING",
+          "COMPLETED",
+          "FAILED"
+        ],
+        "title": "InvestigationStatus"
+      },
+      "InvestigationStep": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StepKind"
+          },
+          "toolName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toolname"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "kind",
+          "toolName",
+          "summary"
+        ],
+        "title": "InvestigationStep"
+      },
+      "JournalLine": {
+        "properties": {
+          "account": {
+            "type": "string",
+            "title": "Account"
+          },
+          "debitVnd": {
+            "type": "integer",
+            "title": "Debitvnd"
+          },
+          "creditVnd": {
+            "type": "integer",
+            "title": "Creditvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account",
+          "debitVnd",
+          "creditVnd"
+        ],
+        "title": "JournalLine"
+      },
+      "JsonValue": {},
+      "LabelCode": {
+        "type": "string",
+        "enum": [
+          "ASSUMED_CARD_RAIL",
+          "PROJECTION",
+          "REPORTING_CONVENTION"
+        ],
+        "title": "LabelCode",
+        "description": "A label that must travel with a figure."
+      },
+      "MeasureGroupBy": {
+        "type": "string",
+        "enum": [
+          "CHANNEL",
+          "PROVIDER"
+        ],
+        "title": "MeasureGroupBy"
+      },
+      "MeasureRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "dueOrders": {
+            "type": "integer",
+            "title": "Dueorders"
+          },
+          "moneyMatchedBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moneymatchedbps"
+          },
+          "fullyMatchedBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fullymatchedbps"
+          },
+          "deductionsAsTaken": {
+            "$ref": "#/components/schemas/DeductionBreakdown"
+          },
+          "deductionsByContract": {
+            "$ref": "#/components/schemas/DeductionBreakdown"
+          },
+          "grossReceivableVnd": {
+            "type": "integer",
+            "title": "Grossreceivablevnd"
+          },
+          "effectiveFeeBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effectivefeebps"
+          },
+          "contractFeeBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractfeebps"
+          },
+          "totalDeductionRateBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totaldeductionratebps"
+          },
+          "settlement": {
+            "$ref": "#/components/schemas/SettlementSpeed"
+          },
+          "unresolved": {
+            "items": {
+              "$ref": "#/components/schemas/DifferenceCount"
+            },
+            "type": "array",
+            "title": "Unresolved"
+          },
+          "openOwed": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          },
+          "openHeld": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          },
+          "ageing": {
+            "items": {
+              "$ref": "#/components/schemas/AgeingBucket"
+            },
+            "type": "array",
+            "title": "Ageing"
+          },
+          "lowVolume": {
+            "type": "boolean",
+            "title": "Lowvolume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "dueOrders",
+          "moneyMatchedBps",
+          "fullyMatchedBps",
+          "deductionsAsTaken",
+          "deductionsByContract",
+          "grossReceivableVnd",
+          "effectiveFeeBps",
+          "contractFeeBps",
+          "totalDeductionRateBps",
+          "settlement",
+          "unresolved",
+          "openOwed",
+          "openHeld",
+          "ageing",
+          "lowVolume"
+        ],
+        "title": "MeasureRow"
+      },
+      "MeasureSheet": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "groupBy": {
+            "$ref": "#/components/schemas/MeasureGroupBy"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MeasureRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "credits": {
+            "$ref": "#/components/schemas/CreditSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "groupBy",
+          "rows",
+          "credits"
+        ],
+        "title": "MeasureSheet"
+      },
+      "MerchantList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MerchantRef"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "MerchantList"
+      },
+      "MerchantOverview": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "cutoffDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Cutoffdate"
+          },
+          "earnedVnd": {
+            "type": "integer",
+            "title": "Earnedvnd"
+          },
+          "receivedVnd": {
+            "type": "integer",
+            "title": "Receivedvnd"
+          },
+          "piles": {
+            "$ref": "#/components/schemas/Piles"
+          },
+          "owed": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          },
+          "held": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          },
+          "priorities": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityItem"
+            },
+            "type": "array",
+            "title": "Priorities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "cutoffDate",
+          "earnedVnd",
+          "receivedVnd",
+          "piles",
+          "owed",
+          "held",
+          "priorities"
+        ],
+        "title": "MerchantOverview"
+      },
+      "MerchantRef": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "tradeName": {
+            "type": "string",
+            "title": "Tradename"
+          },
+          "businessType": {
+            "$ref": "#/components/schemas/BusinessType"
+          },
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "sharedWithBank": {
+            "type": "boolean",
+            "title": "Sharedwithbank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "tradeName",
+          "businessType",
+          "channels",
+          "sharedWithBank"
+        ],
+        "title": "MerchantRef"
+      },
+      "Meta": {
+        "properties": {
+          "dataSource": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "aiAvailable": {
+            "type": "boolean",
+            "title": "Aiavailable"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "promptVersion": {
+            "type": "string",
+            "title": "Promptversion"
+          },
+          "rulesVersion": {
+            "type": "string",
+            "title": "Rulesversion"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "cutoffDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Cutoffdate"
+          },
+          "dataChecksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datachecksum"
+          },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataSource",
+          "aiAvailable",
+          "model",
+          "promptVersion",
+          "rulesVersion",
+          "runId",
+          "cutoffDate",
+          "dataChecksum",
+          "commit"
+        ],
+        "title": "Meta"
+      },
+      "MoneyPosition": {
+        "properties": {
+          "entitlementVnd": {
+            "type": "integer",
+            "title": "Entitlementvnd"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/EntitlementBasis"
+          },
+          "moneyReceivedVnd": {
+            "type": "integer",
+            "title": "Moneyreceivedvnd"
+          },
+          "exposureVnd": {
+            "type": "integer",
+            "title": "Exposurevnd"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entitlementVnd",
+          "basis",
+          "moneyReceivedVnd",
+          "exposureVnd",
+          "labels"
+        ],
+        "title": "MoneyPosition"
+      },
+      "OrderDetail": {
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "orderTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ordertime"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "contractualNetVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractualnetvnd"
+          },
+          "expectedPayoutDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedpayoutdate"
+          },
+          "graceEnds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graceends"
+          },
+          "insideWindow": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insidewindow"
+          },
+          "blankReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlankReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels"
+          },
+          "rootCause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rootcause"
+          },
+          "differenceType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DifferenceType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exposureVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exposurevnd"
+          },
+          "isException": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isexception"
+          },
+          "contractId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractid"
+          },
+          "capturePaymentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capturepaymentid"
+          },
+          "clockStartedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clockstartedat"
+          },
+          "baseDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseday"
+          },
+          "baseDayMovedByCutoff": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basedaymovedbycutoff"
+          },
+          "baseDayMovedByNonBusinessDay": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basedaymovedbynonbusinessday"
+          },
+          "cutoffHour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cutoffhour"
+          },
+          "slaBusinessDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slabusinessdays"
+          },
+          "fees": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeeBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "moneyPosition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoneyPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "relatedOrderIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Relatedorderids"
+          },
+          "latestInvestigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderId",
+          "orderTime",
+          "channel",
+          "provider",
+          "contractualNetVnd",
+          "expectedPayoutDate",
+          "graceEnds",
+          "insideWindow",
+          "blankReason",
+          "labels",
+          "rootCause",
+          "differenceType",
+          "exposureVnd",
+          "isException",
+          "contractId",
+          "capturePaymentId",
+          "clockStartedAt",
+          "baseDay",
+          "baseDayMovedByCutoff",
+          "baseDayMovedByNonBusinessDay",
+          "cutoffHour",
+          "slaBusinessDays",
+          "fees",
+          "findings",
+          "moneyPosition",
+          "evidence",
+          "relatedOrderIds",
+          "latestInvestigation",
+          "proposal"
+        ],
+        "title": "OrderDetail"
+      },
+      "OrderSummary": {
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "orderTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ordertime"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "contractualNetVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractualnetvnd"
+          },
+          "expectedPayoutDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedpayoutdate"
+          },
+          "graceEnds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graceends"
+          },
+          "insideWindow": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insidewindow"
+          },
+          "blankReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlankReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels"
+          },
+          "rootCause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rootcause"
+          },
+          "differenceType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DifferenceType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exposureVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exposurevnd"
+          },
+          "isException": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isexception"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderId",
+          "orderTime",
+          "channel",
+          "provider",
+          "contractualNetVnd",
+          "expectedPayoutDate",
+          "graceEnds",
+          "insideWindow",
+          "blankReason",
+          "labels",
+          "rootCause",
+          "differenceType",
+          "exposureVnd",
+          "isException"
+        ],
+        "title": "OrderSummary"
+      },
+      "OrderSummaryPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OrderSummary"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "title": "OrderSummaryPage"
+      },
+      "OverviewTotals": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "cutoffDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Cutoffdate"
+          },
+          "earnedVnd": {
+            "type": "integer",
+            "title": "Earnedvnd"
+          },
+          "receivedVnd": {
+            "type": "integer",
+            "title": "Receivedvnd"
+          },
+          "piles": {
+            "$ref": "#/components/schemas/Piles"
+          },
+          "owed": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          },
+          "held": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "cutoffDate",
+          "earnedVnd",
+          "receivedVnd",
+          "piles",
+          "owed",
+          "held"
+        ],
+        "title": "OverviewTotals"
+      },
+      "Pagination": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pageSize": {
+            "type": "integer",
+            "title": "Pagesize"
+          },
+          "totalItems": {
+            "type": "integer",
+            "title": "Totalitems"
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "Totalpages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "title": "Pagination"
+      },
+      "ParameterKind": {
+        "type": "string",
+        "enum": [
+          "BINDING",
+          "OURS"
+        ],
+        "title": "ParameterKind"
+      },
+      "Pile": {
+        "properties": {
+          "orderCount": {
+            "type": "integer",
+            "title": "Ordercount"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderCount",
+          "amountVnd"
+        ],
+        "title": "Pile",
+        "description": "Orders in one pile and their amount."
+      },
+      "Piles": {
+        "properties": {
+          "matched": {
+            "$ref": "#/components/schemas/Pile"
+          },
+          "onTheWay": {
+            "$ref": "#/components/schemas/Pile"
+          },
+          "needsAction": {
+            "$ref": "#/components/schemas/Pile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matched",
+          "onTheWay",
+          "needsAction"
+        ],
+        "title": "Piles"
+      },
+      "Priority": {
+        "type": "string",
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "title": "Priority"
+      },
+      "PriorityItem": {
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "title": "Findingid"
+          },
+          "orderId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderid"
+          },
+          "rootCause": {
+            "type": "string",
+            "title": "Rootcause"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "exposureVnd": {
+            "type": "integer",
+            "title": "Exposurevnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "findingId",
+          "orderId",
+          "rootCause",
+          "priority",
+          "exposureVnd"
+        ],
+        "title": "PriorityItem"
+      },
+      "Proposal": {
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "title": "Proposalid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ProposalState"
+          },
+          "findingIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Findingids"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ActionComponent"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "recipientKind": {
+            "$ref": "#/components/schemas/RecipientKind"
+          },
+          "recipientRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipientref"
+          },
+          "ownerTeam": {
+            "type": "string",
+            "title": "Ownerteam"
+          },
+          "actionAmountVnd": {
+            "type": "integer",
+            "title": "Actionamountvnd"
+          },
+          "changesBooks": {
+            "type": "boolean",
+            "title": "Changesbooks"
+          },
+          "approvalsRequired": {
+            "type": "integer",
+            "title": "Approvalsrequired"
+          },
+          "approvalRule": {
+            "$ref": "#/components/schemas/ApprovalRule"
+          },
+          "approvalsGiven": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalRecord"
+            },
+            "type": "array",
+            "title": "Approvalsgiven"
+          },
+          "findingChangedSinceSnapshot": {
+            "type": "boolean",
+            "title": "Findingchangedsincesnapshot"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "journalLines": {
+            "items": {
+              "$ref": "#/components/schemas/JournalLine"
+            },
+            "type": "array",
+            "title": "Journallines"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/BilingualText"
+          },
+          "referenceDates": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDate"
+            },
+            "type": "array",
+            "title": "Referencedates"
+          },
+          "source": {
+            "$ref": "#/components/schemas/InvestigationSource"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proposalId",
+          "state",
+          "findingIds",
+          "components",
+          "recipientKind",
+          "recipientRef",
+          "ownerTeam",
+          "actionAmountVnd",
+          "changesBooks",
+          "approvalsRequired",
+          "approvalRule",
+          "approvalsGiven",
+          "findingChangedSinceSnapshot",
+          "explanation",
+          "journalLines",
+          "draft",
+          "referenceDates",
+          "source",
+          "createdAt"
+        ],
+        "title": "Proposal"
+      },
+      "ProposalPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Proposal"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "title": "ProposalPage"
+      },
+      "ProposalRef": {
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "title": "Proposalid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ProposalState"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proposalId",
+          "state"
+        ],
+        "title": "ProposalRef"
+      },
+      "ProposalState": {
+        "type": "string",
+        "enum": [
+          "NEEDS_DETERMINATION",
+          "PROPOSED",
+          "AWAITING_SECOND",
+          "APPROVED",
+          "REJECTED",
+          "SUPERSEDED",
+          "DEFERRED",
+          "EXPORTED"
+        ],
+        "title": "ProposalState"
+      },
+      "RecipientKind": {
+        "type": "string",
+        "enum": [
+          "PROVIDER",
+          "CARRIER",
+          "MARKETPLACE",
+          "CUSTOMER",
+          "BANK",
+          "INTERNAL"
+        ],
+        "title": "RecipientKind"
+      },
+      "Recommendation": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RecommendationSource"
+          },
+          "inputHash": {
+            "type": "string",
+            "title": "Inputhash"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generatedat"
+          },
+          "verdicts": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelVerdict"
+            },
+            "type": "array",
+            "title": "Verdicts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "source",
+          "inputHash",
+          "generatedAt",
+          "verdicts"
+        ],
+        "title": "Recommendation"
+      },
+      "RecommendationSource": {
+        "type": "string",
+        "enum": [
+          "LIVE",
+          "DETERMINISTIC"
+        ],
+        "title": "RecommendationSource"
+      },
+      "ReferenceDate": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReferenceDateKind"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "isLegal": {
+            "type": "boolean",
+            "title": "Islegal"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "date",
+          "isLegal",
+          "source"
+        ],
+        "title": "ReferenceDate"
+      },
+      "ReferenceDateKind": {
+        "type": "string",
+        "enum": [
+          "LEGAL_COMPLAINT_UNTIL",
+          "LEGAL_RESOLUTION_DUE",
+          "LEGAL_COMPENSATION_DUE",
+          "OUR_TARGET"
+        ],
+        "title": "ReferenceDateKind",
+        "description": "The legal clock and our own target are kept apart."
+      },
+      "RootCause": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "nameVi": {
+            "type": "string",
+            "title": "Namevi"
+          },
+          "nameEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nameen"
+          },
+          "isException": {
+            "type": "boolean",
+            "title": "Isexception"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "lossStage": {
+            "type": "string",
+            "title": "Lossstage"
+          },
+          "defaultOwner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defaultowner"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "nameVi",
+          "nameEn",
+          "isException",
+          "difficulty",
+          "lossStage",
+          "defaultOwner"
+        ],
+        "title": "RootCause"
+      },
+      "RootCauseList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RootCause"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "RootCauseList"
+      },
+      "RuleParameter": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ParameterKind"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "value",
+          "kind",
+          "source"
+        ],
+        "title": "RuleParameter"
+      },
+      "RuleParameterList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RuleParameter"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "RuleParameterList"
+      },
+      "SessionRequest": {
+        "properties": {
+          "userId": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Userid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "userId"
+        ],
+        "title": "SessionRequest"
+      },
+      "SessionUser": {
+        "properties": {
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "merchantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchantid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userId",
+          "displayName",
+          "role",
+          "merchantId"
+        ],
+        "title": "SessionUser",
+        "description": "The signed-in user."
+      },
+      "SettlementSpeed": {
+        "properties": {
+          "medianDays": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediandays"
+          },
+          "paidCount": {
+            "type": "integer",
+            "title": "Paidcount"
+          },
+          "maxDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxdays"
+          },
+          "onTimeRateBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ontimeratebps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medianDays",
+          "paidCount",
+          "maxDays",
+          "onTimeRateBps"
+        ],
+        "title": "SettlementSpeed",
+        "description": "The median is an exact decimal string, for example \"2.5\"."
+      },
+      "SortOrder": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "title": "SortOrder"
+      },
+      "StepKind": {
+        "type": "string",
+        "enum": [
+          "TOOL_CALL",
+          "TOOL_RESULT",
+          "HYPOTHESIS"
+        ],
+        "title": "StepKind"
+      },
+      "SubjectType": {
+        "type": "string",
+        "enum": [
+          "ORDER",
+          "FINDING",
+          "INVESTIGATION",
+          "PROPOSAL",
+          "CONSENT",
+          "RECOMMENDATION"
+        ],
+        "title": "SubjectType"
+      },
+      "TieStrength": {
+        "type": "string",
+        "enum": [
+          "STRUCTURAL",
+          "STRUCTURAL_AND_TEXT",
+          "CONFLICTING"
+        ],
+        "title": "TieStrength"
+      },
+      "TokenUsage": {
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "title": "Inputtokens"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "title": "Outputtokens"
+          },
+          "cacheReadTokens": {
+            "type": "integer",
+            "title": "Cachereadtokens"
+          },
+          "cacheWriteTokens": {
+            "type": "integer",
+            "title": "Cachewritetokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "cacheReadTokens",
+          "cacheWriteTokens"
+        ],
+        "title": "TokenUsage"
+      },
+      "UserRole": {
+        "type": "string",
+        "enum": [
+          "MERCHANT_OWNER",
+          "MERCHANT_ACCOUNTANT",
+          "SECOND_APPROVER",
+          "BANK_STAFF"
+        ],
+        "title": "UserRole"
+      },
+      "ValidationDetail": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "ValidationDetail",
+        "description": "One entry of `details` for a VALIDATION_ERROR; the submitted value is not echoed."
+      },
+      "ValidationErrorBody": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationDetail"
+            },
+            "type": "array",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "title": "ValidationErrorBody"
+      },
+      "ValidationErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ValidationErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ValidationErrorResponse",
+        "description": "The error answer of a request that is not valid."
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "KEEP",
+          "CHANGE_PROVIDER",
+          "ADD",
+          "DROP",
+          "NOT_ENOUGH_DATA"
+        ],
+        "title": "Verdict"
+      },
+      "VpbankBlock": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "fit": {
+            "$ref": "#/components/schemas/VpbankFit"
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/Figure"
+            },
+            "type": "array",
+            "title": "Comparison"
+          },
+          "betterIf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betterif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service",
+          "fit",
+          "comparison",
+          "betterIf"
+        ],
+        "title": "VpbankBlock"
+      },
+      "VpbankFit": {
+        "type": "string",
+        "enum": [
+          "DIRECT",
+          "SUBSTITUTE",
+          "ADJACENT"
+        ],
+        "title": "VpbankFit"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "mra_session"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+import importlib
+
+import pytest
+
+MODULES = [
+    "mra.api",
+    "mra.api.app",
+    "mra.api.deps",
+    "mra.api.errors",
+    "mra.api.sample_data",
+    "mra.api.schemas",
+    "mra.api.routes_session",
+    "mra.api.routes_merchants",
+    "mra.api.routes_orders",
+    "mra.api.routes_findings",
+    "mra.api.routes_proposals",
+    "mra.api.routes_measures",
+    "mra.api.routes_governance",
+    "mra.api.routes_bank",
+    "mra.api.routes_reference",
+]
+
+
+@pytest.mark.parametrize("name", MODULES)
+def test_module_imports(name: str) -> None:
+    importlib.import_module(name)
+
+
+def test_app_factory_registers_the_routes() -> None:
+    from mra.api.app import create_app
+
+    assert len(create_app(None).openapi()["paths"]) == 23
