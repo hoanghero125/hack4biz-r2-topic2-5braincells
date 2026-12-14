@@ -48,6 +48,21 @@ uv run --project backend mra forecast --out <file>
 
 `.npmrc` silences npm's own messages so that `npm run check` prints the gate line first; add `--loglevel=notice` to see them. `mra` does not read `.env`. The package folder is the one that holds `data/`, `reference/` and `practice_set/`. The project rules are in [`CLAUDE.md`](CLAUDE.md).
 
+## Front end
+
+The web app is in `frontend/` (Vite, React, TypeScript, Tailwind). Sign-in is simulated: you pick one of the seeded demo users, no password. The screens are Vietnamese by default with an English switch.
+
+```bash
+npm run setup                                # installs the API and the web app (npm ci in frontend/)
+npm run dev:web                              # Vite on http://localhost:5173, proxying /api to the API on port 8000
+npm --prefix frontend run dev:fixtures       # the same, with no API: the app answers from local sample data
+npm run build                                # production build into frontend/dist
+npm --prefix frontend test                   # Vitest and Testing Library, no server needed
+npm --prefix frontend run test:layout        # Playwright layout and accessibility checks, local only
+```
+
+To use the real API, start it on port 8000 (`npm run dev:api`, once the API work is in) and then `npm run dev:web`. `npm run lint` and `npm test` at the root include the front end. `test:layout` starts the app in sample-data mode and drives headless Chromium itself; it needs the Playwright Chromium build (`npx playwright install chromium` in `frontend/` if it is not on the machine), and it is not part of CI.
+
 ## Working agreement
 
 - **Branches:** GitFlow. `develop` is the integration branch and `main` holds released code only. Work lands in `develop` through pull requests. A task that is on the team's BuildToLaunch board uses the branch name the board gives it, so the board follows the pull request; other work uses `feature/<short-slug>`. See [`docs/research/07-buildtolaunch.md`](docs/research/07-buildtolaunch.md).

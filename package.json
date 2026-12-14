@@ -2,9 +2,11 @@
   "name": "hack4biz-merchant-revenue-assurance",
   "private": true,
   "scripts": {
-    "setup": "uv sync --project backend --locked",
-    "test": "uv run --project backend pytest backend/tests",
-    "lint": "uv run --directory backend ruff check && uv run --directory backend ruff format --check && uv run --directory backend mypy",
+    "dev:web": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "setup": "uv sync --project backend --locked && npm --prefix frontend ci",
+    "test": "uv run --project backend pytest backend/tests && npm --prefix frontend test",
+    "lint": "uv run --directory backend ruff check && uv run --directory backend ruff format --check && uv run --directory backend mypy && npm --prefix frontend run lint",
     "check": "uv run --project backend mra check"
   }
 }
