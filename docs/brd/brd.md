@@ -1,0 +1,936 @@
+# Business Requirements Document (BRD): AI Merchant Revenue Assurance Agent, Hack4Biz Round 2, Topic 2
+
+## Document control
+
+| Item | Detail |
+|---|---|
+| Title | Business Requirements Document (BRD): AI Merchant Revenue Assurance Agent, Hack4Biz Round 2, Topic 2 |
+| Version | 0.1, draft for review |
+| Date | 15 December 2026 |
+| Case sponsor | VPBank |
+| Submission deadline | 23:59, 23 December 2026 (Case §9) |
+| Product name | Not yet agreed. This document says "the product" or "the solution" |
+
+**Who reviews which section**
+
+| Section | Reviewing role |
+|---|---|
+| 1. Market context, target segment and problem statement | Product and marketing |
+| 2. Stakeholders and user needs | Business analyst |
+| 3. As-Is and To-Be process | Project manager |
+| 4. Business requirements and their priority | Business analyst |
+| 5. Business rules and parameters | Business analyst |
+| 6. MVP scope, exclusions, assumptions and risks | Business analyst |
+| 7. Success metrics and expected benefits | Product and marketing |
+
+**How statements are labelled**
+
+Every statement in this document is one of four kinds, and each kind is marked so that a reader can tell them apart.
+
+1. **Market fact.** A dated fact from outside research. It carries its source id, for example `[S26]` or `[N02]`. Appendix B.3 (S ids) and B.4 (N ids) give the publisher, title and date of every source.
+2. **Dataset observation.** A finding from the organisers' synthetic data package (40 merchants, 2,400 orders, 1 September to 2 December 2026). It is marked "Dataset observation" with the place it comes from. The package is a sandbox: the case says exceptions in it are deliberately more frequent than in real life and that it is not evidence of market size or merchant behaviour (Case §4). Its rates describe the sandbox only and are never presented as market rates. The fees in its contracts are never used as VPBank's fees.
+3. **Inference.** A conclusion the team draws from the sources, where no source states it. It is marked "Inference" with the sources it rests on and the place in the research notes where it is drawn. An inference is not a choice, so it is not listed in section 6.5.
+4. **Assumption.** A choice the team has made where no source settles the point. It is marked "Assumption" with its id and reason. Section 6.5 lists every one of them.
+
+Internal references use these short names, listed in full in Appendix B.2: "Case §x" is the official case; "Proposal §x" is the solution proposal; "Architecture §x" is the architecture document; "Team product proposal" is the team's product proposal in Vietnamese, agreed on 14 December 2026; "RN01" to "RN11" are the team's research notes.
+
+Money is in whole Vietnamese dong, written as "VND 62,569,719". Where a source gives a rounded figure (for example "VND 1.2bn"), it is kept at the source's rounding. Codes from the data (root-cause codes, statuses, column names) are written exactly as they appear in the data.
+
+## 1. Market context, target segment and problem statement
+
+### 1.1 The question the case asks
+
+The case asks how AI can help Vietnamese merchants know what they should have received, find and explain revenue leakage across channels, and act on it responsibly, while creating sustainable value for both merchants and their bank (Case §2). The solution must help answer five questions (Case §2):
+
+1. How much should the merchant receive for each order, and when?
+2. Which orders have a difference, and is it a delay, a loss, an excess or a bookkeeping issue?
+3. What caused it, who should fix it, and how much money is at stake?
+4. What should be done, by whom, with what evidence and approval, and where is no action needed?
+5. Which collection channels serve the merchant best?
+
+The case also sets the boundary: this is not a full accounting or payment platform, but a focused solution for a merchant's revenue assurance journey that shows how it could support a bank's merchant services (Case §2).
+
+### 1.2 Market context
+
+All facts in this section come from desk research carried out on 10 December 2026 (RN09) and on 15 December 2026 for the SME segment (RN11). The last column of each table says which segment or population a fact is about. A survey figure describes the people who answered it: a vendor's own sellers, the enterprises that responded, or consumers. It is never read as a share of the whole market. Section 1.3 draws the conclusions, including what the evidence does not support.
+
+**The SME segment: the strongest facts** (RN11, "Ten strongest facts for the BRD")
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M35 | For trade and services, an SME has no more than 100 employees with social insurance and annual revenue of no more than VND 300bn or total capital of no more than VND 100bn. Micro: no more than 10 employees and VND 10bn of revenue or VND 3bn of capital. Small: no more than 50 employees and VND 100bn or VND 50bn, and not micro (Decree 80/2021/ND-CP, Art. 5, in force 15 Oct 2021). The Statistics Office still applies these criteria in its Enterprise White Book 2026 | [N01], [N02] | 26 Aug 2021 (decree); 6 Oct 2026 (White Book) | Legal definition |
+| M36 | Vietnam had 1,017,056 active enterprises at 31 December 2025 (up 8.2%), 363,585 of them in "wholesale and retail; repair of motor vehicles and motorcycles", up 10.6% on 328,793 in 2024. Retail is not shown separately | [N02] | 6 Oct 2026 | All enterprises; wholesale and retail section |
+| M37 | Of 838,753 enterprises with business results at 31 December 2024: micro 562,521 (67.1%), small 223,290 (26.6%), medium 30,746 (3.7%), large 22,196 (2.6%). SMEs are therefore 97.4% (computed in RN11 from these counts). The White Book does not cross size with sector, so the SME share inside wholesale and retail is not published | [N02] | 6 Oct 2026 | All enterprises |
+| M38 | The tax authority manages e-commerce data on over 104,000 enterprises and over 1 million households and individuals; tax collected from e-commerce reached VND 241,000bn by the end of October 2026, up 42% (Tax Department figures, reported in the press) | [N23] | 3 Dec 2026 | Enterprises, households and individuals in the tax authority's e-commerce data; the source does not say whether all of them are sellers |
+| M39 | VECOM's E-Business Index 2026 (data for 2025) surveyed "thousands of enterprises and individuals", sample size and sector mix not stated. Of responding enterprises, 52% sell through social networks, 46% have their own website, 25% sell on e-commerce platforms and 17% have a mobile sales app. From 2023 to 2025 the shares were 58%, 52%, 52% for social networks, 44%, 46%, 46% for a website, and 24%, 26%, 25% for platforms. The report gives no share using two or more channels and no breakdown by size or sector | [N03] | 27 May 2026 (page); 23 Jul 2026 (PDF) | Responding enterprises |
+| M40 | Payment methods used by the same responding enterprises in e-commerce, 2025: internet-banking transfer 91%, cash 85%, e-wallet 27%, domestic card 19%, international card 16% | [N03] | 27 May 2026 | Responding enterprises |
+| M41 | 88% of the same responding enterprises use accounting and finance software; 18% use POS software, 14% ERP, 24% CRM | [N03] | 27 May 2026 | Responding enterprises |
+| M42 | Marketplace fees rose in May 2026. TikTok Shop, from 9 May: transaction fee 6% (from 5%), Voucher Extra fee 4% (from 3%) capped at VND 50,000 per product, and higher commission by category. Shopee: processing fee for some prepaid methods from 4.91% to 6%. Lazada, from 26 May: processing fee from 5% to 6% and a new fee of VND 3,000 per successful order. Shop owners quoted by the press say total Shopee fees rise from 24.5% to over 30.5% of order revenue before advertising | [N06], [N08] | 4 and 23 May 2026 | Marketplace sellers |
+| M43 | After recording "many reports" in May 2026 about platforms adjusting fees or adding new ones, the National Competition Commission asked Shopee not to apply its series of new fees to sellers, among them a visibility programme planned from 29 May 2026 that would deduct 1% (sellers could choose 1 to 50%) of each successful order's revenue before payout. Shopee itself proposed postponing the programme | [N07] | 30 May 2026 | Marketplace sellers |
+| M44 | Platforms that take orders and payments withhold, declare and pay tax for household and individual sellers, under Art. 13 of the Tax Administration Law 108/2025/QH15 (applied from 1 January 2026) and Art. 43 of Decree 252/2026/ND-CP, as reported by the press; the legal texts were not read. Neither report says platforms withhold for enterprises. The earlier rule, Decree 117/2025/ND-CP, had the same scope and is marked as no longer in force on the page RN09 relied on | [N23], [N22], [N15], [S40] | 3 and 5 Dec 2026 (press); 9 Jun 2025 (Decree 117); 11 Jun 2025 (LuatVietnam page) | Households and individuals |
+| M45 | The Finance Ministry's economics magazine writes that, from the amount transferred alone, a seller finds it hard to work out the gap against the original order value: whether it comes from a customer return, a cost, or tax withheld by the platform | [N22] | 5 Dec 2026 | Online sellers |
+| M46 | VPBank already advertises reconciliation to small merchants. Shop Thịnh Vượng Pro offers "automatic real-time reconciliation with the VPBank account", revenue by employee, store or sales channel, free e-invoices and tax filing [N30]. The SME QR Payment page says static or dynamic QR can be created on VPBank NEOBiz, offers a "Zero Fee" programme for merchants registering for QR Payment in 2026, names "hard to control and reconcile cash flow" as the problem and "easy reconciliation" as a benefit, and states no settlement time [N31] | [N30], [N31] | 2 Jul 2026; 1 Jan 2026 | VPBank; household businesses, shop owners and SMEs |
+
+**Online sales and sales channels**
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M1 | The Ministry of Industry and Trade's e-commerce department projects e-commerce in Vietnam at about USD 31bn in 2025, up 25.5%, about 10% of retail (reported in the press) | [S01] | 30 Dec 2025 | Whole market |
+| M2 | VECOM puts e-commerce at USD 32bn in 2024 (up 27%), with online goods retail at USD 22.5bn, 12% of retail [S46], and at USD 38.5bn in 2025, up 21% [N03]. The ministry's and VECOM's series differ in method, so both are cited with their publishers | [S46], [N03] | 29 Dec 2025; 27 May 2026 | Whole market |
+| M3 | e-Conomy SEA 2025 (press coverage): video commerce in Vietnam has 650,000 sellers and 1.3bn transactions | [S02] | 26 Nov 2025 | Online sellers in general |
+| M4 | YouNet: gross merchandise value on the four large marketplaces reached VND 458.16tn in 2025 (up 26%), while sellers with revenue fell 5.6% to about 672,000 | [S55], [S56] | 12 and 13 Feb 2026 | Marketplace sellers |
+| M47 | Metric, which counts shops rather than sellers or firms: shops with orders on the four large platforms fell to 601,780 in 2025 (down 7.43%), while sales rose 34.75% to VND 429.7tn [N34]. In the first nine months of 2026, 661,200 shops had orders (up 16.74%) and sales were about VND 442,000bn (up 44.47%); in Q3 2026, 470,300 shops had orders, 2.47% fewer than in Q2. Mall shops were 3.54% of storefronts on Shopee and TikTok Shop but 36.8% of their sales in the first nine months of 2026 [N33] | [N34], [N33] | 8 Jul 2026; 28 Oct 2026 | Marketplace shops (enterprises and households not separated) |
+| M5 | In a survey by the sales-software vendor Sapo of about 15,000 of its own customers (2024), 77% sell on at least one online channel; 2025 expansion plans were social media 28%, marketplaces 23%, TikTok Shop 21%. Vendor survey of its own customers, low confidence | [S48] | 10 Jul 2025 | Sapo's own sellers |
+| M48 | Sapo's survey of 15,000 of its own sellers about 2025: household businesses were 74.11% of sellers; unregistered sellers fell from 24.6% to 12.0%; 51.6% invest most in offline sales and name it their top channel; 2026 expansion plans: social 58.23%, marketplaces 41.46%, own website 28.8%, physical store 28.16%. Vendor survey of its own customers, low confidence | [N04] | 30 Jan 2026 | Sapo's own sellers, mostly household businesses |
+| M49 | The only share found for selling on several channels at once is old: Sapo's survey of about 15,000 of its retailers (2022 data) put it at 57.7%, with 23.3% store-only and 17.4% online-only. Vendor survey, low confidence | [N05] | 6 Jan 2023 | Sapo's own retailers |
+| M50 | MB states that it serves "over 1.5 million" multi-channel business customers and launched a suite for them, including loans against sales revenue while marketplace proceeds are pending; no definition of the customers and no reconciliation feature are given. The count exceeds the 1,017,056 active enterprises (M36). **Inference** (RN11 Q2, from N25 and M36): MB's count must include households or individuals; MB does not say so | [N25] | 10 Dec 2026 | MB's customers (bank's own claim) |
+| M6 | Sales-software vendors state their own user counts: KiotViet "over 300,000 sellers", Sapo "over 230,000". Vendor claims, low confidence | [S60], [S66] | 17 Jun 2025; undated | Small shops and household businesses |
+
+**How merchants collect money, and when they are paid**
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M7 | About 15 million VietQR transfers a day in November 2025; QR payments up 61% in count and more than 150% in value in the first nine months of 2025. The same source calls the number of QR acceptance points "very modest" and gives no figure | [S57] | 24 Nov 2025 | Whole market |
+| M8 | NAPAS 2025: transaction volume up 24%, value up 8%; ATM withdrawals down 29% | [S05] | 21 Jan 2026 | Whole market |
+| M9 | Published shares of cash on delivery (COD) do not measure the same thing and cannot form a trend: over 80% of payments in 2022 [S13]; about 67% of transactions in 2024 [S09]; 35% of surveyed adults prefer COD in 2025 [S04]; 16% of e-commerce payments in 2025 on a vendor page citing Worldpay, method not stated [S07]; 77% of VECOM's consumer respondents pay COD for online purchases, as many as pay by transfer (77%) [N03] | [S13], [S09], [S04], [S07], [N03] | 15 Mar 2024; 17 Dec 2025; 23 Jun 2025; undated; 27 May 2026 | Buyers and sellers in general; consumers |
+| M51 | Sapo says about 70% of its sellers' 2025 transactions were non-cash, mainly QR transfers, and in the same paragraph that cash and COD are still the two most common methods on most sales channels, from offline, website and social networks to marketplaces; e-wallets are more widely accepted but not yet a main method. Vendor statement, low confidence | [N04] | 30 Jan 2026 | Sapo's own sellers, mostly household businesses |
+| M10 | Carriers set their own COD remittance schedules. GHTK lets the seller choose a schedule from weekly to monthly and transfers within 24 hours of the reconciliation email [S10]. GHN pays daily, Monday to Friday, by default, and a seller who has not been paid must supply a 7-working-day bank statement [S12]. J&T's general terms state no remittance period or COD fee rate [N12]. Carrier-stated terms | [S10], [S12], [N12] | 30 Sep 2025; undated; undated | Sellers using COD |
+| M52 | No official marketplace payout period was found. Shopee's own seller page says sellers withdraw after the order is completed and Shopee has paid, with no period [N10]. A sales-software vendor flags a Shopee order as overdue when no money reaches the Shopee wallet more than 4 days after successful delivery, and tells TikTok Shop sellers to check against each shop's payment cycle, giving 3, 7 or 15 days as examples [N11] | [N10], [N11] | 22 Mar 2026; 1 Apr 2025 | Marketplace sellers |
+| M11 | A sales-software vendor says manual COD reconciliation in Excel is workable only under about 30 orders a day with one carrier. Vendor blog, low confidence | [S49] | 14 Aug 2026 | Sellers using COD |
+| M12 | A lawyer's opinion piece argues that COD money collected by a carrier is third-party property, and that the draft E-commerce Law had no segregation or remittance deadline. Opinion, low confidence | [S14] | 25 Oct 2025 | Sellers using COD |
+
+**Enterprises, household businesses and who does the books**
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M13 | 940,078 enterprises were active at 31 December 2024, of which SMEs are nearly 98%. Updated by M36 and M37 | [S58] | 28 Feb 2025 | All enterprises |
+| M14 | The number of active enterprises passed 1 million in 2025 | [S53] | 12 Jan 2026 | All enterprises |
+| M53 | The wholesale and retail section had 321,284 enterprises with business results and 2,131,449 workers in 2024, about 6.6 workers per enterprise (computed in RN11). In 2024, 35.5% of micro enterprises made a profit and 48.2% a loss, against 66.1% and 32.8% of small enterprises | [N02] | 6 Oct 2026 | Wholesale and retail section; micro and small enterprises |
+| M54 | Circular 58/2026/TT-BTC, in force from 1 July 2026: a micro enterprise needs no chief accountant, may assign relatives of its managers to do the accounting, or may hire an accounting service; household businesses may opt in (as reported) | [N18] | 28 May 2026 | Micro enterprises |
+| M55 | Average monthly income of workers in enterprises, 2024: VND 11,327,000 in wholesale and retail; VND 7,903,000 in micro, VND 9,989,000 in small and VND 11,795,000 in medium enterprises (all sectors) [N02]. WageIndicator gives VND 7,001,293 to VND 17,346,345 a month for most accountants in 2026, without method or sample [N32] | [N02], [N32] | 6 Oct 2026; undated (2026) | Enterprise workers; accountants |
+| M15 | About 5 million household businesses, about 3.6 million of them tax-managed (press, unattributed background) | [S59] | 10 Jan 2026 | Household businesses |
+| M16 | Decree 68/2026/ND-CP, in force from 5 March 2026, ends the lump-sum tax regime: household businesses declare actual revenue. According to the Finance Ministry's newspaper, they must also notify the tax office of every business bank account and e-wallet (this wording was not read in the decree itself) | [S15] | 10 Mar 2026 | Household businesses |
+| M17 | Decree 141/2026/ND-CP replaces the VND 500 million threshold of Decree 68 with VND 1 billion | [S16] | 26 May 2026 | Household businesses |
+| M18 | In the first nine months of 2025, over 18,500 household businesses moved from lump-sum tax to declaration, and over 133,000 registered to use cash-register e-invoices | [S17] | 21 Oct 2025 | Household businesses |
+
+**VPBank**
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M19 | VPBank's Annual Report 2025 reports about 200,000 SME customers (up 30%) and names micro SMEs as its market-expansion segment. Its five 2026 pillars include "building a modern Merchant ecosystem and acquiring services"; data and AI are described as the overarching foundation, including using transaction data and AI to shorten time-to-funding | [S26] | Mar 2026 | VPBank; SMEs |
+| M20 | The same report describes a VND 20 trillion package (V20000) for household businesses, and a CASA balance of VND 96,301bn, a ratio of 15.3%, bank-wide | [S26] | Mar 2026 | VPBank; household businesses |
+| M21 | VPBank publishes an acceptance fee schedule, effective 1 August 2026 (notice of 24 July 2026), excluding VAT. Examples: VietQR Pay 0.3%; POS and softPOS domestic debit card 0.7%; EcomPay domestic debit card 0.7% plus a gateway fee of VND 1,500 per transaction. The "Zero Fee" programme for merchants registering for QR Payment in 2026 (M46) may differ from the MerchantQR promotion that ended on 26 November 2026 [S25]; the schedule applies outside promotions | [S27], [S28], [S25], [N31] | 24 Jul 2026; 4 Sep 2026; 1 Jan 2026 | VPBank acceptance services |
+| M22 | No VPBank page opened states a settlement time or describes a settlement or reconciliation file or API. Only press says MerchantQR funds arrive "near real time"; MerchantQR has a Merchant Zone Portal for tracking and reconciling QR money [S25]. VPBank's QR Payment page says dynamic QR can be created on NEOBiz but does not say whether a dynamic QR carries an order reference that comes back in a statement or settlement file [N31]. This corrects RN09, which found no dynamic QR on VPBank's pages | [S25], [N31] | 4 Sep 2026; 1 Jan 2026 | VPBank acceptance services |
+| M23 | VPBank offers an e-invoice overdraft of up to VND 500 million, from 1.7% a month, with approval in 2 to 3 minutes, based on input and output invoices and financial statements | [S35] | 1 Aug 2026 | SMEs |
+| M24 | NEOBiz serves more than 140,000 businesses. Separately, "over 2,000 businesses and household businesses" use VPBank's "payment solutions", about VND 6,000bn in 2025; that sentence sits in a paragraph about corporate cards and is not the size of VPBank's acquiring base, for which no public figure was found. VPBank's results release for the first nine months of 2026 gives no SME customer count, merchant count or acquiring data [N29] | [S61], [N29] | 3 Jul 2026; 19 Oct 2026 | VPBank |
+
+**Existing solutions**
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M25 | Techcombank links its shop QR to eight sales-software packages and reconciles its own QR money automatically | [S51], [S52] | undated; 13 Mar 2026 | Household businesses |
+| M26 | VPBank's Shop Thinh Vuong shows QR revenue by product, shift or store | [S23] | undated (2026) | Household businesses |
+| M27 | SePay offers a virtual account per order with a webhook for transfer matching, with several banks (VPBank is not in its list) | [S63] | undated | Larger online sellers and developers |
+| M56 | Banks launched or relaunched small-merchant tools in 2026. OCB Smart Merchant states that reconciliation, refunds, debt clearing and transaction management are integrated, records QR, SmartPOS and PhonePOS payments automatically, and syncs with sales and e-invoice software; its terminals also take e-wallet payments [N27], [N28]. SeABank's SeAPayment offers per-store QR and per-order dynamic QR with a preset amount, voice alerts and multi-store reports, with no marketplace or COD link [N26]. MB's suite for multi-channel sellers is in M50 | [N27], [N28], [N26] | 27 Feb 2026; 10 Mar 2026; 21 Apr 2026 | Households and SMEs; shops with high volume |
+| M57 | Accounting and sales software each reconcile one flow. MISA AMIS Kế toán matches bank statements to the ledger, with VPBank among the connected banks, and mentions no sales orders, marketplaces, COD or gateways [N20]; MISA claims "over 250,000" organisational customers [N21]. Sapo flags unpaid marketplace orders [N11], shows COD reconciliation status for one carrier at a time [N19] and imports marketplace reconciliation files uploaded by hand [N37]. Nhanh.vn reconciles shipments sent through it with the carrier and posts entries to its accounting module, with no marketplace, bank or gateway coverage [N36]. Vendor pages, low confidence | [N20], [N21], [N11], [N19], [N37], [N36] | 4 Dec 2026; undated; 1 Apr 2025; 3 Dec 2025; 25 Jun 2025; undated | Enterprises using MISA; sellers using Sapo or Nhanh.vn |
+| M28 | Global comparables reconcile payouts to deposits (Stripe [S30]), compare statements to the books with AI (Intuit [S64]) or match one provider's payouts (Xero with Stripe, 2017 [S65]). A2X summarises marketplace and PayPal payouts into entries matched to bank deposits, and sells a separate order-to-cash reconciliation product for high-volume brands; it covers Western platforms, with no COD or carriers [N24]. None handles COD or carriers | [S30], [S64], [S65], [N24] | undated; undated; 2 Aug 2017; undated | Outside Vietnam |
+
+**Evidence of the pain**
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M29 | A survey by Adyen with YouGov of 435 Australian SME decision-makers found about 6 hours a week lost on accounting and reconciliation tasks together, and 73% call reconciliation a significant frustration. Vendor-sponsored, Australian, a wider task than reconciliation alone | [S31] | 12 May 2025 | SMEs, Australia |
+| M58 | The only Vietnamese time figure found: data entry, reconciliation and error handling "can take one to several hours each day" for household businesses with dozens or hundreds of daily transactions. Unattributed, and covers more than reconciliation | [N39] | 21 Apr 2026 | Household businesses |
+| M59 | A seller quoted in the press: a fee rise of 1 to 2% is a very large sum over thousands of orders a month [N06]. Shop owners describe margins near break-even [N08] | [N06], [N08] | 4 and 23 May 2026 | Marketplace sellers |
+| M60 | Incidents with COD and e-wallet money: in August 2021 GHN deducted shipping fees from COD transfers without clear notice, so the COD shown in its app differed from the money shops received, and it refunded in later sessions [N35]; a carrier branch employee kept COD and marked delivered orders as lost, appropriating VND 39,531,567 [N13]; two delivery staff in Tuyên Quang were charged over COD from 34 orders [N14]; an e-wallet states that some successful customer payments were not recorded to the store's account [N38] | [N35], [N13], [N14], [N38] | 10 Apr 2022; 22 Apr 2025; 19 Sep 2026; 7 Feb 2024 | Sellers using COD; merchants using an e-wallet |
+| M30 | The Region I minimum wage from 1 January 2026 is VND 25,500 an hour (Decree 293/2025/ND-CP) | [S41] | 11 Nov 2025 | All employers |
+
+**Rules that bear on the product and on enterprises** (used again in section 6.6)
+
+| # | Market fact | Source | Source date | Segment or population |
+|---|---|---|---|---|
+| M31 | Circular 15/2024/TT-NHNN, Article 6 (consolidated text): a customer has at least 60 days to raise a complaint about a payment transaction; the provider resolves it within 30 working days at most; compensation follows within 5 working days of the result | [S20] | 30 Jun 2026 | Payment service providers and their customers |
+| M32 | The Personal Data Protection Law 91/2025/QH15 is in force from 1 January 2026 | [S44] | 5 Dec 2025 | Everyone processing personal data |
+| M33 | Decree 356/2025/ND-CP, as summarised by two law firms (the decree itself was not read): a transfer of personal data to a third party needs an agreement with the recipient; a cross-border transfer needs an impact assessment; household businesses and micro-enterprises are exempt from some duties, but not if they process sensitive data, sell data-processing services or reach 100,000 data subjects | [S19], [S45] | 3 Mar 2026; Jan 2026 | Everyone processing personal data |
+| M34 | Consumer Protection Law 19/2023/QH15, Article 38: a 30-day refund by the original method applies when a consumer ends a distance contract because the seller's information was inaccurate or incomplete. It is not a general refund deadline | [S42] | 20 Jun 2023 (law date) | Online sellers |
+| M61 | Decree 248/2026/ND-CP details the E-commerce Law 122/2025/QH15; none of the 17 matters listed in its Art. 1 names seller payout timing or COD remittance (only pages 1 and 2 read) | [N16] | 30 Jun 2026 | Platforms and sellers |
+| M62 | As summarised by an adviser, a provincial tax office applies the rule that, from 15 December 2025, a single payment of VND 5m or more needs non-cash payment evidence for an enterprise's expense to be deductible for corporate income tax. The rule concerns an enterprise's own costs, not its sales revenue | [N17] | May 2026 | Enterprises |
+| M63 | Decision 2368/QĐ-TTg (issue date not given in the source) targets information sharing by all intermediary e-commerce platforms and social networks by 2029 to 2030, and a project under it targets electronic identity verification of all sellers, livestream sellers and affiliate marketers in 2027 to 2028 (as reported) | [N22] | 5 Dec 2026 | Platforms and online sellers |
+
+### 1.3 How far the evidence carries the chosen focus
+
+**What the evidence supports**
+
+- **The target customer (multi-channel SME retailers).** The segment is defined in law (M35) and counted at the level of the statistical section: 363,585 active enterprises in wholesale and retail including vehicle repair at the end of 2025 (M36), within a population of enterprises that is 97.4% SMEs (M37). Among enterprises that answered VECOM's survey, about half sell through social networks or their own website and a quarter on platforms (M39); almost all accept transfers and most accept cash (M40); 88% use accounting software (M41). Marketplace fees changed several times in May 2026 and the competition authority intervened (M42, M43), which is the kind of change the product's dated contract rules are meant to absorb. The tax authority already holds e-commerce data on over 104,000 enterprises (M38), and the Finance Ministry's magazine describes the difficulty of explaining a payout gap (M45). VPBank counts about 200,000 SME customers and names a merchant and acquiring pillar for 2026 (M19).
+- **The size of the target segment.** Only a ceiling can be stated. Multi-channel SME retailers are at most the 363,585 enterprises of the wholesale and retail section, a count that still includes wholesale, vehicle repair, large firms and single-channel firms. If every enterprise that sells online appears in the tax authority's e-commerce data (Assumption A-16), the ceiling falls to the 104,000 enterprises in that data, across all sectors. No published input gives a lower bound, so no range is stated. **Inference** (RN11 Q9, from M36 and M38): this is a ceiling, not a market size, and it is not used as one.
+- **Why now, for enterprises.** As reported, the rules require platforms to withhold tax for households and individuals, and neither report says platforms withhold for enterprises (M44). The tax authority already holds e-commerce data on over 104,000 enterprises (M38). **Inference** (RN11 Q7, from M38 and M44): an enterprise's platform revenue is not withheld, so the enterprise declares that revenue itself while the tax authority holds platform data on it; reconciling platform payouts to declared revenue is therefore the enterprise's own task, and mismatches become visible to the tax authority. The pressure is indirect: no rule found requires SMEs to reconcile payouts.
+- **The secondary segment (household businesses).** **Inference** (RN09 Q7; Proposal §5): this remains the best-documented segment. The 2026 tax changes (M16, M17) oblige households to declare actual revenue and, as reported, to notify their business bank accounts and e-wallets; take-up was still early in 2025 (M18). Platforms withhold tax for them (M44), and the tax authority's e-commerce data cover over 1 million households and individuals (M38). VPBank runs a dedicated package for them (M20).
+- **The channels.** E-commerce, QR and marketplace volumes are growing (M1 to M4, M7, M8, M47). **Inference** (RN11 Q3, from the facts cited in this sentence): a multi-channel seller faces at least three payout regimes: marketplaces that net fees, vouchers, programme deductions and, for households and individuals, tax before paying (M42 to M44); carriers that net their fees from COD on their own schedule (M10); and transfer or QR money that lands in the bank account directly (M7, M51). No official marketplace payout period was found (M52).
+- **VPBank.** VPBank's fees are public and dated (M21), and it advertises reconciliation of the money that passes through its own accounts (M46). Its settlement times, any settlement or reconciliation file, and whether a dynamic QR carries an order reference are not published (M22), so every statement about them in this document is an assumption.
+- **Existing solutions.** Each tool found covers one flow: a bank's own money (M25, M26, M46, M56), transfer matching (M27), one carrier's COD or marketplace files uploaded by hand (M57), the bank statement against the ledger (M57), or Western platforms without COD (M28). **Inference** (RN11 Q6; RN09 Q6): no tool found reconciles orders, marketplace payouts, carrier COD, gateway and e-wallet settlements and the bank statement together, per order, with an explanation of each difference. It is drawn from the pages opened on 10 and 15 December 2026, not from a survey of every product.
+
+**What the evidence does not support** (RN11, "Findings that argue against the SME multi-channel focus" and "Where this note differs from note 09 or the team's agreed idea")
+
+- **Small sellers are mostly households, not SMEs.** 74.11% of the 15,000 sellers Sapo surveyed are household businesses (M48). MB's 1.5 million multi-channel business customers exceed the number of active enterprises in the country (M50, M36); **Inference** (RN11 Q2): they must therefore include households or individuals. The tax authority's e-commerce data hold over 1 million households and individuals against over 104,000 enterprises (M38). **Inference** (RN11, "Findings that argue against the SME multi-channel focus", from M38, M48 and M50): the multi-channel pain may be felt by more households than SMEs, the group the team made secondary.
+- **The typical enterprise is very small.** 67.1% of enterprises in all sectors are micro (M37), the wholesale and retail average is about 6.6 workers, and 48.2% of micro enterprises made a loss in 2024 (M53). From 1 July 2026 a micro enterprise may let a manager's relative do the accounting or outsource it (M54). **Inference** (RN11 Q4, from M37, M53 and M54): a dedicated reconciliation accountant, the chosen primary user, may be uncommon at the micro end. No source measures how common.
+- **Marketplace participation is a minority of enterprises.** 25% of VECOM's responding enterprises sell on platforms, against 52% on social networks and 46% with a website, and the platform share has stayed between 24% and 26% since 2023 (M39). **Inference** (RN11, "Findings that argue against the SME multi-channel focus", from M39): a product story built around marketplace payouts speaks to about a quarter of these enterprises.
+- **Tools already exist for much of the money.** About 70% of Sapo sellers' 2025 transactions were non-cash, mainly QR transfers (M51), and banks offer reconciliation of their own share (M25, M46, M56). **Inference** (RN11 Q6, from M57): COD and marketplace payouts are left to sales software, one flow at a time. Enterprises use transfer (91%) and cash (85%) about equally widely (M40).
+- **The segment is already courted, including by VPBank.** MB targets multi-channel sellers by name (M50); OCB and VPBank itself advertise reconciliation to SMEs or shops (M46, M56); SeABank offers per-order dynamic QR and payment tracking (M56).
+- **The pain is described, not measured.** The press documents fee rises, sellers' objections and the regulator's reports (M42, M43, M59), one magazine describes the difficulty of explaining payout gaps (M45), and incidents with COD and e-wallet money are on record (M60). No Vietnamese figure for time or money lost exists; the one time figure is unattributed and concerns households (M58). **Inference** (RN11 Q5, from M42, M43, M45 and M59): the press documents fee pain more than reconciliation pain.
+- **No rule forces SMEs to reconcile payouts.** No rule found requires it. **Inference** (RN11 Q7, from M38 and M44): the pressure is indirect, through tax data. Circular 58 eases micro enterprises' accounting (M54).
+- **"They use COD and several payment providers" is only partly supported.** **Inference** (RN11, "Where this note differs from note 09 or the team's agreed idea"): the COD part is supported for small sellers generally and on the consumer side, and is not measured for SMEs: Sapo, whose surveyed sellers are mostly households, calls cash and COD the two most common methods (M51); 77% of VECOM's consumer respondents pay COD, which describes buyers, not sellers (M9); the enterprise survey does not separate COD from other cash (M40). Transfers and cash are near-universal among responding enterprises, while e-wallets (27%) and cards (16% to 19%) are used by a minority (M40).
+- **The primary user is not supported either way.** Most enterprises are micro and may now use a relative or an outside service (M37, M54); 88% of VECOM's responding enterprises use accounting software (M41). No source says how many have an in-house accountant in charge of reconciliation.
+
+### 1.4 What the organisers' data package shows
+
+These are dataset observations. They describe the sandbox the product is built and judged on, not the market.
+
+| Observation | Figure | Where it comes from |
+|---|---|---|
+| Size of the package | 40 merchants (16 household businesses, 24 companies), 2,400 orders, 1 September to 2 December 2026 | Case §4 |
+| Orders with no difference | 1,813 | Dataset observation (RN08 §0) |
+| Orders only waiting: 219 inside their payout window and 1 COD order not yet delivered | 220 | Dataset observation (RN08 §0, §E.3) |
+| Exceptions | 367 | Dataset observation (RN08 §0) |
+| Money owed to merchants by the exceptions | VND 62,569,719 | Dataset observation (RN08 §0) |
+| Money held by merchants that belongs to customers | VND 17,436,254 | Dataset observation (RN08 §0) |
+| Parts of the money owed that are not plain facts: provisional (8 mis-linked pairs awaiting a person's confirmation); projected (held payments, dated by the team's own rule); resting on an assumed card rail | VND 7,419,000; VND 10,560,034; VND 85,128 | Dataset observation (RN08 §0, §A.2) |
+| Exceptions by kind: loss or money at risk; excess; bookkeeping issue | 189; 30; 148 | Dataset observation (Proposal §3) |
+| Orders that would be wrongly flagged as overdue if the one-business-day grace were dropped | 75 orders, VND 35,923,664 | Dataset observation (RN08 §E.3, §H.3) |
+| Open receivables that belong to orders only waiting; exceptions with no open receivable | 220 of 451; 136 | Dataset observation (Proposal §3) |
+| Orders where the provider charged more than the contract allows, while the books copied the bank and look balanced | 15 | Dataset observation (Proposal §3) |
+| Orders where the provider charged the correct new MoMo rate and the books still use the old one | 15 | Dataset observation (Proposal §3) |
+| Payments where the merchant's system and the payment gateway name different orders | 8 | Dataset observation (Proposal §3; RN08 §D10) |
+| Unresolved differences by channel family: in-store (POS), own website (WEB), marketplace, food delivery | 171; 95; 67; 34 | Dataset observation (RN08 §F.3) |
+| Match rate, household businesses against companies | 82.7% against 83.5% | Dataset observation (RN08 §F.3) |
+
+Four findings from the data shape the requirements (Proposal §3):
+
+1. Only the date rule separates a delay from a loss. An overdue COD order and an in-window COD order look identical in the records.
+2. The contract, not the bank statement, exposes an overcharge.
+3. Some differences are not the provider's fault: on the 15 stale-rate orders the right action is to correct the books, and a claim would be wrong.
+4. Evidence can conflict. Acting on the wrong reading of a mis-linked payment means chasing a customer who has already paid.
+
+### 1.5 Target segment and channel focus
+
+The team agreed the customer, the users, the problem and the solution on 14 December 2026 (Team product proposal, §1.2; decision D-21 in RN06).
+
+| Criterion | Decision |
+|---|---|
+| Target customer | Small and medium-sized retail businesses (SME) that sell on several channels |
+| Secondary segment | Household businesses with a similar reconciliation process |
+| Characteristics | They sell directly online, use COD and use several payment providers |
+| Primary user | The accountant or staff member in charge of reconciling revenue |
+| Secondary user | The owner, director or finance manager |
+| Business stakeholder | VPBank |
+| External parties | Carriers, payment gateways and marketplaces |
+| Current solutions | Excel, sales-management software, accounting software, partners' reports and bank statements |
+| Core need | Control the money actually received, find differences and decide how to handle each one |
+
+**Business model of the target customer** (Team product proposal, §1.1). An omni-channel retailer that sells through its own website, social networks and marketplaces, possibly with a physical store. It collects by COD, bank transfer, QR, card and e-wallet. Each intermediary has its own fees, settlement time and reporting, which makes the money actually received hard to control.
+
+**Channel focus.** The focus is the cross-channel collection mix of such a retailer: direct online sales collected by COD and several payment providers, alongside marketplaces and possibly a store. The four demonstration situations are all on the own-website channel (RN04). The product still processes every order of every merchant in the data package; the focus decides the story, the emphasis of the screens and the fourth situation, not what is processed (Proposal §5, §6).
+
+**Why this focus fits the evidence.**
+
+- The case allows a team to focus on one segment, channel family or type of difference, and asks for the choice to be justified here (Case §3).
+- The case lists merchant accountants as a user group whose need is to "reconcile channels, correct books and prepare claims" (Case §3). That is the primary user.
+- VPBank reports about 200,000 SME customers, of all sectors, and a 2026 merchant and acquiring pillar (M19). The target customer sits inside VPBank's SME segment; how many of those customers are multi-channel retailers is unknown (Appendix C, C9).
+- Dataset observation: exceptions occur on every channel family (section 1.4), so a product that reconciles across channels is not tied to one of them (RN08 §F.3).
+
+Section 1.3 states how far the market evidence carries this choice, including the findings that argue against it. The BRD follows the team's agreed customer and users; the wording of the primary user is an open point for the team (Appendix C, C25).
+
+**Alternatives considered** (Proposal §5)
+
+| Alternative | For | Against |
+|---|---|---|
+| Small merchants without accounting staff, household businesses first, own online store (the earlier focus, now the secondary segment) | The strongest dated reason to act now (M16, M17); the case lists household business owners as a user group | Little evidence on the size and pain of own-store sellers; the agreed user, an accountant or staff member, is outside this focus |
+| Household businesses on every channel | Strongest market evidence and VPBank fit (M16 to M20); most small online sellers found are households (M38, M48) | No fixed demo order or demo merchant is a household business |
+| Marketplace sellers | Fee pressure is documented (M4, M42, M43) | The platform holds the money, so the bank can only help with evidence (Case Appendix C); a quarter of responding enterprises sell on platforms (M39) |
+| In-store payments | Closest to VPBank's POS and QR products, with published fees (M21) | No fixed demo order is in-store; no market evidence of the pain was found |
+
+### 1.6 User pain points
+
+The pain points below are the team's own analysis (Team product proposal, §2). They have not yet been checked with users; Appendix C records this. The "Case basis" column shows where the case itself describes the same difficulty; the case's Appendix C is the organisers' description of today's merchant journey, not independent market evidence. The "Market evidence" column gives the dated facts that describe the same kind of difficulty. None of them measures how often it happens or what it costs (section 1.3).
+
+| ID | Pain point | Root cause | Business impact | Proposed answer | Case basis | Market evidence |
+|---|---|---|---|---|---|---|
+| P01 | Collecting and comparing data takes a long time | Data is spread over many systems, with different formats and reference codes | More work; transactions are missed | Bring the data together and match it automatically across sources | Case Appendix C, stages 1 and 3 | Each tool found covers one flow (M57); time spent is not measured in Vietnam (M58) |
+| P02 | Hard to know exactly how much should have been received | Each partner has its own fee schedule, terms and effective dates | Wrong deductions and short payouts go unnoticed | Compute the contractual net automatically from the contract | Case Appendix C, stage 3 ("fee terms change over time") | Marketplace fees changed several times in May 2026 (M42, M43); payout gaps are hard to explain (M45) |
+| P03 | Hard to tell money on its way from money truly overdue | Each channel has its own settlement schedule, cut-off hour and grace | Wrong claims, or missed recoveries | Compute the expected payout date and classify each order's status | Case Appendix C, stage 4 ("money in transit is confused with money lost") | Carriers set their own schedules; no official marketplace payout period was found (M10, M52) |
+| P04 | A difference is found but its cause is hard to establish | Order, payment, bank and book records can contradict each other | Long investigations; the wrong party is chased | AI cross-checks the records and explains the cause from the evidence | Case Appendix C, stage 5 | A gap may come from a return, a cost or withheld tax (M45); COD and e-wallet incidents (M60) |
+| P05 | Hard to know what to handle first | No way to rank cases by impact and responsibility | Customers are refunded late; complaint risk rises | Classify and prioritise cases automatically | Case §6.2 ("customer-money cases first"); Case Appendix C, banking notes | None found |
+| P06 | Preparing the action and its evidence takes time | Staff must find documents, establish responsibility and write the request by hand | Longer resolution, higher operating cost | Propose the action with its evidence and the accountable party | Case Appendix C, stage 6 | A seller without payment must supply a bank statement to the carrier (M10) |
+| P07 | Hard to control approvals and follow results | Work happens across many tools, with no central history | Cases are dropped, handled twice or approved without authority | An approval workflow with an audit trail | Case Appendix C, stage 7; Case §6.4 | None found |
+| P08 | Hard to judge how well each collection channel performs | No combined view of fees, payout speed and differences | Weak channels are kept | Analyse channels and recommend better collection options | Case §2, question 5 | Fee levels differ and change by platform (M42) |
+
+The team groups these into four problem areas (Team product proposal, §3):
+
+| Problem area | Pain points | Insight |
+|---|---|---|
+| Data fragmentation | P01 | Users struggle to build one view of the cash flow from many systems |
+| Revenue visibility | P02, P03 | Users need to know exactly how much they will receive, when, and which amounts are truly abnormal |
+| Investigation and resolution | P04, P05, P06, P07 | After finding a difference, users still struggle to establish its cause, its priority and the right action |
+| Channel optimisation | P08 | Users lack combined data to choose more efficient ways of collecting |
+
+The accountant's view, in the team's words: "I can see that the figures in the report differ, but I still spend a long time working out where the money is, why it differs, which amounts really need handling, and what I should do next." (Team product proposal, §3, translated.)
+
+**The gap the product addresses** (Team product proposal, §3): establishing exactly what the merchant is entitled to under its contracts; investigating the cause of a difference across many data sources; turning the investigation into a decision with grounds; and controlling the approval and execution of that decision.
+
+### 1.7 Problem statement
+
+Small and medium-sized retail businesses that sell on several channels struggle to control the revenue they actually receive, because transaction data is fragmented, payment terms are complex and their systems disagree. The person in charge of reconciliation spends a long time working out how much should have arrived and when, telling late payments apart from real losses, investigating causes and choosing the right action. This raises operating cost, the risk of lost revenue and the risk of mishandling customers' money, and limits the business's ability to optimise its cash flow (Team product proposal, §4, translated).
+
+**How might we** help multi-channel SMEs control the revenue they actually receive, find and explain each difference, and take timely, safe and well-grounded decisions on it? (Team product proposal, §5.)
+
+### 1.8 Limits of the evidence, and how the solution is positioned
+
+**Limits.** The research found only a ceiling for the size of the target segment, no range (section 1.3). It found no Vietnamese measurement of reconciliation time or revenue leakage: the 6-hour default rests on an Australian vendor survey (M29), and the one Vietnamese time figure is unattributed and concerns households (M58). It found no public count of merchants using VPBank's acceptance services and no SME count after the Annual Report 2025 (M24). The case says that the bank "sees only the money, not the order detail" (Case Appendix C, stage 1), and that for e-wallets, marketplaces and carriers the bank only helps the merchant prepare evidence to claim from the third party (Case Appendix C, banking notes). **Inference** (Proposal §5; RN09, "Findings that argue against"): the bank sees a payout when it lands in the merchant's account, but not the orders behind it, and not the money while a carrier, e-wallet or marketplace still holds it. OCB, and VPBank itself, already advertise reconciliation of the money that passes through their own accounts (M46, M56); MB targets multi-channel sellers by name, without a named reconciliation feature (M50).
+
+**Where the newer research differs from RN09.** RN11 differs from RN09 on five points, and this document follows the newer statement on each: e-commerce size is given as both the ministry's and VECOM's figures, with their publishers, because the two series differ in method (M1, M2); marketplace sellers are given as both YouNet's count of sellers with revenue and Metric's count of shops with orders, which count different things (M4, M47); VPBank's SME page now offers dynamic QR on NEOBiz, which RN09 did not find (M22, M46); a zero-fee QR offer for merchants registering in 2026 differs from the MerchantQR promotion RN09 reported (M21, M46); and platform tax withholding now rests, as reported, on Law 108/2025/QH15 and Decree 252/2026/ND-CP and covers households and individuals, neither report saying it covers enterprises, Decree 117/2025/ND-CP being no longer in force (M44).
+
+**What the positioning rests on.** The solution is not positioned as a service that depends on the bank already holding the merchant's collections, nor on a measured market size. It rests on the inference stated in section 1.3 (RN11 Q6): no tool found reconciles all of a merchant's flows together, per order, with an explanation of each difference. **Inference** (RN11 Q8, from M46): next to VPBank's own reconciliation claim, what the product adds is the money of the other channels and the reason for each difference. It is positioned as a way for VPBank to win and understand merchants: the product is designed to reconcile whatever data the merchant brings, shows what each channel really costs and how fast it pays, and recommends moving collections onto channels the bank can see. That matches VPBank's stated 2026 pillar (M19).
+
+## 2. Stakeholders and user needs
+
+### 2.1 Stakeholders
+
+| Stakeholder | Role | What they need | How the MVP serves them |
+|---|---|---|---|
+| Reconciliation accountant or staff member at an SME (primary user) | Works the list of exceptions, reviews the evidence, prepares actions; may approve. That such a person exists in-house is Assumption A-15 (section 2.5) | "Reconcile channels, correct books and prepare claims" (Case §3) | The whole journey: home, orders, case, actions, watching, analysis (section 3.2) |
+| Owner, director or finance manager (secondary user) | Approves actions, usually as second approver; grants and withdraws the merchant's consent | "See what was earned versus received and what needs action" (Case §3) | Merchant home, actions awaiting approval, channel advice, consent |
+| Household business owner (secondary segment) | Runs a business that may have no accountant; approves | "Simple, trustworthy checks without accounting staff" (Case §3) | The same screens; a designated second approver named by the owner (rule R-28) |
+| VPBank (business stakeholder) | Offers the service; measures its value | Shorter handling time per request, higher CASA balances, lower merchant churn, lower cost to serve (Case Appendix C) | Channel recommendation with the VPBank alternative; bank view behind consent |
+| Bank merchant-services staff and relationship managers | Advise the merchant | "Understand a merchant's collection issues and recommend suitable services" (Case §3) | One merchant's summary and advice, opened only with that merchant's consent; no right to approve the merchant's actions |
+| Payment providers, marketplaces and carriers | Recipients of claims, not users | "Receive precise, evidenced claims" (Case §3) | An exported claim pack with the records and contract terms; nothing is sent by the product |
+| Buyers (the merchant's customers) | Neither users nor recipients; their money and personal data are at stake | Refunds of money they are owed; protection of their personal data (Case §6.4; Case Appendix C) | Customer-money cases first in the queue; buyer data masked everywhere |
+
+### 2.2 Needs of the primary user
+
+| ID | Need of the reconciliation accountant | Pain point | Requirements |
+|---|---|---|---|
+| UN01 | See in one place, for every order, what should have arrived, by when, and what did arrive | P01, P02 | BR-01, BR-09, BR-10 |
+| UN02 | Know which differences are only waiting and need no action | P03 | BR-11, BR-33 |
+| UN03 | Know the cause of each exception, with the records it rests on and what remains uncertain | P04 | BR-12, BR-13, BR-35, BR-36 |
+| UN04 | See what to handle first, customer money at the top | P05 | BR-18, BR-06, BR-07 |
+| UN05 | Get a drafted action with its evidence, its accountable owner and the accounting entries beside it | P06 | BR-14, BR-15, BR-17 |
+| UN06 | Route each action to the right approvers and keep a record of every step | P07 | BR-16, BR-24, BR-25, BR-26 |
+| UN07 | Compare channels and providers on cost, speed and reliability | P08 | BR-03, BR-04, BR-05, BR-19 |
+
+### 2.3 Needs of the secondary users
+
+| ID | Need of the owner, director or finance manager | Requirements |
+|---|---|---|
+| UN08 | See what was earned against what was received, and what needs action | BR-03, BR-06, BR-07 |
+| UN09 | Approve or reject actions with a plain explanation of what changes and why | BR-16, BR-24, BR-25 |
+| UN10 | Decide on channels, with an honest comparison that includes VPBank's services | BR-19, BR-20, BR-21, BR-22 |
+| UN11 | Control whether verified revenue figures are shared with the bank, and for what purpose | BR-27 |
+
+### 2.4 Needs of the bank
+
+| ID | Need of VPBank and its staff | Requirements |
+|---|---|---|
+| UN12 | Understand a consenting merchant's collection issues and recommend a suitable service | BR-19, BR-20, BR-27 |
+| UN13 | A recommendation the merchant can trust: VPBank ranked first only on the same evidence as any other service | BR-21, BR-22 |
+| UN14 | No exposure to data leaking between merchants or to actions executed without approval | BR-23, BR-28, BR-29 |
+
+### 2.5 Roles in the MVP
+
+Sign-in is simulated: the user picks a seeded demo user (Architecture §5.1).
+
+| Role | Who | May |
+|---|---|---|
+| Merchant owner | The owner, director or finance manager | See all of the merchant's data, approve, record determinations, grant and withdraw consent |
+| Merchant accountant | Seeded for companies | See all of the merchant's data, approve, record determinations |
+| Designated second approver | Seeded for household businesses | See proposals and approve |
+| Bank staff | Seeded for the bank | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
+| Agent | System actor | Create investigations and drafts; no route to approve, export or change anything |
+
+**Assumption (A-17):** the accountant prepares each action and the second approval normally comes from the owner or finance manager, who also gives the merchant's consent; accounting detail is shown directly beside each finding, not behind a click. Reason: these follow from the agreed primary user and from the case's description of accountants as the people who prepare claims (Case §3), but the team product proposal does not state them (Architecture §5.1, §8.3). The table above still lets the accountant approve.
+
+**Assumption (A-15):** the target customer has an in-house accountant or staff member in charge of reconciling revenue. Reason: this is the team's agreed primary user (Team product proposal, §1.2), and the case lists merchant accountants as a user group (Case §3).
+
+- Evidence for: 88% of enterprises responding to VECOM use accounting and finance software (M41).
+- Evidence against: 67.1% of enterprises are micro (M37); the wholesale and retail average is about 6.6 workers (M53); from 1 July 2026 a micro enterprise may have a manager's relative do its accounting or hire an outside accounting service (M54). **Inference** (RN11 Q4, from M37, M53 and M54): a dedicated reconciliation accountant may be rare at the micro end. No source measures how common it is.
+- What the design already allows: the merchant owner role can see all of the merchant's data, approve and record determinations, so the owner can act as the user; a household business's designated second approver can be its bookkeeping service (Architecture §5.1). The design does not say whether a company's merchant accountant role may be held by an outside accounting service. Whether the primary user is worded as "the accountant in charge of reconciliation" or as "the person who does the books" is open for the team (Appendix C, C25).
+
+## 3. As-Is and To-Be process
+
+### 3.1 As-Is: the merchant's order-to-cash journey today
+
+Based on the eight stages in Case Appendix C, with the tools from the team product proposal (§1.2, "Current solutions"). Who does each step follows the agreed users.
+
+> [Diagram placeholder: As-Is business flow, drawn by the project manager.]
+
+| Step | Who | What they do | On which system | Difficulty |
+|---|---|---|---|---|
+| 1. Sell and collect | Sales staff and cashier; customers pay | Record orders in the POS, sales software or a marketplace. Money lands in bank accounts, e-wallets, platform balances and carriers' COD balances | POS, sales software (for example KiotViet, Sapo), marketplaces, payment gateways, e-wallets, carriers | Each channel has its own records, order reference and payout schedule. The bank sees only the money, not the order detail (P01) |
+| 2. Daily close | Cashier; owner | The cashier counts cash; the owner checks bank notifications | Cash drawer; banking app | Only cash and instant transfers can be checked the same day |
+| 3. Reconcile | Reconciliation accountant | Match orders, payouts and the bank statement, weekly or monthly | Excel; partners' reports; bank statement; accounting software | Payouts arrive as lump sums without order detail; references differ between systems; fee terms change over time (P01, P02) |
+| 4. Detect differences | Reconciliation accountant; owner | Spot differences between sales and money received at the daily close or at reconciliation | Excel | Found late, if at all. Money in transit is confused with money lost (P03) |
+| 5. Find the cause | Reconciliation accountant | Call or message the bank, payment provider, platform or carrier | Phone, messaging apps, e-mail | Slow, manual and dependent on who remembers what (P04) |
+| 6. Remediate | Reconciliation accountant prepares; owner decides | E-mails, tickets, Zalo groups; claims, refunds or invoice corrections | E-mail, partner portals, accounting software | Unclear who should act; evidence is gathered by hand for each claim (P05, P06) |
+| 7. Track and close | Reconciliation accountant | Follow up open claims and cases | Excel, e-mail | Cases are dropped or closed before the money is recovered (P07) |
+| 8. Report and tax | Reconciliation accountant; owner | Declare revenue for tax purposes | Accounting software; tax portal | Books that do not match the money lead to wrong revenue and VAT figures |
+
+Choosing collection channels (P08) is not a stage in Case Appendix C; today it happens without a combined view of fees, speed and differences (Team product proposal, §2).
+
+### 3.2 To-Be: the journey with the solution
+
+The MVP covers stages 3 to 7; stages 1 and 2 provide the data, and stage 8 is a roadmap item (Case Appendix C). In the To-Be flow the rule engine computes every figure, the agent investigates and drafts, the checker stands between the agent and the user, and people approve. Screen names follow Architecture §8.3.
+
+> [Diagram placeholder: To-Be business flow, showing where AI acts and where humans approve, drawn by the project manager.]
+
+| Step | Who | What happens | On which system | What the AI does | What the rules do | Where a person approves |
+|---|---|---|---|---|---|---|
+| 1. Bring the data | Reconciliation accountant | Orders, payment and payout reports, bank statement and books are loaded | Simulated connectors (sales software, marketplaces, gateways, e-wallets, carriers, accounting software) and file upload; in the MVP, the organisers' data package | Nothing | Check the files against their manifest; mask buyer data at load; scope every record to one merchant | None |
+| 2. Forecast | System | For every order: contractual net, expected payout date, and the reasons behind both (which contract row, which time started the clock, whether the date moved past the cut-off hour or a non-business day) | Rule engine; Orders screen | Nothing | Appendix A arithmetic and calendar; the contract row in force on the transaction date | None |
+| 3. Match and classify | System | Link payments, payout lines, bank lines and books; sort each order into matched, waiting or exception; name the kind of difference, a candidate cause and the exposure | Rule engine (the matching step, F06 and F07, in the team's numbering); Merchant home | Nothing | Rules R-01 to R-24 | None |
+| 4. Watch waiting orders | Reconciliation accountant reads | Orders inside their payout window are listed with the date to look again, and the statement that nothing should be chased | Watching screen | Nothing | No action may be created for an order inside its payout window | None: a waiting item is not a proposal |
+| 5. Investigate each exception | Agent | Investigates without being told the rule engine's answer, using six read-only tools scoped to one merchant; tests competing explanations; names the cause with the records it rests on and its confidence | Case screen, Investigation tab (the investigation step, F09) | Investigates, explains, drafts | Route the case to a model tier (R-31, R-32); the checker rejects unsafe output (R-34) | None |
+| 6. Compare the two readings | System, then a person | Agreement is shown as "read twice". Disagreement, an undecided agent or conflicting evidence goes to a person with both readings side by side | Case screen, Summary tab | Its reading is one of the two | Compare the agent's cause with the rule engine's | A named person records a determination (for example which order of a mis-linked pair is unpaid) |
+| 7. Propose the action | Agent drafts; accountant prepares | A claim, refund, book correction or "wait", with the accountable owner, the evidence, the legal or target dates, and the approval path | Case screen, Proposed action tab; Actions screen | Writes the action in the recipient's terms, with record references instead of typed figures | Fill in every figure; compute the number of approvals; allow only actions permitted for the cause; queue customer money first (R-26, R-27) | None yet |
+| 8. Approve | First approver; second approver where required | Approve, or reject with a reason | Actions screen | Nothing | The state machine refuses a second approval by the same person | Here: one named approver for every action; a second, different named approver above VND 1,000,000 or for any change to the books |
+| 9. Export and act outside the product | Reconciliation accountant | The approved claim, refund request or journal proposal is exported as a document; a person sends or posts it outside the product | Actions screen | Nothing | The screen says "nothing was sent"; integrations only record the approval | After approval only |
+| 10. Keep the audit trail | System | Every investigation, check, determination, proposal, approval, export and consent is one event, chained to the previous one | Case screen, History tab (the audit trail, F12) | Its events are logged with prompt version and model | Events cannot be changed or deleted | None |
+| 11. Decide on channels | Owner, accountant | Measures per channel and provider; a verdict per channel (keep, change provider, add, drop); the VPBank alternative where required | Analyze screen; Channel advice screen (the channel recommendation, F15) | Chooses among the candidate verdicts, orders them and writes the reasons, once a month per merchant | Compute the measures, re-price orders, produce candidate verdicts, keep VPBank figures sourced or labelled, check that every channel has one verdict | None: a recommendation is not an action |
+| 12. Record consent | Merchant owner | Grant or withdraw consent for bank advice and for a financing pre-check, with what is shared and how to withdraw | Sharing and consent screen | Nothing | Without consent, bank access and the verified revenue statement are refused | The merchant owner grants consent |
+| 13. Bank view | Bank staff | See one consenting merchant's summary and advice | Bank view screen | Nothing | Refuse access without consent | No approval rights |
+
+**What changes from the As-Is.** The expected amount and date of every order are computed, not estimated by hand (P02, P03). A waiting order is shown as waiting and never as a loss (P03). Every exception arrives with a cause, its records and an independent second reading (P04). The work list is ordered, customer money first (P05). Each action is drafted with its evidence and owner (P06). Approval and history live in one place (P07). Channels are compared on the merchant's own figures (P08).
+
+## 4. Business requirements and their priority
+
+Priorities: **Must** (required by the case, or the product fails without it), **Should** (expected by the marking or by the team's design), **Could** (only if time is left), **Won't in this round**. Feature groups are the team's six groups: data intake (F01 to F03), forecast (F04 to F05), matching (F06, F07, F13), cause investigation (F08 to F09), proposal and approval (F10 to F12) and channel analysis (F14 to F16) (RN06, D-22). Single feature codes appear only where the team product proposal itself uses them. Screens are numbered as in Architecture §8.3. The use cases and user stories with their acceptance criteria (deliverable 4, Case §8) are a separate document, linked here when it is published.
+
+| ID | Requirement | Case source | Priority and reason | Feature group | Where in the MVP | How it is verified |
+|---|---|---|---|---|---|---|
+| BR-01 | A UI runs the whole workflow (Analyze, Forecast, Evaluate, Recommend, and act with approval) end to end | §6.1 | Must: required capability | All groups | Screens 2 to 10 | The video and the README's Testing section show the journey from the submitted commit |
+| BR-02 | The MVP runs on the organisers' data package, with provider, marketplace, carrier and bank integrations simulated, as the case permits ("Provider, marketplace, carrier and bank integrations may be simulated.") | §6.1 | Must: the data package is the only data the MVP has | Data intake | Loader; export step says "nothing was sent" | The README states it; the data is checked against its manifest at load |
+| BR-03 | Show the match rate per merchant and channel, as two figures: money matched and fully matched | §6.2 Analyze | Must: required measure | Channel analysis | Screen 7 Analyze; screen 2 | Figures equal the generated figures file |
+| BR-04 | Show deductions and the effective fee per merchant and channel, as taken and as the contract says | §6.2 Analyze | Must: required measure | Channel analysis | Screen 7 | Figures equal the generated figures file |
+| BR-05 | Show settlement speed: median days to payout, maximum, and on-time rate | §6.2 Analyze | Must: required measure | Channel analysis | Screen 7 | Figures equal the generated figures file |
+| BR-06 | Show unresolved differences by kind | §6.2 Analyze | Must: required measure | Channel analysis | Screens 2 and 7 | Count equals 367 exceptions on the data package |
+| BR-07 | Show open exposure and ageing, with money owed to the merchant and money held for customers kept apart and never netted; provisional, projected and assumed parts labelled | §6.2 Analyze | Must: required measure | Channel analysis | Screens 2 and 7 | Totals VND 62,569,719 owed and VND 17,436,254 held, with labelled parts |
+| BR-08 | Separate sales credits from non-sales credits (interest, owner top-ups, unexplained credits) at merchant level | §6.2 Analyze | Must: required "where possible", and possible in this data | Channel analysis | Screen 7 | Classification by structured fields only (R-14) |
+| BR-09 | For each order, compute the contractual net and the expected payout date under Appendix A, with the reasons behind both | §6.2 Forecast; Appendix A | Must: required, and wrong arithmetic loses marks directly | Forecast | Screen 3 Orders; screen 4, "What you were owed" tab | Practice set: 50 of 50 on net and on date, on every run (test T1) |
+| BR-10 | Compare expected with actual across payment, payout, bank and book records | §6.2 Evaluate | Must: required capability | Matching (the matching step is F06 and F07) | Screen 4, Evidence tab | 1,813 matched, 220 waiting, 367 exceptions on the data package |
+| BR-11 | Decide which orders are exceptions and which kind of difference each is: delay, loss, excess or bookkeeping issue. Money inside its payout window is never an exception | §2; §6.2 Evaluate; Part C | Must: required; presenting money in transit as a loss materially reduces marks | Matching; cause investigation (the exception list is F08) | Screens 2, 4 and 6 | No waiting order is given an action; ORD-02186 shown as a delay |
+| BR-12 | Assign a root cause from `reference/root_causes.csv` to every exception | §6.2 Evaluate | Must: required capability | Cause investigation (the investigation step is F09) | Screen 4, Summary tab | Each of the 22 codes produces its findings; the package's worked examples reproduce (20 of 20 testable) |
+| BR-13 | Size the open exposure of each exception with an audit trail to its source records | §6.2 Evaluate; §6.4 | Must: required capability | Cause investigation; proposal and approval | Screen 4, Evidence and History tabs | Every finding links to the ids of its source records |
+| BR-14 | For each exception, propose a proportionate action: claim, refund, book correction or simply waiting | §6.2 Recommend | Must: required capability | Proposal and approval | Screen 4, Proposed action tab; screen 5 | The checker rejects an action not allowed for the cause |
+| BR-15 | Name the accountable owner of each action | §6.2 Recommend | Must: required capability | Proposal and approval | Screen 4, Proposed action tab | Owner follows the catalogue's default owner |
+| BR-16 | Show the approval path of each action | §6.2 Recommend; §6.4 | Must: required capability | Proposal and approval | Screens 4 and 5 | The number of approvals is computed by the rule engine (R-27) |
+| BR-17 | Attach the evidence to each action | §6.2 Recommend | Must: required capability | Proposal and approval | Screen 4, Evidence tab; exported pack | Every draft references the records it rests on |
+| BR-18 | Put customer-money cases first | §6.2 Recommend; Appendix C | Must: required by the case | Proposal and approval | Screen 5 Actions; screen 2 | ORD-00373 is at the top of the queue (R-26) |
+| BR-19 | For each merchant, recommend per channel: keep, change provider, add or drop | §6.2 Recommend | Must: required capability | Channel analysis (the per-merchant recommendation is F15) | Screen 8 Channel advice | Every listed channel gets one verdict; the checker rejects a skipped channel |
+| BR-20 | Where a recommendation names or keeps a non-VPBank service, show the closest VPBank service, how it compares, and what would make it the better choice | §6.3 | Must: required | Channel analysis | Screen 8, VPBank block | Shown for MCH-018 and MCH-011 |
+| BR-21 | Every VPBank figure has a dated source or an "assumption" label; sandbox contract fees are never used for VPBank | §6.3 | Must: required | Channel analysis | Screen 8, status badges | The loader refuses a published row without source and date; a test asserts that no VPBank value comes from the contracts file |
+| BR-22 | Keep the ranking honest: a VPBank service ranked first rests on the same kind of evidence as any other | §6.3 | Must: required | Channel analysis | Screen 8 | Ranking uses only contract or published figures (R-42) |
+| BR-23 | The product proposes and never executes refunds, chargeback responses, journal entries, write-offs or claims | §6.4; Part C | Must: required protection; executing without approval materially reduces marks | Proposal and approval | Agent has read-only tools; actions end in an exported document | No route in the product writes a money movement or a book entry |
+| BR-24 | A named human approval for every action | §6.4 | Must: required protection | Proposal and approval | Screen 5 | No proposal leaves "proposed" without a named approver |
+| BR-25 | A second, different named approver for any action above VND 1,000,000 or any change to the books | §6.4 | Must: required protection | Proposal and approval | Screen 5, second-approver flow | Test T13 at the threshold boundary; the database refuses a second approval by the same person |
+| BR-26 | An audit trail links each finding and action to its source records and approvers | §6.4 | Must: required protection | Proposal and approval (the audit trail is F12) | Screen 4, History tab | Events cannot be updated or deleted; the chain can be recomputed |
+| BR-27 | Record the merchant's consent before verified revenue is used for financing or any other purpose | §6.4 | Must: required protection | Channel analysis; proposal and approval | Screen 9 Sharing and consent; screen 10 | Without consent the bank route and the verified revenue statement are refused |
+| BR-28 | Mask buyer personal data in prompts, logs, screens and the video | §6.4 | Must: required protection | All groups (cross-cutting) | Masked at load; no unmask switch | Test T11; the checker rejects output containing buyer data |
+| BR-29 | Never show one merchant's data to another | §6.4; Part C | Must: required protection; a leak materially reduces marks | All groups (cross-cutting) | Every query and tool is scoped to one merchant | Test T10; the checker rejects output citing another merchant's record |
+| BR-30 | Show the four demonstration situations in the video and the README: ORD-00047, ORD-00373, ORD-02186 and ORD-02095 | §7 | Must: required | All groups | Screens 4, 5 and 6 (Architecture §8.4) | The fixed orders give the findings in Proposal §6 with no code that names them |
+| BR-31 | Show the merchant view and channel recommendation for MCH-018 and MCH-011, with the VPBank alternative | §7 | Must: required | Channel analysis | Screens 2, 7 and 8 | Shown in the video and the README |
+| BR-32 | For each situation, connect the problem, the records used, the method, the finding and the proposed action | §7; §8 item 10 | Must: required | Cause investigation | Screen 4 tabs | The README's Testing section covers each item |
+| BR-33 | Handle at least one "no action, wait" case: an order inside its payout window is listed with its re-check date and no action | §7; §8 item 4 | Must: required | Matching | Screen 6 Watching | ORD-02186: expected 2 December, grace to 3 December, no action |
+| BR-34 | No rule is keyed to the wording of a description, the shape of an identifier or the order of rows | Part C | Must: such rules earn no credit | All groups (cross-cutting) | Rule engine | Tests T4 and T8 |
+| BR-35 | The agent investigates each exception without the rule engine's answer, is compared with it, and a checker blocks wrong or harmful output | §6.1 ("AI Agent MVP"); Part C | Must: the case asks for an AI agent, and the marking looks for meaningful AI with handling of wrong outputs | Cause investigation | Screen 4, Investigation tab and agreement badge | Agreement with the rule engine reported per cause, as agreement and not accuracy; each checker rule rejects a hand-made bad output |
+| BR-36 | Conflicting evidence is stated, not guessed: a mis-linked payment goes to a person and no customer is contacted before confirmation | §7 (conflicting identifiers as an example); §8 item 10 (edge cases) | Must: the README must cover edge cases | Cause investigation; proposal and approval | Screen 4, pair view | ORD-01482 and ORD-01483 shown with both hypotheses; contact with either customer is blocked until a determination |
+| BR-37 | The whole journey runs in a labelled rules-only mode when the model is unavailable | §9 (no live demo; the Top 4 demo live); Part C | Must: without it a judge who has no API key gets no journey from a fresh clone, so the product fails without it; the design's deterministic mode is "the mode a judge gets from a fresh clone" (Architecture §4.9) | All groups | Banner on screen 1; "rules only" label on cases | The journey completes with no API key |
+| BR-38 | Show the legal payment-complaint clock and the team's own refund target on cases, each labelled as what it is | Appendix C ("follow the State Bank's deadlines") | Should: the case points to the deadlines; the dates do not decide any cause or amount | Proposal and approval | Screen 4, Proposed action tab | ORD-00373 shows the payment-complaint clock with its source |
+| BR-39 | Screens in Vietnamese with an English switch | Part C ("good UX") | Should: the users are Vietnamese; team decision D-05 | All groups | Every screen | A missing translation fails the build |
+| BR-40 | Report the AI running cost per investigated exception and per merchant | §8.2 (OpEx); Part C | Should: a product sold to SMEs must be cheap to run | Cause investigation | Usage reported for every model call | Compared with the estimate of USD 0.022 per exception |
+| BR-41 | A plain-language question box over the merchant's results | Part C ("good UX") | Could: designed, outside the planned days | Channel analysis | Screen 12 Ask | Built only if time is left |
+| BR-42 | A screen that lists the rules and method with their sources | Part C ("justified rules, tolerances and method") | Could: the same content is in this BRD and the README | All groups | Screen 11 | Built only if time is left |
+| BR-43 | The bank's portfolio view of all consenting merchants, and a live re-run of an investigation | §3 (bank staff) | Won't in this round: cut on 14 December to recover lost time; one consent-gated merchant page and the stored result stay | Channel analysis | Not built | Not applicable |
+| BR-44 | Live connections to banks, payment providers, marketplaces, carriers or accounting software | §6.1 | Won't in this round: the case allows simulation | Data intake | Not built | Not applicable |
+| BR-45 | Lending on verified revenue | Appendix C ("a roadmap idea, not part of the MVP") | Won't in this round: the case places it in the roadmap; the consent gate is built | Not applicable | Not built | Not applicable |
+| BR-46 | Grouping small claims into one claim per provider | §6.2 Recommend | Won't in this round: in the data it would merge almost nothing (R-22) | Proposal and approval | Each small claim on its own line | Not applicable |
+| BR-47 | A mobile app | §6.1 ("A simple user interface is fine.") | Won't in this round: the web product meets the case | Not applicable | Not built | Not applicable |
+
+### 4.1 From the case's five questions to the requirements
+
+| Case question (Case §2) | Requirements |
+|---|---|
+| 1. How much should the merchant receive for each order, and when? | BR-09 |
+| 2. Which orders have a difference, and is it a delay, a loss, an excess or a bookkeeping issue? | BR-10, BR-11, BR-33 |
+| 3. What caused it, who should fix it, and how much money is at stake? | BR-12, BR-13, BR-15, BR-35, BR-36 |
+| 4. What should be done, by whom, with what evidence and approval, and where is no action needed? | BR-14 to BR-18, BR-23 to BR-26, BR-33 |
+| 5. Which collection channels serve the merchant best? | BR-03 to BR-05, BR-19 to BR-22 |
+
+### 4.2 From the pain points to the requirements
+
+| Pain point | Requirements |
+|---|---|
+| P01 Data takes long to collect and compare | BR-01, BR-02, BR-10 |
+| P02 Hard to know what should have been received | BR-04, BR-09 |
+| P03 Money on its way confused with money overdue | BR-09, BR-11, BR-33 |
+| P04 Cause hard to establish | BR-12, BR-35, BR-36 |
+| P05 Hard to know what to handle first | BR-06, BR-07, BR-18 |
+| P06 Preparing the action and evidence takes time | BR-14, BR-15, BR-17 |
+| P07 Approvals and follow-up hard to control | BR-16, BR-23 to BR-26 |
+| P08 Hard to judge each channel | BR-03 to BR-05, BR-19 to BR-22 |
+
+## 5. Business rules and parameters
+
+### 5.1 Binding rules, taken as given
+
+These come from the case and the contract file and are not ours to change (Case §5.1). The team's reading of Appendix A reproduces all 50 practice orders on net and on date, counting one card order with an undetermined rail as blank, as the practice set does (RN03).
+
+| ID | Rule | Value | Where it is stated |
+|---|---|---|---|
+| B-01 | Reference cut-off | End of 2 December 2026 (23:59:59, Vietnam time) | Appendix A |
+| B-02 | Business days | Monday to Friday, except 2 September 2026 (sandbox calendar) | Appendix A |
+| B-03 | Contract terms | `merchant_provider_contracts.csv`, applied by effective date | Appendix A; Case §5.1 |
+| B-04 | Seller basis | `gmv_vnd` minus `discount_merchant_vnd` | Appendix A |
+| B-05 | Contractual net | Seller basis + platform subsidy + customer shipping − processing fee − commission − payout deduction − merchant shipping | Appendix A |
+| B-06 | Processing fee | `percent_bps` and, for marketplaces, `payment_fee_bps` of the amount the customer paid, plus `fixed_fee_vnd` | Appendix A |
+| B-07 | Commission and payout deduction | `commission_bps` and `withholding_bps` on the seller basis. `withholding_bps = 150` for household sellers on marketplaces is a sandbox contract term, not a statutory tax rate | Appendix A |
+| B-08 | Rounding | Fees rounded to the nearest VND (implemented as round half up, as the package's guidance gives) | Appendix A; RN03 |
+| B-09 | Card rail | Use the rail whose fee equals a fee actually charged (payout line or payment record); otherwise the domestic rail | Appendix A |
+| B-10 | Expected payout date | Start from the transaction time; if it is at or after the contract's `cutoff_hour`, or not a business day, move to the next business day; then add `sla_business_days` business days. SLA and cut-off hour come from the contract row | Appendix A |
+| B-11 | COD date | Start from the order time and use a seven-business-day SLA | Appendix A |
+| B-12 | No date | No date applies when there is no successful capture or carrier-confirmed COD collection | Appendix A |
+| B-13 | Overdue | An order is overdue when the cut-off date is later than the expected payout date plus one business day of grace | Appendix A |
+| B-14 | COD claim amount | COD claims pursue the net after the carrier fee | Appendix A |
+| B-15 | Root causes | Every exception maps to a code of `reference/root_causes.csv` | Appendix A; Case §6.2 |
+| B-16 | Second approver | A second named approver for any action above VND 1,000,000 or any change to the books (a sandbox control) | Case §6.4 |
+| B-17 | Execution | The agent proposes but never executes refunds, chargeback responses, journal entries, write-offs or claims | Case §6.4 |
+| B-18 | VPBank figures | Cite a dated source or label the figure as an assumption; never reuse the sandbox contracts' fees for VPBank | Case §6.3 |
+| B-19 | Money in transit | Never presented as a loss | Case Part C |
+| B-20 | Evidence | No rule keyed to description wording, identifiers or row order | Case Part C |
+
+### 5.2 The team's own rules and parameters, where the binding rules are silent
+
+The case leaves the matching approach, tolerances, investigation logic, root-cause reasoning, priorities, remediation and AI approach to each team (Case §5.2). Every value below is a parameter of the product with a test, so a clarification from the organisers changes one value (Proposal §13).
+
+| ID | Rule or parameter | Value | Rationale or source |
+|---|---|---|---|
+| R-01 | What counts as a capture | Payment status `success`, or `collected_by_carrier` for COD | The only reading that scores 50 of 50 on the practice set; counting `partial` and `held` scores 46 (Proposal §8, rule 1; RN03) |
+| R-02 | Which payments belong to an order | The gateway's order reference (`provider_order_ref`, trimmed) equal to the order's `channel_order_ref`, over the merchant system's link (`payments.order_id`) | The data package's convention; the other reading scores 48 of 50 (Proposal §8, rule 2; RN03) |
+| R-03 | An order with two captures | The earliest successful capture is used for the forecast; every capture's payout lines count as money received | RN03; Architecture §3.6 |
+| R-04 | Clock for the payout date | Payment completion time, or initiation time if missing; order time for COD | The package's guidance. Dataset observation: only 3 orders' dates differ under the other choice and no verdict changes (Proposal §8, rule 3; RN08 §H.2) |
+| R-05 | Card order whose rail cannot be determined | Domestic rail (B-09), labelled as an assumption wherever the figure appears; compared as blank against the practice set | Appendix A fallback; the package asks for the label. Dataset observation: 4 orders, VND 85,128 (RN08 §A.2) |
+| R-06 | Held payment | Projected date on the same clock and the same grace; an exception once that date plus grace has passed; 0 extra days per hold reason; sized at the projected contractual net; labelled a projection | The catalogue expects holds to be judged and the practice set gives them no date; a hold is the provider's act and the case grants no extension (Proposal §8, rule 5; Architecture §3.2) |
+| R-07 | Order marked paid with no money behind it (`FALSE_PAYMENT_SUCCESS`) | Sized at the amount the customer should have paid | Matches the package's worked example; no fee exists on a payment that never succeeded (Proposal §8, rule 6) |
+| R-08 | Mis-linked payment (`ORDER_MAPPING_ERROR`) | Link follows the gateway reference; exposure is one order's payable per pair, placed provisionally on the order the merchant's system linked and labelled `CONFLICTING_EVIDENCE`; always sent to a person; no customer contacted before a named person records which order is unpaid | Dataset observation: the evidence conflicts on all 8 pairs, and one delivered sale per pair is unpaid either way (Proposal §8, rule 7; RN08 §D10; decision D-16) |
+| R-09 | Chargeback | Sized at the full debit, with its breakdown shown | Matches the package's worked example (Proposal §8, rule 8) |
+| R-10 | Card dispute handling charge used to tie a debit to its order | VND 100,000 | Dataset observation: the package's worked example of a chargeback, and seen on 15 of 15 debits (Architecture §3.2). A sandbox value, not a market fee |
+| R-11 | Card dispute look-back | 120 days after the payout | Team choice; dataset observation: 17 to 35 days in the data (Architecture §3.2) |
+| R-12 | COD order not yet delivered | In transit, "awaiting delivery", no payout date yet, no action | Nothing has been collected, so nothing is due (Proposal §8, rule 9) |
+| R-13 | Penalty on an order that really was late | An explained deduction, not an exception. A penalty on an order delivered on time is a `PAYOUT_NETTING` claim | A penalty is only disputable when delivery was on time. Dataset observation: all 15 penalties in the data are on on-time orders (Proposal §8, rule 10; RN08, rule choice 8) |
+| R-14 | Bank lines that are not payouts | Classified by counterparty: the merchant's own bank (interest if a credit, account fee if a debit); the merchant's own account name (owner top-up); a debit from the provider of a captured card payment (card-dispute debit); any other credit (a customer transfer to match); otherwise shown as unexplained and flagged. Non-sales credits are recorded and classified, never dropped | Uses structured fields, not description wording (Proposal §8, rule 11; Architecture §3.4); the case asks for owner top-ups to be recorded and classified (Case Appendix C) |
+| R-15 | Matching a customer transfer to an order | Same merchant, same amount, credit dated inside a window after the payment was started; one credit to one order; several possible pairings go to a person; the payer's name only corroborates. Window: 0 to 2 days (Proposal §8, rule 12) or 0 to 3 days (Architecture §3.2); the two documents differ and the value is to be settled (Appendix C) | Dataset observation: matches 25 of 25 uniquely; observed delay 0 to 2 days |
+| R-16 | Payout deductions with no order (advertising) | Shown at merchant level, never spread over orders | The package's guidance (Proposal §8, rule 13) |
+| R-17 | E-invoice timing | No rule in the MVP; an invoice left unadjusted after a refund or cancellation is shown as a note, with no cause, exposure or action | No dated source for a deadline was found (Proposal §8, rule 14) |
+| R-18 | References with stray whitespace | Normalised at load; recorded as a data-quality note, not a finding | Architecture §3.7 |
+| R-19 | Amount tolerance | 0 VND | Money is whole VND and the practice set matches exactly; a non-zero tolerance would hide the small overcharges (Proposal §8) |
+| R-20 | Several findings on one order | Every signature is tested on every order; one primary cause by a precedence list; exposure = entitlement − money received, at order level; exposure is 0 while the cut-off is inside the payout window | One problem must not hide another, and a per-cause amount is wrong when two causes meet (Architecture §3.6). Fixed points of the precedence: a link conflict is tested first; money causes come before bookkeeping causes. The rest of the order is still to be set (Appendix C) |
+| R-21 | Kind of difference | Inside the payout window: delay. Exposure above 0: loss. Exposure below 0: excess. Exposure 0 with at least one exception finding: bookkeeping issue. Otherwise: matched | Follows from the money and answers the case's question directly (Architecture §3.6; Case §2) |
+| R-22 | Small claims | Each shown on its own line; not grouped in the MVP; customer-money cases are never delayed | Dataset observation: the 45 small cases (overcharge, missing shipping, undue penalty; average about VND 25,000) sit with different merchants, providers and months and would form 44 groups (Proposal §8; Architecture §5.2) |
+| R-23 | Ageing bands | 0 to 30, 31 to 60, 61 to 90, over 90 days; applied separately to money owed to the merchant and money held for customers | Standard receivables bands (Proposal §8); how long a customer has waited for a refund is the ageing that matters most (Architecture §6) |
+| R-24 | Ageing start date per cause | COD not remitted, late payout, hold: expected payout date. Overcharge, missing shipping, penalty, duplicate capture: payout date. Chargeback: debit date. Cancellation: cancellation time. Part payment: payment date. Order marked paid with no money: order date. Cash: the counted day. Mis-linked pair: the payment's completion date | RN08 §F.1 |
+| R-25 | Minimum sample for a rate | 5 settled orders. Below it a rate is shown with its count, marked low volume, and not used to recommend; the channel verdict is "not enough data" | Architecture §3.2, §6, §7.1 |
+| R-26 | Priority order of the work list | (1) Customer money: double charge, cancellation not refunded. (2) Losses with a clock: chargebacks. (3) Money at risk with an unlicensed holder: overdue COD. (4) Money at risk with a provider: overdue payout, hold, overcharge, missing shipping, undue penalty. (5) Money owed by a customer or missing in the store: part payment, order marked paid with no money, cash-drawer shortage, mis-linked pair after confirmation. (6) Book corrections. (7) In transit: listed separately as "waiting, no action". Within a level: larger amount first, then older; the legal and target dates of R-29 and R-30 break remaining ties | The case says to handle customer money first (Case §6.2, Appendix C); a missed chargeback deadline loses the money (Case Appendix C); carriers are not licensed payment intermediaries (Case Appendix C) (Proposal §8; Architecture §5.5) |
+| R-27 | Number of approvals | Two when the action amount is above VND 1,000,000 or any component changes the books, otherwise one; computed by the rule engine, never by the model; the second approver must be a different named person. Action amount: the exposure for a claim, the amount returned for a refund, the correction for a book entry, the payable for a link correction, the sum for a bundle | Threshold from Case §6.4 (B-16); the definition of the action amount is the team's (Architecture §5.2) |
+| R-28 | Second approver for a household business | A second person the owner names (a co-owner or the bookkeeping service) | A household business may have no accountant; alternatives considered were the bank, or one approver (Proposal §16; Architecture §5.1) |
+| R-29 | Refund target for a cancelled order | 7 calendar days from the cancellation, shown as "our target, not a legal deadline" | No general legal deadline for a merchant's own refund was found; Article 38 of Law 19/2023/QH15 is narrower [S42] (Architecture §5.5) |
+| R-30 | Legal payment-complaint clock | Customer may complain for at least 60 days; provider resolves within 30 working days; compensation within 5 working days of the result. Shown on a double-charge refund, a claim to a payment provider and a chargeback response; not on a carrier claim, where the contract date is shown. Working days use the sandbox calendar | Circular 15/2024/TT-NHNN, Article 6 [S20] (Architecture §5.5). Neither this date nor R-29 decides a cause, an exposure or an exception |
+| R-31 | Hard case (model routing) | A case is hard if two identifiers point at different orders, the card rail had to be assumed, the amount rests on a projected date, or more than VND 1,000,000 is at stake on the order. Hard cases go to `claude-opus-5-5`; routine cases to `claude-haiku-5-5` | Hard cases are where a wrong reading costs most; dataset observation: 49 of 367 exceptions (13.4%) are hard (Proposal §7; RN10) |
+| R-32 | Re-run of a routine case on the stronger model | When the checker rejects the result, it disagrees with the rule engine, it reports low confidence, or the model declines | Proposal §7; RN10 |
+| R-33 | Keeping a cause on the small model | Only if, on that cause, the small model agrees with the rule engine as often as `claude-opus-5-5` or within one case of it, gives no waiting order an action, and passes the checker as often | RN10. The routing table is configuration |
+| R-34 | Checker on agent output | Rejects output that contains a typed figure, cites a record it was not given or another merchant's record, calls waiting money a loss, proposes an action not allowed for the cause, or contains buyer data. On rejection the rule engine's finding stands and a rule-based draft labelled "rules only" replaces the agent's text | The case asks for handling of wrong or harmful outputs (Case Part C; Proposal §7) |
+| R-35 | Disagreement between agent and rule engine | Both readings shown side by side; a named person decides | Proposal §7; Architecture §5.2 |
+| R-36 | Waiting orders | A watch list with a re-check date (the day after grace ends); no proposal, no approval | Architecture §5.2 |
+| R-37 | Match rate | Money matched = orders whose money is right ÷ due orders; fully matched = clean orders ÷ due orders; due orders exclude orders in transit | Money inside its window must not enter any rate; one blended rate punishes a merchant twice for a book gap (Architecture §6) |
+| R-38 | Effective fee | (Payment fee + commission) ÷ gross receivable, over settled non-cash orders not refunded, beside the contract rate; total deduction rate (all deductions ÷ gross receivable) shown next to it; gross receivable = seller basis + platform subsidy + customer shipping, from the order | Withholding and shipping are not what a channel charges to collect (Architecture §6) |
+| R-39 | Settlement speed | Median calendar days from transaction to payout over paid non-cash payments, with count and maximum; on-time rate = paid on or before the expected date ÷ (paid + unpaid past grace) | A median over paid items alone ignores items that never arrived (Architecture §6) |
+| R-40 | Open exposure | Owed to the merchant and held for customers, never netted; each total split into contractual, projected, assumed card rail and conflicting evidence | Netting hides customer money behind merchant money (Architecture §6) |
+| R-41 | Channel recommendation method | Each provider judged on cost, speed, reliability, counterparty risk (a carrier holding COD is flagged) and reconciliation burden (orders per payout). Verdicts: keep, change provider, add, drop, not enough data. The thresholds behind each verdict are still to be set (Appendix C) | Proposal §10; Architecture §7.1 |
+| R-42 | VPBank terms and ranking | One row per figure with source, date and status `published` or `assumption`; fees exclude VAT; a published range gives a low and a high result, never a midpoint; monthly fees and waivers applied from the merchant's own monthly turnover; a figure takes the weakest status of its inputs; options are ranked only on contract or `published` figures, so an assumption never moves an option up | Case §6.3; decision D-18; Architecture §7.3 |
+| R-43 | Buyer personal data | Names, phone numbers, addresses and free-text fields masked in every prompt, log and screen; no unmask switch | Case §6.4; Proposal §9 |
+| R-44 | Consent | Two purposes, bank advice (`BANK_ADVISORY`) and financing pre-check (`FINANCING_PRECHECK`), granted by the merchant owner; each grant and withdrawal stores the user, the time and the version of the text shown | Case §6.4; Architecture §5.4 |
+
+### 5.3 Financial-model parameters
+
+The business case uses the defaults of Case Appendix B unchanged: a 3-year horizon after go-live, a 12% yearly discount rate, 1,760 productive hours per FTE a year, adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3, and about 6 hours of reconciliation per merchant per week today. No default has been changed, so none needs a new source. The team's additional assumptions are in section 7.3.
+
+## 6. MVP scope, exclusions, assumptions and risks
+
+### 6.1 In scope
+
+This round delivers a working MVP on the organisers' data package and the eleven deliverables of Case §8. It demonstrates that the idea works and makes business sense; it is not a product deployed for VPBank (Proposal §6).
+
+- The whole journey on the data package: Analyze, Forecast, Evaluate, Recommend, and act with approval.
+- For every order: what the merchant should receive and when, with the reasons; the kind of difference; the cause and the money at stake.
+- An agent that investigates each exception, explains it and drafts the action, with a checker on its output, and a labelled rules-only mode.
+- One-person and two-person approval, the audit trail and the consent step.
+- The channel recommendation with the VPBank alternative.
+- The four demonstration situations, the headline edge case (ORD-01482 and ORD-01483) and the two merchant views (MCH-018, MCH-011).
+- Screens 1 to 10 of Architecture §8.3, with the bank view limited to one consent-gated merchant page.
+
+**Focus, not a limit.** The product and the pitch aim at multi-channel SME retailers, with household businesses as the secondary segment. Orders from every channel in the data are still processed.
+
+### 6.2 Exclusions
+
+| Excluded | Reason |
+|---|---|
+| Executing anything: no money movement, no book entry, nothing sent to a provider or a customer | Required by Case §6.4; an approved action ends as an exported document |
+| Live connections to banks, payment providers, marketplaces, carriers or accounting software | The case allows simulation (Case §6.1); the MVP reads the data package |
+| Real merchants and real personal data | The MVP runs on synthetic data |
+| The bank's portfolio view and the live re-run of an investigation | Cut on 14 December 2026 to recover lost time; one consent-gated merchant page and the stored result stay |
+| Lending on verified revenue | A roadmap idea in the case (Case Appendix C); the consent gate for it is built |
+| Grouping small claims into one claim per provider | Would merge almost nothing in this data (R-22); a roadmap item for real volumes |
+| A mobile app | A simple web UI meets the case (Case §6.1) |
+| Report and tax (stage 8 of Case Appendix C) | The case places it in the roadmap |
+| An e-invoice deadline rule | No dated source for a deadline (R-17) |
+
+### 6.3 Only if time is left
+
+The plain-language question box (BR-41) and the rules and method screen (BR-42).
+
+### 6.4 What is cut first, and what is never cut
+
+If time runs short, cut in this order: charts (tables stay); AI-written channel advice for merchants other than the demo merchants; the automatic re-run of a routine case on the stronger model (a failed case then goes to a person with a rule-based draft) (Proposal §13).
+
+Never cut: the four situations and the edge case, both merchant views with the VPBank alternative, two-person approval, the audit trail, the consent step, masking, merchant isolation, the rules-only mode, and the README's Testing section (Proposal §13).
+
+### 6.5 Assumptions
+
+| Label | Assumption | Reason |
+|---|---|---|
+| Assumption A-01 | VPBank settlement times are treated as unknown; any figure used is labelled an assumption and never moves VPBank up the ranking | VPBank publishes no settlement time (M22; RN09 Q8) |
+| Assumption A-02 | A VPBank QR can be issued per order, paid at delivery, and carries an order reference that comes back in a statement or settlement file, so the payment matches its order on arrival | VPBank says dynamic QR can be created on NEOBiz but not whether it carries an order reference that returns in a file (M22); the case names per-order VietQR as a valid process change (Case Appendix C) |
+| Assumption A-03 | VPBank provides reconciliation data that makes its QR money easier to reconcile for the product | VPBank advertises real-time reconciliation against its own accounts in its apps (M46) and a Merchant Zone Portal (M22), but describes no settlement or reconciliation file or API (M22) |
+| Assumption A-04 | The 4 card orders whose rail matches neither fee use the domestic rail (VND 85,128 of exposure) | Appendix A's fallback; the practice set leaves the net blank (RN03) |
+| Assumption A-05 | Card orders re-priced at VPBank's domestic debit rate are domestic debit cards | The data separates domestic from international rails but not debit from credit (Architecture §7.3) |
+| Assumption A-06 | A buyer who now pays by COD would accept paying by QR or online card | Needed to re-price COD orders on another method; not observable in the data (Architecture §7.1) |
+| Assumption A-07 | The exception rate in real trading is 5% in the base case (2% also shown), against 15.3% in the data package | The package was built to contain exceptions and the research found no market measure (RN10) |
+| Assumption A-08 | One investigation uses about 8,000 cached prefix tokens, 6,250 other input tokens and 3,000 output tokens, over three requests | Estimated from the design until a first trial run (RN10) |
+| Assumption A-09 | 10% of routine cases are run again on the stronger model | Not yet measured (RN10) |
+| Assumption A-10 | VND 26,000 to the US dollar for converting model costs | Rounded from Vietcombank's selling rate of 26,010 on 27 November 2026 as listed by a rate aggregator (RN10) |
+| Assumption A-11 | Household businesses in the secondary segment reconcile in a way similar to SMEs | The team's agreed view (Team product proposal, §1.2). No market source measures it, and the data package is not evidence of merchant behaviour (Case §4) |
+| Assumption A-12 | Masked order, payment and book figures of synthetic merchants may be sent to the model provider for the MVP; real use needs a data agreement | Only synthetic data is processed in this round; the personal-data rules require an agreement for transfers to a third party (M33) |
+| Assumption A-13 | The team's readings of the open rules (R-05 card rail, R-06 held and partly paid orders, R-08 mis-linked payments) stand until the organisers answer | Questions are raised in the official Q&A channel (Proposal §15); the case asks teams to state a consistent assumption (Case §9) |
+| Assumption A-14 | The business case inputs in section 7.3 | Each is labelled there with its basis |
+| Assumption A-15 | The target customer has an in-house accountant or staff member in charge of reconciling revenue | The team's agreed primary user (Team product proposal, §1.2; Case §3). Evidence for: 88% of responding enterprises use accounting software (M41). Evidence against: most enterprises are micro, about 6.6 workers is the wholesale and retail average, and micro enterprises may use a relative or an outside service for accounting from 1 July 2026 (M37, M53, M54); Inference (RN11 Q4): a dedicated reconciliation accountant may be rare at the micro end. Section 2.5 |
+| Assumption A-16 | Every enterprise that sells online appears in the tax authority's e-commerce data, so that the 104,000 enterprises in it are a ceiling for the target segment | The source does not define the data set; enterprises selling only through their own website or social pages may not be in it (RN11 Q9). Used only for the ceiling in section 1.3 |
+| Assumption A-17 | The accountant prepares each action; the second approval normally comes from the owner or finance manager, who also gives the merchant's consent; accounting detail is shown beside each finding | Follows from the agreed primary user and from the case's description of accountants as the people who prepare claims (Case §3); the team product proposal does not state it (Architecture §5.1, §8.3). Section 2.5; C19 |
+
+### 6.6 Risks
+
+| Risk | Effect | Response |
+|---|---|---|
+| No model API key in time | A submission with no live AI loses most of the "meaningful AI" credit | The journey runs fully in rules-only mode; obtaining the key is a team action, not a fallback to rely on (Proposal §13) |
+| The agent disagrees with the rule engine often | Lower confidence in the AI layer | Read disagreements by cause and fix the tool, prompt or rule, capped at two days; agreement below 90% on the first full pass triggers this review; if still low, report the measured number as it is (Architecture §12) |
+| An order inside its payout window is given an action | Money in transit presented as a loss | The checker rejects it; any count above zero in the evaluation blocks the prompt's release (Architecture §12) |
+| A late clarification changes a rule | Figures change | Every rule is one parameter with a test: change it, re-run the checks, regenerate the figures (Proposal §13) |
+| A number in a document differs from the code | Marks lost for inconsistency | Every document copies its numbers from the generated figures file (Proposal §14) |
+| Buyer personal data reaches the video | Breach of Case §6.4 | Masked by construction with no unmask switch; recorded from a fresh demo reset (Architecture §12) |
+| A VPBank term changes after the 1 August 2026 schedule, or a row is entered wrongly | Wrong comparison | One row with a status and a source; correct it or set it to `assumption` (Architecture §12) |
+| Sending buyer data to a model provider is a transfer to a third party, and a transfer abroad needs an impact assessment | Legal exposure in real use | Mask buyer data before any prompt; list the data agreement as a condition of real use (M32, M33; Proposal §9). This is the team's reading of law-firm summaries, not a settled point |
+| A customer raises a payment complaint about a double charge, or about another matter that a payment provider handles | The merchant may be on a legal complaint clock it does not know has started (M31), and a late or wrong refund can become a complaint to the bank, as the case warns (Case Appendix C) | Customer money comes first in the work list (R-26). The legal payment-complaint clock is shown, as a legal clock with its source, only on the cases it applies to: a double-charge refund, a claim to a payment provider and a chargeback response (R-30). An unrefunded cancellation carries no legal clock, because none was found; it carries the team's own 7-day refund target, shown as "our target, not a legal deadline" (R-29). Both are shown as BR-38 requires |
+| The bank sees a payout when it lands, not the orders behind it, and not the money while a carrier, e-wallet or marketplace holds it (Inference, section 1.8; Case Appendix C, stage 1) | Less value for the bank than expected | Position the product as a way to win merchants and move collections onto channels the bank sees (section 1.8) |
+| The target segment is not sized: only a ceiling exists, no range (section 1.3) | The business case rests on assumptions | Base, low and high scenarios with every input labelled (section 7.3); the gaps are listed in Appendix C |
+| The chosen primary user, an in-house reconciliation accountant, may be rare in micro enterprises (M37, M53, M54) | The product's main user may be absent at many target customers | The roles already allow the owner to act as the user, and a household business's bookkeeping service to approve (section 2.5; Architecture §5.1). Whether the primary user is reworded is open for the team (Appendix C, C25) |
+| The segment is already courted by banks: OCB, and VPBank itself, advertise reconciliation of the money that passes through their own accounts (M46, M56), and MB targets multi-channel sellers by name, without a named reconciliation feature (M50) | The product's value is not distinct from existing bank tools | State what the product adds beyond each bank's own reconciliation: the money of the other channels and the reason for each difference (section 1.8) |
+| Small online sellers are mostly household businesses, the secondary segment (M38, M48, M50) | The demand may sit more in the secondary segment than in the target customer | The product processes every merchant in the data, household businesses included; the fourth demonstration situation is a household business (RN04) |
+| COD's share of payments may be changing; the published shares do not measure the same thing and cannot form a trend, so no direction is measured (M9) | If it is falling, there are fewer overdue-COD cases than the case suggests | The product covers every channel family; COD is one of them |
+| An engineer has no local copy of the data package | The full checks cannot run before a pull request | Each engineer places the package on the first day (Proposal §13) |
+| Rate limits on a new API account | Evaluation runs slowly | Lower the concurrency; the run resumes (Architecture §12) |
+
+## 7. Success metrics and expected benefits
+
+### 7.1 Success metrics
+
+| For | Metric | How it is measured | Baseline or target |
+|---|---|---|---|
+| The merchant | Hours a week the reconciliation accountant spends reconciling | Before and after use | Baseline: about 6 hours per merchant per week (Case Appendix B default; supported only by M29). Context: the one Vietnamese figure, "one to several hours each day" for household businesses, is unattributed and covers more than reconciliation (M58) |
+| The merchant | Days from a payout falling due to the difference being flagged | From the rule engine's dates | Today differences are found "late, if at all" (Case Appendix C) |
+| The merchant | Share of money owed that is claimed with evidence, and share recovered | From approved actions and later payouts | To be set after first use |
+| The customer | Cancelled paid orders: refund proposed within the 7-day target. Double charges: refund proposed the day the second charge is found | From the work list | Targets R-29 and R-26 |
+| The bank | Handling time per merchant request, current and savings balances, merchant churn, cost to serve | The measures the case's banking notes name (Case Appendix C) | To be set with VPBank |
+| The bank | Model cost per investigated exception and per merchant a year | From the usage the model provider reports for every call | Estimate: USD 0.022 per exception and VND 54,000 per merchant a year (RN10) |
+| The MVP | Practice set on net and date | Checks on every run | 50 of 50 |
+| The MVP | Waiting orders given an action | Evaluation run | 0 |
+| The MVP | Agreement between agent and rule engine, per cause | Evaluation run; reported as agreement, not accuracy | Reported as measured |
+| The MVP | The four situations and two merchant views shown from the submitted commit | Video and README | All shown |
+
+### 7.2 Expected benefits
+
+**For the merchant.** The accountant sees, for every order, what should have arrived and by when, and what did arrive, without assembling it by hand (P01 to P03). Money in transit is never chased (dataset observation: 220 orders in the data are only waiting, RN08 §0). Overcharges that the bank statement hides become visible through the contract (section 1.4). Each exception arrives with a cause, its evidence and a drafted action (P04 to P06). Channels are compared on the merchant's own figures (P08).
+
+**For the merchant's customers.** Money held for customers is listed first and never netted against money owed to the merchant (R-26, R-40).
+
+**For VPBank.** A reason for SMEs and household businesses to use VPBank's tools, an honest channel comparison that recommends VPBank where the evidence supports it, and, with the merchant's consent, verified revenue figures for a financing conversation. These match the value the case says a bank measures (Case Appendix C) and VPBank's 2026 merchant and acquiring pillar (M19).
+
+### 7.3 Business case
+
+These figures are the team's first estimate (Proposal §12) and feed the Project Overview slides.
+
+**Fixed by the case (Appendix B):** see section 5.3.
+
+**The team's inputs**
+
+| Input | Low | Base | High | Basis |
+|---|---|---|---|---|
+| Target base (merchants) | 5,000 | 20,000 | 50,000 | Assumption: VPBank reports about 200,000 SME customers [S26]; the base case is 10% of that. An assumption about reach, not a measured segment. No customer count for household businesses was found. Context, not a change: the target segment has only a ceiling, at most 363,585 enterprises in wholesale and retail including vehicle repair [N02], and the tax authority's e-commerce data cover over 104,000 enterprises across all sectors [N23] (section 1.3) |
+| Share of reconciliation time saved | 50% | 70% | 80% | Assumption |
+| Value of an hour | VND 25,500 | VND 25,500 | VND 25,500 | Assumption: the Region I minimum wage for 2026 [S41], used as a floor, so benefits are understated. Context, not a change: average monthly income in wholesale and retail was VND 11,327,000 in 2024 [N02], and most accountants earn VND 7,001,293 to VND 17,346,345 a month in 2026, method not stated [N32]. RN11 derives at least VND 54,457 an hour from the first figure, assuming 26 working days of 8 hours and excluding employer contributions |
+| Merchant's yearly revenue | VND 600M | VND 1.2bn | VND 2.4bn | Assumption |
+| Revenue recovered | 0.05% | 0.15% | 0.30% | Assumption. No Vietnamese leakage figure exists, and the dataset's rates must not be used. Context: incidents with COD and e-wallet money are on record but not as a rate (M60) |
+| Collections moved to VPBank QR | 10% | 20% | 30% | Assumption |
+| Bank's share of the 0.3% QR fee | 50% | 50% | 50% | Assumption; the 0.3% is VPBank's published VietQR Pay fee [S27]. Context, not a change: VPBank offers a "Zero Fee" programme for merchants registering for QR Payment in 2026 [N31]; the business case does not model it |
+| Extra average balance per merchant | VND 5M | VND 15M | VND 30M | Assumption |
+| Margin on balances | 3% | 3% | 3% | Assumption |
+| CapEx | VND 3.0bn | VND 3.0bn | VND 3.5bn | Assumption: a team of six for six months, plus security and integration |
+| OpEx per year | VND 2.4bn | VND 3.0bn | VND 4.0bn | Assumption: run team, cloud, support |
+| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 150,000 | Assumption: model usage, onboarding and support. Model usage is estimated at about VND 54,000 of it in the base case (RN10) |
+
+**Result over three years** (Proposal §12)
+
+| | Low | Base | High |
+|---|---:|---:|---:|
+| Active merchants in year 3 | 4,000 | 16,000 | 40,000 |
+| Hours saved per merchant per year | 156 | 218 | 250 |
+| Hours saved in year 3, as FTEs | 355 | 1,985 | 5,673 |
+| Value to merchants over 3 years (time and recovered revenue) | VND 32bn | VND 221bn | VND 1,017bn |
+| Bank income over 3 years (QR fees and balances) | VND 1.8bn | VND 24.3bn | VND 148.5bn |
+| Cost over 3 years (CapEx, OpEx and variable cost) | VND 12.1bn | VND 18.0bn | VND 26.8bn |
+| ROI for the bank | −85% | +35% | +455% |
+| NPV at 12% | −VND 8.8bn | +VND 3.8bn | +VND 91.8bn |
+
+**How to read it** (Proposal §12). On fee and balance income alone, the product loses money in the low scenario and pays back in the base one. It does not count lower churn or lower cost to serve, which the case lists among the ways a bank measures value, or lending on verified revenue, which the case treats as a roadmap idea. The value to merchants is about nine times the bank's income in the base case, which supports offering the product as a free service that brings collections to the bank. The negative low case is shown on purpose.
+
+### 7.4 Cost of running the AI
+
+A product sold to SMEs has to be cheap to run (RN10; Proposal §7). Prices are the model vendor's published prices, read on 10 December 2026; volumes are dataset observations; token counts are Assumption A-08.
+
+| Work | Share | Model | Estimated cost |
+|---|---|---|---|
+| Matched and waiting orders | 85% of orders (dataset observation) | None: rules only | Nothing |
+| Routine exceptions | 87% of exceptions (dataset observation) | `claude-haiku-5-5` | USD 0.0024 each |
+| Hard exceptions, and routine ones that fail a check | 13% by rule, plus an assumed 10% of routine cases run again (Assumption A-09): about 22% of exceptions | `claude-opus-5-5` | USD 0.090 each |
+| Channel advice | Once a month per merchant | `claude-haiku-5-5` | USD 0.002 each |
+
+This gives about USD 0.022 per exception, 24% of the cost of running the strongest model on every exception. For a merchant in the base case (VND 1.2bn of revenue a year, 5% of orders in exception, Assumption A-07), the model cost is about USD 2 a year, or VND 54,000, against about VND 244,000 with the strongest model on everything (RN10). Token counts and model quality are not yet measured; the evaluation run replaces these estimates.
+
+## Appendix A. Glossary
+
+Where a Vietnamese equivalent is given in brackets, it is the term the team's Vietnamese product proposal uses. Where that document has no such term, none is given.
+
+| Term | Meaning |
+|---|---|
+| Payout | The money a payment provider, marketplace or carrier sends to the merchant's bank account for a batch of orders |
+| Payout window | The time the contract gives the provider to pay (its SLA, counted in business days) plus one business day of grace. Money inside the window is not late |
+| Contractual net | What the merchant should receive for an order under its contract, after fees and deductions (tiền được nhận) |
+| Exposure | The money at stake on an order: owed to the merchant when it is short, held by the merchant when it has received too much |
+| Open receivable | An amount the merchant's books still show as owed to it for an order |
+| Rail | The route a payment takes, each with its own fee. For cards the rails are domestic and international |
+| Seller basis | The list price minus the merchant's own discount; commission is charged on it (cơ sở người bán) |
+| Root-cause catalogue | The organisers' list of 22 cause codes (`reference/root_causes.csv`) |
+| Cut-off | The end of 2 December 2026, the reference date of the data package. Distinct from the cut-off hour (`cutoff_hour`) of a contract |
+| Grace | One business day added after the expected payout date before an order is overdue (ân hạn) |
+| Delay, loss, excess, bookkeeping issue | The four kinds of difference: money still inside its payout window (wait); the merchant is short (claim); the merchant holds a customer's money (give back); the money is right and the books are wrong (correct the books) |
+| Matched, waiting, exception | The three states of an order (khớp; đang chờ; ngoại lệ). Matched: no difference. Waiting: no action, because the order's money is still inside its payout window, or because it is a COD order not yet delivered, which has no payout date yet (R-12). Dataset observation: the data and the proposal count 220 waiting orders, 219 inside their payout window and 1 COD order not yet delivered (RN08 §0, §E.3; Proposal §3). Exception: a difference that needs action |
+| In transit | Another name for waiting: the same state, and in the data the same 220 orders (dataset observation). The data's code for it is `IN_TRANSIT`; the product lists these orders as "waiting, no action" |
+| Rule engine | Code, without AI, that computes every amount, date, match, candidate cause and exposure |
+| Agent | The AI that investigates each exception with read-only tools and drafts the action |
+| Checker | Code that rejects unsafe agent output before a user sees it |
+| Rules-only mode | The product running without a model, labelled as such |
+| Determination | A named person's record of which reading of conflicting evidence holds |
+| Consent | The merchant owner's recorded permission for a stated purpose of sharing |
+| Verified revenue statement | Sales credits verified against payouts for a period, money on the way and open differences, prepared for a financing conversation behind consent |
+| VPBank alternative | The closest VPBank service shown beside a recommendation that names or keeps a non-VPBank service (Case §6.3) |
+| Reconciliation accountant | The primary user: the accountant or staff member in charge of reconciling revenue (kế toán hoặc nhân viên phụ trách đối soát doanh thu) |
+| Target customer | Small and medium-sized retail businesses selling on several channels (doanh nghiệp bán lẻ nhỏ và vừa (SME) kinh doanh đa kênh) |
+| Micro, small and medium enterprise | For trade and services, under Decree 80/2021/ND-CP, Art. 5: micro, no more than 10 insured employees and revenue of no more than VND 10bn or capital of no more than VND 3bn; small, no more than 50 and VND 100bn or VND 50bn; medium, no more than 100 and VND 300bn or VND 100bn (M35) |
+| Secondary segment | Household businesses with a similar reconciliation process (hộ kinh doanh có quy trình đối soát tương tự) |
+| Omni-channel retailer | A business that sells through its own website, social networks and marketplaces, possibly with a physical store (doanh nghiệp bán lẻ đa kênh) |
+| Collection assurance service | The team's description of the solution: an AI-powered service that controls collected money and reconciles multi-channel revenue (dịch vụ kiểm soát tiền thu hộ và đối soát doanh thu đa kênh ứng dụng AI) |
+| Problem areas | Data fragmentation (dữ liệu phân tán); revenue visibility (khả năng kiểm soát doanh thu); investigation and resolution (điều tra và xử lý); channel optimisation (tối ưu kênh thu tiền) |
+| Feature groups | Data intake, forecast, matching, cause investigation, proposal and approval, channel analysis (nạp dữ liệu; dự báo; đối chiếu; điều tra nguyên nhân; đề xuất và phê duyệt; phân tích kênh), codes F01 to F16 |
+| Dataset observation | A finding from the organisers' synthetic data package; never a market rate |
+| Inference | A conclusion the team draws from the sources where no source states it, marked with the sources it rests on and the research note where it is drawn. It is not a choice, so it is not listed in section 6.5 |
+| Assumption | A choice made where no source settles the point, stated with its reason |
+
+## Appendix B. Sources
+
+### B.1 Organisers' material
+
+| Short name | Document |
+|---|---|
+| Case | Official Round 2 case study, Topic 2: AI Merchant Revenue Assurance Agent (11 pages). Binding sources, in order: the published clarifications log, the case, the data package (Case §9) |
+| Data package | The organisers' synthetic dataset: 40 merchants, 2,400 orders, contracts, SLA policies, root-cause catalogue, practice set of 50 orders, worked examples, VPBank merchant-services snapshot |
+
+### B.2 The team's documents
+
+| Short name | Document | Location |
+|---|---|---|
+| Team product proposal | The team's product proposal (Vietnamese), agreed 14 December 2026; source for the customer, users, problem and solution | `docs/proposal/` |
+| Proposal | Solution proposal, version 2, 14 December 2026 | `docs/proposal/proposal.md` |
+| Architecture | Architecture of the MVP | `docs/proposal/architecture.md` |
+| RN01 | The assignment | `docs/research/01-assignment.md` |
+| RN03 | Payout rules, verified 50 of 50 | `docs/research/03-payout-rules.md` |
+| RN04 | The demonstration situations | `docs/research/04-demo-situations.md` |
+| RN06 | Decisions | `docs/research/06-decisions.md` |
+| RN08 | The dataset study | `docs/research/08-dataset-study.md` |
+| RN09 | Market research, 10 December 2026, with its source list | `docs/research/09-market-research.md`, `docs/research/09-market-research-sources.csv` |
+| RN10 | AI running cost and model routing | `docs/research/10-model-cost.md` |
+| RN11 | Market research on multi-channel SME retailers, 15 December 2026, with its source list | `docs/research/11-market-sme-multichannel.md`, `docs/research/11-market-sme-multichannel-sources.csv` |
+
+### B.3 Market sources cited
+
+All were accessed on 10 December 2026. Titles are as recorded in the source list.
+
+| Id | Publisher | Title | Date |
+|---|---|---|---|
+| S01 | Viet Nam News (reporting Dept of E-commerce and Digital Economy, MOIT) | Viet Nam sees strong e-commerce growth in 2025 | 30 Dec 2025 |
+| S02 | VietnamNet | Vietnam's digital economy hits USD 39 billion (e-Conomy SEA 2025) | 26 Nov 2025 |
+| S04 | TGM Research | Vietnam e-commerce payment shift 2025 | 23 Jun 2025 (page updated 28 Oct 2026) |
+| S05 | Thi truong Tai chinh Tien te (NAPAS conference report) | NAPAS to chuc hoi nghi trien khai nhiem vu 2026 | 21 Jan 2026 |
+| S07 | Antom (Ant Group payments vendor), citing Worldpay | Antom Vietnam market page | Undated |
+| S09 | Tap chi Kinh te - Tai chinh (academic article) | Thanh toan trong thuong mai dien tu tai Viet Nam ... 2026-2030 | 17 Dec 2025 |
+| S10 | GHTK (carrier) | Rut tien GHTK bao lau nhan duoc | 30 Sep 2025 |
+| S12 | GHN (carrier) | Tien thu ho COD (FAQ) | Undated |
+| S13 | Ministry of Industry and Trade, Dept of E-commerce and Digital Economy | Dam bao giao dich trong thuong mai dien tu ... | 15 Mar 2024 |
+| S14 | Tap chi Luat su Viet Nam (lawyer op-ed) | Gop y hoan thien Luat Thuong mai dien tu tu goc nhin chuyen phat nhanh | 25 Oct 2025 |
+| S15 | Thoi bao Tai chinh Viet Nam | Nghi dinh 68/2026/ND-CP ... | 10 Mar 2026 |
+| S16 | Nhan Dan | Nguong 1 ty dong va cu hich thay doi cach quan ly ho kinh doanh | 26 May 2026 |
+| S17 | General Statistics Office (nso.gov.vn), source Ministry of Finance | Household business tax/e-invoice figures 9M 2025 | 21 Oct 2025 |
+| S19 | EY Vietnam | Nghi dinh so 356/2025/ND-CP ... | 3 Mar 2026 |
+| S20 | State Bank of Vietnam via Government e-portal (consolidated text) | Consolidated Circular 15/2024/TT-NHNN on cashless payment services | 30 Jun 2026 |
+| S23 | VPBank | Giai phap thanh toan (household business) | Undated (2026) |
+| S25 | Thuong hieu & Cong luan | VPBank SME: Mot ma MerchantQR ... | 4 Sep 2026 |
+| S26 | VPBank | Annual Report 2025 | Mar 2026 |
+| S27 | VPBank | Bieu phi dich vu chap nhan thanh toan cua VPBank | 24 Jul 2026 (effective 1 Aug 2026) |
+| S28 | VPBank | VPBank thong bao cap nhat bieu phi dich vu chap nhan thanh toan | 24 Jul 2026 |
+| S30 | Stripe | Bank reconciliation | Undated |
+| S31 | IT Brief Australia (Adyen/YouGov survey) | Australian SMEs lose time to payment inefficiencies | 12 May 2025 |
+| S35 | VPBank | Thau chi hoa don dien tu tren HILO | 1 Aug 2026 |
+| S40 | LuatVietnam | Nghi dinh 117/2025/ND-CP | 11 Jun 2025 |
+| S41 | Ha Tinh provincial portal | Tang luong toi thieu vung tu 1/1/2026 | 11 Nov 2025 |
+| S42 | Caselaw.vn (law text) | Luat Bao ve quyen loi nguoi tieu dung 19/2023/QH15 | 20 Jun 2023 (law date) |
+| S44 | State Bank of Vietnam | Trien khai thi hanh Luat Bao ve du lieu ca nhan | 5 Dec 2025 |
+| S45 | PwC Vietnam | Quy dinh moi ve bao ve du lieu ca nhan | Jan 2026 |
+| S46 | Tap chi Cong Thuong (citing VECOM EBI 2025) | Thuong mai dien tu Viet Nam: tang truong manh nhung ap luc phan hoa lon | 29 Dec 2025 |
+| S48 | Sapo (vendor survey, about 15,000 sellers) | Khao sat tu Sapo ... | 10 Jul 2025 |
+| S49 | Sapo (vendor blog) | Doi soat COD | 14 Aug 2026 |
+| S51 | Techcombank | Cong cu quan ly doanh thu (household businesses) | Undated |
+| S52 | Techcombank | Hoan tien 900k khi lien ket phan mem ban hang | 13 Mar 2026 |
+| S53 | General Statistics Office | Buc tranh phat trien doanh nghiep Viet Nam nam 2025 | 12 Jan 2026 |
+| S55 | VietnamNet (YouNet ECI report) | Online shopping rises 26% but easy growth is over | 12 Feb 2026 |
+| S56 | Doanh nhan & Phap luat | Thuong mai dien tu 2025: tong giao dich can moc 458.000 ty dong | 13 Feb 2026 |
+| S57 | VnEconomy (Tap chi Kinh te Viet Nam issue 47-2025) | Tu chuyen khoan ca nhan den thanh toan thuong mai chuan quoc gia | 24 Nov 2025 |
+| S58 | VCCI (Bao Dau tu, Ministry of Planning and Investment data) | Chiem gan 98% tong so doanh nghiep ... | 28 Feb 2025 |
+| S59 | Stockbiz (republished from Dien dan Doanh nghiep) | Thue chuyen tu quan ly thu sang ho tro tuan thu trong nam 2026 | 10 Jan 2026 |
+| S60 | VCCI (Kinh te & Do thi) | KiotViet dong hanh cung ho kinh doanh ... | 17 Jun 2025 |
+| S61 | Nong nghiep & Moi truong (VPBank SME content) | VPBank SME thuc day tai chinh toan dien ... | 3 Jul 2026 |
+| S63 | SePay (vendor) | Virtual account by order | Undated |
+| S64 | Intuit QuickBooks | Accounting AI / Accounting Agent (US page) | Undated |
+| S65 | FF News (Xero announcement) | Xero partners with Stripe to help small businesses get paid faster | 2 Aug 2017 |
+| S66 | Sapo (vendor) | Sapo la gi | Undated |
+
+### B.4 Market sources cited for the SME segment
+
+All were accessed on 15 December 2026. Titles are as recorded in the source list of RN11.
+
+| Id | Publisher | Title | Date |
+|---|---|---|---|
+| N01 | Caselaw.vn (law text) | Nghi dinh 80/2021/ND-CP huong dan Luat Ho tro doanh nghiep nho va vua | 26 Aug 2021 (issued; effective 15 Oct 2021) |
+| N02 | Statistics Office, Ministry of Finance | Sach trang doanh nghiep Viet Nam nam 2026 (Vietnam Enterprise White Book 2026) | 6 Oct 2026 |
+| N03 | Vietnam E-commerce Association (VECOM) | Vietnam E-Business Index Report 2026 (EBI 2026; English and Vietnamese PDFs linked from the page via Google Drive) | 27 May 2026 (page); PDF files dated 23 Jul 2026 |
+| N04 | Sapo (vendor blog) | Buc tranh kinh doanh 2025 (survey of 15,000 Sapo sellers) | 30 Jan 2026 (datePublished in page metadata; modified 31 Jan 2026) |
+| N05 | KTSG Online (Saigon Times; now hosted by Tuoi Tre) | Khao sat cua Sapo: hon 57% nha ban le dung hinh thuc ban hang da kenh | 6 Jan 2023 |
+| N06 | VCCI (republishing Bao Cong Thuong) | Tu 9/5 TikTok Shop tiep tuc tang bieu phi voi nha ban hang | 4 May 2026 |
+| N07 | VCCI (republishing Tap chi Tai chinh Doanh nghiep) | Yeu cau Shopee khong ap dung cac loai phi moi voi nguoi ban hang | 30 May 2026 |
+| N08 | VCCI (republishing Tap chi Dau tu Tai chinh) | San thuong mai dien tu dua tang phi day nguoi ban hang vao the kho | 23 May 2026 |
+| N10 | Shopee (company blog) | So du tai khoan Shopee la gi | 22 Mar 2026 |
+| N11 | Sapo (vendor feature page) | Doi soat don chua thanh toan | 1 Apr 2025 (last updated) |
+| N12 | J&T Express Vietnam (carrier) | General Terms and Conditions | Undated (copyright 2026) |
+| N13 | Bao Thanh tra | Khoi to bat tam giam doi tuong chiem doat tien COD cua khach hang | 22 Apr 2025 |
+| N14 | Bao Van hoa | Khoi to 2 nhan vien giao hang o Tuyen Quang vi chiem doat tien COD | 19 Sep 2026 |
+| N15 | Government of Viet Nam (decree text; image PDF read visually) | Nghi dinh 117/2025/ND-CP quan ly thue doi voi hoat dong kinh doanh tren nen tang TMDT nen tang so cua ho ca nhan | 9 Jun 2025 (signed on portal 11 Jun 2025) |
+| N16 | Government of Viet Nam (decree text; image PDF; pages 1-2 read visually) | Nghi dinh 248/2026/ND-CP quy dinh chi tiet mot so dieu cua Luat Thuong mai dien tu | 30 Jun 2026 (signed on portal 6 Jul 2026) |
+| N17 | Forvis Mazars Vietnam | Cap nhat Thue & Phap ly Thang 5/2026 | May 2026 (file created 26 Jun 2026) |
+| N18 | Ha Tinh provincial portal (reprint of VTV) | Tu 1/7 doanh nghiep sieu nho duoc bo tri nguoi than lam ke toan | 28 May 2026 |
+| N19 | Sapo (vendor feature page) | Doi soat van chuyen tren danh sach van don | 3 Dec 2025 (last updated) |
+| N20 | MISA (vendor help centre) | Ngan hang dien tu (AMIS Ke toan) | 4 Dec 2026 (updated) |
+| N21 | MISA (vendor page) | AMIS Ke toan: ngan hang | Undated (copyright 1994-2026) |
+| N22 | Tap chi Kinh te - Tai chinh (Thue & Hai quan section; Ministry of Finance magazine) | Xac thuc 100% nguoi ban de doi chieu dung doanh thu tren san | 5 Dec 2026 |
+| N23 | Bao Phap luat Viet Nam (figures attributed to the Tax Department) | Thu thue thuong mai dien tu dat 241.000 ty dong ... | 3 Dec 2026 |
+| N24 | A2X (vendor) | A2X ecommerce accounting | Undated (copyright 2026) |
+| N25 | Thi truong Tai chinh Tien te (member news; MB's own claims) | MB mang giai phap tai chinh chuyen biet den cong dong nha ban hang online | 10 Dec 2026 |
+| N26 | Tap chi Cong Thuong | SeABank ra mat SeAPayment ... | 21 Apr 2026 |
+| N27 | Vietnam Banks Association (VNBA) | OCB ra mat giai phap thanh toan cho ho kinh doanh va doanh nghiep | 27 Feb 2026 |
+| N28 | Tap chi Toa an | OCB tien phong trien khai goi giai phap thanh toan toan dien cho ho kinh doanh va MSME | 10 Mar 2026 |
+| N29 | VPBank | VPBank dat loi nhuan gan 30.000 ty dong sau 9 thang ... | 19 Oct 2026 |
+| N30 | VPBank | Shop Thinh Vuong Pro ... | 2 Jul 2026 |
+| N31 | VPBank | Mot ma QR - quan ly da phuong thuc thanh toan | 1 Jan 2026 (promotion 1 Jan 2026 to 31 Dec 2026) |
+| N32 | WageIndicator Foundation | Ke toan vien: muc luong | Undated (2026) |
+| N33 | Bao Phap luat Viet Nam (citing Metric) | Thuong mai dien tu Viet Nam dat 442.000 ty dong sau 9 thang ... | 28 Oct 2026 |
+| N34 | CafeF (from Market Times; citing Metric) | 48.000 gian hang dong cua sau mot nam ... | 8 Jul 2026 |
+| N35 | GHN (carrier) | GHN chan thanh xin loi vi thong tin khong kip thoi den quy khach hang | 10 Apr 2022 (updated 1 Jun 2023; event 24 Aug 2021) |
+| N36 | Nhanh.vn (vendor manual) | Don gui qua Nhanh (doi soat) | Undated |
+| N37 | Sapo (vendor feature page) | Nhap file doi soat kenh san TMDT | 25 Jun 2025 (last updated) |
+| N38 | MoMo (e-wallet) | Tinh nang moi: quan ly giao dich chua ghi nhan | 7 Feb 2024 |
+| N39 | VietnamNet | Tax compliance costs put Vietnam's small businesses under pressure | 21 Apr 2026 |
+
+## Appendix C. Points for the team to decide or complete
+
+**Claims about the target segment (multi-channel SME retailers): what was found and what remains open** (RN11, "Gaps that remain")
+
+| # | Claim the BRD needs | What was found | What remains open | Where it is used | Who completes it |
+|---|---|---|---|---|---|
+| C1 | How many SMEs in Vietnam sell on several channels, and how many of them are retailers | Enterprise counts by statistical section (M36, M37); over 104,000 enterprises in the tax authority's e-commerce data (M38); channel shares among VECOM's responding enterprises (M39) | A retail-only count and a multi-channel SME count. Only a ceiling can be stated, no range (section 1.3) | Sections 1.3, 1.5, 6.6; the target base in 7.3 | Product and marketing |
+| C2 | The share of such SMEs that have an accountant or staff member in charge of reconciliation | From 1 July 2026 micro enterprises may use relatives or outside services for accounting (M54); 88% of responding enterprises use accounting software (M41) | No share found (Assumption A-15) | Primary user (sections 1.5, 2.5); C25 | Product and marketing |
+| C3 | Their sales-channel mix and their collection mix (COD, transfer, QR, card, e-wallet) | Enterprise channel and payment shares, transfer 91% and cash 85% (M39, M40); a vendor's own sellers: about 70% of transactions non-cash, yet cash and COD the two most common methods on most channels (M51) | Not retail-specific or size-specific; no COD share for enterprises | Channel focus (section 1.5) | Product and marketing |
+| C4 | How many hours a week their reconciliation takes in Vietnam | One unattributed estimate for household businesses, "one to several hours each day" (M58) | No measured figure; the 6-hour default still rests on an Australian vendor survey (M29) | Section 7.1 baseline; section 7.3 | Product and marketing |
+| C5 | How much revenue they lose or receive late | Fee rises and deductions documented (M42, M43, M59); COD and e-wallet incidents (M60) | No leakage or late-payment rate; the dataset's rates must not be used | "Revenue recovered" in section 7.3 | Product and marketing |
+| C6 | The tools they use today (the team product proposal names Excel, sales software, accounting software, partners' reports and bank statements) | Accounting software 88%, POS software 18% among responding enterprises (M41); what MISA, Sapo and Nhanh.vn reconcile (M57) | Excel use not measured; KiotViet, Haravan and Pancake features not opened | Sections 1.5 and 3.1 | Product and marketing |
+| C7 | The pain points P01 to P08 as experienced by users | Press and Finance Ministry magazine descriptions (M42, M45, M59) | No user survey or interview | Section 1.6 | Business analyst, with product and marketing |
+| C8 | The cost of an hour of an SME accountant's time | Average income in wholesale and retail VND 11,327,000 a month in 2024; most accountants VND 7,001,293 to VND 17,346,345 a month in 2026 (M55) | Employer on-costs; an SME-accountant wage survey. The business case keeps the minimum-wage floor (section 7.3) | "Value of an hour" in section 7.3 | Product and marketing |
+| C9 | How many of VPBank's about 200,000 SME customers are multi-channel retailers, and how many merchants use VPBank's acceptance services | Nothing new; the results release for the first nine months of 2026 has no SME counts (M24) | Both counts | Section 1.8; the target base in 7.3 | Product and marketing |
+
+**Figures the BRD needs that do not exist in the repository**
+
+| # | Missing figure | What was found | Current treatment |
+|---|---|---|---|
+| C10 | VPBank settlement times, reconciliation data and per-order QR | Dynamic QR on NEOBiz (M22); real-time reconciliation against VPBank accounts in Shop Thịnh Vượng Pro (M46) | Settlement times, a settlement file or API, and whether a dynamic QR carries an order reference remain open: Assumptions A-01 to A-03 |
+| C11 | VPBank's number of household business customers | Not found (RN11) | Not stated; no public source (RN09 Q10) |
+| C12 | Thresholds of the channel-recommendation verdicts (keep, change provider, add, drop) | Set by the build, not by research | Left to the builders as parameters (Architecture §13); R-41 states the method without values |
+| C13 | Measured token counts, model quality and agent agreement per cause | Set by the evaluation run, not by research | Estimates in section 7.4; to be replaced after the evaluation run |
+| C14 | A NAPAS domestic-card dispute deadline | Not found (RN09 Q9) | No date shown for domestic card disputes |
+
+**Decisions and checks for the team**
+
+| # | Point | Who decides |
+|---|---|---|
+| C15 | Product name: not yet agreed | The whole team |
+| C16 | Definitions of the single features F01 to F16, and confirmation of the feature group given to each requirement in section 4 (in particular the Analyze measures and consent, placed under channel analysis) | Business analyst |
+| C17 | The transfer-matching window in R-15: 0 to 2 days (Proposal §8) or 0 to 3 days (Architecture §3.2) | Business analyst with the AI and data engineer |
+| C18 | The full precedence order of root causes beyond the two fixed points in R-20 | AI and data engineer, recorded by the business analyst |
+| C19 | Confirmation of the design decisions derived from the primary user: the accountant prepares, the owner or finance manager is normally the second approver and gives consent, accounting detail is shown beside each finding (section 2.5, Assumption A-17) | The whole team |
+| C20 | Answers from the organisers on mis-linked payments, card orders with an undetermined rail, held and partly paid orders, the submission format and the clarifications log (Proposal §15) | Project manager, who raises them |
+| C21 | Decided on 15 December 2026: the use cases and user stories (deliverable 4) are a separate document; add its link in section 4 when it is published | Business analyst |
+| C22 | Comparison of section 5 with the parameter table generated from the code before the final version; the code's parameter module currently holds the binding values only | Business analyst |
+| C23 | Confirmation of the business case inputs and results in section 7.3 before the slides | Product and marketing |
+| C24 | Diagrams for sections 3.1 and 3.2 | Project manager |
+
+**C25. How the primary user is worded.** Decided by the whole team. The evidence is in sections 1.3 and 2.5: most enterprises are micro (M37, M53), micro enterprises may have a relative or an outside service do the accounting from 1 July 2026 (M54), 88% of responding enterprises use accounting software (M41), and no source measures how many have an in-house reconciliation accountant.
+
+| Option | What it changes |
+|---|---|
+| (a) Keep "the accountant or staff member in charge of reconciling revenue" | Matches the team's agreed idea and the case's merchant accountants (Case §3). Nothing in the document changes. Assumption A-15 and the risk in section 6.6 stay, and the pitch addresses firms large enough to have such a person |
+| (b) Word it as "the person who does the books": an in-house accountant, the owner, or an outside accounting service | Matches the size distribution and Circular 58 (M37, M54). Changes the primary user in section 1.5 and the needs in sections 2.1 and 2.2; Assumption A-15 and its risk are no longer needed. The design decisions in section 2.5 (the accountant prepares, the owner is normally the second approver and gives consent) and C19 need a second look, because the owner may then be both preparer and approver; the design would also have to say whether an outside service may hold a company's accountant role. The problem statement in section 1.7 and the team product proposal would need the same wording |
+
+**Points for the business analyst and the product owner**
+
+| # | Point | Who decides |
+|---|---|---|
+| C26 | Whether the BRD should say which terms are checked for marketplace sellers. The case raises it as guidance, not as a required item: "Small sellers rarely have a separate contract with the platform, so state which terms you check against" (Case Appendix C). In the MVP the terms are the contract rows of the data package (B-03) | Business analyst and product owner |
+| C27 | BR-08, BR-30 to BR-32 and BR-34 trace to the case but to no user need or pain point (sections 2.2 to 2.4, 4.2); BR-33 traces to UN02 and P03. Whether that is intended, or whether a need should be added | Business analyst and product owner |
