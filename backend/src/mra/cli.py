@@ -12,6 +12,7 @@ from mra.core.loader import Dataset, DatasetError, load_dataset, load_practice_s
 from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.records import MerchantId, OrderId
+from mra.env import load_env_file
 
 EXIT_OK = 0
 EXIT_GATE_FAILED = 1
@@ -146,6 +147,7 @@ def _write_openapi(out: Path) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    load_env_file()
     args = build_parser().parse_args(argv)
     if args.command == "serve":
         return _serve(args.host, args.port, args.reload)
