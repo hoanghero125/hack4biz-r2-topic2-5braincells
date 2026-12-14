@@ -51,6 +51,14 @@ uv run --project backend mra forecast --out <file>
 
 `.npmrc` silences npm's own messages so that `npm run check` prints the gate line first; add `--loglevel=notice` to see them. The `mra` commands and the API read a `.env` file at the repository root when there is one (copy [`.env.example`](.env.example)); a variable already set in the environment wins over the file. The package folder is the one that holds `data/`, `reference/` and `practice_set/`. The project rules are in [`CLAUDE.md`](CLAUDE.md).
 
+## Assess every order
+
+```bash
+uv run --project backend mra assess --out <file>
+```
+
+Writes one row per order (merchant, order, primary code, difference type, entitlement, basis, money received, exposure, labels, always-review) and prints a summary by difference type and by implemented code, plus the counts of orders with a cause still pending and orders not yet assessed. Five catalogue codes are implemented: `IN_TRANSIT`, `COD_NOT_REMITTED`, `DUPLICATE_CAPTURE`, `STALE_FEE_SCHEDULE` and `ORDER_MAPPING_ERROR`. Bank lines are not classified in this run, so money received has no bank debit or matched transfer and the totals are not complete. `NONE` means no difference found by the implemented codes: book-only causes other than `STALE_FEE_SCHEDULE` are not checked yet.
+
 ## Run the API
 
 ```bash
