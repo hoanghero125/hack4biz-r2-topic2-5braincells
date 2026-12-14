@@ -4,9 +4,9 @@ Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5braincells. Version 2, 14 De
 
 Tiền Về: an AI-powered collection assurance service for multi-channel SME retailers.
 
-The team agreed its product proposal on 14 December 2026. It is in Vietnamese in [`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
+The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. How each part is built is still to be settled by the team. It is in Vietnamese in [`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
 
-Product name: **Tiền Về** ("has the money come in?"), the question every seller asks.
+Working product name: **Tiền Về** ("has the money come in?"), the question every seller asks. The name is temporary and has not been agreed.
 
 ## How to read this
 
@@ -477,7 +477,7 @@ From now on the fullstack engineer builds the API, the screens and the approval 
 
 | Day | Engineers | Documents | Milestone |
 |---|---|---|---|
-| Mon 14 | Plan re-dated; documents aligned with the agreed proposal | Workshop 19:00; Space set up; week 2 goal | **Product proposal agreed by the team** |
+| Mon 14 | Plan re-dated; documents aligned with the agreed proposal | Workshop 19:00; Space set up; week 2 goal | **Product idea agreed by the team** |
 | Tue 15 | API contract with stub answers; screen shell starts. Test data set; matching starts | As-Is flow; requirements traceability table; wireframes and BRD market section start | API contract fixed |
 | Wed 16 | Screen shell and Orders screen; approvals store. Matching, causes and sizing | To-Be flow; wireframes; BRD: market, stakeholders; slides storyline starts | Totals reproduce; **API key ready** |
 | Thu 17 | Case, worklist and waiting screens; approvals on screen start. Measures and the figures export; action policy and checker start | BRD: business requirements and priority, rules and parameters; sequence diagram; slides storyline; financial case and VPBank terms table start | |
@@ -590,13 +590,13 @@ Replies to help questions on the platform send no notification, so someone must 
 | Merchant's own refund target | 7 days, labelled as ours | No target |
 | Second approver for a household business | A second person the owner names | The bank; or one approver |
 | Buyer names on screen | Always masked | An unmask switch |
-| Product name | Tiền Về | Any other |
+| Product name | Tiền Về, as a working name. Not yet agreed | Any other |
 
 ### What is needed to start, and from whom
 
 | No. | What | Who |
 |---|---|---|
-| 1 | **Review this proposal.** The team agreed the product on 14 December; the repository owner confirms the plan and the design | The whole team; the repository owner |
+| 1 | **Review this proposal.** The team agreed the product idea on 14 December. The name, and how each part is built, are still to be agreed; the repository owner confirms the plan and the design | The whole team; the repository owner |
 | 2 | **Add the collaborators to the repository,** so every member can read these documents and open pull requests | Fullstack engineer, as repository owner |
 | 3 | **Connect the BuildToLaunch Space to the repository.** Done on 14 December | Fullstack engineer |
 | 4 | **Arrange an Anthropic API key with about USD 150 of credit by 16 December.** No key is set on the build machine today | Fullstack engineer |

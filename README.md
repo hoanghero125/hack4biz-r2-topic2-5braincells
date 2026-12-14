@@ -4,7 +4,7 @@ Team 5braincells' entry for **Hack4Biz Season 1, Round 2, Topic 2: AI Merchant R
 
 The challenge: use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across collection channels, and act on it responsibly, while creating sustainable value for both merchants and their bank.
 
-- **Status:** research done, solution proposed, and the team's product proposal agreed on 14 December 2026. The Appendix A engine exists: it loads the data package and computes each order's contractual net and expected payout date. The rest of the proposal is not built yet.
+- **Status:** research done, solution proposed, and the team's product idea agreed on 14 December 2026 (the name "Tiền Về" is a working name). The Appendix A engine exists: it loads the data package and computes each order's contractual net and expected payout date. The rest of the proposal is not built yet.
 - **Submission deadline:** 23:59, 23 December 2026.
 
 ## What is here

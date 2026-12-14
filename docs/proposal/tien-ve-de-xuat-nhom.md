@@ -1,6 +1,6 @@
 # Tiền Về: đề xuất sản phẩm của nhóm
 
-Bản đề xuất sản phẩm được cả nhóm thống nhất ngày 14/12/2026. Đây là nguồn quyết định về khách hàng mục tiêu, người dùng, vấn đề và giải pháp. Phần thiết kế và kế hoạch thực hiện nằm ở [đề xuất giải pháp](proposal.md) và [tài liệu kiến trúc](architecture.md); khi hai bên khác nhau về sản phẩm, tài liệu này được ưu tiên.
+Ý tưởng sản phẩm trong bản này được cả nhóm thống nhất ngày 14/12/2026. Tên "Tiền Về" là tên tạm, chưa chốt; cách triển khai từng phần cũng chưa chốt. Đây là nguồn quyết định về khách hàng mục tiêu, người dùng, vấn đề và giải pháp. Phần thiết kế và kế hoạch thực hiện nằm ở [đề xuất giải pháp](proposal.md) và [tài liệu kiến trúc](architecture.md); khi hai bên khác nhau về sản phẩm, tài liệu này được ưu tiên.
 
 ## Tiền Về - AI-powered Collection Assurance Service
 
