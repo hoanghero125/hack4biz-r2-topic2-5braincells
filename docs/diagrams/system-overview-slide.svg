@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1600 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ovs-title ovs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="780">
+  <title id="ovs-title">System overview (slide cut)</title>
+  <desc id="ovs-desc">Slide version of the system overview: roles in the web app, the two entry points, the four modules they use, the language model behind the agent, the data package read once at start-up, and the workflow module as the only writer.</desc>
+  <defs>
+    
+    
+    
+  </defs>
+  <rect width="1600" height="780" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+
+  <text x="40" y="44" font-size="28" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">System overview</text>
+  <text x="300" y="44" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Arrows point from a module to the one it uses; only the workflow module writes.</text>
+
+  <path id="ovs-web-api" d="M 564 196 V 283" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="569.00,272.00 564.00,284.00 559.00,272.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="576" y="232" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">JSON over HTTP</text>
+  <path id="ovs-e-wf" d="M 470 356 V 395" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="475.00,384.00 470.00,396.00 465.00,384.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-e-ck" d="M 770 356 V 395" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="775.00,384.00 770.00,396.00 765.00,384.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-e-core" d="M 910 356 V 571" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="915.00,560.00 910.00,572.00 905.00,560.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-e-ag" d="M 1080 356 V 395" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1085.00,384.00 1080.00,396.00 1075.00,384.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-wf-store" d="M 340 472 H 261" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="272.00,477.00 260.00,472.00 272.00,467.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="300" y="460" font-size="18" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Writes</text>
+  <path id="ovs-wf-ck" d="M 600 472 H 659" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="648.00,467.00 660.00,472.00 648.00,477.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-wf-core" d="M 470 532 V 571" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="475.00,560.00 470.00,572.00 465.00,560.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-ck-core" d="M 770 532 V 571" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="775.00,560.00 770.00,572.00 765.00,560.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-ag-core" d="M 1080 532 V 571" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1085.00,560.00 1080.00,572.00 1075.00,560.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ovs-ag-model" d="M 1220 448 H 1299" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="1288.00,443.00 1300.00,448.00 1288.00,453.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <path id="ovs-model-ag" d="M 1300 496 H 1221" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="1232.00,501.00 1220.00,496.00 1232.00,491.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <path id="ovs-core-data" d="M 340 640 H 262" fill="none" stroke="rgb(22, 24, 29)" stroke-width="3" stroke-dasharray="2, 4"/><polyline points="273.00,645.00 262.00,640.00 273.00,635.00" fill="none" stroke="rgb(22, 24, 29)" stroke-width="2"/>
+  <text x="300" y="626" font-size="18" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Reads</text>
+
+  <g transform="translate(40,72)">
+    <rect id="ovs-web" width="1520" height="124" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Web app</text>
+    <text x="116" y="32" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Screens in Vietnamese and English; sign-in is simulated</text>
+    <text x="16" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Merchant owner</text>
+    <rect x="16" y="84" width="300" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="24" y="104" font-size="18" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves, decides, consents</text>
+    <text x="392" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Merchant accountant</text>
+    <rect x="392" y="84" width="196" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="400" y="104" font-size="18" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves, decides</text>
+    <text x="768" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Designated second approver</text>
+    <rect x="768" y="84" width="108" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="776" y="104" font-size="18" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
+    <text x="1144" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff: Bank view only</text>
+    <rect x="1144" y="84" width="208" height="28" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="1152" y="104" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No approval rights</text>
+  </g>
+
+  <rect x="340" y="252" width="880" height="104" rx="6" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+  <text x="356" y="276" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Entry points</text>
+  <g transform="translate(356,284)">
+    <rect id="ovs-api" width="416" height="64" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="16" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">API</text>
+    <text x="16" y="52" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Routes, sign-in, merchant scope</text>
+  </g>
+  <g transform="translate(788,284)">
+    <rect id="ovs-batch" width="416" height="64" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="16" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Batch run (command line)</text>
+    <text x="16" y="52" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Starts every investigation</text>
+  </g>
+
+  <g transform="translate(40,396)">
+    <rect id="ovs-store" width="220" height="136" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Stored state</text>
+    <text x="16" y="60" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="60" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">SQLite; chained</tspan><tspan x="16" y="84" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">audit events</tspan></text>
+  </g>
+  <g transform="translate(340,396)">
+    <rect id="ovs-workflow" width="260" height="136" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Workflow</text>
+    <text x="16" y="60" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="60" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Proposals, approvals,</tspan><tspan x="16" y="84" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">consents, audit trail</tspan></text>
+    <text x="16" y="116" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The only writer</text>
+  </g>
+  <g transform="translate(660,396)">
+    <rect id="ovs-checker" width="220" height="136" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Checker</text>
+    <text x="16" y="60" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="60" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Checks every AI</tspan><tspan x="16" y="84" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">output</tspan></text>
+    <text x="16" y="116" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No model</text>
+  </g>
+  <g transform="translate(940,396)">
+    <rect id="ovs-agent" width="280" height="136" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/>
+    <rect x="4" y="12" width="4" height="112" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Agent</text>
+    <text x="16" y="60" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="60" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Investigates and drafts;</tspan><tspan x="16" y="84" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">never told the verdict;</tspan><tspan x="16" y="108" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a stand-in if no model</tspan></text>
+  </g>
+  <g transform="translate(1300,396)">
+    <rect id="ovs-model" width="260" height="136" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/>
+    <rect x="4" y="12" width="4" height="112" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Language model</text>
+    <text x="16" y="60" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Claude, two tiers</text>
+  </g>
+
+  <g transform="translate(40,572)">
+    <rect id="ovs-data" width="220" height="116" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Data package</text>
+    <text x="16" y="60" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="60" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Organisers' files;</tspan><tspan x="16" y="84" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">every source</tspan></text>
+  </g>
+  <g transform="translate(340,572)">
+    <rect id="ovs-core" width="880" height="116" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="16" y="32" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine</text>
+    <text x="16" y="60" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every figure, date and cause; checks the files and masks personal fields at load</text>
+    <text x="16" y="92" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No network, no model, no writes</text>
+  </g>
+  <g transform="translate(1300,572)">
+    <rect width="260" height="116" rx="6" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="16" y="28" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="28" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The model sees read-only</tspan><tspan x="16" y="52" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">tools on one merchant and</tspan><tspan x="16" y="76" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">masked records; never the</tspan><tspan x="16" y="100" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">verdict or a write</tspan></text>
+  </g>
+
+  <line x1="40" y1="704" x2="1560" y2="704" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <text x="40" y="732" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Legend</text>
+  <path d="M 136 726 H 176" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="165.00,721.00 177.00,726.00 165.00,731.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/><text x="188" y="732" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Uses</text>
+  <path d="M 260 726 H 300" fill="none" stroke="rgb(22, 24, 29)" stroke-width="3" stroke-dasharray="2, 4"/><polyline points="289.00,721.00 300.00,726.00 289.00,731.00" fill="none" stroke="rgb(22, 24, 29)" stroke-width="2"/><text x="312" y="732" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Reads at start-up</text>
+  <rect x="500" y="712" width="80" height="28" rx="6" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="504" y="716" width="4" height="20" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="540" y="732" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI</text>
+  <text x="592" y="732" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The AI acts</text>
+  <rect x="732" y="712" width="108" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="786" y="732" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
+  <text x="852" y="732" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A person approves</text>
+  <rect x="1040" y="712" width="80" height="28" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/><text x="1080" y="732" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Writes</text>
+  <text x="1132" y="732" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The only writer</text>
+  <path d="M 136 758 H 176" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="165.00,753.00 177.00,758.00 165.00,763.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="188" y="764" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI call, and its reply</text>
+  <text x="1560" y="764" font-size="18" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: Architecture §2.1, §4.2, §4.9, §5.1</text>
+</svg>
