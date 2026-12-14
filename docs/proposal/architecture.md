@@ -1,6 +1,6 @@
 # Architecture: AI Merchant Revenue Assurance Agent (MVP)
 
-Status: Proposed. Becomes the project's design when the proposal is approved. 10 December 2026.
+Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product name is a working name). The customer, the user and the plan's dates follow the team's product proposal ([`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md)).
 Submission deadline: 23:59, 23 December 2026 (Vietnam time).
 
 This is the full design that section 11 of the [solution proposal](proposal.md) summarises. The product decisions (the focus, the role of the AI, the protections, the demonstration situations) are made in the proposal. This document says how the product is put together.
@@ -19,7 +19,7 @@ A Python core computes, with integer arithmetic and no model, what every order w
 | Research note | What it settles here |
 |---|---|
 | The [dataset study](../research/08-dataset-study.md), with its scripts in [`research/dataset-study/scripts/`](../../research/dataset-study/scripts/) | The dataset study was re-derived independently and agreed on all 2,400 orders (1,813 clean, 220 in transit, 367 exceptions), so the rule structure is safe to build on. (1) A mis-linked payment is an evidence conflict with a provisional exposure, not a zero (section 3.5). (2) Bank lines are classified by structured fields, never by description text (section 3.4). (3) An order can carry several findings with one primary, and money is sized at order level (section 3.6). (4) No positional reads of payments; gross receivable from the order's own fields; medians at their true value; assumed-rail exposure labelled wherever shown; the worked examples reproduce on the 20 that can be tested |
-| The [market research](../research/09-market-research.md), with its [source list](../research/09-market-research-sources.csv) | (1) The focus on small merchants with no accounting staff: the merchant screens must work for an owner with no accountant, plain language first, accounting detail one click away (section 8.3). (2) VPBank's published fee schedule (Q8 of that note): VPBank terms live in a reference table where each row has a source, a date and a status of `published` or `assumption` (section 7.3). (3) The payment-complaint clock, and a refund target of our own for cancelled orders, appear as labelled reference dates, not as engine rules (section 5.5) |
+| The [market research](../research/09-market-research.md), with its [source list](../research/09-market-research-sources.csv) | (1) The earlier focus on small merchants with no accounting staff, now the secondary segment. The team's agreed customer is the multi-channel SME retailer, with the reconciliation accountant as primary user, so the merchant screens show the plain finding with its accounting entries beside it (section 8.3). (2) VPBank's published fee schedule (Q8 of that note): VPBank terms live in a reference table where each row has a source, a date and a status of `published` or `assumption` (section 7.3). (3) The payment-complaint clock, and a refund target of our own for cancelled orders, appear as labelled reference dates, not as engine rules (section 5.5) |
 
 The demonstration situations are set in the proposal: the fourth is ORD-02095, and the mis-linked pair ORD-01482 / ORD-01483 is the headline edge case (section 8.4).
 
@@ -171,7 +171,7 @@ def decide(proposal_id, user: User, decision: Decision, note: str | None) -> Pro
 
 | Type | Grain | Content |
 |---|---|---|
-| `Forecast` | order | The capture used (chosen by status and time, never by position), the contract row in force, fee, commission, payout deduction, contractual net, expected payout date, last day of grace, whether the cut-off is inside the window. `labels` such as `ASSUMED_CARD_RAIL` or `PROJECTION`. A reason when there is no figure (`NO_CAPTURE`, `AWAITING_DELIVERY`) |
+| `Forecast` | order | The capture used (chosen by status and time, never by position), the contract row in force, fee, commission, payout deduction, contractual net, expected payout date, last day of grace, whether the cut-off is inside the window, the clock's start time and which field it came from, and whether the base day was moved (cut-off hour, non-business day). `labels` such as `ASSUMED_CARD_RAIL` or `PROJECTION`. A reason when there is no figure (`NO_CAPTURE`, `AWAITING_DELIVERY`) |
 | `MatchSet` | merchant | Payment to order by gateway reference, with the OMS link kept beside it and a conflict flag; payout line to payment by transaction id; payout to bank line by bank reference |
 | `BankLineClass` | bank line | `PAYOUT`, `BANK_INTEREST`, `BANK_FEE`, `OWNER_TOPUP`, `CUSTOMER_TRANSFER` (matched to an order or not), `ACQUIRER_DEBIT` (tied to an order or not), `OTHER` |
 | `OrderEvidence` | order | The fact sheet: every record joined to the order and every comparison the rules need (charged fee against the fee of each contract row, sale line against payable, booked amounts against payout lines, money received, delivery against promise, dates against the window). No cause, no exposure |
@@ -203,7 +203,7 @@ One rule carries it: **only the composition root holds the whole dataset; everyt
 3. Every row-level route sits under `/api/merchants/{merchantId}/…`. One FastAPI dependency, `get_scope`, checks that the signed-in user may act for that merchant and returns the scope and the merchant's run. Route handlers have no other way to reach data. An order id that is not in the scope is `404`, whether or not it exists elsewhere.
 4. Agent tools are built per investigation as closures over one scope. No tool has a merchant parameter, so the model cannot name another tenant. The shared, cached part of the prompt (system prompt and tool definitions) contains no merchant data.
 5. Transcripts, proposals and audit events are stored with their merchant and served only through scoped routes. Application logs carry identifiers, codes and counts, never record payloads, and pass through the masking filter.
-6. Bank staff are a second kind of principal: they reach a merchant only where that merchant has granted consent (section 5.4), and the portfolio view shows aggregates of consenting merchants only.
+6. Bank staff are a second kind of principal: they reach a merchant only where that merchant has granted consent (section 5.4). The portfolio over many merchants is cut from the plan.
 
 The test in section 9 walks every JSON payload, tool result and stored transcript produced for merchant A and fails if any identifier in it belongs to another merchant's partition.
 
@@ -256,6 +256,7 @@ The reading of Appendix A in [`../research/03-payout-rules.md`](../research/03-p
 - **Clock:** the capture's completion time, falling back to initiation; the order time for COD.
 - **When a figure cannot be given,** the order has no contractual net and no date, and carries the reason: no payment, no capture, a COD order awaiting delivery, two captures tied on time, no contract row in force, overlapping contract rows that the card rule does not settle, or a reference shared by two orders. A payment with a blank reference is linked to no order. None of these is resolved by position in a file.
 - **Held payments:** no contractual figure. A projected net and date are computed with the same functions and carry `PROJECTION`.
+- **A forecast carries its derivation.** Besides the expected amount and the expected date, every order's forecast carries the reasons behind both: which contract row was used, which time the clock started from, and whether the date was moved past the cut-off hour or a non-business day. This is also the audit trail of the forecast.
 - **Gross receivable** for any ratio is seller basis plus platform subsidy plus customer shipping, from the order's own fields. The sub-ledger's invoice column is evidence about the books, never an input to entitlement.
 
 ### 3.2 Rule parameters
@@ -500,11 +501,11 @@ The upper model is 91% of the routed spend, so the two numbers to watch are the 
 ```text
 prompt work on claude-haiku-5-5: 25 runs of a 40-case subset      $2.36
 prompt work on claude-opus-5-5: 10 runs of 20 hard cases         $17.96
-comparison, once: all 467 cases on each of the three models      $64.01
+comparison, once: all 467 cases on each of the three models      $64.01  (two models cost less)
 one routed pass of 467 on the release commit                     $10.19
 reserve: three more routed passes if the prompt changes          $30.57
 channel advice: 3 passes of 40 merchants                          $0.25
-questions, live reruns, video takes     allowance                $15.00
+questions, video takes                allowance                $15.00
 total                                                           $140.34   → ask for a ceiling of $150
 ```
 
@@ -517,7 +518,7 @@ The first design budgeted $287.49 for the same period.
 367 cases, 4 at a time                    6,331 s ≈ 1.8 h
 367 cases, 8 at a time                    3,165 s ≈ 53 min
 467 cases, 4 at a time       467 × 69 / 4 = 8,056 s ≈ 2.2 h
-comparison of three models   3 × 2.2 h ≈ 6.7 h, one model after another: an overnight run
+comparison of three models   3 × 2.2 h ≈ 6.7 h, one model after another: an overnight run (two models: about 4.4 h)
 load at 4 at a time          about 10 requests, 10,400 output tokens and 21,700 uncached input tokens per minute
 ```
 
@@ -614,7 +615,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Not mixed into the score | Refusals, timeouts, truncations and API errors go to an errors file with a class, never into the results as a wrong answer. The model that served each case is asserted; a case served by a fallback model is reported separately |
 | Wiring checks that need no key | An oracle (the deterministic stand-in, which must score 100% and pass the checker) and a null agent (always "matched, no action", which must fail on every exception) |
 | Leak check | A test that the prompt and every tool result for a case contain no cause for that case, and that `mra.agent` does not import the classification modules |
-| Model comparison | Once, every case on each of `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5` (about USD 64): agreement per cause and per model, and cost and time per case from `usage`. The routing table is set from it. A cause stays on the small model only if, on that cause, three things hold: the small model agrees with the core as often as `claude-opus-5-5` does, or within one case of it; it gives no in-window order an action; and its answers pass the checker as often. Each cause rests on 15 to 30 cases from one run, so a difference of one case is treated as noise, and a larger difference moves the cause to the upper model. `claude-sonnet-5-5` replaces `claude-opus-5-5` on the upper tier only if it meets the same bar on the hard cases. This run is the first full run: it starts on the evening of 18 December and runs unattended |
+| Model comparison | Once, every case on each of `claude-haiku-5-5` and `claude-opus-5-5`, with `claude-sonnet-5-5` added only if time is left (about USD 64 for all three): agreement per cause and per model, and cost and time per case from `usage`. The routing table is set from it. A cause stays on the small model only if, on that cause, three things hold: the small model agrees with the core as often as `claude-opus-5-5` does, or within one case of it; it gives no in-window order an action; and its answers pass the checker as often. Each cause rests on 15 to 30 cases from one run, so a difference of one case is treated as noise, and a larger difference moves the cause to the upper model. If the middle model is in the comparison, `claude-sonnet-5-5` replaces `claude-opus-5-5` on the upper tier only if it meets the same bar on the hard cases. This run is the first full run: it starts on the evening of 19 December and runs unattended |
 | Routed result | Assembled from the stored runs of the comparison, with no further calls: the small model's run where the case is routine and passed its checks, otherwise the upper model's. It gives the share of routine cases run again, agreement against the all-Opus run and cost per case. A real routed pass runs on the release commit |
 | Repeats | One run per case for the full pass; three runs on a 40-case subset to report how often the answer changes between runs |
 | Trace | Every message, tool call and result is stored per case, so a surprising score can be read without rerunning |
@@ -627,11 +628,13 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 
 | Role | Who | May |
 |---|---|---|
-| Merchant owner | Seeded per merchant | See everything of the merchant, approve, record determinations, grant and withdraw consent |
+| Merchant owner | Seeded per merchant: the owner, director or finance manager | See everything of the merchant, approve, record determinations, grant and withdraw consent |
 | Merchant accountant | Seeded for companies | See everything of the merchant, approve, record determinations |
 | Designated second approver | Seeded for household businesses | See proposals and approve. A household business with no accountant names a second person (a co-owner or its bookkeeping service) |
 | Bank staff | Seeded for the bank | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
 | Agent | System actor | Create investigations and drafts. Has no route to approve, export or change anything |
+
+The roles stay as they are. The merchant accountant is the primary user: the person who works the worklist, reviews the evidence and prepares the actions (the case lists merchant accountants as preparing claims, research note 01). The owner, director or finance manager (the merchant owner role) gives the merchant's consent, and the second approval normally comes from them; the table above still lets the accountant approve. This is a design decision that follows from the agreed user, to be confirmed by the team; the team's document does not state it.
 
 Sign-in is simulated: the user picks a seeded demo user, and the README says so. The session is a signed cookie holding the user id.
 
@@ -683,7 +686,7 @@ Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recompute
 
 | Purpose | Granted by | Gates |
 |---|---|---|
-| `BANK_ADVISORY` | Merchant owner | Bank staff opening this merchant at all: summary measures, recommendation, the VPBank comparison. Without it the route returns `403 CONSENT_REQUIRED` and the portfolio lists the merchant as "not shared" |
+| `BANK_ADVISORY` | Merchant owner | Bank staff opening this merchant at all: summary measures, recommendation, the VPBank comparison. Without it the route returns `403 CONSENT_REQUIRED` |
 | `FINANCING_PRECHECK` | Merchant owner | The "verified revenue statement" (period, sales credits verified against payouts, money on the way, open differences) being prepared for a financing conversation. Lending itself is outside the MVP; the gate and the record are in it |
 
 The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. The gate is one function called by the scope dependency, so there is one place to test. Where it appears in the journey: on the recommendation page, the button "Ask VPBank for a quote with my verified figures" opens the consent step.
@@ -742,7 +745,10 @@ Rates are integers in basis points; medians are exact and serialised as decimal 
 
 The core builds a fact sheet per merchant and a set of candidate moves; the agent chooses among them, orders them and writes the reasons; the checker confirms that every verdict is one of the candidates.
 
-1. **Per channel and provider:** share of sales, contract cost in basis points, total deduction rate, on-time rate, median days to cash, money exceptions attributable to the provider (overdue payout, COD not remitted, hold, overcharge, shipping left out, penalty on time, chargeback), open exposure, count.
+1. **Per channel and provider:** share of sales, contract cost in basis points, total deduction rate, on-time rate, median days to cash, money exceptions attributable to the provider (overdue payout, COD not remitted, hold, overcharge, shipping left out, penalty on time, chargeback), open exposure, count. Two measures are added, so that each provider is judged on cost, speed, reliability, counterparty risk and reconciliation burden:
+   - **Counterparty risk:** computed from the kind of provider. A carrier holding COD money is not a licensed payment intermediary, so that money is protected only by the contract (Appendix C of the case): the provider is flagged. The other kinds of provider are not flagged.
+   - **Reconciliation burden:** computed as the number of orders divided by the number of payouts for the provider in the period, as an exact rational. A provider that pays one payout for many orders sends money as a lump that has to be split; one payout per order is paid per order.
+   These two are shown beside the verdict and are available to the advice. The verdict rules below are unchanged.
 2. **Re-pricing.** `price_under_contract` can price any order under any contract row. For each pair of comparable rails the merchant already has a contract for, the core re-prices the period's orders on the alternative and reports the exact fee difference and the difference in contractual days to payout. Comparable groups: carriers for COD; QR and bank transfer; e-wallets; cards. The figure is exact arithmetic on the merchant's own contracts; that the buyer would accept the other method is an assumption and is labelled.
 3. **Candidate verdicts,** each with the rule that produced it:
 
@@ -851,7 +857,7 @@ The block is shown whenever a verdict names or keeps a non-VPBank service, which
 | `GET /api/merchants/{merchantId}/orders` | Filters: `differenceType`, `rootCause`, `channel`, `provider`, `isException`; paging | `OrderSummary[]`: contractual net, expected payout date, labels, primary cause, difference type, exposure | 422 |
 | `GET /api/merchants/{merchantId}/orders/{orderId}` | | `OrderDetail`: entitlement breakdown, date steps, records in the evidence trail (masked), all findings, money position, related orders, latest investigation, proposal | 404 |
 | `GET /api/merchants/{merchantId}/findings` | Filters: `state`, `differenceType`, `priority`; paging | The action queue, customer money first, including merchant-level findings | 422 |
-| `POST /api/merchants/{merchantId}/orders/{orderId}/investigations` | `{force?: boolean}` | `202` with the investigation id; or `200` with the stored one for the same inputs | 404, 409 `INVESTIGATION_IN_PROGRESS` |
+| `POST /api/merchants/{merchantId}/orders/{orderId}/investigations` |  | `202` with the investigation id; or `200` with the stored one for the same inputs | 404, 409 `INVESTIGATION_IN_PROGRESS` |
 | `GET /api/merchants/{merchantId}/investigations/{investigationId}` | | Status, steps so far, result, check report, agreement, source, model served, usage | 404 |
 | `POST /api/merchants/{merchantId}/findings/{findingId}/determinations` | `{answer, note}` | The determination; the proposal that results | 404, 409 `INVALID_STATE` |
 | `GET /api/merchants/{merchantId}/proposals`, `GET …/proposals/{proposalId}` | Filters: `state`, `awaitingMe`; paging | `Proposal`: components, recipient, owner team, amount, approvals required and given, plain explanation, journal lines, draft in both languages with references resolved, reference dates | 404 |
@@ -862,15 +868,15 @@ The block is shown whenever a verdict names or keeps a non-VPBank service, which
 | `POST /api/merchants/{merchantId}/recommendation/regenerate` | | `202`; the stored one for the same inputs if present | 409 |
 | `GET /api/merchants/{merchantId}/consents`, `POST …/consents` | `{purpose, decision, textVersion}` with `decision` either `GRANT` or `WITHDRAW` | Consent records | 422 |
 | `GET /api/merchants/{merchantId}/audit-events` | Filters: `subjectType`, `subjectId`; paging | `AuditEvent[]` | |
-| `GET /api/bank/portfolio` | | Bank staff only: merchants with consent status, aggregates of consenting merchants | |
+| `GET /api/bank/merchants/{merchantId}/summary` | | Bank staff only: one merchant's summary and advice, once that merchant has consented. The portfolio over many merchants is cut from the plan | 403 `CONSENT_REQUIRED`, 404 |
 | `GET /api/reference/root-causes`, `GET /api/reference/rules` | | The catalogue; the parameter table with sources | |
-| `POST /api/merchants/{merchantId}/questions` (first to be cut) | `{question, locale}` | An answer with references resolved | 422 |
+| `POST /api/merchants/{merchantId}/questions` (outside the plan; not built) | `{question, locale}` | An answer with references resolved | 422 |
 
-A live investigation takes about a minute. The route returns at once and the screen polls the investigation every second, showing each tool call as it is stored. Server-sent events were rejected as more moving parts for the same effect.
+The live re-run from the screen is cut; the investigation tab reads the stored investigation.
 
 ### 8.3 Screens
 
-Principle for every merchant screen: **plain language first, accounting one click away.** The first thing shown is a sentence an owner with no accountant can act on. Accounts, debits and credits, contract rows and record ids are behind "Show the detail". A journal correction is explained in words before it is shown as lines.
+Principle for every merchant screen: **the plain finding, with its evidence and its accounting entries side by side.** The user is the accountant who reconciles revenue, so accounts, debits and credits, contract rows and record ids are shown directly beside the sentence that states the finding, not behind a click. This is a design decision that follows from the agreed user, to be confirmed by the team (the case lists merchant accountants as preparing claims, research note 01). A journal correction is explained in words and shown as lines together.
 
 | # | Screen | Shows | Serves |
 |---|---|---|---|
@@ -883,7 +889,7 @@ Principle for every merchant screen: **plain language first, accounting one clic
 | 7 | Analyze | Measures per channel and provider, deductions as taken and as contracted, speed and on-time rate, ageing, sales and non-sales credits | Analyze |
 | 8 | Channel advice | A verdict per channel with its evidence, re-pricing figures, the VPBank block with status badges, the consent step | Recommendation, section 6.3 of the case |
 | 9 | Sharing and consent | Purposes, what is shared, grant and withdraw | Consent |
-| 10 | Bank view | Portfolio of consenting merchants; one merchant's summary and advice | Bank staff |
+| 10 | Bank view | One merchant's summary and advice, opened only with the merchant's consent. The portfolio of consenting merchants is cut | Bank staff |
 | 11 | Rules and method | The parameter table with sources; the catalogue | Transparency; can be cut |
 | 12 | Ask | A question box over the merchant's results | First to be cut |
 
@@ -894,7 +900,7 @@ Principle for every merchant screen: **plain language first, accounting one clic
 | 1. Money at risk | ORD-00047, MCH-018 | Home → Case | The holiday moves the base day; expected 14 September; past grace; carrier collected, nothing remitted; amount is the net after the carrier fee; claim to the carrier; one approver (below the threshold, no book change) |
 | 2. Customer money | ORD-00373, MCH-011 | Top of Actions → Case → second approver signs in | Two captures three minutes apart, both paid out; the merchant holds one net too many; refund proposal and book entry; two approvers because the books change; the payment-complaint clock with its source |
 | 3. No loss, no chase | ORD-02186, MCH-018 | Watching → Case | Same surface as situation 1; expected 2 December, grace to 3 December; inside the window; no action; the checker rule that forbids anything else |
-| 4. Books wrong, money right | ORD-02095, MCH-030 (household) | Case → Actions | The payout fee is right under the contract row in force; the books used the superseded rate; plain explanation first, journal lines on request; internal correction, no claim to the provider; two approvers (owner and designated second approver) |
+| 4. Books wrong, money right | ORD-02095, MCH-030 (household, the secondary segment) | Case → Actions | The payout fee is right under the contract row in force; the books used the superseded rate; explanation in words with the journal lines beside it; internal correction, no claim to the provider; two approvers (owner and designated second approver) |
 | Edge case: two identifiers disagree | ORD-01482 / ORD-01483, MCH-031 | Case, pair view | Two hypotheses with evidence for each; the conclusion that holds under both; nothing sent to either customer; a named person decides; then link and book correction with two approvers |
 | Merchant views | MCH-018, MCH-011 | Home → Analyze → Channel advice | Measures, verdict per channel, the VPBank block for both |
 
@@ -1008,12 +1014,12 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 | 9 | Case, Actions and Watching screens | Standard | A | 4, 5, 6 | `frontend/src/screens/{case,actions,watching,home}` | The four situations and the pair can be walked in deterministic mode, plain view first |
 | 10 | Approval, determination, consent and history on screen | Standard | A | 6, 9 | Same screens, `routes_workflow.py` | Two-approver flow with two users; determination gate; consent gate; history shows sources and names |
 | 11 | Agent: tools, registry, loop, prompts, runner, the routing rule with one re-run on the upper tier, and the list of the 467 evaluation cases (the exceptions and the 100 chosen controls) that the first full run walks | Full | B | 4, 8 | `agent/` | T14 passes; the five-case live smoke passes on each tier with cache reads above zero; a routine case that fails a check is run again on the upper tier |
-| 12 | Evaluation harness, with the three-model comparison and the routed pass | Standard | B | 11 | `eval/` | Oracle 100%, null fails; a full pass writes the report per tier and per model, with cost per case |
+| 12 | Evaluation harness, with the model comparison (two models; the middle model only if time is left) and the routed pass | Standard | B | 11 | `eval/` | Oracle 100%, null fails; a full pass writes the report per tier and per model, with cost per case |
 | 13 | Analyze screens | Standard | A | 7, 5 | `frontend/src/screens/analyze` | Both merchant views show every measure with labels |
-| 14 | Investigation tab and live re-run | Standard | A | 11, 9 | `routes_agent.py`, case screen tab | Trace, hypotheses, checks and agreement render; a live run appears step by step |
+| 14 | Investigation tab (stored result; the live re-run is cut) | Standard | A | 11, 9 | `routes_agent.py`, case screen tab | Trace, hypotheses, checks and agreement render from the stored result |
 | 15 | Recommendation engine and narrative | Standard | B | 7, 11 | `core/recommend.py`, `agent/recommender.py`, `reference/` | Every channel has a verdict; re-pricing equals hand computation; a `published` row without a source is refused |
-| 16 | Channel advice and bank screens | Standard | A | 15 (stub first), 10 | `frontend/src/screens/{advice,bank,consent}` | The VPBank block with status badges on both demo merchants; bank view locked without consent |
-| 17 | Generators (the figures and rules export is built with item 7 on 15 December; the rest follows the agent) | Light | B | 4, 11 | `cli.py` commands, `docs/generated/` | `npm run gen` writes the rules table, figures pack, prompt document and README tables; drift test passes |
+| 16 | Channel advice and bank screens (the bank view is one consent-gated merchant page) | Standard | A | 15 (stub first), 10 | `frontend/src/screens/{advice,bank,consent}` | The VPBank block with status badges on both demo merchants; bank view locked without consent |
+| 17 | Generators (the figures and rules export is built with item 7 on 17 December; the rest follows the agent) | Light | B | 4, 11 | `cli.py` commands, `docs/generated/` | `npm run gen` writes the rules table, figures pack, prompt document and README tables; drift test passes |
 | 18 | Polish, end-to-end smoke, release | Standard | A and B | all | README, Playwright spec | T18 passes on the release commit |
 | 19 | Claim packs for small amounts (outside the plan; roadmap) | Standard | A | 10 | | Several small claims to one provider approve as one pack |
 | 20 | Rules and method screen (outside the plan; only if time is left) | Light | A | 3 | | |
@@ -1025,51 +1031,48 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 
 | Days | Engineer A | Engineer B | Shared files |
 |---|---|---|---|
-| 12 December | 3 API contract | 2 Mini fixture | None |
-| 13–14 December | 5 UI shell, then 6 Workflow store | 4 Match to sizing | None |
-| 15–16 December | 9 Case screens, 10 Approvals on screen | 7 Measures with the figures export, 8 Policy and checker | `api/schemas.py` only through A |
-| 17–18 December | 13 Analyze, 14 Investigation tab | 11 Agent | None |
-| 19 December | 16 Advice and bank screens (against a stub) | 12 Evaluation | None |
-| 20 December | 16 wired to the recommendation, 18 Polish | 15 Recommendation, the rest of 17, 18 Polish | None |
+| 15–16 December | 3 API contract, 5 UI shell, 6 Workflow store | 2 Mini fixture, 4 Match to sizing | None |
+| 17 December | 9 Case screens, 10 Approvals on screen starts | 7 Measures with the figures export, 8 Policy and checker starts | `api/schemas.py` only through A |
+| 18 December | 10 Approvals on screen, 13 Analyze | 8 Policy and checker, 11 Agent starts | None |
+| 19 December | 14 Investigation tab, 16 Advice and bank screens (against a stub) start | 11 Agent, 15 Recommendation starts | None |
+| 20 December | 16 wired to the recommendation, 18 Polish | 12 Evaluation, 15 Recommendation, the rest of 17, 18 Polish | None |
 
 Each backlog item should be entered on the task board before it starts, so its branch takes the board's name and the board follows the pull request.
 
 ### 11.3 Day by day to 23 December
 
+Four days were lost between 10 and 14 December: only item 1, the Appendix A engine, was built. Building restarts on 15 December and the end dates do not move.
+
 | Day | Engineers | Documents (product, operations, marketing) | Milestone |
 |---|---|---|---|
-| Thu 10 | Proposal review | BRD outline from the research notes; first wireframes of Home, Case and Actions | The proposal is approved |
-| Fri 11 | Item 1 | Requirements traceability table; target user group; As-Is flow | **Engine: gate 50 of 50** |
-| Sat 12 | 2, 3 | Wireframes complete (needed by the UI from Sunday); use cases drafted | Contract frozen |
-| Sun 13 | 4, 5 | BRD: market context, stakeholders, problem | |
-| Mon 14 | 4, 6 | BRD: rules and parameters from `mra params`; To-Be flow. Workshop listed at 19:00, time to be confirmed. **API key and budget confirmed** | Totals reproduce |
-| Tue 15 | 7 with the figures and rules export from item 17, 8, 9 | Use cases and stories with acceptance criteria, including "no action, wait"; slides storyline | |
-| Wed 16 | 8, 10 | Financial case on the Appendix B defaults; sequence diagram from section 3 | **Whole journey in deterministic mode** |
-| Thu 17 | 11, 13 | BRD: scope, exclusions, assumptions, risks; success metrics and expected benefits; VPBank terms table started | First live investigations |
-| Fri 18 | 11, 14 | Slides draft; VPBank terms table | First full run starts in the evening: every case on each model, unattended overnight |
-| Sat 19 | 12 with the routing table set from the comparison, 16 on stub data, prompt iteration | Video script; BRD assembly starts | **Figures pack frozen for the documents**, except the channel comparison |
-| Sun 20 | 15 with the channel comparison added to the figures pack by 15:00, 16 wired to it, the rest of 17, 18 | API specification page from `openapi.json`; BRD and slides take final figures | **Feature freeze**; figures pack final |
-| Mon 21 | Fixes only; README with the Testing section; prompt engineering document, generated part plus guardrails and edge cases; final agent run on the release commit; release pull request and tag | Every document checked against `docs/generated/figures.md`; mock-ups from the real screens | **Release commit** |
-| Tue 22 | Stand by for the recording | Video recorded from the tagged commit, hash on screen; edit | |
-| Wed 23 | — | Submit by 15:00 | Spare until 23:59 |
+| Mon 14 | Plan re-dated; documents aligned with the agreed proposal | Workshop listed at 19:00, time to be confirmed; Space set up; week 2 goal | **Product idea agreed by the team** |
+| Tue 15 | 3, and the start of 5; 2, and the start of 4 | As-Is flow; requirements traceability table; wireframes and the BRD market section start | API contract fixed |
+| Wed 16 | 5, 6; 4 | To-Be flow; wireframes; BRD: market, stakeholders; slides storyline starts | Totals reproduce; **API key ready** |
+| Thu 17 | 9, and the start of 10; 7 with the figures and rules export from item 17, and the start of 8 | BRD: business requirements and priority, rules and parameters from `mra params`; sequence diagram from section 3; slides storyline; financial case and VPBank terms table start | |
+| Fri 18 | 10, 13; 8, and the start of 11 | Use cases and stories with acceptance criteria, including "no action, wait"; BRD: scope, exclusions, assumptions, risks, success metrics; financial case; VPBank terms table; slides draft starts | **Whole journey in deterministic mode** |
+| Sat 19 | 14, and the start of 16 on stub data; 11, and the start of 15 | Slides draft; video script | First live investigations; first full run starts in the evening: every case on each model, unattended overnight |
+| Sun 20 | 16 wired to the recommendation, the API specification page from `openapi.json`, end-to-end checks; 12, 15 with the channel comparison added to the figures pack by 15:00, the rest of 17, 18 | Video script; BRD assembly and final slides start | **Feature freeze; figures pack frozen** |
+| Mon 21 | Fixes only; README with the Testing section; prompt engineering document, generated part plus guardrails and edge cases; final agent run on the release commit; release pull request and tag | BRD and slides final; mock-ups from the real screens | **Release commit** |
+| Tue 22 | Stand by for the recording | Every document checked against `docs/generated/figures.md`; video recorded from the tagged commit, hash on screen; edit | |
+| Wed 23 | — | Final check; submit by 15:00 | Spare until 23:59 |
 
 ### 11.4 Where there is no slack
 
-1. **11 December.** Building may not start before the proposal is approved, and the engine is due the next day.
-2. **12 to 20 December.** Both engineers are fully allocated for nine days. Items 19 to 21 are outside those days and are built only if something finishes early.
-3. **16 December.** The deterministic journey is the base of the submission. If it slips past 17 December, the cut list in section 12 applies at once.
-4. **17 December.** The agent work needs a working API key that morning. It must be arranged by 14 December.
-5. **21 to 23 December.** The video must show the product at the submitted commit, and the README is inside that commit. So the README is final before the tag, the video is recorded after it, and any later change to the repository means recording again.
-6. **19 and 20 December.** The documents take their numbers from the generated figures pack. It is frozen on the 19th except for the channel comparison, which item 15 adds by 15:00 on the 20th. Any other change after the 19th, and any change at all after the 20th, means regenerating the pack and re-checking every document.
+1. **Four days were lost.** Only the engine was built between 10 and 14 December, so no day from 15 to 20 December has room and both engineers are over capacity. Items 19 to 21 are outside those days and are built only if something finishes early.
+2. **18 December.** The deterministic journey is the base of the submission. If it slips past 19 December, the cut list in section 12 applies at once.
+3. **18 December, morning.** The agent work needs a working API key then. It must be arranged by 16 December.
+4. **20 December.** Both engineers carry the evaluation, the channel recommendation, the channel screens, the API specification and the end-to-end checks. If anything is unfinished that morning, the cut list in section 12 applies.
+5. **The figures pack is frozen once, at the end of 20 December,** with the channel comparison, which item 15 adds by 15:00 that day. Any change after that means regenerating the pack and re-checking every document.
+6. **21 to 23 December.** The video must show the product at the submitted commit, and the README is inside that commit. So the README is final before the tag, the video is recorded after it, and any later change to the repository means recording again.
 
 ## 12. Risks and fallbacks
 
 | Risk | Sign | What the team does |
 |---|---|---|
-| No API key, or none in time | No key on 14 December | The deterministic journey (16 December) is complete without it and is what a judge gets from a clone. But a submission with no live AI would lose most of the "meaningful AI" credit, so the key is an action for the team, not a fallback to rely on. If a key arrives late, item 11 moves and items 15's narrative and 14's live re-run are cut to stored results |
+| No API key, or none in time | No key on 16 December | The deterministic journey (18 December) is complete without it and is what a judge gets from a clone. But a submission with no live AI would lose most of the "meaningful AI" credit, so the key is an action for the team, not a fallback to rely on. If a key arrives late, item 11 moves and item 15's narrative is cut to rule-based text |
 | The agent disagrees with the engine on many orders | Agreement below 90% on the first full pass | Read the disagreements by cause: a missing fact in a tool, an unclear definition in the prompt, or a rule in the engine that is wrong. Fix the first two on the 40-case subset, with a cap of two days. Fix the third with a test. Never tune the engine toward the model without evidence. If agreement is still low, ship it: disagreements go to a person by design, and the measured number is reported as it is. The video shows one disagreement being handled |
 | An in-window order is given an action | Any count above zero in the evaluation | The checker already rejects it; the count is still treated as a release blocker for the prompt |
-| Time runs out before the UI is polished | Item 10 not done on 17 December | Items 19, 20 and 21 are outside the plan already. Cut in this order: the bank portfolio (keep one consent-gated merchant page); charts (tables stay); the live re-run (stored trace stays); AI narrative for merchants other than the three in the demonstration (deterministic text stays). Never cut: the four situations, the edge case, both merchant views with the VPBank block, approvals with two people, the audit trail, the consent gate, masking, tenant isolation, deterministic mode, the README's Testing section |
+| Time runs out before the UI is polished | Item 10 not done on 18 December | Items 19, 20 and 21 are outside the plan already. Two cuts are applied now: the bank portfolio (one consent-gated merchant page stays) and the live re-run (the stored trace stays). If time still runs short, cut in this order: charts (tables stay); AI narrative for merchants other than the three in the demonstration (deterministic text stays); the automatic re-run of a routine case on the upper tier (a failed case then goes to a person with a deterministic draft). Never cut: the four situations, the edge case, both merchant views with the VPBank block, approvals with two people, the audit trail, the consent gate, masking, tenant isolation, deterministic mode, the README's Testing section |
 | A late clarification changes a rule | A new entry in the organisers' log | Every rule choice is a parameter with a test. Change it, run `npm run check`, update the expectations file in a reviewed pull request, run `npm run gen`. The agent reruns only the cases whose evidence changed. After the freeze, a clarification that is not a one-parameter change is documented as an assumption in the README |
 | The dataset study's counts change | A total differs | One expectations file; the structure does not depend on any count |
 | Rate limits on a new account | 429 responses during the run | Lower the concurrency; the run resumes; run overnight |
@@ -1089,7 +1092,6 @@ Each backlog item should be entered on the task board before it starts, so its b
 - Threshold values of the recommendation rules, as parameters with a reason each.
 - Versions of dependencies and of the CI actions, pinned at build time to current stable releases.
 - The exact flags of `uv` and `npm` behind the root scripts.
-- Whether the investigation tab polls every second or at another interval.
 - The precedence order of causes beyond the two fixed points: a link conflict is tested first, and money causes come before bookkeeping causes.
 
 ## 14. Where each requirement lives
@@ -1173,7 +1175,7 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | AD-22 | VPBank terms in a table with a status per figure; ranking uses contract and published figures only; a break-even states what would make VPBank better | Keeps the ranking honest whatever the state of the sources | Hard-coding fees; ranking on assumed figures |
 | AD-23 | The payment-complaint clock (Circular 15/2024/TT-NHNN, Article 6) is a labelled reference date from a table, used for double charges, provider claims and chargebacks. A merchant's own refund of a cancelled order gets a target of our own, 7 days from the cancellation, held as a parameter and labelled "our target, not a legal deadline" | Dates inform priority without becoming rules the case did not set; no general legal deadline for a merchant's own refund was found | Engine rules on statutory dates; Article 38 of the Consumer Protection Law 19/2023/QH15 as a general refund deadline (it covers only a consumer ending a distance contract over inaccurate or incomplete seller information) |
 | AD-24 | Deterministic mode builds the same result through the same checker; recorded runs stay on the machine and move by export and import | The journey must run with no key and no network; derived data stays out of the repository | Committing a recorded run; a separate demo path |
-| AD-25 | Merchant screens lead with a plain sentence; accounting detail is one click away; a journal correction is explained in words before lines | The focus is small merchants with no accounting staff | One accountant-oriented view |
+| AD-25 | Merchant screens show a plain sentence with its evidence and accounting entries side by side; a journal correction is explained in words and shown as lines | The agreed customer is the multi-channel SME retailer and the primary user is its reconciliation accountant; a design decision that follows from it, to be confirmed by the team (research note 01) | Plain language first with the accounting one click away, for an owner with no accountant (the earlier focus) |
 
 ## 16. Points to confirm at the proposal review
 
@@ -1184,7 +1186,7 @@ These are the choices this design asks the team to confirm, and the questions it
 | Point | Options | Recommendation |
 |---|---|---|
 | The stack | As section 1; or Python with Streamlit; or TypeScript everywhere | As section 1 |
-| API spending and the models | Routed: `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones, ceiling USD 150 (section 4.5). Or `claude-opus-5-5` on everything: about USD 290. Or `claude-sonnet-5-5` on the hard cases: lower again, if the comparison supports it. Or no live AI | Routed, with the ceiling of USD 150. The comparison run decides whether `claude-sonnet-5-5` takes over the hard cases |
+| API spending and the models | Routed: `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones, ceiling USD 150 (section 4.5). Or `claude-opus-5-5` on everything: about USD 290. Or `claude-sonnet-5-5` on the hard cases: lower again, if the middle model is added to the comparison and it supports it. Or no live AI | Routed, with the ceiling of USD 150. The comparison run decides whether `claude-sonnet-5-5` takes over the hard cases |
 | Refusal fallback | Enabled: a request the model declines is retried by the vendor on another Claude model, and the serving model is recorded. Or disabled: a refusal goes straight to "Rules only" | Enabled |
 | Merchant data sent to the model provider | Masked order, payment and book figures of synthetic merchants go to the Anthropic API. Or deterministic mode only | Send; state it in the README and as a production risk in the BRD |
 | Who hosts the agent loop | Our own loop on the Messages API; or Managed Agents, in beta, hosted by the vendor, billed for session time and keeping session history until deleted | Our own loop |
@@ -1195,7 +1197,7 @@ These are the choices this design asks the team to confirm, and the questions it
 
 ### 16.2 Open questions
 
-1. Will a Claude Console account or API key with about USD 150 be available by 14 December, and at which rate-limit tier?
+1. Will a Claude Console account or API key with about USD 150 be available by 16 December, and at which rate-limit tier?
 2. Who may record a determination on conflicting evidence: any approver of the merchant (assumed), or the merchant owner only? May the person who records it also be the first approver (assumed yes; the second must differ)?
 3. Is the dispute handling charge of VND 100,000, taken from the package's worked example, acceptable as a sandbox parameter, and should the reliance on it be raised in the organisers' Q&A channel?
 4. Is 7 days from the cancellation the right target for a merchant's own refund of a cancelled order?

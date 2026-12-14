@@ -23,9 +23,9 @@ Các tên nút và tên ô trong tài liệu này được chép từ nền tả
 | Sản phẩm và marketing | Chốt nhóm người dùng, wireframe bản đầu và bản cuối, phần thị trường và chỉ số của BRD, bảng điều khoản VPBank, mô hình tài chính, slide | [tasks/san-pham-marketing.md](tasks/san-pham-marketing.md) |
 | Phân tích nghiệp vụ (BA) | Bảng truy vết yêu cầu, các phần còn lại của BRD và ghép BRD, use case và user story, đối chiếu số liệu | [tasks/ba.md](tasks/ba.md) |
 
-Toàn bộ 51 việc nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-tasks.csv).
+Toàn bộ các việc (54 việc tính đến 14/12) nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-tasks.csv).
 
-## 3. Thiết lập Space (làm một lần, ngày 10/12, theo đúng thứ tự)
+## 3. Thiết lập Space (làm một lần, ngày 14/12, theo đúng thứ tự)
 
 | # | Việc | Ai làm | Ở đâu |
 |---|---|---|---|
@@ -36,13 +36,22 @@ Toàn bộ 51 việc nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-ta
 | 5 | Đặt mục tiêu tuần 1 (câu chữ ở mục 6) | PM | Tab Việc → khung Mục tiêu → "Đặt mục tiêu" |
 | 6 | Kết nối repo GitHub của nhóm với Space | Kỹ sư fullstack | Cài đặt → GitHub → "Kết nối GitHub" |
 
-Câu giới thiệu gợi ý: "5 braincells xây dựng một AI agent giúp người bán hàng nhỏ biết tiền từng đơn đã về đủ chưa, vì sao lệch và cần làm gì, cho Hack4Biz Vòng 2, Chủ đề 2 (VPBank)."
+Câu giới thiệu gợi ý: "5 braincells xây dựng Tiền Về, một AI agent giúp các doanh nghiệp bán lẻ đa kênh quy mô nhỏ và vừa (SME) biết tiền từng đơn đã về đủ chưa, vì sao lệch và cần làm gì, cho Hack4Biz Vòng 2, Chủ đề 2 (VPBank)."
 
 Ô "Tính vào mục tiêu tuần này" của mỗi việc bị khóa khi tuần chưa có mục tiêu. Sau bước 5, mỗi người mở các việc có hạn trong tuần của mình và đánh dấu ô đó.
 
 ## 4. Việc trên bảng, và cách thêm việc mới
 
-Cả 51 việc trong các tờ việc đã được nhập lên bảng, mỗi việc có sẵn mô tả, người phụ trách, ngày bắt đầu, hạn, nhãn và việc nhỏ. Mỗi thành viên bấm **Của tôi** ở tab Việc để xem việc của mình, đọc lại mô tả, và báo PM nếu có điểm chưa đúng.
+Các việc trong các tờ việc đã được nhập lên bảng, mỗi việc có sẵn mô tả, người phụ trách, ngày bắt đầu, hạn, nhãn và việc nhỏ. Mỗi thành viên bấm **Của tôi** ở tab Việc để xem việc của mình, đọc lại mô tả, và báo PM nếu có điểm chưa đúng.
+
+### Khi cần một người khác làm việc gì đó
+
+Ngoài việc trên bảng, tạo thêm một issue trên GitHub và giao cho đúng người.
+
+- Tiêu đề issue dùng cùng thẻ vai trò như việc trên bảng, viết bằng tiếng Việt.
+- Nội dung ghi việc cần làm, vì sao cần, hạn và tiêu chí xong.
+- Issue ghi đường dẫn tới việc trên bảng; việc trên bảng ghi số và địa chỉ issue ở dòng "Tài liệu tham khảo".
+- Đóng issue không tự chuyển trạng thái việc trên bảng. Người phụ trách cập nhật cả hai nơi.
 
 ### Thêm một việc mới
 
@@ -101,11 +110,18 @@ Bảng có bốn cột trạng thái. Để đổi trạng thái, mở chế đ�
 Việc có code:
 
 1. Việc phải có trên bảng **trước** khi bắt đầu làm.
-2. Dùng đúng tên nhánh mà bảng cấp cho việc đó. Tên nhánh chỉ hiện sau khi Space đã kết nối với repo.
+2. Dùng đúng tên nhánh của việc đó trên bảng. Tên nhánh được đặt bằng nút **Gợi ý** và lưu cùng việc; nhánh trên GitHub phải trùng khớp chính xác. Ngày 14/12 chưa tìm thấy nút này trong biểu mẫu việc, nên chưa đọc được tên nhánh của việc.
 3. Pull request trỏ vào nhánh `develop`.
 4. Mỗi pull request cần một người khác trong nhóm xem trước khi merge.
 
-Theo hướng dẫn của nền tảng, mở pull request trên nhánh của việc thì việc tự chuyển sang "Đang làm", merge thì tự chuyển sang "Hoàn thành", còn chỉ đẩy code (push) thì không đổi trạng thái. Nhóm chưa kiểm tra nền tảng có theo dõi pull request vào nhánh `develop` hay không. Kỹ sư fullstack kiểm tra bằng pull request đầu tiên (việc FS-01) và ghi kết quả vào mục này. Cho đến lúc đó, mỗi người tự chuyển trạng thái bằng tay.
+Cách bảng theo dõi pull request, theo hướng dẫn của nền tảng (đọc ngày 14/12/2026, sau khi Space đã kết nối với repo):
+
+- Push và pull request hiện trong hoạt động của repo. Chỉ push thì không đổi trạng thái việc.
+- Mở pull request trên nhánh của việc thì việc chuyển sang "Đang làm" với nhãn "PR đang mở". Merge thì việc chuyển sang "Hoàn thành" với nhãn "Đã merge" và không chuyển ngược lại.
+- Nếu tên nhánh không khớp, nền tảng không đồng bộ và không báo lỗi.
+- Pull request có nhánh không khớp việc nào sẽ hiện thành một việc đã hoàn thành riêng, đặt tên theo pull request ("PR #n: tiêu đề pull request"). Vì vậy trên bảng có các tiêu đề tiếng Anh. Những mục này được đổi tên theo quy ước tiêu đề tiếng Việt của nhóm (mục 4).
+
+Pull request đã merge vào `develop` có hiện trên bảng (thành việc riêng khi tên nhánh không khớp); việc tự chuyển trạng thái theo nhánh của việc sẽ được kiểm tra với pull request đầu tiên trên nhánh của một việc. Kỹ sư fullstack kiểm tra và ghi kết quả vào mục này. Cho đến lúc đó, mỗi người tự chuyển trạng thái bằng tay.
 
 Việc tài liệu: đặt tệp vào Dumper, gắn tệp vào việc bằng nút "Gắn từ Dumper", chuyển việc sang "Chờ duyệt" và nhắn người xem lại.
 
@@ -116,14 +132,14 @@ Việc tài liệu: đặt tệp vào Dumper, gắn tệp vào việc bằng nú
 | Tuần | Đặt ngày | Mục tiêu |
 |---|---|---|
 | 1 (đến 13/12) | 10/12 | Chốt đề xuất giải pháp; engine Phụ lục A đạt 50/50; wireframe và khung BRD xong |
-| 2 (14–20/12) | 14/12 | Chạy trọn hành trình không cần AI vào 16/12; lượt chạy agent đầy đủ đầu tiên vào tối 18/12; BRD và slide có bản nháp đầy đủ |
+| 2 (14–20/12) | 14/12 | Chạy trọn hành trình không cần AI vào 18/12; lượt chạy agent đầy đủ đầu tiên vào tối 19/12; BRD và slide có bản nháp đầy đủ |
 | 3 (21–23/12) | 21/12 | Chốt commit nộp bài ngày 21/12, quay video ngày 22/12, nộp trước 15:00 ngày 23/12 |
 
 Nền tảng cho ghim tối đa 3 việc chính của tuần lên đầu danh sách. PM ghim ba việc gắn với mục tiêu tuần.
 
 ### Cập nhật: thứ Ba và thứ Sáu
 
-PM đăng ở tab Cập nhật vào các ngày 11/12, 15/12, 18/12 và 22/12. Mỗi thành viên gửi PM phần của mình trước 18:00 ngày đăng. Mẫu:
+PM đăng ở tab Cập nhật vào các ngày 15/12, 18/12 và 22/12. Mỗi thành viên gửi PM phần của mình trước 18:00 ngày đăng. Mẫu:
 
 ```text
 Cập nhật ngày …/12
@@ -136,7 +152,7 @@ Mốc tiếp theo: <mốc và ngày>
 
 ### Retro: cuối mỗi tuần
 
-PM ghi ba cột của mục "Retro hằng tuần" ở cuối tab Việc vào các ngày 13/12, 20/12 và 23/12, sau khi hỏi ý cả nhóm.
+PM ghi ba cột của mục "Retro hằng tuần" ở cuối tab Việc vào các ngày 14/12 (cho tuần 1), 20/12 và 23/12, sau khi hỏi ý cả nhóm.
 
 | Cột | Ghi gì |
 |---|---|
@@ -184,16 +200,17 @@ Không lưu ở đây: khóa API, mật khẩu, và bộ dữ liệu của BTC.
 
 | Ngày | Mốc |
 |---|---|
-| 10/12 | Duyệt đề xuất giải pháp; thiết lập Space; cả 51 việc có trên bảng |
-| 11/12 | Engine Phụ lục A đạt 50/50; chốt nhóm người dùng; RTM bản 1; sơ đồ As-Is |
-| 12/12 | Wireframe xong; hợp đồng API cố định |
-| 14/12 | Tổng số khớp với nghiên cứu; có API key; workshop giữa vòng |
-| 16/12 | Chạy trọn hành trình không cần AI |
-| 18/12 | Lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
-| 19/12 | Đóng băng bảng số liệu cho tài liệu, trừ phần so sánh kênh |
-| 20/12 | Phần so sánh kênh được bổ sung vào bảng số liệu trước 15:00; ngừng thêm tính năng; BRD và slide bản cuối |
-| 21/12 | Commit nộp bài; đối chiếu mọi tài liệu với bảng số liệu; wireframe bản cuối |
-| 22/12 | Quay video |
+| 10/12 | Duyệt đề xuất giải pháp; cả 51 việc có trên bảng |
+| 11/12 | Engine Phụ lục A đạt 50/50 |
+| 14/12 | Đề xuất sản phẩm được nhóm thống nhất; thiết lập Space; kế hoạch được xếp lại ngày; workshop giữa vòng |
+| 15/12 | Hợp đồng API cố định |
+| 16/12 | Tổng số khớp với nghiên cứu; có API key; sơ đồ luồng và wireframe xong |
+| 17/12 | Sơ đồ tuần tự |
+| 18/12 | Chạy trọn hành trình không cần AI; use case và user story xong |
+| 19/12 | Những lần điều tra trực tiếp đầu tiên; lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
+| 20/12 | Ngừng thêm tính năng; bảng số liệu đóng băng vào cuối ngày, phần so sánh kênh được bổ sung trước 15:00; tài liệu API |
+| 21/12 | Commit nộp bài; BRD và slide bản cuối; wireframe bản cuối |
+| 22/12 | Đối chiếu mọi tài liệu với bảng số liệu; quay video |
 | 23/12 | Nộp trước 15:00; hạn chót 23:59 |
 
 Chi tiết về giải pháp nằm ở [đề xuất giải pháp](../proposal/proposal.md) (tiếng Anh) và [bản tóm tắt tiếng Việt](../proposal/tom-tat-de-xuat.md).

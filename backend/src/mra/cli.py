@@ -1,4 +1,4 @@
-"""Command line: `mra forecast` and `mra check`."""
+"""Command line: `mra forecast`, `mra check`, `mra serve` and `mra openapi`."""
 
 import argparse
 import csv
@@ -35,6 +35,12 @@ def build_parser() -> argparse.ArgumentParser:
     forecast.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
     check = sub.add_parser("check", help="compare the forecast with the practice set")
     check.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    serve = sub.add_parser("serve", help="serve the HTTP API")
+    serve.add_argument("--reload", action="store_true", help="restart when the code changes")
+    serve.add_argument("--host", default="127.0.0.1", help="address to listen on")
+    serve.add_argument("--port", default=8000, type=int, help="port to listen on")
+    openapi = sub.add_parser("openapi", help="write the OpenAPI document")
+    openapi.add_argument("--out", required=True, type=Path, help="JSON file to write")
     return parser
 
 
@@ -117,8 +123,34 @@ def _check(dataset: Dataset, root: Path) -> int:
     return EXIT_OK if net_ok == n and date_ok == n else EXIT_GATE_FAILED
 
 
+def _serve(host: str, port: int, reload: bool) -> int:
+    import uvicorn  # imported here so the other commands do not load the web stack
+
+    uvicorn.run("mra.api.app:app_from_env", factory=True, host=host, port=port, reload=reload)
+    return EXIT_OK
+
+
+def _write_openapi(out: Path) -> int:
+    import json
+
+    from mra.api.app import create_app  # imported here for the same reason
+
+    text = json.dumps(create_app(None).openapi(), indent=2, ensure_ascii=False) + "\n"
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "serve":
+        return _serve(args.host, args.port, args.reload)
+    if args.command == "openapi":
+        return _write_openapi(args.out)
     try:
         root = _data_root(args.data)
         dataset = load_dataset(root)

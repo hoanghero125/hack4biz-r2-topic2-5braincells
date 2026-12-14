@@ -2,41 +2,24 @@
 
 Các việc dưới đây đã có trên bảng việc BuildToLaunch, mỗi việc một mục, với đúng tiêu đề, mô tả, người phụ trách, ngày, nhãn và việc nhỏ ghi ở đây. Người phụ trách tự cập nhật trạng thái khi bắt đầu và khi xong. Quy ước chung ở [Hướng dẫn nhóm](../README.md).
 
-Tổng cộng 13 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
+Tổng cộng 14 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
-| FS-01 | [ENG-FS] Kết nối repo GitHub với Space và ghi lại quy tắc nhánh | 10/12 | 10/12 | vận hành |
 | ENG-01 | [ENG] Engine Phụ lục A: tiền phải nhận và ngày tiền về (đạt 50/50) (đồng phụ trách) | 11/12 | 11/12 | engine |
-| FS-02 | [ENG-FS] Hợp đồng API và bản stub | 12/12 | 12/12 | backend |
-| FS-03 | [ENG-FS] Khung giao diện song ngữ và màn Đơn hàng | 13/12 | 13/12 | giao diện |
-| FS-05 | [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD | 12/12 | 14/12 | vận hành |
-| FS-04 | [ENG-FS] Kho luồng duyệt: đề xuất, phê duyệt, chấp thuận, nhật ký kiểm toán | 14/12 | 14/12 | luồng duyệt |
-| FS-06 | [ENG-FS] Màn Hồ sơ đơn, Việc cần làm và Đang chờ | 15/12 | 15/12 | giao diện |
-| FS-07 | [ENG-FS] Duyệt hai người, quyết định khi bằng chứng mâu thuẫn, chấp thuận trên màn hình | 16/12 | 16/12 | luồng duyệt |
-| FS-08 | [ENG-FS] Màn Analyze: chỉ số theo merchant và kênh | 17/12 | 17/12 | giao diện |
-| FS-09 | [ENG-FS] Tab Điều tra và chạy lại trực tiếp | 18/12 | 18/12 | giao diện |
-| FS-10 | [ENG-FS] Màn Khuyến nghị kênh, phương án VPBank, màn ngân hàng và chấp thuận | 19/12 | 19/12 | giao diện |
+| FS-01 | [ENG-FS] Kết nối repo GitHub với Space và ghi lại quy tắc nhánh | 14/12 | 15/12 | vận hành |
+| FS-12 | [ENG-FS] Chốt stack và dựng khung dự án | 14/12 | 15/12 | backend |
+| FS-02 | [ENG-FS] Hợp đồng API và bản stub | 15/12 | 15/12 | backend |
+| FS-05 | [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD | 14/12 | 16/12 | vận hành |
+| FS-03 | [ENG-FS] Khung giao diện song ngữ và màn Đơn hàng | 15/12 | 16/12 | giao diện |
+| FS-04 | [ENG-FS] Kho luồng duyệt: đề xuất, phê duyệt, chấp thuận, nhật ký kiểm toán | 16/12 | 16/12 | luồng duyệt |
+| FS-06 | [ENG-FS] Màn Hồ sơ đơn, Việc cần làm và Đang chờ | 17/12 | 17/12 | giao diện |
+| FS-07 | [ENG-FS] Duyệt hai người, quyết định khi bằng chứng mâu thuẫn, chấp thuận trên màn hình | 17/12 | 18/12 | luồng duyệt |
+| FS-08 | [ENG-FS] Màn Analyze: chỉ số theo merchant và kênh | 18/12 | 18/12 | giao diện |
+| FS-09 | [ENG-FS] Tab Điều tra | 19/12 | 19/12 | giao diện |
+| FS-10 | [ENG-FS] Màn Khuyến nghị kênh, phương án VPBank, màn ngân hàng và chấp thuận | 19/12 | 20/12 | giao diện |
 | FS-11 | [ENG-FS] Tài liệu API (sinh từ mã) | 20/12 | 20/12 | tài liệu |
 | ENG-02 | [ENG] Hoàn thiện, kiểm thử đầu-cuối, README và commit nộp bài (đồng phụ trách) | 20/12 | 21/12 | phát hành |
-
-## FS-01 · [ENG-FS] Kết nối repo GitHub với Space và ghi lại quy tắc nhánh
-
-- **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 10/12 · **Hạn:** 10/12 · **Nhãn:** vận hành
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Đồng bộ trạng thái công việc giữa GitHub và bảng việc của nhóm, và thống nhất quy ước đặt tên nhánh.
-Kết quả bàn giao: Space được kết nối với repo hack4biz-r2-topic2-5braincells; mục 5 của hướng dẫn nhóm được cập nhật quy ước tên nhánh.
-Tiêu chí nghiệm thu:
-- Trang Cài đặt → GitHub của Space hiển thị repo đã kết nối.
-- Một pull request thử vào nhánh develop, mở trên nhánh của một việc, làm việc đó chuyển sang "Đang làm".
-- Kết quả của lần thử (có hoặc không chuyển trạng thái) được ghi vào hướng dẫn nhóm, mục 5.
-- Định dạng tên nhánh do bảng cấp cho mỗi việc được ghi lại trong hướng dẫn nhóm.
-Tài liệu tham khảo: docs/research/07-buildtolaunch.md.
-```
 
 ## ENG-01 · [ENG] Engine Phụ lục A: tiền phải nhận và ngày tiền về (đạt 50/50)
 
@@ -62,10 +45,45 @@ Việc nhỏ:
 - Kỹ sư fullstack: tệp dự án, nạp dữ liệu, lệnh chạy, CI
 - Kỹ sư AI và dữ liệu: lịch, làm tròn, dự báo và kiểm thử
 
+## FS-01 · [ENG-FS] Kết nối repo GitHub với Space và ghi lại quy tắc nhánh
+
+- **Người phụ trách:** Kỹ sư fullstack
+- **Bắt đầu:** 14/12 · **Hạn:** 15/12 · **Nhãn:** vận hành
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Đồng bộ trạng thái công việc giữa GitHub và bảng việc của nhóm, và thống nhất quy ước đặt tên nhánh.
+Kết quả bàn giao: Space được kết nối với repo hack4biz-r2-topic2-5braincells; mục 5 của hướng dẫn nhóm được cập nhật quy ước tên nhánh.
+Tiêu chí nghiệm thu:
+- Trang Cài đặt → GitHub của Space hiển thị repo đã kết nối.
+- Một pull request thử vào nhánh develop, mở trên nhánh của một việc, làm việc đó chuyển sang "Đang làm".
+- Kết quả của lần thử (có hoặc không chuyển trạng thái) được ghi vào hướng dẫn nhóm, mục 5.
+- Định dạng tên nhánh do bảng cấp cho mỗi việc được ghi lại trong hướng dẫn nhóm.
+Tài liệu tham khảo: docs/research/07-buildtolaunch.md.
+```
+
+## FS-12 · [ENG-FS] Chốt stack và dựng khung dự án
+
+- **Người phụ trách:** Kỹ sư fullstack
+- **Bắt đầu:** 14/12 · **Hạn:** 15/12 · **Nhãn:** backend
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Cả nhóm dùng chung một bộ công nghệ và một khung dự án, để phần lõi và giao diện được phát triển song song.
+Kết quả bàn giao: Stack được ghi trong đề xuất giải pháp (mục 11); khung backend (Python, FastAPI) và khung frontend (React, TypeScript, Vite) nằm trên nhánh develop, kèm lệnh cài đặt, kiểm thử và CI.
+Tiêu chí nghiệm thu:
+- Một bản clone mới chạy được npm run setup, npm test và npm run lint mà không có lỗi.
+- CI chạy và đạt trên pull request của khung dự án.
+- README ghi cách cài đặt và cách chạy.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 11; docs/proposal/architecture.md mục 10.
+```
+
 ## FS-02 · [ENG-FS] Hợp đồng API và bản stub
 
 - **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 12/12 · **Hạn:** 12/12 · **Nhãn:** backend
+- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** backend
 
 Mô tả trên bảng:
 
@@ -78,10 +96,26 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: docs/proposal/architecture.md mục 8.1 và 8.2.
 ```
 
+## FS-05 · [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD
+
+- **Người phụ trách:** Kỹ sư fullstack
+- **Bắt đầu:** 14/12 · **Hạn:** 16/12 · **Nhãn:** vận hành
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Có khóa API hoạt động trước 16/12 để phần agent bắt đầu đúng ngày 18/12.
+Kết quả bàn giao: Tài khoản Claude Console có khoảng 150 USD; khóa API đặt trên máy của hai kỹ sư, không đưa vào repo.
+Tiêu chí nghiệm thu:
+- Tệp .env không nằm trong git.
+- Lời gọi thử thành công trên máy của cả hai kỹ sư.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5; docs/research/10-model-cost.md; issue GitHub #13: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/13.
+```
+
 ## FS-03 · [ENG-FS] Khung giao diện song ngữ và màn Đơn hàng
 
 - **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 13/12 · **Hạn:** 13/12 · **Nhãn:** giao diện
+- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** giao diện
 
 Mô tả trên bảng:
 
@@ -95,26 +129,10 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: Wireframe (PD-02); docs/proposal/architecture.md mục 8.3.
 ```
 
-## FS-05 · [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD
-
-- **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 12/12 · **Hạn:** 14/12 · **Nhãn:** vận hành
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Có khóa API hoạt động trước 14/12 để phần agent bắt đầu đúng ngày 17/12.
-Kết quả bàn giao: Tài khoản Claude Console có khoảng 150 USD; khóa API đặt trên máy của hai kỹ sư, không đưa vào repo.
-Tiêu chí nghiệm thu:
-- Tệp .env không nằm trong git.
-- Lời gọi thử thành công trên máy của cả hai kỹ sư.
-Tài liệu tham khảo: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5; docs/research/10-model-cost.md.
-```
-
 ## FS-04 · [ENG-FS] Kho luồng duyệt: đề xuất, phê duyệt, chấp thuận, nhật ký kiểm toán
 
 - **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 14/12 · **Hạn:** 14/12 · **Nhãn:** luồng duyệt
+- **Bắt đầu:** 16/12 · **Hạn:** 16/12 · **Nhãn:** luồng duyệt
 
 Mô tả trên bảng:
 
@@ -131,7 +149,7 @@ Tài liệu tham khảo: docs/proposal/architecture.md mục 5.
 ## FS-06 · [ENG-FS] Màn Hồ sơ đơn, Việc cần làm và Đang chờ
 
 - **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** giao diện
+- **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** giao diện
 
 Mô tả trên bảng:
 
@@ -140,7 +158,7 @@ Mục đích: Người bán nhìn thấy ngay việc nào cần làm và việc 
 Kết quả bàn giao: Màn hồ sơ một đơn; danh sách việc cần làm xếp theo ưu tiên (tiền của khách trước); danh sách đang chờ.
 Tiêu chí nghiệm thu:
 - Bốn tình huống demo và tình huống biên chạy trọn từ đầu đến cuối ở chế độ không AI.
-- Câu giải thích dễ hiểu hiển thị trước, chi tiết kế toán hiển thị sau một lần bấm.
+- Câu nêu kết luận hiển thị cùng bằng chứng và bút toán, đặt cạnh nhau, không phải bấm để mở.
 - Đơn còn trong hạn nằm ở danh sách "Đang chờ" và không có nút hành động.
 Tài liệu tham khảo: Wireframe (PD-02); docs/proposal/architecture.md mục 8.3 và 8.4.
 ```
@@ -148,7 +166,7 @@ Tài liệu tham khảo: Wireframe (PD-02); docs/proposal/architecture.md mục 
 ## FS-07 · [ENG-FS] Duyệt hai người, quyết định khi bằng chứng mâu thuẫn, chấp thuận trên màn hình
 
 - **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 16/12 · **Hạn:** 16/12 · **Nhãn:** luồng duyệt
+- **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** luồng duyệt
 
 Mô tả trên bảng:
 
@@ -157,7 +175,7 @@ Mục đích: Chạy trọn hành trình không cần AI, làm nền cho bài n�
 Kết quả bàn giao: Luồng phê duyệt, bước quyết định của con người, bước chấp thuận và lịch sử trên giao diện.
 Tiêu chí nghiệm thu:
 - Luồng hai người duyệt chạy được với hai tài khoản demo.
-- Ngày 16/12, toàn bộ hành trình chạy được ở chế độ không AI.
+- Ngày 18/12, toàn bộ hành trình chạy được ở chế độ không AI.
 - Mọi thanh toán gắn nhầm đơn (bằng chứng mâu thuẫn, kể cả tình huống biên) bắt buộc có người quyết định trước khi tạo đề xuất.
 - Khi chưa có chấp thuận, API từ chối yêu cầu xem của phía ngân hàng (có kiểm thử).
 - Lịch sử hiển thị bản ghi nguồn và tên người duyệt.
@@ -167,7 +185,7 @@ Tài liệu tham khảo: docs/proposal/architecture.md mục 5 và 8.3.
 ## FS-08 · [ENG-FS] Màn Analyze: chỉ số theo merchant và kênh
 
 - **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** giao diện
+- **Bắt đầu:** 18/12 · **Hạn:** 18/12 · **Nhãn:** giao diện
 
 Mô tả trên bảng:
 
@@ -180,23 +198,7 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: Bộ chỉ số (AI-03); docs/proposal/architecture.md mục 6.
 ```
 
-## FS-09 · [ENG-FS] Tab Điều tra và chạy lại trực tiếp
-
-- **Người phụ trách:** Kỹ sư fullstack
-- **Bắt đầu:** 18/12 · **Hạn:** 18/12 · **Nhãn:** giao diện
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Cho thấy AI lập luận như thế nào và có khớp với bộ quy tắc hay không.
-Kết quả bàn giao: Tab Điều tra trong hồ sơ đơn.
-Tiêu chí nghiệm thu:
-- Tab hiển thị các giả thuyết, bằng chứng có liên kết tới bản ghi, kết quả của bộ kiểm tra và mức đồng thuận giữa bộ quy tắc và AI.
-- Khi chạy lại trực tiếp, từng bước hiển thị dần.
-Tài liệu tham khảo: Agent (AI-05); docs/proposal/architecture.md mục 4.6.
-```
-
-## FS-10 · [ENG-FS] Màn Khuyến nghị kênh, phương án VPBank, màn ngân hàng và chấp thuận
+## FS-09 · [ENG-FS] Tab Điều tra
 
 - **Người phụ trách:** Kỹ sư fullstack
 - **Bắt đầu:** 19/12 · **Hạn:** 19/12 · **Nhãn:** giao diện
@@ -204,13 +206,29 @@ Tài liệu tham khảo: Agent (AI-05); docs/proposal/architecture.md mục 4.6.
 Mô tả trên bảng:
 
 ```text
+Mục đích: Cho thấy AI lập luận như thế nào và có khớp với bộ quy tắc hay không.
+Kết quả bàn giao: Tab Điều tra trong hồ sơ đơn, hiển thị bản điều tra đã lưu; việc chạy lại trực tiếp đã được cắt khỏi kế hoạch từ 14/12.
+Tiêu chí nghiệm thu:
+- Tab hiển thị các giả thuyết, bằng chứng có liên kết tới bản ghi, kết quả của bộ kiểm tra và mức đồng thuận giữa bộ quy tắc và AI.
+- Tab đọc kết quả từ bản điều tra đã lưu, không gọi mô hình khi mở.
+Tài liệu tham khảo: Agent (AI-05); docs/proposal/architecture.md mục 4.6.
+```
+
+## FS-10 · [ENG-FS] Màn Khuyến nghị kênh, phương án VPBank, màn ngân hàng và chấp thuận
+
+- **Người phụ trách:** Kỹ sư fullstack
+- **Bắt đầu:** 19/12 · **Hạn:** 20/12 · **Nhãn:** giao diện
+
+Mô tả trên bảng:
+
+```text
 Mục đích: Đưa ra khuyến nghị kênh cho từng merchant, trung thực về phương án VPBank.
-Kết quả bàn giao: Màn khuyến nghị; khối so sánh VPBank; màn dành cho nhân viên ngân hàng; bước chấp thuận (việc nối với phần khuyến nghị thật thuộc ENG-02).
+Kết quả bàn giao: Màn khuyến nghị; khối so sánh VPBank; màn ngân hàng gồm một trang cho một merchant, bị khóa cho đến khi merchant chấp thuận (không có màn danh mục nhiều merchant); bước chấp thuận (việc nối với phần khuyến nghị thật thuộc ENG-02).
 Tiêu chí nghiệm thu:
 - Mỗi kênh có kết luận giữ, đổi nhà cung cấp, thêm hoặc bỏ.
 - Mỗi con số của VPBank có nhãn "đã công bố" hoặc "giả định".
 - Nút nhờ VPBank báo giá mở bước chấp thuận trước khi gửi.
-- Màn ngân hàng bị khóa khi merchant chưa chấp thuận.
+- Màn ngân hàng chỉ có một trang cho một merchant và bị khóa khi merchant chưa chấp thuận.
 - Các màn chạy đúng trên dữ liệu stub theo hợp đồng API.
 Tài liệu tham khảo: Khuyến nghị kênh (AI-07); docs/proposal/proposal.md mục 10; docs/proposal/architecture.md mục 7.
 ```

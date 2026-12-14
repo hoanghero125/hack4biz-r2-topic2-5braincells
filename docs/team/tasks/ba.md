@@ -6,19 +6,19 @@ Tổng cộng 8 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
-| BA-01 | [BA] Bảng truy vết yêu cầu (RTM) bản 1 | 10/12 | 11/12 | phân tích |
-| BA-02 | [BA] BRD: các bên liên quan và nhu cầu người dùng | 12/12 | 13/12 | tài liệu |
-| BA-03 | [BA] BRD: yêu cầu nghiệp vụ và mức ưu tiên | 13/12 | 14/12 | tài liệu |
-| BA-04 | [BA] BRD: quy tắc nghiệp vụ và tham số | 14/12 | 14/12 | tài liệu |
-| BA-05 | [BA] Use case và user story kèm tiêu chí chấp nhận | 12/12 | 15/12 | tài liệu |
-| BA-06 | [BA] BRD: phạm vi MVP, loại trừ, giả định, rủi ro | 16/12 | 17/12 | tài liệu |
-| BA-07 | [BA] Ghép BRD (.docx) hoàn chỉnh với số liệu đã chốt | 19/12 | 20/12 | tài liệu |
-| BA-08 | [BA] RTM bản cuối và đối chiếu mọi tài liệu với bảng số liệu | 20/12 | 21/12 | kiểm tra |
+| BA-01 | [BA] Bảng truy vết yêu cầu (RTM) bản 1 | 15/12 | 15/12 | phân tích |
+| BA-02 | [BA] BRD: các bên liên quan và nhu cầu người dùng | 15/12 | 16/12 | tài liệu |
+| BA-03 | [BA] BRD: yêu cầu nghiệp vụ và mức ưu tiên | 16/12 | 17/12 | tài liệu |
+| BA-04 | [BA] BRD: quy tắc nghiệp vụ và tham số | 17/12 | 17/12 | tài liệu |
+| BA-05 | [BA] Use case và user story kèm tiêu chí chấp nhận | 16/12 | 18/12 | tài liệu |
+| BA-06 | [BA] BRD: phạm vi MVP, loại trừ, giả định, rủi ro | 18/12 | 18/12 | tài liệu |
+| BA-07 | [BA] Ghép BRD (.docx) hoàn chỉnh với số liệu đã chốt | 20/12 | 21/12 | tài liệu |
+| BA-08 | [BA] RTM bản cuối và đối chiếu mọi tài liệu với bảng số liệu | 21/12 | 22/12 | kiểm tra |
 
 ## BA-01 · [BA] Bảng truy vết yêu cầu (RTM) bản 1
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 10/12 · **Hạn:** 11/12 · **Nhãn:** phân tích
+- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** phân tích
 
 Mô tả trên bảng:
 
@@ -28,13 +28,14 @@ Kết quả bàn giao: Bảng: yêu cầu của đề (mục 6.2, 6.3, 6.4, 7 v�
 Tiêu chí nghiệm thu:
 - Không dòng nào của Phần B bị trống.
 - Có dòng cho ca "không hành động, chờ" và cho bốn tình huống demo.
-Tài liệu tham khảo: docs/research/01-assignment.md; docs/proposal/architecture.md mục 14.
+- Mỗi tính năng F01 đến F16 có mã, tên và một câu định nghĩa, nằm trong cùng bảng hoặc một bảng kèm theo.
+Tài liệu tham khảo: docs/research/01-assignment.md; docs/proposal/architecture.md mục 14; issue GitHub #9: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/9.
 ```
 
 ## BA-02 · [BA] BRD: các bên liên quan và nhu cầu người dùng
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 12/12 · **Hạn:** 13/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -51,7 +52,7 @@ Tài liệu tham khảo: Đề, mục 3; docs/proposal/proposal.md mục 5 và 6
 ## BA-03 · [BA] BRD: yêu cầu nghiệp vụ và mức ưu tiên
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 13/12 · **Hạn:** 14/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 16/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -67,7 +68,7 @@ Tài liệu tham khảo: RTM (BA-01); bản chốt trọng tâm (PD-01).
 ## BA-04 · [BA] BRD: quy tắc nghiệp vụ và tham số
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 14/12 · **Hạn:** 14/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -84,7 +85,7 @@ Tài liệu tham khảo: docs/proposal/proposal.md mục 8; docs/research/08-dat
 ## BA-05 · [BA] Use case và user story kèm tiêu chí chấp nhận
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 12/12 · **Hạn:** 15/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 16/12 · **Hạn:** 18/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -100,7 +101,7 @@ Tài liệu tham khảo: docs/proposal/proposal.md mục 6; đề, mục 8 (sả
 ## BA-06 · [BA] BRD: phạm vi MVP, loại trừ, giả định, rủi ro
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 16/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 18/12 · **Hạn:** 18/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -117,30 +118,30 @@ Tài liệu tham khảo: docs/proposal/proposal.md mục 2, 9, 13 và 15; docs/p
 ## BA-07 · [BA] Ghép BRD (.docx) hoàn chỉnh với số liệu đã chốt
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 19/12 · **Hạn:** 20/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 20/12 · **Hạn:** 21/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: Có một tệp BRD đủ bảy nội dung của mục 8.1.
-Kết quả bàn giao: Tệp BRD .docx bằng tiếng Anh (sản phẩm nộp số 2).
+Kết quả bàn giao: Tệp BRD .docx bằng tiếng Anh (sản phẩm nộp số 2), bản cuối ngày 21/12.
 Tiêu chí nghiệm thu:
 - BRD có đủ bảy nội dung.
 - Mỗi khái niệm chỉ có một tên trong toàn tài liệu, khớp với mục "Words used here" của đề xuất giải pháp.
 - Mọi con số trùng với bảng số liệu.
-Tài liệu tham khảo: Các mục của PD-03, PD-06, BA-02 đến BA-06; sơ đồ As-Is và To-Be (PM-04, PM-05); bảng số liệu sinh từ mã (đóng băng ngày 19/12; phần so sánh kênh bổ sung ngày 20/12).
+Tài liệu tham khảo: Các mục của PD-03, PD-06, BA-02 đến BA-06; sơ đồ As-Is và To-Be (PM-04, PM-05); bảng số liệu sinh từ mã (đóng băng một lần vào cuối ngày 20/12, phần so sánh kênh được bổ sung trước 15:00 ngày 20/12).
 ```
 
 ## BA-08 · [BA] RTM bản cuối và đối chiếu mọi tài liệu với bảng số liệu
 
 - **Người phụ trách:** Phân tích nghiệp vụ
-- **Bắt đầu:** 20/12 · **Hạn:** 21/12 · **Nhãn:** kiểm tra
+- **Bắt đầu:** 21/12 · **Hạn:** 22/12 · **Nhãn:** kiểm tra
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: Không tài liệu nào có con số khác với mã.
-Kết quả bàn giao: RTM cập nhật cột bằng chứng; danh sách các chỗ đã sửa.
+Kết quả bàn giao: RTM cập nhật cột bằng chứng; danh sách các chỗ đã sửa; việc đối chiếu chạy trong ngày 21/12 và 22/12.
 Tiêu chí nghiệm thu:
 - Mọi con số trong BRD, slide, README và kịch bản video trùng với bảng số liệu.
 - Mỗi yêu cầu trong RTM có bằng chứng (màn hình, kiểm thử hoặc đoạn video).

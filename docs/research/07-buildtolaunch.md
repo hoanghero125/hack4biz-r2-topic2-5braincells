@@ -1,6 +1,6 @@
 # 07. Working on BuildToLaunch
 
-Sources: the organisers' guide, `assignment/Hướng-dẫn-sử-dụng-Buildtolaunch-Hack4Biz-Vòng-2.pdf` (5 pages, in Vietnamese; kept out of git, see [`assignment/README.md`](../../assignment/README.md)), read on 9 December 2026; the organisers' mentor guide in the Space's Dumper (`Huong-dan-mentor.pdf`, 8 pages); and a read-only look at the team's Space and the Hack4Biz pages on 10 December 2026.
+Sources: the organisers' guide, `assignment/Hướng-dẫn-sử-dụng-Buildtolaunch-Hack4Biz-Vòng-2.pdf` (5 pages, in Vietnamese; kept out of git, see [`assignment/README.md`](../../assignment/README.md)), read on 9 December 2026; the organisers' mentor guide in the Space's Dumper (`Huong-dan-mentor.pdf`, 8 pages); a read-only look at the team's Space and the Hack4Biz pages on 10 December 2026, and the platform's own help text read on 14 December 2026, after the Space was connected to the repository.
 
 BuildToLaunch is the platform where Hack4Biz expects each team to plan, work, track progress and ask for help during Round 2. Hack4Biz advisors can read the team's Space. The Vietnamese labels are given below because that is what the screens show.
 
@@ -42,7 +42,23 @@ The Space can be connected to one repository under Settings → GitHub (**Kết 
 - Merging the pull request moves the task to done (**Hoàn thành**). The settings page adds that merged pull requests are recorded as finished tasks, and that this can be turned off under the general settings.
 - A plain push does not move a task. It only appears in the repository activity.
 
-**State on 10 December 2026:** the Space was not yet connected to a repository. Tasks carry ids of the form `BRAI-5`. A task shows no branch name while the Space is unconnected, so the branch format is still unknown.
+**State on 10 December 2026:** the Space was not yet connected to a repository. Tasks carry ids of the form `BRAI-5`. A task showed no branch name while the Space was unconnected.
+
+### What the platform's help text says
+
+Read on 14 December 2026, after the Space was connected to the repository.
+
+- Pushes and pull requests appear in the repository activity.
+- Each task can have a branch name. It is set with a suggest button (**Gợi ý**) and saved with the task. The branch on GitHub must match it exactly.
+- An open pull request moves the task to **Đang làm** with the label "PR đang mở".
+- A merged pull request moves the task to **Hoàn thành** with the label "Đã merge". It never moves back.
+- A plain push moves nothing.
+- When the names do not match, nothing syncs and no error is shown.
+
+### What was observed
+
+- A merged pull request whose branch matches no task is recorded as a new finished task titled "PR #n: <pull request title>". That is how English titles appeared on the board.
+- The suggest button was not found in the task form on 14 December, so the branch name of a task could not be read. The branch name format is still unknown.
 
 ## The board and a task's fields
 
@@ -69,7 +85,7 @@ Read from the platform on 10 December 2026.
 
 - A task that is on the board uses the branch name the board gives it, so the board follows the pull request by itself. Work with no board entry uses `feature/<short-slug>`. This is decision D-11 in [06-decisions.md](06-decisions.md).
 - The project setup work uses `feature/project-setup`, a name chosen before any board task existed for it, so the board does not follow it and its task has to be ticked by hand.
-- We use GitFlow, where task pull requests target `develop` and not `main`. Whether the board reacts to pull requests into `develop` has not been checked. The first tracked pull request will show it.
+- We use GitFlow, where task pull requests target `develop` and not `main`. Merged pull requests into `develop` do appear on the board, as separate items when the branch name matches no task. The automatic move of a task by its own branch will be checked with the first pull request made on a task's branch.
 
 ## Sessions and dates
 
@@ -102,6 +118,6 @@ From the organisers' mentor guide:
 
 ## Not yet known
 
-- The format of the branch names the board gives to tasks, which appears only once the Space is connected to the repository.
+- The format of the branch names the board gives to tasks. The Space is connected, but the suggest button was not found in the task form on 14 December.
 - Whether the help button is the official Q&A channel the case refers to, and where the organisers publish the clarifications log that outranks the case.
 - The exact deadline and the submission format. The live page still says they are to be confirmed by the Organizing Committee.
