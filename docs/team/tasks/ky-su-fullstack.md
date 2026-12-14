@@ -2,12 +2,13 @@
 
 Các việc dưới đây đã có trên bảng việc BuildToLaunch, mỗi việc một mục, với đúng tiêu đề, mô tả, người phụ trách, ngày, nhãn và việc nhỏ ghi ở đây. Người phụ trách tự cập nhật trạng thái khi bắt đầu và khi xong. Quy ước chung ở [Hướng dẫn nhóm](../README.md).
 
-Tổng cộng 13 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
+Tổng cộng 14 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
 | ENG-01 | [ENG] Engine Phụ lục A: tiền phải nhận và ngày tiền về (đạt 50/50) (đồng phụ trách) | 11/12 | 11/12 | engine |
 | FS-01 | [ENG-FS] Kết nối repo GitHub với Space và ghi lại quy tắc nhánh | 14/12 | 15/12 | vận hành |
+| FS-12 | [ENG-FS] Chốt stack và dựng khung dự án | 14/12 | 15/12 | backend |
 | FS-02 | [ENG-FS] Hợp đồng API và bản stub | 15/12 | 15/12 | backend |
 | FS-05 | [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD | 14/12 | 16/12 | vận hành |
 | FS-03 | [ENG-FS] Khung giao diện song ngữ và màn Đơn hàng | 15/12 | 16/12 | giao diện |
@@ -62,6 +63,23 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: docs/research/07-buildtolaunch.md.
 ```
 
+## FS-12 · [ENG-FS] Chốt stack và dựng khung dự án
+
+- **Người phụ trách:** Kỹ sư fullstack
+- **Bắt đầu:** 14/12 · **Hạn:** 15/12 · **Nhãn:** backend
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Cả nhóm dùng chung một bộ công nghệ và một khung dự án, để phần lõi và giao diện được phát triển song song.
+Kết quả bàn giao: Stack được ghi trong đề xuất giải pháp (mục 11); khung backend (Python, FastAPI) và khung frontend (React, TypeScript, Vite) nằm trên nhánh develop, kèm lệnh cài đặt, kiểm thử và CI.
+Tiêu chí nghiệm thu:
+- Một bản clone mới chạy được npm run setup, npm test và npm run lint mà không có lỗi.
+- CI chạy và đạt trên pull request của khung dự án.
+- README ghi cách cài đặt và cách chạy.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 11; docs/proposal/architecture.md mục 10.
+```
+
 ## FS-02 · [ENG-FS] Hợp đồng API và bản stub
 
 - **Người phụ trách:** Kỹ sư fullstack
@@ -91,7 +109,7 @@ Kết quả bàn giao: Tài khoản Claude Console có khoảng 150 USD; khóa A
 Tiêu chí nghiệm thu:
 - Tệp .env không nằm trong git.
 - Lời gọi thử thành công trên máy của cả hai kỹ sư.
-Tài liệu tham khảo: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5; docs/research/10-model-cost.md.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 11 (chi phí ước tính); docs/proposal/architecture.md mục 4.5; docs/research/10-model-cost.md; issue GitHub #13: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/13.
 ```
 
 ## FS-03 · [ENG-FS] Khung giao diện song ngữ và màn Đơn hàng

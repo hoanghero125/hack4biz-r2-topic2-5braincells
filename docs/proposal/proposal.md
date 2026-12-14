@@ -540,7 +540,7 @@ Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates
 
 ### What the organisers expect on BuildToLaunch
 
-- **All 51 tasks are on the board,** entered from the role sheets in `docs/team/tasks/` and assigned to their owners. Each member keeps the status of their own tasks up to date.
+- **The tasks are on the board,** entered from the role sheets in `docs/team/tasks/` and assigned to their owners. Each member keeps the status of their own tasks up to date.
 - **Two updates a week** and **a retro every week**. We suggest updates on Tuesday and Friday.
 - **Every task is on the board before its work starts**, so its branch takes the board's name and the board can follow the pull request. This needs the Space connected to the repository first. The platform's help text says the branch on GitHub must match the task's branch name exactly, or nothing syncs (research note 07). Merged pull requests into `develop` do appear on the board, as separate items when the branch name matches no task; the automatic move of a task by its own branch will be checked with the first pull request made on a task's branch.
 - **Workshop on Monday 14 December**, listed at 19:00 with the time still to be confirmed. By then the Appendix A engine is working, which is what we can show.

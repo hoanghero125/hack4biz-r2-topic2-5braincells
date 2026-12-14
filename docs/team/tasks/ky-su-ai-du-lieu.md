@@ -2,12 +2,13 @@
 
 Các việc dưới đây đã có trên bảng việc BuildToLaunch, mỗi việc một mục, với đúng tiêu đề, mô tả, người phụ trách, ngày, nhãn và việc nhỏ ghi ở đây. Người phụ trách tự cập nhật trạng thái khi bắt đầu và khi xong. Quy ước chung ở [Hướng dẫn nhóm](../README.md).
 
-Tổng cộng 10 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
+Tổng cộng 11 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
 | ENG-01 | [ENG] Engine Phụ lục A: tiền phải nhận và ngày tiền về (đạt 50/50) (đồng phụ trách) | 11/12 | 11/12 | engine |
 | AI-01 | [ENG-AI] Bộ dữ liệu mini cho kiểm thử tự động | 15/12 | 15/12 | kiểm thử |
+| AI-09 | [ENG-AI] Quy tắc nguyên nhân gốc cho bốn tình huống demo | 15/12 | 15/12 | engine |
 | AI-02 | [ENG-AI] Khớp bản ghi, phân loại dòng ngân hàng, nguyên nhân gốc và số tiền chênh lệch | 15/12 | 16/12 | engine |
 | AI-03 | [ENG-AI] Bộ chỉ số Analyze và lệnh xuất bảng số liệu | 17/12 | 17/12 | engine |
 | AI-04 | [ENG-AI] Chính sách hành động, bản nháp không AI và bộ kiểm tra đầu ra | 17/12 | 18/12 | engine |
@@ -55,6 +56,23 @@ Tiêu chí nghiệm thu:
 - Phần nạp dữ liệu đọc được bộ này.
 - Các kiểm thử dùng bộ này chạy trên GitHub.
 Tài liệu tham khảo: docs/proposal/architecture.md mục 9 và 11 (hạng mục 2); docs/research/08-dataset-study.md mục A.3 và A.5.
+```
+
+## AI-09 · [ENG-AI] Quy tắc nguyên nhân gốc cho bốn tình huống demo
+
+- **Người phụ trách:** Kỹ sư AI và dữ liệu
+- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** engine
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Bốn tình huống demo có quy tắc xác định nguyên nhân, làm cơ sở cho backlog triển khai.
+Kết quả bàn giao: Quy tắc cho COD_NOT_REMITTED, DUPLICATE_CAPTURE, IN_TRANSIT và STALE_FEE_SCHEDULE, viết từ các tình huống mẫu của đề bài: điều kiện nhận biết, bản ghi dùng làm bằng chứng và cách tính số tiền.
+Tiêu chí nghiệm thu:
+- Mỗi quy tắc cho đúng kết quả trên đơn mẫu của nó: ORD-00047, ORD-00373, ORD-02186 và ORD-02095.
+- Không quy tắc nào đọc nội dung mô tả, dạng mã hay thứ tự dòng.
+- Bốn quy tắc được viết xong trước 20:00 ngày 15/12.
+Tài liệu tham khảo: docs/research/08-dataset-study.md; docs/research/04-demo-situations.md; research/dataset-study/scripts/; issue GitHub #10: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/10.
 ```
 
 ## AI-02 · [ENG-AI] Khớp bản ghi, phân loại dòng ngân hàng, nguyên nhân gốc và số tiền chênh lệch

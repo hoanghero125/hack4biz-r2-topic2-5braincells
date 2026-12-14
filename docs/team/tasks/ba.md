@@ -28,7 +28,8 @@ Kết quả bàn giao: Bảng: yêu cầu của đề (mục 6.2, 6.3, 6.4, 7 v�
 Tiêu chí nghiệm thu:
 - Không dòng nào của Phần B bị trống.
 - Có dòng cho ca "không hành động, chờ" và cho bốn tình huống demo.
-Tài liệu tham khảo: docs/research/01-assignment.md; docs/proposal/architecture.md mục 14.
+- Mỗi tính năng F01 đến F16 có mã, tên và một câu định nghĩa, nằm trong cùng bảng hoặc một bảng kèm theo.
+Tài liệu tham khảo: docs/research/01-assignment.md; docs/proposal/architecture.md mục 14; issue GitHub #9: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/9.
 ```
 
 ## BA-02 · [BA] BRD: các bên liên quan và nhu cầu người dùng

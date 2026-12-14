@@ -2,13 +2,14 @@
 
 Các việc dưới đây đã có trên bảng việc BuildToLaunch, mỗi việc một mục, với đúng tiêu đề, mô tả, người phụ trách, ngày, nhãn và việc nhỏ ghi ở đây. Người phụ trách tự cập nhật trạng thái khi bắt đầu và khi xong. Quy ước chung ở [Hướng dẫn nhóm](../README.md).
 
-Tổng cộng 12 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
+Tổng cộng 13 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
 | PM-01 | [PM] Thiết lập Space: giới thiệu, mảng phụ trách, quản lý | 14/12 | 14/12 | vận hành |
 | PM-08 | [PM] Workshop giữa vòng 14/12: xác nhận tham gia và điểm danh | 14/12 | 15/12 | vận hành |
 | PM-04 | [PM] Sơ đồ luồng nghiệp vụ As-Is | 15/12 | 15/12 | tài liệu |
+| PM-13 | [PM] Backlog triển khai bốn tình huống demo | 15/12 | 15/12 | vận hành |
 | PM-05 | [PM] Sơ đồ luồng nghiệp vụ To-Be: AI làm gì, người duyệt ở đâu | 15/12 | 16/12 | tài liệu |
 | PM-03 | [PM] Gửi 5 câu hỏi làm rõ đề cho BTC và theo dõi trả lời | 14/12 | 17/12 | vận hành |
 | PM-12 | [PM] Sơ đồ tuần tự (Sequence diagram) | 17/12 | 17/12 | tài liệu |
@@ -76,6 +77,23 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: Phụ lục C của đề (8 bước); docs/research/01-assignment.md; docs/research/09-market-research.md.
 ```
 
+## PM-13 · [PM] Backlog triển khai bốn tình huống demo
+
+- **Người phụ trách:** Quản lý dự án
+- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** vận hành
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Trước buổi họp 22:00 ngày 15/12, nhóm có danh sách việc đủ chi tiết để triển khai trọn bốn tình huống demo.
+Kết quả bàn giao: Backlog cho bốn tình huống ORD-00047, ORD-00373, ORD-02186 và ORD-02095: với mỗi tình huống, các việc cần làm từ nạp dữ liệu, dự báo, đối chiếu, xác định nguyên nhân đến đề xuất và phê duyệt, kèm người phụ trách.
+Tiêu chí nghiệm thu:
+- Mỗi tình huống có đủ các việc từ đầu đến cuối; mỗi việc có người phụ trách và tiêu chí nghiệm thu.
+- Backlog có trước 20:00 ngày 15/12.
+- Các việc trong backlog được đưa lên bảng sau buổi họp 22:00 ngày 15/12.
+Tài liệu tham khảo: docs/research/04-demo-situations.md; docs/proposal/architecture.md mục 8.4 và 11.
+```
+
 ## PM-05 · [PM] Sơ đồ luồng nghiệp vụ To-Be: AI làm gì, người duyệt ở đâu
 
 - **Người phụ trách:** Quản lý dự án
@@ -107,7 +125,7 @@ Tiêu chí nghiệm thu:
 - Cả 5 câu hỏi được gửi trước 15/12.
 - Ghi chú trong Dumper được cập nhật mỗi ngày từ 15/12 đến 17/12, ghi câu trả lời hoặc "chưa có trả lời".
 - Câu trả lời làm thay đổi quy tắc được báo cho hai kỹ sư trong ngày nhận được.
-Tài liệu tham khảo: Đề xuất giải pháp (docs/proposal/proposal.md), mục 15.
+Tài liệu tham khảo: Đề xuất giải pháp (docs/proposal/proposal.md), mục 15; issue GitHub #12: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/12.
 ```
 
 Việc nhỏ:
@@ -168,7 +186,7 @@ Tiêu chí nghiệm thu:
 - Thẻ Mục tiêu có nội dung ngay đầu mỗi tuần.
 - Mục tiêu tuần 2 được đặt trong ngày 14/12 và mục tiêu tuần 3 được đặt trong ngày 21/12, trước khi các việc của tuần đó được đánh dấu "Tính vào mục tiêu tuần này".
 - Các việc chính của tuần được đánh dấu ô "Tính vào mục tiêu tuần này".
-Tài liệu tham khảo: Hướng dẫn nhóm, mục 6 (đã có sẵn câu chữ cho từng tuần).
+Tài liệu tham khảo: Hướng dẫn nhóm, mục 6 (đã có sẵn câu chữ cho từng tuần); issue GitHub #11: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/11.
 ```
 
 Việc nhỏ:

@@ -23,7 +23,7 @@ Các tên nút và tên ô trong tài liệu này được chép từ nền tả
 | Sản phẩm và marketing | Chốt nhóm người dùng, wireframe bản đầu và bản cuối, phần thị trường và chỉ số của BRD, bảng điều khoản VPBank, mô hình tài chính, slide | [tasks/san-pham-marketing.md](tasks/san-pham-marketing.md) |
 | Phân tích nghiệp vụ (BA) | Bảng truy vết yêu cầu, các phần còn lại của BRD và ghép BRD, use case và user story, đối chiếu số liệu | [tasks/ba.md](tasks/ba.md) |
 
-Toàn bộ 51 việc nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-tasks.csv).
+Toàn bộ các việc (54 việc tính đến 14/12) nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-tasks.csv).
 
 ## 3. Thiết lập Space (làm một lần, ngày 14/12, theo đúng thứ tự)
 
@@ -42,7 +42,16 @@ Câu giới thiệu gợi ý: "5 braincells xây dựng Tiền Về, một AI ag
 
 ## 4. Việc trên bảng, và cách thêm việc mới
 
-Cả 51 việc trong các tờ việc đã được nhập lên bảng, mỗi việc có sẵn mô tả, người phụ trách, ngày bắt đầu, hạn, nhãn và việc nhỏ. Mỗi thành viên bấm **Của tôi** ở tab Việc để xem việc của mình, đọc lại mô tả, và báo PM nếu có điểm chưa đúng.
+Các việc trong các tờ việc đã được nhập lên bảng, mỗi việc có sẵn mô tả, người phụ trách, ngày bắt đầu, hạn, nhãn và việc nhỏ. Mỗi thành viên bấm **Của tôi** ở tab Việc để xem việc của mình, đọc lại mô tả, và báo PM nếu có điểm chưa đúng.
+
+### Khi cần một người khác làm việc gì đó
+
+Ngoài việc trên bảng, tạo thêm một issue trên GitHub và giao cho đúng người.
+
+- Tiêu đề issue dùng cùng thẻ vai trò như việc trên bảng, viết bằng tiếng Việt.
+- Nội dung ghi việc cần làm, vì sao cần, hạn và tiêu chí xong.
+- Issue ghi đường dẫn tới việc trên bảng; việc trên bảng ghi số và địa chỉ issue ở dòng "Tài liệu tham khảo".
+- Đóng issue không tự chuyển trạng thái việc trên bảng. Người phụ trách cập nhật cả hai nơi.
 
 ### Thêm một việc mới
 
