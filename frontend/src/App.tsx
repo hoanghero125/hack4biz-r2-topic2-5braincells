@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError, type ApiClient } from './api/client'
 import { guardSession } from './api/guard'
 import type { DemoUser, ErrorCode, Merchant, Meta } from './api/types'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useT } from './i18n'
+import { LanguageSwitch } from './layout/LanguageSwitch'
+import { BankShell } from './layout/BankShell'
 import { Shell } from './layout/Shell'
+import { BankScreen } from './screens/Bank'
 import { NotAvailable } from './screens/NotAvailable'
 import { OrdersScreen } from './screens/Orders'
 import { SignIn } from './screens/SignIn'
 import { SessionContext } from './session'
+
+const BANK_PATH = '/bank'
 
 type SessionState =
   | { status: 'loading' }
@@ -20,7 +25,10 @@ type SessionState =
 export function AppRoot({ client }: { client: ApiClient }) {
   const { t } = useT()
   const navigate = useNavigate()
-  const [state, setState] = useState<SessionState>({ status: 'loading' })
+  const { pathname } = useLocation()
+  // A visitor who opens the chooser has nothing to restore, so no session request is made (it would answer 401).
+  const [startedOnChooser] = useState(pathname === '/sign-in')
+  const [state, setState] = useState<SessionState>(startedOnChooser ? { status: 'out' } : { status: 'loading' })
   const [meta, setMeta] = useState<Meta | null>(null)
   const [signOutError, setSignOutError] = useState<ErrorCode | null>(null)
 
@@ -36,6 +44,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
   }, [client])
 
   useEffect(() => {
+    if (startedOnChooser) return
     let cancelled = false
     async function restore() {
       try {
@@ -50,7 +59,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
     return () => {
       cancelled = true
     }
-  }, [client])
+  }, [client, startedOnChooser])
 
   const signIn = useCallback(
     async (userId: string): Promise<boolean> => {
@@ -58,6 +67,10 @@ export function AppRoot({ client }: { client: ApiClient }) {
       setSignOutError(null)
       const { data } = await client.getMerchants()
       setState({ status: 'in', user, merchants: data })
+      if (user.role === 'BANK_STAFF') {
+        navigate(BANK_PATH, { replace: true })
+        return true
+      }
       const first = data[0]
       if (!first) return false
       navigate(`/merchants/${encodeURIComponent(first.merchantId)}/orders`, { replace: true })
@@ -88,23 +101,36 @@ export function AppRoot({ client }: { client: ApiClient }) {
   }, [navigate])
   const guarded = useMemo(() => guardSession(client, sessionLost), [client, sessionLost])
 
-  const session = useMemo(
-    () =>
-      state.status === 'in'
-        ? { client: guarded, user: state.user, merchants: state.merchants, meta, signOut, signOutError }
-        : null,
-    [guarded, state, meta, signOut, signOutError],
-  )
+  const session = useMemo(() => {
+    if (state.status === 'in') {
+      return { client: guarded, user: state.user, merchants: state.merchants, meta, signOut, signOutError }
+    }
+    // While the session is checked, a merchant address shows its frame (so the language switch stays in place).
+    if (state.status === 'loading') return { client: guarded, user: null, merchants: [], meta, signOut, signOutError }
+    return null
+  }, [guarded, state, meta, signOut, signOutError])
 
-  if (state.status === 'loading') {
+  if (state.status === 'loading' && !matchPath('/merchants/:merchantId/*', pathname)) {
     return (
-      <p role="status" className="p-6 text-muted">
-        {t.shell.loadingSession}
-      </p>
+      <div className="flex h-dvh flex-col">
+        <header className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-rule bg-sheet px-4 py-1.5">
+          <span className="text-[17px] font-semibold tracking-tight">{t.common.appName}</span>
+          <LanguageSwitch />
+        </header>
+        <p role="status" className="p-6 text-muted">
+          {t.shell.loadingSession}
+        </p>
+      </div>
     )
   }
 
-  const home = session?.merchants[0] ? `/merchants/${encodeURIComponent(session.merchants[0].merchantId)}/orders` : '/sign-in'
+  const isBank = session?.user?.role === 'BANK_STAFF'
+  const firstMerchant = session?.merchants[0]
+  const home = isBank
+    ? BANK_PATH
+    : firstMerchant
+      ? `/merchants/${encodeURIComponent(firstMerchant.merchantId)}/orders`
+      : '/sign-in'
 
   return (
     <ErrorBoundary>
@@ -114,9 +140,13 @@ export function AppRoot({ client }: { client: ApiClient }) {
         path="/merchants/:merchantId"
         element={
           session ? (
-            <SessionContext.Provider value={session}>
-              <Shell />
-            </SessionContext.Provider>
+            isBank ? (
+              <Navigate to={BANK_PATH} replace />
+            ) : (
+              <SessionContext.Provider value={session}>
+                <Shell />
+              </SessionContext.Provider>
+            )
           ) : (
             <Navigate to="/sign-in" replace />
           )
@@ -126,6 +156,24 @@ export function AppRoot({ client }: { client: ApiClient }) {
         <Route path="orders" element={<OrdersScreen />} />
         <Route path=":module" element={<NotAvailable />} />
       </Route>
+      <Route
+        path={BANK_PATH}
+        element={
+          session ? (
+            isBank ? (
+              <SessionContext.Provider value={session}>
+                <BankShell>
+                  <BankScreen />
+                </BankShell>
+              </SessionContext.Provider>
+            ) : (
+              <Navigate to={home} replace />
+            )
+          ) : (
+            <Navigate to="/sign-in" replace />
+          )
+        }
+      />
       <Route path="*" element={<Navigate to={home} replace />} />
     </Routes>
     </ErrorBoundary>

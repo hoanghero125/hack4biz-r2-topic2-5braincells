@@ -1,7 +1,7 @@
 // Shared helpers for the browser tests (fixture mode: the app answers from local sample data).
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
-import { FIXTURE_IDS, fixtureOrderDetails, fixtureUsers } from '../src/api/fixtures/data'
+import { FIXTURE_IDS, fixtureMerchants, fixtureOrderDetails, fixtureUsers } from '../src/api/fixtures/data'
 import { en } from '../src/i18n/en'
 import { vi } from '../src/i18n/vi'
 
@@ -13,10 +13,12 @@ export const SIZES = [
   { name: '390x844', width: 390, height: 844 },
 ] as const
 export const LANGS: Lang[] = ['vi', 'en']
-export type Surface = 'signIn' | 'orders' | 'orderPanel'
-export const SURFACES: Surface[] = ['signIn', 'orders', 'orderPanel']
+export type Surface = 'signIn' | 'orders' | 'orderPanel' | 'bank'
+export const SURFACES: Surface[] = ['signIn', 'orders', 'orderPanel', 'bank']
 
 const accountant = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.accountantUserId)!
+// The user of the bank role: the page they land on is a plain list of the merchants (route /bank).
+const bankUser = fixtureUsers.find((u) => u.role === 'BANK_STAFF')!
 export const merchantOrders = fixtureOrderDetails(FIXTURE_IDS.merchant1)
 
 export function fill(template: string, values: Record<string, string | number>): string {
@@ -53,7 +55,12 @@ export function panelLocator(page: Page, lang: Lang): Locator {
 export async function openSurface(page: Page, surface: Surface, lang: Lang) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: dict.vi.signIn.title })).toBeVisible()
-  if (surface !== 'signIn') {
+  if (surface === 'bank') {
+    await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: bankUser.displayName }) }).click()
+    await expect(page).toHaveURL(/\/bank$/)
+    await expect(page.getByRole('main')).toBeVisible()
+    await expect(page.getByRole('main')).toContainText(fixtureMerchants[0]!.tradeName)
+  } else if (surface !== 'signIn') {
     await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: accountant.displayName }) }).click()
     await expect(page.getByRole('table')).toBeVisible()
     await expect(page.getByRole('row')).toHaveCount(26)
@@ -64,6 +71,9 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
   }
   if (surface === 'signIn') {
     await expect(page.getByRole('heading', { name: dict[lang].signIn.title })).toBeVisible()
+  } else if (surface === 'bank') {
+    await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible()
+    await expect(page.getByRole('main')).toContainText(fixtureMerchants[0]!.tradeName)
   } else {
     await expect(page.getByRole('heading', { name: dict[lang].orders.title })).toBeVisible()
   }

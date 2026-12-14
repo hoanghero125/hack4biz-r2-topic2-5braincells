@@ -14,7 +14,7 @@ export function Shell() {
   const { t } = useT()
   const { merchantId } = useParams()
   const { pathname } = useLocation()
-  const { meta, signOutError } = useSession()
+  const { user, meta, signOutError } = useSession()
   const [menuOpen, setMenuOpen] = useState(false)
   const modal = useBelowLg()
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -62,7 +62,13 @@ export function Shell() {
         >
           {/* A screen that fails leaves the top bar and navigation working; moving to another address resets it. */}
           <ErrorBoundary key={pathname}>
-            <Outlet />
+            {user ? (
+              <Outlet />
+            ) : (
+              <p role="status" className="text-muted">
+                {t.shell.loadingSession}
+              </p>
+            )}
           </ErrorBoundary>
         </main>
       </div>

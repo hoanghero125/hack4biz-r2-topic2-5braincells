@@ -1,16 +1,33 @@
-import {
-  ERROR_CODES,
-  type DataList,
-  type DemoUser,
-  type ErrorBody,
-  type ErrorCode,
-  type Merchant,
-  type Meta,
-  type OrderDetail,
-  type OrdersQuery,
-  type OrderSummary,
-  type Paginated,
+import type {
+  DemoUser,
+  DemoUserList,
+  ErrorCode,
+  ErrorResponse,
+  MerchantList,
+  Meta,
+  OrderDetail,
+  OrdersQuery,
+  OrderSummaryPage,
+  RootCauseList,
 } from './types'
+
+/** Every code of the contract; a code added to the contract fails the type check until it is listed. */
+const KNOWN_ERROR_CODES: Record<ErrorCode, true> = {
+  NOT_SIGNED_IN: true,
+  FORBIDDEN_MERCHANT: true,
+  CONSENT_REQUIRED: true,
+  NOT_AN_APPROVER: true,
+  NOT_FOUND: true,
+  METHOD_NOT_ALLOWED: true,
+  INVALID_STATE: true,
+  SECOND_APPROVER_MUST_DIFFER: true,
+  ALREADY_DECIDED: true,
+  STALE_FINDING: true,
+  DETERMINATION_REQUIRED: true,
+  INVESTIGATION_IN_PROGRESS: true,
+  VALIDATION_ERROR: true,
+  INTERNAL: true,
+}
 
 /** Every non-2xx answer, a network failure and an unreadable body end up as this. */
 export class ApiError extends Error {
@@ -29,16 +46,18 @@ export class ApiError extends Error {
 
 export interface ApiClient {
   getMeta(): Promise<Meta>
-  getDemoUsers(): Promise<DataList<DemoUser>>
+  getDemoUsers(): Promise<DemoUserList>
   getSession(): Promise<DemoUser>
   signIn(userId: string): Promise<DemoUser>
   signOut(): Promise<void>
-  getMerchants(): Promise<DataList<Merchant>>
-  getOrders(merchantId: string, query: OrdersQuery): Promise<Paginated<OrderSummary>>
+  getMerchants(): Promise<MerchantList>
+  getOrders(merchantId: string, query: OrdersQuery): Promise<OrderSummaryPage>
   getOrder(merchantId: string, orderId: string): Promise<OrderDetail>
+  /** The catalogue of causes; asked once, and asked again only after a failure. */
+  getRootCauses(): Promise<RootCauseList>
 }
 
-function isErrorBody(value: unknown): value is ErrorBody {
+function isErrorBody(value: unknown): value is ErrorResponse {
   if (typeof value !== 'object' || value === null || !('error' in value)) return false
   const error = (value as { error: unknown }).error
   return (
@@ -53,6 +72,7 @@ const seg = encodeURIComponent
 
 /** The only module that calls `fetch`. */
 export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
+  let rootCauses: Promise<RootCauseList> | null = null
   async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     let response: Response
     try {
@@ -74,7 +94,7 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
     if (!response.ok) {
       if (isErrorBody(body)) {
         const { code, message, details } = body.error
-        const known = (ERROR_CODES as readonly string[]).includes(code)
+        const known = Object.hasOwn(KNOWN_ERROR_CODES, code)
         throw new ApiError(response.status, known ? code : 'INTERNAL', message, details ?? null)
       }
       throw new ApiError(response.status, 'INTERNAL', 'Unexpected response from the server')
@@ -87,7 +107,7 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
 
   return {
     getMeta: () => request<Meta>('/meta'),
-    getDemoUsers: () => request<DataList<DemoUser>>('/demo-users'),
+    getDemoUsers: () => request<DemoUserList>('/demo-users'),
     getSession: () => request<DemoUser>('/session'),
     signIn: (userId) =>
       request<DemoUser>('/session', {
@@ -96,18 +116,25 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
         body: JSON.stringify({ userId }),
       }),
     signOut: () => request<void>('/session', { method: 'DELETE' }),
-    getMerchants: () => request<DataList<Merchant>>('/merchants'),
+    getMerchants: () => request<MerchantList>('/merchants'),
     getOrders: (merchantId, query) => {
       const params = new URLSearchParams()
       for (const [key, value] of Object.entries(query)) {
         if (value !== undefined) params.set(key, String(value))
       }
       const qs = params.toString()
-      return request<Paginated<OrderSummary>>(
+      return request<OrderSummaryPage>(
         `/merchants/${seg(merchantId)}/orders${qs ? `?${qs}` : ''}`,
       )
     },
     getOrder: (merchantId, orderId) =>
       request<OrderDetail>(`/merchants/${seg(merchantId)}/orders/${seg(orderId)}`),
+    getRootCauses: () => {
+      rootCauses ??= request<RootCauseList>('/reference/root-causes').catch((e: unknown) => {
+        rootCauses = null
+        throw e
+      })
+      return rootCauses
+    },
   }
 }

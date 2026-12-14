@@ -7,14 +7,17 @@ export const orders = {
     caption: 'Danh sách đơn hàng, số tiền thực nhận theo hợp đồng và ngày tiền về dự kiến',
     columns: {
       orderId: 'Mã đơn hàng',
+      orderTime: 'Ngày đặt hàng',
       channel: 'Kênh bán',
       provider: 'Nhà cung cấp thanh toán',
       contractualNet: 'Thực nhận theo hợp đồng (VND)',
       expectedPayoutDate: 'Ngày tiền về dự kiến',
+      exposure: 'Số tiền chênh lệch (VND)',
       status: 'Trạng thái',
       blankReason: 'Lý do để trống',
       labels: 'Nhãn',
     },
+    heldForCustomer: 'giữ hộ khách hàng',
     emptyValueReason: 'Để trống: {reason}',
     openDetail: 'Xem chi tiết đơn hàng {orderId}',
   },
@@ -26,6 +29,8 @@ export const orders = {
     unknown: 'Chưa xác định',
     unknownHint: 'Chưa tính được hạn thanh toán cho đơn hàng này.',
     exception: 'Ngoại lệ',
+    notAssessed: 'Chưa đánh giá',
+    notAssessedHint: 'Chưa kiểm tra xem đơn hàng này có cần xử lý hay không.',
   },
   blankReasons: {
     NO_PAYMENT: {
@@ -68,7 +73,15 @@ export const orders = {
   labels: {
     ASSUMED_CARD_RAIL: {
       label: 'Giả định kênh thẻ',
-      explanation: 'Số liệu dựa trên giả định thanh toán qua kênh thẻ, chưa có xác nhận từ dữ liệu.',
+      explanation: 'Số tiền và ngày tiền về dự kiến đều dựa trên giả định thanh toán qua kênh thẻ, chưa có xác nhận từ dữ liệu.',
+    },
+    PROJECTION: {
+      label: 'Số liệu ước tính',
+      explanation: 'Khoản tiền đang được giữ lại nên số tiền và ngày này là ước tính theo cùng quy tắc, chưa phải số đã chốt.',
+    },
+    REPORTING_CONVENTION: {
+      label: 'Quy ước báo cáo',
+      explanation: 'Khoản chênh lệch của cả ngày được ghi vào một đơn hàng theo quy ước báo cáo của gói dữ liệu, không phải do riêng đơn này gây ra.',
     },
   } satisfies Record<Label, { label: string; explanation: string }>,
   filters: {
@@ -115,6 +128,8 @@ export const orders = {
     slaBusinessDays: 'Thời gian chi trả theo hợp đồng',
     businessDays: '{n} ngày làm việc',
     cutoffHour: 'Giờ chốt',
+    rootCause: 'Nguyên nhân',
+    unknownRootCause: 'Nguyên nhân khác',
     channel: 'Kênh bán',
     provider: 'Nhà cung cấp',
   },

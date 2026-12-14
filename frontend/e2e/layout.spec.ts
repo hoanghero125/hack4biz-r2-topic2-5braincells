@@ -163,7 +163,23 @@ for (const size of SIZES) {
           expect(await page.evaluate(findSmallTargets), 'small targets').toEqual([])
         })
 
-        if (surface !== 'signIn') {
+        if (surface === 'orders') {
+          test(`API AC-2 the order date column is visible, not clipped, and shows dd/MM/yyyy`, async ({ page }) => {
+            await openSurface(page, surface, lang)
+            const table = page.getByRole('table')
+            const sorted = table.getByRole('columnheader').and(page.locator('[aria-sort]')).first()
+            await expect(sorted, 'the column of the default sort is the order date').toBeVisible()
+            const index = await table.getByRole('columnheader').evaluateAll((hs) => hs.findIndex((h) => h.hasAttribute('aria-sort')))
+            expect(index).toBeGreaterThanOrEqual(0)
+            const cells = await table.getByRole('row').locator(`td:nth-child(${index + 1})`).allInnerTexts()
+            expect(cells.length).toBeGreaterThan(0)
+            for (const text of cells) expect(text.trim()).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
+            const unclipped = await sorted.evaluate((h) => [...h.querySelectorAll('*'), h].every((e) => e.scrollWidth <= e.clientWidth + 1))
+            expect(unclipped, 'the header text is not cut off').toBe(true)
+          })
+        }
+
+        if (surface !== 'signIn' && surface !== 'bank') {
           test(`AC-8 the table scrolls inside its own area when it is wider than the screen`, async ({ page }) => {
             await openSurface(page, surface, lang)
             const m = (await page.evaluate(measureTable))!

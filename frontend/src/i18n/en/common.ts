@@ -25,6 +25,7 @@ export const common: typeof vi = {
     CONSENT_REQUIRED: 'The business has not agreed to share this data.',
     NOT_AN_APPROVER: 'You are not allowed to approve.',
     NOT_FOUND: 'The requested data was not found.',
+    METHOD_NOT_ALLOWED: 'This action is not supported.',
     INVALID_STATE: 'This action no longer fits the current state.',
     SECOND_APPROVER_MUST_DIFFER: 'The second approver must be a different person from the first.',
     ALREADY_DECIDED: 'This proposal has already been decided.',

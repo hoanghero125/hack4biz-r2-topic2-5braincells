@@ -16,7 +16,6 @@ export const shell = {
   },
   topBar: {
     merchant: 'Doanh nghiệp',
-    merchantSwitch: 'Chọn doanh nghiệp',
     signOut: 'Đăng xuất',
     signOutFailed: 'Chưa đăng xuất được.',
   },

@@ -1,10 +1,15 @@
-"""AC-1, AC-8 (the script), AC-11: repository layout and text checks. No data needed."""
+"""AC-1, AC-8 (the script), AC-11: repository layout and text checks. No data needed.
+
+The tests named `test_front_end_ac*` check the criteria for running the front end on the real API
+(cited there as "front end AC-n"), so they cannot be confused with AC-1 to AC-11 above.
+"""
 
 import json
 import re
 import subprocess
 import sys
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -147,3 +152,134 @@ def test_ac11_readme_says_how_to_regenerate_the_openapi_file() -> None:
     section = api_section()
     assert "npm run gen:api" in section
     assert "docs/api/openapi.json" in section
+
+
+# --- front end on the real API ----------------------------------------------------------------
+
+
+def hides_a_failure(command: str) -> bool:
+    """`||` and `;` let a later step turn a failing backend command into a pass."""
+    return "||" in command or ";" in command
+
+
+def test_front_end_ac7_the_four_original_scripts_have_no_or_and_no_semicolon() -> None:
+    current = scripts()
+    for name in ORIGINAL_SCRIPTS:
+        assert not hides_a_failure(current[name]), (
+            f"{name} must not contain '||' or ';': {current[name]}"
+        )
+
+
+def test_front_end_ac7_the_rule_rejects_what_the_earlier_check_let_through() -> None:
+    base = ORIGINAL_SCRIPTS["test"]
+    assert hides_a_failure(f"{base} && npm --prefix frontend test || true")
+    assert hides_a_failure(f"{base} && exit 0; exit 0")
+    assert hides_a_failure(f"{base} ; true")
+    assert not hides_a_failure(f"{base} && npm --prefix frontend test")
+
+
+def test_front_end_ac10_uv_ignores_releases_newer_than_the_cooldown_date() -> None:
+    project = tomllib.loads(read(BACKEND / "pyproject.toml"))
+    assert project["tool"]["uv"]["exclude-newer"] == "2026-12-08T00:00:00Z"
+
+
+def test_front_end_ac10_nothing_in_the_lock_file_is_newer_than_the_cooldown_date() -> None:
+    limit = datetime(2026, 12, 8, tzinfo=UTC)
+    lock = read(BACKEND / "uv.lock")
+    stamps = re.findall(r'upload-time\s*=\s*"([^"]+)"', lock)
+    assert len(stamps) > 10, "the lock file records upload times"
+    too_new = [s for s in stamps if datetime.fromisoformat(s.replace("Z", "+00:00")) >= limit]
+    assert too_new == []
+
+
+def test_front_end_ac10_the_lock_file_records_the_option_when_it_records_options() -> None:
+    lock = read(BACKEND / "uv.lock")
+    match = re.search(r'exclude-newer\s*=\s*"([^"]+)"', lock)
+    if match is not None:
+        assert match.group(1) == "2026-12-08T00:00:00Z"
+
+
+def readme_text() -> str:
+    return read(ROOT / "README.md")
+
+
+def readme_section(heading: str) -> str:
+    parts = re.split(r"^#{1,6} +", readme_text(), flags=re.MULTILINE)
+    found = [p for p in parts[1:] if p.splitlines()[0].strip().lower() == heading.lower()]
+    assert found, f"README has no section named {heading!r}"
+    return found[0]
+
+
+def test_front_end_ac8_the_status_line_says_the_api_and_the_web_app_exist() -> None:
+    status = next(line for line in readme_text().splitlines() if line.startswith("- **Status:**"))
+    lowered = status.lower()
+    assert "engine" in lowered
+    assert "api" in lowered
+    assert "web app" in lowered or "front end" in lowered
+
+
+def test_front_end_ac8_nothing_is_called_not_built_yet_beyond_the_status_line() -> None:
+    lines = [line for line in readme_text().splitlines() if not line.startswith("- **Status:**")]
+    assert [
+        line for line in lines if re.search(r"not (been )?built( yet)?", line, re.IGNORECASE)
+    ] == []
+    assert not re.search(r"does not read\s+`?\.env", readme_text(), re.IGNORECASE)
+
+
+def test_front_end_ac8_what_is_here_lists_the_engine_the_api_and_the_web_app() -> None:
+    section = readme_section("What is here")
+    assert "backend/" in section
+    assert "frontend/" in section
+    lowered = section.lower()
+    assert "engine" in lowered
+    assert re.search(r"\bapi\b", lowered)
+    assert "web app" in lowered or "front end" in lowered
+
+
+def test_front_end_ac8_the_readme_names_the_type_generation_and_the_smoke_commands() -> None:
+    text = readme_text()
+    assert "npm run gen:api" in text
+    assert "npm --prefix frontend run test:smoke" in text
+
+
+def test_front_end_ac8_the_front_end_section_covers_the_real_api() -> None:
+    section = readme_section("Front end")
+    assert "npm run dev:api" in section
+    assert "npm run dev:web" in section
+    assert "test:smoke" in section
+
+
+def says_the_environment_wins(text: str) -> bool:
+    sentences = re.split(r"(?<=[.!?])\s+|\n", text.lower())
+    return any(
+        "environment" in sentence
+        and re.search(r"\bwins?\b|precedence|overrid|already (set|in)", sentence)
+        for sentence in sentences
+    )
+
+
+def says_the_env_file_is_read(text: str) -> bool:
+    sentences = re.split(r"(?<=[.!?])\s+|\n", text.lower())
+    return any(
+        ".env" in sentence and re.search(r"\breads?\b|\bloads?\b", sentence)
+        for sentence in sentences
+    )
+
+
+def test_front_end_ac9_the_readme_says_the_env_file_is_read_and_the_environment_wins() -> None:
+    text = readme_text()
+    assert says_the_env_file_is_read(text), "README says the .env file is read"
+    assert says_the_environment_wins(text), "README says a variable already in the environment wins"
+
+
+def test_front_end_ac9_the_env_example_says_the_file_is_read_and_the_environment_wins() -> None:
+    text = read(ROOT / ".env.example")
+    assert says_the_env_file_is_read(text), ".env.example says the .env file is read"
+    assert says_the_environment_wins(text), ".env.example says the environment wins"
+    for key in ("MRA_DATA_DIR", "ANTHROPIC_API_KEY", "MRA_SESSION_SECRET"):
+        assert key in text
+
+
+def test_front_end_ac9_the_env_file_is_not_committed() -> None:
+    ignore = read(ROOT / ".gitignore")
+    assert re.search(r"^\.env\s*$", ignore, re.MULTILINE)

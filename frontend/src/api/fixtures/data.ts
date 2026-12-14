@@ -1,4 +1,5 @@
 // Sample data for running the front end without the API. Every sample id in the project lives here.
+// Every object is typed against the generated contract types, so a renamed field fails the type check.
 import type {
   BlankReason,
   DemoUser,
@@ -8,6 +9,7 @@ import type {
   Meta,
   OrderDetail,
   OrderSummary,
+  RootCause,
 } from '../types'
 
 const MERCHANT_1 = 'FXT-MER-001'
@@ -24,23 +26,82 @@ export const fixtureMeta: Meta = {
   rulesVersion: 'fixtures-0',
   runId: 'FXT-RUN-001',
   cutoffDate: '2026-12-10',
-  dataChecksum: 'fixtures',
-  commit: 'fixtures',
-  source: 'SAMPLE',
+  dataChecksum: null,
+  commit: null,
+  dataSource: 'SAMPLE',
 }
 
+/** A few causes of the API's own catalogue; every cause an order below carries is in this list. */
+export const fixtureRootCauses: RootCause[] = [
+  { code: 'NONE', nameVi: 'Khớp', nameEn: 'Matched', isException: false, difficulty: 'n/a', lossStage: 'none', defaultOwner: null },
+  {
+    code: 'IN_TRANSIT',
+    nameVi: 'Tiền đang trong hạn quyết toán',
+    nameEn: 'Money inside its settlement window',
+    isException: false,
+    difficulty: 'n/a',
+    lossStage: 'in_transit',
+    defaultOwner: null,
+  },
+  {
+    code: 'FEE_NOT_ACCRUED',
+    nameVi: 'Chưa hạch toán phí cổng',
+    nameEn: 'Gateway fee not booked',
+    isException: true,
+    difficulty: 'easy',
+    lossStage: 'accounting',
+    defaultOwner: 'merchant_finance',
+  },
+  {
+    code: 'FEE_OVERCHARGE',
+    nameVi: 'Phí cao hơn hợp đồng',
+    nameEn: 'Fee above the contract',
+    isException: true,
+    difficulty: 'medium',
+    lossStage: 'at_risk',
+    defaultOwner: 'payment_ops',
+  },
+  {
+    code: 'SETTLEMENT_LATE',
+    nameVi: 'Payout quá hạn',
+    nameEn: 'Payout overdue',
+    isException: true,
+    difficulty: 'medium',
+    lossStage: 'at_risk',
+    defaultOwner: 'payment_ops',
+  },
+]
+
 export const fixtureMerchants: Merchant[] = [
-  { merchantId: MERCHANT_1, name: 'Công ty TNHH Bán lẻ Sao Mai' },
-  { merchantId: MERCHANT_2, name: 'Hộ kinh doanh Nhà Xanh' },
-  { merchantId: MERCHANT_3, name: 'Công ty Cổ phần Thương mại Đông Hải' },
+  {
+    merchantId: MERCHANT_1,
+    tradeName: 'Công ty TNHH Bán lẻ Sao Mai',
+    businessType: 'COMPANY',
+    channels: ['WEBSITE', 'MOBILE_APP', 'MARKETPLACE_A'],
+    sharedWithBank: true,
+  },
+  {
+    merchantId: MERCHANT_2,
+    tradeName: 'Hộ kinh doanh Nhà Xanh',
+    businessType: 'HOUSEHOLD',
+    channels: ['WEBSITE'],
+    sharedWithBank: false,
+  },
+  {
+    merchantId: MERCHANT_3,
+    tradeName: 'Công ty Cổ phần Thương mại Đông Hải',
+    businessType: 'COMPANY',
+    channels: ['MARKETPLACE_A'],
+    sharedWithBank: true,
+  },
 ]
 
 export const fixtureUsers: DemoUser[] = [
-  { userId: 'FXT-USR-OWNER', displayName: 'Nguyễn Thị Lan', role: 'MERCHANT_OWNER', merchantIds: [MERCHANT_1] },
-  { userId: 'FXT-USR-ACCT', displayName: 'Trần Văn Minh', role: 'MERCHANT_ACCOUNTANT', merchantIds: [MERCHANT_1] },
-  { userId: 'FXT-USR-SECOND', displayName: 'Lê Hoàng Anh', role: 'SECOND_APPROVER', merchantIds: [MERCHANT_2] },
-  { userId: 'FXT-USR-ACCT2', displayName: 'Phạm Thu Hà', role: 'MERCHANT_ACCOUNTANT', merchantIds: [MERCHANT_2, MERCHANT_3] },
-  { userId: 'FXT-USR-BANK', displayName: 'Đỗ Quang Huy', role: 'BANK_STAFF', merchantIds: [] },
+  { userId: 'FXT-USR-OWNER', displayName: 'Nguyễn Thị Lan', role: 'MERCHANT_OWNER', merchantId: MERCHANT_1 },
+  { userId: 'FXT-USR-ACCT', displayName: 'Trần Văn Minh', role: 'MERCHANT_ACCOUNTANT', merchantId: MERCHANT_1 },
+  { userId: 'FXT-USR-SECOND', displayName: 'Lê Hoàng Anh', role: 'SECOND_APPROVER', merchantId: MERCHANT_2 },
+  { userId: 'FXT-USR-ACCT2', displayName: 'Phạm Thu Hà', role: 'MERCHANT_ACCOUNTANT', merchantId: MERCHANT_3 },
+  { userId: 'FXT-USR-BANK', displayName: 'Đỗ Quang Huy', role: 'BANK_STAFF', merchantId: null },
 ]
 
 const CHANNELS = ['WEBSITE', 'MOBILE_APP', 'MARKETPLACE_A', LONG_CHANNEL]
@@ -59,6 +120,8 @@ const SPECIAL_BLANKS: Record<number, BlankReason> = {
   7: 'SHARED_REFERENCE',
 }
 const BLANK_EXCEPTIONS = new Set([1, 6])
+/** Orders the rules have not assessed yet: `isException` is null, as it is for every order in engine mode. */
+const NOT_ASSESSED = new Set([16])
 
 function orderId(n: number): string {
   return `FXT-ORD-${String(n).padStart(4, '0')}`
@@ -91,6 +154,12 @@ function nextBusinessDay(isoDate: string): string {
   return date
 }
 
+/** Order time rises with the order number, so the default sort by order time lists the orders in numeric order. */
+function orderTimeOf(n: number): string {
+  const hour = n % 2 === 0 ? '08' : '14'
+  return `${addDays('2026-10-01', Math.floor(n / 2))}T${hour}:${String(5 + (n % 50)).padStart(2, '0')}:00+07:00`
+}
+
 interface Spec {
   merchantId: string
   n: number
@@ -106,31 +175,33 @@ function build({ n }: Spec): OrderDetail {
 
   const base: OrderSummary = {
     orderId: orderId(n),
+    orderTime: orderTimeOf(n),
     channel,
     provider: blank === 'AWAITING_DELIVERY' ? null : provider,
-    capturePaymentId: null,
-    contractId: null,
-    fees: null,
     contractualNetVnd: null,
     expectedPayoutDate: null,
     graceEnds: null,
     insideWindow: null,
-    reason: blank,
+    blankReason: blank,
     labels: [],
-    isException: BLANK_EXCEPTIONS.has(n),
-    primaryCause: BLANK_EXCEPTIONS.has(n) ? 'MISSING_EVIDENCE' : null,
-    differenceType: BLANK_EXCEPTIONS.has(n) ? 'UNDETERMINED' : null,
+    isException: NOT_ASSESSED.has(n) ? null : BLANK_EXCEPTIONS.has(n),
+    rootCause: BLANK_EXCEPTIONS.has(n) ? 'FEE_NOT_ACCRUED' : null,
+    differenceType: BLANK_EXCEPTIONS.has(n) ? 'BOOKKEEPING' : null,
     exposureVnd: null,
   }
+  const noLinks = { findings: [], moneyPosition: null, evidence: [], relatedOrderIds: [], latestInvestigation: null, proposal: null }
 
   if (blank !== null) {
     return {
       ...base,
+      ...noLinks,
+      contractId: null,
       capturePaymentId: blank === 'NO_PAYMENT' || blank === 'NO_CAPTURE' ? null : `FXT-PAY-${n}`,
+      fees: null,
       clockStartedAt: null,
       baseDay: null,
-      baseDayMovedForCutoff: false,
-      baseDayMovedForNonBusinessDay: false,
+      baseDayMovedByCutoff: null,
+      baseDayMovedByNonBusinessDay: null,
       slaBusinessDays: null,
       cutoffHour: null,
     }
@@ -163,12 +234,12 @@ function build({ n }: Spec): OrderDetail {
   }
   const net = gross - fees.processingFeeVnd - fees.commissionVnd - fees.payoutDeductionVnd
   const labels: Label[] = n === 8 || n === 9 || n % 9 === 4 ? ['ASSUMED_CARD_RAIL'] : []
-  const isException = !insideWindow && n % 4 === 1
+  const exceptionFlag = !insideWindow && n % 4 === 1
+  const isException = NOT_ASSESSED.has(n) ? null : exceptionFlag
 
   return {
     ...base,
     capturePaymentId: `FXT-PAY-${n}`,
-    contractId: `FXT-CON-${(n % 3) + 1}`,
     fees,
     contractualNetVnd: net,
     expectedPayoutDate,
@@ -176,13 +247,15 @@ function build({ n }: Spec): OrderDetail {
     insideWindow,
     labels,
     isException,
-    primaryCause: isException ? (n % 2 === 0 ? 'UNDERPAID' : 'NO_PAYOUT_RECEIVED') : null,
-    differenceType: isException ? (n % 2 === 0 ? 'SHORT_PAID' : 'NOT_PAID') : null,
-    exposureVnd: isException ? Math.floor(net / 10) + 1_000 : null,
+    rootCause: NOT_ASSESSED.has(n) ? null : exceptionFlag ? (n % 2 === 0 ? 'FEE_OVERCHARGE' : 'SETTLEMENT_LATE') : insideWindow ? 'IN_TRANSIT' : 'NONE',
+    differenceType: exceptionFlag ? (n % 2 === 0 ? 'LOSS' : 'DELAY') : null,
+    exposureVnd: exceptionFlag ? Math.floor(net / 10) + 1_000 : null,
+    ...noLinks,
+    contractId: `FXT-CON-${(n % 3) + 1}`,
     clockStartedAt,
     baseDay,
-    baseDayMovedForCutoff: movedForCutoff,
-    baseDayMovedForNonBusinessDay: movedForWeekend,
+    baseDayMovedByCutoff: movedForCutoff,
+    baseDayMovedByNonBusinessDay: movedForWeekend,
     slaBusinessDays: sla,
     cutoffHour,
   }
@@ -204,8 +277,28 @@ export function fixtureOrderDetails(merchantId: string): OrderDetail[] {
   return detailsByMerchant.get(merchantId) ?? []
 }
 
+/** A list row: the detail without the fields only the detail route carries. */
+export function toSummary(order: OrderDetail): OrderSummary {
+  return {
+    orderId: order.orderId,
+    orderTime: order.orderTime,
+    channel: order.channel,
+    provider: order.provider,
+    contractualNetVnd: order.contractualNetVnd,
+    expectedPayoutDate: order.expectedPayoutDate,
+    graceEnds: order.graceEnds,
+    insideWindow: order.insideWindow,
+    blankReason: order.blankReason,
+    labels: order.labels,
+    rootCause: order.rootCause,
+    differenceType: order.differenceType,
+    exposureVnd: order.exposureVnd,
+    isException: order.isException,
+  }
+}
+
 /** Every order of every merchant, as list rows. */
-export const fixtureOrders: OrderSummary[] = [...detailsByMerchant.values()].flat()
+export const fixtureOrders: OrderSummary[] = [...detailsByMerchant.values()].flat().map(toSummary)
 
 const ids1 = fixtureOrderDetails(MERCHANT_1).map((o) => o.orderId)
 
@@ -235,4 +328,5 @@ export const FIXTURE_IDS = {
   movedForBothOrderId: orderId(13),
   inWindowOrderId: orderId(14),
   exceptionOrderId: orderId(13),
+  notAssessedOrderId: orderId(16),
 }

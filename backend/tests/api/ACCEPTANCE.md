@@ -22,4 +22,13 @@ The API runs in one of two modes. In SAMPLE mode (`create_app(None)`) every rout
 - **AC-10 No personal data.** No response and no model has a field for a buyer or payer name, phone number, e-mail, address, account number, memo or free text from the data. No sample id appears in product source outside `api/sample_data.py`, and no id has the shape of a data package id.
 - **AC-11 README.** The README has a section on running the API (`npm run dev:api` or `npm start`), on `MRA_SESSION_SECRET`, and on regenerating the OpenAPI file with `npm run gen:api`.
 
+## Front end on the real API (checked in `test_ac_repo.py` and `backend/tests/test_env_file.py`)
+
+These are the criteria for running the front end on the real API; the tests cite them as "front end AC-n" so they are not mixed up with AC-1 to AC-11 above.
+
+- **Front end AC-7 Root scripts.** The four original root scripts (`setup`, `test`, `lint`, `check`) contain neither `||` nor `;`, so an appended step cannot hide a failing backend command.
+- **Front end AC-8 README.** The status line and the "What is here" table say the engine, the API and the web app exist; nothing outside the status line says something is not built yet; the README names `npm run gen:api` and `npm --prefix frontend run test:smoke`.
+- **Front end AC-9 `.env`.** `mra.env.load_env_file` reads `KEY=value` lines from the `.env` file at the repository root (comments and blank lines skipped, whitespace stripped, one pair of matching quotes removed); a variable already in the environment wins; a missing file does nothing; no value is printed or logged. `mra.cli.main` and the API app factory call it. The README and `.env.example` say so. No new runtime dependency.
+- **Front end AC-10 Dependency cooldown.** `backend/pyproject.toml` has `[tool.uv] exclude-newer = "2026-12-08T00:00:00Z"` and every `upload-time` in `backend/uv.lock` is before that instant.
+
 Out of scope: matching, causes, measures from the data, the workflow store (routes for proposals, approvals, consents and audit answer from the sample only), the agent, any screen.

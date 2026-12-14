@@ -1,14 +1,9 @@
-import { fixtureMerchants, fixtureMeta, fixtureOrderDetails, fixtureUsers } from './data'
-import type { DemoUser, ErrorBody, ErrorCode, OrderSummary } from '../types'
+import { fixtureMerchants, fixtureMeta, fixtureOrderDetails, fixtureRootCauses, fixtureUsers, toSummary } from './data'
+import type { DemoUser, ErrorCode, ErrorResponse, OrderSortBy, OrderSummary, SortOrder } from '../types'
 
-const SORT_KEYS = [
-  'orderId',
-  'channel',
-  'provider',
-  'contractualNetVnd',
-  'expectedPayoutDate',
-  'exposureVnd',
-] as const
+// Typed against the contract, so a sort value the contract adds or drops fails the type check.
+const SORT_KEYS: Record<OrderSortBy, true> = { orderTime: true, expectedPayoutDate: true, contractualNetVnd: true, exposureVnd: true }
+const SORT_ORDERS: Record<SortOrder, true> = { ASC: true, DESC: true }
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -18,7 +13,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 function fail(status: number, code: ErrorCode, message: string, details: unknown = null): Response {
-  const body: ErrorBody = { error: { code, message, details } }
+  const body: ErrorResponse = { error: { code, message, details } }
   return json(body, status)
 }
 
@@ -74,18 +69,24 @@ export function createFixtureFetch(): typeof fetch {
     if (method !== 'GET') return fail(404, 'NOT_FOUND', 'No such route')
 
     const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
+    if (path === '/api/reference/root-causes') {
+      return signedIn ? json({ data: fixtureRootCauses }) : fail(401, 'NOT_SIGNED_IN', 'Not signed in')
+    }
     const isMerchants = parts[0] === 'api' && parts[1] === 'merchants'
     if (!isMerchants) return fail(404, 'NOT_FOUND', 'No such route')
 
     if (!signedIn) return fail(401, 'NOT_SIGNED_IN', 'Not signed in')
 
     if (parts.length === 2) {
-      const data = fixtureMerchants.filter((m) => signedIn?.merchantIds.includes(m.merchantId))
+      // A bank user sees the merchants that have shared with the bank; a merchant user sees their own.
+      const mine = signedIn.merchantId
+      const data =
+        mine === null ? fixtureMerchants.filter((m) => m.sharedWithBank) : fixtureMerchants.filter((m) => m.merchantId === mine)
       return json({ data })
     }
 
     const merchantId = parts[2] as string
-    if (!signedIn.merchantIds.includes(merchantId)) {
+    if (signedIn.merchantId !== merchantId) {
       return fail(403, 'FORBIDDEN_MERCHANT', 'This merchant is not open to you')
     }
     const orders = fixtureOrderDetails(merchantId)
@@ -94,19 +95,19 @@ export function createFixtureFetch(): typeof fetch {
       const q = url.searchParams
       const page = positiveInt(q.get('page'), 1)
       const pageSize = positiveInt(q.get('pageSize'), 25)
-      const sortBy = q.get('sortBy') ?? 'orderId'
-      const sortOrder = q.get('sortOrder') ?? 'asc'
+      const sortBy = q.get('sortBy') ?? 'orderTime'
+      const sortOrder = q.get('sortOrder') ?? 'ASC'
       const isException = q.get('isException')
 
       if (page === null) return fail(422, 'VALIDATION_ERROR', 'page must be 1 or more', { field: 'page' })
       if (pageSize === null || pageSize > 100) {
         return fail(422, 'VALIDATION_ERROR', 'pageSize must be from 1 to 100', { field: 'pageSize' })
       }
-      if (!(SORT_KEYS as readonly string[]).includes(sortBy)) {
+      if (!Object.hasOwn(SORT_KEYS, sortBy)) {
         return fail(422, 'VALIDATION_ERROR', 'Unknown sortBy', { field: 'sortBy' })
       }
-      if (sortOrder !== 'asc' && sortOrder !== 'desc') {
-        return fail(422, 'VALIDATION_ERROR', 'sortOrder must be asc or desc', { field: 'sortOrder' })
+      if (!Object.hasOwn(SORT_ORDERS, sortOrder)) {
+        return fail(422, 'VALIDATION_ERROR', 'sortOrder must be ASC or DESC', { field: 'sortOrder' })
       }
       if (isException !== null && isException !== 'true' && isException !== 'false') {
         return fail(422, 'VALIDATION_ERROR', 'isException must be true or false', { field: 'isException' })
@@ -114,9 +115,10 @@ export function createFixtureFetch(): typeof fetch {
 
       const channel = q.get('channel')
       const provider = q.get('provider')
-      const key = sortBy as (typeof SORT_KEYS)[number]
-      const sign = sortOrder === 'asc' ? 1 : -1
+      const key = sortBy as OrderSortBy
+      const sign = sortOrder === 'ASC' ? 1 : -1
       const rows: OrderSummary[] = orders
+        .map(toSummary)
         .filter((o) => channel === null || o.channel === channel)
         .filter((o) => provider === null || o.provider === provider)
         .filter((o) => isException === null || o.isException === (isException === 'true'))

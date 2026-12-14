@@ -25,6 +25,7 @@ export const common = {
     CONSENT_REQUIRED: 'Doanh nghiệp chưa đồng ý chia sẻ dữ liệu này.',
     NOT_AN_APPROVER: 'Bạn không có quyền phê duyệt.',
     NOT_FOUND: 'Không tìm thấy dữ liệu được yêu cầu.',
+    METHOD_NOT_ALLOWED: 'Thao tác này không được hỗ trợ.',
     INVALID_STATE: 'Thao tác này không còn phù hợp với trạng thái hiện tại.',
     SECOND_APPROVER_MUST_DIFFER: 'Người phê duyệt thứ hai phải khác người phê duyệt thứ nhất.',
     ALREADY_DECIDED: 'Đề xuất này đã được quyết định.',

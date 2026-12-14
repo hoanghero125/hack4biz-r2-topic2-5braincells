@@ -1,7 +1,8 @@
+import { bank } from './bank'
 import { common } from './common'
 import { notAvailable } from './notAvailable'
 import { orders } from './orders'
 import { shell } from './shell'
 import { signIn } from './signIn'
 
-export const vi = { common, shell, signIn, orders, notAvailable }
+export const vi = { common, bank, shell, signIn, orders, notAvailable }

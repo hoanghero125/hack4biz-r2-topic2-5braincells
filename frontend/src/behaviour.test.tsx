@@ -121,22 +121,6 @@ describe('retry', () => {
 })
 
 describe('top bar', () => {
-  it('never offers an empty merchant option for an address the user may not open', async () => {
-    await setup({ path: `/merchants/${FIXTURE_IDS.merchant1}/orders`, signedInAs: FIXTURE_IDS.otherAccountantUserId })
-    const select = await screen.findByRole('combobox', { name: t.shell.topBar.merchantSwitch })
-    expect(within(select).queryByRole('option', { name: t.common.emptyValue })).not.toBeInTheDocument()
-  })
-
-  it('keeps the current module when the merchant changes', async () => {
-    const h = await setup({
-      path: `/merchants/${FIXTURE_IDS.merchant2}/matching`,
-      signedInAs: FIXTURE_IDS.otherAccountantUserId,
-    })
-    const select = await screen.findByRole('combobox', { name: t.shell.topBar.merchantSwitch })
-    await h.user.selectOptions(select, FIXTURE_IDS.merchant3)
-    await waitFor(() => expect(h.pathname()).toBe(`/merchants/${FIXTURE_IDS.merchant3}/matching`))
-  })
-
   it('shows the data cut-off date', async () => {
     await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     expect(await screen.findByText(t.shell.aiBanner.dataCutoff, { exact: false })).toHaveTextContent('10/12/2026')
@@ -144,11 +128,31 @@ describe('top bar', () => {
 })
 
 describe('sign-in', () => {
-  it('tells a user with no merchant so, and stays on the chooser (bank staff)', async () => {
-    const h = await setup({ path: '/sign-in' })
-    await signInViaChooser(h, FIXTURE_IDS.bankUserId)
+  it('tells a merchant user with no merchant so, and stays on the chooser', async () => {
+    const h = await setup({
+      path: '/sign-in',
+      intercept: (c) =>
+        c.method === 'GET' && c.path === '/api/merchants'
+          ? new Response(JSON.stringify({ data: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+          : undefined,
+    })
+    await signInViaChooser(h, ACCOUNTANT)
     expect(await screen.findByText(t.signIn.noMerchant)).toBeInTheDocument()
     expect(h.pathname()).toBe('/sign-in')
+  })
+
+  it('sends bank staff to the merchants page, not to a merchant', async () => {
+    const h = await setup({ path: '/sign-in' })
+    await signInViaChooser(h, FIXTURE_IDS.bankUserId)
+    await waitFor(() => expect(h.pathname()).toBe('/bank'))
+    expect(await screen.findByRole('heading', { level: 1, name: t.bank.title })).toBeInTheDocument()
+    expect(h.calls.some((c) => /\/orders/.test(c.path))).toBe(false)
+  })
+
+  it('sends a bank user who opens a merchant address to the merchants page', async () => {
+    const h = await setup({ path: ORDERS_PATH, signedInAs: FIXTURE_IDS.bankUserId })
+    await waitFor(() => expect(h.pathname()).toBe('/bank'))
+    expect(h.calls.some((c) => /\/orders/.test(c.path))).toBe(false)
   })
 
   it('announces the role of each user as the button description', async () => {

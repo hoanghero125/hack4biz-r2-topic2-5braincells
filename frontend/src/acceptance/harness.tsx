@@ -7,7 +7,6 @@ import { AppRoot } from '../App'
 import { createApiClient } from '../api/client'
 import { createFixtureFetch } from '../api/fixtures/fetch'
 import { fixtureMerchants, fixtureOrderDetails, fixtureUsers } from '../api/fixtures/data'
-import type { OrderDetail } from '../api/types'
 import { LanguageProvider, interpolate, type Language } from '../i18n'
 import { en } from '../i18n/en'
 import { vi } from '../i18n/vi'
@@ -98,14 +97,14 @@ export const ORDERS_PATH = `/merchants/${M1}/orders`
 export const ACCOUNTANT = 'FXT-USR-ACCT'
 
 export function merchantName(id: string): string {
-  return fixtureMerchants.find((m) => m.merchantId === id)?.name ?? ''
+  return fixtureMerchants.find((m) => m.merchantId === id)?.tradeName ?? ''
 }
 export function user(id: string) {
   const found = fixtureUsers.find((u) => u.userId === id)
   if (!found) throw new Error(`no fixture user ${id}`)
   return found
 }
-export function order(merchantId: string, orderId: string): OrderDetail {
+export function order(merchantId: string, orderId: string): ReturnType<typeof fixtureOrderDetails>[number] {
   const found = fixtureOrderDetails(merchantId).find((o) => o.orderId === orderId)
   if (!found) throw new Error(`no fixture order ${orderId}`)
   return found

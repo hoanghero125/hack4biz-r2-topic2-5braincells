@@ -8,7 +8,7 @@ import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
 import { Select, TextField } from '../components/Select'
 import { TableScroll, Th } from '../components/Table'
-import { formatDate, formatVnd } from '../format'
+import { formatDate, formatTimestampDate, formatVnd } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { useSession } from '../session'
@@ -33,8 +33,8 @@ const INITIAL: Query = {
   isException: '',
   page: 1,
   pageSize: 25,
-  sortBy: 'orderId',
-  sortOrder: 'asc',
+  sortBy: 'orderTime',
+  sortOrder: 'ASC',
 }
 
 const PAGE_SIZES = [25, 50, 100]
@@ -111,11 +111,11 @@ function OrdersView({ merchantId }: { merchantId: string }) {
     setQuery((q) => ({
       ...q,
       sortBy: column,
-      sortOrder: q.sortBy === column && q.sortOrder === 'asc' ? 'desc' : 'asc',
+      sortOrder: q.sortBy === column && q.sortOrder === 'ASC' ? 'DESC' : 'ASC',
       page: 1,
     }))
   }
-  const sortState = (column: OrderSortBy) => (query.sortBy === column ? query.sortOrder : null)
+  const sortState = (column: OrderSortBy) => (query.sortBy === column ? (query.sortOrder === 'ASC' ? 'asc' : 'desc') : null)
 
   function resetFilters() {
     setChannelText('')
@@ -203,8 +203,9 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                   <caption className="sr-only">{o.table.caption}</caption>
                   <thead>
                     <tr>
-                      <Th className="w-32" sort={sortState('orderId')} onSort={() => sortBy('orderId')}>
-                        {o.table.columns.orderId}
+                      <Th className="w-32">{o.table.columns.orderId}</Th>
+                      <Th className="w-32" sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                        {o.table.columns.orderTime}
                       </Th>
                       <Th className="w-40" align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
                         {o.table.columns.contractualNet}
@@ -212,13 +213,12 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                       <Th className="w-32" sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                         {o.table.columns.expectedPayoutDate}
                       </Th>
+                      <Th className="w-40" align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                        {o.table.columns.exposure}
+                      </Th>
                       <Th className="min-w-[15rem]">{o.table.columns.status}</Th>
-                      <Th className="w-64" sort={sortState('channel')} onSort={() => sortBy('channel')}>
-                        {o.table.columns.channel}
-                      </Th>
-                      <Th className="w-64" sort={sortState('provider')} onSort={() => sortBy('provider')}>
-                        {o.table.columns.provider}
-                      </Th>
+                      <Th className="w-64">{o.table.columns.channel}</Th>
+                      <Th className="w-64">{o.table.columns.provider}</Th>
                       <Th className="w-56">{o.table.columns.blankReason}</Th>
                       <Th>{o.table.columns.labels}</Th>
                     </tr>
@@ -315,7 +315,7 @@ function OrderRow({
   onOpen: (el: HTMLElement) => void
 }) {
   const { t } = useT()
-  const reason = row.reason ? pick(t.orders.blankReasons, row.reason, t.orders.unknownBlankReason) : undefined
+  const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labelBadges = row.labels.map((label, i) => {
     const entry = pick(t.orders.labels, label, t.orders.unknownLabel)
     return (
@@ -338,6 +338,7 @@ function OrderRow({
           {row.orderId}
         </button>
       </td>
+      <td className={`${cell} tnum whitespace-nowrap`}>{formatTimestampDate(row.orderTime)}</td>
       <td className={`${cell} tnum whitespace-nowrap text-right font-medium`}>
         {row.contractualNetVnd === null ? <Dash reason={reason} /> : formatVnd(row.contractualNetVnd)}
         {/* The label travels with the amount, so it is seen even when the Labels column is scrolled away. */}
@@ -347,6 +348,20 @@ function OrderRow({
       </td>
       <td className={`${cell} tnum whitespace-nowrap`}>
         {row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}
+      </td>
+      <td className={`${cell} tnum whitespace-nowrap text-right`}>
+        {row.exposureVnd === null ? (
+          <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />
+        ) : (
+          formatVnd(row.exposureVnd)
+        )}
+        {row.exposureVnd !== null && row.exposureVnd < 0 && (
+          <span className="mt-0.5 block text-xs font-normal text-muted">{t.orders.table.heldForCustomer}</span>
+        )}
+        {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
+        {row.exposureVnd !== null && labelBadges.length > 0 && (
+          <span className="mt-0.5 flex flex-wrap justify-end gap-1">{labelBadges}</span>
+        )}
       </td>
       <td className={cell}>
         <span className="flex gap-1">

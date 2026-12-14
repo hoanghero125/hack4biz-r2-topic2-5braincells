@@ -124,7 +124,7 @@ describe('AC-7 values the app does not know', () => {
   }
   const unknownValues = injecting((c, body) => {
     const patch = (o: Record<string, unknown>) =>
-      o.orderId === labelled ? { ...o, labels: ['NEW_LABEL'] } : o.orderId === reasoned ? { ...o, reason: 'NEW_REASON' } : o
+      o.orderId === labelled ? { ...o, labels: ['NEW_LABEL'] } : o.orderId === reasoned ? { ...o, blankReason: 'NEW_REASON' } : o
     if (LIST.test(c.path)) {
       const page = body as { data: Record<string, unknown>[] }
       return { ...page, data: page.data.map(patch) }

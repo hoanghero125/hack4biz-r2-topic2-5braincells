@@ -40,7 +40,7 @@ describe('createApiClient requests', () => {
       page: 2,
       pageSize: 50,
       sortBy: 'contractualNetVnd',
-      sortOrder: 'desc',
+      sortOrder: 'DESC',
     })
 
     const [url] = fetchImpl.mock.calls[0] as unknown as [string]
@@ -52,7 +52,7 @@ describe('createApiClient requests', () => {
       page: '2',
       pageSize: '50',
       sortBy: 'contractualNetVnd',
-      sortOrder: 'desc',
+      sortOrder: 'DESC',
     })
   })
 

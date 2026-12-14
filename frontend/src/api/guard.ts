@@ -20,5 +20,6 @@ export function guardSession(client: ApiClient, onLost: () => void): ApiClient {
     getMerchants: guarded(client.getMerchants),
     getOrders: guarded(client.getOrders),
     getOrder: guarded(client.getOrder),
+    getRootCauses: guarded(client.getRootCauses),
   }
 }

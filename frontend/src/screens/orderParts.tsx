@@ -23,7 +23,12 @@ export function StatusBadge({ order }: { order: OrderSummary }) {
           {s.unknown}
         </Badge>
       )}
-      {order.isException && <Badge tone="alert">{s.exception}</Badge>}
+      {order.isException === true && <Badge tone="alert">{s.exception}</Badge>}
+      {order.isException === null && (
+        <Badge tone="unknown" title={s.notAssessedHint}>
+          {s.notAssessed}
+        </Badge>
+      )}
     </>
   )
 }

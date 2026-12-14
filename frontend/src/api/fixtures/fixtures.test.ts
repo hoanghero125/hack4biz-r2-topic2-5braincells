@@ -35,7 +35,7 @@ describe('fixture data', () => {
       'SHARED_REFERENCE',
     ]
     for (const reason of reasons) {
-      const order = fixtureOrders.find((o) => o.reason === reason)
+      const order = fixtureOrders.find((o) => o.blankReason === reason)
       expect(order, reason).toBeDefined()
       expect(order?.contractualNetVnd).toBeNull()
       expect(order?.expectedPayoutDate).toBeNull()
@@ -101,7 +101,9 @@ describe('session', () => {
 
   it('serves meta', async () => {
     const meta = await client.getMeta()
-    expect(meta.source).toBe('SAMPLE')
+    expect(meta.dataSource).toBe('SAMPLE')
+    expect(meta.dataChecksum).toBeNull()
+    expect(meta.commit).toBeNull()
     expect(typeof meta.aiAvailable).toBe('boolean')
   })
 })
@@ -134,13 +136,33 @@ describe('merchants and access', () => {
 })
 
 describe('bank staff', () => {
-  it('opens no merchant: an empty merchant list and 403 on the order routes', async () => {
-    await signInAs(FIXTURE_IDS.bankUserId)
-    expect((await client.getMerchants()).data).toEqual([])
+  it('has no merchant of its own, lists the merchants that shared with the bank, by trade name, and gets 403 on the order routes', async () => {
+    const user = await client.signIn(FIXTURE_IDS.bankUserId)
+    expect(user).toMatchObject({ role: 'BANK_STAFF', merchantId: null })
+    const { data } = await client.getMerchants()
+    expect(data.map((m) => m.merchantId)).toEqual([FIXTURE_IDS.merchant1, FIXTURE_IDS.merchant3])
+    expect(data.every((m) => m.sharedWithBank)).toBe(true)
+    expect(data.every((m) => m.tradeName.length > 0)).toBe(true)
     expect(await errorOf(client.getOrders(FIXTURE_IDS.merchant1, {}))).toMatchObject({
       status: 403,
       code: 'FORBIDDEN_MERCHANT',
     })
+  })
+})
+
+describe('root cause catalogue', () => {
+  it('needs a sign-in and lists causes typed by the contract', async () => {
+    expect(await errorOf(client.getRootCauses())).toMatchObject({ status: 401, code: 'NOT_SIGNED_IN' })
+    await signInAs(FIXTURE_IDS.accountantUserId)
+    const { data } = await client.getRootCauses()
+    expect(data.length).toBeGreaterThan(0)
+    expect(data.every((c) => c.code.length > 0 && c.nameVi.length > 0)).toBe(true)
+  })
+
+  it('has every cause an order carries', async () => {
+    await signInAs(FIXTURE_IDS.accountantUserId)
+    const codes = new Set((await client.getRootCauses()).data.map((c) => c.code))
+    for (const order of fixtureOrders) if (order.rootCause !== null) expect(codes.has(order.rootCause), order.rootCause).toBe(true)
   })
 })
 
@@ -203,7 +225,11 @@ describe('orders list', () => {
     expect(yes.data.length).toBeGreaterThan(0)
     expect(yes.data.every((o) => o.isException)).toBe(true)
     expect(no.data.every((o) => !o.isException)).toBe(true)
-    expect(yes.pagination.totalItems + no.pagination.totalItems).toBe(
+    const notAssessed = fixtureOrders.filter(
+      (o) => FIXTURE_IDS.orderIdsOfMerchant1.includes(o.orderId) && o.isException === null,
+    )
+    expect(notAssessed.length).toBeGreaterThan(0)
+    expect(yes.pagination.totalItems + no.pagination.totalItems + notAssessed.length).toBe(
       FIXTURE_IDS.orderIdsOfMerchant1.length,
     )
   })
@@ -222,7 +248,7 @@ describe('orders list', () => {
   it('sorts by contractual net both ways with blanks last', async () => {
     const asc = await client.getOrders(FIXTURE_IDS.merchant1, {
       sortBy: 'contractualNetVnd',
-      sortOrder: 'asc',
+      sortOrder: 'ASC',
       pageSize: 100,
     })
     const nets = (rows: OrderSummary[]) => rows.map((o) => o.contractualNetVnd)
@@ -232,7 +258,7 @@ describe('orders list', () => {
 
     const desc = await client.getOrders(FIXTURE_IDS.merchant1, {
       sortBy: 'contractualNetVnd',
-      sortOrder: 'desc',
+      sortOrder: 'DESC',
       pageSize: 100,
     })
     const filledDesc = nets(desc.data).filter((n): n is number => n !== null)
@@ -243,11 +269,30 @@ describe('orders list', () => {
   it('sorts by expected payout date', async () => {
     const page = await client.getOrders(FIXTURE_IDS.merchant1, {
       sortBy: 'expectedPayoutDate',
-      sortOrder: 'asc',
+      sortOrder: 'ASC',
       pageSize: 100,
     })
     const dates = page.data.map((o) => o.expectedPayoutDate).filter((d): d is string => d !== null)
     expect(dates).toEqual([...dates].sort())
+  })
+
+  it('sorts by order time ascending by default, and by exposure', async () => {
+    const page = await client.getOrders(FIXTURE_IDS.merchant1, { pageSize: 100 })
+    const times = page.data.map((o) => o.orderTime)
+    expect(times).toEqual([...times].sort())
+    const byExposure = await client.getOrders(FIXTURE_IDS.merchant1, { sortBy: 'exposureVnd', sortOrder: 'DESC', pageSize: 100 })
+    const values = byExposure.data.map((o) => o.exposureVnd).filter((n): n is number => n !== null)
+    expect(values).toEqual([...values].sort((a, b) => b - a))
+  })
+
+  it('has an order that is not assessed yet (isException null)', async () => {
+    const page = await client.getOrders(FIXTURE_IDS.merchant1, { pageSize: 100 })
+    expect(page.data.find((o) => o.orderId === FIXTURE_IDS.notAssessedOrderId)?.isException).toBeNull()
+  })
+
+  it('does not carry the detail-only fields on a list row', async () => {
+    const page = await client.getOrders(FIXTURE_IDS.merchant1, {})
+    for (const key of ['fees', 'contractId', 'capturePaymentId']) expect(page.data[0]).not.toHaveProperty(key)
   })
 
   it('answers 422 VALIDATION_ERROR for a pageSize over 100', async () => {
@@ -257,8 +302,9 @@ describe('orders list', () => {
     })
   })
 
-  it('answers 422 for page 0, pageSize 0 and an unknown sortBy', async () => {
-    for (const query of [{ page: 0 }, { pageSize: 0 }, { sortBy: 'buyerName' as never }]) {
+  it('answers 422 for page 0, pageSize 0, an unknown sortBy and a sortOrder that is not ASC or DESC', async () => {
+    const stale = [{ sortBy: 'orderId' as never }, { sortBy: 'channel' as never }, { sortOrder: 'asc' as never }]
+    for (const query of [{ page: 0 }, { pageSize: 0 }, { sortBy: 'buyerName' as never }, ...stale]) {
       expect(await errorOf(client.getOrders(FIXTURE_IDS.merchant1, query))).toMatchObject({
         status: 422,
         code: 'VALIDATION_ERROR',
@@ -275,10 +321,19 @@ describe('order detail', () => {
   it('returns the derivation for a moved base day', async () => {
     const detail = await client.getOrder(FIXTURE_IDS.merchant1, FIXTURE_IDS.movedForCutoffOrderId)
     expect(detail.orderId).toBe(FIXTURE_IDS.movedForCutoffOrderId)
-    expect(detail.baseDayMovedForCutoff).toBe(true)
+    expect(detail.baseDayMovedByCutoff).toBe(true)
     expect(detail.clockStartedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/)
     expect(detail.fees).not.toBeNull()
     expect(detail.slaBusinessDays).toBeGreaterThan(0)
+  })
+
+  it('says which way the base day moved, for each kind of move', async () => {
+    const both = await client.getOrder(FIXTURE_IDS.merchant1, FIXTURE_IDS.movedForBothOrderId)
+    expect(both).toMatchObject({ baseDayMovedByCutoff: true, baseDayMovedByNonBusinessDay: true })
+    const weekend = await client.getOrder(FIXTURE_IDS.merchant1, FIXTURE_IDS.movedForNonBusinessDayOrderId)
+    expect(weekend.baseDayMovedByNonBusinessDay).toBe(true)
+    expect(weekend.contractId).not.toBeNull()
+    expect(weekend.capturePaymentId).not.toBeNull()
   })
 
   it('answers 404 NOT_FOUND for an unknown order', async () => {

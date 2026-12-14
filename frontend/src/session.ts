@@ -4,7 +4,8 @@ import type { DemoUser, ErrorCode, Merchant, Meta } from './api/types'
 
 export interface Session {
   client: ApiClient
-  user: DemoUser
+  /** Null while the session is still being checked. */
+  user: DemoUser | null
   merchants: Merchant[]
   meta: Meta | null
   signOut: () => void

@@ -1,15 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ApiError, type ApiClient } from '../api/client'
-import type { ErrorCode, OrderDetail } from '../api/types'
+import type { ErrorCode, OrderDetail, RootCause } from '../api/types'
 import { Badge } from '../components/Badge'
 import { Button } from '../components/Button'
 import { CloseIcon } from '../components/Icons'
 import { Code } from '../components/Code'
 import { Panel, PanelFrame } from '../components/Panel'
 import { formatDate, formatDateTime, formatVnd } from '../format'
-import { interpolate, useT } from '../i18n'
+import { interpolate, useT, type Language } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { StatusBadge } from './orderParts'
+
+/** The cause's name in the language shown; Vietnamese stands in when there is no English name. */
+function causeName(cause: RootCause, lang: Language): string {
+  return lang === 'en' ? (cause.nameEn ?? cause.nameVi) : cause.nameVi
+}
 
 type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code: ErrorCode }
 
@@ -43,8 +48,21 @@ export function OrderDetailPanel({
   orderId: string
   onClose: () => void
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [result, setResult] = useState<Result | null>(null)
+  // The catalogue of cause names; until it arrives, or when it cannot be loaded, the cause shows the dash.
+  const [causes, setCauses] = useState<RootCause[] | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    client
+      .getRootCauses()
+      .then((list) => !cancelled && setCauses(list.data))
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [client])
 
   useEffect(() => {
     let cancelled = false
@@ -93,8 +111,7 @@ export function OrderDetailPanel({
 
   const o = current.detail
   const dash = t.common.emptyValue
-  const moved = o.baseDayMovedForCutoff || o.baseDayMovedForNonBusinessDay
-  const reason = o.reason ? pick(t.orders.blankReasons, o.reason, t.orders.unknownBlankReason) : null
+  const reason = o.blankReason ? pick(t.orders.blankReasons, o.blankReason, t.orders.unknownBlankReason) : null
   const labelBadges = o.labels.map((label, i) => {
     const entry = pick(t.orders.labels, label, t.orders.unknownLabel)
     return (
@@ -103,6 +120,11 @@ export function OrderDetailPanel({
       </Badge>
     )
   })
+  const rootCauseText = (code: string | null): string => {
+    if (code === null || causes === null) return dash
+    const cause = causes.find((c) => c.code === code)
+    return cause ? causeName(cause, lang) : d.unknownRootCause
+  }
   const money = (n: number) => `${formatVnd(n)} ${t.common.currencyUnit}`
 
   return (
@@ -188,21 +210,24 @@ export function OrderDetailPanel({
           <Field label={d.slaBusinessDays}>
             {o.slaBusinessDays === null ? dash : interpolate(d.businessDays, { n: o.slaBusinessDays })}
           </Field>
+          <Field label={d.rootCause}>{rootCauseText(o.rootCause)}</Field>
           <Field label={d.cutoffHour}>
             <span className="tnum">{o.cutoffHour === null ? dash : `${String(o.cutoffHour).padStart(2, '0')}:00`}</span>
           </Field>
         </dl>
         {o.baseDay && (
           <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[13px]">
-            {o.baseDayMovedForCutoff && (
+            {o.baseDayMovedByCutoff === true && (
               <li className="rounded bg-wait-bg px-2 py-1 text-wait-text">
                 {interpolate(d.movedForCutoff, { hour: o.cutoffHour ?? dash })}
               </li>
             )}
-            {o.baseDayMovedForNonBusinessDay && (
+            {o.baseDayMovedByNonBusinessDay === true && (
               <li className="rounded bg-wait-bg px-2 py-1 text-wait-text">{d.movedForNonBusinessDay}</li>
             )}
-            {!moved && <li className="text-muted">{d.notMoved}</li>}
+            {o.baseDayMovedByCutoff === false && o.baseDayMovedByNonBusinessDay === false && (
+              <li className="text-muted">{d.notMoved}</li>
+            )}
           </ul>
         )}
       </Block>

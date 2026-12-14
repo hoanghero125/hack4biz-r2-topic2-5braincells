@@ -18,7 +18,7 @@ export function AiBanner({ meta }: { meta: Meta | null }) {
       <span>
         {t.shell.aiBanner.dataCutoff} <span className="tnum font-semibold">{formatDate(meta.cutoffDate)}</span>
       </span>
-      {meta.source === 'SAMPLE' && <span className="font-semibold">{t.shell.aiBanner.sample}</span>}
+      {meta.dataSource === 'SAMPLE' && <span className="font-semibold">{t.shell.aiBanner.sample}</span>}
     </div>
   )
 }

@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { FIXTURE_IDS, fixtureOrderDetails } from '../api/fixtures/data'
-import type { BlankReason } from '../api/types'
 import {
   ACCOUNTANT,
   M1,
@@ -140,37 +139,28 @@ describe('AC-4 orders table', () => {
     expect(lastList(h)!.params.get('page') ?? '1').toBe('1')
   })
 
+  // The contract sorts by order time (the default), expected payout date, contractual net and exposure.
+  // Channel and provider are filters, so they are not sort columns (API AC-2).
   const sortable = [
     ['contractualNet', 'contractualNetVnd'],
     ['expectedPayoutDate', 'expectedPayoutDate'],
-    ['channel', 'channel'],
-    ['orderId', 'orderId'],
   ] as const
   for (const [column, sortBy] of sortable) {
-    it(`AC-4 sorting by ${column} requests sortBy=${sortBy}, ascending then descending, and sets aria-sort`, async () => {
+    it(`AC-4 sorting by ${column} requests sortBy=${sortBy}, ASC then DESC, and sets aria-sort`, async () => {
       const { h, table } = await openOrders()
       const header = () => columnHeader(screen.getByRole('table'), t.orders.table.columns[column])
       const press = async () => {
         const th = header()
         await h.user.click(within(th).queryByRole('button') ?? th)
       }
-      if (sortBy === 'orderId') {
-        // already the default order: the first press may flip it; accept either direction first
-        await press()
-        await waitFor(() => expect(lastList(h)!.params.get('sortBy')).toBe('orderId'))
-        const first = lastList(h)!.params.get('sortOrder')
-        expect(['asc', 'desc']).toContain(first)
-        expect(header()).toHaveAttribute('aria-sort', first === 'asc' ? 'ascending' : 'descending')
-        return
-      }
       expect(header()).not.toHaveAttribute('aria-sort', 'ascending')
       await press()
       await waitFor(() => expect(lastList(h)!.params.get('sortBy')).toBe(sortBy))
-      expect(lastList(h)!.params.get('sortOrder')).toBe('asc')
+      expect(lastList(h)!.params.get('sortOrder')).toBe('ASC')
       await waitFor(() => expect(header()).toHaveAttribute('aria-sort', 'ascending'))
       await waitFor(async () => expect(idsOf(bodyRows(screen.getByRole('table')))).toEqual(await expectedIds(lastList(h)!.url)))
       await press()
-      await waitFor(() => expect(lastList(h)!.params.get('sortOrder')).toBe('desc'))
+      await waitFor(() => expect(lastList(h)!.params.get('sortOrder')).toBe('DESC'))
       await waitFor(() => expect(header()).toHaveAttribute('aria-sort', 'descending'))
       await waitFor(async () => expect(idsOf(bodyRows(screen.getByRole('table')))).toEqual(await expectedIds(lastList(h)!.url)))
       void table
@@ -358,7 +348,7 @@ describe('AC-6 formats', () => {
     expect(rowOf(table, o.orderId).textContent).not.toContain('₫')
   })
 
-  const reasons = Object.entries(FIXTURE_IDS.blankReasonOrderIds) as [BlankReason, string][]
+  const reasons = Object.entries(FIXTURE_IDS.blankReasonOrderIds) as [keyof typeof t.orders.blankReasons, string][]
   for (const [reason, id] of reasons) {
     it(`AC-6 ${reason}: a blank net and date show a dash and the reason is visible in the row`, async () => {
       const { table } = await openOrders()

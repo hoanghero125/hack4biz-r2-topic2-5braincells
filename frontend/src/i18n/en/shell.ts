@@ -18,7 +18,6 @@ export const shell: typeof vi = {
   },
   topBar: {
     merchant: 'Business',
-    merchantSwitch: 'Choose business',
     signOut: 'Sign out',
     signOutFailed: 'Could not sign out.',
   },

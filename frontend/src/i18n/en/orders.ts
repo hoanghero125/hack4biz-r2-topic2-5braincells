@@ -7,14 +7,17 @@ export const orders: typeof vi = {
     caption: 'Orders, contractual net amount and expected payout date',
     columns: {
       orderId: 'Order reference',
+      orderTime: 'Order date',
       channel: 'Sales channel',
       provider: 'Payment provider',
       contractualNet: 'Contractual net (VND)',
       expectedPayoutDate: 'Expected payout date',
+      exposure: 'Exposure (VND)',
       status: 'Status',
       blankReason: 'Blank reason',
       labels: 'Labels',
     },
+    heldForCustomer: 'held for customer',
     emptyValueReason: 'Blank: {reason}',
     openDetail: 'Open details of order {orderId}',
   },
@@ -26,6 +29,8 @@ export const orders: typeof vi = {
     unknown: 'Not determined',
     unknownHint: 'The due date could not be worked out for this order.',
     exception: 'Exception',
+    notAssessed: 'Not assessed yet',
+    notAssessedHint: 'It has not been checked yet whether this order needs action.',
   },
   blankReasons: {
     NO_PAYMENT: {
@@ -68,7 +73,15 @@ export const orders: typeof vi = {
   labels: {
     ASSUMED_CARD_RAIL: {
       label: 'Assumed card rail',
-      explanation: 'The figure assumes the payment went through the card rail; the data does not confirm it.',
+      explanation: 'The amount and the expected payout date both rest on an assumed card rail; the data does not confirm it.',
+    },
+    PROJECTION: {
+      label: 'Projected figure',
+      explanation: 'The money is being held, so this amount and date are an estimate from the same rules, not a settled figure.',
+    },
+    REPORTING_CONVENTION: {
+      label: 'Reporting convention',
+      explanation: 'The whole day\'s difference is booked on one order by the data package\'s reporting convention; this order alone did not cause it.',
     },
   },
   filters: {
@@ -115,6 +128,8 @@ export const orders: typeof vi = {
     slaBusinessDays: 'Contract payout time',
     businessDays: '{n} business days',
     cutoffHour: 'Cut-off hour',
+    rootCause: 'Cause',
+    unknownRootCause: 'Other cause',
     channel: 'Sales channel',
     provider: 'Provider',
   },
