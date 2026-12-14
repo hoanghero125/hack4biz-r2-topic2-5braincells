@@ -92,7 +92,7 @@ Tiêu chí nghiệm thu:
 - Mỗi tình huống có đủ các việc từ đầu đến cuối; mỗi việc có người phụ trách và tiêu chí nghiệm thu.
 - Backlog có trước 20:00 ngày 15/12.
 - Các việc trong backlog được đưa lên bảng sau buổi họp 22:00 ngày 15/12.
-Tài liệu tham khảo: Bản nháp backlog: docs/team/backlog-bon-tinh-huong.md; docs/research/04-demo-situations.md; docs/proposal/architecture.md mục 8.4 và 11.
+Tài liệu tham khảo: Bản nháp backlog: docs/team/backlog-bon-tinh-huong.md; docs/research/04-demo-situations.md; docs/proposal/architecture.md mục 8.4 và 11; issue GitHub #23: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/23.
 ```
 
 ## PM-05 · [PM] Sơ đồ luồng nghiệp vụ To-Be: AI làm gì, người duyệt ở đâu

@@ -382,7 +382,7 @@ The MVP covers stages 3 to 7; stages 1 and 2 provide the data, and stage 8 is a 
 
 | Step | Who | What happens | On which system | What the AI does | What the rules do | Where a person approves |
 |---|---|---|---|---|---|---|
-| 1. Bring the data | Reconciliation accountant | Orders, payment and payout reports, bank statement and books are loaded | Simulated connectors (sales software, marketplaces, gateways, e-wallets, carriers, accounting software) and file upload; in the MVP, the organisers' data package | Nothing | Check the files against their manifest; mask buyer data at load; scope every record to one merchant | None |
+| 1. Bring the data | Reconciliation accountant | Orders, payment and payout reports, bank statement and books are loaded | Simulated connectors (sales software, marketplaces, gateways, e-wallets, carriers, accounting software); in the MVP every source, the bank statement included, comes from the organisers' data package, and uploading a file is a roadmap item (decision D-30) | Nothing | Check the files against their manifest; mask buyer data at load; scope every record to one merchant | None |
 | 2. Forecast | System | For every order: contractual net, expected payout date, and the reasons behind both (which contract row, which time started the clock, whether the date moved past the cut-off hour or a non-business day) | Rule engine; Orders screen | Nothing | Appendix A arithmetic and calendar; the contract row in force on the transaction date | None |
 | 3. Match and classify | System | Link payments, payout lines, bank lines and books; sort each order into matched, waiting or exception; name the kind of difference, a candidate cause and the exposure | Rule engine (the matching step, F06 and F07, in the team's numbering); Merchant home | Nothing | Rules R-01 to R-24 | None |
 | 4. Watch waiting orders | Reconciliation accountant reads | Orders inside their payout window are listed with the date to look again, and the statement that nothing should be chased | Watching screen | Nothing | No action may be created for an order inside its payout window | None: a waiting item is not a proposal |
@@ -581,6 +581,7 @@ This round delivers a working MVP on the organisers' data package and the eleven
 |---|---|
 | Executing anything: no money movement, no book entry, nothing sent to a provider or a customer | Required by Case §6.4; an approved action ends as an exported document |
 | Live connections to banks, payment providers, marketplaces, carriers or accounting software | The case allows simulation (Case §6.1); the MVP reads the data package |
+| Uploading a bank statement file | Named in the Team product proposal, §5; the MVP reads bank lines from the data package like every other source (decision D-30), and the upload is a roadmap item |
 | Real merchants and real personal data | The MVP runs on synthetic data |
 | The bank's portfolio view and the live re-run of an investigation | Cut on 14 December 2026 to recover lost time; one consent-gated merchant page and the stored result stay |
 | Lending on verified revenue | A roadmap idea in the case (Case Appendix C); the consent gate for it is built |
