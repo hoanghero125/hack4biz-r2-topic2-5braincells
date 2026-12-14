@@ -16,6 +16,7 @@ Shared context for this project. The notes are written so that anyone joining th
 | [08-dataset-study.md](08-dataset-study.md) | How does each of the 22 root causes show up in the records, how is it sized, and which rules are our own? | Classification re-derived independently on all 2,400 orders, 10 Dec 2026. Scripts in [`research/dataset-study/scripts/`](../../research/dataset-study/scripts/) |
 | [09-market-research.md](09-market-research.md) | What does dated outside evidence say about the market, the rules and VPBank's products? | 65 sources; 16 key claims re-checked against their sources, 10 Dec 2026 |
 | [10-model-cost.md](10-model-cost.md) | What does the AI cost per exception and per merchant, and which model should do which job? | Costed from the data's volumes and the vendor's published prices on 10 Dec 2026. Token counts are estimates and model quality is not yet measured |
+| [11-market-sme-multichannel.md](11-market-sme-multichannel.md) | What does dated evidence say about multi-channel SME retailers, the customer the team agreed on 14 Dec 2026? | 39 sources, all re-opened by a second reader on 15 Dec 2026; no source counts the segment or measures its reconciliation time, and the note says so |
 
 ## How these notes work
 
