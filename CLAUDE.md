@@ -32,6 +32,7 @@ Before a pull request: `npm run lint`, `npm test` and `npm run check` all pass, 
 
 - Only the loader holds the whole data set. Everything below it takes a `MerchantScope`.
 - No function takes a merchant id together with the data set, except `Dataset.scope`.
+- One other exception: the access dependency in `backend/src/mra/api/deps.py`, the single checking point between a signed-in user and a merchant's data.
 - Personal and free-text columns (names, phone, account numbers, addresses, notes, descriptions, memos) are not loaded.
 
 ## Git

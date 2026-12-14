@@ -1,6 +1,6 @@
 # Tóm tắt đề xuất giải pháp
 
-Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Cập nhật ngày 14/12/2026. Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](tien-ve-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm). Engine Phụ lục A đã xây xong; phần còn lại đang được xây dựng.
+Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Cập nhật ngày 15/12/2026: kỹ sư fullstack nhận thêm bộ quy tắc tính toán, việc xây dựng đi theo từng tình huống demo, BRD bắt đầu từ một bản nháp đầy đủ và nhóm khách hàng đã thống nhất có ghi chú nghiên cứu thị trường riêng (ghi chú 11). Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](tien-ve-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm). Engine Phụ lục A đã xây xong; phần còn lại đang được xây dựng.
 
 ## Chúng ta xây dựng gì
 
@@ -34,9 +34,11 @@ Nhóm đã thống nhất ý tưởng sản phẩm ngày 14/12/2026: khách hàn
 
 Người dùng chính là kế toán hoặc nhân viên phụ trách đối soát doanh thu; người dùng thứ cấp là chủ doanh nghiệp, giám đốc hoặc quản lý tài chính. Bên liên quan kinh doanh là VPBank; các bên bên ngoài gồm đơn vị vận chuyển, cổng thanh toán và sàn thương mại điện tử.
 
-Lý do: đây là kết luận của đề xuất sản phẩm của nhóm. Dữ liệu cho thấy ngoại lệ xuất hiện ở mọi nhóm kênh; VPBank báo cáo khoảng 200.000 khách hàng SME; đề bài liệt kê kế toán của merchant là một nhóm người dùng, với nhu cầu đối soát các kênh, sửa sổ và chuẩn bị hồ sơ khiếu nại (ghi chú nghiên cứu 01). Từ người dùng chính là kế toán, thiết kế đi đến ba điều: chi tiết bút toán được hiển thị trực tiếp cạnh kết luận, kế toán chuẩn bị đề xuất, và lượt duyệt thứ hai thường do chủ doanh nghiệp hoặc quản lý tài chính thực hiện. Đây là các quyết định thiết kế suy ra từ người dùng đã thống nhất, nhóm cần xác nhận; tài liệu của nhóm không nêu chúng. Trước đó nhóm hướng tới người bán nhỏ không có kế toán, trước hết là hộ kinh doanh, bán qua kênh online riêng; nhóm này nay là nhóm thứ cấp.
+Lý do: đây là kết luận của đề xuất sản phẩm của nhóm. Dữ liệu cho thấy ngoại lệ xuất hiện ở mọi nhóm kênh; VPBank báo cáo khoảng 200.000 khách hàng SME, và khách hàng mục tiêu nằm trong nhóm này, nhưng chưa biết bao nhiêu trong số đó bán lẻ đa kênh; đề bài liệt kê kế toán của merchant là một nhóm người dùng, với nhu cầu đối soát các kênh, sửa sổ và chuẩn bị hồ sơ khiếu nại (ghi chú nghiên cứu 01). Từ người dùng chính là kế toán, thiết kế đi đến ba điều: chi tiết bút toán được hiển thị trực tiếp cạnh kết luận, kế toán chuẩn bị đề xuất, và lượt duyệt thứ hai thường do chủ doanh nghiệp hoặc quản lý tài chính thực hiện. Đây là các quyết định thiết kế suy ra từ người dùng đã thống nhất, nhóm cần xác nhận; tài liệu của nhóm không nêu chúng. Trước đó nhóm hướng tới người bán nhỏ không có kế toán, trước hết là hộ kinh doanh, bán qua kênh online riêng; nhóm này nay là nhóm thứ cấp.
 
-Điểm yếu cần nói thẳng trong BRD: chưa có nguồn nào đo quy mô nhóm SME bán lẻ đa kênh, chưa có nghiên cứu Việt Nam nào đo thời gian đối soát, và ngân hàng không nhìn thấy tiền COD. Vì thế nhóm không giới thiệu sản phẩm như một dịch vụ phụ thuộc vào việc ngân hàng đã nắm dòng tiền thu của merchant. Nhóm giới thiệu nó như cách để VPBank thu hút merchant và hiểu merchant hơn: sản phẩm đối soát mọi dữ liệu merchant đưa vào, chỉ ra mỗi kênh thật sự tốn bao nhiêu và tiền về nhanh hay chậm, rồi khuyến nghị chuyển dòng tiền thu sang những kênh mà ngân hàng nhìn thấy được.
+Điểm yếu cần nói thẳng trong BRD: chưa có nguồn nào đếm nhóm SME bán lẻ đa kênh (chỉ nêu được mức trần, không nêu được quy mô), chưa có nghiên cứu Việt Nam nào đo thời gian đối soát, và ngân hàng không nhìn thấy tiền COD. Vì thế nhóm không giới thiệu sản phẩm như một dịch vụ phụ thuộc vào việc ngân hàng đã nắm dòng tiền thu của merchant. Nhóm giới thiệu nó như cách để VPBank thu hút merchant và hiểu merchant hơn: sản phẩm đối soát mọi dữ liệu merchant đưa vào, chỉ ra mỗi kênh thật sự tốn bao nhiêu và tiền về nhanh hay chậm, rồi khuyến nghị chuyển dòng tiền thu sang những kênh mà ngân hàng nhìn thấy được.
+
+Bằng chứng thị trường cho nhóm khách hàng này nằm ở ghi chú nghiên cứu 11 (ngày 15/12, 39 nguồn). Bản nháp đầy đủ của BRD (`docs/brd/brd.md`) ghi rõ bằng chứng chưa chứng minh được điều gì ở mục 1.3, và để ngỏ cách gọi người dùng chính cho nhóm quyết định (Phụ lục C, điểm C25).
 
 ## Vì sao có thể thắng
 
@@ -82,27 +84,47 @@ Sản phẩm bán cho SME thì phải rẻ khi chạy. Nhóm đã tính chi phí
 
 Tính ra khoảng 0,022 USD cho mỗi ngoại lệ, bằng 24% so với phương án dùng mô hình mạnh nhất cho mọi ca. Với một merchant ở kịch bản cơ sở (doanh thu 1,2 tỷ ₫ mỗi năm, 5% số đơn có ngoại lệ), chi phí AI khoảng 2 USD mỗi năm, tức khoảng 54.000 ₫, thay vì khoảng 244.000 ₫.
 
-Các con số này là ước tính: số token mỗi ca chưa được đo, và chất lượng của từng mô hình trên bài toán này chưa được kiểm chứng. Khi có API key, nhóm dự kiến chạy cả 467 ca đánh giá trên hai mô hình (nhỏ nhất và mạnh nhất) một lần, chỉ thêm mô hình ở giữa nếu còn thời gian (chạy cả ba mô hình khoảng 64 USD), rồi chốt bảng phân việc theo kết quả đo.
+Các con số này là ước tính: số token mỗi ca chưa được đo, và chất lượng của từng mô hình trên bài toán này chưa được kiểm chứng. Nhóm sẽ chạy cả 467 ca đánh giá trên hai mô hình (nhỏ nhất và mạnh nhất) một lần, lượt đầy đủ đầu tiên bắt đầu vào tối 19/12, chỉ thêm mô hình ở giữa nếu còn thời gian (chạy cả ba mô hình khoảng 64 USD), rồi chốt bảng phân việc theo kết quả đo.
 
 ## Kế hoạch
 
-Bốn ngày từ 10/12 đến 14/12 bị mất: chỉ xây xong engine Phụ lục A. Việc xây dựng tiếp tục từ 15/12; các ngày cuối không đổi. Từ nay kỹ sư fullstack xây API, màn hình và luồng phê duyệt; kỹ sư AI và dữ liệu xây phần đối chiếu, nguyên nhân, chỉ số, bộ kiểm tra, agent và đánh giá.
+Bốn ngày từ 10/12 đến 14/12 bị mất: chỉ xây xong engine Phụ lục A. Việc xây dựng tiếp tục từ 15/12; các ngày cuối không đổi.
+
+Từ 14/12 kỹ sư fullstack xây API, màn hình, luồng phê duyệt và cả bộ quy tắc tính toán: đối chiếu, bằng chứng, nguyên nhân và số tiền chênh lệch, chính sách hành động và bản nháp không AI, bộ chỉ số, lệnh xuất bảng số liệu và bộ dữ liệu mini cho kiểm thử. Lý do: sau bốn ngày bị mất, mọi việc từ đối chiếu đến agent cùng nằm ở một người, nên cả hành trình của sản phẩm phụ thuộc vào một hàng việc. Kỹ sư AI và dữ liệu giữ bộ kiểm tra đầu ra, agent điều tra, đánh giá, khuyến nghị kênh và tài liệu prompt.
+
+Việc xây dựng đi theo từng tình huống. Bốn tình huống demo và tình huống biên chạy trọn không cần AI vào cuối ngày 17/12 và có AI vào cuối ngày 18/12; mọi đơn và mọi nguyên nhân được mở rộng vào 18/12 và 19/12. Hành trình chạy được sớm là thứ mà video, bảng kiểm của giám khảo và các tài liệu đều cần; làm xong từng lớp cho cả 2.400 đơn trước thì có nguy cơ không có gì chạy được. Bản nháp BRD đã có từ 15/12, nên BA và sản phẩm rà soát từng mục thay vì viết từ đầu.
 
 | Ngày | Mốc |
 |---|---|
 | 11/12 | Engine Phụ lục A đạt 50/50 |
-| 14/12 | Đề xuất sản phẩm được nhóm thống nhất; kế hoạch được xếp lại ngày; workshop giữa vòng (nền tảng ghi 19:00, giờ còn chờ BTC xác nhận) |
-| 16/12 | Tổng số khớp với nghiên cứu; có API key |
-| 18/12 | Chạy trọn hành trình không cần AI |
-| 19/12 | Những lần điều tra trực tiếp đầu tiên; lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
+| 14/12 | Đề xuất sản phẩm được nhóm thống nhất; hợp đồng API cố định; có API key; kế hoạch được xếp lại ngày; workshop giữa vòng (nền tảng ghi 19:00, giờ còn chờ BTC xác nhận) |
+| 15/12 | Bản nháp BRD sẵn sàng để rà soát; họp nhóm 22:00 |
+| 17/12 | Bốn tình huống và tình huống biên chạy trọn từ dữ liệu tới phê duyệt, không cần AI |
+| 18/12 | Cùng hành trình có AI điều tra; tổng số khớp trên mọi đơn |
+| 19/12 | Mọi đơn được phân loại; lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
 | 20/12 | Ngừng thêm tính năng; bảng số liệu đóng băng vào cuối ngày, phần so sánh kênh được bổ sung trước 15:00 |
 | 21/12 | Commit nộp bài; BRD và slide bản cuối |
 | 22/12 | Quay video |
 | 23/12 | Nộp trước 15:00 |
 
-Từ 15/12 đến 20/12 hai kỹ sư kín lịch, không còn ngày dự phòng. Nếu thiếu thời gian, nhóm cắt theo thứ tự: biểu đồ; lời khuyên kênh do AI viết cho các merchant ngoài các merchant demo; việc tự động chạy lại ca thông thường trên mô hình mạnh hơn (khi đó ca lỗi chuyển cho người xử lý kèm bản nháp theo quy tắc).
+Từ 15/12 đến 20/12 hai kỹ sư kín lịch, không còn ngày dự phòng. Những chỗ không còn chút dư nào:
+
+- Phía fullstack nay gánh cả bộ quy tắc tính toán lẫn các màn hình. Mỗi phần là một hàng việc; hai phần chạy song song được chỉ vì chúng nằm ở các thư mục khác nhau.
+- Ngày 17/12 dựa vào bốn việc phải xong trong hai ngày: kho luồng duyệt, chính sách hành động và bản nháp, kết quả thật của bộ quy tắc phía sau API, và ba màn hình.
+- Lượt chạy agent đầy đủ đầu tiên vào tối 19/12 cần mọi ngoại lệ đã được phân loại trước chiều hôm đó. Nếu 16 nguyên nhân còn lại bị trễ, lượt chạy chỉ bao gồm các nguyên nhân đã có, và báo cáo ghi rõ là những nguyên nhân nào.
+- Bảng số liệu đóng băng một lần, vào cuối ngày 20/12. Nếu đổi một nguyên nhân hay một quy tắc sau đó, phải sinh lại mọi tài liệu.
+
+Nếu thiếu thời gian, nhóm cắt theo thứ tự: biểu đồ; lời khuyên kênh do AI viết cho các merchant ngoài các merchant demo; việc tự động chạy lại ca thông thường trên mô hình mạnh hơn (khi đó ca lỗi chuyển cho người xử lý kèm bản nháp theo quy tắc). Thứ tự này không đổi, chỉ thêm một trường hợp: nếu đến tối 19/12 chưa xong 16 nguyên nhân còn lại, các màn hình kênh được dựng trên những chỉ số đã có và kết quả đánh giá agent chỉ báo cáo cho các nguyên nhân đã triển khai.
 
 ## Mỗi người làm gì
+
+| Vai trò | Phụ trách |
+|---|---|
+| Quản lý dự án (PM) | Space và bảng việc, mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be, sơ đồ tuần tự, câu hỏi cho BTC, backlog bốn tình huống demo, video, rà soát và nộp bài |
+| Kỹ sư fullstack (chủ repo) | API, giao diện, luồng phê duyệt và nhật ký, tab điều tra, tài liệu API; từ 14/12 còn phụ trách bộ quy tắc tính toán (đối chiếu, nguyên nhân và số tiền, chính sách hành động và bản nháp không AI, bộ chỉ số và lệnh xuất bảng số liệu, bộ dữ liệu mini cho kiểm thử); viết bản nháp đầu tiên của BRD và ghi chú thị trường SME để chủ từng phần hoàn thiện |
+| Kỹ sư AI và dữ liệu | Bộ kiểm tra đầu ra, agent điều tra, đánh giá, khuyến nghị kênh, tài liệu prompt |
+| Sản phẩm và marketing | Đề xuất sản phẩm và nhóm người dùng (chốt ngày 14/12), wireframe bản đầu và bản cuối, mục 1 và 7 của BRD (rà soát từ bản nháp), bảng điều khoản VPBank, mô hình tài chính, slide |
+| Phân tích nghiệp vụ (BA) | Bảng truy vết yêu cầu kèm danh sách tính năng F01 đến F16, mục 2, 4, 5 và 6 của BRD (rà soát từ bản nháp) và ghép BRD, use case và user story, đối chiếu số liệu |
 
 Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở [docs/team/tasks/](../team/tasks/). Cách dùng BuildToLaunch nằm ở [hướng dẫn nhóm](../team/README.md).
 
@@ -113,7 +135,7 @@ Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở 
 | 1 | Đọc đề xuất này; ý tưởng sản phẩm đã được nhóm thống nhất ngày 14/12; tên sản phẩm và cách triển khai từng phần chưa chốt | Cả nhóm |
 | 2 | Merge hai pull request và thêm thành viên vào repo | Kỹ sư fullstack (chủ repo) |
 | 3 | Kết nối Space với repo GitHub (đã xong ngày 14/12) | Kỹ sư fullstack |
-| 4 | Có API key Anthropic với khoảng 150 USD trước 16/12 | Kỹ sư fullstack |
+| 4 | API key Anthropic với khoảng 150 USD (đã có từ 14/12) | Kỹ sư fullstack |
 | 5 | Giữ nhóm khách hàng và người dùng mục tiêu khớp với đề xuất sản phẩm của nhóm | Sản phẩm và marketing |
 | 6 | Gửi năm câu hỏi làm rõ cho ban tổ chức | PM |
 | 7 | Xem lại việc của mình trên bảng và cập nhật trạng thái | Mỗi thành viên |
