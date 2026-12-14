@@ -4,7 +4,7 @@ Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposa
 
 ## Chúng ta xây dựng gì
 
-Tên sản phẩm: **Tiền Về**, dịch vụ đối soát và đảm bảo doanh thu ứng dụng AI dành cho doanh nghiệp bán lẻ đa kênh quy mô nhỏ và vừa (SME). Một sản phẩm web có AI agent. Với từng đơn hàng, sản phẩm tính số tiền người bán lẽ ra phải nhận và ngày tiền phải về, so với số thực nhận, rồi xếp mỗi chênh lệch vào một trong bốn loại:
+Tên tạm của sản phẩm: **Tiền Về** (chưa chốt), dịch vụ đối soát và đảm bảo doanh thu ứng dụng AI dành cho doanh nghiệp bán lẻ đa kênh quy mô nhỏ và vừa (SME). Một sản phẩm web có AI agent. Với từng đơn hàng, sản phẩm tính số tiền người bán lẽ ra phải nhận và ngày tiền phải về, so với số thực nhận, rồi xếp mỗi chênh lệch vào một trong bốn loại:
 
 | Loại | Nghĩa là | Việc cần làm |
 |---|---|---|
@@ -30,7 +30,7 @@ Thứ tự cắt giảm khi thiếu thời gian và những phần không bao gi
 
 ## Cho ai
 
-Nhóm đã thống nhất ngày 14/12/2026: khách hàng mục tiêu là doanh nghiệp bán lẻ nhỏ và vừa (SME) kinh doanh đa kênh, gồm website và mạng xã hội của chính mình, sàn thương mại điện tử, và có thể cả cửa hàng vật lý. Doanh nghiệp thu tiền bằng COD, chuyển khoản, QR, thẻ và ví điện tử qua nhiều nhà cung cấp. Nhóm khách hàng thứ cấp là hộ kinh doanh có quy trình đối soát tương tự.
+Nhóm đã thống nhất ý tưởng sản phẩm ngày 14/12/2026: khách hàng mục tiêu là doanh nghiệp bán lẻ nhỏ và vừa (SME) kinh doanh đa kênh, gồm website và mạng xã hội của chính mình, sàn thương mại điện tử, và có thể cả cửa hàng vật lý. Doanh nghiệp thu tiền bằng COD, chuyển khoản, QR, thẻ và ví điện tử qua nhiều nhà cung cấp. Nhóm khách hàng thứ cấp là hộ kinh doanh có quy trình đối soát tương tự.
 
 Người dùng chính là kế toán hoặc nhân viên phụ trách đối soát doanh thu; người dùng thứ cấp là chủ doanh nghiệp, giám đốc hoặc quản lý tài chính. Bên liên quan kinh doanh là VPBank; các bên bên ngoài gồm đơn vị vận chuyển, cổng thanh toán và sàn thương mại điện tử.
 
@@ -110,7 +110,7 @@ Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở 
 
 | # | Việc | Ai |
 |---|---|---|
-| 1 | Đọc đề xuất này; phần sản phẩm đã được nhóm thống nhất ngày 14/12 | Cả nhóm |
+| 1 | Đọc đề xuất này; ý tưởng sản phẩm đã được nhóm thống nhất ngày 14/12; tên sản phẩm và cách triển khai từng phần chưa chốt | Cả nhóm |
 | 2 | Merge hai pull request và thêm thành viên vào repo | Kỹ sư fullstack (chủ repo) |
 | 3 | Kết nối Space với repo GitHub (đã xong ngày 14/12) | Kỹ sư fullstack |
 | 4 | Có API key Anthropic với khoảng 150 USD trước 16/12 | Kỹ sư fullstack |

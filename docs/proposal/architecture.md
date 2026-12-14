@@ -1,6 +1,6 @@
 # Architecture: AI Merchant Revenue Assurance Agent (MVP)
 
-Status: the design behind the agreed proposal (product agreed 14 December 2026). The customer, the user and the plan's dates follow the team's product proposal ([`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md)).
+Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product name is a working name). The customer, the user and the plan's dates follow the team's product proposal ([`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md)).
 Submission deadline: 23:59, 23 December 2026 (Vietnam time).
 
 This is the full design that section 11 of the [solution proposal](proposal.md) summarises. The product decisions (the focus, the role of the AI, the protections, the demonstration situations) are made in the proposal. This document says how the product is put together.
@@ -1045,7 +1045,7 @@ Four days were lost between 10 and 14 December: only item 1, the Appendix A engi
 
 | Day | Engineers | Documents (product, operations, marketing) | Milestone |
 |---|---|---|---|
-| Mon 14 | Plan re-dated; documents aligned with the agreed proposal | Workshop listed at 19:00, time to be confirmed; Space set up; week 2 goal | **Product proposal agreed by the team** |
+| Mon 14 | Plan re-dated; documents aligned with the agreed proposal | Workshop listed at 19:00, time to be confirmed; Space set up; week 2 goal | **Product idea agreed by the team** |
 | Tue 15 | 3, and the start of 5; 2, and the start of 4 | As-Is flow; requirements traceability table; wireframes and the BRD market section start | API contract fixed |
 | Wed 16 | 5, 6; 4 | To-Be flow; wireframes; BRD: market, stakeholders; slides storyline starts | Totals reproduce; **API key ready** |
 | Thu 17 | 9, and the start of 10; 7 with the figures and rules export from item 17, and the start of 8 | BRD: business requirements and priority, rules and parameters from `mra params`; sequence diagram from section 3; slides storyline; financial case and VPBank terms table start | |
