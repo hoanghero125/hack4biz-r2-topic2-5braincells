@@ -1,4 +1,4 @@
-"""Command line: `mra forecast`, `mra check`, `mra serve` and `mra openapi`."""
+"""Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve` and `mra openapi`."""
 
 import argparse
 import csv
@@ -11,6 +11,7 @@ from mra.core.forecast import Forecast, Label, forecast_scope
 from mra.core.loader import Dataset, DatasetError, load_dataset, load_practice_set
 from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
+from mra.core.pipeline import run_all
 from mra.core.records import MerchantId, OrderId
 
 EXIT_OK = 0
@@ -39,6 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--reload", action="store_true", help="restart when the code changes")
     serve.add_argument("--host", default="127.0.0.1", help="address to listen on")
     serve.add_argument("--port", default=8000, type=int, help="port to listen on")
+    assess = sub.add_parser("assess", help="write one assessment row per order and print a summary")
+    assess.add_argument("--out", required=True, type=Path, help="CSV file to write")
+    assess.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
     openapi = sub.add_parser("openapi", help="write the OpenAPI document")
     openapi.add_argument("--out", required=True, type=Path, help="JSON file to write")
     return parser
@@ -94,6 +98,74 @@ def _write_forecast(dataset: Dataset, out: Path) -> int:
     except OSError:
         print(f"error: cannot write {out}", file=sys.stderr)
         return EXIT_CANNOT_WRITE
+    return EXIT_OK
+
+
+ASSESS_COLUMNS = (
+    "merchant_id",
+    "order_id",
+    "primary_code",
+    "difference_type",
+    "entitlement_vnd",
+    "basis",
+    "money_received_vnd",
+    "exposure_vnd",
+    "labels",
+    "always_review",
+)
+
+
+def _number(value: int | None) -> str:
+    return "" if value is None else str(value)
+
+
+def _assess(dataset: Dataset, out: Path) -> int:
+    """Write one row per order and print the summary (design 3.6)."""
+    run = run_all(dataset, DEFAULT_PARAMS)
+    rows = [
+        [
+            safe_cell(a.merchant_id),
+            safe_cell(a.order_id),
+            safe_cell(a.primary),
+            a.difference_type.value,
+            _number(a.entitlement_vnd),
+            "" if a.basis is None else a.basis.value,
+            _number(a.money_received_vnd),
+            _number(a.exposure_vnd),
+            ";".join(label.value for label in a.labels),
+            "true" if a.always_review else "false",
+        ]
+        for merchant_run in run.merchant_runs.values()
+        for a in merchant_run.assessments.values()
+    ]
+    rows.sort(key=lambda row: (row[1], row[0]))
+    try:
+        with out.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(ASSESS_COLUMNS)
+            writer.writerows(rows)
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    summary = run.summary
+    print(f"Run {run.run_id}: {len(rows)} orders assessed")
+    print("By difference type:")
+    for kind, count in summary.orders_by_difference_type.items():
+        print(f"  {kind.value}: {count}")
+    print("By implemented code (orders, exposure in VND):")
+    for code, total in summary.by_code.items():
+        print(f"  {code}: {total.orders} orders, exposure {total.exposure_vnd:,}")
+    print(f"Cause pending (exposure, no implemented finding): {summary.cause_pending_count}")
+    print(f"Not yet assessed (no exposure figure): {summary.not_yet_assessed_count}")
+    print(f"Implemented codes: {', '.join(run.implemented_codes)}")
+    print(
+        "NONE means no difference found by the implemented codes: book-only causes other than "
+        "STALE_FEE_SCHEDULE are not checked yet."
+    )
+    print(
+        "Bank lines are not classified in this run, so money received has no bank debit or "
+        "matched transfer and the totals are not complete."
+    )
     return EXIT_OK
 
 
@@ -156,6 +228,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         dataset = load_dataset(root)
         if args.command == "forecast":
             return _write_forecast(dataset, args.out)
+        if args.command == "assess":
+            return _assess(dataset, args.out)
         return _check(dataset, root)
     except DatasetError as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -20,6 +20,10 @@ class Param[T]:
     source: str
 
 
+OMS_LINKED_ORDER = "OMS_LINKED_ORDER"
+"""Placement of a mis-linked payment's exposure: on the order the OMS link names."""
+
+
 @dataclass(frozen=True, slots=True)
 class RuleParams:
     cutoff_date: Param[date] = field(
@@ -37,6 +41,33 @@ class RuleParams:
     card_rail_fallback: Param[str] = field(
         default_factory=lambda: Param(
             "domestic rail, labelled an assumption", Kind.BINDING, "Appendix A"
+        )
+    )
+    primary_precedence: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "ORDER_MAPPING_ERROR",
+                "DUPLICATE_CAPTURE",
+                "COD_NOT_REMITTED",
+                "STALE_FEE_SCHEDULE",
+                "IN_TRANSIT",
+            ),
+            Kind.OURS,
+            "Design 3.6: a conflict a person must settle first, then findings that move money, "
+            "then a book gap, then a delay",
+        )
+    )
+    amount_tolerance_vnd: Param[int] = field(
+        default_factory=lambda: Param(
+            0, Kind.OURS, "Design 3.2: amounts are integers; a tolerance would hide a difference"
+        )
+    )
+    mislinked_exposure_placement: Param[str] = field(
+        default_factory=lambda: Param(
+            OMS_LINKED_ORDER,
+            Kind.OURS,
+            "Design 3.5 and the dataset study: one payable, placed provisionally on the "
+            "OMS-linked order",
         )
     )
 

@@ -1,0 +1,124 @@
+# Counts and totals on the organisers' data package, in one place. Tests that need the package
+# read this file; a changed count is edited here and nowhere else.
+#
+# Join counts were derived from the raw CSV files of the package with the standard library only
+# (csv module), not from the engine:
+#   payouts                      rows of data/settlements.csv
+#   payouts_reaching_bank_line   settlements whose (merchant_id, bank_reference) equals the
+#                                (merchant_id, end_to_end_id) of a row of data/bank_statement.csv
+#   payout_lines_with_txn_id     rows of data/settlement_lines.csv with a non-empty provider_txn_id
+#   payout_lines_reaching_payment  of those, rows whose (merchant_id, provider_txn_id) equals that of
+#                                a row of data/payments.csv
+#   refunds / refunds_reaching_payment  rows of data/refunds.csv, and those whose
+#                                (merchant_id, payment_id) is a row of data/payments.csv
+#   payments                     rows of data/payments.csv
+#   payments_oms_link_differs    payments whose trimmed provider_order_ref equals the trimmed
+#                                channel_order_ref of exactly one order of the same merchant and
+#                                whose order_id column names another order
+#   payments_unattached          payments whose trimmed reference matches no order or several
+#   cash_orders                  distinct order_id of payments with method_code CASH
+#
+# Per-code totals are the ones of docs/research/08-dataset-study.md, A.2. The stale-fee book gap
+# was re-derived from data/ar_subledger.csv: MoMo captures completed on or after 15 October 2026
+# whose booked fee equals the 110 bps fee and whose open receivable equals the 150 bps fee minus
+# the booked fee give 15 orders and 55,324 VND in total.
+
+[join_counts]
+payments = 2397
+payouts = 1695
+payouts_reaching_bank_line = 1695
+payout_lines_with_txn_id = 4644
+payout_lines_reaching_payment = 4644
+refunds = 20
+refunds_reaching_payment = 20
+payments_oms_link_differs = 8
+payments_unattached = 0
+cash_orders = 213
+
+[orders]
+total = 2400
+
+[totals.IN_TRANSIT]
+orders = 220
+exposure_vnd = 0
+
+[totals.COD_NOT_REMITTED]
+orders = 25
+exposure_vnd = 19657460
+
+[totals.DUPLICATE_CAPTURE]
+orders = 15
+exposure_vnd = -9078128
+
+[totals.STALE_FEE_SCHEDULE]
+orders = 15
+exposure_vnd = 0
+book_gap_vnd = 55324
+
+[totals.ORDER_MAPPING_ERROR]
+orders = 16
+pairs = 8
+exposure_vnd = 7419000
+exposure_on_oms_linked_orders_vnd = 7419000
+
+# --- Order-level position (assess AC-4, AC-8). Every value below is derived from the dataset
+# study (docs/research/08-dataset-study.md, A.2 and A.5) and the raw CSV files, not from the
+# engine's output.
+#
+# Orders with exposure but no implemented signature ("cause pending") are the orders of the eight
+# money codes that are not built: SETTLEMENT_LATE 25, FEE_OVERCHARGE 15, PARTIAL_PAYMENT 18,
+# PROVIDER_HOLD 15, SHIPPING_OMITTED 15, CANCEL_NOT_REFUNDED 15, FALSE_PAYMENT_SUCCESS 15 and
+# PAYOUT_NETTING 15 = 133 orders. Their A.2 exposures sum to
+# 9,743,097 + 257,128 + 1,894,000 + 10,560,034 + 435,000 - 8,358,126 + 6,442,000 + 425,000
+# = 21,398,133. CHARGEBACK (15 orders, 4,715,000) is not among them: its exposure rests on a bank
+# debit, and bank lines are not classified in this item, so those orders show no exposure and are
+# NONE. Of the 133, CANCEL_NOT_REFUNDED (15) is negative (EXCESS), the other 118 are positive.
+#
+# Difference types: DELAY = the 220 IN_TRANSIT orders. LOSS = 25 COD_NOT_REMITTED + 8 OMS-linked
+# mapping orders + 118 positive cause pending = 151. EXCESS = 15 DUPLICATE_CAPTURE + 15 cancelled
+# and still paid = 30. BOOKKEEPING = 15 STALE_FEE_SCHEDULE + 8 gateway-named mapping orders = 23.
+# NOT_ASSESSED = 213 cash orders + 25 orders whose only payment is a pending bank transfer = 238.
+# NONE = 2,400 - 220 - 151 - 30 - 23 - 238 = 1,738; as a cross-check, study NONE 1,813 less 198
+# cash = 1,615, plus the zero-exposure bookkeeping codes not built (FEE_NOT_ACCRUED 30,
+# REFUND_NOT_SYNCED 20, COMMISSION_NOT_ACCRUED 25, PLATFORM_SUBSIDY_MISSING 18,
+# WITHHOLDING_NOT_ACCRUED 15 = 108) and the 15 chargebacks = 1,738.
+#
+# Basis labels: ZERO_CANCELLED = the 15 cancelled orders and NET_AFTER_REFUND = the 20 returned
+# orders (fulfilment status in sales_orders.csv); CUSTOMER_PAYABLE = 15 FALSE_PAYMENT_SUCCESS + 8
+# OMS-linked mapping orders (study A.5: 23 such orders); PROJECTED_NET = the 15 orders with a held
+# payment + the 1 undelivered cash-on-delivery order with a pending payment (A.5: pending 26 = 25
+# transfers + 1 COD); no basis on the 238 not assessed; CONTRACTUAL_NET = the rest,
+# 2,400 - 238 - 23 - 20 - 16 - 15 = 2,088 (partial payments included, as design 3.6 states).
+
+[difference_types]
+DELAY = 220
+LOSS = 151
+EXCESS = 30
+BOOKKEEPING = 23
+NONE = 1738
+NOT_ASSESSED = 238
+
+[cause_pending]
+orders = 133
+exposure_vnd = 21398133
+positive_orders = 118
+negative_orders = 15
+
+[not_assessed]
+orders = 238
+cash_orders = 213
+pending_transfer_orders = 25
+
+[basis_labels]
+CONTRACTUAL_NET = 2088
+CUSTOMER_PAYABLE = 23
+NET_AFTER_REFUND = 20
+PROJECTED_NET = 16
+ZERO_CANCELLED = 15
+no_basis = 238
+
+[raw_status_counts]
+cancelled_orders = 15
+returned_orders = 20
+held_payment_orders = 15
+pending_cod_orders = 1
