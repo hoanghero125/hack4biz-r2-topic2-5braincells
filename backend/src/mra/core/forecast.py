@@ -53,6 +53,13 @@ class Forecast:
     inside_window: bool | None  # True when the cut-off date is not past the grace
     reason: BlankReason | None
     labels: tuple[Label, ...]
+    # How the expected date was reached; all None on a blank forecast.
+    clock_started_at: datetime | None = None
+    base_day: date | None = None
+    base_day_moved_by_cutoff: bool | None = None
+    base_day_moved_by_non_business_day: bool | None = None
+    cutoff_hour: int | None = None
+    sla_business_days: int | None = None
 
 
 def price_under_contract(
@@ -95,6 +102,7 @@ class _Priced:
     net: int
     expected: date
     assumed: bool
+    start: datetime
 
 
 def _in_force(scope: MerchantScope, capture: Payment, day: date) -> list[ContractRow]:
@@ -151,7 +159,20 @@ def _price_capture(
         - order.shipping_merchant_vnd
     )
     expected = expected_payout_date(start, row.cutoff_hour, row.sla_business_days, cal)
-    return _Priced(row, fees, net, expected, assumed)
+    return _Priced(row, fees, net, expected, assumed, start)
+
+
+def _base_day(start: datetime, cutoff_hour: int, cal: Calendar) -> tuple[date, bool, bool]:
+    """The day the SLA counts from, and whether the cut-off hour or a non-business day moved it."""
+    local = local_time(start)
+    by_cutoff = local.hour >= cutoff_hour
+    by_non_business_day = not cal.is_business_day(local.date())
+    day = local.date()
+    return (
+        cal.next_business_day(day) if by_cutoff or by_non_business_day else day,
+        by_cutoff,
+        by_non_business_day,
+    )
 
 
 def _blank(order_id: OrderId, reason: BlankReason) -> Forecast:
@@ -196,6 +217,7 @@ def forecast_order(
     if isinstance(first, BlankReason):
         return _blank(order_id, first)
     grace_ends = cal.add_business_days(first.expected, p.grace_business_days.value)
+    base_day, by_cutoff, by_non_business_day = _base_day(first.start, first.row.cutoff_hour, cal)
     return Forecast(
         order_id=order_id,
         capture_payment_id=capture.payment_id if len(priced) == 1 else None,
@@ -209,6 +231,12 @@ def forecast_order(
         ),
         reason=None,
         labels=(Label.ASSUMED_CARD_RAIL,) if first.assumed else (),
+        clock_started_at=first.start,
+        base_day=base_day,
+        base_day_moved_by_cutoff=by_cutoff,
+        base_day_moved_by_non_business_day=by_non_business_day,
+        cutoff_hour=first.row.cutoff_hour,
+        sla_business_days=first.row.sla_business_days,
     )
 
 
