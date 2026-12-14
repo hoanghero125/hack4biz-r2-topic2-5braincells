@@ -27,4 +27,4 @@ node_modules/
 *.egg-info/
 dist/
 /out/
-/var/
+var/

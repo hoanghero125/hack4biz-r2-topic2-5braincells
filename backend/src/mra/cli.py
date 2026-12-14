@@ -1,4 +1,5 @@
-"""Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve` and `mra openapi`."""
+"""Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
+`mra audit verify`."""
 
 import argparse
 import csv
@@ -13,6 +14,7 @@ from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import run_all
 from mra.core.records import MerchantId, OrderId
+from mra.workflow import DatabaseUnavailable, NotAWorkflowDatabase, default_db_path, verify_file
 
 EXIT_OK = 0
 EXIT_GATE_FAILED = 1
@@ -45,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
     assess.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
     openapi = sub.add_parser("openapi", help="write the OpenAPI document")
     openapi.add_argument("--out", required=True, type=Path, help="JSON file to write")
+    audit = sub.add_parser("audit", help="work with the audit trail")
+    audit_sub = audit.add_subparsers(dest="audit_command", required=True)
+    verify = audit_sub.add_parser("verify", help="check the audit chain of the workflow database")
+    verify.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
     return parser
 
 
@@ -217,12 +225,35 @@ def _write_openapi(out: Path) -> int:
     return EXIT_OK
 
 
+def _audit_verify(db: Path | None) -> int:
+    path = db if db is not None else default_db_path()
+    if not path.is_file():
+        print(f"no workflow database at {path}")
+        return EXIT_NO_DATA
+    try:
+        report = verify_file(path)
+    except DatabaseUnavailable:
+        print(f"workflow database cannot be read now: {path}")
+        return EXIT_NO_DATA
+    except NotAWorkflowDatabase:
+        print(f"not a workflow database: {path}")
+        return EXIT_NO_DATA
+    if report.ok:
+        print(f"AUDIT CHAIN OK: {report.events_checked} events")
+        return EXIT_OK
+    where = "" if report.first_bad_sequence is None else f" at sequence {report.first_bad_sequence}"
+    print(f"AUDIT CHAIN BROKEN{where}: {report.reason}")
+    return EXIT_GATE_FAILED
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "serve":
         return _serve(args.host, args.port, args.reload)
     if args.command == "openapi":
         return _write_openapi(args.out)
+    if args.command == "audit":
+        return _audit_verify(args.db)
     try:
         root = _data_root(args.data)
         dataset = load_dataset(root)

@@ -1,0 +1,993 @@
+"""The SQLite store behind proposals, approvals, determinations, consent and the audit trail."""
+
+import json
+import os
+import sqlite3
+import uuid
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+from types import TracebackType
+from typing import Self
+
+from mra.workflow.audit import Row, check_chain, query_rows
+from mra.workflow.db import SCHEMA, canonical_json, default_db_path, sha256_hex
+from mra.workflow.errors import (
+    AlreadyDecided,
+    DeterminationRequired,
+    InvalidInput,
+    InvalidState,
+    NotFound,
+    RoleNotAllowed,
+    SecondApproverMustDiffer,
+    StaleFinding,
+    WorkflowError,
+)
+from mra.workflow.types import (
+    Actor,
+    ActorKind,
+    Approval,
+    ApprovalRule,
+    AuditEvent,
+    AuditEventType,
+    ChainReport,
+    Component,
+    ComponentKind,
+    Consent,
+    ConsentDecision,
+    ConsentPurpose,
+    ConsentStatus,
+    Decision,
+    Determination,
+    DeterminationAnswer,
+    ExportPack,
+    NewProposal,
+    Proposal,
+    ProposalSource,
+    ProposalState,
+    RecipientKind,
+    Role,
+    SubjectType,
+    as_enum,
+    check_id,
+    check_text,
+)
+
+BUSY_TIMEOUT_SECONDS = 5.0
+DECIDERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT, Role.SECOND_APPROVER)
+DETERMINERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT)
+CONSENTERS = (Role.MERCHANT_OWNER,)
+CUSTOMER_KINDS = (ComponentKind.REFUND_CUSTOMER, ComponentKind.COLLECT_FROM_CUSTOMER)
+OPEN_STATES = (ProposalState.PROPOSED, ProposalState.AWAITING_SECOND)
+APPENDABLE = (
+    AuditEventType.INVESTIGATION_COMPLETED,
+    AuditEventType.CHECK_REPORTED,
+    AuditEventType.AGREEMENT_COMPUTED,
+    AuditEventType.RECOMMENDATION_GENERATED,
+)
+
+
+class _CommitThenRaise(Exception):
+    """Inside a write: commit what was written so far, then raise `error`."""
+
+    def __init__(self, error: WorkflowError) -> None:
+        super().__init__(str(error))
+        self.error = error
+
+
+def _iso(moment: datetime) -> str:
+    return moment.isoformat()
+
+
+def _is_money(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _merchant(value: object) -> None:
+    check_id("merchant_id", value)
+
+
+def _nonempty(name: str, value: object) -> None:
+    if not isinstance(value, str) or not value:
+        raise InvalidInput(f"{name} is empty")
+
+
+def _validate_new(new: NewProposal) -> None:
+    if type(new.approvals_required) is not int or new.approvals_required not in (1, 2):
+        raise InvalidInput("approvals_required must be 1 or 2")
+    if not _is_money(new.action_amount_vnd):
+        raise InvalidInput("action_amount_vnd must be a whole number of VND, not negative")
+    if not new.components:
+        raise InvalidInput("components is empty")
+    if len(set(new.finding_ids)) != len(new.finding_ids):
+        raise InvalidInput("finding_ids has a duplicate")
+    if any(not _is_money(c.amount_vnd) for c in new.components):
+        raise InvalidInput("a component amount must be a whole number of VND, not negative")
+    if not new.approval_rule_text.strip():
+        raise InvalidInput("approval_rule_text is empty")
+    if new.approval_rule is ApprovalRule.SINGLE_APPROVAL and new.approvals_required != 1:
+        raise InvalidInput("SINGLE_APPROVAL needs approvals_required 1")
+    if new.approval_rule is not ApprovalRule.SINGLE_APPROVAL and new.approvals_required != 2:
+        raise InvalidInput(f"{new.approval_rule.value} needs approvals_required 2")
+    if any(c.kind is ComponentKind.BOOK_CORRECTION and not c.changes_books for c in new.components):
+        raise InvalidInput("a book correction must be marked as changing the books")
+    if new.approvals_required == 1 and any(c.changes_books for c in new.components):
+        raise InvalidInput("a change to the books needs two approvals")
+    if not isinstance(new.finding_snapshot, dict):
+        raise InvalidInput("finding_snapshot must be an object")
+    try:
+        canonical_json(new.finding_snapshot)
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise InvalidInput(f"finding_snapshot is not JSON: {type(exc).__name__}") from exc
+
+
+def _addressed_to_customer(component: Component) -> bool:
+    return component.recipient_kind is RecipientKind.CUSTOMER or component.kind in CUSTOMER_KINDS
+
+
+def _components_json(components: tuple[Component, ...]) -> str:
+    return json.dumps(
+        [
+            {
+                "kind": c.kind.value,
+                "recipient_kind": c.recipient_kind.value,
+                "recipient_ref": c.recipient_ref,
+                "owner_team": c.owner_team,
+                "amount_vnd": c.amount_vnd,
+                "changes_books": c.changes_books,
+            }
+            for c in components
+        ],
+        ensure_ascii=False,
+    )
+
+
+def _components_from(text: str) -> tuple[Component, ...]:
+    return tuple(
+        Component(
+            kind=ComponentKind(d["kind"]),
+            recipient_kind=RecipientKind(d["recipient_kind"]),
+            recipient_ref=d["recipient_ref"],
+            owner_team=d["owner_team"],
+            amount_vnd=d["amount_vnd"],
+            changes_books=d["changes_books"],
+        )
+        for d in json.loads(text)
+    )
+
+
+def _approval(row: Row) -> Approval:
+    return Approval(
+        proposal_id=str(row["proposal_id"]),
+        user_id=str(row["user_id"]),
+        display_name=str(row["display_name"]),
+        role=Role(row["role"]),
+        decision=Decision(row["decision"]),
+        note=row["note"],
+        decided_at=datetime.fromisoformat(row["decided_at"]),
+    )
+
+
+def _determination(row: Row) -> Determination:
+    return Determination(
+        determination_id=str(row["determination_id"]),
+        merchant_id=str(row["merchant_id"]),
+        subject_id=str(row["subject_id"]),
+        question=str(row["question"]),
+        answer=DeterminationAnswer(row["answer"]),
+        note=str(row["note"]),
+        user_id=str(row["user_id"]),
+        display_name=str(row["display_name"]),
+        role=Role(row["role"]),
+        recorded_at=datetime.fromisoformat(row["recorded_at"]),
+    )
+
+
+def _consent(row: Row) -> Consent:
+    return Consent(
+        merchant_id=str(row["merchant_id"]),
+        purpose=ConsentPurpose(row["purpose"]),
+        status=ConsentStatus(row["status"]),
+        user_id=str(row["user_id"]),
+        display_name=str(row["display_name"]),
+        text_version=str(row["text_version"]),
+        recorded_at=datetime.fromisoformat(row["recorded_at"]),
+    )
+
+
+def _event(row: Row) -> AuditEvent:
+    return AuditEvent(
+        sequence=int(row["sequence"]),
+        occurred_at=datetime.fromisoformat(row["occurred_at"]),
+        actor_kind=ActorKind(row["actor_kind"]),
+        actor_id=str(row["actor_id"]),
+        actor_display_name=str(row["actor_display_name"]),
+        actor_role=None if row["actor_role"] is None else Role(row["actor_role"]),
+        merchant_id=row["merchant_id"],
+        event_type=AuditEventType(row["event_type"]),
+        subject_type=SubjectType(row["subject_type"]),
+        subject_id=str(row["subject_id"]),
+        payload=json.loads(row["payload"]),
+        previous_hash=row["previous_hash"],
+        hash=str(row["hash"]),
+    )
+
+
+def _make_private_folder(folder: Path) -> None:
+    """Create the folder and any missing parent with mode 0o700; existing ones are left alone."""
+    if folder.exists():
+        return
+    _make_private_folder(folder.parent)
+    folder.mkdir(mode=0o700, exist_ok=True)
+
+
+class WorkflowStore:
+    """One SQLite connection; every write is one transaction with its audit event."""
+
+    def __init__(
+        self,
+        path: Path | str | None = None,
+        *,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
+        """Open the database, creating the folder and the schema when missing."""
+        self._clock = clock if clock is not None else (lambda: datetime.now(UTC))
+        target = default_db_path() if path is None else Path(path)
+        _make_private_folder(target.parent)
+        if not target.exists():
+            os.close(os.open(target, os.O_WRONLY | os.O_CREAT, 0o600))
+        self._conn = sqlite3.connect(target, isolation_level=None, timeout=BUSY_TIMEOUT_SECONDS)
+        self._conn.execute("PRAGMA foreign_keys = ON")
+        self._conn.execute(f"PRAGMA busy_timeout = {int(BUSY_TIMEOUT_SECONDS * 1000)}")
+        with self._tx():
+            for statement in SCHEMA:
+                self._conn.execute(statement)
+
+    def close(self) -> None:
+        """Close the connection."""
+        self._conn.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.close()
+
+    def _all(self, sql: str, args: tuple[object, ...] | list[object] = ()) -> list[Row]:
+        return query_rows(self._conn, sql, args)
+
+    def _one(self, sql: str, args: tuple[object, ...] = ()) -> Row | None:
+        rows = self._all(sql, args)
+        return rows[0] if rows else None
+
+    # --- plumbing ---------------------------------------------------------------------------
+
+    def _now(self) -> datetime:
+        moment = self._clock()
+        if moment.tzinfo is None:
+            raise InvalidInput("the clock must return an aware datetime")
+        return moment.astimezone(UTC)
+
+    @contextmanager
+    def _tx(self) -> Iterator[None]:
+        """One `BEGIN IMMEDIATE` transaction: commit on success, roll back on any error."""
+        self._conn.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+        except _CommitThenRaise as stop:
+            self._conn.execute("COMMIT")
+            raise stop.error from None
+        except BaseException:
+            self._conn.execute("ROLLBACK")
+            raise
+        self._conn.execute("COMMIT")
+
+    def _insert_event(
+        self,
+        now: datetime,
+        merchant_id: str | None,
+        actor: Actor,
+        event_type: AuditEventType,
+        subject_type: SubjectType,
+        subject_id: str,
+        payload: dict[str, object],
+    ) -> AuditEvent:
+        last = self._one("SELECT sequence, hash FROM audit_events ORDER BY sequence DESC LIMIT 1")
+        sequence = 1 if last is None else int(last["sequence"]) + 1
+        previous_hash = None if last is None else str(last["hash"])
+        fields: dict[str, object] = {
+            "sequence": sequence,
+            "occurred_at": _iso(now),
+            "actor_kind": actor.kind.value,
+            "actor_id": actor.actor_id,
+            "actor_display_name": actor.display_name,
+            "actor_role": None if actor.role is None else actor.role.value,
+            "merchant_id": merchant_id,
+            "event_type": event_type.value,
+            "subject_type": subject_type.value,
+            "subject_id": subject_id,
+            "payload": payload,
+            "previous_hash": previous_hash,
+        }
+        try:
+            payload_text = canonical_json(payload)
+            stored_payload = json.loads(payload_text)
+            digest = sha256_hex(canonical_json(fields))
+        except (TypeError, ValueError, RecursionError) as exc:
+            raise InvalidInput(f"payload is not JSON: {type(exc).__name__}") from exc
+        self._conn.execute(
+            "INSERT INTO audit_events (sequence, occurred_at, actor_kind, actor_id,"
+            " actor_display_name, actor_role, merchant_id, event_type, subject_type, subject_id,"
+            " payload, previous_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                sequence,
+                fields["occurred_at"],
+                fields["actor_kind"],
+                actor.actor_id,
+                actor.display_name,
+                fields["actor_role"],
+                merchant_id,
+                event_type.value,
+                subject_type.value,
+                subject_id,
+                payload_text,
+                previous_hash,
+                digest,
+            ),
+        )
+        return AuditEvent(
+            sequence=sequence,
+            occurred_at=now,
+            actor_kind=actor.kind,
+            actor_id=actor.actor_id,
+            actor_display_name=actor.display_name,
+            actor_role=actor.role,
+            merchant_id=merchant_id,
+            event_type=event_type,
+            subject_type=subject_type,
+            subject_id=subject_id,
+            payload=stored_payload,
+            previous_hash=previous_hash,
+            hash=digest,
+        )
+
+    def _require_role(
+        self,
+        now: datetime,
+        merchant_id: str | None,
+        actor: Actor,
+        allowed: tuple[Role, ...],
+        action: str,
+        subject_type: SubjectType,
+        subject_id: str,
+        also_kinds: tuple[ActorKind, ...] = (),
+    ) -> None:
+        """Inside a write: refuse an actor outside `allowed`, keeping one ACCESS_DENIED event.
+
+        An actor bound to another merchant is refused whatever its kind.
+        """
+        bound_here = actor.merchant_id is None or actor.merchant_id == merchant_id
+        user_here = (
+            actor.kind is ActorKind.USER
+            and actor.role in allowed
+            and actor.merchant_id == merchant_id
+        )
+        if bound_here and (actor.kind in also_kinds or user_here):
+            return
+        self._insert_event(
+            now,
+            merchant_id,
+            actor,
+            AuditEventType.ACCESS_DENIED,
+            subject_type,
+            subject_id,
+            {"action": action},
+        )
+        raise _CommitThenRaise(RoleNotAllowed(f"{action} is not allowed for this actor"))
+
+    def _load_proposal(self, merchant_id: str, proposal_id: str) -> Proposal:
+        found = self._proposals(merchant_id, proposal_id=proposal_id)
+        if not found:
+            raise NotFound("proposal not found")
+        return found[0]
+
+    def _proposals(
+        self,
+        merchant_id: str,
+        *,
+        proposal_id: str | None = None,
+        state: ProposalState | None = None,
+        finding_id: str | None = None,
+    ) -> tuple[Proposal, ...]:
+        """This merchant's matching proposals, oldest first, read in a fixed number of queries."""
+        join, where = "", "p.merchant_id = ?"
+        args: list[object] = []
+        if finding_id is not None:
+            join = (
+                "JOIN proposal_findings pf ON pf.proposal_id = p.proposal_id AND pf.finding_id = ?"
+            )
+            args.append(finding_id)
+        args.append(merchant_id)
+        if proposal_id is not None:
+            where += " AND p.proposal_id = ?"
+            args.append(proposal_id)
+        if state is not None:
+            where += " AND p.state = ?"
+            args.append(state.value)
+        ids = f"SELECT p.proposal_id FROM proposals p {join} WHERE {where}"
+        rows = self._all(
+            f"SELECT * FROM proposals WHERE proposal_id IN ({ids}) ORDER BY rowid", args
+        )
+        approvals: dict[str, list[Approval]] = {}
+        for a in self._all(
+            f"SELECT * FROM approvals WHERE proposal_id IN ({ids}) ORDER BY approval_id",
+            args,
+        ):
+            approvals.setdefault(a["proposal_id"], []).append(_approval(a))
+        findings: dict[str, list[str]] = {}
+        for f in self._all(
+            "SELECT proposal_id, finding_id FROM proposal_findings"
+            f" WHERE proposal_id IN ({ids}) ORDER BY position",
+            args,
+        ):
+            findings.setdefault(f["proposal_id"], []).append(str(f["finding_id"]))
+        return tuple(
+            self._proposal_from(
+                row,
+                tuple(approvals.get(row["proposal_id"], ())),
+                tuple(findings[row["proposal_id"]]),
+            )
+            for row in rows
+        )
+
+    def _proposal_from(
+        self, row: Row, approvals: tuple[Approval, ...], finding_ids: tuple[str, ...]
+    ) -> Proposal:
+        return Proposal(
+            proposal_id=str(row["proposal_id"]),
+            merchant_id=str(row["merchant_id"]),
+            state=ProposalState(row["state"]),
+            finding_ids=finding_ids,
+            components=_components_from(row["components"]),
+            action_amount_vnd=int(row["action_amount_vnd"]),
+            changes_books=bool(row["changes_books"]),
+            approvals_required=int(row["approvals_required"]),
+            approval_rule=ApprovalRule(row["approval_rule"]),
+            approval_rule_text=str(row["approval_rule_text"]),
+            finding_snapshot=json.loads(row["finding_snapshot"]),
+            finding_snapshot_hash=str(row["finding_snapshot_hash"]),
+            draft_vi=str(row["draft_vi"]),
+            draft_en=str(row["draft_en"]),
+            source=ProposalSource(row["source"]),
+            investigation_id=row["investigation_id"],
+            determination_subject=row["determination_subject"],
+            approvals=approvals,
+            created_at=datetime.fromisoformat(row["created_at"]),
+            created_by_id=str(row["created_by_id"]),
+        )
+
+    def _set_state(self, proposal_id: str, state: ProposalState) -> None:
+        self._conn.execute(
+            "UPDATE proposals SET state = ? WHERE proposal_id = ?", (state.value, proposal_id)
+        )
+
+    def _determination_row(self, merchant_id: str, subject_id: str) -> Row | None:
+        return self._one(
+            "SELECT * FROM determinations WHERE merchant_id = ? AND subject_id = ?",
+            (merchant_id, subject_id),
+        )
+
+    # --- proposals --------------------------------------------------------------------------
+
+    def create_proposal(self, merchant_id: str, new: NewProposal, actor: Actor) -> Proposal:
+        """Validate and store a proposal, applying the determination gate."""
+        _merchant(merchant_id)
+        proposal_id = uuid.uuid4().hex
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "CREATE",
+                SubjectType.FINDING,
+                new.finding_ids[0],
+                (ActorKind.AGENT, ActorKind.SYSTEM),
+            )
+            _validate_new(new)
+            snapshot_hash = sha256_hex(canonical_json(new.finding_snapshot))
+            state = ProposalState.PROPOSED
+            if new.determination_subject is not None:
+                found = self._determination_row(merchant_id, new.determination_subject)
+                if found is None:
+                    if any(_addressed_to_customer(c) for c in new.components):
+                        raise DeterminationRequired("a determination is required first")
+                    state = ProposalState.NEEDS_DETERMINATION
+                elif found["answer"] == DeterminationAnswer.DEFER.value:
+                    raise InvalidState("the matter was deferred")
+            self._conn.execute(
+                "INSERT INTO proposals (proposal_id, merchant_id, state, components,"
+                " action_amount_vnd, changes_books, approvals_required, approval_rule,"
+                " approval_rule_text, finding_snapshot, finding_snapshot_hash, draft_vi, draft_en,"
+                " source, investigation_id, determination_subject, created_at, created_by_id)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    proposal_id,
+                    merchant_id,
+                    state.value,
+                    _components_json(new.components),
+                    new.action_amount_vnd,
+                    int(any(c.changes_books for c in new.components)),
+                    new.approvals_required,
+                    new.approval_rule.value,
+                    new.approval_rule_text,
+                    canonical_json(new.finding_snapshot),
+                    snapshot_hash,
+                    new.draft_vi,
+                    new.draft_en,
+                    new.source.value,
+                    new.investigation_id,
+                    new.determination_subject,
+                    _iso(now),
+                    actor.actor_id,
+                ),
+            )
+            self._conn.executemany(
+                "INSERT INTO proposal_findings (proposal_id, finding_id, position)"
+                " VALUES (?, ?, ?)",
+                [(proposal_id, finding, n) for n, finding in enumerate(new.finding_ids)],
+            )
+            self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PROPOSAL_CREATED,
+                SubjectType.PROPOSAL,
+                proposal_id,
+                {
+                    "state": state.value,
+                    "finding_ids": list(new.finding_ids),
+                    "action_amount_vnd": new.action_amount_vnd,
+                    "approvals_required": new.approvals_required,
+                    "finding_snapshot": new.finding_snapshot,
+                    "finding_snapshot_hash": snapshot_hash,
+                    "source": new.source.value,
+                },
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def get_proposal(self, merchant_id: str, proposal_id: str) -> Proposal:
+        """Return one proposal of this merchant, or raise NotFound."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        return self._load_proposal(merchant_id, proposal_id)
+
+    def list_proposals(
+        self,
+        merchant_id: str,
+        state: ProposalState | None = None,
+        finding_id: str | None = None,
+    ) -> tuple[Proposal, ...]:
+        """Return this merchant's proposals, oldest first, by state and by finding when given."""
+        _merchant(merchant_id)
+        if state is not None:
+            state = as_enum(ProposalState, state, "state")
+        if finding_id is not None:
+            check_id("finding_id", finding_id)
+        return self._proposals(merchant_id, state=state, finding_id=finding_id)
+
+    def decide(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        actor: Actor,
+        decision: Decision,
+        note: str | None = None,
+        *,
+        current_snapshot_hash: str | None = None,
+    ) -> Proposal:
+        """Record one approval or rejection and return the proposal after the change."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        decision = as_enum(Decision, decision, "decision")
+        if note is not None:
+            check_text("note", note)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, DECIDERS, "DECIDE", SubjectType.PROPOSAL, proposal_id
+            )
+            if decision is Decision.REJECT and (note is None or not note.strip()):
+                raise InvalidInput("a rejection needs a reason")
+            proposal = self._load_proposal(merchant_id, proposal_id)
+            if proposal.state is ProposalState.NEEDS_DETERMINATION:
+                raise DeterminationRequired("a determination is required first")
+            if proposal.state not in OPEN_STATES:
+                same = self._conn.execute(
+                    "SELECT 1 FROM approvals WHERE proposal_id = ? AND user_id = ?"
+                    " AND decision = ?",
+                    (proposal_id, actor.actor_id, decision.value),
+                ).fetchone()
+                if same is not None:
+                    raise AlreadyDecided("this decision is already recorded")
+                raise InvalidState(f"the proposal is {proposal.state.value}")
+            if (
+                current_snapshot_hash is not None
+                and current_snapshot_hash != proposal.finding_snapshot_hash
+            ):
+                raise StaleFinding("the finding has changed since the proposal was made")
+            assert actor.role is not None  # the role check above admits only roles
+            try:
+                self._conn.execute(
+                    "INSERT INTO approvals (proposal_id, user_id, display_name, role, decision,"
+                    " note, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        proposal_id,
+                        actor.actor_id,
+                        actor.display_name,
+                        actor.role.value,
+                        decision.value,
+                        note,
+                        _iso(now),
+                    ),
+                )
+            except sqlite3.IntegrityError as exc:
+                if "UNIQUE" not in str(exc):
+                    raise
+                raise SecondApproverMustDiffer(
+                    "this person has already decided on the proposal"
+                ) from exc
+            if decision is Decision.REJECT:
+                new_state = ProposalState.REJECTED
+                event_type = AuditEventType.APPROVAL_REJECTED
+                payload: dict[str, object] = {"note": note, "new_state": new_state.value}
+            else:
+                given = self._conn.execute(
+                    "SELECT COUNT(*) FROM approvals WHERE proposal_id = ? AND decision = ?",
+                    (proposal_id, Decision.APPROVE.value),
+                ).fetchone()[0]
+                new_state = (
+                    ProposalState.APPROVED
+                    if given >= proposal.approvals_required
+                    else ProposalState.AWAITING_SECOND
+                )
+                event_type = AuditEventType.APPROVAL_GRANTED
+                payload = {
+                    "action_amount_vnd": proposal.action_amount_vnd,
+                    "approvals_required": proposal.approvals_required,
+                    "approval_rule": proposal.approval_rule.value,
+                    "approval_rule_text": proposal.approval_rule_text,
+                    "new_state": new_state.value,
+                }
+            self._set_state(proposal_id, new_state)
+            self._insert_event(
+                now, merchant_id, actor, event_type, SubjectType.PROPOSAL, proposal_id, payload
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def export(self, merchant_id: str, proposal_id: str, actor: Actor) -> ExportPack:
+        """Move an approved proposal to EXPORTED and return its pack; sends nothing."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, DECIDERS, "EXPORT", SubjectType.PROPOSAL, proposal_id
+            )
+            proposal = self._load_proposal(merchant_id, proposal_id)
+            if proposal.state is ProposalState.APPROVED:
+                counted = self._all(
+                    "SELECT COUNT(DISTINCT CASE WHEN decision = ? THEN user_id END) AS approved,"
+                    " COUNT(CASE WHEN decision = ? THEN 1 END) AS rejected"
+                    " FROM approvals WHERE proposal_id = ?",
+                    (Decision.APPROVE.value, Decision.REJECT.value, proposal_id),
+                )[0]
+                trail = self._all(
+                    "SELECT COUNT(DISTINCT CASE WHEN event_type = ? THEN actor_id END) AS granted,"
+                    " COUNT(CASE WHEN event_type = ? THEN 1 END) AS rejected FROM audit_events"
+                    " WHERE merchant_id = ? AND subject_type = ? AND subject_id = ?",
+                    (
+                        AuditEventType.APPROVAL_GRANTED.value,
+                        AuditEventType.APPROVAL_REJECTED.value,
+                        merchant_id,
+                        SubjectType.PROPOSAL.value,
+                        proposal_id,
+                    ),
+                )[0]
+                if (
+                    counted["approved"] < proposal.approvals_required
+                    or counted["rejected"]
+                    or trail["granted"] < proposal.approvals_required
+                    or trail["rejected"]
+                ):
+                    raise InvalidState("the approvals on record do not support this export")
+                self._conn.execute(
+                    "UPDATE proposals SET state = ?, exported_at = ? WHERE proposal_id = ?",
+                    (ProposalState.EXPORTED.value, _iso(now), proposal_id),
+                )
+                self._insert_event(
+                    now,
+                    merchant_id,
+                    actor,
+                    AuditEventType.PROPOSAL_EXPORTED,
+                    SubjectType.PROPOSAL,
+                    proposal_id,
+                    {"finding_snapshot_hash": proposal.finding_snapshot_hash},
+                )
+            elif proposal.state is not ProposalState.EXPORTED:
+                raise InvalidState(f"the proposal is {proposal.state.value}")
+            row = self._one(
+                "SELECT exported_at FROM proposals WHERE proposal_id = ?", (proposal_id,)
+            )
+            assert row is not None
+        return ExportPack(
+            proposal_id=proposal.proposal_id,
+            merchant_id=proposal.merchant_id,
+            state=ProposalState.EXPORTED,
+            finding_ids=proposal.finding_ids,
+            components=proposal.components,
+            action_amount_vnd=proposal.action_amount_vnd,
+            draft_vi=proposal.draft_vi,
+            draft_en=proposal.draft_en,
+            approvals=proposal.approvals,
+            finding_snapshot_hash=proposal.finding_snapshot_hash,
+            exported_at=datetime.fromisoformat(row["exported_at"]),
+        )
+
+    def supersede_if_changed(
+        self, merchant_id: str, proposal_id: str, current_snapshot_hash: str, actor: Actor
+    ) -> Proposal:
+        """Supersede an open proposal whose finding snapshot hash has changed."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        _nonempty("current_snapshot_hash", current_snapshot_hash)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "SUPERSEDE",
+                SubjectType.PROPOSAL,
+                proposal_id,
+                (ActorKind.AGENT, ActorKind.SYSTEM),
+            )
+            proposal = self._load_proposal(merchant_id, proposal_id)
+            if current_snapshot_hash != proposal.finding_snapshot_hash:
+                if proposal.state not in OPEN_STATES:
+                    raise InvalidState(f"the proposal is {proposal.state.value}")
+                self._set_state(proposal_id, ProposalState.SUPERSEDED)
+                self._insert_event(
+                    now,
+                    merchant_id,
+                    actor,
+                    AuditEventType.PROPOSAL_SUPERSEDED,
+                    SubjectType.PROPOSAL,
+                    proposal_id,
+                    {
+                        "previous_snapshot_hash": proposal.finding_snapshot_hash,
+                        "current_snapshot_hash": current_snapshot_hash,
+                    },
+                )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    # --- determinations ---------------------------------------------------------------------
+
+    def record_determination(
+        self,
+        merchant_id: str,
+        subject_id: str,
+        question: str,
+        answer: DeterminationAnswer,
+        note: str,
+        actor: Actor,
+    ) -> Determination:
+        """Record the one determination of a subject and release waiting proposals."""
+        _merchant(merchant_id)
+        check_id("subject_id", subject_id)
+        answer = as_enum(DeterminationAnswer, answer, "answer")
+        check_text("question", question)
+        check_text("note", note)
+        determination_id = uuid.uuid4().hex
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, DETERMINERS, "DETERMINE", SubjectType.FINDING, subject_id
+            )
+            if self._determination_row(merchant_id, subject_id) is not None:
+                raise InvalidState("a determination is already recorded for this subject")
+            assert actor.role is not None  # the role check above admits only roles
+            self._conn.execute(
+                "INSERT INTO determinations (determination_id, merchant_id, subject_id, question,"
+                " answer, note, user_id, display_name, role, recorded_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    determination_id,
+                    merchant_id,
+                    subject_id,
+                    question,
+                    answer.value,
+                    note,
+                    actor.actor_id,
+                    actor.display_name,
+                    actor.role.value,
+                    _iso(now),
+                ),
+            )
+            target = (
+                ProposalState.DEFERRED
+                if answer is DeterminationAnswer.DEFER
+                else ProposalState.PROPOSED
+            )
+            waiting = [
+                str(r["proposal_id"])
+                for r in self._all(
+                    "SELECT proposal_id FROM proposals WHERE merchant_id = ?"
+                    " AND determination_subject = ? AND state = ? ORDER BY rowid",
+                    (merchant_id, subject_id, ProposalState.NEEDS_DETERMINATION.value),
+                )
+            ]
+            for waiting_id in waiting:
+                self._set_state(waiting_id, target)
+            self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.DETERMINATION_RECORDED,
+                SubjectType.FINDING,
+                subject_id,
+                {
+                    "answer": answer.value,
+                    "proposals": [{"proposal_id": p, "new_state": target.value} for p in waiting],
+                },
+            )
+        recorded = self.get_determination(merchant_id, subject_id)
+        assert recorded is not None
+        return recorded
+
+    def get_determination(self, merchant_id: str, subject_id: str) -> Determination | None:
+        """Return the determination recorded for a subject, if any."""
+        _merchant(merchant_id)
+        check_id("subject_id", subject_id)
+        row = self._determination_row(merchant_id, subject_id)
+        return None if row is None else _determination(row)
+
+    # --- consent ----------------------------------------------------------------------------
+
+    def record_consent(
+        self,
+        merchant_id: str,
+        purpose: ConsentPurpose,
+        decision: ConsentDecision,
+        text_version: str,
+        actor: Actor,
+    ) -> Consent:
+        """Append a grant or withdrawal of consent for a purpose."""
+        _merchant(merchant_id)
+        purpose = as_enum(ConsentPurpose, purpose, "purpose")
+        decision = as_enum(ConsentDecision, decision, "decision")
+        check_text("text_version", text_version)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, CONSENTERS, "CONSENT", SubjectType.CONSENT, purpose.value
+            )
+            if not text_version.strip():
+                raise InvalidInput("text_version is empty")
+            assert actor.role is not None  # the role check above admits only roles
+            granted = decision is ConsentDecision.GRANT
+            status = ConsentStatus.GRANTED if granted else ConsentStatus.WITHDRAWN
+            self._conn.execute(
+                "INSERT INTO consents (merchant_id, purpose, status, user_id, display_name, role,"
+                " text_version, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    merchant_id,
+                    purpose.value,
+                    status.value,
+                    actor.actor_id,
+                    actor.display_name,
+                    actor.role.value,
+                    text_version,
+                    _iso(now),
+                ),
+            )
+            self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.CONSENT_GRANTED if granted else AuditEventType.CONSENT_WITHDRAWN,
+                SubjectType.CONSENT,
+                purpose.value,
+                {"purpose": purpose.value, "text_version": text_version},
+            )
+        return self.consent_status(merchant_id, purpose)
+
+    def consent_status(self, merchant_id: str, purpose: ConsentPurpose) -> Consent:
+        """Return the latest consent record for a purpose, or NOT_ASKED."""
+        _merchant(merchant_id)
+        purpose = as_enum(ConsentPurpose, purpose, "purpose")
+        row = self._one(
+            "SELECT * FROM consents WHERE merchant_id = ? AND purpose = ?"
+            " ORDER BY consent_id DESC LIMIT 1",
+            (merchant_id, purpose.value),
+        )
+        if row is None:
+            return Consent(merchant_id, purpose, ConsentStatus.NOT_ASKED, None, None, None, None)
+        return _consent(row)
+
+    def list_consents(self, merchant_id: str) -> tuple[Consent, ...]:
+        """Return one consent per purpose, in the enum's order."""
+        _merchant(merchant_id)
+        return tuple(self.consent_status(merchant_id, purpose) for purpose in ConsentPurpose)
+
+    def has_active_consent(self, merchant_id: str, purpose: ConsentPurpose) -> bool:
+        """True only when the latest record for the purpose is a grant."""
+        _merchant(merchant_id)
+        return self.consent_status(merchant_id, purpose).status is ConsentStatus.GRANTED
+
+    # --- audit ------------------------------------------------------------------------------
+
+    def append_event(
+        self,
+        merchant_id: str | None,
+        actor: Actor,
+        event_type: AuditEventType,
+        subject_type: SubjectType,
+        subject_id: str,
+        payload: dict[str, object],
+    ) -> AuditEvent:
+        """Append one audit event of a kind later work reports, in its own transaction."""
+        if merchant_id is not None:
+            _merchant(merchant_id)
+        check_id("subject_id", subject_id)
+        event_type = as_enum(AuditEventType, event_type, "event_type")
+        subject_type = as_enum(SubjectType, subject_type, "subject_type")
+        if not isinstance(payload, dict):
+            raise InvalidInput("payload must be an object")
+        if event_type not in APPENDABLE:
+            raise InvalidInput(f"{event_type.value} events are written by the store itself")
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "APPEND_EVENT",
+                subject_type,
+                subject_id,
+                (ActorKind.AGENT, ActorKind.SYSTEM),
+            )
+            return self._insert_event(
+                now, merchant_id, actor, event_type, subject_type, subject_id, payload
+            )
+
+    def audit_events(
+        self,
+        merchant_id: str,
+        subject_type: SubjectType | None = None,
+        subject_id: str | None = None,
+    ) -> tuple[AuditEvent, ...]:
+        """Return this merchant's audit events in sequence order, optionally filtered."""
+        _merchant(merchant_id)
+        sql = "SELECT * FROM audit_events WHERE merchant_id = ?"
+        args: list[object] = [merchant_id]
+        if subject_type is not None:
+            sql += " AND subject_type = ?"
+            args.append(subject_type.value)
+        if subject_id is not None:
+            sql += " AND subject_id = ?"
+            args.append(subject_id)
+        return tuple(_event(row) for row in self._all(sql + " ORDER BY sequence", args))
+
+    def verify_chain(self) -> ChainReport:
+        """Recompute every event hash and check links and sequence numbers."""
+        return check_chain(self._all("SELECT * FROM audit_events ORDER BY sequence"))

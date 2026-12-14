@@ -69,6 +69,20 @@ The routes answer under `/api`; the generated description of them is [`docs/api/
 - **Sign-in is simulated.** Pick a seeded user from `GET /api/demo-users` and `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie (`mra_session`). `MRA_SESSION_SECRET` is the signing key; it has a fixed development default, so set your own value anywhere but on a development machine.
 - **The OpenAPI file.** After a change to the routes or models, run `npm run gen:api` to rewrite `docs/api/openapi.json`. A test fails when the committed file differs from what the code generates.
 
+## Workflow store
+
+Proposals, approvals, determinations, consent and the audit trail live in one SQLite file, `var/mra.sqlite3` by default or the path in `MRA_DB_PATH`. The file is git-ignored. To check that the audit trail has not been altered:
+
+```bash
+uv run --project backend mra audit verify   # add --db PATH to check another file
+```
+
+It reads the file without changing it and prints one line:
+
+- `AUDIT CHAIN OK: <n> events` (exit 0);
+- `AUDIT CHAIN BROKEN at sequence <s>: <reason>`, or `AUDIT CHAIN BROKEN: <reason>` when a protecting trigger is missing or altered (exit 1);
+- `no workflow database at <path>`, `not a workflow database: <path>` or `workflow database cannot be read now: <path>` when the file is locked or busy (exit 2).
+
 ## Working agreement
 
 - **Branches:** GitFlow. `develop` is the integration branch and `main` holds released code only. Work lands in `develop` through pull requests. A task that is on the team's BuildToLaunch board uses the branch name the board gives it, so the board follows the pull request; other work uses `feature/<short-slug>`. See [`docs/research/07-buildtolaunch.md`](docs/research/07-buildtolaunch.md).

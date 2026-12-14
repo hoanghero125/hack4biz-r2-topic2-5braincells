@@ -1,0 +1,121 @@
+"""Checking the audit chain: from an open store, or straight from a file without changing it."""
+
+import json
+import sqlite3
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+from mra.workflow.db import AUDIT_TRIGGER_SQL, canonical_json, normalised_sql, sha256_hex
+from mra.workflow.errors import DatabaseUnavailable, NotAWorkflowDatabase
+from mra.workflow.types import ChainReport
+
+Row = dict[str, Any]
+EVENT_COLUMNS = {
+    "sequence",
+    "occurred_at",
+    "actor_kind",
+    "actor_id",
+    "actor_display_name",
+    "actor_role",
+    "merchant_id",
+    "event_type",
+    "subject_type",
+    "subject_id",
+    "payload",
+    "previous_hash",
+    "hash",
+}
+
+
+def query_rows(conn: sqlite3.Connection, sql: str, args: Iterable[object] = ()) -> list[Row]:
+    """Every row of a query as a dict keyed by column name."""
+    cursor = conn.execute(sql, tuple(args))
+    names = [column[0] for column in cursor.description]
+    return [dict(zip(names, values, strict=True)) for values in cursor.fetchall()]
+
+
+def event_hash(row: Row, payload: object) -> str:
+    """The hash of a stored event recomputed from its columns (every field but `hash`)."""
+    body = {name: value for name, value in row.items() if name not in ("hash", "payload")}
+    body["payload"] = payload
+    return sha256_hex(canonical_json(body))
+
+
+def _row_problem(row: Row, expected: int, previous_hash: str | None) -> str | None:
+    if row["sequence"] != expected:
+        return f"sequence gap: expected {expected}, found {row['sequence']}"
+    if row["previous_hash"] != previous_hash:
+        return "previous hash does not match the event before"
+    if event_hash(row, json.loads(row["payload"])) != row["hash"]:
+        return "hash does not match the content of the event"
+    return None
+
+
+def check_chain(rows: Iterable[Row]) -> ChainReport:
+    """Recompute every hash and check links and sequence numbers; never raises on a bad row."""
+    previous_hash: str | None = None
+    checked = 0
+    for row in rows:
+        try:
+            problem = _row_problem(row, checked + 1, previous_hash)
+        except Exception as exc:  # a row that cannot be read or hashed is a broken row
+            problem = f"event cannot be read ({type(exc).__name__})"
+        if problem is not None:
+            sequence = row.get("sequence")
+            found = sequence if isinstance(sequence, int) else checked + 1
+            return ChainReport(False, checked, found, problem)
+        previous_hash = str(row["hash"])
+        checked += 1
+    return ChainReport(True, checked, None, None)
+
+
+def _trigger_problem(found: dict[str, str]) -> str | None:
+    for name, expected in AUDIT_TRIGGER_SQL.items():
+        if name not in found:
+            return f"trigger {name} is missing"
+        if found[name] != expected:
+            return f"trigger {name} differs from the schema"
+    extra = sorted(set(found) - set(AUDIT_TRIGGER_SQL))
+    return f"unexpected trigger {extra[0]} on the audit events" if extra else None
+
+
+def verify_file(path: Path) -> ChainReport:
+    """Check the audit chain of a database file, opening it read-only and changing nothing.
+
+    Besides the chain, a missing, altered or extra trigger on the events is reported.
+    Raises NotAWorkflowDatabase when the file cannot be read as a workflow database, and
+    DatabaseUnavailable when SQLite cannot read it now (locked, busy, cannot be opened).
+    """
+    if not path.is_file():
+        raise NotAWorkflowDatabase(str(path))
+    try:
+        conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1.0)
+    except sqlite3.OperationalError as exc:
+        raise DatabaseUnavailable(str(path)) from exc
+    except sqlite3.Error as exc:
+        raise NotAWorkflowDatabase(str(path)) from exc
+    try:
+        columns = {c[1] for c in conn.execute("PRAGMA table_info(audit_events)")}
+        if not columns >= EVENT_COLUMNS:
+            raise NotAWorkflowDatabase(str(path))
+        report = check_chain(query_rows(conn, "SELECT * FROM audit_events ORDER BY sequence"))
+        if not report.ok:
+            return report
+        triggers = {
+            str(name): normalised_sql(str(sql))
+            for name, sql in conn.execute(
+                "SELECT name, sql FROM sqlite_master WHERE type = 'trigger'"
+                " AND tbl_name = 'audit_events'"
+            )
+        }
+        problem = _trigger_problem(triggers)
+        if problem is not None:
+            return ChainReport(False, report.events_checked, None, problem)
+        return report
+    except sqlite3.OperationalError as exc:
+        raise DatabaseUnavailable(str(path)) from exc
+    except sqlite3.Error as exc:
+        raise NotAWorkflowDatabase(str(path)) from exc
+    finally:
+        conn.close()
