@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1600 792" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sqs-title sqs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="792">
+  <title id="sqs-title">Sequence: one exception, start to finish (slide cut)</title>
+  <desc id="sqs-desc">Slide version of the sequence: the application has the agent investigate without the answer, through read-only tools; the checker checks; the workflow store saves and audits, and creates the proposal on agreement; one or two people approve; the export is recorded and nothing is sent.</desc>
+  <defs>
+    
+    
+    
+  </defs>
+  <rect width="1600" height="792" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="40" y="40" font-size="28" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence: one exception, start to finish</text>
+
+  <!-- lifelines: person 152, application 448, agent 712, checker 960, rule engine 1204, workflow 1444 -->
+  <line x1="152" y1="136" x2="152" y2="708" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="448" y1="136" x2="448" y2="708" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="712" y1="136" x2="712" y2="708" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="960" y1="136" x2="960" y2="708" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1204" y1="136" x2="1204" y2="708" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1444" y1="136" x2="1444" y2="708" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+
+  <path id="sqs-a1" d="M 448 192 H 711" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="700.00,187.00 712.00,192.00 700.00,197.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="460" y="160" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="460" y="160" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Investigate; not told</tspan><tspan x="460" y="180" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the answer</tspan></text>
+  <path id="sqs-a2" d="M 712 236 H 1203" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="1192.00,231.00 1204.00,236.00 1192.00,241.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <rect x="724" y="204" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="742" y="222" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
+  <text x="768" y="224" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Read-only tools</text>
+  <path id="sqs-a3" d="M 1204 276 H 713" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="724.00,281.00 712.00,276.00 724.00,271.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1192" y="264" font-size="18" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Masked records</text>
+  <path id="sqs-a4" d="M 712 336 H 449" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="460.00,341.00 448.00,336.00 460.00,331.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <rect x="460" y="284" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="478" y="302" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
+  <text x="504" y="304" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Cause and draft,</text>
+  <text x="460" y="324" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">no digits</text>
+  <path id="sqs-a5" d="M 448 376 H 959" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="948.00,371.00 960.00,376.00 948.00,381.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="460" y="364" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Check</text>
+  <path id="sqs-a6" d="M 960 416 H 449" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="460.00,421.00 448.00,416.00 460.00,411.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="724" y="404" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Report and agreement</text>
+  <path id="sqs-a7" d="M 448 476 H 1443" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1432.00,471.00 1444.00,476.00 1432.00,481.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="460" y="444" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="460" y="444" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Save and audit;</tspan><tspan x="460" y="464" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">proposal on agreement</tspan></text>
+  <path id="sqs-a8" d="M 152 536 H 447" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="434.00,530.00 448.00,536.00 434.00,542.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/>
+  <rect x="164" y="484" width="104" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="216" y="502" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
+  <text x="276" y="504" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">one, or two</text>
+  <text x="164" y="524" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">different people</text>
+  <path id="sqs-a9" d="M 448 576 H 1443" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1432.00,571.00 1444.00,576.00 1432.00,581.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="460" y="564" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record; audit</text>
+  <path id="sqs-a10" d="M 152 616 H 447" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="436.00,611.00 448.00,616.00 436.00,621.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="164" y="604" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Export</text>
+  <path id="sqs-a12" d="M 448 656 H 1443" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1432.00,651.00 1444.00,656.00 1432.00,661.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="460" y="644" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record the export</text>
+  <path id="sqs-a11" d="M 448 696 H 153" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="164.00,701.00 152.00,696.00 164.00,691.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="436" y="684" font-size="18" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">"Nothing was sent"</text>
+
+  <g transform="translate(1216,160)">
+    <rect width="216" height="80" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="12" y="24" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="24" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No model:</tspan><tspan x="12" y="46" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a rules-only</tspan><tspan x="12" y="68" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">stand-in</tspan></text>
+  </g>
+  <g transform="translate(164,344)">
+    <rect width="272" height="80" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="12" y="24" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="24" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Readings differ or</tspan><tspan x="12" y="46" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">evidence conflicts:</tspan><tspan x="12" y="68" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a person decides</tspan></text>
+  </g>
+
+  <g transform="translate(40,56)">
+    <rect width="224" height="80" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+    <text x="12" y="26" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person</text>
+    <text x="12" y="50" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="50" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Accountant;</tspan><tspan x="12" y="72" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">approvers</tspan></text>
+  </g>
+  <g transform="translate(336,56)">
+    <rect width="224" height="80" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="26" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Application</text>
+    <text x="12" y="50" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="50" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Web app, API,</tspan><tspan x="12" y="72" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">batch run</tspan></text>
+  </g>
+  <g transform="translate(600,56)">
+    <rect width="224" height="80" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/>
+    <rect x="4" y="12" width="4" height="56" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+    <text x="16" y="26" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Agent (AI)</text>
+    <text x="16" y="50" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Language model</text>
+  </g>
+  <g transform="translate(848,56)">
+    <rect width="224" height="80" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="26" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Checker</text>
+    <text x="12" y="50" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Deterministic</text>
+  </g>
+  <g transform="translate(1092,56)">
+    <rect width="224" height="80" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="26" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine</text>
+    <text x="12" y="50" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Every figure</text>
+  </g>
+  <g transform="translate(1332,56)">
+    <rect width="224" height="80" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/>
+    <text x="12" y="26" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Workflow store</text>
+    <text x="12" y="50" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">The only writer</text>
+  </g>
+
+  <line x1="40" y1="720" x2="1560" y2="720" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <text x="40" y="746" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Legend</text>
+  <path d="M 128 740 H 168" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="157.00,735.00 169.00,740.00 157.00,745.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/><text x="176" y="746" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Call</text>
+  <path d="M 236 740 H 276" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="265.00,735.00 277.00,740.00 265.00,745.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/><text x="284" y="746" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Reply</text>
+  <path d="M 356 740 H 396" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="385.00,735.00 397.00,740.00 385.00,745.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <rect x="404" y="728" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="422" y="746" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
+  <text x="448" y="746" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The AI acts</text>
+  <path d="M 576 740 H 616" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="603.00,734.00 617.00,740.00 603.00,746.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/>
+  <rect x="624" y="728" width="104" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="676" y="746" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
+  <text x="736" y="746" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A person approves or decides</text>
+  <rect x="1040" y="728" width="96" height="24" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/><text x="1088" y="746" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Writes</text>
+  <text x="1148" y="746" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The only writer</text>
+  <rect x="1304" y="728" width="80" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/><text x="1344" y="746" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Note</text>
+  <text x="1396" y="746" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A note</text>
+  <text x="40" y="772" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Rule engine: the simulated connectors are the organisers' files, read at start-up.</text>
+  <text x="1560" y="772" font-size="18" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: Architecture §2.1, §4, §5.2, §8.2</text>
+</svg>

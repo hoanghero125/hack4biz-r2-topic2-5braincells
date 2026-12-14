@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>As-Is business flow</title>
+  <style>
+    /* Palette: the only place colours are set. The same block opens every diagram page. */
+    :root {
+      --paper: #f8f7f4;        /* ground */
+      --surface: #ffffff;      /* box fill */
+      --ink: #16181d;          /* text and strong strokes */
+      --muted: #4a5163;        /* secondary text, arrows */
+      --rule: #c8cbd2;         /* hairlines */
+      --lane: #efeee9;         /* bands */
+      --on-dark: #ffffff;      /* text on ink or accent fills */
+      --ai: #5b3cc4;           /* accent 1: the AI acts here (not used in the As-Is) */
+      --ai-tint: #f1edfc;
+      --person: #9a4200;       /* accent 2: a person approves here (not used in the As-Is) */
+      --person-tint: #fcefe3;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--paper); padding: 24px; }
+    .stack { display: flex; flex-direction: column; gap: 48px; width: max-content; }
+    .diagram-container { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 1600px; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+
+    .bg { fill: var(--paper); }
+    text { fill: var(--ink); }
+    .label { fill: var(--muted); }
+    .on-dark { fill: var(--on-dark); }
+    .card { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+    .card-mark { stroke-width: 4; }
+    .num, .tab { fill: var(--ink); }
+    .divider, .hair { stroke: var(--rule); stroke-width: 1; }
+    .conn { fill: none; stroke: var(--muted); stroke-width: 2; }
+    .arrowhead { fill: var(--muted); }
+    .note { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; }
+  </style>
+</head>
+<body>
+<div class="stack">
+
+<!-- ======================= FULL VERSION ======================= -->
+<div class="diagram-container">
+<svg data-file="as-is-flow" viewBox="0 0 1600 1356" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ai-title ai-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+  <title id="ai-title">As-Is: the merchant's order-to-cash journey today</title>
+  <desc id="ai-desc">The eight stages of the merchant's order-to-cash journey today, from selling and collecting to reporting and tax, with who does each stage, what they do, on which system, and its difficulty; stages 4 and 7 are where money is found late or not recovered.</desc>
+  <defs>
+    <marker id="ai-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
+  </defs>
+  <rect class="bg" width="100%" height="100%"/>
+
+  <text x="40" y="48" font-size="24" font-weight="700">As-Is: the merchant's order-to-cash journey today</text>
+  <text class="label" x="40" y="76" font-size="15">The eight stages of Case Appendix C as they are worked today: who does each stage, what they do, on which system, and what goes wrong.</text>
+
+  <path id="ai-c12" class="conn" d="M 384 166 H 431" marker-end="url(#ai-arrow)"/>
+  <path id="ai-c23" class="conn" d="M 776 166 H 823" marker-end="url(#ai-arrow)"/>
+  <path id="ai-c34" class="conn" d="M 1168 166 H 1215" marker-end="url(#ai-arrow)"/>
+  <path id="ai-c45" class="conn" d="M 1388 604 V 628 Q 1388 636 1380 636 H 220 Q 212 636 212 644 V 703" marker-end="url(#ai-arrow)"/>
+  <path id="ai-c56" class="conn" d="M 384 734 H 431" marker-end="url(#ai-arrow)"/>
+  <path id="ai-c67" class="conn" d="M 776 734 H 823" marker-end="url(#ai-arrow)"/>
+  <path id="ai-c78" class="conn" d="M 1168 734 H 1215" marker-end="url(#ai-arrow)"/>
+
+  <!-- Stage 1 -->
+  <g transform="translate(40,136)">
+    <rect class="node card" id="ai-s1" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">1</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Sell and collect</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15"><tspan x="16" y="112">Sales staff and cashier;</tspan><tspan x="16" y="132">customers pay</tspan></text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15"><tspan x="16" y="184">Record orders; money lands in bank</tspan><tspan x="16" y="204">accounts, e-wallets, platform and</tspan><tspan x="16" y="224">COD balances</tspan></text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15"><tspan x="16" y="276">POS, sales software (for example</tspan><tspan x="16" y="296">KiotViet, Sapo), marketplaces,</tspan><tspan x="16" y="316">payment gateways, e-wallets,</tspan><tspan x="16" y="336">carriers</tspan></text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Each channel has its own records,</tspan><tspan x="16" y="408">order reference and payout</tspan><tspan x="16" y="428">schedule. The bank sees only the</tspan><tspan x="16" y="448">money, not the order detail (P01)</tspan></text>
+  </g>
+  <!-- Stage 2 -->
+  <g transform="translate(432,136)">
+    <rect class="node card" id="ai-s2" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">2</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Daily close</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15">Cashier; owner</text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15"><tspan x="16" y="184">The cashier counts cash; the owner</tspan><tspan x="16" y="204">checks bank notifications</tspan></text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15">Cash drawer; banking app</text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Only cash and instant transfers</tspan><tspan x="16" y="408">can be checked the same day</tspan></text>
+  </g>
+  <!-- Stage 3 -->
+  <g transform="translate(824,136)">
+    <rect class="node card" id="ai-s3" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">3</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Reconcile</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15">Reconciliation accountant</text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15"><tspan x="16" y="184">Match orders, payouts and the bank</tspan><tspan x="16" y="204">statement, weekly or monthly</tspan></text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15"><tspan x="16" y="276">Excel; partners' reports; bank</tspan><tspan x="16" y="296">statement; accounting software</tspan></text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Payouts arrive as lump sums</tspan><tspan x="16" y="408">without order detail; references</tspan><tspan x="16" y="428">differ between systems; fee terms</tspan><tspan x="16" y="448">change over time (P01, P02)</tspan></text>
+  </g>
+  <!-- Stage 4: money found late -->
+  <g transform="translate(1216,136)">
+    <rect class="tab" x="0" y="-32" width="196" height="32" rx="3"/>
+    <text class="on-dark" x="12" y="-11" font-size="15" font-weight="700">Money found late</text>
+    <rect class="node card card-mark" id="ai-s4" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">4</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Detect differences</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15">Reconciliation accountant; owner</text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15"><tspan x="16" y="184">Spot differences between sales and</tspan><tspan x="16" y="204">money received</tspan></text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15">Excel</text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Found late, if at all. Money in</tspan><tspan x="16" y="408">transit is confused with money</tspan><tspan x="16" y="428">lost (P03)</tspan></text>
+  </g>
+  <!-- Stage 5 -->
+  <g transform="translate(40,704)">
+    <rect class="node card" id="ai-s5" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">5</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Find the cause</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15">Reconciliation accountant</text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15"><tspan x="16" y="184">Call or message the bank, payment</tspan><tspan x="16" y="204">provider, platform or carrier</tspan></text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15">Phone, messaging apps, e-mail</text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Slow, manual and dependent on who</tspan><tspan x="16" y="408">remembers what (P04)</tspan></text>
+  </g>
+  <!-- Stage 6 -->
+  <g transform="translate(432,704)">
+    <rect class="node card" id="ai-s6" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">6</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Remediate</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15"><tspan x="16" y="112">Reconciliation accountant</tspan><tspan x="16" y="132">prepares; owner decides</tspan></text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15"><tspan x="16" y="184">E-mails, tickets, Zalo groups;</tspan><tspan x="16" y="204">claims, refunds, invoice corrections</tspan></text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15"><tspan x="16" y="276">E-mail, partner portals,</tspan><tspan x="16" y="296">accounting software</tspan></text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Unclear who should act; evidence</tspan><tspan x="16" y="408">is gathered by hand for each</tspan><tspan x="16" y="428">claim (P05, P06)</tspan></text>
+  </g>
+  <!-- Stage 7: money not recovered -->
+  <g transform="translate(824,704)">
+    <rect class="tab" x="0" y="-32" width="220" height="32" rx="3"/>
+    <text class="on-dark" x="12" y="-11" font-size="15" font-weight="700">Money not recovered</text>
+    <rect class="node card card-mark" id="ai-s7" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">7</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Track and close</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15">Reconciliation accountant</text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15">Follow up open claims and cases</text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15">Excel, e-mail</text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Cases are dropped or closed before</tspan><tspan x="16" y="408">the money is recovered (P07)</tspan></text>
+  </g>
+  <!-- Stage 8 -->
+  <g transform="translate(1216,704)">
+    <rect class="node card" id="ai-s8" width="344" height="468" rx="10"/>
+    <rect class="num" x="16" y="16" width="32" height="32" rx="4"/><text class="on-dark" x="32" y="38" font-size="18" font-weight="700" text-anchor="middle">8</text>
+    <text x="60" y="39" font-size="18" font-weight="700">Report and tax</text>
+    <line class="divider" x1="16" y1="64" x2="328" y2="64"/>
+    <text class="label" x="16" y="90" font-size="14" font-weight="700">Who</text>
+    <text x="16" y="112" font-size="15">Reconciliation accountant; owner</text>
+    <text class="label" x="16" y="162" font-size="14" font-weight="700">What</text>
+    <text x="16" y="184" font-size="15">Declare revenue for tax purposes</text>
+    <text class="label" x="16" y="254" font-size="14" font-weight="700">System</text>
+    <text x="16" y="276" font-size="15">Accounting software; tax portal</text>
+    <text class="label" x="16" y="366" font-size="14" font-weight="700">Difficulty</text>
+    <text x="16" y="388" font-size="15"><tspan x="16" y="388">Books that do not match the money</tspan><tspan x="16" y="408">lead to wrong revenue and VAT</tspan><tspan x="16" y="428">figures</tspan></text>
+  </g>
+
+  <!-- side note -->
+  <g transform="translate(40,1204)">
+    <rect class="note" width="1520" height="68" rx="6"/>
+    <text class="label" x="16" y="26" font-size="14" font-weight="700">Side note, not a ninth stage</text>
+    <text x="16" y="52" font-size="15">Choosing collection channels (P08) is not a stage in Case Appendix C. Today it happens without a combined view of fees, speed and differences.</text>
+  </g>
+
+  <!-- legend -->
+  <line class="hair" x1="40" y1="1300" x2="1560" y2="1300"/>
+  <text class="label" x="40" y="1332" font-size="14" font-weight="700">Legend</text>
+  <rect class="card" x="124" y="1316" width="80" height="24" rx="6"/><text x="164" y="1333" font-size="14" font-weight="700" text-anchor="middle">Stage</text>
+  <text x="216" y="1332" font-size="14">Stage of Case Appendix C, as worked today</text>
+  <rect class="tab" x="564" y="1316" width="80" height="24" rx="3"/><text class="on-dark" x="604" y="1333" font-size="14" font-weight="700" text-anchor="middle">Money</text>
+  <text x="656" y="1332" font-size="14">Money goes missing or is found late at this stage</text>
+  <path class="conn no-check" d="M 1032 1326 H 1072" marker-end="url(#ai-arrow)"/>
+  <text x="1084" y="1332" font-size="14">Next stage</text>
+  <rect class="note" x="1184" y="1316" width="80" height="24" rx="3"/><text x="1224" y="1333" font-size="14" font-weight="700" text-anchor="middle">Note</text>
+  <text x="1276" y="1332" font-size="14">Not a stage</text>
+  <text class="label" x="1560" y="1332" font-size="14" text-anchor="end">Source: BRD §3.1</text>
+</svg>
+</div>
+
+<!-- ======================= SLIDE CUT ======================= -->
+<div class="diagram-container">
+<svg data-file="as-is-flow-slide" viewBox="0 0 1600 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ais-title ais-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+  <title id="ais-title">As-Is: order-to-cash today (slide cut)</title>
+  <desc id="ais-desc">Slide version of the As-Is flow: the eight stages of the merchant's order-to-cash journey today with who, what and the difficulty of each; stages 4 and 7 are where money is found late or not recovered.</desc>
+  <defs>
+    <marker id="ais-arrow" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 12 5, 0 10"/></marker>
+  </defs>
+  <rect class="bg" width="100%" height="100%"/>
+
+  <text x="40" y="44" font-size="28" font-weight="700">As-Is: the merchant's order-to-cash journey today</text>
+  <text class="label" x="40" y="76" font-size="18">Choosing channels (P08) is not a stage: today it happens without a combined view of fees, speed and differences.</text>
+
+  <path id="ais-c12" class="conn" d="M 396 146 H 427" marker-end="url(#ais-arrow)"/>
+  <path id="ais-c23" class="conn" d="M 784 146 H 815" marker-end="url(#ais-arrow)"/>
+  <path id="ais-c34" class="conn" d="M 1172 146 H 1203" marker-end="url(#ais-arrow)"/>
+  <path id="ais-c45" class="conn" d="M 1384 380 V 392 Q 1384 400 1376 400 H 226 Q 218 400 218 408 V 443" marker-end="url(#ais-arrow)"/>
+  <path id="ais-c56" class="conn" d="M 396 474 H 427" marker-end="url(#ais-arrow)"/>
+  <path id="ais-c67" class="conn" d="M 784 474 H 815" marker-end="url(#ais-arrow)"/>
+  <path id="ais-c78" class="conn" d="M 1172 474 H 1203" marker-end="url(#ais-arrow)"/>
+
+  <g transform="translate(40,116)">
+    <rect class="node card" id="ais-s1" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">1</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Sell and collect</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> sales staff, cashier;</tspan><tspan x="12" y="100">customers pay</tspan><tspan x="12" y="128" font-weight="700">What:</tspan><tspan> record orders; money</tspan><tspan x="12" y="152">lands in several places</tspan><tspan x="12" y="180" font-weight="700">Difficulty:</tspan><tspan> each channel has</tspan><tspan x="12" y="204">its own records and payout</tspan><tspan x="12" y="228">schedule; the bank sees only</tspan><tspan x="12" y="252">the money (P01)</tspan></text>
+  </g>
+  <g transform="translate(428,116)">
+    <rect class="node card" id="ais-s2" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">2</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Daily close</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> cashier; owner</tspan><tspan x="12" y="104" font-weight="700">What:</tspan><tspan> cashier counts cash;</tspan><tspan x="12" y="128">owner checks bank</tspan><tspan x="12" y="152">notifications</tspan><tspan x="12" y="180" font-weight="700">Difficulty:</tspan><tspan> only cash and</tspan><tspan x="12" y="204">instant transfers can be</tspan><tspan x="12" y="228">checked the same day</tspan></text>
+  </g>
+  <g transform="translate(816,116)">
+    <rect class="node card" id="ais-s3" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">3</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Reconcile</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> reconciliation</tspan><tspan x="12" y="100">accountant</tspan><tspan x="12" y="128" font-weight="700">What:</tspan><tspan> match orders, payouts,</tspan><tspan x="12" y="152">bank statement; weekly or</tspan><tspan x="12" y="176">monthly</tspan><tspan x="12" y="204" font-weight="700">Difficulty:</tspan><tspan> lump sums with</tspan><tspan x="12" y="228">no order detail; references</tspan><tspan x="12" y="252">differ; fees change (P01, P02)</tspan></text>
+  </g>
+  <g transform="translate(1204,116)">
+    <rect class="tab" x="0" y="-36" width="232" height="36" rx="3"/>
+    <text class="on-dark" x="12" y="-11" font-size="18" font-weight="700">Money found late</text>
+    <rect class="node card card-mark" id="ais-s4" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">4</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Detect differences</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> reconciliation</tspan><tspan x="12" y="100">accountant; owner</tspan><tspan x="12" y="128" font-weight="700">What:</tspan><tspan> spot differences</tspan><tspan x="12" y="152">between sales and money</tspan><tspan x="12" y="180" font-weight="700">Difficulty:</tspan><tspan> found late, if at</tspan><tspan x="12" y="204">all; money in transit is</tspan><tspan x="12" y="228">confused with money lost (P03)</tspan></text>
+  </g>
+  <g transform="translate(40,444)">
+    <rect class="node card" id="ais-s5" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">5</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Find the cause</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> reconciliation</tspan><tspan x="12" y="100">accountant</tspan><tspan x="12" y="128" font-weight="700">What:</tspan><tspan> call or message the</tspan><tspan x="12" y="152">bank, provider, platform or</tspan><tspan x="12" y="176">carrier</tspan><tspan x="12" y="204" font-weight="700">Difficulty:</tspan><tspan> slow, manual,</tspan><tspan x="12" y="228">dependent on who remembers</tspan><tspan x="12" y="252">what (P04)</tspan></text>
+  </g>
+  <g transform="translate(428,444)">
+    <rect class="node card" id="ais-s6" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">6</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Remediate</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> reconciliation</tspan><tspan x="12" y="100">accountant prepares; owner</tspan><tspan x="12" y="124">decides</tspan><tspan x="12" y="152" font-weight="700">What:</tspan><tspan> claims, refunds, invoice</tspan><tspan x="12" y="176">corrections; e-mails, tickets</tspan><tspan x="12" y="204" font-weight="700">Difficulty:</tspan><tspan> unclear who acts;</tspan><tspan x="12" y="228">evidence gathered by hand for</tspan><tspan x="12" y="252">each claim (P05, P06)</tspan></text>
+  </g>
+  <g transform="translate(816,444)">
+    <rect class="tab" x="0" y="-36" width="232" height="36" rx="3"/>
+    <text class="on-dark" x="12" y="-11" font-size="18" font-weight="700">Money not recovered</text>
+    <rect class="node card card-mark" id="ais-s7" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">7</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Track and close</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> reconciliation</tspan><tspan x="12" y="100">accountant</tspan><tspan x="12" y="128" font-weight="700">What:</tspan><tspan> follow up open</tspan><tspan x="12" y="152">claims and cases</tspan><tspan x="12" y="180" font-weight="700">Difficulty:</tspan><tspan> cases dropped or</tspan><tspan x="12" y="204">closed before the money is</tspan><tspan x="12" y="228">recovered (P07)</tspan></text>
+  </g>
+  <g transform="translate(1204,444)">
+    <rect class="node card" id="ais-s8" width="356" height="264" rx="10"/>
+    <rect class="num" x="12" y="12" width="36" height="36" rx="4"/><text class="on-dark" x="30" y="37" font-size="20" font-weight="700" text-anchor="middle">8</text>
+    <text x="60" y="38" font-size="22" font-weight="700">Report and tax</text>
+    <text x="12" y="76" font-size="18"><tspan x="12" y="76" font-weight="700">Who:</tspan><tspan> reconciliation</tspan><tspan x="12" y="100">accountant; owner</tspan><tspan x="12" y="128" font-weight="700">What:</tspan><tspan> declare revenue for</tspan><tspan x="12" y="152">tax purposes</tspan><tspan x="12" y="180" font-weight="700">Difficulty:</tspan><tspan> books that do not</tspan><tspan x="12" y="204">match the money give wrong</tspan><tspan x="12" y="228">revenue and VAT figures</tspan></text>
+  </g>
+
+  <line class="hair" x1="40" y1="728" x2="1560" y2="728"/>
+  <text class="label" x="40" y="760" font-size="18" font-weight="700">Legend</text>
+  <rect class="card" x="136" y="740" width="88" height="28" rx="6"/><text x="180" y="760" font-size="18" font-weight="700" text-anchor="middle">Stage</text>
+  <text x="236" y="760" font-size="18">Stage, as worked today</text>
+  <rect class="tab" x="476" y="740" width="88" height="28" rx="3"/><text class="on-dark" x="520" y="760" font-size="18" font-weight="700" text-anchor="middle">Money</text>
+  <text x="576" y="760" font-size="18">Money goes missing or is found late here</text>
+  <path class="conn no-check" d="M 968 754 H 1012" marker-end="url(#ais-arrow)"/>
+  <text x="1024" y="760" font-size="18">Next stage</text>
+  <text class="label" x="1560" y="760" font-size="18" text-anchor="end">Source: BRD §3.1</text>
+</svg>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,184 @@
+# Diagrams
+
+Four diagrams for the submission: the two business flows (deliverable 3), the sequence diagram (deliverable 6) and the system overview for the slides.
+
+| Diagram | Source (edit this) | Files |
+|---|---|---|
+| As-Is business flow | `as-is-flow.html` | `as-is-flow` (full), `as-is-flow-slide` (slide cut) |
+| To-Be business flow | `to-be-flow.html` | `to-be-flow` (three panels stacked), `to-be-flow-1`, `-2`, `-3` (one panel each), `to-be-flow-slide` (slide cut) |
+| Sequence: one exception | `sequence-exception.html` | `sequence-exception` (three panels stacked), `sequence-exception-1`, `-2`, `-3` (one panel each), `sequence-exception-slide` (slide cut) |
+| System overview | `system-overview.html` | `system-overview` (full), `system-overview-slide` (slide cut) |
+
+Every file name above exists as `.svg` and as `.png`. The PNG files are 3200 pixels wide. The SVG files carry their width, height and colours in plain attributes, so they display the same in a browser, an office program or an image viewer.
+
+## Which file for which use
+
+The table gives the smallest text on the page, in points, when the image is fitted to the space named. The slide body is 900 by 440 pt (a 16:9 slide less its title); A4 means a text block of 170 by 257 mm.
+
+| Use | Files to use | Smallest text |
+|---|---|---|
+| Slide, As-Is | `as-is-flow-slide.png` | 10.1 pt |
+| Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |
+| Slide, sequence | `sequence-exception-slide.png` | 10.0 pt |
+| Slide, system overview | `system-overview-slide.png` | 10.1 pt |
+| Slide, a full panel, one per slide (for detail only) | `to-be-flow-1.png`, `-2`, `-3`; `sequence-exception-1.png`, `-2`, `-3` | To-Be 5.9, 5.6 and 5.9 pt; sequence 3.6, 5.7 and 5.6 pt |
+| A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow-1` to `-3`, `sequence-exception-1` to `-3`, `system-overview` | 4.2 pt (the width decides) |
+| A4 portrait, a slide cut | any `-slide` file | 5.4 pt |
+| A4 landscape | `as-is-flow` 5.0 pt; `to-be-flow-1` 6.4, `-2` 6.2, `-3` 6.4 pt; `sequence-exception-1` 3.9, `-2` 6.2, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
+| A stacked whole on one page | `to-be-flow`, `sequence-exception` | 3.1 and 2.6 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
+| Editing | the `.html` source, then export again | |
+
+On slides, use the four slide cuts. They keep the documents' wording, shortened where needed, and drop secondary rows: the As-Is drops "System"; the To-Be merges the steps into one row and leaves steps 11 and 13 to the full panel 3; the sequence shows one path through six lifelines. Each full panel carries its own title, legend and source line; each To-Be panel also carries the Appendix C stage strip.
+
+## Shared style
+
+All four share one type family (Arial, or Liberation Sans where Arial is absent), a 1600-unit-wide canvas, the same line weights, the same numbering (white numbers in ink squares), the same legend strip along the bottom, and the source line at the bottom right. Corners: rule engine, system and module boxes are square (radius 2); people's and the AI's steps are rounded (radius 10); notes are dotted.
+
+Two accent colours carry fixed meanings, and each also has a form that survives greyscale:
+
+| Colour | Meaning | Also shown by |
+|---|---|---|
+| Violet | The AI acts here | The tag "AI", a stripe down the left edge of the box, and a dash-dot line for AI messages |
+| Brown | A person approves, decides or consents here | The tags "Person approves", "Person decides", "Person consents" (or "Approves", "Decides" on a message), and a double border |
+
+The rule engine and system steps are neutral, with the tag "Code". The wait path is dashed and tagged "Wait, no action". Every legend swatch carries its word inside it.
+
+**Changing the palette or the type.** Colours are set in one place per page: the `:root { … }` block at the top of the `<style>` element in the page's `<head>`. The block is the same on all four pages. The type family is set in the `font-family` attribute of each `<svg>` element. After a change, export again (below): the export writes the resolved colours into the SVG and PNG files.
+
+## As-Is business flow
+
+The merchant's order-to-cash journey today, in the eight stages of Case Appendix C. Each stage shows who does it, what they do, on which system, and the difficulty. Two stages are marked as where money is found late or not recovered. Choosing collection channels is a side note, because it is not a stage of Appendix C.
+
+| Element | Source |
+|---|---|
+| The eight stages, their names and order | BRD §3.1 table; Case Appendix C as digested in `docs/research/01-assignment.md` |
+| Who, what, system and difficulty, with the pain points P01 to P07 | BRD §3.1 table, columns "Who", "What they do", "On which system", "Difficulty" |
+| "Money found late" on stage 4 | BRD §3.1, stage 4: "Found late, if at all" |
+| "Money not recovered" on stage 7 | BRD §3.1, stage 7: "Cases are dropped or closed before the money is recovered" |
+| Side note on choosing channels (P08) | BRD §3.1, the paragraph after the table |
+
+Left out on purpose:
+
+- The market figures behind the pain points (BRD §1.6).
+- In the slide cut, the "System" row. Its "What" and "Difficulty" lines are shortened forms of the full version's.
+
+## To-Be business flow
+
+The journey with the solution: the thirteen steps of BRD §3.2 in order, in lanes for Person, Code (rule engine and system), AI (agent) and the audit trail, in three panels: steps 1 to 6, 7 to 10, and 11 to 13. A numbered circle at a panel's edge shows where the flow continues.
+
+Where the BRD names two actors for one step, the step appears in each actor's lane with the same number:
+
+- 5: the agent investigates; the checker checks.
+- 6: code compares; a person decides when the readings disagree.
+- 7: the agent drafts; code proposes; the accountant prepares.
+- 8: people approve; the state machine counts the approvals.
+- 11: code computes; the agent chooses verdicts; people decide.
+- 13: code checks consent; bank staff view.
+
+The audit trail (step 10) is a band at the foot of each panel, in its own lane, so that no arrow between the Code and AI lanes has to cross it. A small square under a step marks that the step writes an event to the trail.
+
+| Element or step | Source |
+|---|---|
+| Steps 1 to 13: name, who, what happens, screen | BRD §3.2 table; screen names from Architecture §8.3 |
+| Lanes and role names | BRD §3.2, column "Who"; BRD §2.5 |
+| Stage strip: stages 1 and 2 provide the data, 3 to 7 are covered by the MVP, 8 is roadmap | BRD §3.2, opening paragraph |
+| Step 1 in the Code lane: connectors at start-up, every source, the bank statement included, file upload on the roadmap; files checked, buyer data masked, records scoped to one merchant | BRD §3.2 step 1 |
+| The wait path: step 3 to step 4, nothing proposed | BRD §3.2 steps 4 and 7; Architecture §5.2 |
+| The checker between the AI and people; a rejected output leaves the finding standing and a "Rules only" draft replaces the AI text | BRD §3.2 step 5; Architecture §4.7 |
+| Step 6: "Agree" goes on; "Disagree, undecided or conflicting evidence" goes to a named person | BRD §3.2 step 6; Architecture §4.6 |
+| Step 7: the draft is checked, the figures come from the rules, only permitted actions, customer money first | BRD §3.2 step 7; Architecture §4.4, §4.7 |
+| Step 8: one named approver; a second, different named person above VND 1,000,000 or for any change to the books; the state machine counts the approvals and refuses the same person twice, before export | BRD §3.2 step 8; Architecture §5.2; decisions log |
+| Step 9: export is a document; a person sends or posts it outside the product | BRD §3.2 step 9; Architecture §5.2 |
+| Step 10: the events, the chain, the prompt version and model on AI events | BRD §3.2 step 10 |
+| Steps 11 to 13: channels, consent, bank view | BRD §3.2 steps 11 to 13; Architecture §5.4 |
+| "What no step does" | BRD §2.5 (the agent's row); BRD §3.2 steps 4 and 9; Architecture §5.2 |
+
+Left out on purpose:
+
+- The rule numbers behind each step.
+- The model tiers and the routing between them.
+- Matched orders, which need nothing after step 3.
+- The detail of the channel advice (the VPBank alternative) and of the consent text.
+- In the slide cut: step numbers, screen names and the audit markers; channel advice and the bank's view (steps 11 and 13), which a footnote points to.
+
+## Sequence: one exception from start to finish
+
+Three panels:
+
+1. **The batch run, before anyone opens the case.** At start-up the rule engine reads the data package and masks personal fields. For each exception, the batch run has the agent investigate through read-only tools, or, with no model, gets the rule engine's finding and hands it to the stand-in. The checker checks the output against the rule engine's figures. The workflow store saves the investigation and its audit events and, on agreement or in rules-only mode, creates the proposal.
+2. **Viewing a case and deciding.** The case reads the stored investigation; no model is called. When the readings disagree, a person records a determination and the proposal is created.
+3. **Approving and exporting.** From the stored proposal: one approval, or two from different people. Then the export, which sends nothing.
+
+The agent's messages only read through tools or reply to the batch run: no arrow leaves the agent toward a write. Each panel shows only the lifelines it uses.
+
+| Message or fragment | Source |
+|---|---|
+| The batch run as the starter of every investigation; the agent never imports the workflow store | Architecture §2.1 and its note on entry points |
+| Load at start-up, the manifest check, masking at load | Architecture §1.1, §2.4, §2.5 |
+| `loop` over exceptions; storing each finished investigation | Architecture §4.5 |
+| `alt` [model available]: the agent is not told the rule engine's answer; six read-only tools on one merchant; masked records and pseudonyms; a cause, references and a draft with no digits | Architecture §4.2, §4.3, §4.4 |
+| `alt` [no model]: the batch run hands the rule engine's finding to the stand-in; "Rules only" | Architecture §2.2, §4.6, §4.9 |
+| The checker reads the rule engine's figures and finding; check report and agreement; a rejected output | Architecture §2.2, §4.6, §4.7 |
+| Audit events `INVESTIGATION_COMPLETED`, `CHECK_REPORTED`, `AGREEMENT_COMPUTED`, `DETERMINATION_RECORDED`, `PROPOSAL_CREATED`, `APPROVAL_GRANTED`, `APPROVAL_REJECTED`, `PROPOSAL_EXPORTED` | Architecture §5.3 |
+| `opt` [agree, or rules only]: the rule engine gives the figures and the number of approvals, then the proposal is created in the batch run | Architecture §4.7 (action policy), §5.2 |
+| Viewing: `GET` order detail; the stored investigation, agreement and proposal; no model call | Architecture §8.2, §8.3 |
+| `opt` [disagree, undecided or conflicting evidence]: a determination, then the proposal | Architecture §4.6, §5.2, §8.2 |
+| Approval: one decision per person; either approver may come first; the same person is refused | Architecture §5.2, §8.2; decisions log |
+| Export: the pack is returned, the export recorded, nothing sent | Architecture §5.2, §8.2 |
+
+Left out on purpose:
+
+- The routing between the two model tiers and the re-run on the upper tier (§4.1, §4.6).
+- Refusals, timeouts and error codes (§4.8, §8.1).
+- The rejected, deferred and superseded states.
+- Consent and the channel recommendation, which the To-Be flow shows.
+- In the slide cut: the web app, the API and the batch run are one lifeline, "Application"; the data package is a note on the rule engine; the no-model path and the person's determination are two notes; the `loop`, `alt` and `opt` frames are not drawn.
+
+## System overview
+
+One picture of the product, in a full version and a slide cut:
+
+- The modules of Architecture §2.1 and the direction of their dependencies.
+- The two entry points, the API and the batch run, each using the workflow module, the checker, the agent and the rule engine.
+- The rule engine reading the data package once, at start-up.
+- The agent reaching the language model through read-only tools scoped to one merchant, and what the model sees and never sees.
+- The workflow module as the only writer, into the stored state.
+- The roles with their rights, and the screens.
+
+| Element | Source |
+|---|---|
+| Modules and what each must not do | Architecture §2.1 table |
+| Arrows, the module at the tail using the one at the head | Architecture §2.1 diagram and its note on entry points |
+| Web app to API, JSON over HTTP | Architecture §0, §8.1 |
+| Stored state, SQLite | Architecture §1.1, §2.3 |
+| Data package read once at start-up, checked against its manifest | Architecture §1.1, §2.4, §5.2 |
+| Language model: Claude, two tiers chosen by a rule | Architecture §1.1, §4.1 |
+| The agent's stand-in, handed the finding, labelled "Rules only" | Architecture §2.2, §4.9 |
+| What the model sees and never sees | Architecture §2.4 (point 4), §2.5, §4.2, §4.3; BRD §2.5 |
+| Roles and their rights | Architecture §5.1 |
+| Screens; the Bank view as bank staff's only screen | Architecture §8.3, §2.4 (point 6), §5.4 |
+
+Left out on purpose:
+
+- The front-end and API frameworks.
+- The internal files of each module.
+- The Ask screen (the first to be cut, §8.3).
+- In the slide cut: the roles' rights, the screen list and the evaluation harness.
+
+## Exporting
+
+From the repository root, once:
+
+```bash
+npm run setup
+```
+
+If Playwright's Chromium is not on the machine, also run `npx playwright install chromium` in `frontend/`.
+
+Then, after any change to a source page:
+
+```bash
+node docs/diagrams/export.mjs
+```
+
+The script reads every `.html` page in this folder and writes all the SVG and PNG files listed above. It uses the front end's installed Playwright (the `@playwright/test` package) and nothing else.
