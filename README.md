@@ -4,7 +4,7 @@ Team 5braincells' entry for **Hack4Biz Season 1, Round 2, Topic 2: AI Merchant R
 
 The challenge: use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across collection channels, and act on it responsibly, while creating sustainable value for both merchants and their bank.
 
-- **Status:** research done, solution proposed, and the team's product idea agreed on 14 December 2026 (the name "Tiền Về" is a working name). The Appendix A engine exists: it loads the data package and computes each order's contractual net and expected payout date. The rest of the proposal is not built yet.
+- **Status:** research done, solution proposed, and the team's product idea agreed on 14 December 2026 (the name "Tiền Về" is a working name). The Appendix A engine (contractual net and expected payout date per order), the HTTP API and the web app (sign-in, the Orders screen, and a bank user's list of the merchants that shared with the bank) are built.
 - **Submission deadline:** 23:59, 23 December 2026.
 
 ## What is here
@@ -12,6 +12,9 @@ The challenge: use AI to help Vietnamese merchants know what they should have re
 | Path | Contents |
 |---|---|
 | [`assignment/`](assignment/) | The official case study and, on your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
+| [`backend/`](backend/) | The engine (loads the data package, computes each order's contractual net and expected payout date, and matches payments to orders) and the HTTP API that serves it |
+| [`frontend/`](frontend/) | The web app (Vite, React, TypeScript, Tailwind): sign-in, the Orders screen and the bank user's page |
+| [`docs/api/`](docs/api/) | The generated description of the API, `openapi.json`, which the web app's types are generated from |
 | [`docs/research/`](docs/research/) | Study notes: the assignment, the dataset, the verified payout rules, the demo situations, the dataset study, the market research, the decisions made so far, and how the team works on BuildToLaunch |
 | [`docs/proposal/`](docs/proposal/) | The solution proposal: what we build, for whom, how it works, and the plan to the deadline. With it: the team's agreed product proposal (Vietnamese, [`tien-ve-de-xuat-nhom.md`](docs/proposal/tien-ve-de-xuat-nhom.md)), a Vietnamese summary, the detailed design and the agent's contracts |
 | [`docs/team/`](docs/team/) | In Vietnamese: how the team works on the BuildToLaunch board, and each role's tasks with dates and completion tests |
@@ -46,7 +49,7 @@ npm run check     # first line: PRACTICE SET GATE: net 50 of 50, date 50 of 50
 uv run --project backend mra forecast --out <file>
 ```
 
-`.npmrc` silences npm's own messages so that `npm run check` prints the gate line first; add `--loglevel=notice` to see them. `mra` does not read `.env`. The package folder is the one that holds `data/`, `reference/` and `practice_set/`. The project rules are in [`CLAUDE.md`](CLAUDE.md).
+`.npmrc` silences npm's own messages so that `npm run check` prints the gate line first; add `--loglevel=notice` to see them. The `mra` commands and the API read a `.env` file at the repository root when there is one (copy [`.env.example`](.env.example)); a variable already set in the environment wins over the file. The package folder is the one that holds `data/`, `reference/` and `practice_set/`. The project rules are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Assess every order
 
@@ -67,7 +70,27 @@ The routes answer under `/api`; the generated description of them is [`docs/api/
 
 - **Sample or engine.** Without `MRA_DATA_DIR` every route answers with sample data and `GET /api/meta` says `SAMPLE`. With `MRA_DATA_DIR` set to the package folder, the orders list and the order detail serve the engine's forecast for the signed-in merchant and `GET /api/meta` says `ENGINE`; the demo users are generated from the data. The other merchant routes still answer from the sample for now. An invalid folder stops the start.
 - **Sign-in is simulated.** Pick a seeded user from `GET /api/demo-users` and `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie (`mra_session`). `MRA_SESSION_SECRET` is the signing key; it has a fixed development default, so set your own value anywhere but on a development machine.
-- **The OpenAPI file.** After a change to the routes or models, run `npm run gen:api` to rewrite `docs/api/openapi.json`. A test fails when the committed file differs from what the code generates.
+- **The OpenAPI file.** After a change to the routes or models, run `npm run gen:api`: it rewrites `docs/api/openapi.json` and then the web app's types, `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
+
+## Front end
+
+The web app is in `frontend/` (Vite, React, TypeScript, Tailwind). Sign-in is simulated: you pick one of the seeded demo users, no password. The screens are Vietnamese by default with an English switch.
+
+```bash
+npm run setup                                # installs the API and the web app (npm ci in frontend/)
+npm run dev:api                              # terminal 1: the API on http://127.0.0.1:8000
+npm run dev:web                              # terminal 2: Vite on http://localhost:5173, proxying /api to the API
+npm --prefix frontend run dev:fixtures       # the web app with no API: it answers from local sample data
+npm run build                                # production build into frontend/dist
+npm run gen:api                              # rewrites docs/api/openapi.json and the types in frontend/src/api/schema.ts
+npm --prefix frontend test                   # Vitest and Testing Library, no server needed
+npm --prefix frontend run test:layout        # Playwright layout and accessibility checks in sample-data mode
+npm --prefix frontend run test:smoke         # Playwright end-to-end smoke against the real API
+```
+
+The web app on the real API needs the two terminals above; without `MRA_DATA_DIR` the API serves sample data. The types the web app uses are generated from `docs/api/openapi.json`, so after a change to the API run `npm run gen:api`. A merchant user lands on the Orders screen; a bank user lands on `/bank`, a list of the merchants. `npm run lint` and `npm test` at the root include the front end.
+
+`test:layout` and `test:smoke` drive headless Chromium themselves and need the Playwright Chromium build (`npx playwright install chromium` in `frontend/` if it is not on the machine). `test:smoke` starts the API on port 8000 and the web app on port 5173 (free them first). It runs in sample mode, or against the engine when `MRA_DATA_DIR` is set in the environment or in the root `.env`. It signs in as a merchant user and as a bank user, allows a `401` on `GET /api/session`, the visitor's session check, and fails on any other answer of 4xx or 5xx. CI runs `test:smoke` on every pull request.
 
 ## Workflow store
 

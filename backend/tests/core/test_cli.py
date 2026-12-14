@@ -19,7 +19,8 @@ GATE_PREFIX = "PRACTICE SET GATE:"
 def run_mra(
     args: list[str], cwd: Path, data: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
-    env = {k: v for k, v in os.environ.items() if k != "MRA_DATA_DIR"}
+    env = dict(os.environ)
+    env["MRA_DATA_DIR"] = ""
     if data is not None:
         env["MRA_DATA_DIR"] = str(data)
     return subprocess.run(

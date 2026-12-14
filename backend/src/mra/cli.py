@@ -14,6 +14,7 @@ from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import run_all
 from mra.core.records import MerchantId, OrderId
+from mra.env import load_env_file
 from mra.workflow import DatabaseUnavailable, NotAWorkflowDatabase, default_db_path, verify_file
 
 EXIT_OK = 0
@@ -247,6 +248,7 @@ def _audit_verify(db: Path | None) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    load_env_file()
     args = build_parser().parse_args(argv)
     if args.command == "serve":
         return _serve(args.host, args.port, args.reload)

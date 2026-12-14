@@ -1,6 +1,6 @@
 # Proposal: Tiền Về, an AI revenue assurance agent for multi-channel SME retailers
 
-Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5braincells. Version 2, 14 December 2026 (version 1: 10 December 2026).
+Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5braincells. Version 2, 14 December 2026 (version 1: 10 December 2026). Updated 15 December 2026: the deterministic engine moves to the fullstack engineer, the build goes situation by situation, the BRD starts from a full draft, and the market evidence for the agreed customer is in research note 11.
 
 Tiền Về: an AI-powered collection assurance service for multi-channel SME retailers.
 
@@ -91,7 +91,7 @@ The three fixed demo orders come out of the general logic, with no special handl
 
 ## 4. What the market shows
 
-Source: desk research on 10 December 2026, 65 sources of which 18 are official or primary. Detail and every source: research note 09. The sources behind 16 key claims were re-opened and checked: 11 were fully confirmed and 5 partly, and the corrections are applied here.
+Source: desk research on 10 December 2026, 65 sources of which 18 are official or primary. Detail and every source: research note 09. The sources behind 16 key claims were re-opened and checked: 11 were fully confirmed and 5 partly, and the corrections are applied here. For the agreed customer, the multi-channel SME retailer, research note 11 (15 December 2026, 39 sources) adds what could and could not be found, and section 1.3 of the BRD says how far that evidence carries the focus.
 
 **What is well supported**
 
@@ -105,6 +105,7 @@ Source: desk research on 10 December 2026, 65 sources of which 18 are official o
 **What is thin, and we will say so in the BRD**
 
 - **Nobody has sized own-store sellers.** The bounds are loose: e-commerce projected at about USD 31 billion for 2025, 650,000 video-commerce sellers, and sales-software vendors claiming 230,000 to 300,000 users each.
+- **Multi-channel SME retailers are not counted, and their reconciliation time is not measured.** No source in notes 09 or 11 does either, and how many of VPBank's SME customers are multi-channel retailers is unknown. A ceiling for the segment can be stated, not a size (research note 11; BRD section 1.3).
 - **COD's share cannot be pinned down.** Published figures run from 16% to over 80% and do not measure the same thing.
 - **No Vietnamese study measures reconciliation time or leakage.** The organisers' default of 6 hours a week per merchant is supported by one Australian, vendor-sponsored survey of 435 businesses, which counts accounting and reconciliation together, and is contradicted by nothing.
 - **We did not find settlement times, reconciliation files or a per-order QR on VPBank's pages.** Anything we say about those is an assumption and will be labelled. We also found no public figure for how many merchants use VPBank's acceptance services.
@@ -126,7 +127,7 @@ The source is the team's product proposal, [`tien-ve-de-xuat-nhom.md`](tien-ve-d
 **Why it fits the evidence we have.**
 
 - Exceptions occur on every channel family in the data: own website, in-store, marketplaces and food delivery (research note 08). A product that reconciles across channels is not tied to one of them.
-- VPBank reports about 200,000 SME customers (section 4), so the target customer is the segment the bank already counts as its own.
+- VPBank reports about 200,000 SME customers (section 4). The target customer sits inside that segment; how many of them are multi-channel retailers is unknown (research note 11).
 - The case lists merchant accountants as a user group whose need is to "reconcile channels, correct books and prepare claims" (research note 01). That is the team's primary user.
 - Household and company merchants in the data have near-equal match rates (82.7% and 83.5%, research note 08), which fits the team's view that the secondary segment's process is similar.
 
@@ -135,7 +136,7 @@ The source is the team's product proposal, [`tien-ve-de-xuat-nhom.md`](tien-ve-d
 - Accounting detail is shown directly to the user, beside the plain finding, and not hidden behind a click.
 - The accountant prepares the action; the second approval normally comes from the owner or finance manager, who also gives the merchant's consent.
 
-**The honest weakness, and our answer.** The market research has no sizing of multi-channel SME retailers in Vietnam and no Vietnamese measurement of reconciliation time or leakage; the 6-hour default rests on one Australian, vendor-sponsored survey that counts accounting and reconciliation together. We also found no public figure for how many merchants use VPBank's acceptance services, and the bank cannot see COD or wallet money. So we do not pitch this as a service that depends on the bank already holding the merchant's collections. We pitch it as a way to win and deepen merchants: the product reconciles whatever the merchant brings, shows what each provider really costs and how fast it pays, and recommends moving collections onto rails the bank can see. That matches VPBank's stated 2026 pillar.
+**The honest weakness, and our answer.** The market research, including note 11 on the SME segment, has no count of multi-channel SME retailers in Vietnam, so a ceiling can be stated but not a size, and no Vietnamese measurement of reconciliation time or leakage; the 6-hour default rests on one Australian, vendor-sponsored survey that counts accounting and reconciliation together. We also found no public figure for how many merchants use VPBank's acceptance services, and the bank cannot see COD or wallet money. So we do not pitch this as a service that depends on the bank already holding the merchant's collections. We pitch it as a way to win and deepen merchants: the product reconciles whatever the merchant brings, shows what each provider really costs and how fast it pays, and recommends moving collections onto rails the bank can see. That matches VPBank's stated 2026 pillar. The wording of the primary user is left open for the team (BRD Appendix C, point C25), and section 1.3 of the BRD says what the evidence does not support.
 
 **Alternatives considered**
 
@@ -157,7 +158,7 @@ This round delivers the eleven items listed in section 14: a working MVP on the 
 | | What |
 |---|---|
 | **In scope** | The whole journey on the data package: Analyze, Forecast, Evaluate and Recommend, and act with approval. For every order: what the merchant should receive and when, with the reasons behind both (which contract row, which time the clock started from, and whether the date was moved past the cut-off hour or a non-business day), which also serve as the audit trail; whether a difference is a delay, a loss, an excess or a bookkeeping error, its cause and the money at stake. An AI agent that investigates each exception, explains it and drafts the action, with a checker on its output. The screens below, which the design builds as ten (architecture, section 8.3), with the bank view cut to one merchant page. One-person and two-person approval, the audit trail and the consent step. The channel recommendation with the VPBank alternative. The four demonstration situations and the edge case. The eleven deliverables |
-| **Out of scope** | The bank's portfolio view and the live re-run of an investigation, cut on 14 December to recover lost time: one consent-gated merchant page and the stored result stay. Executing anything: the product moves no money, posts nothing to the books and sends nothing to a provider or a customer. Live connections to banks, payment providers, marketplaces, carriers or accounting software: the MVP reads the data package. Real merchants and real personal data. Lending on verified revenue, which is a roadmap idea. A mobile app. Grouping small claims into one claim per provider, which is a roadmap idea |
+| **Out of scope** | The bank's portfolio view and the live re-run of an investigation, cut on 14 December to recover lost time: one consent-gated merchant page and the stored result stay. Executing anything: the product moves no money, posts nothing to the books and sends nothing to a provider or a customer. Live connections to banks, payment providers, marketplaces, carriers or accounting software: the MVP reads the data package. Uploading a bank statement file: named in the team's product idea, but the MVP reads bank lines from the data package, and the upload is a roadmap item. Real merchants and real personal data. Lending on verified revenue, which is a roadmap idea. A mobile app. Grouping small claims into one claim per provider, which is a roadmap idea |
 | **Only if time is left** | The plain-language question box, and a screen that lists the rules and method |
 | **Focus, not a limit** | The product and the pitch are aimed at multi-channel SME retailers, with household businesses as the secondary segment. Orders from every channel in the data are still processed |
 
@@ -425,7 +426,7 @@ The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. T
 
 | Assumption | Low | Base | High | Basis |
 |---|---|---|---|---|
-| Target base (merchants) | 5,000 | 20,000 | 50,000 | VPBank reports about 200,000 SME customers; the base case is 10% of that, which now matches the target customer. It remains an assumption about reach, not a measured segment. No customer count for household businesses, the secondary segment, was found |
+| Target base (merchants) | 5,000 | 20,000 | 50,000 | VPBank reports about 200,000 SME customers; the base case is 10% of that. The target customer sits inside that segment, and how many are multi-channel retailers is unknown (research note 11; BRD section 1.3), so this is an assumption about reach, not a measured segment. No customer count for household businesses, the secondary segment, was found |
 | Share of reconciliation time saved | 50% | 70% | 80% | Assumption |
 | Value of an hour | VND 25,500 | VND 25,500 | VND 25,500 | Region I minimum wage for 2026. A floor, so benefits are understated |
 | Merchant's yearly revenue | VND 600M | VND 1.2bn | VND 2.4bn | Assumption |
@@ -469,42 +470,46 @@ The BRD must state success metrics and expected benefits. Proposed:
 
 ## 13. The plan to 23 December
 
-Today is Monday 14 December. Four days were lost between 10 and 14 December: only the Appendix A engine was built. Building restarts on 15 December. The end dates do not move. There are 10 days to 23 December, two engineers, and no spare day between 15 and 20 December.
+Updated Tuesday 15 December. Four days were lost between 10 and 14 December: only the Appendix A engine was built. Building restarts on 15 December. The end dates do not move. There are 9 days from 15 to 23 December, two engineers, and no spare day between 15 and 20 December.
 
-From now on the fullstack engineer builds the API, the screens and the approval flow. The AI and data engineer builds matching, causes, measures, the checker, the agent and the evaluation.
+Since 14 December the fullstack engineer builds the API, the screens, the approval flow and the deterministic engine: matching, evidence, causes and sizing, the action policy and the drafts without AI, the measures and the figures export, and the mini data set for tests (D-23). After four lost days everything from matching to the agent sat with one person, so the whole journey depended on one queue. The AI and data engineer keeps the checker, the investigation agent, the evaluation, the channel recommendation and the prompt engineering document.
+
+The build goes situation by situation (D-24). The four demonstration situations and the edge case run end to end without AI by the end of 17 December and with AI by the end of 18 December. Every order and every cause follow on 18 and 19 December. A journey that runs early is what the video, the judges' checklist and the documents all need; building each layer for all 2,400 orders first risks having nothing that runs.
 
 ### Day by day
 
-| Day | Engineers | Documents | Milestone |
-|---|---|---|---|
-| Mon 14 | Plan re-dated; documents aligned with the agreed proposal | Workshop 19:00; Space set up; week 2 goal | **Product idea agreed by the team** |
-| Tue 15 | API contract with stub answers; screen shell starts. Test data set; matching starts | As-Is flow; requirements traceability table; wireframes and BRD market section start | API contract fixed |
-| Wed 16 | Screen shell and Orders screen; approvals store. Matching, causes and sizing | To-Be flow; wireframes; BRD: market, stakeholders; slides storyline starts | Totals reproduce; **API key ready** |
-| Thu 17 | Case, worklist and waiting screens; approvals on screen start. Measures and the figures export; action policy and checker start | BRD: business requirements and priority, rules and parameters; sequence diagram; slides storyline; financial case and VPBank terms table start | |
-| Fri 18 | Approvals on screen; Analyze screens. Checker; agent starts | Use cases and stories; BRD: scope, exclusions, assumptions, risks, success metrics; financial case; VPBank terms table; slides draft starts | **Whole journey without AI** |
-| Sat 19 | Investigation view; channel screens start. Agent; channel recommendation starts | Slides draft; video script | First live investigations; first full run starts in the evening |
-| Sun 20 | Channel screens; API specification; end-to-end checks. Evaluation; channel recommendation | Video script; BRD assembly and final slides start | **Feature freeze; figures frozen** |
-| Mon 21 | Fixes only; README with Testing section; prompt engineering document; release | BRD and slides final; final wireframes from the real screens | **Submission commit** |
-| Tue 22 | Stand by | Every document checked against the generated figures; video recorded from the submission commit | |
-| Wed 23 | | Final check; submit by 15:00 | Spare until 23:59 |
+| Day | Fullstack engineer | AI and data engineer | Documents | Milestone |
+|---|---|---|---|---|
+| Mon 14 | Plan re-dated; documents aligned with the agreed proposal; API contract with sample answers merged | | Workshop 19:00; Space set up | **Product idea agreed by the team; API contract fixed; API key ready** |
+| Tue 15 | Screen shell and Orders screen on the real API; rules for the demonstration situations (match, evidence, five signatures, order-level sizing) | Reads the agent contract against the rule engine's output | BRD first full draft and the SME market note (merged); As-Is flow; requirements traceability table with the feature list; backlog for the four situations; team meeting 22:00 | **BRD draft ready for review** |
+| Wed 16 | Approvals store; action policy and non-AI drafts; real findings behind the API; Case, Actions and Watching screens start | Checker starts; agent starts | To-Be flow; wireframes; BRD section 2 reviewed; slides storyline starts | |
+| Thu 17 | Case, Actions and Watching screens; approvals, determination and consent on screen; the other 16 causes and bank lines start | Checker; agent | BRD sections 1, 4 and 5 reviewed; sequence diagram; slides storyline; financial case and VPBank terms table start | **Four situations and the edge case end to end, without AI** |
+| Fri 18 | Investigation view; the other causes, bank lines and totals; mini data set; measures start | Agent investigates the four situations and the edge case on the real data | Use cases and stories; BRD sections 6 and 7 reviewed; financial case; VPBank terms table; slides draft starts | **The same journey with AI; totals reproduce on every order** |
+| Sat 19 | Measures and the figures export; Analyze screens; channel screens start | Agent over every exception: first full run starts in the evening; channel recommendation starts | Slides draft; video script | Every order classified; first full run starts |
+| Sun 20 | Channel screens; API specification; end-to-end checks | Evaluation; channel recommendation | Video script; BRD assembly and final slides start | **Feature freeze; figures frozen** |
+| Mon 21 | Fixes only; README with Testing section; release | Prompt engineering document | BRD and slides final; final wireframes from the real screens | **Submission commit** |
+| Tue 22 | Stand by | Stand by | Every document checked against the generated figures; video recorded from the submission commit | |
+| Wed 23 | | | Final check; submit by 15:00 | Spare until 23:59 |
+
+Against the plan of 14 December: the journey without AI moves from "every order on 18 December" to "the four situations and the edge case on 17 December, every order on 18 December". The first live investigations move from 19 to 18 December, because the API key was ready on 14 December instead of 16. The dates of 20 to 23 December do not move.
 
 ### Where there is no slack
 
-1. **Four days were lost.** Only the Appendix A engine was built by 14 December, so no day from 15 to 20 December has room, and both engineers are over capacity: each day fits only if every item takes the shortest time its size allows. The load is heaviest on 17 and 18 December, when the AI and data engineer has the measures, the figures export, the action policy, the checker and the start of the agent, and on 20 December, when both engineers carry the evaluation, the channel recommendation, the channel screens, the API specification and the end-to-end checks. Three documents were moved off the engineers for this reason (the sequence diagram, the VPBank terms table and the final wireframes). If anything is unfinished on the morning of the 20th, the cut list below applies that morning.
-2. **18 December.** The journey without AI is the base of the submission. If it slips past the 19th, the cut list below applies at once.
-3. **18 December, morning.** The agent work needs a working API key then. It has to be arranged by the 16th.
-4. **The figures are frozen once, at the end of 20 December.** The channel comparison is added by 15:00 that day, and nothing else in the file may change. Until then the video script and the slides use the comparison in section 10. Every document is checked against the final file on the 22nd.
-5. **21 to 23 December.** The video must show the product at the submitted commit, and the README is inside that commit. Any change after the release means recording again.
+1. The fullstack side now carries the deterministic engine and the screens. Each is one queue; they run side by side only because they touch different folders.
+2. 17 December rests on four items landing in two days: the approvals store, the action policy and drafts, real findings behind the API, and the three screens.
+3. The first full agent run on the evening of 19 December needs every exception classified by that afternoon. If the other 16 causes slip, the run covers the causes that exist, and the report says which.
+4. The figures freeze once, at the end of 20 December. A cause or a rule changed after that means regenerating every document.
+5. The order of cuts below does not change. One case is added there, for the other 16 causes.
 
 ### Who does what
 
 | Role | Owns |
 |---|---|
-| Project manager | The Space and the board, weekly goals, updates and retro, the As-Is and To-Be flows, the sequence diagram, questions to the organisers, the video, the final check and submission |
-| Fullstack engineer | API, screens, approvals and audit, the investigation view, the API specification. Owns the repository, so also connects the Space to it and arranges the API key |
-| AI and data engineer | The engine's rules, causes and sizing, the measures and the figures export, the checker, the agent, the evaluation, the channel recommendation, the prompt engineering document |
-| Product and marketing | The product proposal and its focus (agreed 14 December), wireframes (first and final), the market and metrics sections of the BRD, the VPBank terms table, the financial case, the slides |
-| Business analyst | The requirements traceability table, the rest of the BRD and its assembly, use cases and user stories, the final check of every document against the generated figures |
+| Project manager | The Space and the board, weekly goals, updates and retro, the As-Is and To-Be flows (matching the step tables of the BRD's section 3), the sequence diagram, questions to the organisers, the backlog for the four situations, the video, the final check and submission |
+| Fullstack engineer | API, screens, approvals and audit, the investigation view, the API specification. Since 14 December also the deterministic engine: matching, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini data set for tests. Wrote the first draft of the BRD and the SME market note for their owners to finish. Owns the repository |
+| AI and data engineer | The checker, the investigation agent, the evaluation, the channel recommendation, the prompt engineering document |
+| Product and marketing | The product proposal and its focus (agreed 14 December), wireframes (first and final), sections 1 and 7 of the BRD (reviewed and finished from the draft), the VPBank terms table, the financial case, the slides |
+| Business analyst | The requirements traceability table with the feature list F01 to F16, sections 2, 4, 5 and 6 of the BRD (reviewed and finished from the draft) and its assembly, use cases and user stories, the final check of every document against the generated figures |
 
 Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates, description and acceptance criteria. The same tasks are on the board, each assigned to its owner. The guide to how the team uses the board is `docs/team/README.md`. Both are in Vietnamese.
 
@@ -525,17 +530,19 @@ Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates
 2. AI wording of channel advice for merchants other than the demonstration ones (rule-based text stays).
 3. The automatic re-run of a routine case on the stronger model (a failed case then goes to a person with a rule-based draft).
 
+The order does not change. One case is added: if the other 16 causes are not done by the evening of 19 December, the channel screens are built on the measures that exist and the agent's evaluation is reported for the implemented causes only.
+
 **Never cut:** the four situations and the edge case, both merchant views with the VPBank alternative, two-person approval, the audit trail, the consent step, masking, merchant isolation, the rules-only mode, and the README's Testing section.
 
 ### Risks
 
 | Risk | What we do |
 |---|---|
-| No API key in time | The journey without AI is complete and is what anyone gets from a clone plus the data package. But a submission with no live AI loses most of the "meaningful AI" credit, so the key is a task for the team, not a fallback to rely on |
+| The API key fails or runs out | The key has been in place since 14 December. The journey without AI is complete and is what anyone gets from a clone plus the data package. But a submission with no live AI loses most of the "meaningful AI" credit |
 | The agent disagrees with the engine often | Read the disagreements by cause and fix the tool, the prompt or the rule, capped at two days. If agreement is still low, report the measured number as it is; disagreements go to a person by design |
 | A late clarification changes a rule | Every rule choice is one parameter with a test. Change it, re-run the checks, regenerate the figures |
 | The two engineers collide in the same file | Each item owns its files; the three shared files have one owner each |
-| Pull requests wait for a merge | Give both engineers merge rights, or agree a time each day when merges happen |
+| Pull requests wait for a merge | The fullstack engineer, who reviews and merges every pull request into develop (D-31), merges as soon as the automated checks pass, and at an agreed time each day at the latest |
 | An engineer has no local copy of the data package | The full checks cannot run before a pull request. Each engineer places the package on the first day, as the README describes |
 
 ### What the organisers expect on BuildToLaunch
@@ -591,6 +598,15 @@ Replies to help questions on the platform send no notification, so someone must 
 | Second approver for a household business | A second person the owner names | The bank; or one approver |
 | Buyer names on screen | Always masked | An unmask switch |
 | Product name | Tiền Về, as a working name. Not yet agreed | Any other |
+| D-23. Who builds the deterministic engine (14 December) | The fullstack engineer: matching, evidence, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini data set. The AI and data engineer keeps the checker, the agent, the evaluation, the channel recommendation and the prompt document | Keep the split and accept the risk; pair on every item |
+| D-24. Order of building (14 December) | Situation by situation: the four situations and the edge case without AI by the end of 17 December, with AI by the end of 18 December; every order and cause on 18 and 19 December | Finish each layer for every order before joining them |
+| D-25. How the BRD is produced (14 December) | From a full draft written from the proposal, the design and the research notes; the business analyst and the product owner review and finish it section by section | Each section written from blank by its owner |
+| D-26. Market evidence for the agreed customer (15 December) | Research note 11, and the BRD says what the evidence does not support: no source counts multi-channel SME retailers or measures their reconciliation time, and the wording of the primary user is left open for the team | Argue the focus from note 09, which was written around household businesses |
+| D-27. Refusals by role (15 December) | The API answers 403 `ROLE_NOT_ALLOWED` when a role may not act; any approver may reject, and a rejection carries a reason | Reuse `NOT_AN_APPROVER` for every role refusal |
+| D-28. API types and smoke (15 December) | Front-end types generated from the OpenAPI file; an end-to-end smoke against the real API on every pull request | Hand-written types kept in step by review |
+| D-29. Shape notes for the rule engine (15 December) | **Three shape notes for the rule engine as built.** The primary cause is recorded on the order's assessment and not on the finding. A sixth difference type, `NOT_ASSESSED`, carries the label `NOT_YET_ASSESSED` and no exposure, for an order in a state the rules do not cover yet (cash at day grain, a pending bank transfer). An order with a non-zero exposure and no finding from the implemented signatures carries the label `CAUSE_PENDING`, counts as an exception and is never typed `NONE`; `DELAY` means the cut-off is inside the window and money is still due. The precedence list is `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `COD_NOT_REMITTED`, `STALE_FEE_SCHEDULE`, `IN_TRANSIT`, a parameter and the team's own choice | A primary flag on the finding; treating uncovered orders as matched; typing every order inside its window as `DELAY` |
+| D-30. Bank statement upload (15 December) | **Uploading a bank statement file is not built in this round.** The MVP reads bank statement lines from the organisers' data package, as it reads every other source; the upload named in the team's product idea moves to the roadmap | A file import for the package's own bank-line format |
+| D-31. Who reviews pull requests (15 December) | **Every pull request into `develop` is reviewed and merged by the fullstack engineer, who owns the repository.** A pull request is merged when the automated checks pass | The two engineers reviewing each other's pull requests |
 
 ### What is needed to start, and from whom
 
@@ -599,7 +615,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | 1 | **Review this proposal.** The team agreed the product idea on 14 December. The name, and how each part is built, are still to be agreed; the repository owner confirms the plan and the design | The whole team; the repository owner |
 | 2 | **Add the collaborators to the repository,** so every member can read these documents and open pull requests | Fullstack engineer, as repository owner |
 | 3 | **Connect the BuildToLaunch Space to the repository.** Done on 14 December | Fullstack engineer |
-| 4 | **Arrange an Anthropic API key with about USD 150 of credit by 16 December.** No key is set on the build machine today | Fullstack engineer |
+| 4 | **An Anthropic API key with about USD 150 of credit.** In place since 14 December | Fullstack engineer |
 | 5 | **The focus in section 5 is agreed** (14 December). Keep it aligned with the team's product proposal | Product and marketing |
 | 6 | **Send the five questions in section 15** to the organisers, and ask in the same message whether the platform's help button is the official Q&A channel | Project manager |
 | 7 | **Check your own tasks on the board** against your sheet in `docs/team/tasks/`, and keep their status up to date | Everyone |
@@ -619,3 +635,5 @@ Replies to help questions on the platform send no notification, so someone must 
 | The team's guide to the board and each role's tasks (Vietnamese) | `docs/team/README.md`, `docs/team/tasks/` |
 | The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |
 | Market research and its 65 sources | `docs/research/09-market-research.md` |
+| Market note on multi-channel SME retailers, 39 sources | `docs/research/11-market-sme-multichannel.md` |
+| The BRD, first draft | `docs/brd/brd.md` |

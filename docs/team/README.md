@@ -17,13 +17,13 @@ Các tên nút và tên ô trong tài liệu này được chép từ nền tả
 
 | Vai trò | Phụ trách | Tờ việc |
 |---|---|---|
-| Quản lý dự án (PM) | Space và bảng việc, mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be, sơ đồ tuần tự, câu hỏi cho BTC, video, rà soát và nộp bài | [tasks/pm.md](tasks/pm.md) |
-| Kỹ sư fullstack (chủ repo) | API, giao diện, luồng phê duyệt và nhật ký, tab điều tra, tài liệu API; kết nối Space với repo; chuẩn bị API key | [tasks/ky-su-fullstack.md](tasks/ky-su-fullstack.md) |
-| Kỹ sư AI và dữ liệu | Bộ quy tắc tính toán, nguyên nhân và số tiền chênh lệch, bộ chỉ số, bộ kiểm tra đầu ra, agent, đánh giá, khuyến nghị kênh, tài liệu prompt | [tasks/ky-su-ai-du-lieu.md](tasks/ky-su-ai-du-lieu.md) |
-| Sản phẩm và marketing | Chốt nhóm người dùng, wireframe bản đầu và bản cuối, phần thị trường và chỉ số của BRD, bảng điều khoản VPBank, mô hình tài chính, slide | [tasks/san-pham-marketing.md](tasks/san-pham-marketing.md) |
-| Phân tích nghiệp vụ (BA) | Bảng truy vết yêu cầu, các phần còn lại của BRD và ghép BRD, use case và user story, đối chiếu số liệu | [tasks/ba.md](tasks/ba.md) |
+| Quản lý dự án (PM) | Space và bảng việc, mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be (khớp bảng các bước ở mục 3 của BRD), sơ đồ tuần tự, câu hỏi cho BTC, backlog bốn tình huống demo, video, rà soát và nộp bài | [tasks/pm.md](tasks/pm.md) |
+| Kỹ sư fullstack (chủ repo) | API, giao diện, luồng phê duyệt và nhật ký, tab điều tra, tài liệu API; từ 14/12 còn phụ trách bộ quy tắc tính toán: đối chiếu, nguyên nhân và số tiền chênh lệch, chính sách hành động và bản nháp không AI, bộ chỉ số và lệnh xuất bảng số liệu, bộ dữ liệu mini cho kiểm thử; viết bản nháp đầu tiên của BRD và ghi chú thị trường SME để chủ từng phần hoàn thiện; chủ repo | [tasks/ky-su-fullstack.md](tasks/ky-su-fullstack.md) |
+| Kỹ sư AI và dữ liệu | Bộ kiểm tra đầu ra, agent điều tra, đánh giá, khuyến nghị kênh, tài liệu prompt | [tasks/ky-su-ai-du-lieu.md](tasks/ky-su-ai-du-lieu.md) |
+| Sản phẩm và marketing | Đề xuất sản phẩm và nhóm người dùng (chốt ngày 14/12), wireframe bản đầu và bản cuối, mục 1 và mục 7 của BRD (rà soát và hoàn thiện từ bản nháp), bảng điều khoản VPBank, mô hình tài chính, slide | [tasks/san-pham-marketing.md](tasks/san-pham-marketing.md) |
+| Phân tích nghiệp vụ (BA) | Bảng truy vết yêu cầu kèm danh sách tính năng F01 đến F16, mục 2, 4, 5 và 6 của BRD (rà soát và hoàn thiện từ bản nháp) và ghép BRD, use case và user story, đối chiếu số liệu | [tasks/ba.md](tasks/ba.md) |
 
-Toàn bộ các việc (54 việc tính đến 14/12) nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-tasks.csv).
+Toàn bộ các việc (57 việc tính đến 15/12) nằm trong một tệp: [tasks/all-tasks.csv](tasks/all-tasks.csv).
 
 ## 3. Thiết lập Space (làm một lần, ngày 14/12, theo đúng thứ tự)
 
@@ -112,7 +112,7 @@ Việc có code:
 1. Việc phải có trên bảng **trước** khi bắt đầu làm.
 2. Dùng đúng tên nhánh của việc đó trên bảng. Tên nhánh được đặt bằng nút **Gợi ý** và lưu cùng việc; nhánh trên GitHub phải trùng khớp chính xác. Ngày 14/12 chưa tìm thấy nút này trong biểu mẫu việc, nên chưa đọc được tên nhánh của việc.
 3. Pull request trỏ vào nhánh `develop`.
-4. Mỗi pull request cần một người khác trong nhóm xem trước khi merge.
+4. Mọi pull request vào `develop` do kỹ sư fullstack, chủ repo, xem và merge. Pull request được merge khi các kiểm tra tự động đạt.
 
 Cách bảng theo dõi pull request, theo hướng dẫn của nền tảng (đọc ngày 14/12/2026, sau khi Space đã kết nối với repo):
 
@@ -125,6 +125,8 @@ Pull request đã merge vào `develop` có hiện trên bảng (thành việc ri
 
 Việc tài liệu: đặt tệp vào Dumper, gắn tệp vào việc bằng nút "Gắn từ Dumper", chuyển việc sang "Chờ duyệt" và nhắn người xem lại.
 
+Bản nháp đầy đủ của BRD nằm ở `docs/brd/brd.md`. Mỗi người rà soát các mục của mình (bảng ở đầu BRD ghi mục nào thuộc về ai). Khi cần sửa, gửi nội dung cho hai kỹ sư để đưa vào repo.
+
 ## 6. Nhịp làm việc
 
 ### Mục tiêu tuần
@@ -132,7 +134,7 @@ Việc tài liệu: đặt tệp vào Dumper, gắn tệp vào việc bằng nú
 | Tuần | Đặt ngày | Mục tiêu |
 |---|---|---|
 | 1 (đến 13/12) | 10/12 | Chốt đề xuất giải pháp; engine Phụ lục A đạt 50/50; wireframe và khung BRD xong |
-| 2 (14–20/12) | 14/12 | Chạy trọn hành trình không cần AI vào 18/12; lượt chạy agent đầy đủ đầu tiên vào tối 19/12; BRD và slide có bản nháp đầy đủ |
+| 2 (14–20/12) | 14/12 | Bốn tình huống demo và tình huống biên chạy trọn không cần AI vào 17/12 và có AI vào 18/12; mọi đơn được phân loại và lượt chạy agent đầy đủ đầu tiên bắt đầu vào tối 19/12; BRD và slide có bản nháp đầy đủ |
 | 3 (21–23/12) | 21/12 | Chốt commit nộp bài ngày 21/12, quay video ngày 22/12, nộp trước 15:00 ngày 23/12 |
 
 Nền tảng cho ghim tối đa 3 việc chính của tuần lên đầu danh sách. PM ghim ba việc gắn với mục tiêu tuần.
@@ -202,12 +204,12 @@ Không lưu ở đây: khóa API, mật khẩu, và bộ dữ liệu của BTC.
 |---|---|
 | 10/12 | Duyệt đề xuất giải pháp; cả 51 việc có trên bảng |
 | 11/12 | Engine Phụ lục A đạt 50/50 |
-| 14/12 | Đề xuất sản phẩm được nhóm thống nhất; thiết lập Space; kế hoạch được xếp lại ngày; workshop giữa vòng |
-| 15/12 | Hợp đồng API cố định |
-| 16/12 | Tổng số khớp với nghiên cứu; có API key; sơ đồ luồng và wireframe xong |
-| 17/12 | Sơ đồ tuần tự |
-| 18/12 | Chạy trọn hành trình không cần AI; use case và user story xong |
-| 19/12 | Những lần điều tra trực tiếp đầu tiên; lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
+| 14/12 | Đề xuất sản phẩm được nhóm thống nhất; hợp đồng API cố định; có API key; thiết lập Space; kế hoạch được xếp lại ngày; workshop giữa vòng |
+| 15/12 | Bản nháp BRD sẵn sàng để rà soát; họp nhóm 22:00 với backlog bốn tình huống |
+| 16/12 | Sơ đồ luồng To-Be và wireframe xong; BRD mục 2 rà soát xong |
+| 17/12 | Bốn tình huống và tình huống biên chạy trọn từ dữ liệu tới phê duyệt, chưa có AI; sơ đồ tuần tự; BRD mục 1, 4 và 5 rà soát xong |
+| 18/12 | Cùng hành trình có AI điều tra; tổng số khớp trên mọi đơn; use case và user story xong; BRD mục 6 và 7 rà soát xong |
+| 19/12 | Mọi đơn được phân loại; lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
 | 20/12 | Ngừng thêm tính năng; bảng số liệu đóng băng vào cuối ngày, phần so sánh kênh được bổ sung trước 15:00; tài liệu API |
 | 21/12 | Commit nộp bài; BRD và slide bản cuối; wireframe bản cuối |
 | 22/12 | Đối chiếu mọi tài liệu với bảng số liệu; quay video |

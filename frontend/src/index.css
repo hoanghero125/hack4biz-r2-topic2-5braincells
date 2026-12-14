@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Segoe UI', 'Noto Sans', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --color-ink: #14263a;
+  --color-ink-raised: #1d3550;
+  --color-ink-text: #dce5ee;
+  --color-ink-muted: #a3b4c6;
+  --color-accent: #0a64a0;
+  --color-accent-strong: #08507f;
+  --color-accent-soft: #e3f0f8;
+  --color-paper: #f1f3f5;
+  --color-sheet: #ffffff;
+  --color-band: #f7f9fa;
+  --color-rule: #d3dae1;
+  --color-rule-strong: #8796a6;
+  --color-text: #1b2733;
+  --color-muted: #566272;
+  --color-wait-bg: #e3f0f8;
+  --color-wait-text: #0b4a78;
+  --color-past-bg: #eceff2;
+  --color-past-text: #333f4d;
+  --color-alert-bg: #fde9e7;
+  --color-alert-text: #8f1d14;
+  --color-assume-bg: #fff1cc;
+  --color-assume-text: #5e4200;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Containers that only receive focus from code (headings, main, panels) show no ring. */
+.focus-target:focus-visible {
+  outline: none;
+}
+
+nav :focus-visible,
+.on-dark :focus-visible {
+  outline-color: #8fd0ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

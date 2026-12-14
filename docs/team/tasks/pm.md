@@ -74,6 +74,7 @@ Tiêu chí nghiệm thu:
 - Sơ đồ có đủ 8 bước.
 - Mỗi bước ghi người thực hiện và khó khăn hiện tại.
 - BA xác nhận trong bình luận của việc rằng sơ đồ được dùng cho mục As-Is của BRD.
+- Các bước trong sơ đồ khớp với bảng bước ở mục 3 của bản nháp BRD (docs/brd/brd.md).
 Tài liệu tham khảo: Phụ lục C của đề (8 bước); docs/research/01-assignment.md; docs/research/09-market-research.md.
 ```
 
@@ -91,7 +92,7 @@ Tiêu chí nghiệm thu:
 - Mỗi tình huống có đủ các việc từ đầu đến cuối; mỗi việc có người phụ trách và tiêu chí nghiệm thu.
 - Backlog có trước 20:00 ngày 15/12.
 - Các việc trong backlog được đưa lên bảng sau buổi họp 22:00 ngày 15/12.
-Tài liệu tham khảo: docs/research/04-demo-situations.md; docs/proposal/architecture.md mục 8.4 và 11.
+Tài liệu tham khảo: Bản nháp backlog: docs/team/backlog-bon-tinh-huong.md; docs/research/04-demo-situations.md; docs/proposal/architecture.md mục 8.4 và 11; issue GitHub #23: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/23.
 ```
 
 ## PM-05 · [PM] Sơ đồ luồng nghiệp vụ To-Be: AI làm gì, người duyệt ở đâu
@@ -108,6 +109,7 @@ Tiêu chí nghiệm thu:
 - Mỗi bước ghi rõ do "code", "AI" hay "người" thực hiện.
 - Sơ đồ có điểm duyệt một người, điểm duyệt hai người và điểm ghi nhận chấp thuận.
 - Không có bước nào hệ thống tự chuyển tiền hay tự ghi sổ.
+- Các bước trong sơ đồ khớp với bảng bước ở mục 3 của bản nháp BRD (docs/brd/brd.md).
 Tài liệu tham khảo: docs/proposal/proposal.md mục 6, 7 và 9; docs/proposal/architecture.md mục 3 và 5.
 ```
 

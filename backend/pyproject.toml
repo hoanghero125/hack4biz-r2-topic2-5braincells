@@ -19,6 +19,9 @@ dev = ["pytest", "ruff", "mypy", "httpx"]
 requires = ["hatchling>=1.33,<2"]
 build-backend = "hatchling.build"
 
+[tool.uv]
+exclude-newer = "2026-12-08T00:00:00Z"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/mra"]
 
