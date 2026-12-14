@@ -7,13 +7,13 @@ Tổng cộng 10 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
 | ENG-01 | [ENG] Engine Phụ lục A: tiền phải nhận và ngày tiền về (đạt 50/50) (đồng phụ trách) | 11/12 | 11/12 | engine |
-| AI-01 | [ENG-AI] Bộ dữ liệu mini cho kiểm thử tự động | 12/12 | 12/12 | kiểm thử |
-| AI-02 | [ENG-AI] Khớp bản ghi, phân loại dòng ngân hàng, nguyên nhân gốc và số tiền chênh lệch | 13/12 | 14/12 | engine |
-| AI-03 | [ENG-AI] Bộ chỉ số Analyze và lệnh xuất bảng số liệu | 15/12 | 15/12 | engine |
-| AI-04 | [ENG-AI] Chính sách hành động, bản nháp không AI và bộ kiểm tra đầu ra | 15/12 | 16/12 | engine |
-| AI-05 | [ENG-AI] Agent điều tra: công cụ, vòng lặp, prompt, chạy hàng loạt | 17/12 | 18/12 | agent |
-| AI-06 | [ENG-AI] Bộ đánh giá agent so với bộ quy tắc và đóng băng bảng số liệu | 19/12 | 19/12 | agent |
-| AI-07 | [ENG-AI] Khuyến nghị kênh và bảng điều khoản VPBank | 20/12 | 20/12 | engine |
+| AI-01 | [ENG-AI] Bộ dữ liệu mini cho kiểm thử tự động | 15/12 | 15/12 | kiểm thử |
+| AI-02 | [ENG-AI] Khớp bản ghi, phân loại dòng ngân hàng, nguyên nhân gốc và số tiền chênh lệch | 15/12 | 16/12 | engine |
+| AI-03 | [ENG-AI] Bộ chỉ số Analyze và lệnh xuất bảng số liệu | 17/12 | 17/12 | engine |
+| AI-04 | [ENG-AI] Chính sách hành động, bản nháp không AI và bộ kiểm tra đầu ra | 17/12 | 18/12 | engine |
+| AI-05 | [ENG-AI] Agent điều tra: công cụ, vòng lặp, prompt, chạy hàng loạt | 18/12 | 19/12 | agent |
+| AI-07 | [ENG-AI] Khuyến nghị kênh và bảng điều khoản VPBank | 19/12 | 20/12 | engine |
+| AI-06 | [ENG-AI] Bộ đánh giá agent so với bộ quy tắc và đóng băng bảng số liệu | 20/12 | 20/12 | agent |
 | ENG-02 | [ENG] Hoàn thiện, kiểm thử đầu-cuối, README và commit nộp bài (đồng phụ trách) | 20/12 | 21/12 | phát hành |
 | AI-08 | [ENG-AI] Prompt Engineering Document (sinh từ mã) | 21/12 | 21/12 | tài liệu |
 
@@ -44,7 +44,7 @@ Việc nhỏ:
 ## AI-01 · [ENG-AI] Bộ dữ liệu mini cho kiểm thử tự động
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 12/12 · **Hạn:** 12/12 · **Nhãn:** kiểm thử
+- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** kiểm thử
 
 Mô tả trên bảng:
 
@@ -60,7 +60,7 @@ Tài liệu tham khảo: docs/proposal/architecture.md mục 9 và 11 (hạng m�
 ## AI-02 · [ENG-AI] Khớp bản ghi, phân loại dòng ngân hàng, nguyên nhân gốc và số tiền chênh lệch
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 13/12 · **Hạn:** 14/12 · **Nhãn:** engine
+- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** engine
 
 Mô tả trên bảng:
 
@@ -79,7 +79,7 @@ Tài liệu tham khảo: docs/research/08-dataset-study.md (A.3, B, D10 và ph�
 ## AI-03 · [ENG-AI] Bộ chỉ số Analyze và lệnh xuất bảng số liệu
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** engine
+- **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** engine
 
 Mô tả trên bảng:
 
@@ -96,7 +96,7 @@ Tài liệu tham khảo: docs/research/08-dataset-study.md mục F; docs/proposa
 ## AI-04 · [ENG-AI] Chính sách hành động, bản nháp không AI và bộ kiểm tra đầu ra
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** engine
+- **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** engine
 
 Mô tả trên bảng:
 
@@ -112,47 +112,27 @@ Tài liệu tham khảo: docs/proposal/architecture.md mục 4.7 và 4.9; docs/p
 ## AI-05 · [ENG-AI] Agent điều tra: công cụ, vòng lặp, prompt, chạy hàng loạt
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** agent
+- **Bắt đầu:** 18/12 · **Hạn:** 19/12 · **Nhãn:** agent
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: AI tự điều tra từng ngoại lệ, độc lập với bộ quy tắc.
-Kết quả bàn giao: Sáu công cụ chỉ đọc gắn với một merchant; vòng lặp trên Messages API; quy tắc định tuyến chọn mô hình: claude-haiku-5-5 cho ca thông thường, claude-opus-5-5 cho ca khó và cho ca thông thường không qua được kiểm tra; agent viết tham chiếu chứ không viết con số; đầu ra có cấu trúc; có cache prompt; có phương án khi mô hình từ chối; danh sách 467 ca đánh giá (367 ngoại lệ và 100 đơn đối chứng: 50 đơn đang chờ, 50 đơn khớp) được chọn xong trước lượt chạy tối 18/12; phương án cắt giảm khi thiếu thời gian: bỏ claude-sonnet-5-5 khỏi lượt so sánh trước, sau đó bỏ cơ chế tự chạy lại (ca thông thường không qua kiểm tra chuyển cho người xử lý kèm bản nháp theo quy tắc).
+Kết quả bàn giao: Sáu công cụ chỉ đọc gắn với một merchant; vòng lặp trên Messages API; quy tắc định tuyến chọn mô hình: claude-haiku-5-5 cho ca thông thường, claude-opus-5-5 cho ca khó và cho ca thông thường không qua được kiểm tra; agent viết tham chiếu chứ không viết con số; đầu ra có cấu trúc; có cache prompt; có phương án khi mô hình từ chối; danh sách 467 ca đánh giá (367 ngoại lệ và 100 đơn đối chứng: 50 đơn đang chờ, 50 đơn khớp) được chọn xong trước lượt chạy tối 19/12; phương án cắt giảm khi thiếu thời gian: bỏ cơ chế tự chạy lại (ca thông thường không qua kiểm tra chuyển cho người xử lý kèm bản nháp theo quy tắc).
 Tiêu chí nghiệm thu:
 - Chạy thử 5 ca trên mỗi mô hình, lượng cache đọc lớn hơn 0.
 - Số token đo được của 20 ca đầu tiên thay cho số ước tính trong ghi chú 10.
 - Trên dữ liệu thật, quy tắc định tuyến đánh dấu 49 trên 367 ngoại lệ là ca khó.
 - Một ca thông thường bị bộ kiểm tra từ chối được chạy lại đúng một lần trên mô hình mạnh.
 - Prompt không chứa nguyên nhân, số tiền của bộ quy tắc, tên, số điện thoại hay nội dung tự do.
-- Lượt chạy đầy đủ đầu tiên (467 ca trên mỗi mô hình) được khởi chạy trong tối 18/12.
+- Lượt chạy đầy đủ đầu tiên (467 ca trên mỗi mô hình trong hai mô hình claude-haiku-5-5 và claude-opus-5-5) được khởi chạy trong tối 19/12.
 Tài liệu tham khảo: docs/proposal/architecture.md mục 4; docs/proposal/agent-contracts.md; docs/research/10-model-cost.md.
-```
-
-## AI-06 · [ENG-AI] Bộ đánh giá agent so với bộ quy tắc và đóng băng bảng số liệu
-
-- **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 19/12 · **Hạn:** 19/12 · **Nhãn:** agent
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Có một con số về mức đồng thuận giữa AI và bộ quy tắc để nêu trong README và video, trình bày đúng là mức khớp với bộ quy tắc chứ không phải độ chính xác tuyệt đối.
-Kết quả bàn giao: Báo cáo: tỷ lệ đồng thuận giữa agent và bộ quy tắc theo từng nguyên nhân và theo từng mô hình (chạy một lần cả 467 ca trên claude-haiku-5-5, claude-sonnet-5-5 và claude-opus-5-5); chi phí và thời gian mỗi ca; tỷ lệ ca thông thường phải chạy lại; bảng định tuyến chốt theo kết quả đo; số đơn đang chờ bị đề xuất hành động (mục tiêu là 0); 100 đơn đối chứng (50 đơn đang chờ và 50 đơn khớp); bảng số liệu bản đóng băng cho tài liệu.
-Tiêu chí nghiệm thu:
-- Bộ đáp án chuẩn đạt 100%, phương án "không làm gì" bị đánh trượt.
-- Lượt chạy đầy đủ khởi chạy tối 18/12 đã hoàn tất và ghi ra báo cáo.
-- Kết quả định tuyến được ghép từ các lượt chạy đã lưu, không gọi thêm mô hình.
-- Bảng định tuyến chốt theo ba điều kiện cho từng nguyên nhân: mô hình nhỏ khớp với bộ quy tắc bằng claude-opus-5-5 hoặc chỉ kém một ca, không đề xuất hành động cho đơn đang chờ, và qua bộ kiểm tra không kém.
-- Chi phí đo được cho mỗi ngoại lệ được ghi cạnh con số ước tính 0,022 USD.
-- Bảng số liệu trong docs/generated/ được đóng băng và thông báo cho BA, sản phẩm và PM trong ngày 19/12, trừ phần so sánh kênh do AI-07 bổ sung ngày 20/12.
-Tài liệu tham khảo: docs/proposal/architecture.md mục 4.10; docs/research/10-model-cost.md, mục What is measured next.
 ```
 
 ## AI-07 · [ENG-AI] Khuyến nghị kênh và bảng điều khoản VPBank
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 20/12 · **Hạn:** 20/12 · **Nhãn:** engine
+- **Bắt đầu:** 19/12 · **Hạn:** 20/12 · **Nhãn:** engine
 
 Mô tả trên bảng:
 
@@ -164,9 +144,29 @@ Tiêu chí nghiệm thu:
 - Dòng "đã công bố" thiếu nguồn bị từ chối khi nạp.
 - Có kiểm thử xác nhận không giá trị nào trong bảng điều khoản VPBank được lấy từ hợp đồng sandbox.
 - Có kiểm thử cho thấy khi phí công bố của VPBank cao hơn phí hiện tại thì VPBank không được xếp đầu.
-- Phần so sánh kênh của MCH-018 và MCH-011 được thêm vào docs/generated/ trước 15:00 ngày 20/12 và báo cho BA, sản phẩm và PM.
+- Phần so sánh kênh của MCH-018 và MCH-011 được thêm vào docs/generated/ trước 15:00 ngày 20/12, trước thời điểm đóng băng cuối ngày 20/12 (AI-06), và báo cho BA, sản phẩm và PM.
 - Không phần nào khác của bảng số liệu thay đổi.
 Tài liệu tham khảo: docs/proposal/architecture.md mục 7; các dòng điều khoản VPBank do thành viên sản phẩm chuẩn bị (PD-09).
+```
+
+## AI-06 · [ENG-AI] Bộ đánh giá agent so với bộ quy tắc và đóng băng bảng số liệu
+
+- **Người phụ trách:** Kỹ sư AI và dữ liệu
+- **Bắt đầu:** 20/12 · **Hạn:** 20/12 · **Nhãn:** agent
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Có một con số về mức đồng thuận giữa AI và bộ quy tắc để nêu trong README và video, trình bày đúng là mức khớp với bộ quy tắc chứ không phải độ chính xác tuyệt đối.
+Kết quả bàn giao: Báo cáo: tỷ lệ đồng thuận giữa agent và bộ quy tắc theo từng nguyên nhân và theo từng mô hình (chạy một lần cả 467 ca trên claude-haiku-5-5 và claude-opus-5-5; chỉ thêm claude-sonnet-5-5 nếu còn thời gian); chi phí và thời gian mỗi ca; tỷ lệ ca thông thường phải chạy lại; bảng định tuyến chốt theo kết quả đo; số đơn đang chờ bị đề xuất hành động (mục tiêu là 0); 100 đơn đối chứng (50 đơn đang chờ và 50 đơn khớp); bảng số liệu bản đóng băng cho tài liệu.
+Tiêu chí nghiệm thu:
+- Bộ đáp án chuẩn đạt 100%, phương án "không làm gì" bị đánh trượt.
+- Lượt chạy đầy đủ khởi chạy tối 19/12 đã hoàn tất và ghi ra báo cáo.
+- Kết quả định tuyến được ghép từ các lượt chạy đã lưu, không gọi thêm mô hình.
+- Bảng định tuyến chốt theo ba điều kiện cho từng nguyên nhân: mô hình nhỏ khớp với bộ quy tắc bằng claude-opus-5-5 hoặc chỉ kém một ca, không đề xuất hành động cho đơn đang chờ, và qua bộ kiểm tra không kém.
+- Chi phí đo được cho mỗi ngoại lệ được ghi cạnh con số ước tính 0,022 USD.
+- Bảng số liệu trong docs/generated/ được đóng băng một lần vào cuối ngày 20/12, đã gồm phần so sánh kênh do AI-07 bổ sung trước 15:00 ngày 20/12, và thông báo cho BA, sản phẩm và PM.
+Tài liệu tham khảo: docs/proposal/architecture.md mục 4.10; docs/research/10-model-cost.md, mục What is measured next.
 ```
 
 ## ENG-02 · [ENG] Hoàn thiện, kiểm thử đầu-cuối, README và commit nộp bài

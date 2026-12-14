@@ -6,44 +6,44 @@ Tổng cộng 10 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
-| PD-01 | [PD] Chốt nhóm người dùng mục tiêu và kênh trọng tâm | 10/12 | 11/12 | phân tích |
-| PD-02 | [PD] Wireframe sáu màn hình chính | 10/12 | 12/12 | thiết kế |
-| PD-03 | [PD] BRD: bối cảnh thị trường, phân khúc mục tiêu, phát biểu vấn đề | 12/12 | 13/12 | tài liệu |
-| PD-04 | [PD] Dàn ý slide tổng quan (tối đa 10 slide) | 14/12 | 15/12 | tài liệu |
-| PD-05 | [PD] Mô hình tài chính: CapEx, OpEx, lợi ích, ROI ba kịch bản | 15/12 | 16/12 | tài chính |
-| PD-06 | [PD] BRD: chỉ số thành công và lợi ích kỳ vọng | 17/12 | 17/12 | tài liệu |
-| PD-07 | [PD] Bản nháp slide đầy đủ | 17/12 | 18/12 | tài liệu |
+| PD-01 | [PD] Chốt nhóm người dùng mục tiêu và kênh trọng tâm | 10/12 | 14/12 | phân tích |
+| PD-02 | [PD] Wireframe sáu màn hình chính | 15/12 | 16/12 | thiết kế |
+| PD-03 | [PD] BRD: bối cảnh thị trường, phân khúc mục tiêu, phát biểu vấn đề | 15/12 | 16/12 | tài liệu |
+| PD-04 | [PD] Dàn ý slide tổng quan (tối đa 10 slide) | 16/12 | 17/12 | tài liệu |
+| PD-05 | [PD] Mô hình tài chính: CapEx, OpEx, lợi ích, ROI ba kịch bản | 17/12 | 18/12 | tài chính |
 | PD-09 | [PD] Bảng điều khoản VPBank: phí đã công bố và các giả định | 17/12 | 18/12 | phân tích |
-| PD-08 | [PD] Slide bản cuối với số liệu đã chốt | 19/12 | 20/12 | tài liệu |
+| PD-06 | [PD] BRD: chỉ số thành công và lợi ích kỳ vọng | 18/12 | 18/12 | tài liệu |
+| PD-07 | [PD] Bản nháp slide đầy đủ | 18/12 | 19/12 | tài liệu |
+| PD-08 | [PD] Slide bản cuối với số liệu đã chốt | 20/12 | 21/12 | tài liệu |
 | PD-10 | [PD] Bộ wireframe và ảnh giao diện bản cuối | 21/12 | 21/12 | thiết kế |
 
 ## PD-01 · [PD] Chốt nhóm người dùng mục tiêu và kênh trọng tâm
 
 - **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 10/12 · **Hạn:** 11/12 · **Nhãn:** phân tích
+- **Bắt đầu:** 10/12 · **Hạn:** 14/12 · **Nhãn:** phân tích
 
 Mô tả trên bảng:
 
 ```text
-Mục đích: Cả nhóm thống nhất một phân khúc và một kênh, có lý do bảo vệ được.
-Kết quả bàn giao: Một trang tiếng Anh: phân khúc và kênh trọng tâm, lý do, ba phương án đã cân nhắc, điểm yếu và cách trả lời.
+Mục đích: Cả nhóm thống nhất khách hàng mục tiêu, nhóm thứ cấp và người dùng, có lý do bảo vệ được.
+Kết quả bàn giao: Một trang tiếng Anh: khách hàng mục tiêu, nhóm thứ cấp và người dùng, lý do, các phương án đã cân nhắc, điểm yếu và cách trả lời.
 Tiêu chí nghiệm thu:
 - Cả nhóm đồng ý trong nhóm chat.
 - Nội dung đáp ứng mục "target segment" của BRD.
-- Nếu đổi trọng tâm, hai kỹ sư được báo trước 12/12.
+- Đề xuất sản phẩm của nhóm (docs/proposal/tien-ve-de-xuat-nhom.md) được thống nhất ngày 14/12; mục 5 của đề xuất giải pháp khớp với nó; hai kỹ sư được báo trong ngày 14/12.
 Tài liệu tham khảo: docs/proposal/proposal.md mục 5; docs/research/09-market-research.md mục Q4 và Q7.
 ```
 
 ## PD-02 · [PD] Wireframe sáu màn hình chính
 
 - **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 10/12 · **Hạn:** 12/12 · **Nhãn:** thiết kế
+- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** thiết kế
 
 Mô tả trên bảng:
 
 ```text
-Mục đích: Kỹ sư có bản vẽ để dựng giao diện từ 13/12.
-Kết quả bàn giao: Wireframe sáu màn: Tổng quan merchant; Việc cần làm kèm danh sách Đang chờ; Hồ sơ đơn; Hành động và phê duyệt; Khuyến nghị kênh với phương án VPBank; Chấp thuận. Đây là sản phẩm nộp số 5; bản cuối do PD-10 thay bằng ảnh màn hình thật ngày 21/12.
+Mục đích: Kỹ sư có bản vẽ đầu tiên để dựng giao diện từ 16/12.
+Kết quả bàn giao: Wireframe sáu màn, bản đầu tiên hoàn thành ngày 16/12: Tổng quan merchant; Việc cần làm kèm danh sách Đang chờ; Hồ sơ đơn; Hành động và phê duyệt; Khuyến nghị kênh với phương án VPBank; Chấp thuận. Đây là sản phẩm nộp số 5; bản cuối do PD-10 thay bằng ảnh màn hình thật ngày 21/12.
 Tiêu chí nghiệm thu:
 - Mỗi màn có một câu giải thích dễ hiểu ở trên cùng và nút chuyển Việt/Anh.
 - Kỹ sư fullstack xác nhận bản vẽ đủ để dựng giao diện.
@@ -53,7 +53,7 @@ Tài liệu tham khảo: docs/proposal/proposal.md mục 6 (bảng màn hình); 
 ## PD-03 · [PD] BRD: bối cảnh thị trường, phân khúc mục tiêu, phát biểu vấn đề
 
 - **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 12/12 · **Hạn:** 13/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -71,7 +71,7 @@ Tài liệu tham khảo: docs/research/09-market-research.md và tệp nguồn �
 ## PD-04 · [PD] Dàn ý slide tổng quan (tối đa 10 slide)
 
 - **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 14/12 · **Hạn:** 15/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 16/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -80,14 +80,14 @@ Mục đích: Có mạch kể trước khi làm slide.
 Kết quả bàn giao: Dàn ý không quá 10 slide: vấn đề, giải pháp, luồng làm việc, kiến trúc, giá trị kinh doanh, tài chính (một đến hai slide).
 Tiêu chí nghiệm thu:
 - Mỗi slide có một ý chính viết thành câu.
-- Cả nhóm góp ý xong trước 16/12.
+- Cả nhóm góp ý xong trước 18/12.
 Tài liệu tham khảo: docs/proposal/proposal.md mục 1, 5, 7, 10 và 12; đề, mục 8 (sản phẩm số 1).
 ```
 
 ## PD-05 · [PD] Mô hình tài chính: CapEx, OpEx, lợi ích, ROI ba kịch bản
 
 - **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** tài chính
+- **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** tài chính
 
 Mô tả trên bảng:
 
@@ -102,39 +102,6 @@ Tiêu chí nghiệm thu:
 - Chi phí biến đổi 200.000 ₫ mỗi merchant ở kịch bản cơ sở được tách thành hai phần, không cộng thêm: chi phí AI (ước tính khoảng 54.000 ₫) và phần còn lại cho triển khai và hỗ trợ.
 - Tổng của mục 12 không đổi.
 Tài liệu tham khảo: docs/proposal/proposal.md mục 12; Phụ lục B của đề; docs/research/10-model-cost.md (chi phí AI cho mỗi merchant).
-```
-
-## PD-06 · [PD] BRD: chỉ số thành công và lợi ích kỳ vọng
-
-- **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Nêu được sản phẩm thành công nghĩa là gì, với merchant và với ngân hàng.
-Kết quả bàn giao: Mục Success metrics and expected benefits của BRD, bằng tiếng Anh.
-Tiêu chí nghiệm thu:
-- Có chỉ số cho merchant (giờ đối soát tiết kiệm, tiền thu hồi).
-- Có chỉ số cho ngân hàng (thời gian xử lý, số dư CASA, tỷ lệ rời bỏ, chi phí phục vụ).
-- Mỗi chỉ số có cách đo.
-Tài liệu tham khảo: docs/proposal/proposal.md mục 1 và 12; ghi chú thực hành ngân hàng trong Phụ lục C của đề.
-```
-
-## PD-07 · [PD] Bản nháp slide đầy đủ
-
-- **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** tài liệu
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Cả nhóm xem được bản slide đầu tiên trước khi số liệu được chốt.
-Kết quả bàn giao: Bản nháp .pptx không quá 10 slide, bằng tiếng Anh.
-Tiêu chí nghiệm thu:
-- Đủ sáu nội dung đề yêu cầu.
-- Mọi con số còn chờ bảng số liệu chốt được gắn nhãn "chờ chốt".
-Tài liệu tham khảo: Dàn ý (PD-04); mô hình tài chính (PD-05); ảnh màn hình thật.
 ```
 
 ## PD-09 · [PD] Bảng điều khoản VPBank: phí đã công bố và các giả định
@@ -154,10 +121,43 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: docs/research/09-market-research.md mục Q8 và tệp nguồn; docs/proposal/proposal.md mục 10.
 ```
 
+## PD-06 · [PD] BRD: chỉ số thành công và lợi ích kỳ vọng
+
+- **Người phụ trách:** Sản phẩm và marketing
+- **Bắt đầu:** 18/12 · **Hạn:** 18/12 · **Nhãn:** tài liệu
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Nêu được sản phẩm thành công nghĩa là gì, với merchant và với ngân hàng.
+Kết quả bàn giao: Mục Success metrics and expected benefits của BRD, bằng tiếng Anh.
+Tiêu chí nghiệm thu:
+- Có chỉ số cho merchant (giờ đối soát tiết kiệm, tiền thu hồi).
+- Có chỉ số cho ngân hàng (thời gian xử lý, số dư CASA, tỷ lệ rời bỏ, chi phí phục vụ).
+- Mỗi chỉ số có cách đo.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 1 và 12; ghi chú thực hành ngân hàng trong Phụ lục C của đề.
+```
+
+## PD-07 · [PD] Bản nháp slide đầy đủ
+
+- **Người phụ trách:** Sản phẩm và marketing
+- **Bắt đầu:** 18/12 · **Hạn:** 19/12 · **Nhãn:** tài liệu
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Cả nhóm xem được bản slide đầu tiên trước khi số liệu được chốt.
+Kết quả bàn giao: Bản nháp .pptx không quá 10 slide, bằng tiếng Anh.
+Tiêu chí nghiệm thu:
+- Đủ sáu nội dung đề yêu cầu.
+- Mọi con số còn chờ bảng số liệu chốt được gắn nhãn "chờ chốt".
+Tài liệu tham khảo: Dàn ý (PD-04); mô hình tài chính (PD-05); ảnh màn hình thật.
+```
+
 ## PD-08 · [PD] Slide bản cuối với số liệu đã chốt
 
 - **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 19/12 · **Hạn:** 20/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 20/12 · **Hạn:** 21/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -169,7 +169,7 @@ Tiêu chí nghiệm thu:
 - Mọi con số trùng với bảng số liệu.
 - Phí VPBank ghi kèm nguồn và ngày.
 - Các con số chưa công bố ghi là giả định.
-Tài liệu tham khảo: Bảng số liệu sinh từ mã (đóng băng ngày 19/12; phần so sánh kênh bổ sung ngày 20/12).
+Tài liệu tham khảo: Bảng số liệu sinh từ mã (đóng băng một lần vào cuối ngày 20/12, phần so sánh kênh được bổ sung trước 15:00 ngày 20/12).
 ```
 
 ## PD-10 · [PD] Bộ wireframe và ảnh giao diện bản cuối

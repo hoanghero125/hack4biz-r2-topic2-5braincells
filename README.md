@@ -4,7 +4,7 @@ Team 5braincells' entry for **Hack4Biz Season 1, Round 2, Topic 2: AI Merchant R
 
 The challenge: use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across collection channels, and act on it responsibly, while creating sustainable value for both merchants and their bank.
 
-- **Status:** research done, solution proposed. The Appendix A engine exists: it loads the data package and computes each order's contractual net and expected payout date. The rest of the proposal is not built yet.
+- **Status:** research done, solution proposed, and the team's product proposal agreed on 14 December 2026. The Appendix A engine exists: it loads the data package and computes each order's contractual net and expected payout date. The rest of the proposal is not built yet.
 - **Submission deadline:** 23:59, 23 December 2026.
 
 ## What is here
@@ -13,7 +13,7 @@ The challenge: use AI to help Vietnamese merchants know what they should have re
 |---|---|
 | [`assignment/`](assignment/) | The official case study and, on your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`docs/research/`](docs/research/) | Study notes: the assignment, the dataset, the verified payout rules, the demo situations, the dataset study, the market research, the decisions made so far, and how the team works on BuildToLaunch |
-| [`docs/proposal/`](docs/proposal/) | The solution proposal: what we build, for whom, how it works, and the plan to the deadline. With it: a Vietnamese summary, the detailed design and the agent's contracts |
+| [`docs/proposal/`](docs/proposal/) | The solution proposal: what we build, for whom, how it works, and the plan to the deadline. With it: the team's agreed product proposal (Vietnamese, [`tien-ve-de-xuat-nhom.md`](docs/proposal/tien-ve-de-xuat-nhom.md)), a Vietnamese summary, the detailed design and the agent's contracts |
 | [`docs/team/`](docs/team/) | In Vietnamese: how the team works on the BuildToLaunch board, and each role's tasks with dates and completion tests |
 | [`research/dataset-study/scripts/`](research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
 

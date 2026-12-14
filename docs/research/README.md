@@ -12,7 +12,7 @@ Shared context for this project. The notes are written so that anyone joining th
 | [04-demo-situations.md](04-demo-situations.md) | What do the three fixed demo orders and the two demo merchants look like in the records? | Worked by hand from the records, 9 Dec 2026 |
 | [05-exception-landscape.md](05-exception-landscape.md) | Where do the differences and the money sit across all 2,400 orders? | **Superseded by 08**; kept as the record of the first rough scan |
 | [06-decisions.md](06-decisions.md) | What has been decided, by whom, and why? | Living log |
-| [07-buildtolaunch.md](07-buildtolaunch.md) | What do the organisers expect from us on the BuildToLaunch platform, and how do its tasks tie to our branches? | From the organisers' guide (9 Dec 2026) and a first look at the team's Space (10 Dec 2026) |
+| [07-buildtolaunch.md](07-buildtolaunch.md) | What do the organisers expect from us on the BuildToLaunch platform, and how do its tasks tie to our branches? | From the organisers' guide (9 Dec 2026), a first look at the team's Space (10 Dec 2026) and the platform's help text after the repository was connected (14 Dec 2026) |
 | [08-dataset-study.md](08-dataset-study.md) | How does each of the 22 root causes show up in the records, how is it sized, and which rules are our own? | Classification re-derived independently on all 2,400 orders, 10 Dec 2026. Scripts in [`research/dataset-study/scripts/`](../../research/dataset-study/scripts/) |
 | [09-market-research.md](09-market-research.md) | What does dated outside evidence say about the market, the rules and VPBank's products? | 65 sources; 16 key claims re-checked against their sources, 10 Dec 2026 |
 | [10-model-cost.md](10-model-cost.md) | What does the AI cost per exception and per merchant, and which model should do which job? | Costed from the data's volumes and the vendor's published prices on 10 Dec 2026. Token counts are estimates and model quality is not yet measured |
@@ -31,7 +31,7 @@ Shared context for this project. The notes are written so that anyone joining th
 2. **Legal texts not yet read at source:** Circular 25/2025/TT-NHNN and Decree 70/2025/ND-CP, before the BRD cites them.
 3. **Card disputes:** chargeback evidence requirements and the NAPAS rules for domestic cards.
 
-The solution itself, with the alternatives considered, is in [`docs/proposal/`](../proposal/).
+The solution itself, with the alternatives considered, is in [`docs/proposal/`](../proposal/). The team's agreed product proposal, in Vietnamese (customer, users, problem and solution, agreed 14 December 2026), is [`tien-ve-de-xuat-nhom.md`](../proposal/tien-ve-de-xuat-nhom.md) in the same folder, and it wins over the solution proposal where the two differ on the product.
 
 ## Open questions
 
@@ -39,4 +39,4 @@ The solution itself, with the alternatives considered, is in [`docs/proposal/`](
 - Mis-linked payments: the payer's name contradicts the gateway reference on all 8. We follow the gateway reference for the link and send every such case to human review; the conflict is worth raising in the official Q&A channel. See [08-dataset-study.md](08-dataset-study.md), D10.
 - Card orders whose rail cannot be determined: Appendix A says to use the domestic rail, while the practice set leaves the contractual net blank. We follow Appendix A and label the result as an assumption; also worth raising. See [03-payout-rules.md](03-payout-rules.md).
 - Held and partly paid orders get no expected payout date in the practice set. We use our own projected date, labelled as ours. See [08-dataset-study.md](08-dataset-study.md), "Rule choices".
-- On BuildToLaunch: the format of the branch names it gives to tasks, and whether its help button is the official Q&A channel the case refers to. See [07-buildtolaunch.md](07-buildtolaunch.md).
+- On BuildToLaunch: whether its help button is the official Q&A channel the case refers to, and the branch names it gives to tasks, which could not be read on 14 December. See [07-buildtolaunch.md](07-buildtolaunch.md).
