@@ -77,12 +77,17 @@ Tóm lại, sáng ngày 15/12 engine, hợp đồng API và quy tắc cho bốn 
 
 ## 6. Các điểm cần chốt trong buổi họp 22:00 ngày 15/12
 
-1. **Phân công mới.** Phần quy tắc và số liệu do kỹ sư fullstack xây: đối chiếu, nguyên nhân và số tiền, chính sách hành động và bản nháp không AI, bộ chỉ số và lệnh xuất bảng số liệu, bộ dữ liệu mini. Kỹ sư AI và dữ liệu tập trung vào bộ kiểm tra, agent, đánh giá, khuyến nghị kênh và tài liệu prompt.
-2. **Danh sách tính năng F01 đến F16** với mã, tên và định nghĩa (issue GitHub số 9).
-3. **Cách gọi người dùng chính:** "kế toán phụ trách đối soát" hay "người làm sổ sách" (kế toán, chủ doanh nghiệp hoặc dịch vụ kế toán thuê ngoài). Bằng chứng nằm ở BRD mục 1.3 và điểm C25, và ở [ghi chú nghiên cứu 11](../research/11-market-sme-multichannel.md).
-4. **Tải tệp sao kê ngân hàng lên:** làm thật hay giả lập trong vòng này. Đề xuất sản phẩm của nhóm có nêu tính năng này, trong khi thiết kế hiện chỉ đọc bộ dữ liệu của BTC.
-5. **Ai review pull request của ai.**
-6. **Hai tham số còn mở:** khoảng ngày khớp một khoản chuyển khoản với đơn (2 hay 3 ngày), và thứ tự ưu tiên giữa các nguyên nhân khi một đơn có nhiều phát hiện. Giá trị hiện tại cần nhóm xác nhận cho thứ tự ưu tiên: `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `COD_NOT_REMITTED`, `STALE_FEE_SCHEDULE`, `IN_TRANSIT`; các mã còn lại vào đúng vị trí khi được xây. Khoảng ngày khớp chuyển khoản vẫn còn mở, sẽ được chốt bằng cách đo trên dữ liệu.
+**Cần nhóm chốt**
+
+1. **Danh sách tính năng F01 đến F16** với mã, tên và định nghĩa (issue GitHub số 9).
+2. **Cách gọi người dùng chính:** "kế toán phụ trách đối soát" hay "người làm sổ sách" (kế toán, chủ doanh nghiệp hoặc dịch vụ kế toán thuê ngoài). Bằng chứng nằm ở BRD mục 1.3 và điểm C25, và ở [ghi chú nghiên cứu 11](../research/11-market-sme-multichannel.md).
+
+**Đã chốt, báo để nhóm biết**
+
+3. **Ai review pull request:** mọi pull request vào `develop` do kỹ sư fullstack, chủ repo, xem và merge, khi các kiểm tra tự động đạt (quyết định D-31).
+4. **Tải tệp sao kê ngân hàng lên:** không xây trong vòng này. Dữ liệu ngân hàng lấy từ bộ dữ liệu của BTC, còn tính năng tải tệp chuyển sang lộ trình phát triển sau (quyết định D-30, xem [06-decisions.md](../research/06-decisions.md)).
+5. **Thứ tự ưu tiên giữa các nguyên nhân khi một đơn có nhiều phát hiện:** `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `COD_NOT_REMITTED`, `STALE_FEE_SCHEDULE`, `IN_TRANSIT`; các mã còn lại vào đúng vị trí khi được xây (quyết định D-29).
+6. **Khoảng ngày khớp một khoản chuyển khoản với đơn:** chưa chọn giá trị (2 hay 3 ngày); sẽ chọn bằng cách đo trên dữ liệu khi xây quy tắc này, và vẫn nằm ở điểm C17 trong Phụ lục C của BRD.
 
 ## 7. Rủi ro và thứ tự cắt
 

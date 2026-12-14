@@ -112,7 +112,7 @@ Việc có code:
 1. Việc phải có trên bảng **trước** khi bắt đầu làm.
 2. Dùng đúng tên nhánh của việc đó trên bảng. Tên nhánh được đặt bằng nút **Gợi ý** và lưu cùng việc; nhánh trên GitHub phải trùng khớp chính xác. Ngày 14/12 chưa tìm thấy nút này trong biểu mẫu việc, nên chưa đọc được tên nhánh của việc.
 3. Pull request trỏ vào nhánh `develop`.
-4. Mỗi pull request cần một người khác trong nhóm xem trước khi merge.
+4. Mọi pull request vào `develop` do kỹ sư fullstack, chủ repo, xem và merge. Pull request được merge khi các kiểm tra tự động đạt.
 
 Cách bảng theo dõi pull request, theo hướng dẫn của nền tảng (đọc ngày 14/12/2026, sau khi Space đã kết nối với repo):
 

@@ -86,7 +86,7 @@ Tiêu chí nghiệm thu:
 - Mỗi tình huống có đủ các việc từ đầu đến cuối; mỗi việc có người phụ trách và tiêu chí nghiệm thu.
 - Backlog có trước 20:00 ngày 15/12.
 - Các việc trong backlog được đưa lên bảng sau buổi họp 22:00 ngày 15/12.
-Tài liệu tham khảo: Bản nháp backlog: docs/team/backlog-bon-tinh-huong.md; docs/research/04-demo-situations.md; docs/proposal/architecture.md mục 8.4 và 11.",Quản lý dự án,2026-12-15,2026-12-15,vận hành,
+Tài liệu tham khảo: Bản nháp backlog: docs/team/backlog-bon-tinh-huong.md; docs/research/04-demo-situations.md; docs/proposal/architecture.md mục 8.4 và 11; issue GitHub #23: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/23.",Quản lý dự án,2026-12-15,2026-12-15,vận hành,
 BA-02,[BA] BRD mục 2: rà soát các bên liên quan và nhu cầu người dùng,"Mục đích: Nêu rõ ai dùng sản phẩm và họ cần gì.
 Kết quả bàn giao: Mục 2 của BRD (Stakeholders and user needs), bằng tiếng Anh, đã rà soát và hoàn thiện từ bản nháp.
 Tiêu chí nghiệm thu:
