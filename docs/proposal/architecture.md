@@ -1,6 +1,6 @@
 # Architecture: AI Merchant Revenue Assurance Agent (MVP)
 
-Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product name is a working name). The customer, the user and the plan's dates follow the team's product proposal ([`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md)).
+Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product name is a working name). Updated 15 December 2026: the deterministic engine moves to engineer A, the build goes situation by situation, a refusal code for a role that may not act is added, and a rejection carries a reason. The customer, the user and the plan's dates follow the team's product proposal ([`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md)).
 Submission deadline: 23:59, 23 December 2026 (Vietnam time).
 
 This is the full design that section 11 of the [solution proposal](proposal.md) summarises. The product decisions (the focus, the role of the AI, the protections, the demonstration situations) are made in the proposal. This document says how the product is put together.
@@ -175,8 +175,8 @@ def decide(proposal_id, user: User, decision: Decision, note: str | None) -> Pro
 | `MatchSet` | merchant | Payment to order by gateway reference, with the OMS link kept beside it and a conflict flag; payout line to payment by transaction id; payout to bank line by bank reference |
 | `BankLineClass` | bank line | `PAYOUT`, `BANK_INTEREST`, `BANK_FEE`, `OWNER_TOPUP`, `CUSTOMER_TRANSFER` (matched to an order or not), `ACQUIRER_DEBIT` (tied to an order or not), `OTHER` |
 | `OrderEvidence` | order | The fact sheet: every record joined to the order and every comparison the rules need (charged fee against the fee of each contract row, sale line against payable, booked amounts against payout lines, money received, delivery against promise, dates against the window). No cause, no exposure |
-| `Finding` | cause on an order, or on a merchant | Code from the catalogue, `is_primary`, the evidence references that prove it, an explanatory amount, a book-gap amount, the strength of the tie (`STRUCTURAL`, `STRUCTURAL_AND_TEXT`, `CONFLICTING`), related orders |
-| `OrderAssessment` | order | Money position (entitlement and its basis, money received, exposure, labels), all findings, the primary code, the difference type, `is_exception`, `always_review` |
+| `Finding` | cause on an order, or on a merchant | Code from the catalogue, the evidence references that prove it, an explanatory amount, a book-gap amount, the strength of the tie (`STRUCTURAL`, `STRUCTURAL_AND_TEXT`, `CONFLICTING`), related orders |
+| `OrderAssessment` | order | Money position (entitlement and its basis, money received, exposure, labels), all findings, the primary code (stored here and not on the finding, because one finding can span two orders and be primary on one and not on the other), the difference type (`DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE`, or `NOT_ASSESSED` for an order in a state the rules do not cover yet, which carries the label `NOT_YET_ASSESSED` and no exposure), `is_exception`, `always_review` |
 | `MeasureRow` | merchant × channel, merchant × provider | Section 6 |
 | `RecommendationSheet` | merchant | Section 7 |
 
@@ -280,7 +280,7 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 | Refund target for a cancelled order | 7 calendar days from the cancellation | Ours | Our target, not a legal deadline; no general legal deadline for a merchant's own refund was found (section 5.5) |
 | Sizing of a false payment success | Customer payable | Package | Worked example |
 | Mis-linked payment | Link follows the gateway reference; exposure is one order's payable, placed on the OMS-linked order, labelled `CONFLICTING_EVIDENCE` | Ours | The [dataset study](../research/08-dataset-study.md), "Rule choices" |
-| Primary precedence | Ordered list of codes | Ours | Section 3.6 |
+| Primary precedence | Ordered list of codes: `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `COD_NOT_REMITTED`, `STALE_FEE_SCHEDULE`, `IN_TRANSIT`; the other codes take their place when they are built | Ours | Section 3.6 |
 | Ageing buckets | 0–30, 31–60, 61–90, over 90 days | Ours | |
 | Minimum sample for a rate | 5 settled orders | Ours | Below it a rate is shown with its count and not used to recommend |
 
@@ -334,7 +334,7 @@ Signature: a payment whose OMS order differs from the order named by its gateway
 ### 3.6 Several findings on one order, one primary, sizing at order level
 
 - **Every signature is tested on every order.** There is no early exit. All findings that hold are kept.
-- **Primary cause:** the first finding in the precedence list (a parameter). The primary decides the bucket, the default owner and the queue position. Secondary findings are shown under it and each can produce its own action.
+- **Primary cause:** the first finding in the precedence list (a parameter). The primary is recorded on the order's assessment, not on the finding, because one finding can span two orders (the mis-linked payment) and be primary on one and not on the other. The primary decides the bucket, the default owner and the queue position. Secondary findings are shown under it and each can produce its own action.
 - **Money is a property of the order, not of a cause:**
 
 ```text
@@ -361,11 +361,14 @@ A cash shortage belongs to a day, not to an order. So that every order still sit
 
 | Condition | Type | Shown as |
 |---|---|---|
-| Inside the window | `DELAY` | On the way, not a loss |
+| The order is in a state the rules do not cover yet (cash at day grain, a pending bank transfer) | `NOT_ASSESSED` | Not assessed, never matched; label `NOT_YET_ASSESSED`, no exposure |
+| The cut-off is inside the window and money is still due | `DELAY` | On the way, not a loss |
 | Exposure above 0 | `LOSS` | Owed to the merchant (at risk or realised, from the catalogue's loss stage) |
 | Exposure below 0 | `EXCESS` | Held for a customer |
 | Exposure 0 and at least one exception finding | `BOOKKEEPING` | Money right, books or link wrong; the book gap is shown beside it |
-| None of the above | `NONE` | Matched |
+| None of the above | `NONE` | Matched; an order paid in full inside its window is here |
+
+An order with a non-zero exposure and no finding from the implemented signatures carries the label `CAUSE_PENDING`, counts as an exception and is never typed `NONE`.
 
 - **The catalogue is data.** `is_exception`, loss stage, default owner, name, definition and default action are read from `reference/root_causes.csv`. The code holds only the signatures.
 
@@ -659,6 +662,7 @@ stateDiagram-v2
   EXPORTED --> [*]
 ```
 
+- **Any approver may reject, and a rejection carries a reason.** The note is required on reject; the workflow store enforces both. A signed-in user whose role may not perform an action (for example granting consent or recording a determination) is refused with `ROLE_NOT_ALLOWED`, not `NOT_AN_APPROVER`.
 - **Number of approvals** is computed by the core, never by the model: two when the action amount is above VND 1,000,000 or any component changes the books, otherwise one. The action amount is the exposure for a claim, the amount returned for a refund, the correction amount for a book entry, the payable for a link correction, and the sum for a bundle.
 - **Two different named people.** The database refuses a second approval by the same user. A merchant with one user cannot complete a two-approval action; the proposal waits and the screen says a second approver must be named.
 - **One proposal can cover several findings**: the two orders of a mis-linked payment. The approval count is computed on the whole. Gathering many small claims to one provider into one pack is left to the roadmap: the 45 small cases in this data would form 44 groups, so each small claim is shown on its own line.
@@ -839,7 +843,7 @@ The block is shown whenever a verdict names or keeps a non-VPBank service, which
 | Status | Codes |
 |---|---|
 | 401 | `NOT_SIGNED_IN` |
-| 403 | `FORBIDDEN_MERCHANT`, `CONSENT_REQUIRED`, `NOT_AN_APPROVER` |
+| 403 | `FORBIDDEN_MERCHANT`, `CONSENT_REQUIRED`, `NOT_AN_APPROVER`, `ROLE_NOT_ALLOWED` |
 | 404 | `NOT_FOUND` (also for an order of another merchant) |
 | 409 | `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED`, `INVESTIGATION_IN_PROGRESS` |
 | 422 | `VALIDATION_ERROR` |
@@ -861,7 +865,7 @@ The block is shown whenever a verdict names or keeps a non-VPBank service, which
 | `GET /api/merchants/{merchantId}/investigations/{investigationId}` | | Status, steps so far, result, check report, agreement, source, model served, usage | 404 |
 | `POST /api/merchants/{merchantId}/findings/{findingId}/determinations` | `{answer, note}` | The determination; the proposal that results | 404, 409 `INVALID_STATE` |
 | `GET /api/merchants/{merchantId}/proposals`, `GET …/proposals/{proposalId}` | Filters: `state`, `awaitingMe`; paging | `Proposal`: components, recipient, owner team, amount, approvals required and given, plain explanation, journal lines, draft in both languages with references resolved, reference dates | 404 |
-| `POST /api/merchants/{merchantId}/proposals/{proposalId}/approvals` | `{decision, note?}` with `decision` either `APPROVE` or `REJECT` | `201` approval and the new state | 404, 409 `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED` |
+| `POST /api/merchants/{merchantId}/proposals/{proposalId}/approvals` | `{decision, note?}` with `decision` either `APPROVE` or `REJECT`; the note is required on `REJECT` | `201` approval and the new state | 404, 409 `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED`, 422 `VALIDATION_ERROR` (a rejection without a note) |
 | `POST /api/merchants/{merchantId}/proposals/{proposalId}/export` | | The pack as a document; state `EXPORTED`. Repeating it returns the same pack | 404, 409 `INVALID_STATE` |
 | `GET /api/merchants/{merchantId}/measures` | `groupBy=channel` or `provider` | `MeasureRow[]` and merchant-level credits | 422 |
 | `GET /api/merchants/{merchantId}/recommendation` | | Verdict per channel with evidence, VPBank blocks with statuses, source | |
@@ -1004,13 +1008,13 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 | # | Item | Size | Who | Depends on | Owns | Accepted when |
 |---|---|---|---|---|---|---|
 | 1 | **Appendix A engine** (board task, due 11 December) | Standard | A and B | — | `backend/pyproject.toml`, `core/{records,loader,calendar,money,params,forecast}.py`, `cli.py`, `tests/core/`, root `package.json`, CI file | `npm run check` prints the gate at 50 of 50 on both columns; `mra forecast --out` writes all orders; calendar and rounding tests pass with no data; lint clean |
-| 2 | Mini fixture | Standard | B | 1 | `backend/tests/fixtures/mini/` | The loader reads it; it holds one order per cause, the near-misses, two-problem orders and the calendar edges |
+| 2 | Mini fixture | Standard | A | 1 | `backend/tests/fixtures/mini/` | The loader reads it; it holds one order per cause, the near-misses, two-problem orders and the calendar edges |
 | 3 | API contract and stub | Standard | A | 1 | `api/`, `tests/api/samples/`, `docs/api/openapi.json`, `frontend/src/api/` | Every route of section 8.2 answers with canned sample data of the right shapes and the right errors, so it needs nothing from items 2 and 4; types generate; drift test passes |
-| 4 | Match, bank lines, evidence, causes, sizing | Full | B | 1, 2 | `core/{match,bank_lines,evidence,classify,sizing,pipeline}.py`, `tests/data_expectations.toml` | T2, T3, T5, T8, T9 pass |
+| 4 | Match, bank lines, evidence, causes, sizing | Full | A | 1 for the first step; 1 and 2 for the second step | `core/{match,bank_lines,evidence,classify,sizing,pipeline}.py`, `tests/data_expectations.toml` | T2, T3, T5, T8, T9 pass |
 | 5 | UI shell | Standard | A | 3 | `frontend/` scaffold, layout, i18n, sign-in, Orders screen | Both languages switch everywhere; orders list pages and filters against the stub |
 | 6 | Workflow store | Standard | A | 3 | `workflow/` | T13 passes |
-| 7 | Measures and merchant-level findings | Standard | B | 4 | `core/measures.py` | Section 6 definitions reproduce hand-computed fixture answers |
-| 8 | Policy, deterministic drafts, checker | Standard | B | 4 | `core/policy.py`, `agent/deterministic.py`, `guard/` | T12 passes; every exception has a deterministic draft that passes the checker |
+| 7 | Measures and merchant-level findings | Standard | A | 4 | `core/measures.py` | Section 6 definitions reproduce hand-computed fixture answers |
+| 8 | Policy, deterministic drafts, checker | Standard | A (policy, deterministic drafts), B (checker) | 4 | `core/policy.py`, `agent/deterministic.py`, `guard/` | T12 passes; every exception has a deterministic draft that passes the checker |
 | 9 | Case, Actions and Watching screens | Standard | A | 4, 5, 6 | `frontend/src/screens/{case,actions,watching,home}` | The four situations and the pair can be walked in deterministic mode, plain view first |
 | 10 | Approval, determination, consent and history on screen | Standard | A | 6, 9 | Same screens, `routes_workflow.py` | Two-approver flow with two users; determination gate; consent gate; history shows sources and names |
 | 11 | Agent: tools, registry, loop, prompts, runner, the routing rule with one re-run on the upper tier, and the list of the 467 evaluation cases (the exceptions and the 100 chosen controls) that the first full run walks | Full | B | 4, 8 | `agent/` | T14 passes; the five-case live smoke passes on each tier with cache reads above zero; a routine case that fails a check is run again on the upper tier |
@@ -1019,11 +1023,13 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 | 14 | Investigation tab (stored result; the live re-run is cut) | Standard | A | 11, 9 | `routes_agent.py`, case screen tab | Trace, hypotheses, checks and agreement render from the stored result |
 | 15 | Recommendation engine and narrative | Standard | B | 7, 11 | `core/recommend.py`, `agent/recommender.py`, `reference/` | Every channel has a verdict; re-pricing equals hand computation; a `published` row without a source is refused |
 | 16 | Channel advice and bank screens (the bank view is one consent-gated merchant page) | Standard | A | 15 (stub first), 10 | `frontend/src/screens/{advice,bank,consent}` | The VPBank block with status badges on both demo merchants; bank view locked without consent |
-| 17 | Generators (the figures and rules export is built with item 7 on 17 December; the rest follows the agent) | Light | B | 4, 11 | `cli.py` commands, `docs/generated/` | `npm run gen` writes the rules table, figures pack, prompt document and README tables; drift test passes |
+| 17 | Generators (the figures and rules export is built with item 7 on 19 December; the rest follows the agent) | Light | A (figures and rules export), B (prompt document) | 4, 11 | `cli.py` commands, `docs/generated/` | `npm run gen` writes the rules table, figures pack, prompt document and README tables; drift test passes |
 | 18 | Polish, end-to-end smoke, release | Standard | A and B | all | README, Playwright spec | T18 passes on the release commit |
 | 19 | Claim packs for small amounts (outside the plan; roadmap) | Standard | A | 10 | | Several small claims to one provider approve as one pack |
 | 20 | Rules and method screen (outside the plan; only if time is left) | Light | A | 3 | | |
 | 21 | Ask (outside the plan; only if time is left) | Standard | B | 11 | | |
+
+Item 4 is built in two steps. First the signatures of the demonstration situations go through the general pipeline: `IN_TRANSIT`, `COD_NOT_REMITTED`, `DUPLICATE_CAPTURE`, `STALE_FEE_SCHEDULE` and `ORDER_MAPPING_ERROR`. Then come the other 16 codes, the bank lines and the totals. The `frontend/src/api/` types of item 3 are generated from the OpenAPI file, and an end-to-end smoke against the real API runs on every pull request.
 
 **The smallest acceptable engine (item 1).** A package that loads orders, payments, payout lines and contracts; the calendar, rounding and forecast functions; a command that prints the practice-set gate and writes one row per order with contractual net, expected payout date, the blank reason or the assumption label; unit tests for the calendar and rounding that run without the data; lint and CI green. No causes, no API, no screen. It is a restructuring of logic that already reproduces 50 of 50, so one day is realistic for two people: A takes the project files, loader, command and CI; B takes the calendar, money and forecast modules and their tests. They share one branch (the board's) and touch different files.
 
@@ -1031,48 +1037,49 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 
 | Days | Engineer A | Engineer B | Shared files |
 |---|---|---|---|
-| 15–16 December | 3 API contract, 5 UI shell, 6 Workflow store | 2 Mini fixture, 4 Match to sizing | None |
-| 17 December | 9 Case screens, 10 Approvals on screen starts | 7 Measures with the figures export, 8 Policy and checker starts | `api/schemas.py` only through A |
-| 18 December | 10 Approvals on screen, 13 Analyze | 8 Policy and checker, 11 Agent starts | None |
-| 19 December | 14 Investigation tab, 16 Advice and bank screens (against a stub) start | 11 Agent, 15 Recommendation starts | None |
-| 20 December | 16 wired to the recommendation, 18 Polish | 12 Evaluation, 15 Recommendation, the rest of 17, 18 Polish | None |
+| 15–16 December | 5 UI shell, 6 Workflow store, 8 Policy and drafts, 4 first step (the demonstration situations), 9 Screens start | The agent contract read against the rule engine's output, 8 Checker and 11 Agent start | `agent/`: `agent/deterministic.py` is engineer A's (item 8), the rest of the folder is engineer B's (item 11) |
+| 17 December | 9 Case screens, 10 Approvals on screen, 4 other causes start | 8 Checker, 11 Agent | `api/schemas.py` only through A |
+| 18 December | 14 Investigation tab, 4 other causes, bank lines and totals, 2 Mini fixture, 7 Measures start | 11 Agent on the four situations and the edge case | None |
+| 19 December | 7 Measures with the figures export, 13 Analyze, 16 Advice and bank screens (against a stub) start | 11 Agent over every exception, 15 Recommendation starts | None |
+| 20 December | 16 wired to the recommendation, the API specification, 18 end-to-end checks | 12 Evaluation, 15 Recommendation | None |
 
 Each backlog item should be entered on the task board before it starts, so its branch takes the board's name and the board follows the pull request.
 
 ### 11.3 Day by day to 23 December
 
-Four days were lost between 10 and 14 December: only item 1, the Appendix A engine, was built. Building restarts on 15 December and the end dates do not move.
+Four days were lost between 10 and 14 December: only item 1, the Appendix A engine, was built. Building restarts on 15 December and the end dates do not move. The deterministic engine is now the fullstack engineer's (items 2, 4, 7 and 8, with the checker staying with the AI and data engineer), and the build goes situation by situation. The four situations and the edge case run end to end without AI by the end of 17 December and with AI by the end of 18 December; every order and every cause follow on 18 and 19 December.
 
-| Day | Engineers | Documents (product, operations, marketing) | Milestone |
-|---|---|---|---|
-| Mon 14 | Plan re-dated; documents aligned with the agreed proposal | Workshop listed at 19:00, time to be confirmed; Space set up; week 2 goal | **Product idea agreed by the team** |
-| Tue 15 | 3, and the start of 5; 2, and the start of 4 | As-Is flow; requirements traceability table; wireframes and the BRD market section start | API contract fixed |
-| Wed 16 | 5, 6; 4 | To-Be flow; wireframes; BRD: market, stakeholders; slides storyline starts | Totals reproduce; **API key ready** |
-| Thu 17 | 9, and the start of 10; 7 with the figures and rules export from item 17, and the start of 8 | BRD: business requirements and priority, rules and parameters from `mra params`; sequence diagram from section 3; slides storyline; financial case and VPBank terms table start | |
-| Fri 18 | 10, 13; 8, and the start of 11 | Use cases and stories with acceptance criteria, including "no action, wait"; BRD: scope, exclusions, assumptions, risks, success metrics; financial case; VPBank terms table; slides draft starts | **Whole journey in deterministic mode** |
-| Sat 19 | 14, and the start of 16 on stub data; 11, and the start of 15 | Slides draft; video script | First live investigations; first full run starts in the evening: every case on each model, unattended overnight |
-| Sun 20 | 16 wired to the recommendation, the API specification page from `openapi.json`, end-to-end checks; 12, 15 with the channel comparison added to the figures pack by 15:00, the rest of 17, 18 | Video script; BRD assembly and final slides start | **Feature freeze; figures pack frozen** |
-| Mon 21 | Fixes only; README with the Testing section; prompt engineering document, generated part plus guardrails and edge cases; final agent run on the release commit; release pull request and tag | BRD and slides final; mock-ups from the real screens | **Release commit** |
-| Tue 22 | Stand by for the recording | Every document checked against `docs/generated/figures.md`; video recorded from the tagged commit, hash on screen; edit | |
-| Wed 23 | — | Final check; submit by 15:00 | Spare until 23:59 |
+| Day | Engineer A (fullstack) | Engineer B (AI and data) | Documents (product, operations, marketing) | Milestone |
+|---|---|---|---|---|
+| Mon 14 | Plan re-dated; documents aligned with the agreed proposal; 3 merged (API contract with sample answers) | | Workshop listed at 19:00, time to be confirmed; Space set up | **Product idea agreed by the team; API contract fixed; API key ready** |
+| Tue 15 | 5, with the Orders screen on the real API; the first step of 4: rules for the demonstration situations (match, evidence, five signatures, order-level sizing) | Reads the agent contract against the rule engine's output | BRD first full draft and the SME market note (merged); As-Is flow; requirements traceability table with the feature list; backlog for the four situations; team meeting 22:00 | **BRD draft ready for review** |
+| Wed 16 | 6; 8 (action policy and deterministic drafts); real findings behind the API; the start of 9 (Case, Actions and Watching screens) | The start of 8 (checker); the start of 11 | To-Be flow; wireframes; BRD section 2 reviewed; slides storyline starts | |
+| Thu 17 | 9, with 10 (approvals, determination and consent on screen); the start of the second step of 4: the other 16 causes and the bank lines | 8 (checker); 11 | BRD sections 1, 4 and 5 reviewed; sequence diagram from section 3; slides storyline; financial case and VPBank terms table start | **Four situations and the edge case end to end, without AI** |
+| Fri 18 | 14; the second step of 4 (the other causes, bank lines and totals); 2 (mini data set); the start of 7 | 11: the agent investigates the four situations and the edge case on the real data | Use cases and stories with acceptance criteria, including "no action, wait"; BRD sections 6 and 7 reviewed; financial case; VPBank terms table; slides draft starts | **The same journey with AI; totals reproduce on every order** |
+| Sat 19 | 7 with the figures and rules export from item 17; 13; the start of 16 | 11 over every exception: the first full run starts in the evening, every case on each model, unattended overnight; the start of 15 | Slides draft; video script | Every order classified; first full run starts |
+| Sun 20 | 16 wired to the recommendation; the API specification page from `openapi.json`; end-to-end checks | 12; 15, with the channel comparison added to the figures pack by 15:00 | Video script; BRD assembly and final slides start | **Feature freeze; figures pack frozen** |
+| Mon 21 | Fixes only; README with the Testing section; release pull request and tag | Prompt engineering document, generated part plus guardrails and edge cases; final agent run on the release commit | BRD and slides final; mock-ups from the real screens | **Release commit** |
+| Tue 22 | Stand by for the recording | Stand by for the recording | Every document checked against `docs/generated/figures.md`; video recorded from the tagged commit, hash on screen; edit | |
+| Wed 23 | | | Final check; submit by 15:00 | Spare until 23:59 |
+
+Against the plan of 14 December: the journey without AI moves from "every order on 18 December" to "the four situations and the edge case on 17 December, every order on 18 December". The first live investigations move from 19 to 18 December, because the API key was ready on 14 December instead of 16. The dates of 20 to 23 December do not move.
 
 ### 11.4 Where there is no slack
 
-1. **Four days were lost.** Only the engine was built between 10 and 14 December, so no day from 15 to 20 December has room and both engineers are over capacity. Items 19 to 21 are outside those days and are built only if something finishes early.
-2. **18 December.** The deterministic journey is the base of the submission. If it slips past 19 December, the cut list in section 12 applies at once.
-3. **18 December, morning.** The agent work needs a working API key then. It must be arranged by 16 December.
-4. **20 December.** Both engineers carry the evaluation, the channel recommendation, the channel screens, the API specification and the end-to-end checks. If anything is unfinished that morning, the cut list in section 12 applies.
-5. **The figures pack is frozen once, at the end of 20 December,** with the channel comparison, which item 15 adds by 15:00 that day. Any change after that means regenerating the pack and re-checking every document.
-6. **21 to 23 December.** The video must show the product at the submitted commit, and the README is inside that commit. So the README is final before the tag, the video is recorded after it, and any later change to the repository means recording again.
+1. The fullstack side now carries the deterministic engine and the screens. Each is one queue; they run side by side only because they touch different folders.
+2. 17 December rests on four items landing in two days: the workflow store (6), the action policy and drafts (8), real findings behind the API (the first step of 9) and the three screens (9).
+3. The first full agent run on the evening of 19 December needs every exception classified by that afternoon. If the other 16 causes slip, the run covers the causes that exist, and the report says which.
+4. The figures pack is frozen once, at the end of 20 December. A cause or a rule changed after that means regenerating the pack and re-checking every document.
+5. The order of cuts in section 12 does not change. One line is added there: if the other 16 causes are not done by the evening of 19 December, the channel screens are built on the measures that exist and the agent's evaluation is reported for the implemented causes only.
 
 ## 12. Risks and fallbacks
 
 | Risk | Sign | What the team does |
 |---|---|---|
-| No API key, or none in time | No key on 16 December | The deterministic journey (18 December) is complete without it and is what a judge gets from a clone. But a submission with no live AI would lose most of the "meaningful AI" credit, so the key is an action for the team, not a fallback to rely on. If a key arrives late, item 11 moves and item 15's narrative is cut to rule-based text |
+| The API key fails or runs out | No working key when a run starts | The key has been in place since 14 December. The deterministic journey is complete without it and is what a judge gets from a clone. But a submission with no live AI would lose most of the "meaningful AI" credit. If the key is lost, item 11 moves and item 15's narrative is cut to rule-based text |
 | The agent disagrees with the engine on many orders | Agreement below 90% on the first full pass | Read the disagreements by cause: a missing fact in a tool, an unclear definition in the prompt, or a rule in the engine that is wrong. Fix the first two on the 40-case subset, with a cap of two days. Fix the third with a test. Never tune the engine toward the model without evidence. If agreement is still low, ship it: disagreements go to a person by design, and the measured number is reported as it is. The video shows one disagreement being handled |
 | An in-window order is given an action | Any count above zero in the evaluation | The checker already rejects it; the count is still treated as a release blocker for the prompt |
-| Time runs out before the UI is polished | Item 10 not done on 18 December | Items 19, 20 and 21 are outside the plan already. Two cuts are applied now: the bank portfolio (one consent-gated merchant page stays) and the live re-run (the stored trace stays). If time still runs short, cut in this order: charts (tables stay); AI narrative for merchants other than the three in the demonstration (deterministic text stays); the automatic re-run of a routine case on the upper tier (a failed case then goes to a person with a deterministic draft). Never cut: the four situations, the edge case, both merchant views with the VPBank block, approvals with two people, the audit trail, the consent gate, masking, tenant isolation, deterministic mode, the README's Testing section |
+| Time runs out before the UI is polished | Item 10 not done on 17 December | Items 19, 20 and 21 are outside the plan already. Two cuts are applied now: the bank portfolio (one consent-gated merchant page stays) and the live re-run (the stored trace stays). If time still runs short, cut in this order: charts (tables stay); AI narrative for merchants other than the three in the demonstration (deterministic text stays); the automatic re-run of a routine case on the upper tier (a failed case then goes to a person with a deterministic draft). One case is added to this order: if the other 16 causes are not done by the evening of 19 December, the channel screens are built on the measures that exist and the agent's evaluation is reported for the implemented causes only. Never cut: the four situations, the edge case, both merchant views with the VPBank block, approvals with two people, the audit trail, the consent gate, masking, tenant isolation, deterministic mode, the README's Testing section |
 | A late clarification changes a rule | A new entry in the organisers' log | Every rule choice is a parameter with a test. Change it, run `npm run check`, update the expectations file in a reviewed pull request, run `npm run gen`. The agent reruns only the cases whose evidence changed. After the freeze, a clarification that is not a one-parameter change is documented as an assumption in the README |
 | The dataset study's counts change | A total differs | One expectations file; the structure does not depend on any count |
 | Rate limits on a new account | 429 responses during the run | Lower the concurrency; the run resumes; run overnight |
@@ -1176,6 +1183,11 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | AD-23 | The payment-complaint clock (Circular 15/2024/TT-NHNN, Article 6) is a labelled reference date from a table, used for double charges, provider claims and chargebacks. A merchant's own refund of a cancelled order gets a target of our own, 7 days from the cancellation, held as a parameter and labelled "our target, not a legal deadline" | Dates inform priority without becoming rules the case did not set; no general legal deadline for a merchant's own refund was found | Engine rules on statutory dates; Article 38 of the Consumer Protection Law 19/2023/QH15 as a general refund deadline (it covers only a consumer ending a distance contract over inaccurate or incomplete seller information) |
 | AD-24 | Deterministic mode builds the same result through the same checker; recorded runs stay on the machine and move by export and import | The journey must run with no key and no network; derived data stays out of the repository | Committing a recorded run; a separate demo path |
 | AD-25 | Merchant screens show a plain sentence with its evidence and accounting entries side by side; a journal correction is explained in words and shown as lines | The agreed customer is the multi-channel SME retailer and the primary user is its reconciliation accountant; a design decision that follows from it, to be confirmed by the team (research note 01) | Plain language first with the accounting one click away, for an owner with no accountant (the earlier focus) |
+| AD-26 | The deterministic engine is built by engineer A (matching, evidence, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini fixture); engineer B keeps the checker, the agent, the evaluation, the recommendation and the prompt document (14 December; D-23) | After four lost days everything from matching to the agent sat with one person, so the product's whole journey depended on one queue | Keep the split and accept the risk; pair on every item |
+| AD-27 | Build situation by situation: the four situations and the edge case end to end without AI by the end of 17 December and with AI by the end of 18 December, then every order and cause on 18 and 19 December (14 December; D-24) | A journey that runs early is what the video, the judges' checklist and the documents all need; building layer by layer for all 2,400 orders first risks having nothing that runs | Finish each layer for every order before joining them |
+| AD-28 | A 403 `ROLE_NOT_ALLOWED` when a signed-in user's role may not perform an action; any approver may reject, and a rejection carries a reason; the workflow store enforces both (15 December; D-27) | The code table had no code for "wrong role", and section 5.2 already says a rejection comes with a reason | Reuse `NOT_AN_APPROVER` for every role refusal |
+| AD-29 | The front end's API types are generated from the OpenAPI file, and an end-to-end smoke against the real API runs on every pull request (15 December; D-28) | The API and the front end were built in parallel from the same design text and diverged on fifteen names and values; each passed its own tests | Hand-written types kept in step by review |
+| AD-30 | Three shape notes for the rule engine as built (15 December; D-29). The primary cause is recorded on the order's assessment, not on the finding. A sixth difference type, `NOT_ASSESSED`, with the label `NOT_YET_ASSESSED` and no exposure, covers an order in a state the rules do not cover yet. An order with a non-zero exposure and no finding from the implemented signatures carries `CAUSE_PENDING`, counts as an exception and is never typed `NONE`; `DELAY` means the cut-off is inside the window and money is still due | One finding can span two orders (the mis-linked payment) and be primary on one and not on the other; an order the rules do not cover must never be shown as matched; money at stake with no cause yet must not read as matched, and an order paid in full inside its window is not late | A primary flag on the finding; treating uncovered orders as matched; typing every order inside its window as `DELAY` |
 
 ## 16. Points to confirm at the proposal review
 
@@ -1197,7 +1209,7 @@ These are the choices this design asks the team to confirm, and the questions it
 
 ### 16.2 Open questions
 
-1. Will a Claude Console account or API key with about USD 150 be available by 16 December, and at which rate-limit tier?
+1. An API key with about USD 150 has been in place since 14 December. At which rate-limit tier?
 2. Who may record a determination on conflicting evidence: any approver of the merchant (assumed), or the merchant owner only? May the person who records it also be the first approver (assumed yes; the second must differ)?
 3. Is the dispute handling charge of VND 100,000, taken from the package's worked example, acceptable as a sandbox parameter, and should the reliance on it be raised in the organisers' Q&A channel?
 4. Is 7 days from the cancellation the right target for a merchant's own refund of a cancelled order?

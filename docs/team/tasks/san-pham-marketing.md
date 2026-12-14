@@ -8,11 +8,11 @@ Tổng cộng 10 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 |---|---|---|---|---|
 | PD-01 | [PD] Chốt nhóm người dùng mục tiêu và kênh trọng tâm | 10/12 | 14/12 | phân tích |
 | PD-02 | [PD] Wireframe sáu màn hình chính | 15/12 | 16/12 | thiết kế |
-| PD-03 | [PD] BRD: bối cảnh thị trường, phân khúc mục tiêu, phát biểu vấn đề | 15/12 | 16/12 | tài liệu |
+| PD-03 | [PD] BRD mục 1: rà soát thị trường, phân khúc và phát biểu vấn đề theo khách hàng đã chốt | 16/12 | 17/12 | tài liệu |
 | PD-04 | [PD] Dàn ý slide tổng quan (tối đa 10 slide) | 16/12 | 17/12 | tài liệu |
 | PD-05 | [PD] Mô hình tài chính: CapEx, OpEx, lợi ích, ROI ba kịch bản | 17/12 | 18/12 | tài chính |
 | PD-09 | [PD] Bảng điều khoản VPBank: phí đã công bố và các giả định | 17/12 | 18/12 | phân tích |
-| PD-06 | [PD] BRD: chỉ số thành công và lợi ích kỳ vọng | 18/12 | 18/12 | tài liệu |
+| PD-06 | [PD] BRD mục 7: rà soát chỉ số thành công và lợi ích kỳ vọng | 18/12 | 18/12 | tài liệu |
 | PD-07 | [PD] Bản nháp slide đầy đủ | 18/12 | 19/12 | tài liệu |
 | PD-08 | [PD] Slide bản cuối với số liệu đã chốt | 20/12 | 21/12 | tài liệu |
 | PD-10 | [PD] Bộ wireframe và ảnh giao diện bản cuối | 21/12 | 21/12 | thiết kế |
@@ -50,22 +50,23 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: docs/proposal/proposal.md mục 6 (bảng màn hình); docs/proposal/architecture.md mục 8.3; issue GitHub #14: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/14.
 ```
 
-## PD-03 · [PD] BRD: bối cảnh thị trường, phân khúc mục tiêu, phát biểu vấn đề
+## PD-03 · [PD] BRD mục 1: rà soát thị trường, phân khúc và phát biểu vấn đề theo khách hàng đã chốt
 
 - **Người phụ trách:** Sản phẩm và marketing
-- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 16/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: Bảo đảm phần phân tích kinh doanh, chiếm 30% tổng điểm, dựa trên nghiên cứu thị trường đáng tin cậy.
-Kết quả bàn giao: Mục Market context, target segment and problem statement của BRD, bằng tiếng Anh.
+Kết quả bàn giao: Mục 1 của BRD (Market context, target segment and problem statement), bằng tiếng Anh, đã rà soát và hoàn thiện từ bản nháp cho nhóm khách hàng SME bán lẻ đa kênh, với hộ kinh doanh là phân khúc phụ.
 Tiêu chí nghiệm thu:
-- Mọi con số có nguồn và ngày.
+- Mỗi nhận định về SME bán lẻ đa kênh có nguồn và ngày, hoặc được ghi rõ là giả định kèm lý do.
+- Bằng chứng về hộ kinh doanh chỉ được dùng cho phân khúc phụ.
 - Ba loại thông tin được tách rõ: nghiên cứu thị trường; quan sát từ dữ liệu của BTC; giả định.
 - Những chỗ bằng chứng còn mỏng được nêu thẳng.
 - Dữ liệu giả lập không được dùng làm bằng chứng thị trường.
-Tài liệu tham khảo: docs/research/09-market-research.md và tệp nguồn đi kèm.
+Tài liệu tham khảo: Bản nháp BRD (docs/brd/brd.md), mục 1; docs/research/11-market-sme-multichannel.md; docs/research/09-market-research.md và các tệp nguồn đi kèm; issue GitHub #19: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/19.
 ```
 
 ## PD-04 · [PD] Dàn ý slide tổng quan (tối đa 10 slide)
@@ -121,7 +122,7 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: docs/research/09-market-research.md mục Q8 và tệp nguồn; docs/proposal/proposal.md mục 10.
 ```
 
-## PD-06 · [PD] BRD: chỉ số thành công và lợi ích kỳ vọng
+## PD-06 · [PD] BRD mục 7: rà soát chỉ số thành công và lợi ích kỳ vọng
 
 - **Người phụ trách:** Sản phẩm và marketing
 - **Bắt đầu:** 18/12 · **Hạn:** 18/12 · **Nhãn:** tài liệu
@@ -130,12 +131,12 @@ Mô tả trên bảng:
 
 ```text
 Mục đích: Nêu được sản phẩm thành công nghĩa là gì, với merchant và với ngân hàng.
-Kết quả bàn giao: Mục Success metrics and expected benefits của BRD, bằng tiếng Anh.
+Kết quả bàn giao: Mục 7 của BRD (Success metrics and expected benefits), bằng tiếng Anh, đã rà soát và hoàn thiện từ bản nháp.
 Tiêu chí nghiệm thu:
 - Có chỉ số cho merchant (giờ đối soát tiết kiệm, tiền thu hồi).
 - Có chỉ số cho ngân hàng (thời gian xử lý, số dư CASA, tỷ lệ rời bỏ, chi phí phục vụ).
 - Mỗi chỉ số có cách đo.
-Tài liệu tham khảo: docs/proposal/proposal.md mục 1 và 12; ghi chú thực hành ngân hàng trong Phụ lục C của đề.
+Tài liệu tham khảo: Bản nháp BRD (docs/brd/brd.md), mục 7; docs/proposal/proposal.md mục 1 và 12; ghi chú thực hành ngân hàng trong Phụ lục C của đề.
 ```
 
 ## PD-07 · [PD] Bản nháp slide đầy đủ
