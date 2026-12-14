@@ -17,7 +17,8 @@ HEADER = "order_id,merchant_id,contractual_net_vnd,expected_payout_date,reason,l
 def run_mra(
     args: list[str], cwd: Path, data_dir: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
-    env = {k: v for k, v in os.environ.items() if k != "MRA_DATA_DIR"}
+    env = dict(os.environ)
+    env["MRA_DATA_DIR"] = ""
     if data_dir is not None:
         env["MRA_DATA_DIR"] = str(data_dir)
     return subprocess.run(

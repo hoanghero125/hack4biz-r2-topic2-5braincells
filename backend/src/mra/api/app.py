@@ -22,6 +22,7 @@ from mra.api.errors import install_handlers
 from mra.api.sample_data import SAMPLE_USERS
 from mra.api.schemas import DataSource
 from mra.core.loader import load_dataset
+from mra.env import load_env_file
 
 TITLE = "Merchant revenue assurance API"
 VERSION = "1.0.0"
@@ -58,5 +59,6 @@ def create_app(data_dir: Path | None) -> FastAPI:
 
 def app_from_env() -> FastAPI:
     """The application for `MRA_DATA_DIR` when it is set and not empty, else the sample."""
+    load_env_file()
     data_dir = os.environ.get("MRA_DATA_DIR")
     return create_app(Path(data_dir) if data_dir else None)

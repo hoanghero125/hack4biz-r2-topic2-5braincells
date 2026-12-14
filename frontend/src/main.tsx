@@ -1,0 +1,28 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import { AppRoot } from './App'
+import { createApiClient } from './api/client'
+import { LanguageProvider } from './i18n'
+import './index.css'
+
+async function start() {
+  let fetchImpl: typeof fetch | undefined
+  if (import.meta.env.VITE_API_MODE === 'fixtures') {
+    const { createFixtureFetch } = await import('./api/fixtures/fetch')
+    fetchImpl = createFixtureFetch()
+  }
+  const client = createApiClient(fetchImpl)
+
+  createRoot(document.getElementById('root') as HTMLElement).render(
+    <StrictMode>
+      <LanguageProvider>
+        <BrowserRouter>
+          <AppRoot client={client} />
+        </BrowserRouter>
+      </LanguageProvider>
+    </StrictMode>,
+  )
+}
+
+void start()
