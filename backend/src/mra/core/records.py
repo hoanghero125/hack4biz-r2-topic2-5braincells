@@ -236,6 +236,9 @@ class RootCause:
     difficulty: str
     loss_stage: str
     default_owner: str | None
+    name_vi: str
+    definition_vi: str
+    default_action_vi: str
 
 
 @dataclass(frozen=True, slots=True)

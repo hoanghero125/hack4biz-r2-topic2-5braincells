@@ -58,6 +58,7 @@ class DatasetError(Exception):
 class Dataset:
     reference: Reference
     _scopes: Mapping[MerchantId, MerchantScope] = field(repr=False)
+    manifest_digest: str = ""  # SHA-256 of the manifest file; part of a run's identity
 
     def merchant_ids(self) -> tuple[MerchantId, ...]:
         return tuple(sorted(self._scopes))
@@ -444,6 +445,9 @@ def _root_cause(r: Row) -> RootCause:
         difficulty=_s(r, "difficulty"),
         loss_stage=_s(r, "loss_stage"),
         default_owner=_os(r, "default_owner"),
+        name_vi=_s(r, "name_vi"),
+        definition_vi=_s(r, "definition_vi"),
+        default_action_vi=_s(r, "default_action_vi"),
     )
 
 
@@ -522,7 +526,11 @@ def _load(root: Path) -> Dataset:
         )
         for mid, merchant in merchants.items()
     }
-    return Dataset(reference=reference, _scopes=MappingProxyType(scopes))
+    return Dataset(
+        reference=reference,
+        _scopes=MappingProxyType(scopes),
+        manifest_digest=hashlib.sha256(_read_file(root, MANIFEST)).hexdigest(),
+    )
 
 
 def load_dataset(root: Path) -> Dataset:
