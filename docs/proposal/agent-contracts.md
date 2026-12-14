@@ -283,7 +283,7 @@ The list of causes is generated from `reference/root_causes.csv` at start-up, wi
 | `hypotheses` | Every explanation tested, with the references that support and contradict it. At least the chosen cause and one alternative | C2, C10 |
 | `conclusion_under_all_hypotheses` | What is true whichever unresolved hypothesis holds. Required when evidence conflicts | Shown on the pair view |
 | `human_determination` | The question a person must answer before anything is proposed | Routes the case |
-| `explanation` | Two or three sentences an owner with no accountant can read | C2, C3, C8, C11 |
+| `explanation` | Two or three sentences the owner or finance manager can read when approving | C2, C3, C8, C11 |
 | `plain_summary` | The proposed action in one plain sentence, shown before any accounting detail | Same |
 | `draft` | The text for the recipient: a claim, a refund proposal, a journal correction in words | Same |
 | `components`, `recipient`, `owner_team` | The action in structured form | C4, C5, C6, C7 |
@@ -301,7 +301,7 @@ The file `agent/prompts/investigator.system.md` is the prompt, verbatim. Its ver
 | 3. Reading money and dates | Every amount and date comes from a tool. Do not add, subtract or count days; the comparisons are computed for you. Money whose cut-off is inside the window is on its way: it is not a loss and nothing is chased |
 | 4. The causes | The 22 entries of the catalogue with their definitions and default actions, in Vietnamese as published, plus `UNDETERMINED` |
 | 5. Action policy | The table in section 4.7 of [`architecture.md`](architecture.md). Customer money comes first. A difference in the books is corrected in the books and is never claimed from a provider. A bank credit with no order reference is applied, never collected again. When two identifiers disagree about which order was paid, nothing is sent to either customer |
-| 6. Writing | Vietnamese and English. Plain words first; an owner with no accountant must understand the explanation and the summary. Write no digits: every amount, date, count and identifier is a reference in double braces to a field a tool returned. Do not write a number in words. Do not name a person |
+| 6. Writing | Vietnamese and English. Plain words first; the owner or finance manager, who approves, must understand the explanation and the summary, and the accountant must be able to check them against the entries. Write no digits: every amount, date, count and identifier is a reference in double braces to a field a tool returned. Do not write a number in words. Do not name a person |
 | 7. Honesty | Use `UNDETERMINED` and low confidence when the evidence does not settle the cause. Never invent a record or a reference |
 | 8. Examples | Three worked investigations from the synthetic test fixture: one overdue carrier remittance, one book difference with the money right, one pair with conflicting identifiers |
 

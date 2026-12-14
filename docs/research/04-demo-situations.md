@@ -94,7 +94,7 @@ Buyer names and phone numbers are left out of this note on purpose.
 
 The case asks for a situation that shows our segment or what makes the solution different, for example conflicting identifiers, a household business or a book-versus-payout difference.
 
-**Chosen:** ORD-02095, a household business selling on its own website, paid through MoMo. The three fixed orders show a loss, an excess and a delay. This one adds the fourth kind of difference the case names, a bookkeeping issue, on our focus segment and channel. It is decision D-14 in [06-decisions.md](06-decisions.md), and its full record trail is in section G of [08-dataset-study.md](08-dataset-study.md).
+**Chosen:** ORD-02095, a household business selling on its own website, paid through MoMo. The three fixed orders show a loss, an excess and a delay. This one adds the fourth kind of difference the case names, a bookkeeping issue, on a merchant of the secondary segment (household businesses), on the own-website channel. It is decision D-14 in [06-decisions.md](06-decisions.md), and its full record trail is in section G of [08-dataset-study.md](08-dataset-study.md).
 
 **What the records show**
 

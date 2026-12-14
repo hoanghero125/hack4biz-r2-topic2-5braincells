@@ -6,23 +6,23 @@ Tổng cộng 12 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
-| PM-01 | [PM] Thiết lập Space: giới thiệu, mảng phụ trách, quản lý | 10/12 | 10/12 | vận hành |
-| PM-04 | [PM] Sơ đồ luồng nghiệp vụ As-Is | 10/12 | 11/12 | tài liệu |
-| PM-03 | [PM] Gửi 5 câu hỏi làm rõ đề cho BTC và theo dõi trả lời | 10/12 | 14/12 | vận hành |
-| PM-05 | [PM] Sơ đồ luồng nghiệp vụ To-Be: AI làm gì, người duyệt ở đâu | 12/12 | 14/12 | tài liệu |
-| PM-08 | [PM] Workshop giữa vòng 14/12: xác nhận tham gia và điểm danh | 13/12 | 14/12 | vận hành |
-| PM-12 | [PM] Sơ đồ tuần tự (Sequence diagram) | 15/12 | 16/12 | tài liệu |
-| PM-09 | [PM] Kịch bản video demo 3–5 phút | 17/12 | 19/12 | tài liệu |
-| PM-02 | [PM] Đặt mục tiêu tuần 1, 2 và 3 | 10/12 | 21/12 | vận hành |
-| PM-06 | [PM] Đăng cập nhật tiến độ thứ Ba và thứ Sáu | 11/12 | 22/12 | vận hành |
+| PM-01 | [PM] Thiết lập Space: giới thiệu, mảng phụ trách, quản lý | 14/12 | 14/12 | vận hành |
+| PM-08 | [PM] Workshop giữa vòng 14/12: xác nhận tham gia và điểm danh | 14/12 | 15/12 | vận hành |
+| PM-04 | [PM] Sơ đồ luồng nghiệp vụ As-Is | 15/12 | 15/12 | tài liệu |
+| PM-05 | [PM] Sơ đồ luồng nghiệp vụ To-Be: AI làm gì, người duyệt ở đâu | 15/12 | 16/12 | tài liệu |
+| PM-03 | [PM] Gửi 5 câu hỏi làm rõ đề cho BTC và theo dõi trả lời | 14/12 | 17/12 | vận hành |
+| PM-12 | [PM] Sơ đồ tuần tự (Sequence diagram) | 17/12 | 17/12 | tài liệu |
+| PM-09 | [PM] Kịch bản video demo 3–5 phút | 18/12 | 20/12 | tài liệu |
+| PM-02 | [PM] Đặt mục tiêu tuần 2 và tuần 3 | 14/12 | 21/12 | vận hành |
+| PM-06 | [PM] Đăng cập nhật tiến độ thứ Ba và thứ Sáu | 15/12 | 22/12 | vận hành |
 | PM-10 | [PM] Quay và dựng video từ commit nộp bài | 22/12 | 22/12 | tài liệu |
-| PM-07 | [PM] Retro hằng tuần (ba cột) | 13/12 | 23/12 | vận hành |
-| PM-11 | [PM] Rà soát 11 sản phẩm nộp và nộp bài | 21/12 | 23/12 | vận hành |
+| PM-07 | [PM] Retro hằng tuần (ba cột) | 14/12 | 23/12 | vận hành |
+| PM-11 | [PM] Rà soát 11 sản phẩm nộp và nộp bài | 22/12 | 23/12 | vận hành |
 
 ## PM-01 · [PM] Thiết lập Space: giới thiệu, mảng phụ trách, quản lý
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 10/12 · **Hạn:** 10/12 · **Nhãn:** vận hành
+- **Bắt đầu:** 14/12 · **Hạn:** 14/12 · **Nhãn:** vận hành
 
 Mô tả trên bảng:
 
@@ -43,10 +43,26 @@ Việc nhỏ:
 - Kiểm tra vai trò Chủ và Quản lý
 - Bấm "Từ chối" cho từng việc Beamy đề xuất; không bấm "Chấp nhận cả 4"
 
+## PM-08 · [PM] Workshop giữa vòng 14/12: xác nhận tham gia và điểm danh
+
+- **Người phụ trách:** Quản lý dự án
+- **Bắt đầu:** 14/12 · **Hạn:** 15/12 · **Nhãn:** vận hành
+
+Mô tả trên bảng:
+
+```text
+Mục đích: Cả nhóm có mặt đúng giờ và có nội dung để trình bày.
+Kết quả bàn giao: Xác nhận tham gia ("Tôi tham gia") của cả 5 người trước buổi và điểm danh ("Điểm danh") khi buổi bắt đầu; ghi chú buổi họp lưu trong Dumper; bản demo ngắn về engine Phụ lục A.
+Tiêu chí nghiệm thu:
+- Đủ 5 người điểm danh.
+- Các ý kiến BTC nêu được chuyển thành việc trên bảng trong ngày 15/12.
+Tài liệu tham khảo: Trang Hack4Biz → thẻ Round 2 → Mở. Nền tảng ghi 19:00 thứ Hai 14/12; giờ còn chờ BTC xác nhận.
+```
+
 ## PM-04 · [PM] Sơ đồ luồng nghiệp vụ As-Is
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 10/12 · **Hạn:** 11/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -60,35 +76,10 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: Phụ lục C của đề (8 bước); docs/research/01-assignment.md; docs/research/09-market-research.md.
 ```
 
-## PM-03 · [PM] Gửi 5 câu hỏi làm rõ đề cho BTC và theo dõi trả lời
-
-- **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 10/12 · **Hạn:** 14/12 · **Nhãn:** vận hành
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Làm rõ sớm 5 điểm mà đề và bộ dữ liệu chưa nêu rõ.
-Kết quả bàn giao: 5 câu hỏi gửi qua nút "Nhờ Hack4Biz giúp" (chọn "Một yêu cầu"), kèm một câu hỏi xác nhận đây có phải kênh hỏi đáp chính thức của BTC; một ghi chú trong Dumper ghi lại từng câu trả lời.
-Tiêu chí nghiệm thu:
-- Cả 5 câu hỏi được gửi trước 11/12.
-- Ghi chú trong Dumper được cập nhật mỗi ngày từ 11/12 đến 14/12, ghi câu trả lời hoặc "chưa có trả lời".
-- Câu trả lời làm thay đổi quy tắc được báo cho hai kỹ sư trong ngày nhận được.
-Tài liệu tham khảo: Đề xuất giải pháp (docs/proposal/proposal.md), mục 15.
-```
-
-Việc nhỏ:
-
-- Thanh toán gắn nhầm đơn: tin mã cổng hay tên người trả?
-- Đơn thẻ không xác định được là thẻ nội địa hay quốc tế: tính theo phí nội địa hay để trống?
-- Thanh toán bị giữ hoặc trả thiếu: được tự đặt ngày dự kiến không?
-- Hạn nộp và định dạng nộp chính thức công bố ở đâu?
-- Bản ghi các làm rõ (clarifications log) công bố ở đâu?
-
 ## PM-05 · [PM] Sơ đồ luồng nghiệp vụ To-Be: AI làm gì, người duyệt ở đâu
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 12/12 · **Hạn:** 14/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -102,26 +93,35 @@ Tiêu chí nghiệm thu:
 Tài liệu tham khảo: docs/proposal/proposal.md mục 6, 7 và 9; docs/proposal/architecture.md mục 3 và 5.
 ```
 
-## PM-08 · [PM] Workshop giữa vòng 14/12: xác nhận tham gia và điểm danh
+## PM-03 · [PM] Gửi 5 câu hỏi làm rõ đề cho BTC và theo dõi trả lời
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 13/12 · **Hạn:** 14/12 · **Nhãn:** vận hành
+- **Bắt đầu:** 14/12 · **Hạn:** 17/12 · **Nhãn:** vận hành
 
 Mô tả trên bảng:
 
 ```text
-Mục đích: Cả nhóm có mặt đúng giờ và có nội dung để trình bày.
-Kết quả bàn giao: Xác nhận tham gia ("Tôi tham gia") của cả 5 người trước buổi và điểm danh ("Điểm danh") khi buổi bắt đầu; ghi chú buổi họp lưu trong Dumper; bản demo ngắn về engine và các nguyên nhân đầu tiên.
+Mục đích: Làm rõ sớm 5 điểm mà đề và bộ dữ liệu chưa nêu rõ.
+Kết quả bàn giao: 5 câu hỏi gửi qua nút "Nhờ Hack4Biz giúp" (chọn "Một yêu cầu"), kèm một câu hỏi xác nhận đây có phải kênh hỏi đáp chính thức của BTC; một ghi chú trong Dumper ghi lại từng câu trả lời.
 Tiêu chí nghiệm thu:
-- Đủ 5 người điểm danh.
-- Các ý kiến BTC nêu được chuyển thành việc trên bảng trong ngày 15/12.
-Tài liệu tham khảo: Trang Hack4Biz → thẻ Round 2 → Mở. Nền tảng ghi 19:00 thứ Hai 14/12; giờ còn chờ BTC xác nhận.
+- Cả 5 câu hỏi được gửi trước 15/12.
+- Ghi chú trong Dumper được cập nhật mỗi ngày từ 15/12 đến 17/12, ghi câu trả lời hoặc "chưa có trả lời".
+- Câu trả lời làm thay đổi quy tắc được báo cho hai kỹ sư trong ngày nhận được.
+Tài liệu tham khảo: Đề xuất giải pháp (docs/proposal/proposal.md), mục 15.
 ```
+
+Việc nhỏ:
+
+- Thanh toán gắn nhầm đơn: tin mã cổng hay tên người trả?
+- Đơn thẻ không xác định được là thẻ nội địa hay quốc tế: tính theo phí nội địa hay để trống?
+- Thanh toán bị giữ hoặc trả thiếu: được tự đặt ngày dự kiến không?
+- Hạn nộp và định dạng nộp chính thức công bố ở đâu?
+- Bản ghi các làm rõ (clarifications log) công bố ở đâu?
 
 ## PM-12 · [PM] Sơ đồ tuần tự (Sequence diagram)
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -138,7 +138,7 @@ Tài liệu tham khảo: docs/proposal/architecture.md mục 3 và 4; sơ đồ 
 ## PM-09 · [PM] Kịch bản video demo 3–5 phút
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 17/12 · **Hạn:** 19/12 · **Nhãn:** tài liệu
+- **Bắt đầu:** 18/12 · **Hạn:** 20/12 · **Nhãn:** tài liệu
 
 Mô tả trên bảng:
 
@@ -151,42 +151,41 @@ Tiêu chí nghiệm thu:
 - Mỗi tình huống nối được vấn đề → bản ghi → phương pháp → phát hiện → hành động đề xuất.
 - Các con số so sánh kênh được đánh dấu "chờ chốt ngày 20/12".
 - Kịch bản không lộ tên hay số điện thoại người mua.
-Tài liệu tham khảo: Đề, mục 7; docs/proposal/proposal.md mục 6; docs/research/04-demo-situations.md; bảng số liệu sinh từ mã (đóng băng ngày 19/12); số liệu so sánh kênh tạm lấy từ docs/proposal/proposal.md mục 10 cho đến khi có bản ngày 20/12.
+Tài liệu tham khảo: Đề, mục 7; docs/proposal/proposal.md mục 6; docs/research/04-demo-situations.md; bảng số liệu sinh từ mã (đóng băng một lần vào cuối ngày 20/12, phần so sánh kênh được bổ sung trước 15:00 ngày 20/12); số liệu so sánh kênh tạm lấy từ docs/proposal/proposal.md mục 10 cho đến khi có bản bổ sung đó.
 ```
 
-## PM-02 · [PM] Đặt mục tiêu tuần 1, 2 và 3
+## PM-02 · [PM] Đặt mục tiêu tuần 2 và tuần 3
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 10/12 · **Hạn:** 21/12 · **Nhãn:** vận hành
+- **Bắt đầu:** 14/12 · **Hạn:** 21/12 · **Nhãn:** vận hành
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: Giúp cả nhóm và cố vấn của BTC thấy trọng tâm từng tuần, và cho phép đánh dấu các việc chính vào mục tiêu tuần.
-Kết quả bàn giao: Ba mục tiêu tuần, đặt vào các ngày 10/12, 14/12 và 21/12.
+Kết quả bàn giao: Hai mục tiêu tuần, đặt vào các ngày 14/12 và 21/12.
 Tiêu chí nghiệm thu:
 - Thẻ Mục tiêu có nội dung ngay đầu mỗi tuần.
-- Mục tiêu tuần 1 được đặt trong ngày 10/12, trước khi các việc của tuần được đánh dấu "Tính vào mục tiêu tuần này".
+- Mục tiêu tuần 2 được đặt trong ngày 14/12 và mục tiêu tuần 3 được đặt trong ngày 21/12, trước khi các việc của tuần đó được đánh dấu "Tính vào mục tiêu tuần này".
 - Các việc chính của tuần được đánh dấu ô "Tính vào mục tiêu tuần này".
 Tài liệu tham khảo: Hướng dẫn nhóm, mục 6 (đã có sẵn câu chữ cho từng tuần).
 ```
 
 Việc nhỏ:
 
-- Tuần 1 (đặt ngày 10/12)
 - Tuần 2 (đặt ngày 14/12)
 - Tuần 3 (đặt ngày 21/12)
 
 ## PM-06 · [PM] Đăng cập nhật tiến độ thứ Ba và thứ Sáu
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 11/12 · **Hạn:** 22/12 · **Nhãn:** vận hành
+- **Bắt đầu:** 15/12 · **Hạn:** 22/12 · **Nhãn:** vận hành
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: Nhóm và BTC nắm được tiến độ; đáp ứng yêu cầu tối thiểu hai lần cập nhật mỗi tuần.
-Kết quả bàn giao: Bốn bài ở tab Cập nhật: 11/12, 15/12, 18/12 và 22/12.
+Kết quả bàn giao: Ba bài ở tab Cập nhật: 15/12, 18/12 và 22/12.
 Tiêu chí nghiệm thu:
 - Mỗi bài nêu việc đã hoàn thành, kèm việc hoặc pull request tương ứng.
 - Mỗi bài nêu việc đang làm, vướng mắc và nội dung cần ai hỗ trợ.
@@ -195,7 +194,6 @@ Tài liệu tham khảo: Mẫu bài cập nhật trong Hướng dẫn nhóm, m�
 
 Việc nhỏ:
 
-- Bài ngày 11/12
 - Bài ngày 15/12
 - Bài ngày 18/12
 - Bài ngày 22/12
@@ -220,13 +218,13 @@ Tài liệu tham khảo: Kịch bản (PM-09); commit phát hành ngày 21/12.
 ## PM-07 · [PM] Retro hằng tuần (ba cột)
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 13/12 · **Hạn:** 23/12 · **Nhãn:** vận hành
+- **Bắt đầu:** 14/12 · **Hạn:** 23/12 · **Nhãn:** vận hành
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: Mỗi tuần nhóm rà soát lại và điều chỉnh cách làm.
-Kết quả bàn giao: Nội dung retro theo ba cột Bớt lại, Làm nhiều hơn, Giữ nguyên, ghi vào các ngày 13/12, 20/12 và 23/12.
+Kết quả bàn giao: Nội dung retro theo ba cột Bớt lại, Làm nhiều hơn, Giữ nguyên, ghi vào các ngày 14/12, 20/12 và 23/12.
 Tiêu chí nghiệm thu:
 - Ý kiến của cả 5 thành viên được thu trước khi ghi retro.
 - Mỗi cột có ít nhất một ý cụ thể.
@@ -236,14 +234,14 @@ Tài liệu tham khảo: Hướng dẫn nhóm (docs/team/README.md), mục 6.
 
 Việc nhỏ:
 
-- Retro tuần 1 (13/12)
+- Retro tuần 1 (14/12)
 - Retro tuần 2 (20/12)
 - Retro tuần 3 (23/12)
 
 ## PM-11 · [PM] Rà soát 11 sản phẩm nộp và nộp bài
 
 - **Người phụ trách:** Quản lý dự án
-- **Bắt đầu:** 21/12 · **Hạn:** 23/12 · **Nhãn:** vận hành
+- **Bắt đầu:** 22/12 · **Hạn:** 23/12 · **Nhãn:** vận hành
 
 Mô tả trên bảng:
 
@@ -254,6 +252,7 @@ Tiêu chí nghiệm thu:
 - Bảng kiểm đủ 11 mục.
 - BRD có đủ 7 nội dung của mục 8.1.
 - Slide không quá 10 trang và có số liệu tài chính.
+- Việc đối chiếu mọi tài liệu với bảng số liệu (BA-08) đã chạy trong ngày 21/12 và 22/12, trước khi nộp.
 - Bài được nộp trước 15:00 ngày 23/12.
 Tài liệu tham khảo: Đề, mục 8 và 9; docs/proposal/proposal.md mục 14.
 ```
