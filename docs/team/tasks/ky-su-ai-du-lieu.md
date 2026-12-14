@@ -2,17 +2,13 @@
 
 Các việc dưới đây đã có trên bảng việc BuildToLaunch, mỗi việc một mục, với đúng tiêu đề, mô tả, người phụ trách, ngày, nhãn và việc nhỏ ghi ở đây. Người phụ trách tự cập nhật trạng thái khi bắt đầu và khi xong. Quy ước chung ở [Hướng dẫn nhóm](../README.md).
 
-Tổng cộng 11 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
+Tổng cộng 7 việc. Ngày ghi theo dạng ngày/tháng, năm 2026.
 
 | Mã | Tiêu đề | Bắt đầu | Hạn | Nhãn |
 |---|---|---|---|---|
 | ENG-01 | [ENG] Engine Phụ lục A: tiền phải nhận và ngày tiền về (đạt 50/50) (đồng phụ trách) | 11/12 | 11/12 | engine |
-| AI-01 | [ENG-AI] Bộ dữ liệu mini cho kiểm thử tự động | 15/12 | 15/12 | kiểm thử |
-| AI-09 | [ENG-AI] Quy tắc nguyên nhân gốc cho bốn tình huống demo | 15/12 | 15/12 | engine |
-| AI-02 | [ENG-AI] Khớp bản ghi, phân loại dòng ngân hàng, nguyên nhân gốc và số tiền chênh lệch | 15/12 | 16/12 | engine |
-| AI-03 | [ENG-AI] Bộ chỉ số Analyze và lệnh xuất bảng số liệu | 17/12 | 17/12 | engine |
-| AI-04 | [ENG-AI] Chính sách hành động, bản nháp không AI và bộ kiểm tra đầu ra | 17/12 | 18/12 | engine |
-| AI-05 | [ENG-AI] Agent điều tra: công cụ, vòng lặp, prompt, chạy hàng loạt | 18/12 | 19/12 | agent |
+| AI-04 | [ENG-AI] Bộ kiểm tra đầu ra của agent | 16/12 | 17/12 | engine |
+| AI-05 | [ENG-AI] Agent điều tra: công cụ, vòng lặp, prompt, chạy hàng loạt | 16/12 | 19/12 | agent |
 | AI-07 | [ENG-AI] Khuyến nghị kênh và bảng điều khoản VPBank | 19/12 | 20/12 | engine |
 | AI-06 | [ENG-AI] Bộ đánh giá agent so với bộ quy tắc và đóng băng bảng số liệu | 20/12 | 20/12 | agent |
 | ENG-02 | [ENG] Hoàn thiện, kiểm thử đầu-cuối, README và commit nộp bài (đồng phụ trách) | 20/12 | 21/12 | phát hành |
@@ -42,95 +38,26 @@ Việc nhỏ:
 - Kỹ sư fullstack: tệp dự án, nạp dữ liệu, lệnh chạy, CI
 - Kỹ sư AI và dữ liệu: lịch, làm tròn, dự báo và kiểm thử
 
-## AI-01 · [ENG-AI] Bộ dữ liệu mini cho kiểm thử tự động
+## AI-04 · [ENG-AI] Bộ kiểm tra đầu ra của agent
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** kiểm thử
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Bảo đảm CI chạy được dù dữ liệu của BTC không nằm trong repo.
-Kết quả bàn giao: Bộ dữ liệu viết tay: mỗi nguyên nhân một đơn, các ca trông giống nhưng không phải, đơn có hai vấn đề, các mép lịch (ngày lễ 02/09, cuối tuần, sau giờ chốt trong ngày).
-Tiêu chí nghiệm thu:
-- Phần nạp dữ liệu đọc được bộ này.
-- Các kiểm thử dùng bộ này chạy trên GitHub.
-Tài liệu tham khảo: docs/proposal/architecture.md mục 9 và 11 (hạng mục 2); docs/research/08-dataset-study.md mục A.3 và A.5.
-```
-
-## AI-09 · [ENG-AI] Quy tắc nguyên nhân gốc cho bốn tình huống demo
-
-- **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 15/12 · **Hạn:** 15/12 · **Nhãn:** engine
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Bốn tình huống demo có quy tắc xác định nguyên nhân, làm cơ sở cho backlog triển khai.
-Kết quả bàn giao: Quy tắc cho COD_NOT_REMITTED, DUPLICATE_CAPTURE, IN_TRANSIT và STALE_FEE_SCHEDULE, viết từ các tình huống mẫu của đề bài: điều kiện nhận biết, bản ghi dùng làm bằng chứng và cách tính số tiền.
-Tiêu chí nghiệm thu:
-- Mỗi quy tắc cho đúng kết quả trên đơn mẫu của nó: ORD-00047, ORD-00373, ORD-02186 và ORD-02095.
-- Không quy tắc nào đọc nội dung mô tả, dạng mã hay thứ tự dòng.
-- Bốn quy tắc được viết xong trước 20:00 ngày 15/12.
-Tài liệu tham khảo: docs/research/08-dataset-study.md; docs/research/04-demo-situations.md; research/dataset-study/scripts/; issue GitHub #10: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/10.
-```
-
-## AI-02 · [ENG-AI] Khớp bản ghi, phân loại dòng ngân hàng, nguyên nhân gốc và số tiền chênh lệch
-
-- **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 15/12 · **Hạn:** 16/12 · **Nhãn:** engine
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Mỗi đơn có kết luận: khớp, đang trong hạn, hoặc ngoại lệ với nguyên nhân và số tiền.
-Kết quả bàn giao: Phần khớp đơn với thanh toán (mã phía cổng được ưu tiên hơn liên kết của hệ thống bán hàng, tức OMS), dòng chi trả, dòng ngân hàng (phân loại theo đối tác, không theo nội dung) và sổ; mọi phát hiện trên một đơn được gộp về một nguyên nhân chính; số tiền chênh lệch được xác định ở cấp đơn.
-Tiêu chí nghiệm thu:
-- Trên dữ liệu thật: 1.813 đơn khớp, 220 đơn đang chờ (219 đơn còn trong hạn chi trả và 1 đơn COD chưa giao), 367 ngoại lệ.
-- Người bán còn thiếu 62.569.719 ₫ và đang giữ thừa 17.436.254 ₫.
-- Các đơn mẫu: ORD-00373 ra thừa 922.807 ₫; ORD-02095 ra nguyên nhân sổ dùng biểu phí cũ với 6.712 ₫ chênh trên sổ và không thiếu tiền; tình huống biên ORD-01482/ORD-01483 (hai mã định danh mâu thuẫn) được gắn nhãn bằng chứng mâu thuẫn, với 1.918.000 ₫ tạm tính.
-- 20 trên 20 ví dụ mẫu kiểm tra được cho kết quả đúng.
-- Không quy tắc nào đọc nội dung mô tả, dạng mã hay thứ tự dòng.
-Tài liệu tham khảo: docs/research/08-dataset-study.md (A.3, B, D10 và phần Rule choices); docs/proposal/architecture.md mục 3.3 đến 3.7.
-```
-
-## AI-03 · [ENG-AI] Bộ chỉ số Analyze và lệnh xuất bảng số liệu
-
-- **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 17/12 · **Hạn:** 17/12 · **Nhãn:** engine
-
-Mô tả trên bảng:
-
-```text
-Mục đích: Cung cấp các chỉ số mà đề yêu cầu cho từng merchant và từng kênh.
-Kết quả bàn giao: Tỷ lệ khớp, khấu trừ và phí thực tế, tốc độ tiền về, chênh lệch chưa xử lý, số tiền còn treo và tuổi nợ; một lệnh xuất bảng số liệu và bảng quy tắc, tham số ra docs/generated/ để BA và sản phẩm lấy số.
-Tiêu chí nghiệm thu:
-- Mỗi định nghĩa cho kết quả đúng với đáp án tính tay trên bộ dữ liệu mini.
-- MCH-018 và MCH-011 có đủ chỉ số theo kênh.
-- Chạy một lệnh ra đủ hai bảng trong docs/generated/.
-Tài liệu tham khảo: docs/research/08-dataset-study.md mục F; docs/proposal/architecture.md mục 6.
-```
-
-## AI-04 · [ENG-AI] Chính sách hành động, bản nháp không AI và bộ kiểm tra đầu ra
-
-- **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 17/12 · **Hạn:** 18/12 · **Nhãn:** engine
+- **Bắt đầu:** 16/12 · **Hạn:** 17/12 · **Nhãn:** engine
 
 Mô tả trên bảng:
 
 ```text
 Mục đích: Không đầu ra sai hoặc có hại nào đến được người dùng.
-Kết quả bàn giao: Bảng hành động hợp lệ cho từng nguyên nhân; bản nháp không AI cho mọi ngoại lệ; bộ kiểm tra từ chối đầu ra có con số tự gõ (agent chỉ được viết tham chiếu tới bản ghi), gọi tiền đang chờ là mất, đề xuất hành động sai nguyên nhân, trích bản ghi của merchant khác, hoặc lộ dữ liệu người mua.
+Kết quả bàn giao: Bộ kiểm tra từ chối đầu ra có con số tự gõ (agent chỉ được viết tham chiếu tới bản ghi), gọi tiền đang chờ là mất, đề xuất hành động sai nguyên nhân, trích bản ghi của merchant khác, hoặc lộ dữ liệu người mua.
 Tiêu chí nghiệm thu:
 - Mỗi quy tắc của bộ kiểm tra có một đầu ra xấu bị chặn trong kiểm thử.
-- Mọi ngoại lệ có bản nháp qua được bộ kiểm tra.
-Tài liệu tham khảo: docs/proposal/architecture.md mục 4.7 và 4.9; docs/proposal/proposal.md mục 7 và 8.
+- Bản nháp không AI của các nguyên nhân đã có (FS-19) qua được bộ kiểm tra.
+Tài liệu tham khảo: docs/proposal/architecture.md mục 4.7; docs/proposal/proposal.md mục 7.
 ```
 
 ## AI-05 · [ENG-AI] Agent điều tra: công cụ, vòng lặp, prompt, chạy hàng loạt
 
 - **Người phụ trách:** Kỹ sư AI và dữ liệu
-- **Bắt đầu:** 18/12 · **Hạn:** 19/12 · **Nhãn:** agent
+- **Bắt đầu:** 16/12 · **Hạn:** 19/12 · **Nhãn:** agent
 
 Mô tả trên bảng:
 
@@ -144,7 +71,8 @@ Tiêu chí nghiệm thu:
 - Một ca thông thường bị bộ kiểm tra từ chối được chạy lại đúng một lần trên mô hình mạnh.
 - Prompt không chứa nguyên nhân, số tiền của bộ quy tắc, tên, số điện thoại hay nội dung tự do.
 - Lượt chạy đầy đủ đầu tiên (467 ca trên mỗi mô hình trong hai mô hình claude-haiku-5-5 và claude-opus-5-5) được khởi chạy trong tối 19/12.
-Tài liệu tham khảo: docs/proposal/architecture.md mục 4; docs/proposal/agent-contracts.md; docs/research/10-model-cost.md.
+- Đến hết ngày 18/12, agent điều tra được bốn tình huống demo và tình huống biên trên dữ liệu thật.
+Tài liệu tham khảo: docs/proposal/architecture.md mục 4; docs/proposal/agent-contracts.md; docs/research/10-model-cost.md; issue GitHub #21: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/21.
 ```
 
 ## AI-07 · [ENG-AI] Khuyến nghị kênh và bảng điều khoản VPBank
