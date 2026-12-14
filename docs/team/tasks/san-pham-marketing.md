@@ -47,7 +47,7 @@ Kết quả bàn giao: Wireframe sáu màn, bản đầu tiên hoàn thành ngà
 Tiêu chí nghiệm thu:
 - Mỗi màn có một câu giải thích dễ hiểu ở trên cùng và nút chuyển Việt/Anh.
 - Kỹ sư fullstack xác nhận bản vẽ đủ để dựng giao diện.
-Tài liệu tham khảo: docs/proposal/proposal.md mục 6 (bảng màn hình); docs/proposal/architecture.md mục 8.3.
+Tài liệu tham khảo: docs/proposal/proposal.md mục 6 (bảng màn hình); docs/proposal/architecture.md mục 8.3; issue GitHub #14: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/issues/14.
 ```
 
 ## PD-03 · [PD] BRD: bối cảnh thị trường, phân khúc mục tiêu, phát biểu vấn đề
