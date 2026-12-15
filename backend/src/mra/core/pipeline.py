@@ -6,7 +6,7 @@ merchant's scope to `run_merchant`.
 
 import hashlib
 from collections.abc import Mapping
-from dataclasses import dataclass, fields, is_dataclass, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import date
 from enum import StrEnum
 from types import MappingProxyType
@@ -18,7 +18,7 @@ from mra.core.bank_lines import (
     payout_credit_differences,
 )
 from mra.core.classify import CASH_DRAWER_SHORT, IMPLEMENTED_CODES, Finding, find_causes
-from mra.core.evidence import build_evidence, choose_cash_carrier
+from mra.core.evidence import OrderEvidence, build_evidence, choose_cash_carrier
 from mra.core.forecast import forecast_order
 from mra.core.loader import Dataset, DatasetError
 from mra.core.match import match_scope
@@ -74,6 +74,9 @@ class MerchantRun:
     implemented_codes: tuple[str, ...]
     bank_lines: tuple[BankLineClass, ...] = ()
     merchant_findings: tuple[MerchantFinding, ...] = ()
+    evidence: Mapping[OrderId, OrderEvidence] = field(default_factory=lambda: MappingProxyType({}))
+    """The fact sheet of every order as `run_merchant` used it to assess the order, that is after
+    the carrier of a cash day is chosen."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -252,8 +255,10 @@ def run_merchant(scope: MerchantScope, p: RuleParams) -> MerchantRun:
     own_difference = frozenset(
         order_id for order_id, ev in evidence.items() if cash_own_difference(ev, p)
     )
+    used: dict[OrderId, OrderEvidence] = {}
     for order_id, first in evidence.items():
         ev = choose_cash_carrier(scope, first, links, own_difference, p)
+        used[order_id] = ev
         attached = tuple(replace(f, cause=catalogue[f.code]) for f in find_causes(ev, p))
         for finding in attached:
             findings.setdefault(finding.finding_id, finding)
@@ -265,6 +270,7 @@ def run_merchant(scope: MerchantScope, p: RuleParams) -> MerchantRun:
         implemented_codes=IMPLEMENTED_CODES,
         bank_lines=bank,
         merchant_findings=_merchant_findings(scope, bank, _uncarried_short_days(scope, findings)),
+        evidence=MappingProxyType(used),
     )
 
 
