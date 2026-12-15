@@ -1,100 +1,205 @@
-# hack4biz-r2-topic2-5braincells
+# AI Merchant Revenue Assurance Agent
 
-Team 5braincells' entry for **Hack4Biz Season 1, Round 2, Topic 2: AI Merchant Revenue Assurance Agent** (case sponsor: VPBank).
+Hack4Biz Season 1 · Round 2 · Topic 2 · Team 5 braincells · case sponsor VPBank
 
-The challenge: use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across collection channels, and act on it responsibly, while creating sustainable value for both merchants and their bank.
+A Vietnamese merchant collects through cash, cards, QR codes, e-wallets, its own website, cash on delivery and marketplaces, and each channel pays on its own schedule with its own fees. The product is designed to work out, for every order, what the merchant should have received and when, to compare that with what arrived, and to say whether a difference is a delay, a loss, an excess or a bookkeeping error. For each exception it is designed to name the cause and the amount at stake and to propose an action for named people to approve. It is designed never to move money or change the books itself. It is being built for the case below, and the Status line says what exists today.
 
-- **Status:** research done, solution proposed, and the team's product idea agreed on 14 December 2026 (the name "Tiền Về" is a working name). The Appendix A engine (contractual net and expected payout date per order), the HTTP API and the web app (sign-in, the Orders screen, and a bank user's list of the merchants that shared with the bank) are built.
+- **Status:** the engine (all 21 causes of the case's catalogue, bank lines, every one of the 2,400 orders classified) runs. The API has its full contract, and its Orders routes answer from real data; in engine mode every other merchant route answers with sample content and its write routes store nothing, and with real data a bank user's merchant list is empty and the bank summary answers `403 CONSENT_REQUIRED`. The web app (sign-in, the Orders screen, the bank user's list) runs on that API. The investigation agent, its checker, the action policy and most screens are still to build. State as of 15 December 2026; the table under [Status](#status) has the detail and [Limitations](#assumptions-and-limitations) the exact behaviour of the API.
+- **See it run:** after [Getting started](#getting-started), the steps are in [Run the API](#run-the-api) and [Front end](#front-end); the data package is not in the repository, so without it the product runs on sample data.
 - **Submission deadline:** 23:59, 23 December 2026.
+
+## Competition
+
+In Round 2, Topic 2, the case sponsored by VPBank asks:
+
+> How might we use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across channels, and act on it responsibly, while creating sustainable value for both merchants and their bank?
+
+Round 2 asks each team for an MVP that runs the whole workflow on the organisers' synthetic data package, and for 11 deliverables (see [Deliverables](#deliverables)). There is no live demonstration: the judges assess the video, the repository, the slides and the documents, and the organisers do not run the product. Marks: Business Analysis 30%, Solution Design Quality 25%, MVP and Feature Quality 25%, Technical Documentation and Presentation 20%. The top four teams, two per topic, advance to the Hackathon. The case digest is [`docs/research/01-assignment.md`](docs/research/01-assignment.md).
+
+## Team
+
+| Name | Role | GitHub |
+|---|---|---|
+| Nguyễn Như An | Project manager | `nevertrustant` |
+| Nguyễn Mỹ Dung | Business analyst | `mydung99` |
+| Vũ Thùy Linh | Product and marketing | `linhvuuu79` |
+| Nguyễn Tiến Đạt | AI and data engineer | `datptitudu2` |
+| Đỗ Phạm Bảo Hoàng | Fullstack engineer, repository owner | `hoanghero125` |
+
+The fullstack engineer owns the engine, the API, the web app, the approvals and the repository. The AI and data engineer owns the investigation agent, its checker, the evaluation, the channel recommendation and the prompt engineering document. The project manager runs the board, the flow diagrams, the video and the submission. Product and marketing own the product proposal, the wireframes, the financial case and the slides. The business analyst owns the requirements, the use cases and user stories, and the final check of every document against the generated figures. The full split is in section 13 of [`docs/proposal/proposal.md`](docs/proposal/proposal.md).
+
+## What the product does
+
+This is what the product is designed to do. [Status](#status) says which parts exist today.
+
+1. **Forecast.** Compute from the contract terms and the calendar what each order should pay and when.
+2. **Match.** Compare that forecast with what arrived in the payment, settlement, bank and book records.
+3. **Classify.** Say whether a difference is a delay (wait), a loss (claim), an excess (give back) or a bookkeeping error (correct the books).
+4. **Find the cause.** Name the cause, the amount at stake and who should act.
+5. **Propose.** Draft a proportionate action with its evidence: a claim, a refund, a book correction, or nothing.
+6. **Approve and record.** A named person approves each proposal, and every finding and action is recorded with its source records and approvers.
+
+The protections the case requires, and the design keeps:
+
+- The product never executes a refund, chargeback response, journal entry, write-off or claim. An approved action is designed to end as an exported document.
+- A second named approver is required above VND 1,000,000 and for any change to the books.
+- Money still inside its settlement window is never shown as a loss.
+- One merchant never sees another merchant's data, and buyers' personal data stays out of prompts, logs and outputs.
+
+The team agreed the product idea on 14 December 2026. The team product proposal, in Vietnamese, is in [`docs/proposal/`](docs/proposal/): the file whose name ends in `-de-xuat-nhom.md`.
+
+## Status
+
+As of 15 December 2026. "Built" means merged on `develop`.
+
+| Part | State | Detail |
+|---|---|---|
+| Rule engine (`backend/src/mra/core/`) | Built and tested | All 21 catalogue causes. Bank lines are classified from their structured fields. An order is typed matched only when it has one of three clean shapes (sold and paid; returned and refunded; cancelled and settled). On the 2,400 orders: 1,813 matched, 220 waiting inside the payout window, 367 exceptions (loss 181, excess 30, bookkeeping 156), 0 cause pending, 0 not assessed. Owed to merchants VND 62,569,719; held for customers VND 17,436,254. The practice set passes 50 of 50 on net and on date |
+| Workflow store (`backend/src/mra/workflow/`) | Built and tested | Proposals, approvals by two different named people, determinations, consent and an append-only, hash-chained audit trail in one SQLite file. The API does not call it yet |
+| Mini data set (`backend/tests/fixtures/mini/`) | Built and tested | Invented orders in the data package's schema, one per cause plus near-misses, orders with two problems and calendar edges, so the tests run without the organisers' data |
+| API contract | Built and tested | Every route of the contract, described in `docs/api/openapi.json`, which a test keeps equal to the code |
+| API behind the contract | Built in part | Only the orders list and the order detail answer from the engine. Every other merchant route answers with sample content, and the write routes store nothing. See [Limitations](#assumptions-and-limitations) |
+| Web app (`frontend/`) | Built in part | Sign-in, the Orders screen with its detail panel and a bank user's list of merchants, on the real API; with real data the bank list is empty. Every other screen shows a page saying it is unavailable. The interface is being redesigned |
+| Documents | Built | The proposal and design, the BRD first draft, the requirements matrix and use cases (first versions), research notes 01 to 11 and the decision log, four diagrams, the financial model, the slide storyline and the VPBank terms table, the team guide |
+| Action policy | In progress | Decides the proposed action and the number of approvals for a finding |
+| Investigation agent and its checker | Still to build | |
+| Wiring of the workflow routes to the store | Still to build | |
+| Case, Actions, Watching, Analyze, Channel advice and consent screens | Still to build | |
+| Measures per channel and the channel recommendation with the VPBank alternative | Still to build | |
+| Evaluation of the agent | Still to build | |
 
 ## What is here
 
 | Path | Contents |
 |---|---|
-| [`assignment/`](assignment/) | The official case study and, on your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
-| [`backend/`](backend/) | The engine (loads the data package, computes each order's contractual net and expected payout date, and matches payments to orders) and the HTTP API that serves it |
+| [`backend/`](backend/) | The Python package `mra` (`backend/src/mra/`): the engine in `core/`, the workflow store in `workflow/`, the HTTP API in `api/` and the command line in `cli.py`. The tests are in `backend/tests/` |
 | [`frontend/`](frontend/) | The web app (Vite, React, TypeScript, Tailwind): sign-in, the Orders screen and the bank user's page |
-| [`docs/api/`](docs/api/) | The generated description of the API, `openapi.json`, which the web app's types are generated from |
-| [`docs/research/`](docs/research/) | Study notes: the assignment, the dataset, the verified payout rules, the demo situations, the dataset study, the market research, the decisions made so far, and how the team works on BuildToLaunch |
-| [`docs/proposal/`](docs/proposal/) | The solution proposal: what we build, for whom, how it works, and the plan to the deadline. With it: the team's agreed product proposal (Vietnamese, [`tien-ve-de-xuat-nhom.md`](docs/proposal/tien-ve-de-xuat-nhom.md)), a Vietnamese summary, the detailed design and the agent's contracts |
-| [`docs/team/`](docs/team/) | In Vietnamese: how the team works on the BuildToLaunch board, and each role's tasks with dates and completion tests |
+| [`docs/`](docs/) | All documents: `api/` (the generated API description), `brd/`, `business/`, `diagrams/`, `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
+| [`assignment/`](assignment/) | The official case study. On your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`research/dataset-study/scripts/`](research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
+| `.github/workflows/` | The continuous integration job |
 
-## Start here
+## Getting started
 
-1. [`assignment/README.md`](assignment/README.md): what the organisers provided and which source wins when two disagree.
-2. [`docs/proposal/proposal.md`](docs/proposal/proposal.md): the solution proposal. A Vietnamese summary is in [`tom-tat-de-xuat.md`](docs/proposal/tom-tat-de-xuat.md).
-3. [`docs/research/README.md`](docs/research/README.md): the index of the study notes, in reading order.
-4. [`docs/team/README.md`](docs/team/README.md): the team's working guide and task sheets, in Vietnamese.
+**Prerequisites**
 
-## Putting the dataset in place
+- [uv](https://docs.astral.sh/uv/), which manages the Python environment. It installs Python 3.12.16, the version pinned in `backend/.python-version`, when it is missing.
+- Node.js with npm, which runs the project's scripts and the web app. Nothing pins the Node or uv version on your machine; the continuous integration job uses Node 24 and uv 0.13.6.
 
-The data package is not committed to this repository. Each person places their own copy:
+**Install**
+
+```bash
+npm run setup   # uv sync for the backend, npm ci for the web app
+```
+
+**Put the data package in place.** The package is not committed. Each person places a copy:
 
 1. Get `H4B S1_Round 2_Topic 2_dataset.zip` from the organisers.
-2. Unzip it into `assignment/dataset/`, so that this file exists:
-   `assignment/dataset/ai-merchant-revenue-assurance/README.md`
+2. Unzip it into `assignment/dataset/`, so that `assignment/dataset/ai-merchant-revenue-assurance/README.md` exists.
 3. Check your copy against the checksums in [`assignment/README.md`](assignment/README.md).
 
-## Install and run the engine
+**Environment variables.** The `mra` commands and the API read a `.env` file at the repository root at start-up when there is one; a variable already set in the environment wins over the file. `npm test` is the exception: its test configuration blocks the file, so export `MRA_DATA_DIR` in the shell to run the data tests. To use the file, copy [`.env.example`](.env.example) to `.env` and fill it in. It is git-ignored: never commit it, and never paste a real value into an issue, a pull request or a chat.
 
-Needs [uv](https://docs.astral.sh/uv/) and Node.
+| Variable | Purpose |
+|---|---|
+| `MRA_DATA_DIR` | The folder of the organisers' data package, the one that holds `data/`, `reference/` and `practice_set/`. Use an absolute path: the tests start the command line from other folders, and a relative path breaks them |
+| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Nothing that exists today uses it |
+| `MRA_SESSION_SECRET` | Signs the API's sign-in cookie. See [Run the API](#run-the-api) |
 
-```bash
-npm run setup
-export MRA_DATA_DIR=<absolute path to the package folder>   # or pass --data <folder> to each command
-npm test          # data tests are skipped, with a notice, when the package is absent
-npm run lint
-npm run check     # first line: PRACTICE SET GATE: net 50 of 50, date 50 of 50
-uv run --project backend mra forecast --out <file>
-```
-
-`.npmrc` silences npm's own messages so that `npm run check` prints the gate line first; add `--loglevel=notice` to see them. The `mra` commands and the API read a `.env` file at the repository root when there is one (copy [`.env.example`](.env.example)); a variable already set in the environment wins over the file. The package folder is the one that holds `data/`, `reference/` and `practice_set/`. The project rules are in [`CLAUDE.md`](CLAUDE.md).
-
-## Assess every order
+To set the data folder for one shell, run this from the repository root:
 
 ```bash
-uv run --project backend mra assess --out <file>
+export MRA_DATA_DIR="$PWD/assignment/dataset/ai-merchant-revenue-assurance"
 ```
 
-Writes one row per order (merchant, order, primary code, difference type, entitlement, basis, money received, exposure, labels, always-review) and prints a summary by difference type and by implemented code, plus the counts of orders with a cause still pending and orders not yet assessed. Five catalogue codes are implemented: `IN_TRANSIT`, `COD_NOT_REMITTED`, `DUPLICATE_CAPTURE`, `STALE_FEE_SCHEDULE` and `ORDER_MAPPING_ERROR`. Bank lines are not classified in this run, so money received has no bank debit or matched transfer and the totals are not complete. `NONE` means no difference found by the implemented codes: book-only causes other than `STALE_FEE_SCHEDULE` are not checked yet.
+`mra forecast`, `mra check` and `mra assess` also accept `--data <folder>`. `mra serve` and `npm test` take no `--data` option.
+
+## Checks
+
+`.npmrc` silences npm's own messages so that `npm run check` prints its result first. Add `--loglevel=notice` to see them.
+
+```bash
+npm run lint                    # ruff check, ruff format check, mypy, ESLint and the TypeScript check
+env -u MRA_DATA_DIR npm test    # pytest over backend/tests, then Vitest over the web app; data tests skip with a notice
+MRA_DATA_DIR=<absolute path to the package folder> npm test   # the same with the data package: nothing skips
+npm run check                   # with the data package: the practice-set gate
+```
+
+`npm run check` needs the data package. Its first line is:
+
+```text
+PRACTICE SET GATE: net 50 of 50, date 50 of 50
+```
+
+Before a pull request, the author runs these and pastes that line into the description.
+
+### Assess every order
+
+```bash
+mkdir -p out
+uv run --project backend mra assess --out out/assess.csv
+```
+
+Writes one row per order (merchant, order, primary code, difference type, entitlement, basis, money received, exposure, labels, always-review) and prints a summary. On the organisers' data the summary reads:
+
+```text
+Run <id>: 2400 orders assessed
+By difference type:
+  DELAY: 220
+  LOSS: 181
+  EXCESS: 30
+  BOOKKEEPING: 156
+  NONE: 1813
+  NOT_ASSESSED: 0
+...
+Cause pending 0 orders
+Not assessed 0 orders
+Owed to merchants: VND 62,569,719
+Held for customers: VND 17,436,254
+```
+
+The summary also lists the orders and the exposure of each of the 21 codes, the labelled parts of the exposure, and the merchant-level lines (bank interest, bank fees, owner top-ups, period cost adjustments) that belong to no order.
+
+```bash
+uv run --project backend mra forecast --out out/forecast.csv
+```
+
+Writes one row per order: order, merchant, contractual net in VND, expected payout date, the reason when there is no figure, and any labels. It prints nothing. `out/` is git-ignored.
 
 ## Run the API
 
 ```bash
 npm run dev:api   # serves on http://127.0.0.1:8000 and reloads when the code changes
-npm start         # the same without reload
+npm start         # the same, without reload
 ```
 
-The routes answer under `/api`; the generated description of them is [`docs/api/openapi.json`](docs/api/openapi.json).
+The routes answer under `/api`. For example, `curl http://127.0.0.1:8000/api/meta` reports the data source: `"dataSource":"SAMPLE"` without `MRA_DATA_DIR`, `"dataSource":"ENGINE"` with it. An invalid data folder stops the start.
 
-- **Sample or engine.** Without `MRA_DATA_DIR` every route answers with sample data and `GET /api/meta` says `SAMPLE`. With `MRA_DATA_DIR` set to the package folder, the orders list and the order detail serve the engine's forecast for the signed-in merchant and `GET /api/meta` says `ENGINE`; the demo users are generated from the data. The other merchant routes still answer from the sample for now. An invalid folder stops the start.
-- **Sign-in is simulated.** Pick a seeded user from `GET /api/demo-users` and `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie (`mra_session`). `MRA_SESSION_SECRET` is the signing key; it has a fixed development default, so set your own value anywhere but on a development machine.
-- **The OpenAPI file.** After a change to the routes or models, run `npm run gen:api`: it rewrites `docs/api/openapi.json` and then the web app's types, `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
+- **Sample or engine.** Without `MRA_DATA_DIR`, every route answers with sample data. With it set, the orders list and the order detail serve the engine's forecast for the signed-in merchant, and the demo users are generated from the data. What every other route answers in engine mode is set out under [Limitations](#assumptions-and-limitations).
+- **Sign-in is simulated.** Pick a user from `GET /api/demo-users`, then `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie named `mra_session`. `MRA_SESSION_SECRET` is the signing key. It has a fixed development default, so set your own value anywhere but on a development machine.
+- **The API description and the types.** After a change to the routes or models, run `npm run gen:api`. It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
 
 ## Front end
 
-The web app is in `frontend/` (Vite, React, TypeScript, Tailwind). Sign-in is simulated: you pick one of the seeded demo users, no password. The screens are Vietnamese by default with an English switch.
+The web app is in `frontend/`. You sign in as one of the seeded demo users, with no password. A merchant user lands on the Orders screen; a bank user lands on `/bank`, a list of merchants. Screens are Vietnamese by default with an English switch.
 
 ```bash
-npm run setup                                # installs the API and the web app (npm ci in frontend/)
 npm run dev:api                              # terminal 1: the API on http://127.0.0.1:8000
 npm run dev:web                              # terminal 2: Vite on http://localhost:5173, proxying /api to the API
 npm --prefix frontend run dev:fixtures       # the web app with no API: it answers from local sample data
 npm run build                                # production build into frontend/dist
-npm run gen:api                              # rewrites docs/api/openapi.json and the types in frontend/src/api/schema.ts
 npm --prefix frontend test                   # Vitest and Testing Library, no server needed
 npm --prefix frontend run test:layout        # Playwright layout and accessibility checks in sample-data mode
 npm --prefix frontend run test:smoke         # Playwright end-to-end smoke against the real API
 ```
 
-The web app on the real API needs the two terminals above; without `MRA_DATA_DIR` the API serves sample data. The types the web app uses are generated from `docs/api/openapi.json`, so after a change to the API run `npm run gen:api`. A merchant user lands on the Orders screen; a bank user lands on `/bank`, a list of the merchants. `npm run lint` and `npm test` at the root include the front end.
+Set `MRA_DATA_DIR` before `npm run dev:api` to see real orders.
 
-`test:layout` and `test:smoke` drive headless Chromium themselves and need the Playwright Chromium build (`npx playwright install chromium` in `frontend/` if it is not on the machine). `test:smoke` starts the API on port 8000 and the web app on port 5173 (free them first). It runs in sample mode, or against the engine when `MRA_DATA_DIR` is set in the environment or in the root `.env`. It signs in as a merchant user and as a bank user, allows a `401` on `GET /api/session`, the visitor's session check, and fails on any other answer of 4xx or 5xx. CI runs `test:smoke` on every pull request.
+`test:layout` and `test:smoke` drive headless Chromium and need the Playwright Chromium build: `npx playwright install chromium` in `frontend/`, or `npx playwright install --with-deps chromium` on a fresh Linux machine, which is what CI runs. Both start their own servers on port 5173 (`test:smoke` also on 8000) and fail if the port is taken, so free the ports first. `test:smoke` runs against the engine when `MRA_DATA_DIR` is set; CI runs it in sample mode because CI has no data. It signs in as a merchant user and as a bank user, and fails on any answer of 4xx or 5xx except the `401` the visitor's session check returns. With real data the bank page must show its empty list.
 
-## Workflow store
+## Verify the audit trail
 
-Proposals, approvals, determinations, consent and the audit trail live in one SQLite file, `var/mra.sqlite3` by default or the path in `MRA_DB_PATH`. The file is git-ignored. To check that the audit trail has not been altered:
+Proposals, approvals, determinations, consent and the audit trail live in one SQLite file, `var/mra.sqlite3` by default or the path in `MRA_DB_PATH`. The file is git-ignored. Nothing in the product writes it today: only the tests do, until the API is wired to the store. The check below is shown for when it is, and today it prints `no workflow database at var/mra.sqlite3`.
 
 ```bash
 uv run --project backend mra audit verify   # add --db PATH to check another file
@@ -105,12 +210,167 @@ It reads the file without changing it and prints one line:
 - `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>`, or `AUDIT CHAIN OK: 0 events, no head` (exit 0);
 - with `--expect <sequence>:<hash>`, a head recorded earlier: `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>, expected <sequence>:<hash> found` (exit 0), or `AUDIT CHAIN BROKEN at sequence <s>:` with `the trail was cut` or `the trail was rewritten` (exit 1);
 - `AUDIT CHAIN BROKEN at sequence <s>: <reason>`, or `AUDIT CHAIN BROKEN: <reason>` when a protecting trigger is missing or altered (exit 1);
-- `no workflow database at <path>`, `not a workflow database: <path>` or `workflow database cannot be read now: <path>` when the file is locked or busy (exit 2).
+- `no workflow database at <path>`, `not a workflow database: <path>` or `workflow database cannot be read now: <path>` when the file is missing, is not a workflow database or is locked or busy (exit 2);
+- a usage error, with no check, when the `--expect` value is malformed (exit 2).
 
-Write the printed head down outside the database; every exported pack also carries one. With `--expect`, a change or removal of any event up to that head is detected. Events written after the last recorded head are protected by the triggers only: the chain has no key, so a person with write access to the file can rewrite them undetected.
+Write the printed head down outside the database. A pack exported by the workflow store carries one too; the API's export does not use the store yet, and its pack has no head. With `--expect`, a change or removal of any event up to that head is detected. Events written after the last recorded head are protected by the triggers only: the chain has no key, so a person with write access to the file can rewrite them undetected.
 
-## Working agreement
+## Testing
 
-- **Branches:** GitFlow. `develop` is the integration branch and `main` holds released code only. Work lands in `develop` through pull requests. A task that is on the team's BuildToLaunch board uses the branch name the board gives it, so the board follows the pull request; other work uses `feature/<short-slug>`. See [`docs/research/07-buildtolaunch.md`](docs/research/07-buildtolaunch.md).
+Run the commands under [Checks](#checks). On this tree, without the data package, backend 1869 passed and 237 skipped, front end 309 passed; with it, backend 2106 passed, front end 309 passed. The skipped tests are those that need the organisers' data, and each skips with a notice.
+
+**What the suites cover**
+
+| Suite | Covers |
+|---|---|
+| `backend/tests/core/` | Calendar and cut-off edges, whole-VND arithmetic, rule parameters, the data loader, the forecast, matching, every cause and its sizing, bank lines, the payout window, the clean-shape rule for matched orders, the mini data set, the command line and the repository's own rules |
+| `backend/tests/workflow/` | The workflow store: proposals and their states, two different named approvers, determinations, consent, merchant scoping, the audit trail, its hash chain and its tamper checks |
+| `backend/tests/api/` | Every route and its errors, response conventions, sign-in and the cookie, merchant isolation, no personal data in responses, the engine behind the Orders routes, the rules behind the 409 answers, and the match between the committed OpenAPI file and the code |
+| `frontend/src/`, `frontend/e2e/`, `frontend/e2e-smoke/` | Component and behaviour tests of the web app, layout and accessibility checks, and the end-to-end smoke against the real API |
+
+### The four demonstration situations and the edge case
+
+The case fixes three orders and asks for a fourth of the team's choice. Each entry gives the records that decide it, what the rule engine reports today, why that is right, and how to see it. The orders are found by the general rules: no product code names them. The records and the arithmetic in full are in [`docs/research/04-demo-situations.md`](docs/research/04-demo-situations.md).
+
+To see an entry, set `MRA_DATA_DIR` to the absolute path of the data package and run its named test, or read the order's line in the assessment file:
+
+```bash
+uv run --project backend pytest backend/tests/core/test_assess_data.py -k <test keyword>
+mkdir -p out && uv run --project backend mra assess --out out/assess.csv
+grep ORD-00047 out/assess.csv
+```
+
+**1. Money at risk: ORD-00047, merchant MCH-018.** Test keyword `assess_ac7_money_at_risk`.
+
+- Records: a cash-on-delivery order placed on 2 September 2026, a holiday in the sandbox calendar, and delivered on 3 September. The carrier `JNT` collected VND 436,000 and the shipment's remittance is still `pending`; there is no payout line and no bank credit. The contract allows 7 business days and a carrier fee of 150 bps plus VND 11,000.
+- Finding: `COD_NOT_REMITTED`, a loss of VND 418,460.
+- Why it is right: the holiday moves the base day to Thursday 3 September, so the expected date is Monday 14 September 2026, the same date as the shipment's expected remittance. Grace ends on 15 September, before the cut-off of 2 December, so the money is 79 days past its expected date. The loss is the net after the carrier fee (411,000 + 25,000 − 17,540 = 418,460), not the full collection of 436,000.
+
+**2. Customer money: ORD-00373, merchant MCH-011.** Test keyword `assess_ac7_customer_money`.
+
+- Records: two successful `VNPAY` captures of VND 931,000, three minutes apart on 14 September 2026; one settlement dated 15 September paid both (VND 1,845,614 received); no refund; the books show one receipt. The contract is 88 bps with a payout the next business day.
+- Finding: `DUPLICATE_CAPTURE`, an excess. The merchant holds VND 922,807 more than it is entitled to, so the exposure is −922,807.
+- Why it is right: the contractual net of one sale is 916,000 + 15,000 − 8,193 = 922,807 (the fee is 931,000 × 88 bps, rounded to 8,193), and twice that arrived on the expected day. The customer was charged 931,000 and is owed that amount; a full refund costs the merchant the 8,193 fee on the second capture unless the provider returns it.
+
+**3. No loss, no chase: ORD-02186, merchant MCH-018.** Test keyword `assess_ac7_no_loss_no_chase`.
+
+- Records: a cash-on-delivery order placed on Saturday 21 November 2026 at 18:58 and delivered on 22 November. The carrier `GHTK` collected VND 134,000, the remittance is `pending`, and there is no payout. It has the same surface as the first situation.
+- Finding: `IN_TRANSIT`, a delay with exposure 0: no loss and no action.
+- Why it is right: the order was placed on a Saturday, so the base day is Monday 23 November and seven business days later is Wednesday 2 December 2026. Grace ends on 3 December and the cut-off date, 2 December, is not past it, so the order is inside its window. The net of VND 120,990 (119,000 + 15,000 − 13,010) is expected, not lost. Only the date rule separates this order from the first.
+
+**4. Books wrong, money right (the team's choice): ORD-02095, merchant MCH-030.** Test keyword `assess_ac7_bookkeeping_stale_fee`.
+
+- Records: a `MOMO` payment on the own-website channel of a household business. The payout fee is 150 bps of the amount, the contract rate in force since 15 October 2026; the books recorded the superseded rate of 110 bps.
+- Finding: `STALE_FEE_SCHEDULE`, bookkeeping. Entitlement and money received are both VND 1,652,830, the exposure is 0, and the books differ from the money by VND 6,712 (a fee of 25,170 against 18,458 booked).
+- Why it is right: the provider charged what the contract in force allows, so there is nothing to claim; the books used an old rate, so the correction is internal. The expected payout date is 18 November 2026.
+
+**Edge case: two identifiers disagree, ORD-01482 and ORD-01483, merchant MCH-031.** Test keyword `assess_ac7_the_pair`.
+
+- Records: one `MOMO` payment of VND 1,918,000. The gateway's order reference and the payout line name ORD-01483; the merchant's own system links it to ORD-01482. Both orders are delivered, for the same amount.
+- Finding: `ORDER_MAPPING_ERROR`: one finding spanning both orders, labelled `CONFLICTING_EVIDENCE` and always sent to a person. The exposure of VND 1,918,000 sits provisionally on ORD-01482, the order the merchant's system links, and ORD-01483 shows 0. The link follows the gateway reference.
+- Why it is right: the bank received one payment and one delivered sale of VND 1,918,000 is unpaid, whichever reading is correct. The evidence contradicts itself, so a person decides, and nothing goes to either customer until they do.
+
+The assessment file shows the code, the difference type, the entitlement, the money received, the exposure, the labels and the always-review flag of each order. It does not show the book difference of VND 6,712 or that the two orders of the pair share one finding; the tests above check both.
+
+The proposed action and the approval path for each situation (a claim to the carrier with one approver; a refund and a book entry with two; no action; an internal book correction with two; a determination by a person first, then a book correction with two) are the design in section 8.4 of [`docs/proposal/architecture.md`](docs/proposal/architecture.md). The action policy is in progress, so no test checks them yet. The workflow store already enforces two rules that these situations rely on. On a mis-linked pair, a proposal addressed to a customer is refused (`DETERMINATION_REQUIRED`) until a person records a determination, and any other proposal on the pair is held (`NEEDS_DETERMINATION`) until then. A two-approval proposal needs two different named people (`backend/tests/workflow/test_ac_determinations.py`, `test_ac_approvals.py`).
+
+### The two merchant views
+
+The case asks for the merchant view and the channel recommendation, with the VPBank alternative, for MCH-018 and MCH-011. They are still to build. No test covers them: the measures and recommendation routes return sample data, and nothing computes measures per channel from the organisers' data yet.
+
+### Edge cases covered by tests today
+
+- **Calendar:** the 2 September holiday, weekends, a start exactly at the cut-off hour and one second before, cut-off hours 15 and 24, an SLA of 0 and 7 days, the last overdue day and the first day inside grace (`backend/tests/core/test_ac_calendar.py`).
+- **Payout window:** an order paid in full inside its window is matched; money received above what is owed is an excess at once; a short payout inside the window is in transit for the part still due, and outside it is a loss (`backend/tests/core/test_ac_causes_window.py`).
+- **Matched means clean:** an order is matched only with one of three clean shapes, and a situation the catalogue does not name goes to a person (`backend/tests/core/test_clean_shape.py`, `test_ac_causes_matrix.py`).
+- **Approvals and the audit trail:** the same person cannot give both approvals; a repeated approval is refused; the audit trail refuses update and delete and, against a recorded head, detects a cut or rewritten trail (`backend/tests/workflow/test_ac_approvals.py`, `test_ac_audit.py`, `test_ac_anchor.py`).
+
+## Assumptions and limitations
+
+**Assumptions**
+
+- The binding rules of the case's Appendix A and the contract file in the data package are taken as given. They decide what a merchant is entitled to and when.
+- Where those rules are silent, the team's own rule choices stand. They are in section 8 of [`docs/proposal/proposal.md`](docs/proposal/proposal.md) and section 5 of [`docs/brd/brd.md`](docs/brd/brd.md). Section 6.5 of the BRD lists every assumption.
+- The 4 card orders whose rail matches neither contract fee are priced on the domestic rail (VND 85,128 of exposure), and the figure carries the label `ASSUMED_CARD_RAIL`.
+- The team's readings of the rules the case leaves open stand until the organisers answer.
+- The data package is synthetic. It shows how the product behaves, not the size of the market or how merchants behave. VPBank fees and settlement times are not in it, so any VPBank figure carries a dated source or an "assumption" label.
+
+**Limitations of the engine.** Five situations lie outside the organisers' data. None occurs in the 2,400 orders, and each sends the order to a person, who is asked to look, so the order is never called matched:
+
+1. A partial payment refunded in full on a returned or cancelled order shows a loss of about 30% of the payable, because the entitlement is priced on the full payable.
+2. A delivered order whose completed refund has not yet come off a payout is typed bookkeeping, although its money and its books are right.
+3. A cancelled order whose completed refund has not yet been deducted shows an excess until the provider deducts it.
+4. An order fully explained by a finding whose amount comes from the forecast goes to a person when the entitlement differs from the forecast, for example a duplicate capture on an order with a late-delivery penalty.
+5. A payout recorded with no bank credit yet shows as an unexplained shortfall and sends its orders to a person, although the money may only be on its way.
+
+**Limitations of the API and the web app**
+
+- In engine mode only the orders list and the order detail answer from the engine. Every other merchant route (the overview, measures, the recommendation, findings, proposals, consent, audit events) answers with sample content under the real merchant id, so a figure on any of them is not that merchant's real figure.
+- The write routes (consent, approvals, determinations, the investigation request and export) answer with what the change would produce and store nothing. A consent grant answers `201` with `GRANTED`, and the next read still says `NOT_ASKED`.
+- With real data a bank user's merchant list is always empty and the bank summary always answers `403 CONSENT_REQUIRED`, because no merchant has consented and consent is not stored yet.
+- The web app has the sign-in, the Orders screen and the bank user's list. Its other screens show an unavailable page, and its interface is being redesigned.
+- Sign-in is simulated (see [Run the API](#run-the-api)).
+
+**Limitations of the whole**
+
+- No AI runs today. The agent and its checker are still to build, and the engine and the API use rules only.
+- The audit trail has no key: see [Verify the audit trail](#verify-the-audit-trail) for what it does and does not detect.
+- Every integration with a bank, provider, marketplace or carrier is simulated from the organisers' data package, the only data the product reads.
+- Nothing is executed. An approved action is designed to end as an exported document.
+- Uploading a bank statement file is not part of this round (decision D-30).
+- The product runs locally and is not deployed.
+
+## How we work
+
+- **Branches:** GitFlow. `develop` integrates and `main` holds releases. Work lands in `develop` through pull requests. A task on the team's BuildToLaunch board uses the branch name the board gives it; other work uses `feature/<short-slug>`.
+- **Review:** the fullstack engineer reviews and merges every pull request into `develop` once the automated checks pass (decision D-31).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), for example `docs(research): add payout rule notes`.
-- **Numbers:** every figure in a document must be reproducible from the data package or carry a dated outside source.
+- **Tasks:** GitHub issues, each with a role label (`role: pm`, `role: ba`, `role: product`, `role: eng-fs`, `role: eng-ai`) and a type, and the same tasks on the BuildToLaunch board. See [`docs/research/07-buildtolaunch.md`](docs/research/07-buildtolaunch.md).
+- **Milestones:** 17 December, the four situations end to end without AI; 18 December, the same with AI; 19 December, every order classified (reached on 15 December, in pull request 31); 20 December, features and figures frozen; 21 December, the submission commit; 23 December, submission.
+- **Numbers:** every figure in a document is reproducible from the data package or carries a dated outside source.
+
+## Where to read more
+
+| Document | What it holds |
+|---|---|
+| [`assignment/README.md`](assignment/README.md) and the [case PDF](assignment/H4B%20S1_Round%202_Topic%202_Case.pdf) | The organisers' material, which source wins when two disagree, and checksums |
+| [`docs/proposal/proposal.md`](docs/proposal/proposal.md) | The solution proposal: what we build, for whom, how the AI is used, rules, the business case and the plan to the deadline |
+| [`docs/proposal/tom-tat-de-xuat.md`](docs/proposal/tom-tat-de-xuat.md) | A Vietnamese summary of the proposal |
+| Team product proposal, in [`docs/proposal/`](docs/proposal/) (the file ending `-de-xuat-nhom.md`) | The customer, users, problem and solution the team agreed on 14 December 2026, in Vietnamese. It wins over the solution proposal where the two differ on the product |
+| [`docs/proposal/architecture.md`](docs/proposal/architecture.md) | The detailed design: modules, pipeline, agent, approvals and audit, interfaces, testing |
+| [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | The agent's request shape and output contracts |
+| [`docs/brd/brd.md`](docs/brd/brd.md) | The business requirements document, first draft |
+| [`docs/requirements/rtm.md`](docs/requirements/rtm.md) | The requirements traceability matrix, version 1: each requirement of Part B of the case traced to the BRD, features, screens or routes, tests, state and owner, with the gaps found while tracing |
+| [`docs/requirements/use-cases.md`](docs/requirements/use-cases.md) | Use cases and user stories, version 1: eleven use cases with acceptance criteria, including "No action, wait" (UC-07, ORD-02186) |
+| [`docs/research/README.md`](docs/research/README.md) | Index of research notes 01 to 11: the assignment, the data, the payout rules, the demonstration situations, the dataset study, the market |
+| [`docs/research/06-decisions.md`](docs/research/06-decisions.md) | The decision log |
+| [`docs/diagrams/README.md`](docs/diagrams/README.md) | The As-Is and To-Be flows, the sequence diagram and the system overview, with slide cuts and the export script |
+| [`docs/business/financial-model.md`](docs/business/financial-model.md) | The financial model, with the workbook beside it |
+| [`docs/business/slide-storyline.md`](docs/business/slide-storyline.md) | The ten-slide storyline for the project overview |
+| [`docs/business/vpbank-terms.md`](docs/business/vpbank-terms.md) | VPBank's published acceptance terms and the ones it does not publish |
+| [`docs/api/openapi.json`](docs/api/openapi.json) | The API description, generated from the code |
+| [`docs/team/README.md`](docs/team/README.md) | The team's working guide, in Vietnamese, with the backlog and each role's task sheet in [`docs/team/tasks/`](docs/team/tasks/) |
+
+## Deliverables
+
+The 11 deliverables of the case. All are required.
+
+| No. | Deliverable | Where it is | State today |
+|---|---|---|---|
+| 1 | Project Overview (.pptx, at most 10 slides) | [`docs/business/slide-storyline.md`](docs/business/slide-storyline.md) | Storyline written; the slides are in preparation |
+| 2 | BRD (.docx) | [`docs/brd/brd.md`](docs/brd/brd.md) | Markdown draft; .docx at assembly |
+| 3 | Business Flow Diagram, As-Is and To-Be | [`docs/diagrams/`](docs/diagrams/) | Drawn; review and placement in the documents to come |
+| 4 | Use Cases and User Stories | [`docs/requirements/use-cases.md`](docs/requirements/use-cases.md) | First version, to be completed by the business analyst |
+| 5 | Wireframe or UI Mockup | Not in the repository yet | In preparation |
+| 6 | Sequence Diagram | [`docs/diagrams/`](docs/diagrams/) | Drawn; review and placement in the documents to come |
+| 7 | API Specification | [`docs/api/openapi.json`](docs/api/openapi.json) | Contract generated from the code; written specification due 20 December |
+| 8 | Prompt Engineering Document | Contracts in [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | The document follows the agent, which is still to build |
+| 9 | Source code (GitHub) | This repository | In progress |
+| 10 | README | This file | Written; the merchant views are added to Testing when they run |
+| 11 | Video Demo (3 to 5 minutes) | Not in the repository yet | Planned for the submission commit |
+
+The requirements traceability matrix, [`docs/requirements/rtm.md`](docs/requirements/rtm.md), traces each of these deliverables to its evidence.
+
+## Data and privacy
+
+The data package is not committed. It holds buyers' names, phone numbers and addresses. The loader does not load those columns, and it keeps no clear value of the bank-line text it reads, so none of it reaches an output, a log or a prompt.
