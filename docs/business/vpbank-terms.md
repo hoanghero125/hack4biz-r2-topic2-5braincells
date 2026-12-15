@@ -1,0 +1,72 @@
+# VPBank acceptance terms
+
+`vpbank-terms.csv` lists VPBank's payment-acceptance fees as research note 09 (Q8) records them, and the terms VPBank does not publish, which the product has to assume. The product's VPBank alternative (Proposal §10) reads its figures from here. Its columns follow the design, Architecture §7.3, exactly. The sandbox contracts' fees never appear in this table.
+
+All values come from note 09 and, for T20, note 11 through BRD M22, with the sources listed in `docs/research/09-market-research-sources.csv` and `docs/research/11-market-sme-multichannel-sources.csv`, as read on 10 and 15 December 2026. A fee VPBank changed after that would not show here.
+
+## File format
+
+UTF-8 without a byte-order mark, comma-separated, one header row, one figure per row, no rows after the data. Fields that contain a comma are in double quotes. The value columns hold plain integers with no thousands separators; amounts written inside the `note` text carry separators for reading. Dates are `YYYY-MM-DD`. An empty cell means the column has no value for that row.
+
+## Columns
+
+In the order of Architecture §7.3:
+
+| Column | Meaning | Values in this file |
+|---|---|---|
+| `term_id` | Identifier of the row | `T01` to `T20`, unique |
+| `service` | Which VPBank service | MerchantQR, POS and softPOS, POS, softPOS, EcomPay, Any service. VietQR Pay and VietQR Global are products of MerchantQR, as Architecture §7.2, note 09 and the case group them, so they appear in `applies_to` |
+| `term_type` | What kind of term the row holds | One of the six §7.3 names: `percentage fee`, `fee per transaction`, `monthly fee`, `settlement time`, `eligibility`, `reconciliation data` |
+| `applies_to` | Channel, method, and card type and place of issue the figure applies to | Text: the channel or method, then a semicolon, then the product, card or item. The channel words come from Architecture §7.2 ("card at the counter", "on the website") |
+| `value_min`, `value_max` | The figure. A single figure has the same minimum and maximum; a published range keeps both ends in one row | Integers in the unit of the row; empty where VPBank publishes no figure |
+| `unit` | Unit of the value | One of the four §7.3 names: `basis points` (70 = 0.7%), `VND`, `business days`, `text` |
+| `waived_at_monthly_turnover_vnd` | For a monthly fee, the monthly turnover at which the schedule waives it | Integer VND on the three waived monthly fees; empty otherwise |
+| `status` | `published`: VPBank publishes the figure. `assumption`: VPBank publishes no figure or statement that settles the term | `published` or `assumption` |
+| `source_title`, `source_url`, `effective_date`, `retrieved_on` | The source. Required when the status is `published` | Filled on every published row; on assumed rows only `retrieved_on` is filled, the date the pages were last checked (2026-12-10 for T18; 2026-12-15 for T19 and T20, which also rest on N30 and N31 from note 11) |
+| `note` | For example "excludes VAT" | Source ids, VAT, the waiver period, the promotions caveat, and for an assumed row the reason |
+
+Every fee excludes VAT. Every published row comes from the schedule effective 1 August 2026 (S27, a PDF on VPBank's site; the notice of 24 July 2026 is S28), the date PD-09 requires. `source_title` uses the title Architecture §7.3 gives the schedule, "Biểu phí các dịch vụ thanh toán chấp nhận thẻ", which is also the PDF's file name. Note 09's source list records it as "Bieu phi dich vu chap nhan thanh toan cua VPBank (image PDF, read visually)".
+
+**Ranges.** Seven rows hold a published range (T03, T04, T06, T07, T14, T15, T16), for example 120 to 220 basis points for an international-scheme card issued in Vietnam at a POS. A comparison uses both ends and never a midpoint (BRD R-42).
+
+**Waivers.** Note 09 says the POS rental is "waived at 60m turnover" and the softPOS maintenance at 100m, without stating the period. The design (Architecture §7.3) and BRD R-42 read both as monthly turnover, so the values sit in `waived_at_monthly_turnover_vnd`, and each row's note says the source does not state the period.
+
+**Promotions.** The fee notice (S28, note 09 Q8) says promotions waive or reduce MerchantQR and Tap2Phone fees, without a figure. The note of every MerchantQR row (T01 to T04) says so; those figures are the schedule outside promotions. The source says nothing about POS card fees or POS rental, so T08 and T09 carry no caveat. The notes of T05 to T07 (POS and softPOS card fees) and T10 (softPOS maintenance) say the caveat applies only if Tap2Phone is the bank's softPOS service, which the repository does not say.
+
+## Rows
+
+20 rows: 17 published, 3 assumption.
+
+The published rows cover MerchantQR (VietQR Pay 0.3%, VietQR Global 0.6%, QR payment with international cards), POS and softPOS (card fees, POS rental and softPOS maintenance with their waivers) and EcomPay (card fees, gateway fees per transaction, monthly gateway fees). EcomPay's domestic gateway has no monthly fee; the schedule says so, and T13 holds it as a figure of 0 VND.
+
+## Assumed rows, and why
+
+| Row | Why it is assumed |
+|---|---|
+| T18, Any service, settlement time | No VPBank page opened states one (S21, S22, S27, S33). Only a press article (S25) says MerchantQR money arrives "near real time". Treated as unknown (BRD A-01). The value is empty |
+| T19, Any service, reconciliation data | VPBank advertises real-time reconciliation against its own accounts inside its own apps (Shop Thịnh Vượng Pro, BRD M46, N30), QR revenue by product, shift or store in Shop Thinh Vuong (S23), and a Merchant Zone Portal for MerchantQR (press, S25), but describes no settlement file, API or reference code (S21, S22, S33). The product assumes VPBank provides reconciliation data (BRD A-03). The value is empty |
+| T20, MerchantQR, eligibility of a QR per order whose order reference returns in a statement or file | VPBank's SME QR Payment page says dynamic QR can be created on NEOBiz (BRD M22, from note 11, N31; this corrects note 09, which found none). What it does not state is whether the QR carries an order reference that comes back in a statement or file. The product assumes it, in the words of BRD A-02: "A VPBank QR can be issued per order, paid at delivery, and carries an order reference that comes back in a statement or settlement file, so the payment matches its order on arrival." The value is empty |
+
+An assumed row never moves VPBank up a ranking: options are ranked on contract and published figures only (BRD R-42).
+
+## Columns left empty because the notes give no value
+
+- `value_min` and `value_max` on the three assumed rows: VPBank publishes no settlement time, no reconciliation file, and nothing on whether its QR carries an order reference back.
+- `source_title`, `source_url` and `effective_date` on the assumed rows: there is no source that states the term. The pages checked are named in each row's note.
+- `waived_at_monthly_turnover_vnd` on every row except T08, T09 and T10: note 09 records no other waiver.
+
+## Facts kept here, not in the table
+
+- The promotions statement of the fee notice (S28) is not a row of its own: it has no figure, and none of the six term types fits it. It is carried in the notes of T01 to T04, and conditionally in those of T05 to T07 and T10.
+- A press article (S25) reported a MerchantQR promotion of 0% domestic and 0.3% foreign until 26 November 2026. It has ended.
+- VPBank's "Zero Fee" programme for merchants registering for QR Payment in 2026 (N31, BRD M21) is in note 11, not note 09, and BRD §7.3 does not model it.
+- The settlement-time pages checked for each service: MerchantQR (S21, S25), POS (S22), EcomPay (S33). The table holds one settlement-time row for any service, as the design's example does, and names these sources in its note.
+
+## Open points for the loader
+
+Four format points belong to the AI and data engineer, who writes the loader, and are to be settled before 18 December. The file follows Architecture §7.3 as written until then.
+
+1. **File name and folder.** This file is `docs/business/vpbank-terms.csv`; the design places the loader's file at `backend/src/mra/reference/vpbank_terms.csv`. Options: (a) copy this file to the design's path and name when the loader is built, with a test that the two are identical; (b) move it there and keep only a pointer in `docs/business/`; (c) point the loader at `docs/business/` and change the design's path.
+2. **Case of `term_type` and `unit`.** The file uses §7.3's lowercase prose (`percentage fee`, `basis points`); the API uses upper snake case for enum values (Architecture §8.1). Options: (a) rewrite the two columns in upper snake case (`PERCENTAGE_FEE`, `BASIS_POINTS`) and update §7.3 to match; (b) keep the prose and map it to enums in the loader; (c) keep the prose in both the file and the API.
+3. **`applies_to` as free text.** "Card at the counter; domestic debit card" can be read by a person but cannot be matched to a rail by the re-pricing code. Options: (a) split it into structured columns (for example channel, method, card type, place of issue) and update §7.3; (b) keep one column with a fixed vocabulary that the loader parses; (c) keep the free text and add a mapping from each `term_id` to its rail in the loader.
+4. **Empty values on the `text` and unknown rows (T18, T19, T20).** §7.3's example shows "Not published by VPBank" as their value, while the file leaves `value_min` and `value_max` empty. Options: (a) keep them empty and have the loader read empty as "not published"; (b) write "Not published by VPBank" in both value columns, as §7.3's example shows; (c) use a fixed marker such as `NOT_PUBLISHED`.
