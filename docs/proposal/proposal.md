@@ -1,6 +1,6 @@
 # Proposal: Tiền Về, an AI revenue assurance agent for multi-channel SME retailers
 
-Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5braincells. Version 2, 14 December 2026 (version 1: 10 December 2026). Updated 15 December 2026: the deterministic engine moves to the fullstack engineer, the build goes situation by situation, the BRD starts from a full draft, and the market evidence for the agreed customer is in research note 11.
+Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Version 2, 14 December 2026 (version 1: 10 December 2026). Updated 15 December 2026: the deterministic engine moves to the fullstack engineer, the build goes situation by situation, the BRD starts from a full draft, and the market evidence for the agreed customer is in research note 11. Corrected in place on 15 December 2026: the team's name in this line, and the survey in section 4, which is of 435 Australian SME decision-makers.
 
 Tiền Về: an AI-powered collection assurance service for multi-channel SME retailers.
 
@@ -14,6 +14,15 @@ Working product name: **Tiền Về** ("has the money come in?"), the question e
 - Every choice is stated as a decision with its reason and the alternatives. The proposal is agreed (the product on 14 December). The Appendix A engine is built; the rest is being built.
 - Facts come from four places and are kept apart: the case, the data package, dated market research, and our own assumptions. Each claim says which.
 - The detail behind each section is in the research notes under `docs/research/`.
+- This version is a dated record and is not otherwise rewritten. These points have since been corrected or added to in later documents, and the later document wins:
+  - Sections 4 and 10, a QR code per order at the bank: VPBank NEOBiz creates dynamic QR, and what is not published is whether the order reference comes back with the credit (BRD market row M22, research note 11, architecture 7.2).
+  - Section 7, the checker: the proposal lists six grounds for rejection; architecture 4.7 defines 11 checker rules.
+  - Section 8, rule 12, the transfer-matching window: the proposal says 0 to 2 days; the window is 0 to 3 days after the payment was started, because the observed delay is 0 to 2 days and the measured result decides (BRD R-15; parameter `transfer_match_window_days` in `core/params.py`).
+  - Section 11, a request outside the signed-in user's scope: the proposal says "not found"; for another merchant's data the interface answers `403 FORBIDDEN_MERCHANT`, and for another merchant's order `404 NOT_FOUND` (architecture 8.1, test T10).
+  - Section 11, "No rule reads a description": two narrow exceptions exist. The first reads a description's text: a chargeback's bank-line text may only choose among the shortlist the structured fields give, and such a tie always goes to a person. The second compares order ids: a cash day's shortage is shown on one order by the data package's reporting convention, which breaks a tie on the largest order id, and that order is labelled `REPORTING_CONVENTION` (BRD section 5.1, note under the table; architecture 3.4 and 3.6).
+  - Section 12, the bank's 2026 "Zero Fee" QR programme: it is in BRD section 7.3 and not in this proposal.
+  - Section 16, D-29: its five-code precedence list is superseded; `primary_precedence` in `core/params.py` lists all 21 cause codes (decisions D-29 and D-39 in `docs/research/06-decisions.md`, architecture 3.2, BRD R-20).
+  - "Words used here" and section 7, the count of cause codes: the proposal says 22 cause codes; the catalogue has 22 codes, of which 21 are causes and one is `NONE` (BRD BR-12).
 
 ## Words used here
 
@@ -107,7 +116,7 @@ Source: desk research on 10 December 2026, 65 sources of which 18 are official o
 - **Nobody has sized own-store sellers.** The bounds are loose: e-commerce projected at about USD 31 billion for 2025, 650,000 video-commerce sellers, and sales-software vendors claiming 230,000 to 300,000 users each.
 - **Multi-channel SME retailers are not counted, and their reconciliation time is not measured.** No source in notes 09 or 11 does either, and how many of VPBank's SME customers are multi-channel retailers is unknown. A ceiling for the segment can be stated, not a size (research note 11; BRD section 1.3).
 - **COD's share cannot be pinned down.** Published figures run from 16% to over 80% and do not measure the same thing.
-- **No Vietnamese study measures reconciliation time or leakage.** The organisers' default of 6 hours a week per merchant is supported by one Australian, vendor-sponsored survey of 435 businesses, which counts accounting and reconciliation together, and is contradicted by nothing.
+- **No Vietnamese study measures reconciliation time or leakage.** The organisers' default of 6 hours a week per merchant is supported by one vendor-sponsored survey of 435 Australian SME decision-makers, which counts accounting and reconciliation together, and is contradicted by nothing.
 - **We did not find settlement times, reconciliation files or a per-order QR on VPBank's pages.** Anything we say about those is an assumption and will be labelled. We also found no public figure for how many merchants use VPBank's acceptance services.
 - **How the personal-data rules apply to a model provider is our reading, not a settled point.** The Personal Data Protection Law (91/2025/QH15, in force 1 January 2026) is confirmed. Its decree (356/2025/ND-CP) was read only in two law-firm summaries. On that reading, sending buyer data to a model provider is a transfer to a third party that needs an agreement with the recipient, and a transfer abroad needs an impact assessment. The exemptions for household businesses and micro-enterprises do not cover anyone who processes sensitive personal data, sells data-processing services or reaches 100,000 data subjects. We found no rule specific to language models. Masking buyer data before any prompt is our answer either way.
 - **One widely reported rule could not be confirmed.** Press reports say that from 1 March 2026 a household business's bank account must carry its registered name (Circular 25/2025/TT-NHNN). We could not read the circular itself, so we do not rely on it.
