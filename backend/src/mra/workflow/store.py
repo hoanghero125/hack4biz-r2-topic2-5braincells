@@ -12,7 +12,16 @@ from types import TracebackType
 from typing import Self
 
 from mra.workflow.audit import Row, check_chain, query_rows
-from mra.workflow.db import SCHEMA, canonical_json, default_db_path, sha256_hex
+from mra.workflow.db import (
+    MAX_JSON_DEPTH,
+    MAX_JSON_INT,
+    MAX_SNAPSHOT_DEPTH,
+    SCHEMA,
+    canonical_json,
+    default_db_path,
+    json_value_problem,
+    sha256_hex,
+)
 from mra.workflow.errors import (
     AlreadyDecided,
     DeterminationRequired,
@@ -82,7 +91,7 @@ def _iso(moment: datetime) -> str:
 
 
 def _is_money(value: object) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_JSON_INT
 
 
 def _merchant(value: object) -> None:
@@ -98,13 +107,17 @@ def _validate_new(new: NewProposal) -> None:
     if type(new.approvals_required) is not int or new.approvals_required not in (1, 2):
         raise InvalidInput("approvals_required must be 1 or 2")
     if not _is_money(new.action_amount_vnd):
-        raise InvalidInput("action_amount_vnd must be a whole number of VND, not negative")
+        raise InvalidInput(
+            f"action_amount_vnd must be a whole number of VND from 0 to {MAX_JSON_INT}"
+        )
     if not new.components:
         raise InvalidInput("components is empty")
     if len(set(new.finding_ids)) != len(new.finding_ids):
         raise InvalidInput("finding_ids has a duplicate")
     if any(not _is_money(c.amount_vnd) for c in new.components):
-        raise InvalidInput("a component amount must be a whole number of VND, not negative")
+        raise InvalidInput(
+            f"a component amount must be a whole number of VND from 0 to {MAX_JSON_INT}"
+        )
     if not new.approval_rule_text.strip():
         raise InvalidInput("approval_rule_text is empty")
     if new.approval_rule is ApprovalRule.SINGLE_APPROVAL and new.approvals_required != 1:
@@ -117,6 +130,9 @@ def _validate_new(new: NewProposal) -> None:
         raise InvalidInput("a change to the books needs two approvals")
     if not isinstance(new.finding_snapshot, dict):
         raise InvalidInput("finding_snapshot must be an object")
+    problem = json_value_problem(new.finding_snapshot, MAX_SNAPSHOT_DEPTH)
+    if problem is not None:
+        raise InvalidInput(f"finding_snapshot {problem}")
     try:
         canonical_json(new.finding_snapshot)
     except (TypeError, ValueError, RecursionError) as exc:
@@ -299,6 +315,9 @@ class WorkflowStore:
         subject_id: str,
         payload: dict[str, object],
     ) -> AuditEvent:
+        problem = json_value_problem(payload, MAX_JSON_DEPTH)
+        if problem is not None:
+            raise InvalidInput(f"payload {problem}")
         last = self._one("SELECT sequence, hash FROM audit_events ORDER BY sequence DESC LIMIT 1")
         sequence = 1 if last is None else int(last["sequence"]) + 1
         previous_hash = None if last is None else str(last["hash"])

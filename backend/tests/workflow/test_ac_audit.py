@@ -388,6 +388,10 @@ def test_ac8_an_unreadable_payload_is_reported_broken_at_its_sequence(
     report = store.verify_chain()
     assert report.ok is False
     assert report.first_bad_sequence == 2
+    if isinstance(payload, str) and payload.startswith("[" * 10):
+        assert report.reason is not None and "32" in report.reason  # the nesting limit is named
+    if isinstance(payload, bytes):
+        assert report.reason is not None and "not text" in report.reason
 
 
 # --- append_event takes only the event types meant for investigations, checks and advice -------

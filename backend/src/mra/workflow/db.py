@@ -22,6 +22,67 @@ def canonical_json(value: object) -> str:
     )
 
 
+# The snapshots and payloads the store writes are a few levels deep (an object holding lists of
+# objects), so 32 levels leave ample headroom. Both limits are far below any interpreter's own
+# recursion limit (about 1,000), so neither the JSON encoder nor the decoder ever reaches it and
+# the answer is the same on every interpreter.
+MAX_JSON_DEPTH = 32
+# A finding snapshot travels one level down, inside the payload of its creation event.
+MAX_SNAPSHOT_DEPTH = MAX_JSON_DEPTH - 1
+# SQLite's largest integer. Money and every integer in a snapshot or payload stay within it, so
+# the interpreter's own limit on converting long integers to text never decides.
+MAX_JSON_INT = 2**63 - 1
+MAX_JSON_INT_DIGITS = len(str(MAX_JSON_INT))  # 19
+
+
+def json_value_problem(value: object, depth_limit: int) -> str | None:
+    """What makes a value unfit to store, walked with a stack instead of recursion, or None.
+
+    A scalar is depth 0; a dict, list or tuple is 1 plus the deepest of its values. An integer
+    (a bool is not one) beyond MAX_JSON_INT either way is refused, dict keys included.
+    """
+    stack: list[tuple[object, int]] = [(value, 0)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, int) and not isinstance(item, bool) and abs(item) > MAX_JSON_INT:
+            return f"holds an integer beyond ±{MAX_JSON_INT}"
+        if isinstance(item, dict | list | tuple):
+            depth += 1
+            if depth > depth_limit:
+                return f"is nested deeper than {depth_limit} levels"
+            children = [*item.keys(), *item.values()] if isinstance(item, dict) else item
+            stack.extend((child, depth) for child in children)
+    return None
+
+
+def json_text_problem(text: str, depth_limit: int) -> str | None:
+    """What makes stored JSON text unfit to decode, read character by character, or None.
+
+    Text opening more than `depth_limit` levels is refused, so it never reaches the decoder.
+    Brackets inside strings do not count; a backslash escapes the character after it. The
+    length of integers is judged while decoding, in the audit check.
+    """
+    depth = 0
+    in_string = escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            if depth > depth_limit:
+                return f"nested deeper than {depth_limit} levels"
+        elif char in "]}":
+            depth -= 1
+    return None
+
+
 def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

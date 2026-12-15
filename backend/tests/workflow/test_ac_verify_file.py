@@ -141,6 +141,12 @@ def test_ac8_the_command_reports_an_unreadable_payload_at_its_sequence(
     assert code == 1
     assert re.search(r"AUDIT CHAIN BROKEN at sequence 2: \S", out), out
     assert "Traceback" not in out
+    if isinstance(payload, str) and payload.startswith("[" * 10):
+        assert report.reason is not None and "32" in report.reason  # the nesting limit is named
+        assert "32" in out
+    if isinstance(payload, bytes):
+        assert report.reason is not None and "not text" in report.reason
+        assert "not text" in out
 
 
 def test_ac8_the_good_file_is_unchanged_by_the_command(

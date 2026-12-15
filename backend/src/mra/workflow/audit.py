@@ -6,7 +6,15 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from mra.workflow.db import AUDIT_TRIGGER_SQL, canonical_json, normalised_sql, sha256_hex
+from mra.workflow.db import (
+    AUDIT_TRIGGER_SQL,
+    MAX_JSON_DEPTH,
+    MAX_JSON_INT_DIGITS,
+    canonical_json,
+    json_text_problem,
+    normalised_sql,
+    sha256_hex,
+)
 from mra.workflow.errors import DatabaseUnavailable, NotAWorkflowDatabase
 from mra.workflow.types import ChainHead, ChainReport
 
@@ -44,13 +52,36 @@ def event_hash(row: Row, payload: object) -> str:
     return sha256_hex(canonical_json(body))
 
 
+class _NumberTooLong(Exception):
+    """An integer in stored text has more digits than any integer the store writes."""
+
+
+def _bounded_int(token: str) -> int:
+    """The decoder's integer parser: judges the token's length before converting it.
+
+    Converting at most 19 digits never meets the interpreter's own limit on long integers.
+    """
+    if len(token.lstrip("-")) > MAX_JSON_INT_DIGITS:
+        raise _NumberTooLong
+    return int(token)
+
+
 def _row_problem(row: Row, expected: int, previous_hash: str | None) -> str | None:
     if row["sequence"] != expected:
         return f"sequence gap: expected {expected}, found {row['sequence']}"
     if row["previous_hash"] != previous_hash:
         return "previous hash does not match the event before"
-    payload = json.loads(row["payload"])
-    if canonical_json(payload) != row["payload"]:  # e.g. a duplicate key, or added whitespace
+    text = row["payload"]
+    if not isinstance(text, str):
+        return "event cannot be read (payload is not text)"
+    problem = json_text_problem(text, MAX_JSON_DEPTH)
+    if problem is not None:  # never handed to the decoder
+        return f"event cannot be read ({problem})"
+    try:
+        payload = json.loads(text, parse_int=_bounded_int)
+    except _NumberTooLong:
+        return f"event cannot be read (number longer than {MAX_JSON_INT_DIGITS} digits)"
+    if canonical_json(payload) != text:  # e.g. a duplicate key, or added whitespace
         return "payload text is not in canonical form"
     if event_hash(row, payload) != row["hash"]:
         return "hash does not match the content of the event"
