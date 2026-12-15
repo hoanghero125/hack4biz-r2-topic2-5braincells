@@ -926,20 +926,20 @@ All were accessed on 15 December 2026. Titles are as recorded in the source list
 
 **Decisions and checks for the team**
 
-| # | Point | Who decides |
-|---|---|---|
-| C15 | Product name: not yet agreed | The whole team |
-| C16 | Definitions of the single features F01 to F16, and confirmation of the feature group given to each requirement in section 4 (in particular the Analyze measures and consent, placed under channel analysis) | Business analyst |
-| C17 | Settled in the build: the transfer-matching window in R-15 is 0 to 3 days (parameter `transfer_match_window_days` in `backend/src/mra/core/params.py`; Proposal §8 said 0 to 2 days) | Business analyst with the AI and data engineer |
-| C18 | Settled in the build: the full precedence order of root causes is the one listed in R-20 (parameter `primary_precedence`, all 21 cause codes, in `backend/src/mra/core/params.py`) | AI and data engineer, recorded by the business analyst |
-| C19 | Confirmation of the design decisions derived from the primary user: the accountant prepares, the owner or finance manager is normally the second approver and gives consent, accounting detail is shown beside each finding (section 2.5, Assumption A-17) | The whole team |
-| C20 | Answers from the organisers on mis-linked payments, card orders with an undetermined rail, held and partly paid orders, the submission format and the clarifications log (Proposal §15), and on the two VPBank questions of C9 and C10 | Project manager, who raises them |
-| C21 | Decided on 15 December 2026: the use cases and user stories (deliverable 4) are a separate document; add its link in section 4 when it is published | Business analyst |
-| C22 | Comparison of section 5 with `backend/src/mra/core/params.py` before the final version; the module holds 14 parameters, 5 binding and 9 of the team's own | Business analyst |
-| C23 | Confirmation of the business case inputs and results in section 7.3 before the slides | Product and marketing |
-| C24 | Diagrams for sections 3.1 and 3.2 | Project manager |
+| # | Point | Who decides | Status for this round |
+|---|---|---|---|
+| C15 | Product name: not yet agreed | The whole team | Open |
+| C16 | Definitions of the single features F01 to F16, and confirmation of the feature group given to each requirement in section 4 (in particular the Analyze measures and consent, placed under channel analysis) | Business analyst | Open |
+| C17 | The transfer-matching window in R-15 is 0 to 3 days (parameter `transfer_match_window_days` in `backend/src/mra/core/params.py`; Proposal §8 said 0 to 2 days) | Business analyst with the AI and data engineer | Settled in the build |
+| C18 | The full precedence order of root causes is the one listed in R-20 (parameter `primary_precedence`, all 21 cause codes, in `backend/src/mra/core/params.py`) | AI and data engineer, recorded by the business analyst | Settled in the build |
+| C19 | Confirmation of the design decisions derived from the primary user: the accountant prepares, the owner or finance manager is normally the second approver and gives consent, accounting detail is shown beside each finding (section 2.5, Assumption A-17) | The whole team | Open: decided together with C25, because option (b) of C25 reopens these decisions |
+| C20 | Answers from the organisers on mis-linked payments, card orders with an undetermined rail, held and partly paid orders, the submission format and the clarifications log (Proposal §15), and on the two VPBank questions of C9 and C10 | Project manager, who raises them | Open |
+| C21 | The use cases and user stories (deliverable 4) are a separate document; add its link in section 4 when it is published | Business analyst | Decided on 15 December 2026. Open: the link in section 4 is still to be added (`docs/requirements/use-cases.md`, version 1, draft for review) |
+| C22 | Comparison of section 5 with `backend/src/mra/core/params.py` before the final version; the module holds 14 parameters, 5 binding and 9 of the team's own | Business analyst | Open |
+| C23 | Confirmation of the business case inputs and results in section 7.3 before the slides | Product and marketing | Open |
+| C24 | Diagrams for sections 3.1 and 3.2 | Project manager | Open: the diagrams exist in `docs/diagrams/`; sections 3.1 and 3.2 still hold placeholder lines |
 
-**C25. How the primary user is worded.** Decided by the whole team. The evidence is in sections 1.3 and 2.5: most enterprises are micro (M37, M53), micro enterprises may have a relative or an outside service do the accounting from 1 July 2026 (M54), 88% of responding enterprises use accounting software (M41), and no source measures how many have an in-house reconciliation accountant.
+**C25. How the primary user is worded.** For the whole team to decide. Status for this round: open. The evidence is in sections 1.3 and 2.5: most enterprises are micro (M37, M53), micro enterprises may have a relative or an outside service do the accounting from 1 July 2026 (M54), 88% of responding enterprises use accounting software (M41), and no source measures how many have an in-house reconciliation accountant.
 
 | Option | What it changes |
 |---|---|
@@ -948,7 +948,7 @@ All were accessed on 15 December 2026. Titles are as recorded in the source list
 
 **Points for the business analyst and the product owner**
 
-| # | Point | Who decides |
-|---|---|---|
-| C26 | Whether the BRD should say which terms are checked for marketplace sellers. The case raises it as guidance, not as a required item: "Small sellers rarely have a separate contract with the platform, so state which terms you check against" (Case Appendix C). In the MVP the terms are the contract rows of the data package (B-03) | Business analyst and product owner |
-| C27 | BR-08, BR-30 to BR-32 and BR-34 trace to the case but to no user need or pain point (sections 2.2 to 2.4, 4.2); BR-33 traces to UN02 and P03. Whether that is intended, or whether a need should be added | Business analyst and product owner |
+| # | Point | Who decides | Status for this round |
+|---|---|---|---|
+| C26 | Whether the BRD should say which terms are checked for marketplace sellers. The case raises it as guidance, not as a required item: "Small sellers rarely have a separate contract with the platform, so state which terms you check against" (Case Appendix C). In the MVP the terms are the contract rows of the data package (B-03) | Business analyst and product owner | Open |
+| C27 | BR-08, BR-30 to BR-32 and BR-34 trace to the case but to no user need or pain point (sections 2.2 to 2.4, 4.2); BR-33 traces to UN02 and P03. Whether that is intended, or whether a need should be added | Business analyst and product owner | Open |
