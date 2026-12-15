@@ -91,15 +91,7 @@ class GateDecision:
         return self.disposition in ("PASS", "PASS_WITH_WARNINGS", "ROUTE_TO_PERSON")
 
 
-class InvestigationGate(Protocol):
-    """Injected output verifier (required by investigate_order, X-4)."""
-
-    def __call__(
-        self,
-        result: InvestigationResult,
-        registry: FactRegistry,
-        stop_reason: str | None,
-    ) -> GateDecision: ...
+InvestigationGate = Callable[[InvestigationResult, FactRegistry, str | None], GateDecision]
 
 
 StandInBuilder = Callable[[MerchantScope, OrderId, StandInFacts], Investigation]
