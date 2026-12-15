@@ -279,7 +279,7 @@ The reading of Appendix A in [`../research/03-payout-rules.md`](../research/03-p
 
 ### 3.2 Rule parameters
 
-All thresholds and choices sit in one module, `core/params.py`, each with a value, a kind and a source. The BRD's table of business rules is generated from it (`mra params --markdown`), so the document cannot drift from the code.
+All thresholds and choices sit in one module, `core/params.py`, each with a value, a kind and a source. `core/params.py` is the authority, and the BRD's table of business rules is kept in step with it by hand.
 
 | Parameter | Value | Kind | Source or reason |
 |---|---|---|---|
@@ -298,7 +298,7 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 | Refund target for a cancelled order | 7 calendar days from the cancellation | Ours | Our target, not a legal deadline; no general legal deadline for a merchant's own refund was found (section 5.5) |
 | Sizing of a false payment success | Customer payable | Package | Worked example |
 | Mis-linked payment | Link follows the gateway reference; exposure is one order's payable, placed on the OMS-linked order, labelled `CONFLICTING_EVIDENCE` | Ours | The [dataset study](../research/08-dataset-study.md), "Rule choices" |
-| Primary precedence | Ordered list of codes: `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `COD_NOT_REMITTED`, `STALE_FEE_SCHEDULE`, `IN_TRANSIT`; the other codes take their place when they are built | Ours | Section 3.6 |
+| Primary precedence | Ordered list of all 21 cause codes (`primary_precedence`), first to last: `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `CANCEL_NOT_REFUNDED`, `FALSE_PAYMENT_SUCCESS`, `CHARGEBACK`, `REFUND_NOT_SYNCED`, `PAYOUT_NETTING`, `SHIPPING_OMITTED`, `FEE_OVERCHARGE`, `PROVIDER_HOLD`, `PARTIAL_PAYMENT`, `TRANSFER_UNMATCHED`, `COD_NOT_REMITTED`, `SETTLEMENT_LATE`, `CASH_DRAWER_SHORT`, `STALE_FEE_SCHEDULE`, `FEE_NOT_ACCRUED`, `COMMISSION_NOT_ACCRUED`, `WITHHOLDING_NOT_ACCRUED`, `PLATFORM_SUBSIDY_MISSING`, `IN_TRANSIT` | Ours | Section 3.6: a conflict a person must settle first, then findings that move money, then a book gap, then a delay |
 | Ageing buckets | 0–30, 31–60, 61–90, over 90 days | Ours | |
 | Minimum sample for a rate | 5 settled orders | Ours | Below it a rate is shown with its count and not used to recommend |
 
@@ -377,7 +377,7 @@ Inside the window only the money still due is held back, so money inside its set
 
 Money received includes every payout line of the order's payments (a second capture adds to it, a refund line subtracts) and any tied bank debit (a chargeback subtracts). With this formula a cancelled order that was also captured twice is sized at minus everything received, which a per-cause rule would get wrong.
 
-A cash shortage belongs to a day, not to an order. So that every order still sits in exactly one bucket and totals can be compared with the package, the day's shortage is also shown on one order of that day, chosen by the package's reporting convention and labelled `REPORTING_CONVENTION`. That convention decides only which row of a report carries a day-level amount. It does not decide whether there is a difference, what caused it or how large it is, so it is not a reconciliation rule; the day's other cash orders are listed as related records.
+A cash shortage belongs to a day, not to an order. So that every order still sits in exactly one bucket and totals can be compared with the package, the day's shortage is also shown on one order of that day, labelled `REPORTING_CONVENTION`. The package's rule (`docs/reconciliation-rules.md`, the last paragraph under "Sổ và sao kê") puts the whole shortage on the day's cash order with the largest customer payable and, if two tie, on the largest order id. The product applies it among the day's cash orders that are not cancelled or returned and have no difference of their own; if every such order has one, among all of them, and that order is also marked cause pending and sent to review (`cash_reporting_convention` in `core/params.py`). Comparing order ids to break a tie is the one place where the value of an identifier decides a choice, and it is an exception to section 2.3, kept because the package defines it. That convention decides only which row of a report carries a day-level amount. It does not decide whether there is a difference, what caused it or how large it is, so it is not a reconciliation rule; the day's other cash orders are listed as related records.
 
 - **Difference type** follows from the money, so it answers the case's question directly:
 
@@ -465,7 +465,7 @@ The two tiers share one loop, one system prompt, one tool list and one output sc
 |---|---|
 | Its role, the propose-only rule, the customer-money-first rule | The core's cause, primary or secondary, for this order |
 | Appendix A in short, so it reads dates correctly, with the instruction to take every date and amount from tools | The exposure and the entitlement basis |
-| The 22 causes with the catalogue's definitions and default actions, in Vietnamese as published, and the action policy | Any buyer or payer name, phone, account number, address, tax code |
+| The 22 catalogue codes (21 causes and `NONE`) with the catalogue's definitions and default actions, in Vietnamese as published, and the action policy | Any buyer or payer name, phone, account number, address, tax code |
 | How to cite: every figure and identifier as a reference | Any free-text field from the data |
 | Three worked investigations built from the synthetic test fixture | Any order from the real data set, so no evaluation case leaks into the prompt |
 | Per case: the order id and the merchant's type and channels | Other merchants |
@@ -675,6 +675,8 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Bank staff | Seeded for the bank | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
 | Agent | System actor | Create investigations and drafts. Has no route to approve, export or change anything |
 
+The owner, the accountant and the designated second approver may each reject a proposal with a reason and export an approved one; bank staff and the agent may do neither. Only the owner may grant or withdraw consent, and only the owner and the accountant may record determinations (the role sets of the workflow store in `backend/src/mra/workflow/store.py`: `DECIDERS` for approving, rejecting and exporting, `DETERMINERS` and `CONSENTERS`; decision D-27 for the refusal code and for rejection by any approver).
+
 The roles stay as they are. The merchant accountant is the primary user: the person who works the worklist, reviews the evidence and prepares the actions (the case lists merchant accountants as preparing claims, research note 01). The owner, director or finance manager (the merchant owner role) gives the merchant's consent, and the second approval normally comes from them; the table above still lets the accountant approve. This is a design decision that follows from the agreed user, to be confirmed by the team; the team's document does not state it.
 
 Sign-in is simulated: the user picks a seeded demo user, and the README says so. The session is a signed cookie holding the user id.
@@ -813,14 +815,14 @@ A small mapping, loaded from a file written from the organisers' snapshot, gives
 | VietQR, bank transfer | MerchantQR / QR Payment | Direct |
 | Card at the counter | POS and SmartPOS; SoftPOS for micro and household merchants (no extra hardware) | Direct |
 | Card, e-wallet or QR gateway on the website | EcomPay Gateway | Direct |
-| COD through a carrier | MerchantQR with a QR per order paid at the door, or EcomPay at checkout | Substitute by process change; a QR per order is an `assumption`, because VPBank does not publish it |
+| COD through a carrier | MerchantQR with a QR per order paid at the door, or EcomPay at checkout | Substitute by process change; VPBank NEOBiz creates a dynamic QR, but VPBank does not publish whether the order reference comes back with the credit, so matching a payment to its order through it is an `assumption` |
 | Marketplace or food-delivery escrow | None replaces it; EcomPay for buyers moved to the own website | Adjacent |
 
 The block is shown whenever a verdict names or keeps a non-VPBank service, which the checker enforces. It has three parts, as the case asks: the service, how it compares with the top choice, and what would make it the better choice.
 
 ### 7.3 VPBank terms, and keeping the ranking honest
 
-`backend/src/mra/reference/vpbank_terms.csv` holds one figure per row:
+The loader's file, `backend/src/mra/reference/vpbank_terms.csv`, holds one figure per row. Until it is built the same table is `docs/business/vpbank-terms.csv`, and where the loader's file will live is still to be settled (open point 1 of [`vpbank-terms.md`](../business/vpbank-terms.md)):
 
 | Column | Meaning |
 |---|---|
@@ -833,27 +835,22 @@ The block is shown whenever a verdict names or keeps a non-VPBank service, which
 | `source_title`, `source_url`, `effective_date`, `retrieved_on` | Required when the status is `published` |
 | `note` | For example "excludes VAT" |
 
-**Published rows.** The fee schedule is confirmed against the bank's own PDF and notice: notice dated 24 July 2026, effective 1 August 2026, fees exclude VAT. Source for every row: vpbank.com.vn, "Biểu phí các dịch vụ thanh toán chấp nhận thẻ". The schedule is set out in Q8 of the [market research](../research/09-market-research.md). The exact address of the PDF and of the notice, and the retrieval date, are entered from that note and its [source list](../research/09-market-research-sources.csv) when the rows are created.
+**Published rows.** The fee schedule is confirmed against the bank's own PDF and notice: notice dated 24 July 2026, effective 1 August 2026, fees exclude VAT. Source for every row: vpbank.com.vn, "BIỂU PHÍ DỊCH VỤ CHẤP NHẬN THANH TOÁN CỦA VPBANK", the title printed on the first page of the PDF (S27 in the sources file). The schedule is set out in Q8 of the [market research](../research/09-market-research.md). The exact address of the PDF and of the notice, and the retrieval date, are entered from that note and its [source list](../research/09-market-research-sources.csv) when the rows are created.
 
-| Service | Term | Value | Status |
-|---|---|---|---|
-| VietQR Pay | Percentage fee | 0.3% (30 bps) | `published` |
-| VietQR Global | Percentage fee | 0.6% (60 bps) | `published` |
-| POS and softPOS | Percentage fee, domestic debit card | 0.7% (70 bps) | `published` |
-| POS and softPOS | Percentage fee, international-scheme card issued in Vietnam | 1.2% to 2.2% (120 to 220 bps) | `published` |
-| POS and softPOS | Percentage fee, international-scheme card issued abroad | 3.5% to 3.8% (350 to 380 bps) | `published` |
-| POS | Monthly rental, 3G POS | VND 160,000, waived at VND 60,000,000 monthly turnover | `published` |
-| POS | Monthly rental, SmartPOS | VND 200,000, waived at VND 60,000,000 monthly turnover | `published` |
-| softPOS | Monthly maintenance | VND 50,000, waived at VND 100,000,000 monthly turnover | `published` |
-| EcomPay | Percentage fee, domestic debit card | 0.7% (70 bps) | `published` |
-| EcomPay | Domestic gateway fee per transaction | VND 1,500; no monthly fee | `published` |
-| EcomPay | Percentage fee, international card issued in Vietnam | 1.4% to 2.2% (140 to 220 bps) | `published` |
-| EcomPay | Percentage fee, international card issued abroad | 3.5% to 3.8% (350 to 380 bps) | `published` |
-| EcomPay | International gateway fee per transaction | VND 2,000 to 3,000 | `published` |
-| EcomPay | Monthly fee, international, per merchant ID | VND 700,000 | `published` |
-| Any service | Settlement time | Not published by VPBank | `assumption` |
-| Any service | Reconciliation files or data given to the merchant | Not published by VPBank | `assumption` |
-| MerchantQR | A QR code per order | Not published by VPBank | `assumption` |
+The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank-terms.csv), explained in [`vpbank-terms.md`](../business/vpbank-terms.md); these rows are examples taken from it.
+
+| Service | Term type | Value | Unit | Status | `applies_to` |
+|---|---|---|---|---|---|
+| MerchantQR | percentage fee | 30 | basis points | `published` | QR payment; VietQR Pay |
+| MerchantQR | percentage fee | 60 | basis points | `published` | QR payment; VietQR Global |
+| POS and softPOS | percentage fee | 70 | basis points | `published` | Card at the counter; domestic debit card |
+| POS and softPOS | percentage fee | 120 to 220 | basis points | `published` | Card at the counter; international-scheme card issued in Vietnam |
+| POS | monthly fee | 160,000, waived at VND 60,000,000 monthly turnover | VND | `published` | Card at the counter; rental of a 3G POS |
+| EcomPay | fee per transaction | 1,500 | VND | `published` | Website gateway; domestic gateway |
+| EcomPay | monthly fee | 700,000 | VND | `published` | Website gateway; international gateway, per merchant ID |
+| Any service | settlement time | (empty) | business days | `assumption` | Every acceptance service |
+| Any service | reconciliation data | (empty) | text | `assumption` | Reconciliation files or data given to the merchant |
+| MerchantQR | eligibility | (empty) | text | `assumption` | A QR per order whose order reference returns in a statement or file |
 
 - The loader refuses a `published` row with a missing source, date or retrieval date.
 - The module that reads this file has no access to the data package, and a test asserts that no value in the table was read from the contracts file. Sandbox fees cannot populate it.
@@ -1138,7 +1135,7 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 - Threshold values of the recommendation rules, as parameters with a reason each.
 - Versions of dependencies and of the CI actions, pinned at build time to current stable releases.
 - The exact flags of `uv` and `npm` behind the root scripts.
-- The precedence order of causes beyond the two fixed points: a link conflict is tested first, and money causes come before bookkeeping causes.
+- The precedence order of causes is no longer left open: it is the parameter `primary_precedence`, all 21 cause codes, listed in section 3.2.
 
 ## 14. Where each requirement lives
 
@@ -1188,7 +1185,7 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 | Money in transit presented as a loss | The window rule in sizing (section 3.6); checker C4 and C11; evaluation metric with a target of zero |
 | Money movement or book change without approval | Sections 4.3 and 5.2 |
 | Data leaking between merchants | Section 2.4 |
-| Rules keyed to description wording, identifiers or row order | Sections 2.3 (opaque identifiers), 2.5 (free text never read by a rule), 3.1 (no positional reads), 3.4 (structured ties, text as corroboration); tests T4 and T8 |
+| Rules keyed to description wording, identifiers or row order | Sections 2.3 (opaque identifiers), 2.5 (free text never read by a rule), 3.1 (no positional reads), 3.4 (structured ties, text as corroboration); 3.6 (the cash day's reporting convention); tests T4 and T8 |
 | A number in a document that differs from the code | Generators (section 10.2), figures pack, drift tests |
 
 ## 15. Decision log

@@ -57,7 +57,7 @@ Title: For every order, the product works out what should have arrived and when,
 | The payout rules are read correctly: the product reproduces the organisers' practice set | 50 of 50 practice orders (one card order blank, as the practice set has it) | Proposal §1, §11 |
 | Every one of the 2,400 orders in the data package falls into one category: no difference, only waiting, or an exception | 1,813 clean; 220 waiting; 367 exceptions | Proposal §3 (dataset observation) |
 | The money at stake is kept in two totals that are never netted: what the merchant is owed and what it holds for customers | owed VND 62,569,719; held for customers VND 17,436,254 | Proposal §3; BRD §1.4 |
-| Each exception gets a cause from the organisers' catalogue, an amount, an owner and an approval path. Parts of the owed total that are not plain facts carry a label | 22 cause codes; VND 7,419,000 provisional, VND 10,560,034 projected, VND 85,128 on an assumed card rail | Proposal §3, "Words used here" |
+| Each exception gets a cause from the organisers' catalogue, an amount, an owner and an approval path. Parts of the owed total that are not plain facts carry a label | 22 catalogue codes, 21 of them causes; VND 7,419,000 provisional, VND 10,560,034 projected, VND 85,128 on an assumed card rail | Proposal §3, "Words used here"; BRD BR-12 |
 
 Visual: a screen of the product, the Merchant home for MCH-018 (Architecture §8.3, screen 2). It must show "what you earned, what you received" and the three piles: arrived and matched, on the way and not a loss, needs action (owed to you, held for customers). No capture exists yet.
 
@@ -116,7 +116,7 @@ Title: The architecture keeps each merchant's data apart, masks buyer data befor
 
 | Supporting point | Figure | Source |
 |---|---|---|
-| Every stage, tool and API route receives a scope for exactly one merchant; a request outside it gets "not found", the same as something that does not exist | 40 merchants in the data package, each seen only through its own scope | Proposal §3, §11 |
+| Every stage, tool and API route receives a scope for exactly one merchant; a tool asked for something outside it answers "not found", the same as something that does not exist; the API answers 403 for another merchant's data and 404 for another merchant's order | 40 merchants in the data package, each seen only through its own scope | Proposal §3, §11; Architecture §8.1 |
 | Names, phone numbers, addresses and free-text fields are masked in every prompt, log and screen, with no unmask switch: our answer to the Personal Data Protection Law on our reading; real use also needs a data agreement (BRD A-12) | Law 91/2025/QH15, in force 1 January 2026 | Proposal §4, §9, §11; BRD A-12 |
 | The agent writes references to record fields, never digits; the product fills in the engine's values, and the checker rejects any text with a typed number | none: a design rule | Proposal §11 |
 | Without the model the whole journey runs in a labelled rules-only mode, and a judge needs no database server, no Docker and no API key to see it | 3 commands to set up | Proposal §7, §11 |
