@@ -113,23 +113,17 @@ def _sample_result(order_id: str) -> InvestigationResult:
     )
 
 
-def _pass_gate(
-    _res: InvestigationResult, _reg: FactRegistry, _stop: str | None
-) -> GateDecision:
+def _pass_gate(_res: InvestigationResult, _reg: FactRegistry, _stop: str | None) -> GateDecision:
     return GateDecision(disposition="PASS")
 
 
-def _reject_gate(
-    _res: InvestigationResult, _reg: FactRegistry, _stop: str | None
-) -> GateDecision:
+def _reject_gate(_res: InvestigationResult, _reg: FactRegistry, _stop: str | None) -> GateDecision:
     return GateDecision(
         disposition="REJECT", should_escalate=True, failure_class="CHECKER_REJECTED"
     )
 
 
-def _fake_stand_in(
-    scope: MerchantScope, order_id: OrderId, _facts: StandInFacts
-) -> Investigation:
+def _fake_stand_in(scope: MerchantScope, order_id: OrderId, _facts: StandInFacts) -> Investigation:
     reg = FactRegistry()
     reg.register_record(order_id, table="orders")
     return Investigation(
@@ -221,9 +215,7 @@ def test_happy_path_reask_and_merchant_context_in_prompt() -> None:
         ]
     )
 
-    def _person_gate(
-        _r: InvestigationResult, _reg: FactRegistry, _s: str | None
-    ) -> GateDecision:
+    def _person_gate(_r: InvestigationResult, _reg: FactRegistry, _s: str | None) -> GateDecision:
         return GateDecision(disposition="ROUTE_TO_PERSON")
 
     out = investigate_order(client, scope, oid, gate=_person_gate)
