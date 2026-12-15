@@ -248,6 +248,28 @@ def test_ac4_the_field_follows_the_table_and_not_one_cause_code(
     assert pair.needs_person is True
 
 
+def test_ac4_a_code_whose_row_no_longer_changes_has_the_field_false(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    before = plan_of("ORD-0036")
+    assert before.answer_changes_plan is True
+    pair_code = before.cause_code
+    real_row = policy_row
+
+    def table_without_the_second_form(code: str, *, determined: bool = False) -> PolicyRow:
+        if code == pair_code:
+            return real_row(code, determined=False)
+        return real_row(code, determined=determined)
+
+    monkeypatch.setattr(policy_module, "policy_row", table_without_the_second_form)
+    assert table_without_the_second_form(pair_code, determined=True) == real_row(pair_code)
+    patched = plan_of("ORD-0036")
+    assert isinstance(patched, ProposalPlan)
+    assert patched.needs_person is True
+    assert patched.determination_subject is not None
+    assert patched.answer_changes_plan is False
+
+
 def test_ac4_a_pair_that_is_not_sent_to_a_person_is_refused_before_an_answer() -> None:
     run = mini_merchant_run("ORD-0036")
     order_id = OrderId("ORD-0036")
