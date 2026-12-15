@@ -95,13 +95,8 @@ def test_assess_ac1_the_difference_types_are_the_designs() -> None:
         "NONE",
         "NOT_ASSESSED",
     }
-    assert {s for s in classify.IMPLEMENTED_CODES} == {
-        "IN_TRANSIT",
-        "COD_NOT_REMITTED",
-        "DUPLICATE_CAPTURE",
-        "STALE_FEE_SCHEDULE",
-        "ORDER_MAPPING_ERROR",
-    }
+    assert set(classify.IMPLEMENTED_CODES) == set(classify.CATALOGUE_CODES)
+    assert len(classify.IMPLEMENTED_CODES) == 21
 
 
 # --- assess AC-3 -----------------------------------------------------------------------------

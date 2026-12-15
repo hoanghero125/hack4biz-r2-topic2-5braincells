@@ -27,6 +27,7 @@ from tests.core.assess_builders import (
     read_rows,
     timed_run_all,
 )
+from tests.core.causes_support import raw_facts
 
 EXPECTATIONS = tomllib.loads(
     (Path(__file__).resolve().parents[1] / "data_expectations.toml").read_text(encoding="utf-8")
@@ -70,7 +71,7 @@ def test_assess_ac4_every_order_has_a_money_position_in_integer_vnd(data: DataRu
 
 
 @pytest.mark.data
-def test_assess_ac4_exposure_is_zero_inside_the_window_and_the_difference_outside(
+def test_assess_ac4_inside_the_window_only_excess_shows_and_outside_the_difference(
     data: DataRun,
 ) -> None:
     inside_wrong = outside_wrong = checked_inside = checked_outside = 0
@@ -82,7 +83,7 @@ def test_assess_ac4_exposure_is_zero_inside_the_window_and_the_difference_outsid
         assert a.money_received_vnd is not None
         if inside is True:
             checked_inside += 1
-            inside_wrong += a.exposure_vnd != 0
+            inside_wrong += a.exposure_vnd != min(0, a.entitlement_vnd - a.money_received_vnd)
         elif inside is False:
             checked_outside += 1
             outside_wrong += a.exposure_vnd != a.entitlement_vnd - a.money_received_vnd
@@ -105,7 +106,7 @@ def test_assess_ac4_a_contractual_net_basis_equals_the_forecast_net(data: DataRu
 
 
 @pytest.mark.data
-def test_assess_ac4_cash_orders_are_not_yet_assessed_with_no_exposure(
+def test_assess_ac4_cash_orders_are_assessed_at_day_grain_and_the_shortage_is_counted_once(
     data: DataRun, data_root: Path
 ) -> None:
     cash = {
@@ -115,17 +116,17 @@ def test_assess_ac4_cash_orders_are_not_yet_assessed_with_no_exposure(
     }
     assessments = all_assessments(data)
     assert len(cash) == EXPECTATIONS["join_counts"]["cash_orders"]
-    wrong = [
-        o
-        for o in cash
-        if not (
-            assessments[o].difference_type is DifferenceType.NOT_ASSESSED
-            and assessments[o].primary == PRIMARY_NOT_ASSESSED
-            and assessments[o].exposure_vnd is None
-            and MoneyLabel.NOT_YET_ASSESSED in assessments[o].labels
-        )
+    not_assessed = [
+        o for o in cash if assessments[o].difference_type is DifferenceType.NOT_ASSESSED
     ]
-    assert wrong == []
+    unlabelled = [o for o in cash if MoneyLabel.NOT_YET_ASSESSED in assessments[o].labels]
+    assert not_assessed == []
+    assert unlabelled == []
+    assert all(assessments[o].exposure_vnd is not None for o in cash)
+    assert (
+        sum(assessments[o].exposure_vnd or 0 for o in cash)
+        == TOTALS["CASH_DRAWER_SHORT"]["exposure_vnd"]
+    )
 
 
 @pytest.mark.data
@@ -142,7 +143,9 @@ def test_assess_ac4_a_missing_position_goes_with_not_assessed_and_the_count_is_i
         for a in assessments.values()
         if (a.exposure_vnd is None) != (a.difference_type is DifferenceType.NOT_ASSESSED)
     ]
-    assert len(not_assessed) == len(unassessed_type) == EXPECTATIONS["not_assessed"]["orders"]
+    assert (
+        len(not_assessed) == len(unassessed_type) == EXPECTATIONS["position"]["not_assessed"] == 0
+    )
     assert broken == []
     assert data.run.summary.not_yet_assessed_count == len(not_assessed)
 
@@ -345,7 +348,7 @@ def test_assess_ac8_no_order_with_exposure_is_none_and_those_without_a_finding_a
     )
     assert wrong_none == 0
     assert wrong_pending == 0
-    assert pending == labelled == EXPECTATIONS["cause_pending"]["orders"]
+    assert pending == labelled == EXPECTATIONS["position"]["cause_pending"] == 0
     assert data.run.summary.cause_pending_count == pending
 
 
@@ -365,7 +368,7 @@ def test_assess_ac8_the_primary_is_the_first_finding_by_the_precedence_parameter
 @pytest.mark.data
 def test_assess_ac8_the_run_names_the_implemented_codes(data: DataRun) -> None:
     assert set(data.run.implemented_codes) == set(IMPLEMENTED_CODES)
-    assert len(data.run.implemented_codes) == 5
+    assert len(data.run.implemented_codes) == 21
     assert set(data.run.summary.by_code) == set(IMPLEMENTED_CODES)
     for m in data.run.merchant_runs.values():
         assert set(m.implemented_codes) == set(IMPLEMENTED_CODES)
@@ -399,46 +402,54 @@ def test_assess_ac8_the_orders_by_difference_type_equal_the_expectations(data: D
 
 
 @pytest.mark.data
-def test_assess_ac8_cause_pending_count_and_exposure_equal_the_expectations(data: DataRun) -> None:
+def test_assess_ac8_no_order_is_cause_pending_and_the_summary_counts_none(data: DataRun) -> None:
     rows = by_primary(data, PRIMARY_CAUSE_PENDING)
-    expected = EXPECTATIONS["cause_pending"]
-    assert len(rows) == expected["orders"]
-    assert sum(a.exposure_vnd or 0 for a in rows) == expected["exposure_vnd"]
-    assert sum(1 for a in rows if (a.exposure_vnd or 0) > 0) == expected["positive_orders"]
-    assert sum(1 for a in rows if (a.exposure_vnd or 0) < 0) == expected["negative_orders"]
-    assert data.run.summary.cause_pending_count == expected["orders"]
+    assert len(rows) == EXPECTATIONS["position"]["cause_pending"] == 0
+    assert data.run.summary.cause_pending_count == 0
 
 
 @pytest.mark.data
-def test_assess_ac4_not_yet_assessed_are_the_cash_orders_and_the_pending_transfers(
+def test_assess_ac4_every_order_has_a_basis_and_the_pinned_labels_are_counted(
     data: DataRun, data_root: Path
 ) -> None:
-    payments = read_rows(data_root, "data/payments.csv")
-    cash = {OrderId(p["order_id"]) for p in payments if p["method_code"] == "CASH"}
-    transfers = {
-        OrderId(p["order_id"])
-        for p in payments
-        if p["method_code"] == "TRANSFER" and p["status"] == "pending"
-    }
-    expected = EXPECTATIONS["not_assessed"]
-    not_assessed = {
-        o
-        for o, a in all_assessments(data).items()
-        if a.difference_type is DifferenceType.NOT_ASSESSED
-    }
-    assert len(cash) == expected["cash_orders"]
-    assert len(transfers) == expected["pending_transfer_orders"]
-    assert not_assessed == cash | transfers
-    assert len(not_assessed) == expected["orders"]
-    assert data.run.summary.not_yet_assessed_count == expected["orders"]
-
-
-@pytest.mark.data
-def test_assess_ac4_the_basis_labels_are_counted_as_expected(data: DataRun) -> None:
     counted = Counter(
         "no_basis" if a.basis is None else a.basis.value for a in all_assessments(data).values()
     )
+    assert counted["no_basis"] == 0
+    assert sum(counted.values()) == EXPECTATIONS["orders"]["total"]
+    assert counted["ZERO_CANCELLED"] == EXPECTATIONS["raw_status_counts"]["cancelled_orders"]
+    assert counted["NET_AFTER_REFUND"] == EXPECTATIONS["raw_status_counts"]["returned_orders"]
+    assert counted["PROJECTED_NET"] == (
+        EXPECTATIONS["raw_status_counts"]["held_payment_orders"]
+        + EXPECTATIONS["raw_status_counts"]["pending_cod_orders"]
+    )
     assert dict(counted) == EXPECTATIONS["basis_labels"]
+
+
+@pytest.mark.data
+def test_assess_ac4_the_basis_labels_follow_from_the_raw_files_one_set_per_label(
+    data: DataRun, data_root: Path
+) -> None:
+    raw = raw_facts(str(data_root))
+    pays = read_rows(data_root, "data/payments.csv")
+    pending_cod = {
+        OrderId(r["order_id"])
+        for r in pays
+        if r["status"] == "pending" and r["method_code"] == "COD"
+    }
+    sets = {
+        BasisLabel.ZERO_CANCELLED: {OrderId(o) for o in raw.cancelled},
+        BasisLabel.NET_AFTER_REFUND: {OrderId(o) for o in raw.returned},
+        BasisLabel.PROJECTED_NET: {OrderId(o) for o in raw.held} | pending_cod,
+        BasisLabel.DRAWER_COUNT: {OrderId(o) for o in raw.cash_short},
+        BasisLabel.CUSTOMER_PAYABLE: {OrderId(o) for o in raw.false_payment | raw.mapping_oms},
+    }
+    every = set(all_assessments(data))
+    assert sum(len(s) for s in sets.values()) == len(set().union(*sets.values()))  # disjoint
+    sets[BasisLabel.CONTRACTUAL_NET] = every - set().union(*sets.values())
+    for label, orders in sets.items():
+        assert len(orders) == EXPECTATIONS["basis_labels"][label.value], label
+        assert {o for o, a in all_assessments(data).items() if a.basis is label} == orders, label
 
 
 @pytest.mark.data

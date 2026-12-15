@@ -192,35 +192,31 @@ def test_assess_ac9_the_summary_counts_by_difference_type_and_by_implemented_cod
 
 
 @pytest.mark.data
-def test_assess_ac9_the_summary_prints_the_pending_and_unassessed_counts(
+def test_assess_ac9_the_summary_has_no_pending_or_unassessed_orders_and_no_caveat_for_them(
     result: tuple[subprocess.CompletedProcess[str], Path], data: DataRun
 ) -> None:
     done, _ = result
-    lines = [normalised(ln) for ln in done.stdout.splitlines()]
-    pending = data.run.summary.cause_pending_count
-    unassessed = data.run.summary.not_yet_assessed_count
-
-    def counted(words: str, count: int) -> bool:
-        return any(words in ln and re.search(rf"(?<![\d,]){count}(?![\d,])", ln) for ln in lines)
-
-    assert pending > 0
-    assert unassessed > 0
-    assert counted("cause pending", pending)
-    assert counted("not yet assessed", unassessed)
+    text = normalised(done.stdout)
+    assert data.run.summary.cause_pending_count == 0
+    assert data.run.summary.not_yet_assessed_count == 0
+    assert "not yet assessed" not in text
+    assert "cause pending" not in text or "cause pending 0" in text
 
 
 @pytest.mark.data
-def test_assess_ac9_the_output_names_the_implemented_codes_and_says_bank_lines_are_not_classified(
+def test_assess_ac9_the_output_says_every_catalogue_code_is_implemented_and_no_old_caveat_remains(
     result: tuple[subprocess.CompletedProcess[str], Path],
 ) -> None:
     done, _ = result
     text = normalised(done.stdout)
     missing = [c for c in IMPLEMENTED_CODES if c not in done.stdout]
     assert missing == []
+    assert len(IMPLEMENTED_CODES) == 21
     assert "implemented" in text
-    assert "bank line" in text
-    assert "not classified" in text
-    assert "complete" in text
+    assert "catalogue" in text
+    assert "not classified" not in text
+    assert "not checked" not in text
+    assert "not complete" not in text
 
 
 @pytest.mark.data
@@ -240,9 +236,8 @@ def test_assess_ac9_no_buyer_personal_data_is_in_the_file_or_the_output(
 
 
 @pytest.mark.data
-def test_assess_ac8_the_output_says_what_none_covers(
+def test_assess_ac8_the_output_no_longer_limits_what_none_covers(
     result: tuple[subprocess.CompletedProcess[str], Path],
 ) -> None:
     done, _ = result
-    said = "NONE means no difference found by the implemented codes" in done.stdout
-    assert said
+    assert "NONE means no difference found by the implemented codes" not in done.stdout

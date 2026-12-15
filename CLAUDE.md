@@ -25,6 +25,7 @@ Before a pull request: `npm run lint`, `npm test` and `npm run check` all pass, 
 ## Evidence
 
 - No rule reads the wording of a description, memo or note, the shape of an identifier, or the order of rows in a file. Identifiers are opaque. Payments are chosen by status and time.
+- Two exceptions, each narrow. A description only corroborates a tie the structured fields already support and never classifies on its own: a chargeback's text may only choose among the structural shortlist, and such a tie always goes to review (`core/bank_lines.py`). The cash day's shortage breaks a tie on the largest order id because the data package defines that reporting convention (`docs/reconciliation-rules.md`, cash section: "Nếu bằng nhau, dùng `order_id` lớn nhất. Quy ước này xác định dòng báo cáo.").
 - A figure that rests on an assumed card rail carries its label everywhere it is shown.
 - No order or merchant id is written into product code.
 
@@ -33,7 +34,7 @@ Before a pull request: `npm run lint`, `npm test` and `npm run check` all pass, 
 - Only the loader holds the whole data set. Everything below it takes a `MerchantScope`.
 - No function takes a merchant id together with the data set, except `Dataset.scope`.
 - One other exception: the access dependency in `backend/src/mra/api/deps.py`, the single checking point between a signed-in user and a merchant's data.
-- Personal and free-text columns (names, phone, account numbers, addresses, notes, descriptions, memos) are not loaded.
+- Personal and free-text columns (names, phone, account numbers, addresses, notes, descriptions, memos) are not loaded. Two exceptions: the merchant's own trade name, city and district are loaded as its business identity; and the loader reads a bank line's counterparty and description, and the merchant's bank account name, only to derive a counterparty kind, a provider code and the merchant's own order references found in the description, and keeps no clear value.
 
 ## Git
 

@@ -8,6 +8,7 @@ from collections import defaultdict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
@@ -20,6 +21,7 @@ from mra.core.records import (
     CashDay,
     ContractId,
     ContractRow,
+    CounterpartyKind,
     JournalId,
     JournalLine,
     Merchant,
@@ -321,7 +323,44 @@ def _settlement_line(r: Row) -> SettlementLine:
     )
 
 
-def _bank_line(r: Row) -> BankLine:
+def derive_bank_facts(
+    counterparty: str,
+    description: str,
+    own_bank: str,
+    own_account_name: str,
+    provider_codes: frozenset[str],
+    order_refs: frozenset[str],
+) -> tuple[CounterpartyKind, str | None, tuple[str, ...]]:
+    """The counterparty's kind (with the provider code when it is one) and the sorted order
+    references found as whole tokens of the description. Nothing of either text is returned."""
+    who = counterparty.strip()
+    if not who:
+        kind, provider = CounterpartyKind.OTHER, None
+    elif who == own_bank.strip():
+        kind, provider = CounterpartyKind.OWN_BANK, None
+    elif who == own_account_name.strip():
+        kind, provider = CounterpartyKind.OWN_ACCOUNT, None
+    elif who in provider_codes:
+        kind, provider = CounterpartyKind.PROVIDER, who
+    else:
+        kind, provider = CounterpartyKind.OTHER, None
+    return kind, provider, tuple(sorted(order_refs.intersection(description.split())))
+
+
+def _bank_line(
+    r: Row,
+    own_account_name: str,
+    provider_codes: frozenset[str],
+    order_refs: frozenset[str],
+) -> BankLine:
+    kind, provider, found = derive_bank_facts(
+        _s(r, "counterparty"),
+        _s(r, "description"),
+        _s(r, "bank_name"),
+        own_account_name,
+        provider_codes,
+        order_refs,
+    )
     return BankLine(
         statement_line_id=BankLineId(_s(r, "statement_line_id")),
         merchant_id=MerchantId(_s(r, "merchant_id")),
@@ -332,6 +371,9 @@ def _bank_line(r: Row) -> BankLine:
         balance_after_vnd=_i(r, "balance_after_vnd"),
         bank_ref=_s(r, "bank_ref"),
         end_to_end_id=_os(r, "end_to_end_id"),
+        counterparty_kind=kind,
+        counterparty_provider=provider,
+        description_order_refs=found,
     )
 
 
@@ -485,6 +527,55 @@ def _by_merchant[T](
     return grouped
 
 
+def _bank_lines(
+    tables: Mapping[str, list[dict[str, str]]],
+    merchants: set[MerchantId],
+    orders: Mapping[MerchantId, list[Order]],
+    contracts: Mapping[MerchantId, list[ContractRow]],
+) -> dict[MerchantId, list[BankLine]]:
+    """Bank lines per merchant, each read against its own merchant's bank, account name,
+    contract providers and order references (the raw values are used for the comparison only)."""
+    name = "data/bank_statement.csv"
+    merchant_rows = _table(tables, "data/merchants.csv")
+    if merchant_rows and "bank_account_name" not in merchant_rows[0]:
+        raise DatasetError(
+            "data package invalid: data/merchants.csv: column bank_account_name is missing"
+        )
+    for number, merchant_row in enumerate(merchant_rows, 1):
+        if not merchant_row["bank_account_name"].strip():
+            raise DatasetError(
+                f"data package invalid: data/merchants.csv row {number}: "
+                "column bank_account_name is blank"
+            )
+    account_names = {MerchantId(r["merchant_id"]): r["bank_account_name"] for r in merchant_rows}
+    grouped: dict[MerchantId, list[BankLine]] = defaultdict(list)
+    rows = _table(tables, name)
+    if rows and "merchant_id" not in rows[0]:
+        raise DatasetError(f"data package invalid: {name}: column merchant_id is missing")
+    providers = {m: frozenset(c.provider_code for c in contracts.get(m, ())) for m in merchants}
+    refs = {
+        m: frozenset(o.channel_order_ref for o in orders.get(m, ()) if o.channel_order_ref)
+        for m in merchants
+    }
+    for number, row in enumerate(rows, 1):
+        merchant_id = MerchantId(row["merchant_id"])
+        if merchant_id not in merchants:
+            raise DatasetError(f"data package invalid: {name} row {number}: unknown merchant")
+        build = partial(
+            _bank_line,
+            own_account_name=account_names[merchant_id],
+            provider_codes=providers[merchant_id],
+            order_refs=refs[merchant_id],
+        )
+        line = _build(name, number, build, row)
+        if not line.bank_name.strip():
+            raise DatasetError(
+                f"data package invalid: {name} row {number}: column bank_name is blank"
+            )
+        grouped[merchant_id].append(line)
+    return grouped
+
+
 def _load(root: Path) -> Dataset:
     tables = _verified_tables(root)
     merchants_file = "data/merchants.csv"
@@ -498,13 +589,13 @@ def _load(root: Path) -> Dataset:
     payments = _by_merchant("data/payments.csv", tables, _payment, ids)
     settlements = _by_merchant("data/settlements.csv", tables, _settlement, ids)
     lines = _by_merchant("data/settlement_lines.csv", tables, _settlement_line, ids)
-    bank = _by_merchant("data/bank_statement.csv", tables, _bank_line, ids)
     journal = _by_merchant("data/gl_journal.csv", tables, _journal_line, ids)
     receivables = _by_merchant("data/ar_subledger.csv", tables, _receivable, ids)
     shipments = _by_merchant("data/cod_shipments.csv", tables, _shipment, ids)
     refunds = _by_merchant("data/refunds.csv", tables, _refund, ids)
     cash = _by_merchant("data/cash_drawer_daily.csv", tables, _cash_day, ids)
     contracts = _by_merchant("reference/merchant_provider_contracts.csv", tables, _contract, ids)
+    bank = _bank_lines(tables, ids, orders, contracts)
     reference = _reference(tables)
     scopes = {
         mid: MerchantScope(

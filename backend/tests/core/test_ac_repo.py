@@ -134,6 +134,11 @@ def test_ac15_no_secret_in_the_checked_files() -> None:
     assert hits == []
 
 
-def test_ac15_no_data_file_is_kept_under_backend() -> None:
-    csvs = [p for p in BACKEND.rglob("*.csv") if not any(x.startswith(".") for x in p.parts)]
+def test_ac15_no_data_file_is_kept_under_backend_except_the_invented_mini_data_set() -> None:
+    mini = BACKEND / "tests" / "fixtures" / "mini"
+    csvs = [
+        p
+        for p in BACKEND.rglob("*.csv")
+        if not any(x.startswith(".") for x in p.parts) and mini not in p.parents
+    ]
     assert csvs == []

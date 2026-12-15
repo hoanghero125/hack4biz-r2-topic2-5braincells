@@ -4,12 +4,13 @@ Design 2.3 (`OrderEvidence`), 3.3 and 3.5. Facts and comparisons only: nothing h
 code, an exposure, or a verdict. Rules in `classify` and `sizing` read this and nothing else.
 """
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 from types import MappingProxyType
 
+from mra.core.bank_lines import BankLineClass, BankLineKind, payout_credit_differences
 from mra.core.calendar import local_time
 from mra.core.forecast import (
     CAPTURE_STATUS,
@@ -23,8 +24,9 @@ from mra.core.forecast import (
     price_under_contract,
 )
 from mra.core.match import LinkConflict, MatchSet
-from mra.core.params import RuleParams
+from mra.core.params import LARGEST_PAYABLE_THEN_LARGEST_ORDER_ID, RuleParams
 from mra.core.records import (
+    BankLineId,
     ContractId,
     MerchantId,
     Order,
@@ -33,12 +35,15 @@ from mra.core.records import (
     PaymentId,
     ReceivableRow,
     Refund,
+    SettlementId,
     SettlementLine,
     Shipment,
 )
 from mra.core.scope import MerchantScope
+from mra.core.tie import Tie
 
 CASH_METHOD = "CASH"
+TRANSFER_METHOD = "TRANSFER"
 HELD_STATUS = "held"
 PARTIAL_STATUS = "partial"
 CANCELLED_STATUS = "cancelled"
@@ -65,6 +70,7 @@ class ProjectionKind(StrEnum):
     HELD = "HELD"
     PARTIAL = "PARTIAL"
     AWAITING_DELIVERY = "AWAITING_DELIVERY"
+    TRANSFER = "TRANSFER"  # a pending bank transfer, priced as if received
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,7 +78,8 @@ class ProjectedFigure:
     """A net and a date for an order with no capture, computed with the forecast's own functions
     as if the payment had been captured. For a partial payment the fee is on the part collected
     and the net is on the full payable (design 3.6). For an order awaiting delivery nothing has
-    started the clock, so the window is taken as open."""
+    started the clock, so the window is taken as open. For a pending bank transfer the window is
+    the transfer-matching window after initiation."""
 
     kind: ProjectionKind
     net_vnd: int
@@ -111,6 +118,35 @@ class LinkConflictFact:
 
 
 @dataclass(frozen=True, slots=True)
+class BankLineFact:
+    """A classified bank line seen from the order it is tied or matched to. `amount_vnd` keeps the
+    statement's sign. `unique_structural_tie` is true when exactly one candidate fitted by
+    structure alone; false when the text had to select among several. `text_names_same_order`:
+    `None` when the description names no order, else whether it names this one."""
+
+    statement_line_id: BankLineId
+    amount_vnd: int
+    booking_date: date
+    unique_structural_tie: bool
+    text_names_same_order: bool | None
+
+
+@dataclass(frozen=True, slots=True)
+class CashDayFact:
+    """The merchant's drawer count for the business day of a cash order (design 3.6).
+    `day_cash_payments_vnd` is what the day's cash payments add up to; `carries_day_shortage` is
+    true on the one order the reporting convention names, preferring the day's standing orders
+    that have no difference of their own (see `choose_cash_carrier`)."""
+
+    business_date: date
+    expected_cash_vnd: int
+    counted_cash_vnd: int
+    variance_vnd: int
+    day_cash_payments_vnd: int
+    carries_day_shortage: bool
+
+
+@dataclass(frozen=True, slots=True)
 class OrderEvidence:
     """Everything known about one order; the only input of `find_causes` and `assess_order`."""
 
@@ -131,8 +167,8 @@ class OrderEvidence:
     payment_state: PaymentState
     projection: ProjectedFigure | None  # only where the forecast has no figure
     cutoff_inside_window: bool | None  # None when no date can be given
-    money_received_vnd: int  # all payout lines of its payments, plus a tied bank debit
-    bank_debit_vnd: int  # always 0 until bank lines are classified
+    money_received_vnd: int  # payout lines, plus a tied bank debit, plus a matched transfer
+    bank_debit_vnd: int  # tied acquirer debits, negative as on the statement
     confirmed_refund_vnd: int  # refunds the provider completed
     charged_fee_vnd: int | None  # payment fee on the payout lines of the capture used
     booked_fee_vnd: int | None
@@ -144,6 +180,25 @@ class OrderEvidence:
     is_cancelled: bool
     is_returned: bool
     oms_says_paid: bool
+    # Bank lines of this order (design 3.4).
+    tied_bank_debits: tuple[BankLineFact, ...]
+    matched_transfer: BankLineFact | None
+    matched_transfer_vnd: int
+    # The books for this order, from the sub-ledger; `None` when it has no row.
+    booked_commission_vnd: int | None
+    booked_withholding_vnd: int | None
+    booked_liability_3387_vnd: int | None
+    booked_invoice_ar_vnd: int | None
+    booked_revenue_vnd: int | None
+    booked_vat_vnd: int | None
+    # Payout lines by line type (sum of amounts, as on the payout).
+    payout_line_totals: Mapping[str, int]
+    delivered_after_promise: bool | None  # `None` when undelivered or no promise
+    cash_day: CashDayFact | None  # cash orders only
+    captured_cash_vnd: int  # cash payments that were captured
+    transfer_candidate_lines: tuple[BankLineId, ...]  # credits that list this order, none matched
+    charged_fee_by_capture: tuple[int, ...]  # payment-fee lines of each capture that has any
+    unbanked_payouts: tuple[SettlementId, ...]  # payouts of its lines not credited at their net
 
 
 def _time_key(payment: Payment) -> tuple[datetime, str]:
@@ -187,6 +242,14 @@ def _projection_source(
         if candidates:
             found = _earliest(candidates)
             return None if found is None else (kind, found)
+    transfers = [
+        pay
+        for pay in payments
+        if pay.status == PENDING_STATUS and pay.method_code == TRANSFER_METHOD
+    ]
+    if transfers:
+        found = _earliest(transfers)
+        return None if found is None else (ProjectionKind.TRANSFER, found)
     return None
 
 
@@ -226,6 +289,18 @@ def _project(
         row = next(c for c in scope.contracts if c.contract_id == figure.contract_id)
         on_part = price_under_contract(order, row, payment.amount_vnd).processing_fee_vnd
         net = net + figure.fees.processing_fee_vnd - on_part
+    if kind is ProjectionKind.TRANSFER:
+        due = local_time(payment.initiated_at).date() + timedelta(
+            days=p.transfer_match_window_days.value
+        )
+        return ProjectedFigure(
+            kind=kind,
+            net_vnd=net,
+            expected_payout_date=due,
+            grace_ends=due,
+            inside_window=due >= p.cutoff_date.value,
+            assumed_card_rail=bool(figure.labels),
+        )
     return ProjectedFigure(
         kind=kind,
         net_vnd=net,
@@ -329,18 +404,87 @@ def _conflict_facts(
     return tuple(facts)
 
 
+def _cash_day(
+    scope: MerchantScope,
+    order_id: OrderId,
+    links: MatchSet,
+    p: RuleParams,
+    own_difference_orders: frozenset[OrderId] = frozenset(),
+) -> CashDayFact | None:
+    """The drawer count of the business day of this cash order, with what the day's cash payments
+    add up to. The day's shortage is carried by the cash order with the largest customer payable,
+    ties to the largest order id (the reporting convention), among the day's cash orders whose sale
+    stands (not cancelled, not returned) and that have no difference of their own (not in
+    `own_difference_orders`); when every standing order has one, among all the standing orders.
+    The order of a cash day is read from the gateway link of its cash payments; the day is that of
+    the earliest of them."""
+    if p.cash_reporting_convention.value != LARGEST_PAYABLE_THEN_LARGEST_ORDER_ID:
+        raise ValueError("unsupported cash reporting convention")
+    mine = sorted(
+        (
+            pay
+            for pay in links.payments_by_order.get(order_id, ())
+            if pay.method_code == CASH_METHOD and pay.status == CAPTURE_STATUS
+        ),
+        key=_time_key,
+    )
+    if not mine:
+        return None
+    day = local_time(mine[0].completed_at or mine[0].initiated_at).date()
+    row = next((c for c in scope.cash_days if c.business_date == day), None)
+    if row is None:
+        return None
+    on_day = [
+        pay
+        for pay in scope.payments
+        if pay.method_code == CASH_METHOD
+        and pay.status == CAPTURE_STATUS
+        and local_time(pay.completed_at or pay.initiated_at).date() == day
+        and pay.payment_id in links.order_of_payment
+    ]
+    standing = {
+        links.order_of_payment[pay.payment_id]
+        for pay in on_day
+        if scope.orders[links.order_of_payment[pay.payment_id]].fulfillment_status
+        not in (CANCELLED_STATUS, RETURNED_STATUS)
+    }
+    carrier = max(
+        (standing - own_difference_orders) or standing,
+        key=lambda o: (scope.orders[o].customer_payable_vnd, o),
+        default=None,
+    )
+    return CashDayFact(
+        business_date=day,
+        expected_cash_vnd=row.expected_cash_vnd,
+        counted_cash_vnd=row.counted_cash_vnd,
+        variance_vnd=row.variance_vnd,
+        day_cash_payments_vnd=sum(pay.amount_vnd for pay in on_day),
+        carries_day_shortage=row.variance_vnd < 0 and carrier == order_id,
+    )
+
+
+def _bank_fact(line: BankLineClass) -> BankLineFact:
+    return BankLineFact(
+        statement_line_id=line.statement_line_id,
+        amount_vnd=line.amount_vnd,
+        booking_date=line.booking_date,
+        unique_structural_tie=line.tie is Tie.STRUCTURAL,
+        text_names_same_order=line.text_names_same_order,
+    )
+
+
 def build_evidence(
     scope: MerchantScope,
     order_id: OrderId,
     forecast: Forecast,
     links: MatchSet,
-    bank: Collection[object],
+    bank: Collection[BankLineClass],
     p: RuleParams,
 ) -> OrderEvidence:
     """Join the records of one order and compute the comparisons (design 3.3, 3.6).
 
-    `bank` is the collection of classified bank lines; it is always empty in this item, so
-    `bank_debit_vnd` is 0 and money received is the payout lines alone.
+    `bank` is the collection of this merchant's classified bank lines; those tied or matched to
+    this order give the debit and transfer facts and enter money received.
     """
     order = scope.orders[order_id]
     payments = tuple(sorted(links.payments_by_order.get(order_id, ()), key=_time_key))
@@ -377,13 +521,54 @@ def build_evidence(
     projection = (
         _project(scope, order, forecast, payments, links, p)
         if forecast.contractual_net_vnd is None
-        and state in (PaymentState.HELD, PaymentState.PARTIAL, PaymentState.AWAITING_DELIVERY)
+        and state
+        in (
+            PaymentState.HELD,
+            PaymentState.PARTIAL,
+            PaymentState.AWAITING_DELIVERY,
+            PaymentState.PENDING,
+        )
         else None
     )
     inside = forecast.inside_window
     if inside is None and projection is not None:
         inside = projection.inside_window
-    oms_payments = links.payments_by_oms_order.get(order_id, ())
+    is_cash = any(pay.method_code == CASH_METHOD for pay in payments)
+    cash_captured = sum(
+        pay.amount_vnd
+        for pay in payments
+        if pay.method_code == CASH_METHOD and pay.status == CAPTURE_STATUS
+    )
+    tied = sorted((b for b in bank if b.order_id == order_id), key=lambda b: b.statement_line_id)
+    # A payout reached the bank when the bank lines that name it, and no other payout, add up to
+    # its net; read from the scope, whatever bank classes were passed in.
+    not_banked = payout_credit_differences(scope)
+    debits = tuple(_bank_fact(b) for b in tied if b.kind is BankLineKind.ACQUIRER_DEBIT)
+    transfers = [_bank_fact(b) for b in tied if b.kind is BankLineKind.CUSTOMER_TRANSFER]
+    candidate_lines = tuple(
+        sorted(
+            b.statement_line_id
+            for b in bank
+            if b.kind is BankLineKind.CUSTOMER_TRANSFER and order_id in b.candidates
+        )
+    )
+    fee_by_capture = tuple(
+        -sum(
+            line.amount_vnd
+            for line in links.lines_by_payment.get(pay.payment_id, ())
+            if line.line_type == PAYMENT_FEE_LINE
+        )
+        for pay in captures
+        if any(
+            line.line_type == PAYMENT_FEE_LINE
+            for line in links.lines_by_payment.get(pay.payment_id, ())
+        )
+    )
+    debit_vnd = sum(f.amount_vnd for f in debits)
+    transfer_vnd = sum(f.amount_vnd for f in transfers)
+    line_totals: dict[str, int] = {}
+    for line in lines:
+        line_totals[line.line_type] = line_totals.get(line.line_type, 0) + line.amount_vnd
     return OrderEvidence(
         merchant_id=scope.merchant.merchant_id,
         order_id=order_id,
@@ -400,8 +585,8 @@ def build_evidence(
         payment_state=state,
         projection=projection,
         cutoff_inside_window=inside,
-        money_received_vnd=sum(line.amount_vnd for line in lines),
-        bank_debit_vnd=0,
+        money_received_vnd=sum(line.amount_vnd for line in lines) + debit_vnd + transfer_vnd,
+        bank_debit_vnd=debit_vnd,
         confirmed_refund_vnd=sum(r.amount_vnd for r in completed),
         charged_fee_vnd=charged,
         booked_fee_vnd=booked,
@@ -413,8 +598,41 @@ def build_evidence(
         cod_remittance_pending=None
         if shipment is None
         else shipment.remittance_status == REMITTANCE_PENDING_STATUS,
-        is_cash=any(pay.method_code == CASH_METHOD for pay in (*payments, *oms_payments)),
+        is_cash=is_cash,
         is_cancelled=order.fulfillment_status == CANCELLED_STATUS,
         is_returned=order.fulfillment_status == RETURNED_STATUS,
         oms_says_paid=order.oms_payment_status == OMS_PAID_STATUS,
+        tied_bank_debits=debits,
+        matched_transfer=transfers[0] if len(transfers) == 1 else None,
+        matched_transfer_vnd=transfer_vnd,
+        booked_commission_vnd=None if receivable is None else receivable.commission_booked_vnd,
+        booked_withholding_vnd=None if receivable is None else receivable.withholding_booked_vnd,
+        booked_liability_3387_vnd=None if receivable is None else receivable.liability_3387_vnd,
+        booked_invoice_ar_vnd=None if receivable is None else receivable.invoice_ar_vnd,
+        booked_revenue_vnd=None if receivable is None else receivable.revenue_511_vnd,
+        booked_vat_vnd=None if receivable is None else receivable.vat_amount_vnd,
+        payout_line_totals=MappingProxyType(dict(sorted(line_totals.items()))),
+        delivered_after_promise=None
+        if order.delivered_at is None or order.promise_deliver_by is None
+        else order.delivered_at > order.promise_deliver_by,
+        cash_day=_cash_day(scope, order_id, links, p) if is_cash else None,
+        captured_cash_vnd=cash_captured,
+        transfer_candidate_lines=candidate_lines,
+        charged_fee_by_capture=fee_by_capture,
+        unbanked_payouts=tuple(sorted({line.settlement_id for line in lines} & not_banked.keys())),
     )
+
+
+def choose_cash_carrier(
+    scope: MerchantScope,
+    ev: OrderEvidence,
+    links: MatchSet,
+    own_difference_orders: frozenset[OrderId],
+    p: RuleParams,
+) -> OrderEvidence:
+    """The evidence with its cash day read again, now that the cash orders with a difference of
+    their own are known: the day's shortage goes to an order without one where the day has such
+    an order (design 3.6: the convention decides only which order shows the day)."""
+    if ev.cash_day is None:
+        return ev
+    return replace(ev, cash_day=_cash_day(scope, ev.order_id, links, p, own_difference_orders))

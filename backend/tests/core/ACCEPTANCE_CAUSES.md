@@ -1,0 +1,39 @@
+# Every catalogue cause, bank lines, complete sizing and the mini data set: acceptance criteria
+
+The tests named `test_ac_causes_*.py` in this folder check these criteria, which extend the ones in [`ACCEPTANCE_ASSESS.md`](ACCEPTANCE_ASSESS.md). The design is in [`docs/proposal/architecture.md`](../../../docs/proposal/architecture.md) (sections 3.2 to 3.7 and 9, tests T2, T5, T8 and T9) and the dataset study is [`docs/research/08-dataset-study.md`](../../../docs/research/08-dataset-study.md). The real-data numbers are in [`backend/tests/data_expectations.toml`](../data_expectations.toml), each with the way it was derived. Tests that need the organisers' package carry the `data` marker and skip without it; everything else runs in CI on the mini data set in `backend/tests/fixtures/mini/` (its README lists every order with the result worked out by hand; `mini_world.py` and `mini_scenarios.py` write it and a test checks the files equal their output).
+
+| Criterion | Tests |
+|---|---|
+| **Bank lines**: one class each, from structured fields; text only corroborates; a credit settles at most one order; a tied debit subtracts and a matched transfer adds; the transfer window | `test_ac_causes_bank_lines.py` (mini set; package counts and one-to-one matching at the window and at 2 days) |
+| **A signature for every code**, near-misses that do not match, two problems on one order, the calendar edges | `test_ac_causes_signatures.py` |
+| **Complete sizing**: every row of the entitlement table, cash at merchant-and-day grain, one primary and one type per order, the summary | `test_ac_causes_sizing.py`; on the package `test_assess_data.py` (no order not assessed, cash assessed) |
+| **Totals on the package** per code, difference type, label, owed and held, bank class, merchant level; the 123 orders that were typed matched | `test_ac_causes_totals.py` |
+| **Worked examples**: parsed, recomputed through the pipeline, 20 of 20 testable; the cash example listed as not testable | `test_ac_causes_worked_examples.py` |
+| **What matched means**: `NONE` only when every check has run; the command's summary | `test_ac_causes_signatures.py` (books checks), `test_ac_causes_command.py`, `test_assess_command.py` |
+| **The mini data set**: loads, equals its builder, holds no personal data, shuffled rows change no result | `test_ac_causes_fixture.py` |
+| **Gaps found earlier**: assumed card rail, refund only on a returned order, a held payment inside its window, a contract row that ends on the capture day, `always_review` from a secondary finding, cause pending counts as an exception | `test_ac_causes_signatures.py`, `test_ac_causes_sizing.py` |
+| **The payout window**: inside it only the money still due is held back from the exposure and is never a loss; money received above what the order is owed is excess at once, inside or outside the window, with a negative exposure; an order with money still due inside its window is never `NONE` (it is in transit, type `DELAY`, and keeps any other finding as primary) | `test_ac_causes_window.py`, `test_ac_causes_sizing.py`, `test_assess_data.py` |
+| **Precedence and several findings**: the list holds every code once and equals the one decided | `test_ac_causes_params.py`, `test_ac_causes_signatures.py` |
+| **Exactness and speed**: integer VND, the no-float test over the new modules, under 60 seconds, identical runs and shuffled rows | `test_ac_causes_params.py`, `test_ac_money.py` |
+
+## When an order is matched, on every combination
+
+`test_ac_causes_matrix.py` generates synthetic orders over the cross product of order status (delivered, cancelled, returned), every way the data model allows the customer to pay (nothing, QR or provider capture, e-wallet, card, cash on delivery, cash, a payment held by the provider, a partial payment, a pending bank transfer with and without a matching credit), refund state (none, pending, completed and deducted by a payout refund line, completed with no refund line), payout against entitlement (nothing, short, exact, above), position of the cut-off (inside the window, outside it) and the state of the books. The file's docstring lists every dimension, each pruning rule (a cell the data model cannot hold, with the reason), each sampled-out group and the reading of "the books carry no revenue for it".
+
+**Money, as design 3.6 states it.** A sale that stands is entitled to the contractual net. A returned order whose refund is confirmed by the provider is entitled to the net minus the refund; so is a cancelled order refunded in full, and a fee the provider keeps is then the merchant's cost. An order whose refund is not confirmed is entitled to nothing, because everything the merchant receives is owed back to the customer. Inside the window only the money still due is held back; money received above the entitlement is excess at once.
+
+**The three clean shapes.** An order is matched (`NONE`) if and only if it has one of them:
+
+1. *Sold and paid*: delivered (not cancelled, not returned); the customer's money taken in full by a payment that is neither held nor partial; no refund record of any state; money received equals the entitlement (inside the window with money still due the order is in transit, not matched); every book check passes.
+2. *Returned and refunded*: returned; a completed refund equal to what was taken from the customer; money received equals the entitlement after the refund; the books carry no revenue for it; every other book check passes.
+3. *Cancelled and settled*: cancelled; either the customer's money was never taken, or a completed refund equals what was taken; money received equals the entitlement; the books carry no revenue for it; every other book check passes.
+
+Anything else that no catalogue signature claims on its own terms is `CAUSE_PENDING`: it goes to a person (always review) and is typed by its money (`EXCESS` when the merchant holds more than it is owed, `LOSS` when it is owed more outside the window, `DELAY` inside the window with money still due, `BOOKKEEPING` when the money is right and only the books are wrong). The test names, for each condition of each shape, the cells that pin it: a cell that meets every other condition of the shape and fails that one (`test_every_condition_of_a_clean_shape_is_pinned_by_a_cell`).
+
+**Invariants**, each asserted on every cell:
+
+1. **Matched if and only if clean** (design 3.6, difference-type table, last row, and "What matched means"): every cell typed `NONE` has a clean shape, and every cell with a clean shape is typed `NONE`.
+2. **Money inside its window is never a loss** (design 3.6, "Inside the window only the money still due is held back"): while the cut-off is inside the window no order shows a positive exposure; a counted drawer shortage is the only exception.
+3. **Excess is excess** (design 3.6, difference-type table, `EXCESS` row): money received above what is owed is typed `EXCESS` with the exposure entitlement minus money received, inside or outside the window.
+4. **The customer's money is shown** (catalogue row `CANCEL_NOT_REFUNDED`): on a cancelled or returned order the amount taken from the customer (captured, paid, held, collected in part, matched by a credit or taken in cash) less completed refunds is shown as `customer_money_owed_back_vnd`, whatever the primary; a cancelled order whose money was captured is explained by `CANCEL_NOT_REFUNDED` with a negative amount at least as large as what the merchant holds; `PARTIAL_PAYMENT` is never raised on a cancelled or returned order.
+5. **One primary by precedence** (design 3.6, "Several findings on one order"): the primary is the first finding by the precedence list; an order no row of the entitlement table covers (nothing paid, not cancelled) is `NOT_ASSESSED`; `CAUSE_PENDING` is always for review and typed by its money as above.
