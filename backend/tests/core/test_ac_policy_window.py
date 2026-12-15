@@ -22,7 +22,7 @@ from mra.core.policy import (
 )
 from mra.core.records import OrderId
 from mra.core.scope import MerchantScope
-from mra.core.sizing import OrderAssessment
+from mra.core.sizing import DifferenceType, OrderAssessment
 from tests.core.causes_support import scope_of
 from tests.core.policy_support import (
     add_business_days,
@@ -32,6 +32,7 @@ from tests.core.policy_support import (
     dmy,
     evidence_ids,
     line_tuples,
+    mini_merchant_run,
     plan_in,
     vnd_en,
     vnd_vi,
@@ -456,3 +457,97 @@ def test_ac3_the_decision_for_a_run_that_does_not_hold_the_order_is_refused() ->
     run = run_merchant(scope_of("ORD-0028"), DEFAULT_PARAMS)
     with pytest.raises(PolicyError):
         decide(run, OrderId("ORD-NOT-IN-THE-RUN"), DEFAULT_PARAMS)
+
+
+# --- rows with something to chase, inside the window ---------------------------------------------
+
+CHASING_KINDS = {
+    Action.CLAIM,
+    Action.PROVIDE_DOCUMENTS,
+    Action.DISPUTE_CHARGEBACK,
+    Action.COLLECT_FROM_CUSTOMER,
+}
+
+
+def decide_as_if_inside_the_window(order_id: str) -> ProposalPlan:
+    """The decision for a mini order whose assessment says money is still due inside the window."""
+    run = mini_merchant_run(order_id)
+    key = OrderId(order_id)
+    inside = replace(run.assessments[key], difference_type=DifferenceType.DELAY)
+    decision = decide(
+        replace(run, assessments={**run.assessments, key: inside}), key, DEFAULT_PARAMS
+    )
+    assert isinstance(decision, ProposalPlan), type(decision).__name__
+    return decision
+
+
+@pytest.mark.parametrize(
+    (
+        "order_id",
+        "cause",
+        "outside_components",
+        "outside_allowed",
+        "outside_required",
+        "inside_components",
+        "inside_allowed",
+        "inside_required",
+    ),
+    [
+        # a chargeback: its row (4.7) plans the dispute and the book entry, allows both and
+        # requires both; inside the window only the book entry is left
+        (
+            "ORD-0046",
+            "CHARGEBACK",
+            [Action.DISPUTE_CHARGEBACK, Action.BOOK_CORRECTION],
+            {Action.DISPUTE_CHARGEBACK, Action.BOOK_CORRECTION},
+            {Action.DISPUTE_CHARGEBACK, Action.BOOK_CORRECTION},
+            [Action.BOOK_CORRECTION],
+            {Action.BOOK_CORRECTION},
+            {Action.BOOK_CORRECTION},
+        ),
+        # the system says paid and there is no money: the row plans the review, allows the
+        # collection from the customer and the book entry, requires the review; the collection
+        # goes while the money is still due
+        (
+            "ORD-0041",
+            "FALSE_PAYMENT_SUCCESS",
+            [Action.INTERNAL_REVIEW],
+            {Action.INTERNAL_REVIEW, Action.COLLECT_FROM_CUSTOMER, Action.BOOK_CORRECTION},
+            {Action.INTERNAL_REVIEW},
+            [Action.INTERNAL_REVIEW],
+            {Action.INTERNAL_REVIEW, Action.BOOK_CORRECTION},
+            {Action.INTERNAL_REVIEW},
+        ),
+    ],
+)
+def test_ac3_nothing_that_chases_money_is_planned_or_allowed_inside_the_window_on_a_row_that_has_it(
+    order_id: str,
+    cause: str,
+    outside_components: list[Action],
+    outside_allowed: set[Action],
+    outside_required: set[Action],
+    inside_components: list[Action],
+    inside_allowed: set[Action],
+    inside_required: set[Action],
+) -> None:
+    # outside the window the row is untouched
+    outside = decide_mini(order_id)
+    assert isinstance(outside, ProposalPlan)
+    assert outside.cause_code == cause
+    assert outside.waiting is None
+    assert [c.kind for c in outside.components] == outside_components
+    assert set(outside.policy.allowed) == outside_allowed
+    assert set(outside.policy.required) == outside_required
+    assert CHASING_KINDS & outside_allowed  # the row has a chasing kind to take away
+
+    inside = decide_as_if_inside_the_window(order_id)
+    assert inside.cause_code == cause
+    assert [c.kind for c in inside.components] == inside_components
+    assert not CHASING_KINDS & {c.kind for c in inside.components}
+    assert set(inside.policy.allowed) == inside_allowed
+    assert set(inside.policy.required) == inside_required
+    assert not CHASING_KINDS & set(inside.policy.allowed)
+    assert not CHASING_KINDS & set(inside.policy.required)
+    assert not CHASING_KINDS & set(inside.policy.one_of)
+    assert set(inside.policy.never) >= CHASING_KINDS
+    assert inside.policy.wait_only is False

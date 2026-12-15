@@ -217,6 +217,37 @@ def test_ac5_a_component_amount_below_zero_is_a_policy_error() -> None:
         decide_in(scope, "ORD-0016")
 
 
+def test_ac5_a_negative_component_beside_a_larger_positive_one_is_a_policy_error() -> None:
+    # ORD-0008, a double charge: two captures of 300,000, refund of the second and a book entry
+    # (Dr 112 297,360 and Dr 642 2,640 against Cr 3387 300,000)
+    real = plan_of("ORD-0008")
+    assert [(c.kind, c.amount_vnd) for c in real.components] == [
+        (Action.REFUND_CUSTOMER, 300_000),
+        (Action.BOOK_CORRECTION, 300_000),
+    ]
+    # the fact sheet of the run with the second unrefunded capture's amount set to -100,000: the
+    # refund is then -100,000 and the book entry, built from the other records, stays 300,000, so
+    # the plan has a negative component beside a larger positive one and its sum is 200,000
+    order = OrderId("ORD-0008")
+    run = mini_merchant_run("ORD-0008")
+    evidence = run.evidence[order]
+    assert [p.amount_vnd for p in evidence.unrefunded_captures] == [300_000, 300_000]
+    first, second = evidence.unrefunded_captures
+    altered = replace(
+        run,
+        evidence={
+            **run.evidence,
+            order: replace(
+                evidence,
+                unrefunded_captures=(first, replace(second, amount_vnd=-100_000)),
+            ),
+        },
+    )
+    assert run.assessments[order].primary == "DUPLICATE_CAPTURE"
+    with pytest.raises(PolicyError, match="below 0"):
+        decide(altered, order, DEFAULT_PARAMS)
+
+
 def test_ac5_the_same_order_with_its_real_payments_is_planned() -> None:
     plan = plan_of("ORD-0016")
     assert [c.amount_vnd for c in plan.components] == [150_000]

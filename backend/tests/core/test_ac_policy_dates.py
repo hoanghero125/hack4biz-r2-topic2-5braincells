@@ -9,7 +9,8 @@ import pytest
 
 from mra.core.params import DEFAULT_PARAMS, Param, RuleParams
 from mra.core.policy import Recipient, holder_of
-from tests.core.policy_support import dmy, plan_of
+from tests.core.causes_support import scope_of
+from tests.core.policy_support import dmy, plan_in, plan_of
 
 P = DEFAULT_PARAMS
 SOURCE = "15/2024/TT-NHNN"  # Circular 15/2024/TT-NHNN, Article 6
@@ -100,6 +101,31 @@ def test_ac7_a_refund_for_a_double_charge_shows_the_complaint_clock(
     assert dmy(until) in plan.draft_vi
     assert dmy(until) in plan.draft_en
     assert "legal" in plan.draft_en.lower()
+
+
+def test_ac7_the_complaint_clock_counts_from_the_latest_capture_when_the_captures_differ() -> None:
+    scope = scope_of("ORD-0008")
+    first = next(p for p in scope.payments if str(p.payment_id) == "PAY-0008")
+    assert first.completed_at is not None
+    assert first.completed_at.date() == date(2026, 9, 8)
+    # the first capture moves five days earlier, to 3 Sep; the second stays at 8 Sep 10:04
+    altered = replace(
+        scope,
+        payments=tuple(
+            replace(p, completed_at=p.completed_at - timedelta(days=5))
+            if p.payment_id == first.payment_id and p.completed_at is not None
+            else p
+            for p in scope.payments
+        ),
+    )
+    plan = plan_in(altered, "ORD-0008")
+    assert plan.cause_code == "DUPLICATE_CAPTURE"
+    assert len(plan.reference_dates) == 1
+    # the latest capture, 8 Sep, plus 60 days: 22 to 30 Sep, 31 to 31 Oct, 7 more is 7 Nov
+    assert plan.reference_dates[0].kind.value == "LEGAL_COMPLAINT_UNTIL"
+    assert plan.reference_dates[0].on == date(2026, 11, 7), (
+        "the earlier capture, 3 Sep, would give the shorter 2 Nov"
+    )
 
 
 def test_ac7_the_complaint_window_is_a_parameter() -> None:
