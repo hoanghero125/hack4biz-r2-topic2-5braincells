@@ -1,0 +1,747 @@
+# Use cases and user stories, version 1
+
+| Item | Detail |
+|---|---|
+| Version | 1, draft for review |
+| Date | 15 December 2026 |
+| Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
+| Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
+| State checked against | Commit `5fc8418` of `develop` |
+
+## Conventions
+
+**Actors.** Only the roles of BRD §2.5:
+
+| Actor | May |
+|---|---|
+| Merchant owner | See all of the merchant's data, approve, reject, export, record determinations, grant and withdraw consent |
+| Merchant accountant | See all of the merchant's data, approve, reject, export, record determinations. The primary user |
+| Designated second approver | See proposals; approve, reject, export (as the workflow store allows; BRD §2.5 to be updated). Seeded for household businesses |
+| Bank staff | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
+| Agent | A system actor: creates investigations and drafts; has no route to approve, export or change anything |
+
+Sign-in is simulated: the user picks a seeded demo user (BRD §2.5). With the data package loaded, each merchant has two users: an owner, plus an accountant for a company or a designated second approver for a household business. The bank staff user is seeded for the bank.
+
+**Names.** States, error codes and labels are written as the product writes them, with the plain meaning in brackets where it helps: proposal states `PROPOSED`, `AWAITING_SECOND`, `APPROVED`, `REJECTED`, `NEEDS_DETERMINATION`, `DEFERRED`, `SUPERSEDED`, `EXPORTED`; difference types `DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE` (matched), `NOT_ASSESSED`; determination answers `ACCEPT_GATEWAY_LINK` (the gateway reference holds), `ACCEPT_OMS_LINK` (the merchant system's link holds), `ACCEPT_RULES` (the rule engine's finding holds), `DEFER` (cannot tell); error codes as in architecture §8.1. A refusal by the workflow store maps to the API as its code says: `INVALID_STATE` to `409`, `VALIDATION_ERROR` to `422`, `ROLE_NOT_ALLOWED` to `403`. Screens are numbered as in architecture §8.3: 1 Sign-in, 2 Merchant home, 3 Orders, 4 Case, 5 Actions, 6 Watching, 7 Analyze, 8 Channel advice, 9 Sharing and consent, 10 Bank view. `…` in a route stands for `/api/merchants/{merchantId}`.
+
+**Figures.** Figures for the demonstration orders come from [`docs/research/04-demo-situations.md`](../research/04-demo-situations.md), the tests of the rule engine, and `mra assess` on commit `5fc8418` with the organisers' data. Where a figure does not exist yet, a criterion says "values to come from the figures pack" and names the task that produces it. Money is in whole VND. Dates on screen are shown as `dd/MM/yyyy`; this document writes them in full. The reference cut-off is the end of 2 December 2026.
+
+**Acceptance criteria.** Each criterion is written as given (the state), when (the action that triggers the check), then (what must be observed). A criterion that names a route can be run against the API; one that names a screen is checked on that screen; one that names a command is run from the repository root.
+
+**State today.** "Built" means the behaviour exists on `develop` and a named test checks it. "In part" names the missing part. "Planned" names the task. "Behaviour present, no test" marks a criterion that holds when tried by hand but that no test checks. The closing table gives the state of every story, and the matrix gives the evidence; tests that need the data package are marked there.
+
+## Use cases at a glance
+
+Each line is the union of the references of the use case's stories (closing table).
+
+| Use case | Actor | BRD | Rows of the matrix |
+|---|---|---|---|
+| UC-01 See whether the money has arrived | Merchant accountant; merchant owner | BR-01, BR-06, BR-07, BR-09, BR-11, BR-18, BR-28, BR-29 | RTM-01, RTM-06, RTM-07, RTM-09, RTM-11, RTM-18, RTM-31, RTM-32 |
+| UC-02 Investigate an exception | Merchant accountant | BR-09, BR-12, BR-13, BR-15, BR-17, BR-28, BR-32, BR-35 | RTM-09, RTM-12, RTM-15, RTM-17, RTM-31, RTM-33, RTM-36, RTM-38, RTM-C4 |
+| UC-03 Decide when the two readings differ or the evidence conflicts | Merchant owner or merchant accountant | BR-25, BR-35, BR-36 | RTM-28, RTM-39, RTM-C4 |
+| UC-04 Approve an action with one person | Merchant accountant (or another approver) | BR-14, BR-16, BR-23, BR-24, BR-25 | RTM-14, RTM-16, RTM-26, RTM-27, RTM-28, RTM-33 |
+| UC-05 Approve an action with two different people | Two approvers of the merchant | BR-17, BR-18, BR-25, BR-38 | RTM-17, RTM-18, RTM-28, RTM-34, RTM-36 |
+| UC-06 Reject a proposal with a reason | Any approver of the merchant | BR-24, BR-26 | RTM-27, RTM-29 |
+| UC-07 No action, wait | Merchant accountant | BR-03, BR-11, BR-14, BR-33, BR-35 | RTM-03, RTM-11, RTM-14, RTM-35, RTM-44, RTM-C1 |
+| UC-08 Export an approved action | Any approver of the merchant | BR-17, BR-23, BR-24, BR-26 | RTM-17, RTM-26, RTM-29 |
+| UC-09 View the channel recommendation and the VPBank alternative | Merchant owner; merchant accountant | BR-19, BR-20, BR-21, BR-22, BR-31 | RTM-19 to RTM-23, RTM-25, RTM-37 |
+| UC-10 Record and withdraw consent; the bank view | Merchant owner; bank staff | BR-27 | RTM-30 |
+| UC-11 Work without the model (rules-only mode) | Every user | BR-37 | RTM-61, RTM-C4, RTM-C7 |
+
+---
+
+## UC-01 See whether the money has arrived
+
+**Goal.** The accountant knows, for every order, what should have arrived, by when, and whether it has; the owner sees what was earned against what was received and what needs action.
+
+**Actor.** Merchant accountant (primary); merchant owner.
+
+**Trigger.** The user signs in, or opens screen 2 Merchant home or screen 3 Orders.
+
+**Preconditions.** The user is signed in as a user of the merchant. The data package is loaded and checked against its manifest.
+
+**Main flow.**
+
+1. The user picks a demo user on screen 1 Sign-in.
+2. Screen 2 Merchant home says "You earned X, you have received Y" and shows three piles: arrived and matched; on the way and not a loss; needs action, split into owed to you and held for customers. It lists the next things to do, customer money first.
+3. The user opens screen 3 Orders: every order with its contractual net, its expected payout date and its status.
+4. The user selects an order. A panel shows the fee breakdown and the reasons behind the amount and the date: the contract row, the time the clock started, whether the day was moved past the cut-off hour or a non-business day, the SLA and the end of grace.
+
+**Alternate flows.**
+
+- A1. An order has no successful capture and no carrier-confirmed COD collection: it has no contractual net and no expected date, and the screen says why (Appendix A, rule B-12).
+- A2. An order that no row of the entitlement table covers (for example a cash order with no drawer count) is shown as "not assessed yet", never as matched; an order with no catalogue cause and none of the three clean shapes is "cause pending" and goes to a person (architecture §3.6). On the organisers' data the rule engine finds no order of either kind (`mra assess`: `Not assessed 0 orders`, `Cause pending 0 orders`).
+- A3. A figure that rests on the assumed card rail carries its label wherever it is shown (rule R-05).
+
+**Exception flows.**
+
+- E1. The session is lost: any call answers `401 NOT_SIGNED_IN` and the user is sent back to the chooser.
+- E2. A user of one merchant asks for another merchant's routes: `403 FORBIDDEN_MERCHANT`. Through the user's own path, an order of another merchant is `404 NOT_FOUND`.
+
+**What the product never does.** It never shows another merchant's data, a buyer's name, phone number or address, or a free-text field of the data package. It never nets money owed to the merchant against money held for customers. It never shows a waiting order as a loss or an unassessed order as matched.
+
+### Stories
+
+**US-01.** As a merchant accountant, I want each order's contractual net and expected payout date with the reasons behind them, so that I know what should arrive and when without working it out by hand.
+
+- AC-1. Given the data package is loaded and I am signed in as the accountant of MCH-018, when I select ORD-00047 on screen 3, then the panel shows the contractual net VND 418,460, the expected payout date 14 September 2026, the contract row CTR-0211, the clock started on 2 September 2026 at 11:05, the base day moved to 3 September because 2 September is the sandbox holiday, the SLA of 7 business days and grace ending on 15 September 2026.
+- AC-2. Given the same user, when I select ORD-02186, then the panel shows the contractual net VND 120,990, the contract row CTR-0210, the clock started on Saturday 21 November 2026 at 18:58, the base day moved to Monday 23 November for two reasons (the time is past the contract's 17:00 cut-off hour, and the day is not a business day), the expected payout date 2 December 2026, grace ending on 3 December 2026, and the status "inside window".
+- AC-3. Given I am signed in as the accountant of MCH-011, when I call `GET /api/merchants/MCH-011/orders/ORD-00373`, then `contractualNetVnd` is 922807 and `expectedPayoutDate` is `2026-09-15`; given I am the owner of MCH-030, when I call the same route for ORD-02095, then they are 1652830 and `2026-11-18`.
+
+**US-02.** As a merchant accountant, I want an order that has no money due yet to say why, so that a blank is never mistaken for zero.
+
+- AC-1. Given the data package is loaded, when every merchant's orders are listed through `GET …/orders`, then exactly 82 orders have no contractual net and no expected date, and each of them carries a blank reason.
+- AC-2. Given such an order, when I open screen 3, then its amount and date show a dash and the reason is available beside it.
+
+**US-03.** As a merchant accountant, I want an order the rules have not assessed to say so, so that I never take it as matched.
+
+- AC-1. Given the API returns an order whose `isException` is null (every order in engine mode today), when I open screen 3, then its status reads "not assessed yet" and never "matched".
+- AC-2. Given no order of the merchant is assessed, when I turn on the "exceptions only" filter, then the screen shows its normal empty state, not an error.
+
+**US-04.** As a merchant accountant, I want an amount that rests on an assumed card rail to carry its label, so that I know which figures are assumptions.
+
+- AC-1. Given the data package is loaded and I am signed in as the owner of MCH-028, when I open ORD-00223 on screen 3 (contractual net VND 280,966, one of the four orders with an assumed card rail), then the label `ASSUMED_CARD_RAIL` is shown next to the net in the table row.
+- AC-2. Given the same order, when I select it, then the label is shown in the panel both next to the net and in the fee breakdown.
+
+**US-05.** As a merchant owner, I want one screen that says what I earned, what I received and what needs action, so that I can see at a glance whether the money has come in.
+
+- AC-1. Given I am signed in as the owner of MCH-018 and the cut-off is 2 December 2026, when I open screen 2, then it shows the amount earned and the amount received (values to come from the figures pack, FS-16) and three piles: 45 orders arrived and matched, 6 on the way and not a loss, and 8 that need action. The counts are the rows of MCH-018 in the file that `mra assess --out <file>` writes, not its printed summary, grouped by this reading, used here until the screens define the piles: matched is `NONE`; on the way is `DELAY`; needs action is `LOSS`, `EXCESS` and `BOOKKEEPING` (for MCH-018, 7 `LOSS` and 1 `BOOKKEEPING`).
+- AC-2. Given the same screen, when I look at the piles, then ORD-02186 (VND 120,990) is in "on the way and not a loss" and ORD-00047 (VND 418,460) is in "needs action", under "owed to you", which totals VND 1,853,890 for MCH-018.
+- AC-3. Given I am signed in as the owner of MCH-011, when I open screen 2, then the next things to do start with the two customer-money cases, ORD-00373 (VND 922,807 held) before ORD-00700 (VND 797,240 held: an order cancelled and not refunded, for which the customer paid VND 923,000; see US-06), larger amount first (rule R-26).
+
+**US-06.** As a merchant owner, I want money owed to me and money I hold for customers shown apart, so that customer money is never hidden inside my own.
+
+- AC-1. Given I am signed in as the owner of MCH-011, when I open screen 2, then "held for customers" shows VND 1,720,047 (ORD-00373, VND 922,807, and ORD-00700, VND 797,240) and "owed to you" shows VND 1,838,585, and neither is subtracted from the other. The refund proposed for ORD-00373 is VND 931,000; the VND 8,193 difference is the second capture's fee (US-22). ORD-00700 was cancelled and not refunded: the customer paid VND 923,000, and the merchant received VND 797,240 after VND 125,760 of deductions on the payout (commission VND 92,300, payment fee VND 18,460, shipping paid by the merchant VND 15,000).
+- AC-2. Given the whole data package, when `mra assess` runs, then it prints the labelled parts of the exposure apart (`ASSUMED_CARD_RAIL: 4 orders, exposure 85,128`, `PROJECTION: 16 orders, exposure 10,560,034`, `CONFLICTING_EVIDENCE: 16 orders, exposure 7,419,000`, `REPORTING_CONVENTION: 15 orders, exposure 1,022,000`); and when a merchant's screen 2 shows a total with such a part, then the part carries its label (values per merchant to come from the figures pack, FS-16).
+
+**US-07.** As a merchant owner, I want my data seen only by my own users, so that another merchant never sees my orders.
+
+- AC-1. Given I am signed in as a user of MCH-018, when I call `GET /api/merchants/MCH-011/orders`, then the answer is `403 FORBIDDEN_MERCHANT`.
+- AC-2. Given the same user, when I call `GET /api/merchants/MCH-018/orders/ORD-00373`, then the answer is `404 NOT_FOUND`.
+- AC-3. Given the same user, when I call any route of my merchant, then no response contains a buyer's name, phone number or address.
+
+---
+
+## UC-02 Investigate an exception
+
+**Goal.** The accountant understands one exception: what happened, how much is at stake, which records prove it, what remains uncertain, and what the agent's independent reading says beside the rule engine's.
+
+**Actor.** Merchant accountant. The agent has already investigated the exception in the batch run, without being told the rule engine's answer (decisions D-17, D-36).
+
+**Trigger.** The accountant opens a case from screen 2 or screen 5.
+
+**Preconditions.** The rule engine has assessed the order. The batch run has stored an investigation, or the product runs in rules-only mode (UC-11).
+
+**Main flow.**
+
+1. Screen 4 Case opens on the Summary tab: the plain finding, the difference type, the cause, the amount with its labels, and the agreement badge.
+2. The "What you were owed" tab shows the arithmetic and the date steps.
+3. The Evidence tab lists the order, payment, payout line, payout, bank line and book records, each with its source id.
+4. The Investigation tab shows the agent's stored investigation: tool calls, hypotheses with evidence for and against, and the checks passed or failed.
+5. The Proposed action tab shows the plain explanation, the detail, the draft, the owner, the approvals required and the reference dates (UC-04, UC-05).
+6. The History tab shows the audit trail of the finding.
+
+**Alternate flows.**
+
+- A1. The agent agrees with the rule engine: the badge reads "Rules and AI agree" (architecture §4.6).
+- A2. The agent names one of the rule engine's secondary findings as primary: "Same order, different lead cause", both shown; a person decides (UC-03).
+- A3. The agent disagrees or cannot decide: both readings side by side, or "AI could not decide"; a person decides (UC-03).
+- A4. No investigation was run (rules-only mode): the case is labelled "Rules only" (UC-11).
+
+**Exception flows.**
+
+- E1. The checker rejects the agent's output: the rule engine's finding stands, a rules-only draft replaces the agent's text, and the screen names the rule that fired (rule R-34; architecture §4.7).
+
+**What the product never does.** The agent never computes or changes a figure: every amount on the case comes from the rule engine. The screen never starts a new investigation; it reads the stored one (decision D-38). No buyer data and no record of another merchant appears.
+
+### Stories
+
+**US-08.** As a merchant accountant, I want the case to open on one plain finding with its amount and cause, so that I know at once what happened and what is at stake.
+
+- AC-1. Given the data package is loaded and I am the accountant of MCH-018, when I open ORD-00047 on screen 4, then the Summary tab shows the cause `COD_NOT_REMITTED`, the difference type `LOSS`, the amount VND 418,460 and the accountable owner `carrier_ops`.
+- AC-2. Given the same case, when I read the Summary tab, then the amount is described as the net after the carrier fee of VND 17,540, not the COD amount of VND 436,000.
+
+**US-09.** As a merchant accountant, I want to see how the amount owed and the date were worked out, so that I can check the arithmetic myself.
+
+- AC-1. Given ORD-00047 is open on screen 4, when I open the "What you were owed" tab, then it shows the carrier fee as 436,000 × 150 bps = 6,540 plus 11,000 = VND 17,540, and the net as 411,000 + 25,000 − 17,540 = VND 418,460.
+- AC-2. Given the same tab, when I read the date steps, then they say: ordered on 2 September 2026, the sandbox holiday, so the base day is Thursday 3 September; seven business days later is Monday 14 September 2026; grace ends on 15 September; the cut-off of 2 December is later, so the order is overdue.
+
+**US-10.** As a merchant accountant, I want every record behind the finding listed with its id, so that I can attach the evidence to a claim.
+
+- AC-1. Given ORD-00047 is open on screen 4, when I open the Evidence tab, then it lists payment PAY-000045 (status `collected_by_carrier`, VND 436,000), shipment SHP-000003 (remittance `pending`, expected remittance 14 September 2026), the books with an open receivable of VND 418,460, and contract CTR-0211, each with its source id.
+- AC-2. Given the same tab, when I look for money received, then it states that there is no payout line and no bank credit for this order.
+- AC-3. Given the same tab, when I read any record on it, then no buyer name, phone number or address is shown.
+
+**US-11.** As a merchant accountant, I want the agent's investigation shown beside the rule engine's finding, so that I can see whether two independent readings agree.
+
+- AC-1. Given ORD-02095 at MCH-030 has a stored investigation, when I open the Investigation tab, then it shows the two hypotheses "the provider overcharged" and "the books use the superseded rate", each with its evidence for and against, and the checks passed or failed.
+- AC-2. Given the same case, when I open the Evidence tab, then it shows the provider's fee of VND 25,170 (150 bps, the contract rate in force since 15 October 2026), the fee in the books of VND 18,458 (the superseded 110 bps rate) and the open difference of VND 6,712.
+- AC-3. Given the agent's primary cause for ORD-02095 is `STALE_FEE_SCHEDULE`, when I open the Summary tab, then it shows the badge "Rules and AI agree" beside the cause `STALE_FEE_SCHEDULE`, the type `BOOKKEEPING` and the exposure 0.
+
+**US-12.** As a merchant accountant, I want a wrong or harmful agent output stopped before I see it, so that I never act on it.
+
+- AC-1. Given an agent output for ORD-02095 that proposes a `CLAIM` to the provider, when the checker runs, then it rejects the output under rule C5, the cause stays `STALE_FEE_SCHEDULE`, the agent's text is replaced by a draft labelled "Rules only", and the screen names rule C5.
+- AC-2. Given an agent output for ORD-00047 that contains a digit outside its record references, when the checker runs, then it rejects the output under rule C3 with the same result.
+- AC-3. Given an agent output for ORD-00047 that cites a record of MCH-011, when the checker runs, then it rejects the output under rule C9 and the rejection is logged.
+
+---
+
+## UC-03 Decide when the two readings differ or the evidence conflicts
+
+**Goal.** A named person decides a case the product must not decide alone, and nobody is contacted on a guess.
+
+**Actor.** Merchant owner or merchant accountant (the roles that may record a determination).
+
+**Trigger.** A finding awaits a determination: a mis-linked payment (always), or an agent reading that differs from the rule engine's or is undecided.
+
+**Preconditions.** The finding's proposal is in `NEEDS_DETERMINATION`.
+
+**Main flow** (the edge case, ORD-01482 and ORD-01483 at MCH-031):
+
+1. The user opens the case; screen 4 shows the pair view.
+2. The pair view shows one MoMo payment of VND 1,918,000 (PAY-001484) and two hypotheses: the merchant's system links it to ORD-01482, and the payer's name matches the customer of ORD-01482; the gateway's order reference and the payout line name ORD-01483. Both orders are delivered, for the same amount, to different customers.
+3. It states the conclusion that holds under both: the bank received one payment, and one delivered sale of VND 1,918,000 is unpaid.
+4. The user records a determination, `ACCEPT_GATEWAY_LINK` (the gateway reference holds) or `ACCEPT_OMS_LINK` (the merchant system's link holds), with a note.
+5. The waiting proposal (a link correction and a book correction) moves to `PROPOSED` and follows UC-05: two approvers, because the books change.
+
+**Alternate flows.**
+
+- A1. The user cannot tell: the user records `DEFER` (cannot tell); the proposal moves to `DEFERRED` and nothing is proposed.
+- A2. The agent's reading differs from the rule engine's (architecture §4.6): both readings are shown side by side with their evidence; the user records `ACCEPT_RULES` (the rule engine's finding holds) or `DEFER`. The agent's alternative reading is recorded and shown but cannot by itself become the basis of an action.
+
+**Exception flows.**
+
+- E1. A designated second approver tries to record a determination: `403 ROLE_NOT_ALLOWED` (decision D-27), and the refusal is written to the audit trail as `ACCESS_DENIED` (architecture §5.3).
+- E2. Someone tries to approve the waiting proposal: `409 DETERMINATION_REQUIRED`.
+- E3. A second determination on the same finding is refused with `409 INVALID_STATE`, and the first stands.
+
+**What the product never does.** It never contacts or proposes to contact either customer before a determination: no `COLLECT_FROM_CUSTOMER` component, no customer recipient (rule R-08; checker rule C6). It never decides by itself which order is unpaid.
+
+### Stories
+
+**US-13.** As a merchant accountant, I want both readings of a mis-linked payment shown with their evidence and the conclusion that holds either way, so that I can decide on facts.
+
+- AC-1. Given the data package is loaded, when the rule engine assesses MCH-031, then ORD-01482 and ORD-01483 carry one finding `ORDER_MAPPING_ERROR` spanning both orders, labelled `CONFLICTING_EVIDENCE`, with "always review" set, and the exposure of VND 1,918,000 placed provisionally on ORD-01482.
+- AC-2. Given that finding, when I open the case on screen 4, then the pair view shows both hypotheses with the records for each (PAY-001484, the merchant system's link, the gateway reference and the payout line) and the sentence that one delivered sale of VND 1,918,000 is unpaid under either reading.
+
+**US-14.** As a merchant owner, I want no customer contacted before someone has decided which order is unpaid, so that we never chase a customer who has already paid.
+
+- AC-1. Given the pair has no determination, when a proposal with a component addressed to a customer is created for it, then the workflow store refuses it with `DETERMINATION_REQUIRED` and nothing is stored.
+- AC-2. Given the same pair, when a proposal with only internal components is created, then it starts in `NEEDS_DETERMINATION`.
+- AC-3. Given an agent output for the pair that contains `COLLECT_FROM_CUSTOMER` or a customer recipient, when the checker runs, then it rejects the output under rule C6.
+
+**US-15.** As a merchant owner, I want only the owner or the accountant to record a determination, so that the decision sits with people who know the books.
+
+- AC-1. Given the pair awaits a determination, when the accountant of MCH-031 records `ACCEPT_GATEWAY_LINK` with a note, then the determination is stored with the user, the time and the note, and one `DETERMINATION_RECORDED` event is written.
+- AC-2. Given a finding of MCH-030 awaits a determination, when its designated second approver tries to record one, then the answer is `403 ROLE_NOT_ALLOWED`, nothing changes, and one `ACCESS_DENIED` event is written.
+- AC-3. Given the bank staff user, when it calls `POST /api/merchants/MCH-031/findings/{findingId}/determinations`, then the answer is `403 FORBIDDEN_MERCHANT`.
+
+**US-16.** As a merchant accountant, I want the proposal to move only once a determination is recorded, so that nothing is approved on an open question.
+
+- AC-1. Given the waiting proposal of the pair, when someone tries to approve it, then the answer is `409 DETERMINATION_REQUIRED` and nothing changes.
+- AC-2. Given the waiting proposal, when `ACCEPT_GATEWAY_LINK` or `ACCEPT_OMS_LINK` is recorded, then the proposal moves to `PROPOSED` with two approvals required, because the link and book correction changes the books.
+- AC-3. Given the waiting proposal, when `DEFER` is recorded instead, then the proposal moves to `DEFERRED`, and a later attempt to approve or export it is refused with `409 INVALID_STATE`.
+- AC-4. Given a determination is already recorded on the pair, when a second one is recorded on the same finding, then it is refused with `409 INVALID_STATE` and the first stands.
+
+**US-17.** As a merchant accountant, I want a disagreement between the agent and the rule engine shown with both readings, so that I decide which holds.
+
+- AC-1. Given an exception where the agent's primary cause differs from the rule engine's and from all its secondary findings (cases to come from the evaluation run, AI-06), when I open the case, then the Summary tab shows both readings side by side with their evidence and the proposal is in `NEEDS_DETERMINATION`.
+- AC-2. Given that case, when I record `ACCEPT_RULES`, then the proposal moves to `PROPOSED` with the figures of the rule engine.
+- AC-3. Given that case, when anyone tries to create an action from the agent's reading alone, then no proposal is created.
+
+---
+
+## UC-04 Approve an action with one person
+
+**Goal.** A proportionate action below the threshold, with no change to the books, is approved by one named person.
+
+**Actor.** Merchant accountant (the merchant owner or the designated second approver may also approve).
+
+**Trigger.** A proposal is `PROPOSED` with one approval required.
+
+**Preconditions.** The proposal was created by the action policy from the rule engine's finding, with its number of approvals computed by the rule engine (rule R-27).
+
+**Main flow** (situation 1, ORD-00047 at MCH-018):
+
+1. The accountant opens screen 5 Actions; "waiting for me" lists the proposal.
+2. The proposal shows a claim to the carrier for VND 418,460, the accountable owner `carrier_ops`, the evidence (waybill, delivery confirmation, contract terms), the approvals required (one) and the rule that set it, and the contract's expected remittance date.
+3. The accountant approves. The proposal moves to `APPROVED`, and one `APPROVAL_GRANTED` event records the person's name and role, the amount and the rule.
+4. The accountant exports the pack (UC-08).
+
+**Alternate flows.**
+
+- A1. The approver rejects with a reason (UC-06).
+
+**Exception flows.**
+
+- E1. The proposal is already decided: the person who decided it sends the same decision again and gets `409 ALREADY_DECIDED`; anyone else, or the opposite decision, gets `409 INVALID_STATE`. Nothing changes.
+- E2. The finding changed after the proposal was made: `409 STALE_FINDING`; the proposal can then be superseded.
+- E3. The proposal is `SUPERSEDED` or `DEFERRED`: `409 INVALID_STATE`.
+- E4. Bank staff, or a user of another merchant, tries to approve: refused (`403 FORBIDDEN_MERCHANT` at the API; `ROLE_NOT_ALLOWED` in the workflow store, with an `ACCESS_DENIED` event).
+
+**What the product never does.** The model never sets the number of approvals. The product never sends the claim. No proposal leaves `PROPOSED` without a named person.
+
+### Stories
+
+**US-18.** As a merchant accountant, I want to approve a carrier claim below the threshold on my own, so that money at risk is chased without waiting for a second person.
+
+- AC-1. Given the proposal for ORD-00047 is `PROPOSED`, when I open it on screen 5, then it shows a claim to the carrier of VND 418,460 and one approval required, with the reason: below VND 1,000,000 and no change to the books.
+- AC-2. Given I am the accountant of MCH-018, when I approve it, then its state becomes `APPROVED` and the audit trail holds one `APPROVAL_GRANTED` event with my name, my role, the amount and the rule `SINGLE_APPROVAL`.
+- AC-3. Given the same proposal, when I read its reference dates, then it shows the contract's expected remittance date (14 September 2026) and no statutory payment-complaint clock, because a carrier is not a payment intermediary (architecture §5.5).
+
+**US-19.** As a merchant owner, I want the number of approvals set by a fixed rule, so that nobody can lower the control.
+
+- AC-1. Given an action amount of exactly VND 1,000,000 and no component that changes the books, when the action policy creates the proposal, then one approval is required.
+- AC-2. Given an action amount of VND 1,000,001 and no component that changes the books, when the action policy creates the proposal, then two approvals are required.
+- AC-3. Given a proposal with any component that changes the books (`BOOK_CORRECTION`, `LINK_CORRECTION` or `APPLY_BANK_CREDIT`), such as the VND 6,712 correction for ORD-02095, when the action policy creates it, then two approvals are required whatever the amount.
+- AC-4. Given a proposal input whose number of approvals contradicts its rule (one approval with a component that changes the books, or two under `SINGLE_APPROVAL`), when it is sent to the workflow store, then the store refuses it with `VALIDATION_ERROR` and nothing is stored.
+
+**US-20.** As a merchant accountant, I want a repeated or late click to change nothing, so that a retry never creates a second decision.
+
+- AC-1. Given the ORD-00047 proposal is `APPROVED` by me, when I approve it again, then the answer is `409 ALREADY_DECIDED` and no event is written.
+- AC-2. Given a proposal whose finding changed after the proposal was made, when I approve it, then the answer is `409 STALE_FINDING` and nothing changes.
+- AC-3. Given a one-approval proposal, when two users approve it at the same moment, then exactly one decision is recorded and the other caller gets an error code, never a database error.
+
+**US-21.** As a merchant owner, I want only my merchant's approvers to approve, so that the bank and the agent cannot act on my behalf.
+
+- AC-1. Given the bank staff user, when it calls `POST /api/merchants/MCH-018/proposals/{proposalId}/approvals`, then the answer is `403 FORBIDDEN_MERCHANT`.
+- AC-2. Given the agent or the system as the actor in the workflow store, when it tries to approve, reject or export, then it is refused with `ROLE_NOT_ALLOWED` and one `ACCESS_DENIED` event is written.
+
+---
+
+## UC-05 Approve an action with two different people
+
+**Goal.** An action above VND 1,000,000, or any change to the books, is approved by two different named people.
+
+**Actors.** Two approvers of the merchant: for a company, the merchant accountant and the merchant owner; for a household business, the merchant owner and the designated second approver. Either may give the first approval (decision D-33).
+
+**Trigger.** A proposal is `PROPOSED` with two approvals required.
+
+**Preconditions.** The merchant has at least two users with approval rights.
+
+**Main flow** (situation 2, ORD-00373 at MCH-011):
+
+1. The accountant opens screen 5 Actions. The proposal for ORD-00373 is at the top, because it is customer money and the larger of MCH-011's two customer-money cases (rule R-26).
+2. The proposal shows: refund or void one capture of VND 931,000 to the customer, and a book correction, because the books show one receipt while the bank received two. It notes that a full refund costs the merchant the VND 8,193 fee on the second capture unless the provider returns it. Two approvals are required because the books change, although the refund is below VND 1,000,000.
+3. The Proposed action tab shows the payment-complaint clock as a legal clock with its source (Circular 15/2024/TT-NHNN, Article 6), working days counted on the sandbox calendar.
+4. The accountant approves: the proposal moves to `AWAITING_SECOND`.
+5. The owner signs in and approves: the proposal moves to `APPROVED`.
+6. An approver exports the pack (UC-08).
+
+**Alternate flows.**
+
+- A1. Situation 4, ORD-02095 at MCH-030 (a household business): the proposal is a book correction to the contract rate, with no claim to the provider; two approvals because the books change. The designated second approver gives the first approval and the owner the second, or the other way round.
+- A2. The second person rejects with a reason (UC-06).
+
+**Exception flows.**
+
+- E1. The person who gave the first approval approves again: `409 SECOND_APPROVER_MUST_DIFFER`; nothing changes.
+- E2. The person who gave the first approval tries to reject: `409 SECOND_APPROVER_MUST_DIFFER`; a first approver who changes their mind asks the second approver to reject (decision D-32).
+- E3. The merchant has only one user with approval rights: the proposal waits in `AWAITING_SECOND` and the screen says a second approver must be named (architecture §5.2).
+
+**What the product never does.** One person never counts twice. The product never refunds the customer, never posts the book entry and never contacts the provider.
+
+### Stories
+
+**US-22.** As a merchant accountant, I want a double charge at the top of my work list with its refund, its book entry and its legal clock, so that customer money is handled first and correctly.
+
+- AC-1. Given the data package is loaded, when the rule engine assesses ORD-00373, then the cause is `DUPLICATE_CAPTURE`, the type `EXCESS`, the money received VND 1,845,614 against VND 922,807 owed, and the exposure −922,807.
+- AC-2. Given I am the accountant of MCH-011, when I open screen 5, then the proposal for ORD-00373 is listed first, above the one for ORD-00700 (also customer money: VND 797,240 held, the customer having paid VND 923,000; see US-06) and above every proposal that is not customer money.
+- AC-3. Given the ORD-00373 proposal, when I open it, then it holds a `REFUND_CUSTOMER` component for one capture of VND 931,000 and a `BOOK_CORRECTION` component, and two approvals are required under the rule `CHANGES_BOOKS`.
+- AC-4. Given the same proposal, when I open its Proposed action tab, then it shows the sentence "The customer can raise a payment complaint until at least <date>. Once one is received, the provider must resolve it within 30 working days and compensate within 5 working days of giving the result.", with the source Circular 15/2024/TT-NHNN, Article 6.
+
+**US-23.** As a merchant owner, I want a two-approval action to need two different people, so that no one person can move it alone.
+
+- AC-1. Given the ORD-00373 proposal is `PROPOSED`, when the accountant of MCH-011 approves, then the state becomes `AWAITING_SECOND`.
+- AC-2. Given that state, when the same accountant approves again, then the answer is `409 SECOND_APPROVER_MUST_DIFFER` and nothing changes.
+- AC-3. Given that state, when the same accountant tries to reject, then the answer is `409 SECOND_APPROVER_MUST_DIFFER` and nothing changes.
+- AC-4. Given that state, when the owner of MCH-011 approves, then the state becomes `APPROVED`, and the audit trail holds two `APPROVAL_GRANTED` events from two different people.
+
+**US-24.** As the designated second approver of a household business, I want to give my approval first when the owner is away, so that a proposal is not blocked by the order of signatures.
+
+- AC-1. Given the ORD-02095 proposal at MCH-030 is `PROPOSED` with two approvals required, when the designated second approver approves, then the state becomes `AWAITING_SECOND`, not `403 NOT_AN_APPROVER`.
+- AC-2. Given that state, when the owner of MCH-030 approves, then the state becomes `APPROVED`.
+
+**US-25.** As a merchant owner approving a book correction, I want the correction explained in words with the journal lines beside it, so that I understand what changes before I sign.
+
+- AC-1. Given the ORD-02095 proposal, when I open it on screen 5, then it says in words that the provider charged VND 25,170 under the contract rate in force since 15 October 2026, that the books recorded VND 18,458 at the superseded rate, and that the books are corrected by VND 6,712.
+- AC-2. Given the same proposal, when I read it, then the journal lines (accounts, debit, credit) are shown beside the sentence, not behind a click, and no claim to the provider is proposed.
+
+**US-26.** As a merchant owner of a business with one user who may approve, I want to be told that a second approver must be named, so that I know why a proposal is waiting.
+
+- AC-1. Given a merchant set up with only one user who may approve (none in the seeded demo data, where every merchant has two), when that user approves a two-approval proposal, then it stays in `AWAITING_SECOND` and screen 5 says a second approver must be named.
+
+---
+
+## UC-06 Reject a proposal with a reason
+
+**Goal.** An approver stops a proposal and leaves a readable reason in the record.
+
+**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver.
+
+**Trigger.** The approver disagrees with a proposal.
+
+**Preconditions.** The proposal is `PROPOSED`, or `AWAITING_SECOND` and the approver did not give the first approval.
+
+**Main flow.**
+
+1. The approver chooses "Reject" on screen 5.
+2. The form asks for the reason and tells the user not to enter customers' personal data (decision D-35).
+3. The approver types the reason and confirms.
+4. The proposal moves to `REJECTED`. The reason is stored as typed in the approval record and in one `APPROVAL_REJECTED` event.
+5. The History tab shows the reason with the person's name and the time.
+
+**Exception flows.**
+
+- E1. The reason is missing, empty or only spaces: `422 VALIDATION_ERROR`; nothing changes.
+- E2. The approver gave the first approval of an `AWAITING_SECOND` proposal: `409 SECOND_APPROVER_MUST_DIFFER` (decision D-32).
+- E3. The proposal is already rejected: the person who rejected it rejects again and gets `409 ALREADY_DECIDED`; anyone else, or an approval, gets `409 INVALID_STATE`.
+
+**What the product never does.** It never masks or hashes the reason (decision D-35), never deletes or edits the rejection, and never exports a rejected proposal.
+
+### Stories
+
+**US-27.** As a merchant owner, I want every rejection to carry a reason, so that whoever reads the record knows why the action stopped.
+
+- AC-1. Given the ORD-00047 proposal is `PROPOSED`, when an approver of MCH-018 rejects it with no reason, an empty reason or a reason of only spaces, then the answer is `422 VALIDATION_ERROR` and the proposal stays `PROPOSED`.
+- AC-2. Given the same proposal, when an approver rejects it with the reason "Evidence incomplete: check the carrier's remittance report first", then the state becomes `REJECTED`.
+
+**US-28.** As a merchant accountant, I want the reason kept exactly as typed and shown in the history, so that an auditor can read it later.
+
+- AC-1. Given the ORD-00047 proposal was rejected with a reason, when I read the approval record and the `APPROVAL_REJECTED` event, then both hold the same text, unchanged.
+- AC-2. Given that proposal, when I open its History tab, then it shows the reason, the name of the person who rejected and the time.
+- AC-3. Given any `PROPOSED` proposal, when I open the reject form, then it carries a sentence telling the user not to enter customers' personal data.
+
+**US-29.** As a merchant owner, I want a rejected proposal to stay closed, so that it cannot be revived by mistake.
+
+- AC-1. Given the ORD-00047 proposal is `REJECTED`, when someone exports it, then the answer is `409 INVALID_STATE`.
+- AC-2. Given the same proposal, when the person who rejected it rejects it again, then the answer is `409 ALREADY_DECIDED`; when anyone else rejects or approves it, or that person approves it, then the answer is `409 INVALID_STATE`. Nothing changes in either case.
+
+---
+
+## UC-07 No action, wait
+
+**Goal.** The accountant sees that an order's money is still on its way, inside its payout window, and that nothing should be done.
+
+**Actor.** Merchant accountant.
+
+**Trigger.** The accountant opens screen 6 Watching, or the case of a waiting order.
+
+**Preconditions.** At the cut-off, the order's money is still due inside its payout window: the expected payout date plus one business day of grace has not passed (Appendix A, rule B-13).
+
+**Main flow** (situation 3, ORD-02186 at MCH-018):
+
+1. Screen 6 Watching lists ORD-02186: contractual net VND 120,990, expected payout 2 December 2026, grace to 3 December 2026, the date to look again, and the sentence that nothing should be chased.
+2. The accountant opens the case. It has the same surface as situation 1 (the same merchant, a COD order, remittance `pending`, an open receivable) but the cause is `IN_TRANSIT`, the type `DELAY` and the exposure 0.
+3. The Proposed action tab says that no action is proposed: do not chase the carrier and do not record a loss.
+
+**Alternate flows.**
+
+- A1. A COD order not yet delivered: it is waiting, "awaiting delivery", with no payout date and no action (rule R-12).
+- A2. An order paid short inside its window: it is a delay for the part still due, never typed as matched (decisions D-29, D-39).
+- A3. An order that received more than it is owed inside its window: the difference is `EXCESS` at once, with a negative exposure; it is an exception and leaves the watch list (decision D-39).
+
+**Exception flows.**
+
+- E1. The agent proposes an action other than `WAIT`, or a cause other than in-transit, for money still due inside its window: the checker rejects the output under rule C4.
+- E2. The agent's text uses words for a loss on an in-window case: the text is replaced by the rules-only draft under rule C11.
+
+**What the product never does.** It never proposes a claim, a refund or a book correction for money still due inside its window, never asks for an approval for it, never calls it a loss, and never counts it in any rate (due orders exclude in-transit orders, rule R-37).
+
+### Stories
+
+**US-30.** As a merchant accountant, I want orders whose money is still on its way listed apart with the date to look again, so that I do not chase money that is not late.
+
+- AC-1. Given the data package is loaded, when the rule engine assesses ORD-02186, then the cause is `IN_TRANSIT`, the type `DELAY`, the exposure 0 and the contractual net VND 120,990; the expected payout date is 2 December 2026 and grace ends on 3 December 2026.
+- AC-2. Given I am the accountant of MCH-018, when I open screen 6, then ORD-02186 is listed with VND 120,990, 2 December 2026, 3 December 2026, the re-check date 4 December 2026 and the sentence that nothing should be chased. The re-check date is derived here from rule R-36 (the day after grace ends) and the grace date of 3 December 2026; no source document states it.
+- AC-3. Given the data package is loaded, when `mra assess` runs, then it prints `DELAY: 220` and `IN_TRANSIT: 220 orders, exposure 0`, and none of these 220 orders is counted among the 367 exceptions.
+
+**US-31.** As a merchant owner, I want no action proposed for money still due inside its window, so that nobody claims or writes off money that is on its way.
+
+- AC-1. Given ORD-02186 is waiting, when the action policy runs over MCH-018, then no proposal is created for it.
+- AC-2. Given ORD-02186, when I open it on screen 6 or screen 4, then there is no approve, reject or export button.
+- AC-3. Given MCH-018's match rate on screen 7 (value to come from the figures pack, FS-16), when I open the list of due orders it is computed over, then ORD-02186 and MCH-018's other 5 waiting orders are not in it.
+
+**US-32.** As a merchant owner, I want the checker to stop any agent output that treats waiting money as lost, so that the AI cannot turn a delay into a claim.
+
+- AC-1. Given an agent output for ORD-02186 with a `CLAIM` component, when the checker runs, then it rejects the output under rule C4, the finding stays `IN_TRANSIT` and no proposal is created.
+- AC-2. Given an agent output for ORD-02186 whose text calls the money lost, when the checker runs, then the text is replaced by the rules-only draft under rule C11 and a warning is recorded.
+
+**US-33.** As a merchant accountant, I want money received above what an order is owed to show as an excess even inside its window, so that a double charge is never hidden as "on its way".
+
+- AC-1. Given order ORD-0007 of the mini data set, inside its payout window, with an entitlement of VND 118,944, when one of its payout lines is raised by VND 5,000 (VND 123,944 received) and the rule engine assesses it, then the type is `EXCESS`, the exposure is −5,000, the primary is `CAUSE_PENDING` (no catalogue cause names it) and the order is an exception, not a waiting order.
+- AC-2. Given the same order, when the payout line is lowered by VND 20,000 instead (VND 98,944 received) and the rule engine assesses it, then the type is `DELAY`, the exposure is 0 and the primary is `IN_TRANSIT` for the part still due; the order is never typed `NONE`.
+- AC-3. Given the same order, when its payment fee line is changed so that it is paid short and also carries a fee above the contract, and the rule engine assesses it, then `FEE_OVERCHARGE` stays primary by the precedence list, `IN_TRANSIT` is kept under it, the type is `DELAY` and the exposure is 0.
+- AC-4. Given the same order unchanged (paid in full inside its window, with a clean shape), when the rule engine assesses it, then the type is `NONE`, the exposure is 0 and it is not an exception.
+- AC-5. Given order ORD-0001 of the mini data set, outside its window, when one payout line is raised by VND 5,000 and the rule engine assesses it, then the type is `EXCESS` with exposure −5,000; when the line is lowered by VND 20,000 instead, then the type is `LOSS` with exposure 20,000.
+
+---
+
+## UC-08 Export an approved action
+
+**Goal.** An approved action leaves the product as a document that a person sends or posts by hand; the product records the export and sends nothing.
+
+**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver. BRD §3.2 step 9 names the reconciliation accountant; the workflow store allows all three roles.
+
+**Trigger.** A proposal is `APPROVED`.
+
+**Preconditions.** The proposal has the required number of approvals from different people and no rejection.
+
+**Main flow.**
+
+1. The approver chooses "Export" on screen 5.
+2. The product returns the pack as a document: the draft in Vietnamese and English, the components and recipient, the amount, the approvals with names, the journal lines, the evidence record ids, the reference dates, the notice "Nothing was sent." and the head of the audit trail as it stood just after the export event (decision D-34).
+3. The proposal moves to `EXPORTED`; one `PROPOSAL_EXPORTED` event is written.
+4. The person sends the claim or posts the entry outside the product.
+
+**Alternate flows.**
+
+- A1. The approver exports again: the same pack is returned, head included, and no new event is written.
+- A2. An auditor checks the trail against the head printed in a pack with `mra audit verify --expect <sequence>:<hash>`.
+
+**Exception flows.**
+
+- E1. The proposal is not `APPROVED` or `EXPORTED`: `409 INVALID_STATE`.
+- E2. The proposal waits for a determination: the export is refused with `409 INVALID_STATE`.
+- E3. The state was changed outside the product without the approvals behind it: the export is refused with `409 INVALID_STATE`.
+
+**What the product never does.** It never sends anything to a provider, a carrier, a marketplace or a customer, never posts to the books and never calls an outside system.
+
+### Stories
+
+**US-34.** As a merchant accountant, I want an approved claim exported as a complete document, so that I can send it without gathering anything by hand.
+
+- AC-1. Given the ORD-00047 proposal is `APPROVED`, when I export it, then the state becomes `EXPORTED`, the pack holds the draft in both languages, the carrier as recipient, VND 418,460, the approver's name and the evidence record ids, and the pack says "Nothing was sent." ("Không có gì được gửi đi.").
+- AC-2. Given the same export, when I read the audit trail, then exactly one `PROPOSAL_EXPORTED` event was written, and no outside system was called.
+
+**US-35.** As a merchant owner, I want each pack to carry the head of the audit trail, so that anyone holding the pack can later prove the trail was not cut or rewritten.
+
+- AC-1. Given the ORD-00047 proposal is `APPROVED`, when I export it, then the pack carries a head written `<sequence>:<hash>`, and it is the head of the trail just after the export event.
+- AC-2. Given that head and no change to the file, when `uv run --project backend mra audit verify --expect <head>` is run, then it prints `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>, expected <sequence>:<hash> found` and exits 0.
+- AC-3. Given a head recorded at sequence 7 and the events from sequence 6 onward then removed from the file, when the same command is run with `--expect` and that head, then it names the head's own sequence, not the first removed one: it prints `AUDIT CHAIN BROKEN at sequence 7: expected event is missing; the trail was cut` and exits 1.
+- AC-4. Given a trail of seven events from which event 3 has been removed, when `uv run --project backend mra audit verify` is run on it, then it reports the event after the gap: it prints `AUDIT CHAIN BROKEN at sequence 4: sequence gap: expected 3, found 4` and exits 1.
+- AC-5. Given the proposal was exported once, when I export it a second time, then the pack returned is equal to the first, head included, and no event is written.
+
+**US-36.** As a merchant owner, I want only an approved proposal to be exportable, so that no document leaves without its approvals.
+
+- AC-1. Given a proposal in `PROPOSED`, `AWAITING_SECOND`, `REJECTED`, `NEEDS_DETERMINATION`, `DEFERRED` or `SUPERSEDED`, when someone exports it, then the answer is `409 INVALID_STATE` and nothing is written.
+- AC-2. Given a proposal whose state reads `APPROVED` but whose approvals in the store are fewer than required, when someone exports it, then the answer is `409 INVALID_STATE` and nothing is written.
+
+---
+
+## UC-09 View the channel recommendation and the VPBank alternative
+
+**Goal.** The owner decides on collection channels with an honest comparison, including the closest VPBank service where the case requires it.
+
+**Actors.** Merchant owner; merchant accountant.
+
+**Trigger.** The user opens screen 8 Channel advice (from screen 7 Analyze or the navigation).
+
+**Preconditions.** The measures of architecture §6 are computed for the merchant; the VPBank terms table is loaded, each row with a source, a date and a status `published` or `assumption`.
+
+**Main flow** (MCH-018 and MCH-011):
+
+1. Screen 8 shows one verdict per channel (keep, change provider, add or drop) with its evidence: cost, speed, reliability, counterparty risk and reconciliation burden (proposal §10).
+2. Where a verdict names or keeps a non-VPBank service, a VPBank block shows the closest VPBank service (MerchantQR, POS and SmartPOS, SoftPOS or EcomPay), how it compares with the top choice, and what would make it the better choice.
+3. Every VPBank figure carries a status badge, `published` or `assumption`, with its source and date.
+4. The button "Ask VPBank for a quote with my verified figures" opens the consent step (UC-10).
+
+**Alternate flows.**
+
+- A1. A channel has fewer than 5 settled orders: its rates are shown with their count, marked low volume, and its verdict is "not enough data" (rule R-25).
+- A2. The model is unavailable: the advice is rule-based text, labelled (UC-11).
+
+**Exception flows.**
+
+- E1. A VPBank terms row marked `published` has no source: the loader refuses it.
+
+**What the product never does.** It never uses the sandbox contracts' fees for VPBank, never ranks an option up on an assumed figure, never shows a VPBank block on an order-level action, and never treats a recommendation as an action needing approval.
+
+### Stories
+
+**US-37.** As a merchant owner, I want one verdict for each of my channels, so that I know what to keep, change, add or drop.
+
+- AC-1. Given I am the owner of MCH-018 (channels POS and WEB), when I open screen 8, then each channel has exactly one verdict from: keep, change provider, add, drop, not enough data (verdicts to come from AI-07).
+- AC-2. Given I am the owner of MCH-011 (channels WEB, SHOPEE and TIKTOK), when I open screen 8, then each of the three channels has exactly one verdict.
+- AC-3. Given a recommendation output that leaves a listed channel without a verdict, when it is checked before display, then it is rejected and not shown.
+
+**US-38.** As a merchant owner, I want the closest VPBank service shown beside any non-VPBank choice, so that I can compare honestly.
+
+- AC-1. Given MCH-018 collects through VietQR outside VPBank (04-demo-situations), when I open screen 8 and the verdict for those collections keeps or names VietQR, then a VPBank block beside it names MerchantQR, VietQR Pay, with the fee 0.3%, status `published`, source VPBank's fee schedule effective 1 August 2026, excluding VAT; when the verdict is "drop" instead, then no block is required for VietQR (verdict to come from AI-07).
+- AC-2. Given the same block, when I read VPBank's settlement time, then it carries the status `assumption`.
+- AC-3. Given the same block, when I read it, then it states how VPBank compares with the current choice and what would make VPBank the better choice.
+
+**US-39.** As a merchant owner, I want VPBank ranked first only on the same evidence as any other service, so that I can trust the advice.
+
+- AC-1. Given MCH-018's VietQR collections cost 0% under the sandbox contract and VPBank's published VietQR Pay fee is 0.3%, when the recommendation ranks the options for those collections, then VPBank is not ranked first.
+- AC-2. Given the VPBank terms table, when the recommendation for MCH-018 or MCH-011 is generated, then no VPBank figure's value comes from `reference/merchant_provider_contracts.csv`.
+- AC-3. Given a VPBank figure with the status `assumption` (for example a settlement time), when the options are ranked, then it does not move any option up the ranking.
+
+**US-40.** As a merchant accountant, I want a channel with too few orders marked as such, so that no verdict rests on a handful of cases.
+
+- AC-1. Given a channel or provider of MCH-018 or MCH-011 with fewer than 5 settled orders (which ones: values to come from the figures pack, FS-16), when I open screen 7 or screen 8, then its rates are shown with their count and marked low volume, and its verdict is "not enough data".
+
+---
+
+## UC-10 Record and withdraw consent; the bank view
+
+**Goal.** The merchant owner controls whether the bank may see the merchant's summary and whether verified revenue may be prepared for a financing conversation; bank staff see a merchant only with that consent.
+
+**Actors.** Merchant owner; bank staff.
+
+**Trigger.** The owner opens screen 9 Sharing and consent, or presses "Ask VPBank for a quote with my verified figures" on screen 8. Bank staff sign in and open a merchant's screen 10 Bank view.
+
+**Preconditions.** The consent text has a version.
+
+**Main flow.**
+
+1. Screen 9 shows each purpose (`BANK_ADVISORY`, `FINANCING_PRECHECK`), exactly which figures are shared, and how to withdraw.
+2. The owner grants `BANK_ADVISORY`. The product stores the user, the time and the version of the text shown, and writes one `CONSENT_GRANTED` event.
+3. Bank staff sign in and land on `/bank`, a list of the merchants that have granted `BANK_ADVISORY`. This page is the entry to screen 10, one merchant at a time; it is not the portfolio view of all consenting merchants that was cut (BR-43), because it shows no figures.
+4. Bank staff open the merchant's summary and advice on screen 10.
+
+**Alternate flows.**
+
+- A1. The owner withdraws: one `CONSENT_WITHDRAWN` event; the merchant leaves the bank's list and bank access to it is refused again.
+- A2. The owner grants `FINANCING_PRECHECK`: the verified revenue statement (period, sales credits verified against payouts, money on the way, open differences) can be prepared. The two purposes are independent.
+- A3. A grant after a withdrawal makes the consent active again.
+
+**Exception flows.**
+
+- E1. The merchant accountant or the designated second approver tries to grant or withdraw: `403 ROLE_NOT_ALLOWED`, with an `ACCESS_DENIED` event.
+- E2. Bank staff open a merchant that has not granted `BANK_ADVISORY`: `403 CONSENT_REQUIRED`.
+- E3. Bank staff call a merchant route (`/api/merchants/...`): `403 FORBIDDEN_MERCHANT`.
+- E4. The text version is empty: `422 VALIDATION_ERROR`; nothing changes.
+
+**What the product never does.** It never shares a merchant's figures, or lists the merchant to the bank, without consent; never lets bank staff approve or reject a merchant's actions; never shows bank staff buyer data; and offers no lending: lending on verified revenue is a roadmap item (BR-45).
+
+### Stories
+
+**US-41.** As a merchant owner, I want to grant consent for a stated purpose and see exactly what is shared, so that I decide knowingly.
+
+- AC-1. Given no consent is recorded for MCH-018, when I call `GET /api/merchants/MCH-018/consents` as its owner, then it lists one entry per purpose, each `NOT_ASKED`.
+- AC-2. Given I am the owner of MCH-018, when I grant `BANK_ADVISORY` with text version `v1`, then the status of that purpose is `GRANTED`, the record holds my user, the time and `v1`, and one `CONSENT_GRANTED` event is written.
+- AC-3. Given I am the owner of MCH-018, when I open screen 9, then each purpose shows the figures that are shared and how to withdraw.
+
+**US-42.** As a merchant owner, I want only the owner to give or take back consent, so that sharing is the owner's decision.
+
+- AC-1. Given I am the accountant of MCH-018, when I try to grant `BANK_ADVISORY`, then the answer is `403 ROLE_NOT_ALLOWED`, the status does not change, and one `ACCESS_DENIED` event is written.
+- AC-2. Given I am the designated second approver of MCH-030, when I try to grant or withdraw a consent of MCH-030, then the answer is `403 ROLE_NOT_ALLOWED` in the same way.
+- AC-3. Given I am the owner of MCH-018, when I grant `BANK_ADVISORY` with an empty text version, then the answer is `422 VALIDATION_ERROR` and nothing changes.
+
+**US-43.** As bank staff, I want to see a merchant's summary and advice only when the merchant has agreed, so that the bank never sees data it was not given.
+
+- AC-1. Given I sign in as bank staff, when I land on `/bank`, then it lists by trade name exactly the merchants that `GET /api/merchants` returns to me, which are only the merchants that have granted `BANK_ADVISORY`; with the data package loaded and no consent recorded, the list is empty and the page says so; and no merchant's orders are requested.
+- AC-2. Given MCH-018 has not granted `BANK_ADVISORY`, when I call `GET /api/bank/merchants/MCH-018/summary`, then the answer is `403 CONSENT_REQUIRED`.
+- AC-3. Given MCH-018's owner then grants `BANK_ADVISORY`, when I call the same route, then I receive MCH-018's summary and advice, and MCH-018 appears on `/bank`.
+- AC-4. Given the owner then withdraws, when I call the route again, then the answer is `403 CONSENT_REQUIRED` and MCH-018 leaves `/bank`.
+
+**US-44.** As a merchant owner, I want consent for a financing pre-check kept separate from bank advice, so that I can share one without the other.
+
+- AC-1. Given MCH-018 has granted `BANK_ADVISORY` and not `FINANCING_PRECHECK`, when the verified revenue statement for MCH-018 is requested, then it is refused.
+- AC-2. Given MCH-018 has granted both, when the owner withdraws `BANK_ADVISORY`, then the status of `FINANCING_PRECHECK` is still `GRANTED` and the statement can still be prepared.
+
+---
+
+## UC-11 Work without the model (rules-only mode)
+
+**Goal.** The whole journey runs, clearly labelled, when the model is unavailable: no API key, no network, or a failed or refused call.
+
+**Actor.** Every user. The agent is the actor that is missing.
+
+**Trigger.** The product starts with no model available, or a model call fails during the batch run.
+
+**Preconditions.** The data package is loaded.
+
+**Main flow.**
+
+1. Screen 1 and every screen show the banner that the AI assistant is not available and that the figures are still computed by the rules.
+2. Each case shows its finding with the label "Rules only" and the source `DETERMINISTIC`; the draft is built from templates in both languages from the rule engine's finding, goes through the same checker, and follows the same proposal flow.
+3. Every figure is the same as with the model, because every figure comes from the rule engine.
+
+**Alternate flows.**
+
+- A1. A stored investigation exists from an earlier run: it is shown, labelled "recorded on <date>".
+- A2. A call is refused, times out or fails during the batch run: that case gets "Rules only" and goes to a person.
+
+**What the product never does.** It never hides that the AI is off, never invents a figure to fill a gap, and never blocks the journey for lack of a model.
+
+### Stories
+
+**US-45.** As a merchant accountant, I want to be told when the AI is off, so that I know what produced what I see.
+
+- AC-1. Given `GET /api/meta` answers `aiAvailable: false` (as it does today), when I open screen 1 or any screen after sign-in, then the banner reads "The AI assistant is not available. Figures shown are still computed by the rules, not by AI." in English, and its Vietnamese text in Vietnamese.
+- AC-2. Given the API runs without the data package and serves sample data, when I open any screen, then the banner also says "Showing sample data."
+
+**US-46.** As a merchant accountant, I want each case labelled with what produced it, so that I never take a rule-based draft for an AI reading.
+
+- AC-1. Given no model is available, when I open the case of ORD-00047, then it carries the label "Rules only", the source `DETERMINISTIC`, and the same cause and amount as in UC-02 (`COD_NOT_REMITTED`, VND 418,460).
+- AC-2. Given the same case, when I open its proposal, then the proposal and its number of approvals (one) are the same as with the model.
+
+**US-47.** As a merchant accountant on a machine with no API key, I want the whole journey to run, so that I can do my work without a model account.
+
+- AC-1. Given a fresh clone with the data package placed and no API key, when the README's setup and run commands are run and I sign in, then the four demonstration situations, the edge case and the two merchant views can be walked from screen 1 to the export, each case labelled "Rules only" (test T18 of architecture §9; ENG-02).
+
+**US-48.** As a merchant accountant, I want a failed model call to leave me with a usable case, so that one error does not stop my work.
+
+- AC-1. Given the batch run investigates ORD-00047, when the model call times out or is refused, then the case shows "Rules only", the rule engine's finding and a rules-only draft, and it is sent to a person.
+- AC-2. Given that failed call, when the evaluation report is produced, then the call is listed as a failure and never scored or shown as the agent's opinion.
+
+---
+
+## Story summary and state today
+
+"Built" means the behaviour exists on `develop` and a named test checks it. The evidence is in the matching row of [rtm.md](rtm.md), where tests that need the data package are marked.
+
+| Story | BRD | Screen | Matrix row | State today |
+|---|---|---|---|---|
+| US-01 | BR-09 | 3 Orders | RTM-09 | Built: `test_ac7_the_known_orders` (net and date of all four demonstration orders); `test_ac7_data_the_moved_flags_agree_with_the_clock_start` and `test_ac7_data_base_day_plus_sla_is_the_expected_date_for_every_priced_forecast` (`backend/tests/api/test_ac_forecast_derivation.py`, the derivation of every order); `orders.test.tsx` (the panel). All three backend tests need the data package. The panel's values for ORD-00047 and ORD-02186 at the API: behaviour present, no test (`test_ac7_the_detail_carries_the_engines_derivation` covers only the first three merchants by id) |
+| US-02 | BR-09 | 3 Orders | RTM-09 | Built: `test_ac7_blank_orders_carry_a_reason_in_every_merchant` (needs the data package) |
+| US-03 | BR-11 | 3 Orders | RTM-11 | Built: `frontend/src/acceptance/apiOrders.test.tsx`, "API AC-3 an order whose isException is null says it is not assessed yet, and is not shown as matched" and "API AC-2 the exceptions-only filter shows the normal empty state, not an error" |
+| US-04 | BR-09 | 3 Orders | RTM-09 | Built: `orders.test.tsx`, "AC-4 shows the label of an order that carries one"; `robustness.test.tsx`, "AC-4 the label shows in the fee breakdown section of the panel as well as next to the net"; `backend/tests/core/test_ac_forecast.py`: `test_ac5_only_those_four_orders_carry_the_label` (needs the data package) |
+| US-05 | BR-01, BR-06, BR-18 | 2 Merchant home | RTM-01, RTM-06, RTM-18 | Planned: architecture §11.1 item 9; no board task names screen 2; `GET …/overview` answers sample figures today (rtm.md section 3, point 17) |
+| US-06 | BR-07 | 2 Merchant home | RTM-07 | In part: the rule engine keeps owed and held apart with their labelled parts for the whole package (`test_exceptions_owed_to_merchants_and_held_for_customers_equal_the_study`, `test_each_labelled_part_equals_the_study`, both need the data package); per merchant and on screen 2 planned (FS-16; screen as US-05) |
+| US-07 | BR-28, BR-29 | Every screen | RTM-31, RTM-32 | In part: AC-1 and AC-2 built (`test_ac4_another_merchant_is_403_forbidden_merchant`, `test_ac4_another_merchants_order_through_the_own_path_is_404`, run on sample data); AC-3 built for the routes that exist (`test_ac10_no_model_has_a_personal_field`), not yet for findings, evidence and drafts |
+| US-08 | BR-12, BR-13, BR-15 | 4 Case, Summary | RTM-12, RTM-15, RTM-33 | In part: finding built and tested; Case screen planned (FS-06) |
+| US-09 | BR-09, BR-32 | 4 Case, What you were owed | RTM-09, RTM-38 | In part: the derivation is built on the Orders panel; the tab is planned (FS-06) |
+| US-10 | BR-17, BR-28 | 4 Case, Evidence | RTM-17, RTM-31 | Planned (FS-06; the API returns no evidence in engine mode yet) |
+| US-11 | BR-35 | 4 Case, Investigation | RTM-36, RTM-C4 | In part: the ORD-02095 finding is built and tested; investigation and tab planned (AI-05, FS-09) |
+| US-12 | BR-35 | 4 Case | RTM-C4 | Planned (AI-04) |
+| US-13 | BR-36 | 4 Case, pair view | RTM-39 | In part: finding built and tested; pair view planned (FS-06) |
+| US-14 | BR-36 | 4 Case | RTM-39 | In part: AC-1 and AC-2 built in the workflow store; AC-3 planned (AI-04) |
+| US-15 | BR-36 | 4 Case | RTM-39 | In part: AC-1 and AC-2 built in the workflow store; the API route answers sample state and its contract lacks `ROLE_NOT_ALLOWED` (FS-07); AC-3: behaviour present, no test (a test sending this request as bank staff belongs to FS-07) |
+| US-16 | BR-36, BR-25 | 4 Case | RTM-39, RTM-28 | In part: AC-1, AC-3 and AC-4 built in the workflow store; the two-approval count of AC-2 waits for the action policy (FS-19) |
+| US-17 | BR-35 | 4 Case, Summary | RTM-C4 | Planned (AI-05, AI-06, FS-07) |
+| US-18 | BR-14, BR-24 | 5 Actions | RTM-14, RTM-27, RTM-33 | In part: one-approval path built in the workflow store; proposal, screen and route planned (FS-19, FS-07) |
+| US-19 | BR-16, BR-25 | 5 Actions | RTM-16, RTM-28 | In part: AC-4 built in the workflow store; AC-1 to AC-3 planned (FS-19, test T13) |
+| US-20 | BR-24 | 5 Actions | RTM-27 | In part: built in the workflow store; route planned (FS-07) |
+| US-21 | BR-23, BR-24 | 5 Actions | RTM-26, RTM-27 | In part: AC-2 built in the workflow store; AC-1: behaviour present, no test (a test sending this request as bank staff belongs to FS-07) |
+| US-22 | BR-18, BR-25, BR-38 | 5 Actions; 4 Case | RTM-18, RTM-28, RTM-34 | In part: AC-1 built and tested; AC-2 to AC-4 planned (FS-19, FS-06) |
+| US-23 | BR-25 | 5 Actions | RTM-28 | In part: built in the workflow store; route and screen planned (FS-07) |
+| US-24 | BR-25 | 5 Actions | RTM-28, RTM-36 | In part: built in the workflow store; the API stub still answers `403 NOT_AN_APPROVER` (FS-07) |
+| US-25 | BR-17, BR-25 | 4 Case; 5 Actions | RTM-17, RTM-36 | Planned (FS-19, FS-06) |
+| US-26 | BR-25 | 5 Actions | RTM-28 | Planned (FS-07) |
+| US-27 | BR-24, BR-26 | 5 Actions | RTM-27 | In part: the workflow store refuses a missing reason; the API stub accepts one (FS-07) |
+| US-28 | BR-26 | 5 Actions; 4 Case, History | RTM-29 | In part: stored as typed in the workflow store; History tab and form planned (FS-07) |
+| US-29 | BR-24 | 5 Actions | RTM-27 | In part: built in the workflow store; the API stub answers `ALREADY_DECIDED` to anyone on a decided proposal (FS-07) |
+| US-30 | BR-11, BR-33 | 6 Watching | RTM-35, RTM-44 | In part: AC-1 and AC-3 built and tested; Watching screen planned (FS-06) |
+| US-31 | BR-03, BR-14, BR-33 | 6 Watching; 7 Analyze | RTM-03, RTM-14, RTM-35, RTM-44 | Planned (FS-19, FS-06, FS-16) |
+| US-32 | BR-33, BR-35 | 4 Case | RTM-35, RTM-C1 | Planned (AI-04) |
+| US-33 | BR-11 | 6 Watching; 4 Case | RTM-11, RTM-44 | In part: built and tested in the rule engine (`backend/tests/core/test_ac_causes_window.py`: `test_money_above_what_is_owed_inside_the_window_is_excess_at_once`, `test_a_short_payout_inside_the_window_is_in_transit_for_the_part_still_due`, `test_a_short_payout_inside_the_window_with_another_finding_keeps_both`, `test_an_order_paid_in_full_inside_its_window_is_matched`, `test_money_above_what_is_owed_outside_the_window_is_excess`, `test_a_short_payout_outside_the_window_is_a_loss`); screens 6 and 4 planned (FS-06) |
+| US-34 | BR-17, BR-23 | 5 Actions | RTM-17, RTM-26 | In part: built in the workflow store, whose pack lacks journal lines, reference dates and evidence ids; route and screen planned (FS-07) |
+| US-35 | BR-26 | 5 Actions | RTM-29 | In part: built in the workflow store and the `mra audit verify` command (`test_ac8_the_command_reports_a_cut_tail_and_leaves_the_file_alone` for AC-3's exact line; `test_ac8_a_cut_tail_is_caught_only_with_the_recorded_head`; `test_ac8_a_deleted_middle_event_is_caught`, which checks that the break is caught at sequence 3 or 4 but not AC-4's exact line: that line is behaviour present, no test); the API's pack lacks the head (FS-07) |
+| US-36 | BR-23, BR-24 | 5 Actions | RTM-26 | In part: built in the workflow store; the API stub refuses AC-1 on sample data |
+| US-37 | BR-19, BR-31 | 8 Channel advice | RTM-19, RTM-37 | Planned (AI-07, FS-10) |
+| US-38 | BR-20, BR-21 | 8 Channel advice | RTM-20 to RTM-23 | Planned (AI-07, PD-09, FS-10) |
+| US-39 | BR-21, BR-22 | 8 Channel advice | RTM-23, RTM-25 | Planned (AI-07) |
+| US-40 | BR-19 | 7 Analyze; 8 Channel advice | RTM-19 | Planned (FS-16, AI-07) |
+| US-41 | BR-27 | 9 Sharing and consent | RTM-30 | In part: AC-1 and AC-2 built in the workflow store; screen planned (FS-10) |
+| US-42 | BR-27 | 9 Sharing and consent | RTM-30 | In part: built in the workflow store; the API contract lacks `ROLE_NOT_ALLOWED` (FS-07) |
+| US-43 | BR-27 | `/bank`; 10 Bank view | RTM-30 | In part: AC-1's page is built (`apiBank.test.tsx`, on a fixture list); its engine-mode half (the empty list for bank staff with the data package loaded) is behaviour present, no test (`get_visible_merchants` is code, not a test; FS-07). AC-2 built (`test_ac4_a_merchant_that_has_not_consented_is_403_consent_required` on sample data; `test_ac7_no_merchant_has_granted_consent`, which needs the data package). AC-3 and AC-4 planned: with the data package set, the owner's `POST …/consents` answers `201` with `GRANTED` but stores nothing (sample state), so the bank summary stays `403 CONSENT_REQUIRED` (FS-07, FS-10; rtm.md section 3, point 18) |
+| US-44 | BR-27 | 9 Sharing and consent | RTM-30 | In part: independent purposes built in the workflow store; the statement is planned |
+| US-45 | BR-37 | 1 Sign-in; every screen | RTM-61, RTM-C7 | Built (`shell.test.tsx`, "AC-2 the AI banner says the assistant is not available when GET /api/meta says so") |
+| US-46 | BR-37 | 4 Case | RTM-61, RTM-C4 | Planned (FS-19, FS-06) |
+| US-47 | BR-37 | Every screen | RTM-61, RTM-C7 | Planned (ENG-02, test T18) |
+| US-48 | BR-37 | 4 Case | RTM-C4 | Planned (AI-05, AI-06) |
+
+Totals: 48 stories in 11 use cases. Built: 5 (US-01 to US-04, US-45); in part: 28; planned: 15.
