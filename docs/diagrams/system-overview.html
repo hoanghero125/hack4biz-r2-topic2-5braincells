@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System overview</title>
+  <style>
+    /* Palette: the only place colours are set. The same block opens every diagram page. */
+    :root {
+      --paper: #f8f7f4;        /* ground */
+      --surface: #ffffff;      /* box fill */
+      --ink: #16181d;          /* text and strong strokes */
+      --muted: #4a5163;        /* secondary text, arrows */
+      --rule: #c8cbd2;         /* hairlines */
+      --lane: #efeee9;         /* role columns */
+      --on-dark: #ffffff;      /* text on ink or accent fills */
+      --ai: #5b3cc4;           /* accent 1: the AI acts here */
+      --ai-tint: #f1edfc;
+      --person: #9a4200;       /* accent 2: a person approves here */
+      --person-tint: #fcefe3;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--paper); padding: 24px; }
+    .stack { display: flex; flex-direction: column; gap: 48px; width: max-content; }
+    .diagram-container { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 1600px; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+
+    .bg { fill: var(--paper); }
+    text { fill: var(--ink); }
+    .label { fill: var(--muted); }
+    .on-dark { fill: var(--on-dark); }
+    .hair { stroke: var(--rule); stroke-width: 1; }
+    .box { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+    .box-writer { fill: var(--surface); stroke: var(--ink); stroke-width: 4; }
+    .box-ai { fill: var(--ai-tint); stroke: var(--ai); stroke-width: 2.5; }
+    .ai-stripe { fill: var(--ai); }
+    .box-data { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+    .group { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+    .note { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; }
+    .out { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 8 5; }
+    .role { fill: var(--lane); }
+    .tag-approve { fill: var(--person); }
+    .tag-none { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; }
+    .conn { fill: none; stroke: var(--muted); stroke-width: 2; }
+    .conn-ai { stroke: var(--ai); stroke-width: 2.5; stroke-dasharray: 12 4 2 4; }
+    .conn-read { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 2 4; }
+    .arrowhead { fill: var(--muted); }
+    .arrowhead-ai { fill: var(--ai); }
+    .arrowhead-read { fill: none; stroke: var(--ink); stroke-width: 2; }
+  </style>
+</head>
+<body>
+<div class="stack">
+
+<!-- ======================= FULL VERSION ======================= -->
+<div class="diagram-container">
+<svg data-file="system-overview" viewBox="0 0 1600 1244" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ov-title ov-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+  <title id="ov-title">System overview</title>
+  <desc id="ov-desc">The product's modules and the direction of their dependencies: the web app's screens call the API; the API and the batch run, the two entry points, use the workflow module, the checker, the agent and the rule engine; the rule engine reads the data package once at start-up; the agent reaches the language model through read-only tools scoped to one merchant; only the workflow module writes.</desc>
+  <defs>
+    <marker id="ov-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
+    <marker id="ov-arrow-ai" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 10 4, 0 8"/></marker>
+    <marker id="ov-arrow-read" markerWidth="14" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse"><polyline class="arrowhead-read" points="1 1, 12 6, 1 11"/></marker>
+  </defs>
+  <rect class="bg" width="100%" height="100%"/>
+
+  <text x="40" y="48" font-size="24" font-weight="700">System overview</text>
+  <text class="label" x="40" y="76" font-size="15">Arrows point from a module to the one it uses. The data comes in once, at start-up; only the workflow module writes.</text>
+
+  <!-- connectors -->
+  <path id="ov-web-api" class="conn" d="M 740 316 V 395" marker-end="url(#ov-arrow)"/>
+  <text x="752" y="344" font-size="14">JSON over HTTP</text>
+  <path id="ov-e-wf" class="conn" d="M 470 488 V 535" marker-end="url(#ov-arrow)"/>
+  <path id="ov-e-ck" class="conn" d="M 770 488 V 535" marker-end="url(#ov-arrow)"/>
+  <path id="ov-e-core" class="conn" d="M 910 488 V 771" marker-end="url(#ov-arrow)"/>
+  <path id="ov-e-ag" class="conn" d="M 1080 488 V 535" marker-end="url(#ov-arrow)"/>
+  <path id="ov-wf-store" class="conn" d="M 340 620 H 261" marker-end="url(#ov-arrow)"/>
+  <text x="300" y="608" font-size="14" text-anchor="middle">Writes</text>
+  <path id="ov-wf-ck" class="conn" d="M 600 620 H 659" marker-end="url(#ov-arrow)"/>
+  <path id="ov-wf-core" class="conn" d="M 470 712 V 771" marker-end="url(#ov-arrow)"/>
+  <path id="ov-ck-core" class="conn" d="M 770 712 V 771" marker-end="url(#ov-arrow)"/>
+  <path id="ov-ag-core" class="conn" d="M 1080 712 V 771" marker-end="url(#ov-arrow)"/>
+  <path id="ov-ag-model" class="conn conn-ai" d="M 1220 600 H 1299" marker-end="url(#ov-arrow-ai)"/>
+  <path id="ov-model-ag" class="conn conn-ai" d="M 1300 656 H 1221" marker-end="url(#ov-arrow-ai)"/>
+  <path id="ov-core-data" class="conn conn-read" d="M 340 852 H 262" marker-end="url(#ov-arrow-read)"/>
+  <text x="300" y="840" font-size="14" text-anchor="middle">Reads</text>
+
+  <!-- Web app -->
+  <g transform="translate(40,100)">
+    <rect class="node box" id="ov-web" width="1520" height="216" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Web app</text>
+    <text class="label" x="104" y="30" font-size="14">Vietnamese with an English switch. Sign-in is simulated: the user picks a seeded demo user.</text>
+    <text x="16" y="56" font-size="14"><tspan font-weight="700">Screens: </tspan><tspan>Sign-in, Merchant home, Orders, Case, Actions, Watching, Analyze, Channel advice, Sharing and consent, Bank view, Rules and method</tspan></text>
+    <rect class="role" x="16" y="72" width="364" height="128" rx="4"/>
+    <text x="32" y="96" font-size="16" font-weight="700">Merchant owner</text>
+    <rect class="tag-approve" x="32" y="104" width="232" height="24" rx="3"/><text class="on-dark" x="40" y="121" font-size="14" font-weight="700">Approves, decides, consents</text>
+    <text x="32" y="152" font-size="14"><tspan x="32" y="152">Sees all of the merchant's data;</tspan><tspan x="32" y="171">approves; records determinations;</tspan><tspan x="32" y="190">grants and withdraws consent</tspan></text>
+    <rect class="role" x="392" y="72" width="364" height="128" rx="4"/>
+    <text x="408" y="96" font-size="16" font-weight="700">Merchant accountant</text>
+    <rect class="tag-approve" x="408" y="104" width="148" height="24" rx="3"/><text class="on-dark" x="416" y="121" font-size="14" font-weight="700">Approves, decides</text>
+    <text x="408" y="152" font-size="14"><tspan x="408" y="152">Sees all of the merchant's data;</tspan><tspan x="408" y="171">approves; records determinations</tspan></text>
+    <rect class="role" x="768" y="72" width="364" height="128" rx="4"/>
+    <text x="784" y="96" font-size="16" font-weight="700">Designated second approver</text>
+    <rect class="tag-approve" x="784" y="104" width="84" height="24" rx="3"/><text class="on-dark" x="792" y="121" font-size="14" font-weight="700">Approves</text>
+    <text x="784" y="152" font-size="14"><tspan x="784" y="152">Sees proposals and approves;</tspan><tspan x="784" y="171">seeded for household businesses</tspan></text>
+    <rect class="role" x="1144" y="72" width="360" height="128" rx="4"/>
+    <text x="1160" y="96" font-size="16" font-weight="700">Bank staff</text>
+    <rect class="tag-none" x="1160" y="104" width="156" height="24" rx="3"/><text x="1168" y="121" font-size="14" font-weight="700">No approval rights</text>
+    <text x="1160" y="152" font-size="14"><tspan x="1160" y="152">Sees consenting merchants'</tspan><tspan x="1160" y="171">summaries and recommendations;</tspan><tspan x="1160" y="190">only screen: Bank view</tspan></text>
+  </g>
+
+  <!-- Entry points -->
+  <rect class="group" x="340" y="364" width="880" height="124" rx="6"/>
+  <text class="label" x="356" y="386" font-size="14" font-weight="700">Entry points: each uses the four modules below</text>
+  <g transform="translate(356,396)">
+    <rect class="node box" id="ov-api" width="416" height="76" rx="2"/>
+    <text x="16" y="26" font-size="16" font-weight="700">API</text>
+    <text x="16" y="48" font-size="14"><tspan x="16" y="48">Routes and sign-in; one access check between</tspan><tspan x="16" y="66">a user and a merchant's data; no business rules</tspan></text>
+  </g>
+  <g transform="translate(788,396)">
+    <rect class="node box" id="ov-batch" width="416" height="76" rx="2"/>
+    <text x="16" y="26" font-size="16" font-weight="700">Batch run (command line)</text>
+    <text x="16" y="48" font-size="14"><tspan x="16" y="48">Starts every investigation and stores it,</tspan><tspan x="16" y="66">with its check report, through the workflow store</tspan></text>
+  </g>
+
+  <!-- Stored state -->
+  <g transform="translate(40,536)">
+    <rect class="node box" id="ov-store" width="220" height="176" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Stored state</text>
+    <text class="label" x="16" y="52" font-size="14">SQLite, one file</text>
+    <text x="16" y="78" font-size="14"><tspan x="16" y="78">What people and the</tspan><tspan x="16" y="97">agent did; audit events</tspan><tspan x="16" y="116">chained, append-only</tspan></text>
+  </g>
+  <!-- Workflow -->
+  <g transform="translate(340,536)">
+    <rect class="node box-writer" id="ov-workflow" width="260" height="176" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Workflow</text>
+    <text x="16" y="56" font-size="14"><tspan x="16" y="56">Proposals, approvals,</tspan><tspan x="16" y="75">determinations, consents,</tspan><tspan x="16" y="94">the audit trail</tspan></text>
+    <text x="16" y="130" font-size="15" font-weight="700">The only code that writes</text>
+  </g>
+  <!-- Checker -->
+  <g transform="translate(660,536)">
+    <rect class="node box" id="ov-checker" width="220" height="176" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Checker</text>
+    <text x="16" y="56" font-size="14"><tspan x="16" y="56">Checks every AI output</tspan><tspan x="16" y="75">against the rule engine;</tspan><tspan x="16" y="94">computes agreement</tspan></text>
+    <text x="16" y="130" font-size="15" font-weight="700">Never calls a model</text>
+  </g>
+  <!-- Agent -->
+  <g transform="translate(940,536)">
+    <rect class="node box-ai" id="ov-agent" width="280" height="176" rx="10"/>
+    <rect class="ai-stripe" x="4" y="12" width="4" height="152" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Agent</text>
+    <text x="16" y="54" font-size="14"><tspan x="16" y="54">Investigates and drafts</tspan><tspan x="16" y="73">through the model; never told</tspan><tspan x="16" y="92">the rule engine's verdict</tspan></text>
+    <text x="16" y="120" font-size="14"><tspan x="16" y="120">No model: a stand-in drafts</tspan><tspan x="16" y="139">from the finding it is handed,</tspan><tspan x="16" y="158">labelled "Rules only"</tspan></text>
+  </g>
+  <!-- Language model -->
+  <g transform="translate(1300,536)">
+    <rect class="node box-ai" id="ov-model" width="260" height="176" rx="10"/>
+    <rect class="ai-stripe" x="4" y="12" width="4" height="152" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Language model</text>
+    <text x="16" y="56" font-size="14"><tspan x="16" y="56">Claude, two tiers, chosen</tspan><tspan x="16" y="75">by a rule in the rule engine</tspan></text>
+  </g>
+
+  <!-- Data package -->
+  <g transform="translate(40,772)">
+    <rect class="node box-data" id="ov-data" width="220" height="160" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Data package</text>
+    <text x="16" y="54" font-size="14"><tspan x="16" y="54">Simulated connectors:</tspan><tspan x="16" y="73">the organisers' files.</tspan><tspan x="16" y="92">Every source, the bank</tspan><tspan x="16" y="111">statement included; file</tspan><tspan x="16" y="130">upload is on the roadmap</tspan></text>
+  </g>
+  <!-- Rule engine -->
+  <g transform="translate(340,772)">
+    <rect class="node box" id="ov-core" width="880" height="160" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Rule engine</text>
+    <text x="16" y="56" font-size="14"><tspan x="16" y="56">Every figure, date, cause and measure: pure functions over one merchant's records.</tspan><tspan x="16" y="75">Holds the loader (manifest check at start-up), the merchant scope, the masking of personal</tspan><tspan x="16" y="94">fields and the action policy.</tspan></text>
+    <text x="16" y="130" font-size="15" font-weight="700">Never opens a network connection, calls a model or writes to disk</text>
+  </g>
+
+  <!-- What the model sees: a note -->
+  <g transform="translate(1300,772)">
+    <rect class="note" width="260" height="360" rx="6"/>
+    <text x="16" y="30" font-size="16" font-weight="700">What the model sees</text>
+    <text x="16" y="56" font-size="14"><tspan x="16" y="56">•</tspan><tspan x="30" y="56">Six read-only tools,</tspan><tspan x="30" y="75">bound to one merchant</tspan></text>
+    <text x="16" y="101" font-size="14"><tspan x="16" y="101">•</tspan><tspan x="30" y="101">Records with personal</tspan><tspan x="30" y="120">fields masked</tspan></text>
+    <text x="16" y="146" font-size="14"><tspan x="16" y="146">•</tspan><tspan x="30" y="146">Payers as pseudonyms</tspan></text>
+    <text x="16" y="184" font-size="16" font-weight="700">What it never sees</text>
+    <text x="16" y="210" font-size="14"><tspan x="16" y="210">•</tspan><tspan x="30" y="210">The rule engine's cause</tspan><tspan x="30" y="229">and exposure</tspan></text>
+    <text x="16" y="255" font-size="14"><tspan x="16" y="255">•</tspan><tspan x="30" y="255">Names, phones, accounts,</tspan><tspan x="30" y="274">addresses, free text</tspan></text>
+    <text x="16" y="300" font-size="14"><tspan x="16" y="300">•</tspan><tspan x="30" y="300">Other merchants</tspan></text>
+    <text x="16" y="326" font-size="14"><tspan x="16" y="326">•</tspan><tspan x="30" y="326">A tool that writes</tspan></text>
+  </g>
+
+  <!-- Evaluation harness -->
+  <g transform="translate(40,964)">
+    <rect class="out" width="1180" height="56" rx="6"/>
+    <text x="16" y="34" font-size="15"><tspan font-weight="700">Evaluation harness</tspan><tspan> scores the agent against the rule engine. It uses the agent, the checker and the rule engine; the product never imports it.</tspan></text>
+  </g>
+
+  <!-- legend -->
+  <line class="hair" x1="40" y1="1156" x2="1560" y2="1156"/>
+  <text class="label" x="40" y="1188" font-size="14" font-weight="700">Legend</text>
+  <path class="conn no-check" d="M 124 1182 H 164" marker-end="url(#ov-arrow)"/><text x="176" y="1188" font-size="14">Uses (depends on)</text>
+  <path class="conn conn-read no-check" d="M 340 1182 H 380" marker-end="url(#ov-arrow-read)"/><text x="392" y="1188" font-size="14">Reads once, at start-up</text>
+  <path class="conn conn-ai no-check" d="M 588 1182 H 628" marker-end="url(#ov-arrow-ai)"/><text x="640" y="1188" font-size="14">AI call, and its reply</text>
+  <rect class="box-ai" x="820" y="1172" width="80" height="24" rx="6"/><rect class="ai-stripe" x="824" y="1176" width="4" height="16" rx="2"/><text x="860" y="1189" font-size="14" font-weight="700" text-anchor="middle">AI</text>
+  <text x="912" y="1188" font-size="14">The AI acts here</text>
+  <rect class="tag-approve" x="1064" y="1172" width="96" height="24" rx="3"/><text class="on-dark" x="1112" y="1189" font-size="14" font-weight="700" text-anchor="middle">Approves</text>
+  <text x="1172" y="1188" font-size="14">A person approves, decides or consents</text>
+  <rect class="box-writer" x="124" y="1204" width="80" height="24" rx="2"/><text x="164" y="1221" font-size="14" font-weight="700" text-anchor="middle">Writes</text>
+  <text x="216" y="1220" font-size="14">The only module that writes</text>
+  <rect class="note" x="472" y="1204" width="80" height="24" rx="3"/><text x="512" y="1221" font-size="14" font-weight="700" text-anchor="middle">Note</text>
+  <text x="564" y="1220" font-size="14">A note</text>
+  <rect class="out" x="660" y="1204" width="80" height="24" rx="3"/><text x="700" y="1221" font-size="14" font-weight="700" text-anchor="middle">Outside</text>
+  <text x="752" y="1220" font-size="14">Not part of the product</text>
+  <text class="label" x="1560" y="1220" font-size="14" text-anchor="end">Source: Architecture §2.1 and its note on entry points, §4.2, §4.3, §4.9, §5.1, §8.3</text>
+</svg>
+</div>
+
+<!-- ======================= SLIDE CUT ======================= -->
+<div class="diagram-container">
+<svg data-file="system-overview-slide" viewBox="0 0 1600 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ovs-title ovs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+  <title id="ovs-title">System overview (slide cut)</title>
+  <desc id="ovs-desc">Slide version of the system overview: roles in the web app, the two entry points, the four modules they use, the language model behind the agent, the data package read once at start-up, and the workflow module as the only writer.</desc>
+  <defs>
+    <marker id="ovs-arrow" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 12 5, 0 10"/></marker>
+    <marker id="ovs-arrow-ai" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 12 5, 0 10"/></marker>
+    <marker id="ovs-arrow-read" markerWidth="14" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse"><polyline class="arrowhead-read" points="1 1, 12 6, 1 11"/></marker>
+  </defs>
+  <rect class="bg" width="100%" height="100%"/>
+
+  <text x="40" y="44" font-size="28" font-weight="700">System overview</text>
+  <text class="label" x="300" y="44" font-size="18">Arrows point from a module to the one it uses; only the workflow module writes.</text>
+
+  <path id="ovs-web-api" class="conn" d="M 564 196 V 283" marker-end="url(#ovs-arrow)"/>
+  <text x="576" y="232" font-size="18">JSON over HTTP</text>
+  <path id="ovs-e-wf" class="conn" d="M 470 356 V 395" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-e-ck" class="conn" d="M 770 356 V 395" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-e-core" class="conn" d="M 910 356 V 571" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-e-ag" class="conn" d="M 1080 356 V 395" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-wf-store" class="conn" d="M 340 472 H 261" marker-end="url(#ovs-arrow)"/>
+  <text x="300" y="460" font-size="18" text-anchor="middle">Writes</text>
+  <path id="ovs-wf-ck" class="conn" d="M 600 472 H 659" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-wf-core" class="conn" d="M 470 532 V 571" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-ck-core" class="conn" d="M 770 532 V 571" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-ag-core" class="conn" d="M 1080 532 V 571" marker-end="url(#ovs-arrow)"/>
+  <path id="ovs-ag-model" class="conn conn-ai" d="M 1220 448 H 1299" marker-end="url(#ovs-arrow-ai)"/>
+  <path id="ovs-model-ag" class="conn conn-ai" d="M 1300 496 H 1221" marker-end="url(#ovs-arrow-ai)"/>
+  <path id="ovs-core-data" class="conn conn-read" d="M 340 640 H 262" marker-end="url(#ovs-arrow-read)"/>
+  <text x="300" y="626" font-size="18" text-anchor="middle">Reads</text>
+
+  <g transform="translate(40,72)">
+    <rect class="node box" id="ovs-web" width="1520" height="124" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Web app</text>
+    <text class="label" x="116" y="32" font-size="18">Screens in Vietnamese and English; sign-in is simulated</text>
+    <text x="16" y="72" font-size="18" font-weight="700">Merchant owner</text>
+    <rect class="tag-approve" x="16" y="84" width="300" height="28" rx="3"/><text class="on-dark" x="24" y="104" font-size="18" font-weight="700">Approves, decides, consents</text>
+    <text x="392" y="72" font-size="18" font-weight="700">Merchant accountant</text>
+    <rect class="tag-approve" x="392" y="84" width="196" height="28" rx="3"/><text class="on-dark" x="400" y="104" font-size="18" font-weight="700">Approves, decides</text>
+    <text x="768" y="72" font-size="18" font-weight="700">Designated second approver</text>
+    <rect class="tag-approve" x="768" y="84" width="108" height="28" rx="3"/><text class="on-dark" x="776" y="104" font-size="18" font-weight="700">Approves</text>
+    <text x="1144" y="72" font-size="18" font-weight="700">Bank staff: Bank view only</text>
+    <rect class="tag-none" x="1144" y="84" width="208" height="28" rx="3"/><text x="1152" y="104" font-size="18" font-weight="700">No approval rights</text>
+  </g>
+
+  <rect class="group" x="340" y="252" width="880" height="104" rx="6"/>
+  <text class="label" x="356" y="276" font-size="18" font-weight="700">Entry points</text>
+  <g transform="translate(356,284)">
+    <rect class="node box" id="ovs-api" width="416" height="64" rx="2"/>
+    <text x="16" y="28" font-size="20" font-weight="700">API</text>
+    <text x="16" y="52" font-size="18">Routes, sign-in, merchant scope</text>
+  </g>
+  <g transform="translate(788,284)">
+    <rect class="node box" id="ovs-batch" width="416" height="64" rx="2"/>
+    <text x="16" y="28" font-size="20" font-weight="700">Batch run (command line)</text>
+    <text x="16" y="52" font-size="18">Starts every investigation</text>
+  </g>
+
+  <g transform="translate(40,396)">
+    <rect class="node box" id="ovs-store" width="220" height="136" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Stored state</text>
+    <text x="16" y="60" font-size="18"><tspan x="16" y="60">SQLite; chained</tspan><tspan x="16" y="84">audit events</tspan></text>
+  </g>
+  <g transform="translate(340,396)">
+    <rect class="node box-writer" id="ovs-workflow" width="260" height="136" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Workflow</text>
+    <text x="16" y="60" font-size="18"><tspan x="16" y="60">Proposals, approvals,</tspan><tspan x="16" y="84">consents, audit trail</tspan></text>
+    <text x="16" y="116" font-size="18" font-weight="700">The only writer</text>
+  </g>
+  <g transform="translate(660,396)">
+    <rect class="node box" id="ovs-checker" width="220" height="136" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Checker</text>
+    <text x="16" y="60" font-size="18"><tspan x="16" y="60">Checks every AI</tspan><tspan x="16" y="84">output</tspan></text>
+    <text x="16" y="116" font-size="18" font-weight="700">No model</text>
+  </g>
+  <g transform="translate(940,396)">
+    <rect class="node box-ai" id="ovs-agent" width="280" height="136" rx="10"/>
+    <rect class="ai-stripe" x="4" y="12" width="4" height="112" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Agent</text>
+    <text x="16" y="60" font-size="18"><tspan x="16" y="60">Investigates and drafts;</tspan><tspan x="16" y="84">never told the verdict;</tspan><tspan x="16" y="108">a stand-in if no model</tspan></text>
+  </g>
+  <g transform="translate(1300,396)">
+    <rect class="node box-ai" id="ovs-model" width="260" height="136" rx="10"/>
+    <rect class="ai-stripe" x="4" y="12" width="4" height="112" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Language model</text>
+    <text x="16" y="60" font-size="18">Claude, two tiers</text>
+  </g>
+
+  <g transform="translate(40,572)">
+    <rect class="node box-data" id="ovs-data" width="220" height="116" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Data package</text>
+    <text x="16" y="60" font-size="18"><tspan x="16" y="60">Organisers' files;</tspan><tspan x="16" y="84">every source</tspan></text>
+  </g>
+  <g transform="translate(340,572)">
+    <rect class="node box" id="ovs-core" width="880" height="116" rx="2"/>
+    <text x="16" y="32" font-size="20" font-weight="700">Rule engine</text>
+    <text x="16" y="60" font-size="18">Every figure, date and cause; checks the files and masks personal fields at load</text>
+    <text x="16" y="92" font-size="18" font-weight="700">No network, no model, no writes</text>
+  </g>
+  <g transform="translate(1300,572)">
+    <rect class="note" width="260" height="116" rx="6"/>
+    <text x="16" y="28" font-size="18"><tspan x="16" y="28">The model sees read-only</tspan><tspan x="16" y="52">tools on one merchant and</tspan><tspan x="16" y="76">masked records; never the</tspan><tspan x="16" y="100">verdict or a write</tspan></text>
+  </g>
+
+  <line class="hair" x1="40" y1="704" x2="1560" y2="704"/>
+  <text class="label" x="40" y="732" font-size="18" font-weight="700">Legend</text>
+  <path class="conn no-check" d="M 136 726 H 176" marker-end="url(#ovs-arrow)"/><text x="188" y="732" font-size="18">Uses</text>
+  <path class="conn conn-read no-check" d="M 260 726 H 300" marker-end="url(#ovs-arrow-read)"/><text x="312" y="732" font-size="18">Reads at start-up</text>
+  <rect class="box-ai" x="500" y="712" width="80" height="28" rx="6"/><rect class="ai-stripe" x="504" y="716" width="4" height="20" rx="2"/><text x="540" y="732" font-size="18" font-weight="700" text-anchor="middle">AI</text>
+  <text x="592" y="732" font-size="18">The AI acts</text>
+  <rect class="tag-approve" x="732" y="712" width="108" height="28" rx="3"/><text class="on-dark" x="786" y="732" font-size="18" font-weight="700" text-anchor="middle">Approves</text>
+  <text x="852" y="732" font-size="18">A person approves</text>
+  <rect class="box-writer" x="1040" y="712" width="80" height="28" rx="2"/><text x="1080" y="732" font-size="18" font-weight="700" text-anchor="middle">Writes</text>
+  <text x="1132" y="732" font-size="18">The only writer</text>
+  <path class="conn conn-ai no-check" d="M 136 758 H 176" marker-end="url(#ovs-arrow-ai)"/><text x="188" y="764" font-size="18">AI call, and its reply</text>
+  <text class="label" x="1560" y="764" font-size="18" text-anchor="end">Source: Architecture §2.1, §4.2, §4.9, §5.1</text>
+</svg>
+</div>
+
+</div>
+</body>
+</html>
