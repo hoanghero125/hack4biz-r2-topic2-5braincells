@@ -212,21 +212,21 @@ Four findings from the data shape the requirements (Proposal §3):
 
 ### 1.5 Target segment and channel focus
 
-The team agreed the customer, the users, the problem and the solution on 14 December 2026 (Team product proposal, §1.2; decision D-21 in RN06).
+The team agreed the customer, the users, the problem and the solution on 14 December 2026 (Team product proposal, §1.2; decision D-21 in RN06). The "Decision" column is the team's choice. The "What the evidence says" column gives, for each row, the dated facts that bear on it, or says that the row rests on an assumption.
 
-| Criterion | Decision |
-|---|---|
-| Target customer | Small and medium-sized retail businesses (SME) that sell on several channels |
-| Secondary segment | Household businesses with a similar reconciliation process |
-| Characteristics | They sell directly online, use COD and use several payment providers |
-| Primary user | The accountant or staff member in charge of reconciling revenue |
-| Secondary user | The owner, director or finance manager |
-| Business stakeholder | VPBank |
-| External parties | Carriers, payment gateways and marketplaces |
-| Current solutions | Excel, sales-management software, accounting software, partners' reports and bank statements |
-| Core need | Control the money actually received, find differences and decide how to handle each one |
+| Criterion | Decision | What the evidence says |
+|---|---|---|
+| Target customer | Small and medium-sized retail businesses (SME) that sell on several channels | Defined in law (M35). Counted only at the level of the wholesale and retail section, 363,585 active enterprises at 31 December 2025 (M36); no retail-only or multi-channel count exists, so only a ceiling is stated (section 1.3; C1) |
+| Secondary segment | Household businesses with a similar reconciliation process | The best-documented segment (M15 to M18, M38, M44, M48). "Similar reconciliation process" is Assumption A-11 |
+| Characteristics | They sell directly online, use COD and use several payment providers | Partly supported. Of responding enterprises, 52% sell on social networks, 46% have a website, 25% sell on platforms (M39); 91% accept transfers and 85% cash, while e-wallets (27%) and cards (16% to 19%) are a minority (M40). COD is not measured for enterprises: the enterprise survey does not separate it from other cash (M40), and the COD figures found describe consumers or a vendor's mostly household sellers (M9, M51). C3 |
+| Primary user | The accountant or staff member in charge of reconciling revenue | Not supported either way. 88% of responding enterprises use accounting software (M41); most enterprises are micro, and micro enterprises may use a relative or an outside service for accounting from 1 July 2026 (M37, M53, M54). No source measures how many have an in-house reconciliation accountant. Assumption A-15; wording open (C2, C25) |
+| Secondary user | The owner, director or finance manager | Team's choice; no market source |
+| Business stakeholder | VPBank | About 200,000 SME customers and a 2026 merchant and acquiring pillar (M19) |
+| External parties | Carriers, payment gateways and marketplaces | Each has its own fees and payout schedule (M10, M42, M43, M52) |
+| Current solutions | Excel, sales-management software, accounting software, partners' reports and bank statements | Accounting software 88% and POS software 18% among responding enterprises (M41); each tool found reconciles one flow (M57). Excel use is not measured (C6) |
+| Core need | Control the money actually received, find differences and decide how to handle each one | Described in kind, not measured (M45, M60; section 1.3; C7) |
 
-**Business model of the target customer** (Team product proposal, §1.1). An omni-channel retailer that sells through its own website, social networks and marketplaces, possibly with a physical store. It collects by COD, bank transfer, QR, card and e-wallet. Each intermediary has its own fees, settlement time and reporting, which makes the money actually received hard to control.
+**Business model of the target customer** (Team product proposal, §1.1). An omni-channel retailer that sells through its own website, social networks and marketplaces, possibly with a physical store. It collects by COD, bank transfer, QR, card and e-wallet. Each intermediary has its own fees, settlement time and reporting, which makes the money actually received hard to control. This is the team's description of the customer, not a measured profile: no source gives the share of SMEs that sell on two or more channels or that use all of these collection methods (M39, M40; C1, C3).
 
 **Channel focus.** The focus is the cross-channel collection mix of such a retailer: direct online sales collected by COD and several payment providers, alongside marketplaces and possibly a store. The four demonstration situations are all on the own-website channel (RN04). The product still processes every order of every merchant in the data package; the focus decides the story, the emphasis of the screens and the fourth situation, not what is processed (Proposal §5, §6).
 
@@ -254,7 +254,7 @@ The pain points below are the team's own analysis (Team product proposal, §2). 
 
 | ID | Pain point | Root cause | Business impact | Proposed answer | Case basis | Market evidence |
 |---|---|---|---|---|---|---|
-| P01 | Collecting and comparing data takes a long time | Data is spread over many systems, with different formats and reference codes | More work; transactions are missed | Bring the data together and match it automatically across sources | Case Appendix C, stages 1 and 3 | Each tool found covers one flow (M57); time spent is not measured in Vietnam (M58) |
+| P01 | Collecting and comparing data takes a long time | Data is spread over many systems, with different formats and reference codes | More work; transactions are missed | Bring the data together and match it automatically across sources | Case Appendix C, stages 1 and 3 | Each tool found covers one flow (M57); time spent is not measured in Vietnam, and the one estimate found is unattributed and concerns household businesses (M58) |
 | P02 | Hard to know exactly how much should have been received | Each partner has its own fee schedule, terms and effective dates | Wrong deductions and short payouts go unnoticed | Compute the contractual net automatically from the contract | Case Appendix C, stage 3 ("fee terms change over time") | Marketplace fees changed several times in May 2026 (M42, M43); payout gaps are hard to explain (M45) |
 | P03 | Hard to tell money on its way from money truly overdue | Each channel has its own settlement schedule, cut-off hour and grace | Wrong claims, or missed recoveries | Compute the expected payout date and classify each order's status | Case Appendix C, stage 4 ("money in transit is confused with money lost") | Carriers set their own schedules; no official marketplace payout period was found (M10, M52) |
 | P04 | A difference is found but its cause is hard to establish | Order, payment, bank and book records can contradict each other | Long investigations; the wrong party is chased | AI cross-checks the records and explains the cause from the evidence | Case Appendix C, stage 5 | A gap may come from a return, a cost or withheld tax (M45); COD and e-wallet incidents (M60) |
@@ -279,6 +279,8 @@ The accountant's view, in the team's words: "I can see that the figures in the r
 ### 1.7 Problem statement
 
 Small and medium-sized retail businesses that sell on several channels struggle to control the revenue they actually receive, because transaction data is fragmented, payment terms are complex and their systems disagree. The person in charge of reconciliation spends a long time working out how much should have arrived and when, telling late payments apart from real losses, investigating causes and choosing the right action. This raises operating cost, the risk of lost revenue and the risk of mishandling customers' money, and limits the business's ability to optimise its cash flow (Team product proposal, §4, translated).
+
+**How far the evidence carries the statement.** The statement is the team's. The market evidence describes the difficulty in kind for each flow the product covers: marketplace deductions that change and are hard to explain (M42, M43, M45), carrier COD and e-wallet money that goes missing or arrives short (M60), and payout schedules that differ by carrier and are not published by marketplaces (M10, M52). It does not measure how long reconciliation takes an SME in Vietnam, how much revenue is lost or received late, or how many SMEs feel the difficulty (section 1.3; C4, C5, C7). Those parts of the statement are the team's view until users are asked.
 
 **How might we** help multi-channel SMEs control the revenue they actually receive, find and explain each difference, and take timely, safe and well-grounded decisions on it? (Team product proposal, §5.)
 
@@ -648,18 +650,26 @@ Never cut: the four situations and the edge case, both merchant views with the V
 
 ### 7.1 Success metrics
 
-| For | Metric | How it is measured | Baseline or target |
-|---|---|---|---|
-| The merchant | Hours a week the reconciliation accountant spends reconciling | Before and after use | Baseline: about 6 hours per merchant per week (Case Appendix B default; supported only by M29). Context: the one Vietnamese figure, "one to several hours each day" for household businesses, is unattributed and covers more than reconciliation (M58) |
-| The merchant | Days from a payout falling due to the difference being flagged | From the rule engine's dates | Today differences are found "late, if at all" (Case Appendix C) |
-| The merchant | Share of money owed that is claimed with evidence, and share recovered | From approved actions and later payouts | To be set after first use |
-| The customer | Cancelled paid orders: refund proposed within the 7-day target. Double charges: refund proposed the day the second charge is found | From the work list | Targets R-29 and R-26 |
-| The bank | Handling time per merchant request, current and savings balances, merchant churn, cost to serve | The measures the case's banking notes name (Case Appendix C) | To be set with VPBank |
-| The bank | Model cost per investigated exception and per merchant a year | From the usage the model provider reports for every call | Estimate: USD 0.022 per exception and VND 54,000 per merchant a year (RN10) |
-| The MVP | Practice set on net and date | Checks on every run | 50 of 50 |
-| The MVP | Waiting orders given an action | Evaluation run | 0 |
-| The MVP | Agreement between agent and rule engine, per cause | Evaluation run; reported as agreement, not accuracy | Reported as measured |
-| The MVP | The four situations and two merchant views shown from the submitted commit | Video and README | All shown |
+Each metric says how it is measured. The MVP metrics are measured on the organisers' data package in this round. The merchant, customer and bank metrics need real use: the method below is the team's proposal for a pilot with VPBank, and a pilot is not part of this round. Where a metric replaces an input of the business case, the last column names the input in section 7.3; until then that input stays an assumption.
+
+| For | Metric | How it is measured | Baseline or target | Business case input it replaces (section 7.3) |
+|---|---|---|---|---|
+| The merchant | Hours a week the reconciliation accountant spends reconciling | The person in charge of reconciliation logs the time spent on reconciliation, per day, for two weeks before first use and for two weeks after one month of use; the metric is the weekly average of each period | Baseline: about 6 hours per merchant per week (Case Appendix B default; supported only by M29). Context: the one Vietnamese figure, "one to several hours each day" for household businesses, is unattributed and covers more than reconciliation (M58). Target: the share saved in section 7.3, 70% in the base case | Share of reconciliation time saved; hours today (C4) |
+| The merchant | Days from a payout falling due to the difference being flagged | For each exception, the date the product flags it minus the date its payout fell due (expected payout date plus grace), from the rule engine's dates; reported as the median per month | Today differences are found "late, if at all" (Case Appendix C); no measured baseline. Target to be set after first use | None |
+| The merchant | Share of money owed that is claimed with evidence | Amount of approved claims divided by the money owed on the merchant's exceptions in the same month, from approved actions in the audit trail | To be set after first use | None |
+| The merchant | Share of claimed money recovered, and revenue recovered | Money that arrives later against a claimed order, matched by the product, divided by the amount claimed; the same money divided by the merchant's revenue for the year | To be set after first use. Business case base: 0.15% of revenue (Assumption) | Revenue recovered (C5) |
+| The customer | Cancelled paid orders: refund proposed within the 7-day target. Double charges: refund proposed the day the second charge is found | Share of such cases where the proposal's time in the audit trail meets the target, from the work list | Targets R-29 and R-26 | None |
+| The bank | Collections moved to VPBank QR | Share of the merchant's collected value that arrives through VPBank QR, from the merchant's bank statement lines grouped by provider (the product's channel measures), compared with the first month of use | Business case base: 20% (Assumption) | Collections moved to VPBank QR |
+| The bank | Extra average balance per merchant | Average daily current and savings balance of the merchant's VPBank accounts over a quarter, compared with the quarter before first use, from VPBank's records | Business case base: VND 15M (Assumption) | Extra average balance per merchant |
+| The bank | Active merchants | Merchants with at least one reconciliation run in the month, from the product's usage records | Business case: 20%, 50% and 80% of the target base in years 1 to 3 (Case Appendix B) | Target base and adoption (C1, C9) |
+| The bank | Handling time per merchant request | Time from a merchant's request about a payment or a payout to its close, from VPBank's request records, for merchants using the product against comparable merchants not using it | To be set with VPBank (Case Appendix C names the measure) | Not counted in section 7.3 |
+| The bank | Merchant churn | Share of merchants using the product who close or stop using their VPBank merchant account within 12 months, against comparable merchants not using it, from VPBank's records | To be set with VPBank (Case Appendix C) | Not counted in section 7.3 |
+| The bank | Cost to serve | VPBank's own cost allocation per merchant; the method is VPBank's to set | To be set with VPBank (Case Appendix C) | Not counted in section 7.3 |
+| The bank | Model cost per investigated exception and per merchant a year | From the usage the model provider reports for every call | Estimate: USD 0.022 per exception and VND 54,000 per merchant a year (RN10) | Part of the variable cost per active merchant |
+| The MVP | Practice set on net and date | Checks on every run | 50 of 50 | None |
+| The MVP | Waiting orders given an action | Evaluation run | 0 | None |
+| The MVP | Agreement between agent and rule engine, per cause | Evaluation run; reported as agreement, not accuracy | Reported as measured | None |
+| The MVP | The four situations and two merchant views shown from the submitted commit | Video and README | All shown | None |
 
 ### 7.2 Expected benefits
 
@@ -667,7 +677,7 @@ Never cut: the four situations and the edge case, both merchant views with the V
 
 **For the merchant's customers.** Money held for customers is listed first and never netted against money owed to the merchant (R-26, R-40).
 
-**For VPBank.** A reason for SMEs and household businesses to use VPBank's tools, an honest channel comparison that recommends VPBank where the evidence supports it, and, with the merchant's consent, verified revenue figures for a financing conversation. These match the value the case says a bank measures (Case Appendix C) and VPBank's 2026 merchant and acquiring pillar (M19).
+**For VPBank.** These benefits are expected, not measured: their size rests on the assumptions in section 7.3, and the metrics in section 7.1 say how a pilot would measure them. A reason for SMEs and household businesses to use VPBank's tools, an honest channel comparison that recommends VPBank where the evidence supports it, and, with the merchant's consent, verified revenue figures for a financing conversation. These match the value the case says a bank measures (Case Appendix C) and VPBank's 2026 merchant and acquiring pillar (M19).
 
 ### 7.3 Business case
 
@@ -885,27 +895,27 @@ All were accessed on 15 December 2026. Titles are as recorded in the source list
 
 **Claims about the target segment (multi-channel SME retailers): what was found and what remains open** (RN11, "Gaps that remain")
 
-| # | Claim the BRD needs | What was found | What remains open | Where it is used | Who completes it |
-|---|---|---|---|---|---|
-| C1 | How many SMEs in Vietnam sell on several channels, and how many of them are retailers | Enterprise counts by statistical section (M36, M37); over 104,000 enterprises in the tax authority's e-commerce data (M38); channel shares among VECOM's responding enterprises (M39) | A retail-only count and a multi-channel SME count. Only a ceiling can be stated, no range (section 1.3) | Sections 1.3, 1.5, 6.6; the target base in 7.3 | Product and marketing |
-| C2 | The share of such SMEs that have an accountant or staff member in charge of reconciliation | From 1 July 2026 micro enterprises may use relatives or outside services for accounting (M54); 88% of responding enterprises use accounting software (M41) | No share found (Assumption A-15) | Primary user (sections 1.5, 2.5); C25 | Product and marketing |
-| C3 | Their sales-channel mix and their collection mix (COD, transfer, QR, card, e-wallet) | Enterprise channel and payment shares, transfer 91% and cash 85% (M39, M40); a vendor's own sellers: about 70% of transactions non-cash, yet cash and COD the two most common methods on most channels (M51) | Not retail-specific or size-specific; no COD share for enterprises | Channel focus (section 1.5) | Product and marketing |
-| C4 | How many hours a week their reconciliation takes in Vietnam | One unattributed estimate for household businesses, "one to several hours each day" (M58) | No measured figure; the 6-hour default still rests on an Australian vendor survey (M29) | Section 7.1 baseline; section 7.3 | Product and marketing |
-| C5 | How much revenue they lose or receive late | Fee rises and deductions documented (M42, M43, M59); COD and e-wallet incidents (M60) | No leakage or late-payment rate; the dataset's rates must not be used | "Revenue recovered" in section 7.3 | Product and marketing |
-| C6 | The tools they use today (the team product proposal names Excel, sales software, accounting software, partners' reports and bank statements) | Accounting software 88%, POS software 18% among responding enterprises (M41); what MISA, Sapo and Nhanh.vn reconcile (M57) | Excel use not measured; KiotViet, Haravan and Pancake features not opened | Sections 1.5 and 3.1 | Product and marketing |
-| C7 | The pain points P01 to P08 as experienced by users | Press and Finance Ministry magazine descriptions (M42, M45, M59) | No user survey or interview | Section 1.6 | Business analyst, with product and marketing |
-| C8 | The cost of an hour of an SME accountant's time | Average income in wholesale and retail VND 11,327,000 a month in 2024; most accountants VND 7,001,293 to VND 17,346,345 a month in 2026 (M55) | Employer on-costs; an SME-accountant wage survey. The business case keeps the minimum-wage floor (section 7.3) | "Value of an hour" in section 7.3 | Product and marketing |
-| C9 | How many of VPBank's about 200,000 SME customers are multi-channel retailers, and how many merchants use VPBank's acceptance services | Nothing new; the results release for the first nine months of 2026 has no SME counts (M24) | Both counts | Section 1.8; the target base in 7.3 | Product and marketing |
+| # | Claim the BRD needs | What was found | What remains open | Where it is used | Who completes it | Status for this round |
+|---|---|---|---|---|---|---|
+| C1 | How many SMEs in Vietnam sell on several channels, and how many of them are retailers | Enterprise counts by statistical section (M36, M37); over 104,000 enterprises in the tax authority's e-commerce data (M38); channel shares among VECOM's responding enterprises (M39) | A retail-only count and a multi-channel SME count. Only a ceiling can be stated, no range (section 1.3) | Sections 1.3, 1.5, 6.6; the target base in 7.3 | Product and marketing | Accepted as open for this round. No published source counts retail-only or multi-channel SMEs; the BRD states a ceiling only and the target base stays an assumption about reach (section 7.3) |
+| C2 | The share of such SMEs that have an accountant or staff member in charge of reconciliation | From 1 July 2026 micro enterprises may use relatives or outside services for accounting (M54); 88% of responding enterprises use accounting software (M41) | No share found (Assumption A-15) | Primary user (sections 1.5, 2.5); C25 | Product and marketing | Open until the team decides C25. If option (a) is kept, accepted as open, with Assumption A-15 and its risk in section 6.6 |
+| C3 | Their sales-channel mix and their collection mix (COD, transfer, QR, card, e-wallet) | Enterprise channel and payment shares, transfer 91% and cash 85% (M39, M40); a vendor's own sellers: about 70% of transactions non-cash, yet cash and COD the two most common methods on most channels (M51) | Not retail-specific or size-specific; no COD share for enterprises | Channel focus (section 1.5) | Product and marketing | Accepted as open. The BRD uses the enterprise shares with their population and says that COD is not measured for enterprises (section 1.5) |
+| C4 | How many hours a week their reconciliation takes in Vietnam | One unattributed estimate for household businesses, "one to several hours each day" (M58) | No measured figure; the 6-hour default still rests on an Australian vendor survey (M29) | Section 7.1 baseline; section 7.3 | Product and marketing | Accepted as open. The case default of 6 hours stays as the baseline; section 7.1 gives the method that would replace it |
+| C5 | How much revenue they lose or receive late | Fee rises and deductions documented (M42, M43, M59); COD and e-wallet incidents (M60) | No leakage or late-payment rate; the dataset's rates must not be used | "Revenue recovered" in section 7.3 | Product and marketing | Accepted as open. The recovered-revenue input stays an assumption; section 7.1 gives the method that would replace it |
+| C6 | The tools they use today (the team product proposal names Excel, sales software, accounting software, partners' reports and bank statements) | Accounting software 88%, POS software 18% among responding enterprises (M41); what MISA, Sapo and Nhanh.vn reconcile (M57) | Excel use not measured; KiotViet, Haravan and Pancake features not opened | Sections 1.5 and 3.1 | Product and marketing | Open, optional: the KiotViet, Haravan and Pancake pages can still be opened before the final version. Otherwise accepted as open |
+| C7 | The pain points P01 to P08 as experienced by users | Press and Finance Ministry magazine descriptions (M42, M45, M59) | No user survey or interview | Section 1.6 | Business analyst, with product and marketing | Open. Closed only by asking users; if no interview is held before submission, accepted as open and section 1.6 keeps its note that the pain points are not checked with users |
+| C8 | The cost of an hour of an SME accountant's time | Average income in wholesale and retail VND 11,327,000 a month in 2024; most accountants VND 7,001,293 to VND 17,346,345 a month in 2026 (M55) | Employer on-costs; an SME-accountant wage survey. The business case keeps the minimum-wage floor (section 7.3) | "Value of an hour" in section 7.3 | Product and marketing | Accepted as open. The business case keeps the minimum-wage floor, which understates benefits |
+| C9 | How many of VPBank's about 200,000 SME customers are multi-channel retailers, and how many merchants use VPBank's acceptance services | Nothing new; the results release for the first nine months of 2026 has no SME counts (M24) | Both counts | Section 1.8; the target base in 7.3 | Product and marketing | Open: to ask the VPBank mentor. If no answer, accepted as open and the target base stays an assumption |
 
 **Figures the BRD needs that do not exist in the repository**
 
-| # | Missing figure | What was found | Current treatment |
-|---|---|---|---|
-| C10 | VPBank settlement times, reconciliation data and per-order QR | Dynamic QR on NEOBiz (M22); real-time reconciliation against VPBank accounts in Shop Thịnh Vượng Pro (M46) | Settlement times, a settlement file or API, and whether a dynamic QR carries an order reference remain open: Assumptions A-01 to A-03 |
-| C11 | VPBank's number of household business customers | Not found (RN11) | Not stated; no public source (RN09 Q10) |
-| C12 | Thresholds of the channel-recommendation verdicts (keep, change provider, add, drop) | Set by the build, not by research | Left to the builders as parameters (Architecture §13); R-41 states the method without values |
-| C13 | Measured token counts, model quality and agent agreement per cause | Set by the evaluation run, not by research | Estimates in section 7.4; to be replaced after the evaluation run |
-| C14 | A NAPAS domestic-card dispute deadline | Not found (RN09 Q9) | No date shown for domestic card disputes |
+| # | Missing figure | What was found | Current treatment | Status for this round |
+|---|---|---|---|---|
+| C10 | VPBank settlement times, reconciliation data and per-order QR | Dynamic QR on NEOBiz (M22); real-time reconciliation against VPBank accounts in Shop Thịnh Vượng Pro (M46) | Settlement times, a settlement file or API, and whether a dynamic QR carries an order reference remain open: Assumptions A-01 to A-03 | Open: to ask the VPBank mentor or the organisers. If no answer, accepted as open, under Assumptions A-01 to A-03 |
+| C11 | VPBank's number of household business customers | Not found (RN11) | Not stated; no public source (RN09 Q10) | Accepted as open. Not needed by any figure in this document |
+| C12 | Thresholds of the channel-recommendation verdicts (keep, change provider, add, drop) | Set by the build, not by research | Left to the builders as parameters (Architecture §13); R-41 states the method without values | Open: set by the build or the evaluation run |
+| C13 | Measured token counts, model quality and agent agreement per cause | Set by the evaluation run, not by research | Estimates in section 7.4; to be replaced after the evaluation run | Open: set by the build or the evaluation run |
+| C14 | A NAPAS domestic-card dispute deadline | Not found (RN09 Q9) | No date shown for domestic card disputes | Accepted as open |
 
 **Decisions and checks for the team**
 
