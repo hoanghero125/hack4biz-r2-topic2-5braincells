@@ -57,10 +57,26 @@ NET_COD = 87_500  # 100,000 less 150 bps and 11,000
 REAL_LIKE = {
     "NONE": (False, "none", None),
     "IN_TRANSIT": (False, "in_transit", None),
-    "COD_NOT_REMITTED": (True, "at_risk", "carrier_ops"),
-    "DUPLICATE_CAPTURE": (True, "excess", "payment_ops"),
+    "FEE_NOT_ACCRUED": (True, "accounting", "merchant_finance"),
+    "FEE_OVERCHARGE": (True, "at_risk", "payment_ops"),
     "STALE_FEE_SCHEDULE": (True, "accounting", "merchant_finance"),
+    "SETTLEMENT_LATE": (True, "at_risk", "payment_ops"),
+    "REFUND_NOT_SYNCED": (True, "accounting", "merchant_finance"),
+    "COD_NOT_REMITTED": (True, "at_risk", "carrier_ops"),
+    "TRANSFER_UNMATCHED": (True, "unapplied", "bank_recon"),
+    "DUPLICATE_CAPTURE": (True, "excess", "payment_ops"),
+    "PARTIAL_PAYMENT": (True, "at_risk", "merchant_finance"),
+    "PLATFORM_SUBSIDY_MISSING": (True, "accounting", "merchant_finance"),
+    "COMMISSION_NOT_ACCRUED": (True, "accounting", "merchant_finance"),
+    "PROVIDER_HOLD": (True, "at_risk", "payment_ops"),
+    "SHIPPING_OMITTED": (True, "at_risk", "payment_ops"),
+    "CHARGEBACK": (True, "realized", "payment_ops"),
+    "CANCEL_NOT_REFUNDED": (True, "excess", "merchant_finance"),
     "ORDER_MAPPING_ERROR": (True, "allocation", "payment_ops"),
+    "FALSE_PAYMENT_SUCCESS": (True, "at_risk", "payment_ops"),
+    "CASH_DRAWER_SHORT": (True, "realized", "store_ops"),
+    "WITHHOLDING_NOT_ACCRUED": (True, "accounting", "merchant_finance"),
+    "PAYOUT_NETTING": (True, "at_risk", "marketplace_ops"),
 }
 
 

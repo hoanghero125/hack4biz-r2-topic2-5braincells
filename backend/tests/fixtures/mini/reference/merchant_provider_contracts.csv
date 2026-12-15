@@ -1,0 +1,17 @@
+﻿contract_id,merchant_id,rail_code,provider_code,method_code,effective_from,effective_to,percent_bps,fixed_fee_vnd,commission_bps,payment_fee_bps,withholding_bps,sla_business_days,cutoff_hour,notes
+K-0001,MCH-A,CASH,CASH,CASH,2026-01-01,,0,0,0,0,0,0,24,Invented schedule
+K-0002,MCH-A,MOMO,MOMO,EWALLET,2026-10-15,,150,0,0,0,0,1,17,Invented schedule
+K-0003,MCH-A,MOMO,MOMO,EWALLET,2026-01-01,2026-10-14,110,0,0,0,0,1,17,Invented schedule
+K-0004,MCH-A,SHOPEE,SHOPEE,ESCROW,2026-01-01,,0,0,800,150,150,2,17,Invented schedule
+K-0005,MCH-A,VIETQR,VIETQR,VIETQR,2026-01-01,,0,0,0,0,0,1,17,Invented schedule
+K-0006,MCH-A,VNPAY,VNPAY,QR_GATEWAY,2026-01-01,,88,0,0,0,0,1,17,Invented schedule
+K-0007,MCH-B,TIKTOK,TIKTOK,ESCROW,2026-01-01,,0,0,950,200,0,3,17,Invented schedule
+K-0008,MCH-B,VIETQR,VIETQR,VIETQR,2026-01-01,,0,0,0,0,0,1,17,Invented schedule
+K-0009,MCH-B,VNPAY,VNPAY,QR_GATEWAY,2026-01-01,,88,0,0,0,0,1,17,Invented schedule
+K-0010,MCH-C,CARD_DOM,ONEPAY,CARD,2026-01-01,,176,0,0,0,0,2,17,Invented schedule
+K-0011,MCH-C,CARD_INT,ONEPAY,CARD,2026-01-01,,275,0,0,0,0,2,17,Invented schedule
+K-0012,MCH-C,COD,JNT,COD,2026-01-01,,150,11000,0,0,0,7,17,Invented schedule
+K-0013,MCH-C,SHOPEE,SHOPEE,ESCROW,2026-01-01,,0,0,800,150,0,2,17,Invented schedule
+K-0014,MCH-C,TRANSFER,BANK_TRANSFER,TRANSFER,2026-01-01,,0,0,0,0,0,0,15,Invented schedule
+K-0015,MCH-C,VIETQR,VIETQR,VIETQR,2026-01-01,,0,0,0,0,0,1,17,Invented schedule
+K-0016,MCH-C,VNPAY,VNPAY,QR_GATEWAY,2026-01-01,,88,0,0,0,0,1,17,Invented schedule

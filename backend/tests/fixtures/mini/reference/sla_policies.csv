@@ -1,0 +1,10 @@
+﻿provider_code,method_code,sla_business_days,cutoff_hour_local,grace_business_days,rule_vi
+BANK_TRANSFER,TRANSFER,0,15,1,Invented rule text
+CASH,CASH,0,24,1,Invented rule text
+JNT,COD,7,17,1,Invented rule text
+MOMO,EWALLET,1,17,1,Invented rule text
+ONEPAY,CARD,2,17,1,Invented rule text
+SHOPEE,ESCROW,2,17,1,Invented rule text
+TIKTOK,ESCROW,3,17,1,Invented rule text
+VIETQR,VIETQR,1,17,1,Invented rule text
+VNPAY,QR_GATEWAY,1,17,1,Invented rule text

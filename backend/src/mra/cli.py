@@ -12,8 +12,9 @@ from mra.core.forecast import Forecast, Label, forecast_scope
 from mra.core.loader import Dataset, DatasetError, load_dataset, load_practice_set
 from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
-from mra.core.pipeline import run_all
+from mra.core.pipeline import MerchantFindingKind, run_all
 from mra.core.records import MerchantId, OrderId
+from mra.core.sizing import MoneyLabel
 from mra.env import load_env_file
 from mra.workflow import (
     ChainHead,
@@ -144,6 +145,23 @@ ASSESS_COLUMNS = (
 )
 
 
+LABELLED_PARTS = (
+    MoneyLabel.ASSUMED_CARD_RAIL,
+    MoneyLabel.PROJECTION,
+    MoneyLabel.CONFLICTING_EVIDENCE,
+    MoneyLabel.REPORTING_CONVENTION,
+    MoneyLabel.CAUSE_PENDING,
+)
+MERCHANT_LEVEL_NAMES = {
+    MerchantFindingKind.PERIOD_COST_ADJUSTMENT: "Period cost adjustment",
+    MerchantFindingKind.BANK_INTEREST: "Bank interest",
+    MerchantFindingKind.BANK_FEE: "Bank fee",
+    MerchantFindingKind.OWNER_TOPUP: "Owner top-up",
+    MerchantFindingKind.SHORT_CASH_DAY: "Short cash day",
+    MerchantFindingKind.UNEXPLAINED: "Unexplained",
+}
+
+
 def _number(value: int | None) -> str:
     return "" if value is None else str(value)
 
@@ -181,20 +199,21 @@ def _assess(dataset: Dataset, out: Path) -> int:
     print("By difference type:")
     for kind, count in summary.orders_by_difference_type.items():
         print(f"  {kind.value}: {count}")
-    print("By implemented code (orders, exposure in VND):")
+    print("By code (orders, exposure in VND):")
     for code, total in summary.by_code.items():
         print(f"  {code}: {total.orders} orders, exposure {total.exposure_vnd:,}")
-    print(f"Cause pending (exposure, no implemented finding): {summary.cause_pending_count}")
-    print(f"Not yet assessed (no exposure figure): {summary.not_yet_assessed_count}")
-    print(f"Implemented codes: {', '.join(run.implemented_codes)}")
-    print(
-        "NONE means no difference found by the implemented codes: book-only causes other than "
-        "STALE_FEE_SCHEDULE are not checked yet."
-    )
-    print(
-        "Bank lines are not classified in this run, so money received has no bank debit or "
-        "matched transfer and the totals are not complete."
-    )
+    print(f"Cause pending {summary.cause_pending_count} orders")
+    print(f"Not assessed {summary.not_yet_assessed_count} orders")
+    print(f"Owed to merchants: VND {summary.owed_to_merchants_vnd:,}")
+    print(f"Held for customers: VND {summary.held_for_customers_vnd:,}")
+    print("Labelled parts of the exposure (orders, exposure in VND):")
+    for label in LABELLED_PARTS:
+        total = summary.by_label[label]
+        print(f"  {label.value}: {total.orders} orders, exposure {total.exposure_vnd:,}")
+    print("Merchant level, on no order (lines, amount in VND):")
+    for item, level in summary.merchant_level.items():
+        print(f"  {MERCHANT_LEVEL_NAMES[item]}: {level.items} lines, amount {level.amount_vnd:,}")
+    print(f"All {len(run.implemented_codes)} catalogue codes are implemented.")
     return EXIT_OK
 
 

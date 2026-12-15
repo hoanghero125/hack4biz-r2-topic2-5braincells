@@ -1,0 +1,11 @@
+﻿account_code,account_name
+111,Cash
+112,Bank deposit
+131,Customer receivable
+3331,Output VAT
+3387,Unclassified excess money
+511,Sales revenue
+641,Shipping cost
+642,Payment fee
+6422,Commission
+811,Other expense

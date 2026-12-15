@@ -8,35 +8,84 @@ owner, names and default action; this module holds only the signatures.
 import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass
-from enum import StrEnum
 
-from mra.core.evidence import LinkConflictFact, OrderEvidence, PaymentState
+from mra.core.calendar import Calendar
+from mra.core.entitlement import (
+    customer_money_taken,
+    customer_money_taken_vnd,
+    money_still_due_vnd,
+)
+from mra.core.evidence import (
+    CASH_METHOD,
+    REFUND_COMPLETED_STATUS,
+    LinkConflictFact,
+    OrderEvidence,
+    PaymentState,
+    ProjectionKind,
+)
 from mra.core.forecast import COD_METHOD, PAYMENT_FEE_LINE
 from mra.core.params import RuleParams
 from mra.core.records import OrderId, Payment, RootCause
+from mra.core.tie import Tie as Tie  # re-exported: the strength of a link lives in `tie`
 
 IN_TRANSIT = "IN_TRANSIT"
 COD_NOT_REMITTED = "COD_NOT_REMITTED"
 DUPLICATE_CAPTURE = "DUPLICATE_CAPTURE"
 STALE_FEE_SCHEDULE = "STALE_FEE_SCHEDULE"
 ORDER_MAPPING_ERROR = "ORDER_MAPPING_ERROR"
+FEE_NOT_ACCRUED = "FEE_NOT_ACCRUED"
+FEE_OVERCHARGE = "FEE_OVERCHARGE"
+SETTLEMENT_LATE = "SETTLEMENT_LATE"
+REFUND_NOT_SYNCED = "REFUND_NOT_SYNCED"
+TRANSFER_UNMATCHED = "TRANSFER_UNMATCHED"
+PARTIAL_PAYMENT = "PARTIAL_PAYMENT"
+PLATFORM_SUBSIDY_MISSING = "PLATFORM_SUBSIDY_MISSING"
+COMMISSION_NOT_ACCRUED = "COMMISSION_NOT_ACCRUED"
+PROVIDER_HOLD = "PROVIDER_HOLD"
+SHIPPING_OMITTED = "SHIPPING_OMITTED"
+CHARGEBACK = "CHARGEBACK"
+CANCEL_NOT_REFUNDED = "CANCEL_NOT_REFUNDED"
+FALSE_PAYMENT_SUCCESS = "FALSE_PAYMENT_SUCCESS"
+CASH_DRAWER_SHORT = "CASH_DRAWER_SHORT"
+WITHHOLDING_NOT_ACCRUED = "WITHHOLDING_NOT_ACCRUED"
+PAYOUT_NETTING = "PAYOUT_NETTING"
 
-IMPLEMENTED_CODES: tuple[str, ...] = (
+CATALOGUE_CODES: tuple[str, ...] = (
     IN_TRANSIT,
     COD_NOT_REMITTED,
     DUPLICATE_CAPTURE,
     STALE_FEE_SCHEDULE,
     ORDER_MAPPING_ERROR,
+    FEE_NOT_ACCRUED,
+    FEE_OVERCHARGE,
+    SETTLEMENT_LATE,
+    REFUND_NOT_SYNCED,
+    TRANSFER_UNMATCHED,
+    PARTIAL_PAYMENT,
+    PLATFORM_SUBSIDY_MISSING,
+    COMMISSION_NOT_ACCRUED,
+    PROVIDER_HOLD,
+    SHIPPING_OMITTED,
+    CHARGEBACK,
+    CANCEL_NOT_REFUNDED,
+    FALSE_PAYMENT_SUCCESS,
+    CASH_DRAWER_SHORT,
+    WITHHOLDING_NOT_ACCRUED,
+    PAYOUT_NETTING,
 )
-"""The catalogue codes whose signatures exist. No total is complete beyond these."""
+"""Every code of the catalogue: the five above plus the sixteen exception codes."""
 
+IMPLEMENTED_CODES: tuple[str, ...] = CATALOGUE_CODES
+"""The catalogue codes whose signatures exist: every code of the catalogue."""
 
-class Tie(StrEnum):
-    """How strong the link behind a finding is (design 3.4)."""
-
-    STRUCTURAL = "STRUCTURAL"
-    STRUCTURAL_AND_TEXT = "STRUCTURAL_AND_TEXT"
-    CONFLICTING = "CONFLICTING"
+TRANSFER_METHOD = "TRANSFER"
+PENDING_STATUS = "pending"
+SALE_LINE = "sale"
+PENALTY_LINE = "penalty"
+REFUND_LINE = "refund"
+COMMISSION_LINE = "commission"
+WITHHOLDING_LINE = "withholding"
+SUBSIDY_LINE = "platform_subsidy"
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,15 +168,29 @@ def _payment_refs(payments: tuple[Payment, ...]) -> tuple[EvidenceRef, ...]:
     return tuple(_ref("payment", pay.payment_id) for pay in payments)
 
 
-def _in_transit(ev: OrderEvidence) -> Finding | None:
-    """Money not yet due: a capture, a held payment or an undelivered cash-on-delivery order,
-    no payout line, and the cut-off date still inside the window (expected date plus grace)."""
+def _total(ev: OrderEvidence, line_type: str) -> int:
+    return ev.payout_line_totals.get(line_type, 0)
+
+
+def _in_transit(ev: OrderEvidence, p: RuleParams) -> Finding | None:
+    """Money not yet due: a capture, a held payment or an undelivered cash-on-delivery order, the
+    cut-off date still inside the window (expected date plus grace), and money still due against
+    the entitlement, nothing received or a short payout; it explains the part still on the way."""
     on_the_way = ev.payment_state in (
         PaymentState.CAPTURED,
         PaymentState.HELD,
         PaymentState.AWAITING_DELIVERY,
+        PaymentState.PENDING,
     )
-    if ev.is_cash or not on_the_way or ev.cutoff_inside_window is not True or ev.payout_lines:
+    if (
+        ev.is_cash
+        or not on_the_way
+        or ev.cutoff_inside_window is not True
+        or ev.matched_transfer is not None
+    ):
+        return None
+    still_due = money_still_due_vnd(ev, p)
+    if still_due is None or still_due <= 0:
         return None
     paying = ev.captures or ev.payments
     return _make(
@@ -135,7 +198,7 @@ def _in_transit(ev: OrderEvidence) -> Finding | None:
         (ev.order_id,),
         tuple(pay.payment_id for pay in paying),
         _refs(_ref("order", ev.order_id), *_payment_refs(paying)),
-        _due_vnd(ev),
+        still_due,
     )
 
 
@@ -256,6 +319,345 @@ def _order_mapping_error(fact: LinkConflictFact) -> Finding:
     )
 
 
+def _cancel_not_refunded(ev: OrderEvidence) -> Finding | None:
+    """A cancelled order whose customer's money was taken (`entitlement.customer_money_taken`: a
+    capture, captured cash, a payment held or paid in part, payout lines or a matched transfer),
+    with no completed refund and no refund line. It explains what the merchant holds by payout
+    lines or captured cash; while none of it has reached the merchant, the customer's money is
+    still with the provider and it explains the amount taken."""
+    held = sum(line.amount_vnd for line in ev.payout_lines) + ev.captured_cash_vnd
+    refunded = any(r.status == REFUND_COMPLETED_STATUS for r in ev.refunds)
+    if not ev.is_cancelled or not customer_money_taken(ev) or refunded or _total(ev, REFUND_LINE):
+        return None
+    with_provider = customer_money_taken_vnd(ev)
+    return _make(
+        CANCEL_NOT_REFUNDED,
+        (ev.order_id,),
+        tuple(pay.payment_id for pay in ev.captures),
+        _refs(_ref("order", ev.order_id), *_payment_refs(ev.captures)),
+        -(held if held > 0 else with_provider),
+    )
+
+
+def _false_payment_success(ev: OrderEvidence) -> Finding | None:
+    """The OMS says paid in full, no payment of the order succeeded (none, or only failed ones),
+    no payout line, and the order is not the OMS-linked side of a mis-linked payment."""
+    if (
+        not ev.oms_says_paid
+        or ev.order.oms_paid_amount_vnd != ev.order.customer_payable_vnd
+        or ev.payment_state not in (PaymentState.NO_PAYMENT, PaymentState.FAILED_ONLY)
+        or ev.payout_lines
+        or any(fact.this_order_is_oms_linked for fact in ev.link_conflicts)
+    ):
+        return None
+    return _make(
+        FALSE_PAYMENT_SUCCESS,
+        (ev.order_id,),
+        tuple(pay.payment_id for pay in ev.payments),
+        _refs(_ref("order", ev.order_id), *_payment_refs(ev.payments)),
+        ev.order.customer_payable_vnd,
+    )
+
+
+def _chargeback(ev: OrderEvidence) -> Finding | None:
+    """An acquirer debit tied to this order by structure. A tie that needed the text, or a text
+    that names another order, goes to a person."""
+    if not ev.tied_bank_debits:
+        return None
+    structural = all(fact.unique_structural_tie for fact in ev.tied_bank_debits)
+    text_differs = any(fact.text_names_same_order is False for fact in ev.tied_bank_debits)
+    return _make(
+        CHARGEBACK,
+        (ev.order_id,),
+        tuple(fact.statement_line_id for fact in ev.tied_bank_debits),
+        _refs(
+            _ref("order", ev.order_id),
+            *(_ref("bank_statement", fact.statement_line_id) for fact in ev.tied_bank_debits),
+        ),
+        -ev.bank_debit_vnd,
+        tie=Tie.STRUCTURAL if structural else Tie.STRUCTURAL_AND_TEXT,
+        always_review=not structural or text_differs,
+    )
+
+
+def refunds_reached_customer(ev: OrderEvidence) -> bool:
+    """The order has completed refunds and all of them reached the customer: deducted by a payout
+    refund line, or paid back on a cash payment."""
+    cash_ids = {pay.payment_id for pay in ev.payments if pay.method_code == CASH_METHOD}
+    cash_refunded = sum(
+        r.amount_vnd
+        for r in ev.refunds
+        if r.status == REFUND_COMPLETED_STATUS and r.payment_id in cash_ids
+    )
+    reached = cash_refunded - _total(ev, REFUND_LINE)
+    return bool(ev.confirmed_refund_vnd) and reached == ev.confirmed_refund_vnd
+
+
+def _refund_not_synced(ev: OrderEvidence) -> Finding | None:
+    """A returned or cancelled order whose completed refunds all reached the customer (deducted by
+    a payout refund line, or paid back on a cash payment) while the books still carry the revenue,
+    whatever the OMS says; a partial refund counts."""
+    if (
+        not (ev.is_returned or ev.is_cancelled)
+        or not refunds_reached_customer(ev)
+        or not (ev.booked_revenue_vnd or 0) > 0
+    ):
+        return None
+    return _make(
+        REFUND_NOT_SYNCED,
+        (ev.order_id,),
+        tuple(r.refund_id for r in ev.refunds),
+        _refs(
+            _ref("order", ev.order_id),
+            _ref("receivable", ev.order_id),
+            *(_ref("refund", r.refund_id) for r in ev.refunds),
+        ),
+        0,
+    )
+
+
+def _payout_netting(ev: OrderEvidence) -> Finding | None:
+    """A penalty line on an order delivered no later than promised."""
+    penalty = _total(ev, PENALTY_LINE)
+    if not penalty or ev.delivered_after_promise is not False:
+        return None
+    lines = tuple(
+        _ref("settlement_line", line.line_id)
+        for line in ev.payout_lines
+        if line.line_type == PENALTY_LINE
+    )
+    return _make(
+        PAYOUT_NETTING,
+        (ev.order_id,),
+        tuple(line.record_id for line in lines),
+        _refs(_ref("order", ev.order_id), *lines),
+        -penalty,
+    )
+
+
+def _shipping_omitted(ev: OrderEvidence, p: RuleParams) -> Finding | None:
+    """Customer shipping on a channel where the merchant collects it, and a sale line equal to
+    the payable less that shipping."""
+    shipping = ev.order.shipping_customer_vnd
+    sale = _total(ev, SALE_LINE)
+    if (
+        not shipping
+        or not sale
+        or ev.order.channel_code not in p.direct_sales_channels.value
+        or sale != ev.order.customer_payable_vnd - shipping
+    ):
+        return None
+    lines = tuple(
+        _ref("settlement_line", line.line_id)
+        for line in ev.payout_lines
+        if line.line_type == SALE_LINE
+    )
+    return _make(
+        SHIPPING_OMITTED,
+        (ev.order_id,),
+        tuple(line.record_id for line in lines),
+        _refs(_ref("order", ev.order_id), *lines),
+        shipping,
+    )
+
+
+def _fee_overcharge(ev: OrderEvidence) -> Finding | None:
+    """A payment-fee line above the fee of the contract row in force."""
+    fees = ev.forecast.fees
+    if fees is None or not ev.charged_fee_by_capture:
+        return None
+    charged = max(ev.charged_fee_by_capture)
+    if charged <= fees.processing_fee_vnd:
+        return None
+    lines = tuple(
+        _ref("settlement_line", line.line_id)
+        for line in ev.payout_lines
+        if line.line_type == PAYMENT_FEE_LINE
+    )
+    return _make(
+        FEE_OVERCHARGE,
+        (ev.order_id,),
+        (str(ev.forecast.contract_id), *(line.record_id for line in lines)),
+        _refs(_ref("order", ev.order_id), _ref("contract", str(ev.forecast.contract_id)), *lines),
+        charged - fees.processing_fee_vnd,
+    )
+
+
+def _hold_is_overdue(ev: OrderEvidence, p: RuleParams) -> bool:
+    projection = ev.projection
+    if projection is None or projection.kind is not ProjectionKind.HELD:
+        return False
+    if projection.inside_window:
+        return False
+    extra = p.hold_extra_days.value
+    if not extra:
+        return True
+    due = Calendar(p.holidays.value).add_business_days(projection.grace_ends, extra)
+    return p.cutoff_date.value > due
+
+
+def _provider_hold(ev: OrderEvidence, p: RuleParams) -> Finding | None:
+    """A held payment whose projected date, plus grace and any extra days, has passed."""
+    if not _hold_is_overdue(ev, p):
+        return None
+    held = tuple(pay for pay in ev.payments if pay.status == "held")
+    return _make(
+        PROVIDER_HOLD,
+        (ev.order_id,),
+        tuple(pay.payment_id for pay in held),
+        _refs(_ref("order", ev.order_id), *_payment_refs(held)),
+        _due_vnd(ev),
+    )
+
+
+def _partial_payment(ev: OrderEvidence) -> Finding | None:
+    """A partial payment for less than the payable, on a sale that stands: on a cancelled or
+    returned order the customer owes nothing more."""
+    partial = tuple(
+        pay
+        for pay in ev.payments
+        if pay.status == "partial" and pay.amount_vnd < ev.order.customer_payable_vnd
+    )
+    if not partial or ev.is_cancelled or ev.is_returned:
+        return None
+    return _make(
+        PARTIAL_PAYMENT,
+        (ev.order_id,),
+        tuple(pay.payment_id for pay in partial),
+        _refs(_ref("order", ev.order_id), *_payment_refs(partial)),
+        ev.order.customer_payable_vnd - sum(pay.amount_vnd for pay in partial),
+    )
+
+
+def _transfer_unmatched(ev: OrderEvidence) -> Finding | None:
+    """A pending bank-transfer payment whose credit reached the bank and matches it one to one."""
+    pending = tuple(
+        pay
+        for pay in ev.payments
+        if pay.method_code == TRANSFER_METHOD and pay.status == PENDING_STATUS
+    )
+    credit = ev.matched_transfer
+    if not pending or credit is None:
+        return None
+    return _make(
+        TRANSFER_UNMATCHED,
+        (ev.order_id,),
+        (*(pay.payment_id for pay in pending), credit.statement_line_id),
+        _refs(
+            _ref("order", ev.order_id),
+            _ref("bank_statement", credit.statement_line_id),
+            *_payment_refs(pending),
+        ),
+        0,
+    )
+
+
+def _settlement_late(ev: OrderEvidence, p: RuleParams) -> Finding | None:
+    """A captured payment by a provider, not cash and not collected on delivery, no payout line,
+    the cut-off date past the window, and money still due against the entitlement: an order
+    refunded in full with nothing left to pay out is not late."""
+    paying = tuple(pay for pay in ev.captures if pay.method_code not in (COD_METHOD, "CASH"))
+    if not paying or ev.cutoff_inside_window is not False or ev.payout_lines or ev.is_cash:
+        return None
+    still_due = money_still_due_vnd(ev, p)
+    if still_due is not None and still_due <= 0:
+        return None
+    return _make(
+        SETTLEMENT_LATE,
+        (ev.order_id,),
+        tuple(pay.payment_id for pay in paying),
+        _refs(_ref("order", ev.order_id), *_payment_refs(paying)),
+        _due_vnd(ev),
+    )
+
+
+def _cash_drawer_short(ev: OrderEvidence) -> Finding | None:
+    """A counted cash day short of its expected cash, shown on the one order the reporting
+    convention names."""
+    day = ev.cash_day
+    if day is None or not day.carries_day_shortage:
+        return None
+    return _make(
+        CASH_DRAWER_SHORT,
+        (ev.order_id,),
+        (day.business_date.isoformat(),),
+        _refs(_ref("order", ev.order_id), _ref("cash_day", day.business_date.isoformat())),
+        -day.variance_vnd,
+    )
+
+
+def _book_only(
+    ev: OrderEvidence, code: str, paid: int, booked: int | None, line_type: str
+) -> Finding | None:
+    if booked is None or paid <= booked:
+        return None
+    lines = tuple(
+        _ref("settlement_line", line.line_id)
+        for line in ev.payout_lines
+        if line.line_type == line_type
+    )
+    return _make(
+        code,
+        (ev.order_id,),
+        tuple(line.record_id for line in lines),
+        _refs(_ref("order", ev.order_id), _ref("receivable", ev.order_id), *lines),
+        0,
+        book_gap=paid - booked,
+    )
+
+
+def _fee_not_accrued(ev: OrderEvidence) -> Finding | None:
+    """A payment-fee line paid on the payout while the books carry no fee."""
+    if not ev.charged_fee_by_capture or ev.booked_fee_vnd != 0:
+        return None
+    return _book_only(
+        ev, FEE_NOT_ACCRUED, -_total(ev, PAYMENT_FEE_LINE), ev.booked_fee_vnd, PAYMENT_FEE_LINE
+    )
+
+
+def _commission_not_accrued(ev: OrderEvidence) -> Finding | None:
+    """Commission lines on the payout above the commission the books carry."""
+    return _book_only(
+        ev,
+        COMMISSION_NOT_ACCRUED,
+        -_total(ev, COMMISSION_LINE),
+        ev.booked_commission_vnd,
+        COMMISSION_LINE,
+    )
+
+
+def _withholding_not_accrued(ev: OrderEvidence) -> Finding | None:
+    """Withholding lines on the payout above the withholding the books carry."""
+    return _book_only(
+        ev,
+        WITHHOLDING_NOT_ACCRUED,
+        -_total(ev, WITHHOLDING_LINE),
+        ev.booked_withholding_vnd,
+        WITHHOLDING_LINE,
+    )
+
+
+def _platform_subsidy_missing(ev: OrderEvidence) -> Finding | None:
+    """A platform-subsidy line on the payout that the invoice omits: the 3387 balance holds it."""
+    held = ev.booked_liability_3387_vnd
+    subsidy = _total(ev, SUBSIDY_LINE)
+    if not held or subsidy != held:
+        return None
+    lines = tuple(
+        _ref("settlement_line", line.line_id)
+        for line in ev.payout_lines
+        if line.line_type == SUBSIDY_LINE
+    )
+    return _make(
+        PLATFORM_SUBSIDY_MISSING,
+        (ev.order_id,),
+        tuple(line.record_id for line in lines),
+        _refs(_ref("order", ev.order_id), _ref("receivable", ev.order_id), *lines),
+        0,
+        book_gap=held,
+    )
+
+
 def by_precedence(findings: Iterable[Finding], p: RuleParams) -> tuple[Finding, ...]:
     """The findings in the order of `p.primary_precedence`; a code not listed comes last."""
     rank = {code: n for n, code in enumerate(p.primary_precedence.value)}
@@ -275,10 +677,26 @@ def find_causes(ev: OrderEvidence, p: RuleParams) -> tuple[Finding, ...]:
         (
             f
             for f in (
-                _in_transit(ev),
+                _in_transit(ev, p),
                 _cod_not_remitted(ev),
                 _duplicate_capture(ev),
                 _stale_fee_schedule(ev, p),
+                _cancel_not_refunded(ev),
+                _false_payment_success(ev),
+                _chargeback(ev),
+                _refund_not_synced(ev),
+                _payout_netting(ev),
+                _shipping_omitted(ev, p),
+                _fee_overcharge(ev),
+                _provider_hold(ev, p),
+                _partial_payment(ev),
+                _transfer_unmatched(ev),
+                _settlement_late(ev, p),
+                _cash_drawer_short(ev),
+                _fee_not_accrued(ev),
+                _commission_not_accrued(ev),
+                _withholding_not_accrued(ev),
+                _platform_subsidy_missing(ev),
                 *(_order_mapping_error(fact) for fact in ev.link_conflicts),
             )
             if f is not None

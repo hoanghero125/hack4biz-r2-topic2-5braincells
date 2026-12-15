@@ -2,11 +2,14 @@
 
 Money is `int` VND, timestamps are timezone-aware `datetime`, dates are `date`, an empty
 cell is `None`. Identifiers are opaque strings: nothing parses one. Personal and free-text
-columns are not loaded.
+columns are not kept. The loader reads a bank line's counterparty and description, and the
+merchant's account name, only to derive a counterparty kind, a provider code and the merchant's
+own order references found in the description; no clear value is held.
 """
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from enum import StrEnum
 from typing import NewType
 
 PACKAGE_TZ = timezone(timedelta(hours=7))  # Asia/Ho_Chi_Minh, per the package manifest
@@ -120,6 +123,15 @@ class SettlementLine:
     amount_vnd: int
 
 
+class CounterpartyKind(StrEnum):
+    """Who a bank line's counterparty is, derived at load; the counterparty itself is not kept."""
+
+    OWN_BANK = "OWN_BANK"  # the merchant's own bank
+    OWN_ACCOUNT = "OWN_ACCOUNT"  # the merchant's own account name
+    PROVIDER = "PROVIDER"  # a provider code found in this merchant's contracts
+    OTHER = "OTHER"
+
+
 @dataclass(frozen=True, slots=True)
 class BankLine:
     statement_line_id: BankLineId
@@ -131,6 +143,11 @@ class BankLine:
     balance_after_vnd: int
     bank_ref: str
     end_to_end_id: str | None
+    counterparty_kind: CounterpartyKind = CounterpartyKind.OTHER
+    counterparty_provider: str | None = None  # the provider code when the kind is PROVIDER
+    description_order_refs: tuple[str, ...] = ()
+    """This merchant's own trimmed order references that appear as a whole whitespace-separated
+    token of the description, sorted. The description and the counterparty are not kept."""
 
 
 @dataclass(frozen=True, slots=True)

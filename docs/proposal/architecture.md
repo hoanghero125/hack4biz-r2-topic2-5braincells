@@ -356,16 +356,20 @@ Signature: a payment whose OMS order differs from the order named by its gateway
 - **Money is a property of the order, not of a cause:**
 
 ```text
-exposure = 0                                   while the cut-off is inside the window
+exposure = 0                                   while the cut-off is inside the window and money is still due
 exposure = entitlement − money received        otherwise
 ```
+
+Inside the window only the money still due is held back, so money inside its settlement window is never shown as a loss. Money received above the entitlement is excess at once, inside the window or outside it. A drawer count is not held by the window: a counted cash shortage is realised on the day it is counted, while a cash order's own money still due is held back like any other.
 
 | Order state, from structured fields | Entitlement | Basis label |
 |---|---|---|
 | Capture exists, sale stands | Contractual net | `CONTRACTUAL_NET` |
 | Capture exists, card rail undetermined | Contractual net on the domestic rail | `CONTRACTUAL_NET` with `ASSUMED_CARD_RAIL` |
-| Cancelled | 0 | `ZERO_CANCELLED` |
+| Cancelled, the customer's money never taken or not refunded in full | 0 | `ZERO_CANCELLED` |
+| Cancelled, the customer refunded in full | Contractual net minus the refund, as a return: a fee the provider keeps is the merchant's cost | `NET_AFTER_REFUND` |
 | Returned, refund confirmed by the provider | Contractual net minus the refund | `NET_AFTER_REFUND` |
+| Returned, no refund confirmed (the customer's money taken, or a payment still to come) | 0: everything the merchant receives is owed back until the refund is confirmed | `NET_AFTER_REFUND` |
 | Partial payment on a delivered order | Net on the full payable, fees on the part collected | `CONTRACTUAL_NET` |
 | Held, past projected date plus grace | Projected net | `PROJECTED_NET` with `PROJECTION` |
 | No capture by the gateway reference, OMS says paid | Customer payable | `CUSTOMER_PAYABLE` |
@@ -379,14 +383,30 @@ A cash shortage belongs to a day, not to an order. So that every order still sit
 
 | Condition | Type | Shown as |
 |---|---|---|
-| The order is in a state the rules do not cover yet (cash at day grain, a pending bank transfer) | `NOT_ASSESSED` | Not assessed, never matched; label `NOT_YET_ASSESSED`, no exposure |
-| The cut-off is inside the window and money is still due | `DELAY` | On the way, not a loss |
+| No row of the entitlement table covers the order (for example a cash order with no drawer count, or two payments tied on time, where choosing one would rest on an identifier) | `NOT_ASSESSED` | Not assessed, never matched; label `NOT_YET_ASSESSED`, no exposure |
+| The cut-off is inside the window and money is still due, nothing received or a short payout | `DELAY` | On the way, not a loss; exposure 0 and an `IN_TRANSIT` finding for the part still due. Another finding on the order stays primary by the precedence list, with `IN_TRANSIT` under it |
 | Exposure above 0 | `LOSS` | Owed to the merchant (at risk or realised, from the catalogue's loss stage) |
-| Exposure below 0 | `EXCESS` | Held for a customer |
-| Exposure 0 and at least one exception finding | `BOOKKEEPING` | Money right, books or link wrong; the book gap is shown beside it |
-| None of the above | `NONE` | Matched; an order paid in full inside its window is here |
+| Exposure below 0, inside the window or outside it | `EXCESS` | Held for a customer |
+| Exposure 0 and the primary is not `NONE`, whatever the catalogue marks as an exception | `BOOKKEEPING` | Money right, books or link wrong; the book gap is shown beside it |
+| None of the above | `NONE` | Matched: the order has one of the clean shapes below; an order paid in full inside its window is here |
 
-An order with a non-zero exposure and no finding from the implemented signatures carries the label `CAUSE_PENDING`, counts as an exception and is never typed `NONE`.
+- **What matched means.** An order with no finding is matched (`NONE`) if and only if it is shown to have one of three clean shapes:
+
+| Clean shape | Every condition holds |
+|---|---|
+| Sold and paid | Delivered (an order in transit, or in any status other than delivered, is not); the customer paid the payable in full by payments neither held nor partial; no refund record of any state and no refund line; priced under a contract row in force; money received equals the entitlement; every payout credited by the bank at its net; a sub-ledger row, and every book check passes: the invoice, revenue and VAT agree with the order, the fee, commission and withholding are booked as on the payout lines, no 3387 balance, nothing left open outside the window, and a cash day that is neither over nor different from its cash payments |
+| Returned and refunded | Returned; a completed refund equal to what was taken from the customer; priced under a contract row in force; money received equals the entitlement after the refund; every payout credited by the bank at its net; a sub-ledger row that carries no revenue for it; every other book check passes |
+| Cancelled and settled | Cancelled; either the customer's money was never taken (no refund record, no refund line), or a completed refund equal to what was taken on a sale priced under a contract row in force; money received equals the entitlement; every payout credited by the bank at its net; a sub-ledger row that carries no revenue for it; every other book check passes |
+
+The books carry no revenue for an order when its revenue, VAT, invoice and open receivable are 0 and its fee is booked as charged on the payout. A record a condition reads that is absent denies the shape: an order with no sub-ledger row, a payout the bank did not credit at its net (nothing, less, or more, as when credited twice), or no contract row in force has no clean shape (`BOOKKEEPING` when its money is right); the payout's difference is shown at merchant level as unexplained, never spread over its orders. Two absences are part of a shape: no refund record and no refund line (sold and paid, and a cancelled order never taken), and a cancelled order never taken needs no contract row, since it is owed nothing. A cash order with no drawer count is not assessed. Money taken from the customer counts every capture (cash included), a payment held by the provider or paid in part, and a matched bank transfer. An order inside its window with money still due is never matched; it is `IN_TRANSIT` when its payment is on the way.
+
+Anything else is a person's to decide, by construction: an order that no catalogue signature claims on its own terms and that has no clean shape is `CAUSE_PENDING`, always reviewed, counts as an exception and is never typed `NONE`. Its type follows its money: `EXCESS` when the merchant holds more than it is owed, `LOSS` when it is owed more outside the window, `DELAY` inside the window with money still due, `BOOKKEEPING` when the money is right and only the books are wrong. Wherever the customer's money was taken on a cancelled or returned order, the amount taken less completed refunds is shown on the order. A signature keeps its meaning and its place in the precedence list: an order it claims keeps it as the primary. What its findings do not account for still goes to a person: the order keeps its primary and carries a `CAUSE_PENDING` part, always reviewed. The findings account for the gap between the entitlement and the money received when it is 0, equals what one finding explains, or equals what they explain together; they account for the customer's money owed back on a cancelled or returned order only through `CANCEL_NOT_REFUNDED`.
+
+A situation the catalogue does not name is never forced into a catalogue code and never matched. The three below rest on our own rules for what a cancelled, returned or refunded sale is entitled to, not on Appendix A, which has no term for it; [research note 03](../research/03-payout-rules.md) leaves that entitlement to our judgement:
+
+- A cancelled order whose customer was refunded in full is entitled as a returned one: the contractual net minus the refund. The contract file has no field saying a provider returns its fee on a refund, so a fee the provider keeps is the merchant's cost, not a loss to claim; nothing is inferred from a contract's notes.
+- A returned order not yet refunded is not matched: the catalogue names no cause, so it goes to a person with the customer's money shown on the order. Nothing is due to the merchant, so it is never in transit.
+- A refund on an order that was neither returned nor cancelled does not lower the entitlement: only a return or a cancellation changes the sale. Such an order has no clean shape, whatever the refund's state and whether or not a payout deducted it. The money given back is a shortfall with no catalogue cause, to a person: exposure 0 and type `DELAY` inside the window, `LOSS` outside, and never in transit.
 
 - **The catalogue is data.** `is_exception`, loss stage, default owner, name, definition and default action are read from `reference/root_causes.csv`. The code holds only the signatures.
 
@@ -1206,7 +1226,7 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | AD-27 | Build situation by situation: the four situations and the edge case end to end without AI by the end of 17 December and with AI by the end of 18 December, then every order and cause on 18 and 19 December (14 December; D-24) | A journey that runs early is what the video, the judges' checklist and the documents all need; building layer by layer for all 2,400 orders first risks having nothing that runs | Finish each layer for every order before joining them |
 | AD-28 | A 403 `ROLE_NOT_ALLOWED` when a signed-in user's role may not perform an action; any approver may reject, and a rejection carries a reason; the workflow store enforces both (15 December; D-27) | The code table had no code for "wrong role", and section 5.2 already says a rejection comes with a reason | Reuse `NOT_AN_APPROVER` for every role refusal |
 | AD-29 | The front end's API types are generated from the OpenAPI file, and an end-to-end smoke against the real API runs on every pull request (15 December; D-28) | The API and the front end were built in parallel from the same design text and diverged on fifteen names and values; each passed its own tests | Hand-written types kept in step by review |
-| AD-30 | Three shape notes for the rule engine as built (15 December; D-29). The primary cause is recorded on the order's assessment, not on the finding. A sixth difference type, `NOT_ASSESSED`, with the label `NOT_YET_ASSESSED` and no exposure, covers an order in a state the rules do not cover yet. An order with a non-zero exposure and no finding from the implemented signatures carries `CAUSE_PENDING`, counts as an exception and is never typed `NONE`; `DELAY` means the cut-off is inside the window and money is still due | One finding can span two orders (the mis-linked payment) and be primary on one and not on the other; an order the rules do not cover must never be shown as matched; money at stake with no cause yet must not read as matched, and an order paid in full inside its window is not late | A primary flag on the finding; treating uncovered orders as matched; typing every order inside its window as `DELAY` |
+| AD-30 | **Superseded in part by section 3.6 as built; see D-39.** All 21 catalogue codes are implemented, `NOT_ASSESSED` now covers only an order that no row of the entitlement table covers, and an order is matched only when it has one of the three clean shapes. Three shape notes for the rule engine as built (15 December; D-29). The primary cause is recorded on the order's assessment, not on the finding. A sixth difference type, `NOT_ASSESSED`, with the label `NOT_YET_ASSESSED` and no exposure, covers an order in a state the rules do not cover yet. An order with a non-zero exposure and no finding from the implemented signatures carries `CAUSE_PENDING`, counts as an exception and is never typed `NONE`; `DELAY` means the cut-off is inside the window and money is still due | One finding can span two orders (the mis-linked payment) and be primary on one and not on the other; an order the rules do not cover must never be shown as matched; money at stake with no cause yet must not read as matched, and an order paid in full inside its window is not late | A primary flag on the finding; treating uncovered orders as matched; typing every order inside its window as `DELAY` |
 
 ## 16. Points to confirm at the proposal review
 

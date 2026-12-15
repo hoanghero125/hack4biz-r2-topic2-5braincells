@@ -1,0 +1,4 @@
+﻿merchant_id,bank_name,account_no,account_name,currency,opening_date,opening_balance_vnd
+MCH-A,DEMO BANK A,,OWNER ACCOUNT A,VND,2026-08-31,10000000
+MCH-B,DEMO BANK B,,OWNER ACCOUNT B,VND,2026-08-31,10000000
+MCH-C,DEMO BANK C,,OWNER ACCOUNT C,VND,2026-08-31,10000000

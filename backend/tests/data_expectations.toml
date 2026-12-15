@@ -61,64 +61,240 @@ pairs = 8
 exposure_vnd = 7419000
 exposure_on_oms_linked_orders_vnd = 7419000
 
-# --- Order-level position (assess AC-4, AC-8). Every value below is derived from the dataset
-# study (docs/research/08-dataset-study.md, A.2 and A.5) and the raw CSV files, not from the
-# engine's output.
+# --- Order-level position, every catalogue code (the engine is complete). Every value below is
+# derived from the dataset study (docs/research/08-dataset-study.md, A.2, A.5, B.2, D8) and,
+# wherever the raw files allow, re-derived from the CSV files with the standard library only
+# (csv module, no code of the product). Where the two were compared they agree on every number.
 #
-# Orders with exposure but no implemented signature ("cause pending") are the orders of the eight
-# money codes that are not built: SETTLEMENT_LATE 25, FEE_OVERCHARGE 15, PARTIAL_PAYMENT 18,
-# PROVIDER_HOLD 15, SHIPPING_OMITTED 15, CANCEL_NOT_REFUNDED 15, FALSE_PAYMENT_SUCCESS 15 and
-# PAYOUT_NETTING 15 = 133 orders. Their A.2 exposures sum to
-# 9,743,097 + 257,128 + 1,894,000 + 10,560,034 + 435,000 - 8,358,126 + 6,442,000 + 425,000
-# = 21,398,133. CHARGEBACK (15 orders, 4,715,000) is not among them: its exposure rests on a bank
-# debit, and bank lines are not classified in this item, so those orders show no exposure and are
-# NONE. Of the 133, CANCEL_NOT_REFUNDED (15) is negative (EXCESS), the other 118 are positive.
+# Re-derived from the raw files (orders, exposure): CHARGEBACK = acquirer debits of a provider the
+# merchant contracts with, no payout link, each equal to a captured payable of that provider plus
+# 100,000: 15 debits, 4,715,000; CANCEL_NOT_REFUNDED = cancelled orders, exposure minus the payout
+# lines of their payments: 15, -8,358,126 (no refund row); CASH_DRAWER_SHORT = days with a negative
+# variance in cash_drawer_daily: 15 days, 1,022,000 (assigned to the day's largest customer payable,
+# ties to the largest order id); PARTIAL_PAYMENT = payments with status partial, payable minus the
+# amount collected (fee 0): 18, 1,894,000; PAYOUT_NETTING = penalty lines on orders (all delivered
+# before the promise): 15, 425,000; ORDER_MAPPING_ERROR = payments whose OMS order differs from the
+# order their gateway reference names, one payable per pair: 8 pairs, 7,419,000;
+# FALSE_PAYMENT_SUCCESS = OMS paid in full and no payment, or only failed payments, not a mapping
+# target: 10 + 5 = 15, 6,442,000; DUPLICATE_CAPTURE = two successful payments of one reference with
+# one amount and two transaction ids, exposure minus one payout: 15, -9,078,128; PROVIDER_HOLD =
+# held payments priced with the contract row in force on the payment day (the card row whose fee
+# equals the payment's fee): 15, 10,560,034; SETTLEMENT_LATE and COD_NOT_REMITTED = captured
+# payments with no payout line, past expected date + 1 business day, priced the same way: 25,
+# 9,743,097 and 25, 19,657,460; IN_TRANSIT = the same unpaid captures inside the window, 219, plus
+# the undelivered cash-on-delivery order with a pending payment: 220; FEE_OVERCHARGE = payout fee
+# lines above the contract fee: 15, 257,128 of which 4 orders, 85,128 on the assumed domestic rail
+# (the charged fee matches neither ONEPAY row); SHIPPING_OMITTED = WEB or POS orders whose sale line
+# equals payable minus customer shipping: 15, 435,000. The five book-only codes were re-derived
+# from data/ar_subledger.csv against the payout lines: FEE_NOT_ACCRUED 30 (fee booked 0, open
+# receivable = fee line, 246,209), COMMISSION_NOT_ACCRUED 25 (1,676,494), WITHHOLDING_NOT_ACCRUED
+# 15 (189,615), PLATFORM_SUBSIDY_MISSING 18 (3387 balance 635,000), REFUND_NOT_SYNCED 20 (a
+# completed refund, a refund payout line, order returned), TRANSFER_UNMATCHED 25 (pending
+# TRANSFER payments). Per order, the sets of the codes above match the study's classification.
 #
-# Difference types: DELAY = the 220 IN_TRANSIT orders. LOSS = 25 COD_NOT_REMITTED + 8 OMS-linked
-# mapping orders + 118 positive cause pending = 151. EXCESS = 15 DUPLICATE_CAPTURE + 15 cancelled
-# and still paid = 30. BOOKKEEPING = 15 STALE_FEE_SCHEDULE + 8 gateway-named mapping orders = 23.
-# NOT_ASSESSED = 213 cash orders + 25 orders whose only payment is a pending bank transfer = 238.
-# NONE = 2,400 - 220 - 151 - 30 - 23 - 238 = 1,738; as a cross-check, study NONE 1,813 less 198
-# cash = 1,615, plus the zero-exposure bookkeeping codes not built (FEE_NOT_ACCRUED 30,
-# REFUND_NOT_SYNCED 20, COMMISSION_NOT_ACCRUED 25, PLATFORM_SUBSIDY_MISSING 18,
-# WITHHOLDING_NOT_ACCRUED 15 = 108) and the 15 chargebacks = 1,738.
+# Difference types follow from the money (design 3.6). DELAY = the 220 in transit. LOSS = positive
+# exposure: SETTLEMENT_LATE 25 + FEE_OVERCHARGE 15 + COD_NOT_REMITTED 25 + PARTIAL_PAYMENT 18 +
+# PROVIDER_HOLD 15 + SHIPPING_OMITTED 15 + CHARGEBACK 15 + FALSE_PAYMENT_SUCCESS 15 +
+# CASH_DRAWER_SHORT 15 + PAYOUT_NETTING 15 + the 8 OMS-linked mapping orders = 181. EXCESS =
+# DUPLICATE_CAPTURE 15 + CANCEL_NOT_REFUNDED 15 = 30. BOOKKEEPING = exposure 0 and an exception:
+# STALE_FEE_SCHEDULE 15 + FEE_NOT_ACCRUED 30 + REFUND_NOT_SYNCED 20 + TRANSFER_UNMATCHED 25 +
+# PLATFORM_SUBSIDY_MISSING 18 + COMMISSION_NOT_ACCRUED 25 + WITHHOLDING_NOT_ACCRUED 15 + the 8
+# gateway-named mapping orders = 156. NONE = 1,813 (study). 220 + 181 + 30 + 156 + 1,813 = 2,400.
+# NOT_ASSESSED and CAUSE_PENDING: 0 each, nothing is left outside the catalogue (study B.2: 0
+# flagged orders).
 #
-# Basis labels: ZERO_CANCELLED = the 15 cancelled orders and NET_AFTER_REFUND = the 20 returned
-# orders (fulfilment status in sales_orders.csv); CUSTOMER_PAYABLE = 15 FALSE_PAYMENT_SUCCESS + 8
-# OMS-linked mapping orders (study A.5: 23 such orders); PROJECTED_NET = the 15 orders with a held
-# payment + the 1 undelivered cash-on-delivery order with a pending payment (A.5: pending 26 = 25
-# transfers + 1 COD); no basis on the 238 not assessed; CONTRACTUAL_NET = the rest,
-# 2,400 - 238 - 23 - 20 - 16 - 15 = 2,088 (partial payments included, as design 3.6 states).
+# Exposure: owed to merchants = the sum of positive exposure = 62,569,719; held for customers = the
+# sum of negative exposure as a positive figure = 9,078,128 + 8,358,126 = 17,436,254 (study A.1).
+# Exception orders = every order whose primary is not NONE or IN_TRANSIT = 2,400 - 1,813 - 220 = 367.
+#
+# Labelled parts: ASSUMED_CARD_RAIL 4 orders, 85,128 (above); CONFLICTING_EVIDENCE the 16 orders of
+# the 8 pairs, 7,419,000 (the gateway-named order of each carries 0); REPORTING_CONVENTION the 15
+# orders that carry a drawer shortage, 1,022,000; PROJECTION the 15 held payments (10,560,034, all
+# past their window) and the undelivered cash-on-delivery order (exposure 0), the 16 orders priced
+# on a projection (the 16 PROJECTED_NET orders of the earlier position, raw: 15 held payments + 1
+# pending COD payment); no other order is priced on a projection.
+#
+# Bank lines (re-derived from data/bank_statement.csv, data/settlements.csv, data/merchants.csv and
+# the contracts): PAYOUT = lines whose end-to-end id is a settlement's bank reference, 1,695, total
+# 1,158,760,039; BANK_INTEREST = counterparty equals the merchant's own bank, positive, 160,
+# 12,750,000; BANK_FEE the same, negative, 120, -2,673,000; OWNER_TOPUP = counterparty equals the
+# merchant's own account name, positive, 4, 320,000,000; ACQUIRER_DEBIT = negative, counterparty a
+# provider of the merchant's contracts, no payout link, 15, -4,715,000, all tied to an order;
+# CUSTOMER_TRANSFER = every other positive credit, 25, 9,597,000, all matched to a pending transfer;
+# OTHER 0. Merchant level (never spread over orders): adjustment lines in payouts, no order
+# reference and no transaction id: 24, -13,600,000; interest, fees and top-ups as above;
+# unexplained 0.
+
+[totals.NONE]
+orders = 1813
+exposure_vnd = 0
+
+[totals.FEE_NOT_ACCRUED]
+orders = 30
+exposure_vnd = 0
+book_gap_vnd = 246209
+
+[totals.FEE_OVERCHARGE]
+orders = 15
+exposure_vnd = 257128
+
+[totals.SETTLEMENT_LATE]
+orders = 25
+exposure_vnd = 9743097
+
+[totals.REFUND_NOT_SYNCED]
+orders = 20
+exposure_vnd = 0
+
+[totals.TRANSFER_UNMATCHED]
+orders = 25
+exposure_vnd = 0
+
+[totals.PARTIAL_PAYMENT]
+orders = 18
+exposure_vnd = 1894000
+
+[totals.PLATFORM_SUBSIDY_MISSING]
+orders = 18
+exposure_vnd = 0
+book_gap_vnd = 635000
+
+[totals.COMMISSION_NOT_ACCRUED]
+orders = 25
+exposure_vnd = 0
+book_gap_vnd = 1676494
+
+[totals.PROVIDER_HOLD]
+orders = 15
+exposure_vnd = 10560034
+
+[totals.SHIPPING_OMITTED]
+orders = 15
+exposure_vnd = 435000
+
+[totals.CHARGEBACK]
+orders = 15
+exposure_vnd = 4715000
+
+[totals.CANCEL_NOT_REFUNDED]
+orders = 15
+exposure_vnd = -8358126
+
+[totals.FALSE_PAYMENT_SUCCESS]
+orders = 15
+exposure_vnd = 6442000
+
+[totals.CASH_DRAWER_SHORT]
+orders = 15
+exposure_vnd = 1022000
+
+[totals.WITHHOLDING_NOT_ACCRUED]
+orders = 15
+exposure_vnd = 0
+book_gap_vnd = 189615
+
+[totals.PAYOUT_NETTING]
+orders = 15
+exposure_vnd = 425000
 
 [difference_types]
 DELAY = 220
-LOSS = 151
+LOSS = 181
 EXCESS = 30
-BOOKKEEPING = 23
-NONE = 1738
-NOT_ASSESSED = 238
+BOOKKEEPING = 156
+NONE = 1813
 
-[cause_pending]
-orders = 133
-exposure_vnd = 21398133
-positive_orders = 118
-negative_orders = 15
+[position]
+exception_orders = 367
+cause_pending = 0
+not_assessed = 0
+owed_to_merchants_vnd = 62569719
+held_for_customers_vnd = 17436254
 
-[not_assessed]
-orders = 238
-cash_orders = 213
-pending_transfer_orders = 25
+[labels.ASSUMED_CARD_RAIL]
+orders = 4
+exposure_vnd = 85128
 
-[basis_labels]
-CONTRACTUAL_NET = 2088
-CUSTOMER_PAYABLE = 23
-NET_AFTER_REFUND = 20
-PROJECTED_NET = 16
-ZERO_CANCELLED = 15
-no_basis = 238
+[labels.CONFLICTING_EVIDENCE]
+orders = 16
+exposure_vnd = 7419000
+
+[labels.REPORTING_CONVENTION]
+orders = 15
+exposure_vnd = 1022000
+
+[labels.PROJECTION]
+orders = 16
+exposure_vnd = 10560034
+
+# CAUSE_PENDING: no order carries the label on the package (study B.2: every order that has an
+# exposure has a catalogue cause, and every clean order passes the book checks).
+[labels.CAUSE_PENDING]
+orders = 0
+exposure_vnd = 0
+
+[bank_classes]
+PAYOUT = 1695
+BANK_INTEREST = 160
+BANK_FEE = 120
+OWNER_TOPUP = 4
+CUSTOMER_TRANSFER = 25
+ACQUIRER_DEBIT = 15
+OTHER = 0
+customer_transfers_matched = 25
+acquirer_debits_tied = 15
+
+[merchant_level.PERIOD_COST_ADJUSTMENT]
+items = 24
+amount_vnd = -13600000
+
+[merchant_level.BANK_INTEREST]
+items = 160
+amount_vnd = 12750000
+
+[merchant_level.BANK_FEE]
+items = 120
+amount_vnd = -2673000
+
+[merchant_level.OWNER_TOPUP]
+items = 4
+amount_vnd = 320000000
+
+[merchant_level.UNEXPLAINED]
+items = 0
+amount_vnd = 0
+
+# SHORT_CASH_DAY: a short drawer day with no cash order whose sale stands. Derived from the raw
+# files with the standard library: all 15 days with a negative variance in cash_drawer_daily have
+# at least one cash order (successful CASH payment that day) that is neither cancelled nor
+# returned, so none is left without a carrier.
+[merchant_level.SHORT_CASH_DAY]
+items = 0
+amount_vnd = 0
 
 [raw_status_counts]
 cancelled_orders = 15
 returned_orders = 20
 held_payment_orders = 15
 pending_cod_orders = 1
+pending_transfer_orders = 25
+cash_orders = 213
+
+# Basis of the entitlement per order (design 3.6), derived from the raw files with the standard
+# library: CANCELLED = orders with fulfillment_status cancelled (15) -> ZERO_CANCELLED; returned
+# (20) -> NET_AFTER_REFUND; orders with a held payment (15) or a pending cash-on-delivery payment
+# (1) -> PROJECTED_NET; the 15 orders that carry a day's drawer shortage (the day's largest customer
+# payable, ties to the largest order id) -> DRAWER_COUNT; 15 orders with OMS paid in full and no
+# payment or only failed payments, plus the 8 OMS-linked orders of a mis-linked payment, 23 in all
+# -> CUSTOMER_PAYABLE (nothing was captured for them under their own reference). The five sets are
+# disjoint, 15 + 20 + 16 + 15 + 23 = 89. Every other order is CONTRACTUAL_NET: 2,400 - 89 = 2,311;
+# that includes the 198 other cash orders (cash net = payable), the 25 pending or matched transfers
+# (priced under the transfer row, fee 0) and every card, wallet and COD order.
+
+[basis_labels]
+CONTRACTUAL_NET = 2311
+CUSTOMER_PAYABLE = 23
+NET_AFTER_REFUND = 20
+PROJECTED_NET = 16
+DRAWER_COUNT = 15
+ZERO_CANCELLED = 15

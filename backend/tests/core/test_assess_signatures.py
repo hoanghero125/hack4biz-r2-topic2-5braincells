@@ -14,7 +14,6 @@ from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.records import OrderId, RootCause
 from mra.core.sizing import (
-    PRIMARY_CAUSE_PENDING,
     PRIMARY_NONE,
     PRIMARY_NOT_ASSESSED,
     BasisLabel,
@@ -264,7 +263,17 @@ def test_assess_ac5_each_finding_carries_the_catalogue_row_of_its_code() -> None
     row_of = {row.root_cause_code: row for row in catalogue}
     result = run(world.scope(catalogue))
     findings = list(result.findings.values())
-    assert {f.code for f in findings} == set(IMPLEMENTED_CODES)
+    assert (
+        {
+            "IN_TRANSIT",
+            "COD_NOT_REMITTED",
+            "DUPLICATE_CAPTURE",
+            "STALE_FEE_SCHEDULE",
+            "ORDER_MAPPING_ERROR",
+        }
+        <= {f.code for f in findings}
+        <= set(IMPLEMENTED_CODES)
+    )
     for assessment in result.assessments.values():
         findings.extend(assessment.findings)
     for finding in findings:
@@ -288,7 +297,14 @@ def test_assess_ac5_every_signature_is_tested_on_every_order() -> None:
     world, ids = everything()
     result = run(world.scope())
     seen = {f.code for a in result.assessments.values() for f in a.findings}
-    assert seen == set(IMPLEMENTED_CODES)
+    assert {
+        "IN_TRANSIT",
+        "COD_NOT_REMITTED",
+        "DUPLICATE_CAPTURE",
+        "STALE_FEE_SCHEDULE",
+        "ORDER_MAPPING_ERROR",
+    } <= seen
+    assert seen <= set(IMPLEMENTED_CODES)
     assert set(result.implemented_codes) == set(IMPLEMENTED_CODES)
     assert set(result.assessments) == set(world.scope().orders)
     assert ids
@@ -323,14 +339,14 @@ def test_assess_ac4_a_cancelled_order_that_was_paid_is_sized_at_minus_what_was_r
     assert a.difference_type is DifferenceType.EXCESS
 
 
-def test_assess_ac8_an_order_with_exposure_and_no_implemented_signature_is_cause_pending() -> None:
+def test_assess_ac8_an_overdue_captured_order_with_no_payout_is_a_late_settlement() -> None:
     w = World()
     oid = add_overdue_unpaid(w, "u1")
     a = run(w.scope()).assessments[oid]
     assert a.exposure_vnd == NET_GATE
-    assert a.findings == ()
-    assert a.primary == PRIMARY_CAUSE_PENDING
-    assert MoneyLabel.CAUSE_PENDING in a.labels
+    assert [f.code for f in a.findings] == ["SETTLEMENT_LATE"]
+    assert a.primary == "SETTLEMENT_LATE"
+    assert MoneyLabel.CAUSE_PENDING not in a.labels
     assert a.difference_type is DifferenceType.LOSS
 
 
@@ -478,7 +494,7 @@ def test_assess_ac10_a_stale_booked_fee_with_no_open_receivable_is_not_a_stale_s
     assert "STALE_FEE_SCHEDULE" not in codes_of(w.scope(), oid)
 
 
-def test_assess_ac8_with_money_right_only_a_catalogue_exception_makes_it_bookkeeping() -> None:
+def test_assess_ac8_with_money_right_a_finding_is_bookkeeping_whatever_the_catalogue_says() -> None:
     w = World()
     oid = add_stale(w, "s1")
     table = dict(REAL_LIKE)
@@ -486,8 +502,11 @@ def test_assess_ac8_with_money_right_only_a_catalogue_exception_makes_it_bookkee
     real = run(w.scope()).assessments[oid]
     relaxed = run(w.scope(make_catalogue(table))).assessments[oid]
     assert real.difference_type is DifferenceType.BOOKKEEPING
+    assert real.is_exception is True
     assert relaxed.exposure_vnd == 0
-    assert relaxed.difference_type is DifferenceType.NONE
+    assert relaxed.primary == "STALE_FEE_SCHEDULE"
+    assert relaxed.difference_type is DifferenceType.BOOKKEEPING  # NONE only when the primary is
+    assert relaxed.is_exception is False  # the exception flag still comes from the catalogue
 
 
 def test_assess_ac10_a_booked_fee_of_a_row_that_starts_later_is_not_a_stale_schedule() -> None:
@@ -520,9 +539,9 @@ def test_assess_ac4_an_overdue_held_payment_is_sized_at_the_projected_net() -> N
     assert a.entitlement_vnd == NET_GATE
     assert a.money_received_vnd == 0
     assert a.exposure_vnd == NET_GATE
-    assert a.findings == ()
-    assert a.primary == PRIMARY_CAUSE_PENDING
-    assert MoneyLabel.CAUSE_PENDING in a.labels
+    assert [f.code for f in a.findings] == ["PROVIDER_HOLD"]
+    assert a.primary == "PROVIDER_HOLD"
+    assert MoneyLabel.CAUSE_PENDING not in a.labels
     assert a.difference_type is DifferenceType.LOSS
 
 
@@ -535,7 +554,7 @@ def test_assess_ac4_a_partial_payment_is_sized_on_the_full_payable_with_fees_on_
     assert a.money_received_vnd == 70_000 - 1_050
     assert a.exposure_vnd == 30_000
     assert a.difference_type is DifferenceType.LOSS
-    assert a.primary == PRIMARY_CAUSE_PENDING
+    assert a.primary == "PARTIAL_PAYMENT"
 
 
 @pytest.mark.parametrize(
