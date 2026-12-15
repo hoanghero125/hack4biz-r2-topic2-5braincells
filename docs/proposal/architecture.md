@@ -162,14 +162,17 @@ def run_all(dataset: Dataset, p: RuleParams) -> AssuranceRun                  # 
 # agent/investigator.py — the model loop; its tools read through the scope
 def investigate(scope: MerchantScope, order_id: OrderId, mode: AgentMode) -> Investigation
 
-# agent/deterministic.py — the stand-in takes a plain value defined here, filled by its caller from the finding;
-# the agent package imports nothing from the modules that hold the verdict
+# agent/deterministic.py — the stand-in takes a plain value defined here, filled by its caller, all six fields, from the core's decision;
+# the stand-in never works the action out again, and the agent package imports nothing from the modules that hold the verdict.
+# The core's own value is DraftFacts, with the same fields
 @dataclass(frozen=True)
 class StandInFacts:
     cause_code: str
     amounts: Mapping[str, int]                       # whole VND
     dates: Mapping[str, date]
     references: tuple[str, ...]                      # the records the draft cites
+    components: tuple[str, ...]                      # the components the core decided on, the lead first
+    recipient: str                                   # the lead component's recipient (`NONE` for a wait)
 def stand_in(scope: MerchantScope, order_id: OrderId, facts: StandInFacts) -> Investigation
 
 # guard/checker.py
@@ -292,15 +295,25 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 | Amount tolerance | 0 VND | Ours | All amounts are integers and reproduce exactly; a tolerance would hide a real difference |
 | Extra days before a hold is an exception | 0, per hold reason | Ours | A hold is the provider's act; the case grants no extension |
 | Transfer match window | Credit dated 0 to 3 days after initiation | Ours | Observed 0 to 2 days |
-| Card dispute handling charge | VND 100,000 | Sandbox | The package's worked example of a chargeback; observed on 15 of 15 debits |
+| Card dispute handling charge | VND 100,000 | Ours | Sandbox origin: the package's worked example of a chargeback, observed on 15 of 15 debits; not a published tariff |
 | Card dispute look-back | 120 days after the payout | Ours | Observed 17 to 35 days |
-| Second approver threshold | Above VND 1,000,000 | Sandbox control | Case, section 6.4 |
+| Second approver threshold | Above VND 1,000,000 | Binding | Case 6.4: a sandbox control; an action above this amount needs a second approver |
 | Refund target for a cancelled order | 7 calendar days from the cancellation | Ours | Our target, not a legal deadline; no general legal deadline for a merchant's own refund was found (section 5.5) |
 | Sizing of a false payment success | Customer payable | Package | Worked example |
 | Mis-linked payment | Link follows the gateway reference; exposure is one order's payable, placed on the OMS-linked order, labelled `CONFLICTING_EVIDENCE` | Ours | The [dataset study](../research/08-dataset-study.md), "Rule choices" |
 | Primary precedence | Ordered list of all 21 cause codes (`primary_precedence`), first to last: `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `CANCEL_NOT_REFUNDED`, `FALSE_PAYMENT_SUCCESS`, `CHARGEBACK`, `REFUND_NOT_SYNCED`, `PAYOUT_NETTING`, `SHIPPING_OMITTED`, `FEE_OVERCHARGE`, `PROVIDER_HOLD`, `PARTIAL_PAYMENT`, `TRANSFER_UNMATCHED`, `COD_NOT_REMITTED`, `SETTLEMENT_LATE`, `CASH_DRAWER_SHORT`, `STALE_FEE_SCHEDULE`, `FEE_NOT_ACCRUED`, `COMMISSION_NOT_ACCRUED`, `WITHHOLDING_NOT_ACCRUED`, `PLATFORM_SUBSIDY_MISSING`, `IN_TRANSIT` | Ours | Section 3.6: a conflict a person must settle first, then findings that move money, then a book gap, then a delay |
 | Ageing buckets | 0–30, 31–60, 61–90, over 90 days | Ours | |
 | Minimum sample for a rate | 5 settled orders | Ours | Below it a rate is shown with its count and not used to recommend |
+| Re-check after grace (`recheck_days_after_grace`) | 1 calendar day after the last day of grace | Ours | The first day on which the cut-off date is later than the expected date plus grace (sections 3.6 and 5.2) |
+| Complaint window (`complaint_window_days`) | 60 calendar days from the completion of a transaction | Binding | Circular 15/2024/TT-NHNN, Article 6, as section 5.5 cites it |
+| Complaint resolution (`complaint_resolution_working_days`) | 30 working days | Binding | Circular 15/2024/TT-NHNN, Article 6, as section 5.5 cites it |
+| Complaint compensation (`complaint_compensation_working_days`) | 5 working days after the resolution | Binding | Circular 15/2024/TT-NHNN, Article 6, as section 5.5 cites it |
+| Marketplace escrow methods (`escrow_methods`) | `ESCROW` | Ours | Data dictionary method codes: a marketplace pays the order out of its own escrow, so a claim for money it holds goes to the marketplace |
+| Carrier methods (`carrier_methods`) | `COD` | Ours | Data dictionary method codes: the carrier collects cash on delivery and holds it until it remits |
+| Payment provider methods (`payment_provider_methods`) | `CARD`, `EWALLET`, `QR_GATEWAY`, `VIETQR`, `TRANSFER` | Ours | Data dictionary method codes paid through a payment provider, the only holder to which section 5.5 ties the legal complaint clock; a method outside the three groups is not known to be a payment provider |
+| Legal clock citation (`legal_clock_citation`) | "Circular 15/2024/TT-NHNN, Article 6", with a Vietnamese text | Binding | Section 5.5: the citation of the legal complaint clock, as a text per language |
+| Identifier length limit (`identifier_max_length`) | 64 characters | Ours | An identifier or code that reaches a text is one short token; the longest identifier of the data package is far below this, so a longer one is refused |
+| Ledger accounts (`ledger_accounts`) | 111 cash, 112 bank, 131 receivable, 138 other receivable, 3331 output VAT, 3387 unclassified excess, 511 revenue, 642 payment fee, 6422 commission, 811 withholding | Ours | The package's chart of accounts and the columns of the sub-ledger in the data dictionary: (name, account code) pairs; no account is checked against a scope's chart |
 
 ### 3.3 Match
 
@@ -588,9 +601,9 @@ Deterministic, in `mra.guard`, run on every agent output and on every determinis
 | C1 Shape | The output does not validate against the schema, or a turn ended on `max_tokens` or `refusal` | Failed investigation |
 | C2 References | A reference is not in this investigation's fact registry or the finding's allowed set | Reject |
 | C3 No typed figures | A digit remains in any text once references are removed | Reject |
-| C4 Window | The core says money is still due inside its payout window and the output has any action other than `WAIT`, or a cause other than in-transit | Reject |
+| C4 Window | The core says money is still due inside its payout window and the output has any component that chases money (`CLAIM`, `PROVIDE_DOCUMENTS`, `DISPUTE_CHARGEBACK`, `COLLECT_FROM_CUSTOMER`). Another finding may stay primary, and its other components (a book entry, a refund to the customer, an internal review) are allowed | Reject |
 | C5 Action policy | An action component is not allowed for the core's cause, or a required component is missing (table below) | Reject |
-| C6 Customer contact | The finding forbids customer contact (mis-linked payment before a determination, unapplied transfer) and the output has `COLLECT_FROM_CUSTOMER` or a customer recipient | Reject |
+| C6 Customer contact | The finding forbids customer contact (mis-linked payment before a determination, and after one the order that was not confirmed unpaid; unapplied transfer; cause pending) and the output has `COLLECT_FROM_CUSTOMER` or a customer recipient | Reject |
 | C7 Owner | The accountable team named is not the catalogue's default owner for the cause or the policy's owner for the action | Replaced by the policy's value, warning recorded |
 | C8 Personal data | The text contains a clear value of a sensitive field of this case | Reject |
 | C9 Scope | Any cited record is outside the merchant | Reject and log |
@@ -603,11 +616,11 @@ C11 inspects the model's own wording, not any field of the data. It is a second 
 
 | Cause | Allowed components | Never |
 |---|---|---|
-| In transit | `WAIT` with a re-check date | Anything else |
+| In transit | `WAIT` with a re-check date, or the stated reason where there is none | Anything else |
 | Fee, commission, withholding or subsidy not booked; outdated fee in the books | `BOOK_CORRECTION` | `CLAIM` |
 | Refund not reflected in the books | `BOOK_CORRECTION` | |
-| Fee above contract; shipping left out of the payout | `CLAIM` to the provider, optional `BOOK_CORRECTION` | |
-| Payout overdue | `CLAIM` to the provider | |
+| Fee above contract; shipping left out of the payout | `CLAIM` to whoever holds the money, optional `BOOK_CORRECTION` | |
+| Payout overdue | `CLAIM` to whoever holds the money | |
 | COD collected and not remitted | `CLAIM` to the carrier | |
 | Penalty on an on-time order | `CLAIM` to the marketplace | |
 | Provider hold | `PROVIDE_DOCUMENTS` | |
@@ -619,6 +632,10 @@ C11 inspects the model's own wording, not any field of the data. It is a second 
 | Mis-linked payment | `INTERNAL_REVIEW`; after a determination `LINK_CORRECTION`, `BOOK_CORRECTION` | `COLLECT_FROM_CUSTOMER` before a determination |
 | System says paid, no money | `INTERNAL_REVIEW`, then `COLLECT_FROM_CUSTOMER` or `BOOK_CORRECTION` | |
 | Cash drawer short | `INTERNAL_REVIEW`, optional `BOOK_CORRECTION` | |
+| Cause pending | `INTERNAL_REVIEW` only; a person's determination first | `CLAIM`, `REFUND_CUSTOMER`, `COLLECT_FROM_CUSTOMER` |
+| Not assessed | No action | Every component |
+
+Whoever holds the money is the carrier for cash on delivery, the marketplace when it pays out of its own escrow, and the payment provider for card, wallet, QR and transfer payments (`carrier_methods`, `escrow_methods` and `payment_provider_methods` in `core/params.py`). An order with no payment, a method in none of the three groups or in more than one, or payments from more than one group has a provider that is not known to be a payment provider.
 
 `BOOK_CORRECTION`, `LINK_CORRECTION` and `APPLY_BANK_CREDIT` change the books. The journal lines of a proposed correction (accounts, debit, credit) are built by the core; the agent explains them in words.
 
@@ -641,7 +658,7 @@ Failed investigations are never scored or shown as an opinion. The loop is appen
 
 ### 4.9 Deterministic mode
 
-`mra.agent.deterministic` builds the same result schema from the core's finding with templates in both languages, using the same references. Its caller hands it a `StandInFacts` value filled from the finding (2.2): it is a function separate from the model loop, which is never given the verdict, and the agent package still imports nothing that holds the verdict (D-37). Its output carries the source `DETERMINISTIC` and the label "Rules only". It goes through the same checker and the same proposal flow. Every screen and every stored item carries its source: `LIVE`, recorded (`LIVE` with an earlier date) or `DETERMINISTIC`. This is the mode CI runs in, the mode a judge gets from a fresh clone, and the fallback for a live demo. A recorded run can be moved between machines with `mra agent export` and `mra agent import`; it is not committed, because it is derived from the organisers' data.
+`mra.agent.deterministic` builds the same result schema from the core's finding with templates in both languages, using the same references. Its caller hands it a `StandInFacts` value filled from the core's decision (2.2): it is a function separate from the model loop, which is never given the verdict, and the agent package still imports nothing that holds the verdict (D-37). Its output carries the source `DETERMINISTIC` and the label "Rules only". It goes through the same checker and the same proposal flow. Every screen and every stored item carries its source: `LIVE`, recorded (`LIVE` with an earlier date) or `DETERMINISTIC`. This is the mode CI runs in, the mode a judge gets from a fresh clone, and the fallback for a live demo. A recorded run can be moved between machines with `mra agent export` and `mra agent import`; it is not committed, because it is derived from the organisers' data.
 
 ### 4.10 Evaluation harness
 
@@ -652,7 +669,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Cases | Every exception order (367 in the dataset study) plus 100 controls: 50 in-transit orders weighted toward the two days the grace rule decides, and 50 clean orders drawn from that study's near-misses (international card rail, late delivery with no penalty, whitespace references, subsidised orders booked correctly) |
 | What "correct" means | The core's primary cause. This is agreement with the rule engine, not accuracy against an outside truth, and the report says so. Two orders per cause are also checked by hand against the signature and tagged as human-verified |
 | Headline | Primary-cause agreement on exceptions, with a 95% interval (at 95% agreement over 367 cases the interval is about ±2.2 points). Per-cause figures rest on 15 to 30 cases and are indicative |
-| Separate metrics | Difference-type agreement; controls wrongly flagged; orders with money still due inside their window given any action other than wait (target 0); checker pass rate per rule; share of evidence references that resolve; cost and latency per case from the API's `usage` |
+| Separate metrics | Difference-type agreement; controls wrongly flagged; orders with money still due inside their window given a component that chases money (target 0); checker pass rate per rule; share of evidence references that resolve; cost and latency per case from the API's `usage` |
 | Not mixed into the score | Refusals, timeouts, truncations and API errors go to an errors file with a class, never into the results as a wrong answer. The model that served each case is asserted; a case served by a fallback model is reported separately |
 | Wiring checks that need no key | An oracle (the deterministic stand-in, which must score 100% and pass the checker) and a null agent (always "matched, no action", which must fail on every exception) |
 | Leak check | A test that the prompt and every tool result for a case contain no cause for that case, and that `mra.agent` does not import the classification modules |
@@ -703,10 +720,11 @@ stateDiagram-v2
 ```
 
 - **Any approver may reject, and a rejection carries a reason.** The note is required on reject; the workflow store enforces both. A signed-in user whose role may not perform an action (for example granting consent or recording a determination) is refused with `ROLE_NOT_ALLOWED`, not `NOT_AN_APPROVER`.
-- **Number of approvals** is computed by the core, never by the model: two when the action amount is above VND 1,000,000 or any component changes the books, otherwise one. The action amount is the exposure for a claim, the amount returned for a refund, the correction amount for a book entry, the payable for a link correction, and the sum for a bundle.
+- **Number of approvals** is computed by the core, never by the model: two when the action amount is above VND 1,000,000 or any component changes the books, otherwise one. The action amount is the order's exposure as a positive figure for a claim, `PROVIDE_DOCUMENTS`, `DISPUTE_CHARGEBACK`, `COLLECT_FROM_CUSTOMER` and `INTERNAL_REVIEW` (for a mis-linked pair, the pair's one payable, the same from either order), the amount returned for a refund, the sum of the debits for a book entry or an applied bank credit, the payable for a link correction. Within one finding the amounts of its components are not added: the largest counts, because a refund and the entry that records it are the same money.
 - **Two different named people.** The database refuses a second approval by the same user. A merchant with one user cannot complete a two-approval action; the proposal waits and the screen says a second approver must be named.
-- **One proposal can cover several findings**: the two orders of a mis-linked payment. The approval count is computed on the whole. Gathering many small claims to one provider into one pack is left to the roadmap: the 45 small cases in this data would form 44 groups, so each small claim is shown on its own line.
-- **A waiting item is not a proposal.** Orders with money still due inside their window sit in a watch list with a re-check date (the day after grace ends) and need no approval.
+- **One proposal can cover several orders**: the two orders of a mis-linked payment, which are one finding. The approval count is computed on the whole. Gathering many small claims to one provider into one pack is left to the roadmap: the 45 small cases in this data would form 44 groups, so each small claim is shown on its own line.
+- **Every decision says whether a person's answer changes the plan** (`answer_changes_plan`): true for a mis-linked pair that has not been answered, whose plan holds only until then. A decision that needs an answer but is not sent to a person is refused.
+- **A waiting item is not a proposal.** An order whose only open matter is money still due inside its window sits in a watch list and needs no approval. Its re-check date is the day after grace ends; a wait with no end of grace (cash on delivery not yet delivered) has no date, and its note says why. An order inside its window whose primary finding is something else gets a plan for the components of its row that do not chase money, with their approvals; when its row has none, it is a wait that names the finding it does not cover and goes to a person.
 - **`EXPORTED` is the end.** The product produces the claim, refund request or journal proposal as a document for a person to act on outside it. No module calls an outside system: the export route returns the pack and records the event, and the screen says "nothing was sent". The simulated connectors are the organisers' data package, read at load.
 - **Retries are safe.** A repeated approval by the same user changes nothing and returns `409`; the unique constraint decides, not a prior read.
 
@@ -739,7 +757,7 @@ The consent screen shows the purpose, exactly which figures are shared, and how 
 
 One legal clock and one target of our own are shown as dates on a case. They are kept apart, and each says which of the two it is.
 
-**The legal clock** is kept in `backend/src/mra/reference/legal_deadlines.csv`, each row with its source, article, duration, unit and the kind of action it applies to. It is the payment-complaint clock of Circular 15/2024/TT-NHNN, Article 6, confirmed against the consolidated text (sources in the [market research](../research/09-market-research.md) and its [source list](../research/09-market-research-sources.csv)). It has three steps:
+**The legal clock** is three rule parameters in `backend/src/mra/core/params.py` (`complaint_window_days`, `complaint_resolution_working_days`, `complaint_compensation_working_days`), each with the circular as its source. It is the payment-complaint clock of Circular 15/2024/TT-NHNN, Article 6, confirmed against the consolidated text (sources in the [market research](../research/09-market-research.md) and its [source list](../research/09-market-research-sources.csv)). It has three steps:
 
 | Step | Duration | Counted from |
 |---|---|---|
@@ -750,11 +768,11 @@ One legal clock and one target of our own are shown as dates on a case. They are
 | Applies to | Shown as |
 |---|---|
 | A double charge: `REFUND_CUSTOMER` on a duplicate capture | "The customer can raise a payment complaint until at least <date>. Once one is received, the provider must resolve it within 30 working days and compensate within 5 working days of giving the result." With the source |
-| `CLAIM` to a payment provider, `DISPUTE_CHARGEBACK` | "If filed today, a resolution is due by <date> and any compensation by <date>." With the source |
+| `CLAIM` whose holder is a payment provider, `DISPUTE_CHARGEBACK` | "If filed today, a resolution is due by <date> and any compensation by <date>." With the source |
 
 Working days use the sandbox calendar and the screen says so.
 
-**Our own target** is a rule parameter (section 3.2), not a row of that file:
+**Our own target** is a rule parameter (section 3.2), `refund_target_days`:
 
 | Applies to | Target | Shown as |
 |---|---|---|
@@ -762,7 +780,7 @@ Working days use the sandbox calendar and the screen says so.
 
 No general legal deadline for a merchant's own refund was found. Article 38 of the Consumer Protection Law 19/2023/QH15 is not used: it gives a 30-day refund by the original payment method only when a consumer ends a distance contract because the seller's information was inaccurate or incomplete, so it is not a general refund deadline.
 
-Both kinds of date are labelled on the case and the proposal and serve as a tie-break in the queue. Neither decides a cause, an exposure or an exception. Carriers are not payment intermediaries, so no statutory date is shown on a carrier claim; the contract date is.
+Both kinds of date are labelled on the case and the proposal and serve as a tie-break in the queue. Neither decides a cause, an exposure or an exception. Carriers are not payment intermediaries, so no statutory date is shown on a carrier claim; the contract date is. Among claims, the legal clock is shown only for one whose holder is a payment provider: a claim to a marketplace, or to a holder not known to be a payment provider, carries none.
 
 ## 6. The Analyze measures
 
@@ -989,7 +1007,8 @@ The screen with links to these cases is the only place in the product source whe
 │   ├── pyproject.toml, uv.lock
 │   ├── src/mra/
 │   │   ├── core/                records, loader, scope, privacy, calendar, money, params, forecast, match,
-│   │   │                        bank_lines, evidence, classify, sizing, measures, recommend, policy, pipeline
+│   │   │                        bank_lines, tie, evidence, entitlement, clean, classify, sizing, measures, recommend,
+│   │   │                        policy, policy_table, policy_types, policy_draft, policy_journal, pipeline
 │   │   ├── agent/               client, tools, registry, investigator, recommender, qa, deterministic
 │   │   │   └── prompts/         investigator.system.md, recommender.system.md, examples/
 │   │   ├── batch/               the batch run, started by `mra agent run`
@@ -997,7 +1016,7 @@ The screen with links to these cases is the only place in the product source whe
 │   │   ├── workflow/            store, schema.sql, proposals, approvals, determinations, consents, audit, seed
 │   │   ├── api/                 app, deps, errors, schemas, routes_*.py
 │   │   ├── eval/                harness, report
-│   │   ├── reference/           vpbank_terms.csv, vpbank_services.csv, legal_deadlines.csv
+│   │   ├── reference/           vpbank_terms.csv, vpbank_services.csv
 │   │   └── cli.py
 │   └── tests/                   core/, agent/, guard/, workflow/, api/, fixtures/mini/, data_expectations.toml
 ├── frontend/

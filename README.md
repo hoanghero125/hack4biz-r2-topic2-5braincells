@@ -4,7 +4,7 @@ Hack4Biz Season 1 · Round 2 · Topic 2 · Team 5 braincells · case sponsor VPB
 
 A Vietnamese merchant collects through cash, cards, QR codes, e-wallets, its own website, cash on delivery and marketplaces, and each channel pays on its own schedule with its own fees. The product is designed to work out, for every order, what the merchant should have received and when, to compare that with what arrived, and to say whether a difference is a delay, a loss, an excess or a bookkeeping error. For each exception it is designed to name the cause and the amount at stake and to propose an action for named people to approve. It is designed never to move money or change the books itself. It is being built for the case below, and the Status line says what exists today.
 
-- **Status:** the engine (all 21 causes of the case's catalogue, bank lines, every one of the 2,400 orders classified) runs. The API has its full contract, and its Orders routes answer from real data; in engine mode every other merchant route answers with sample content and its write routes store nothing, and with real data a bank user's merchant list is empty and the bank summary answers `403 CONSENT_REQUIRED`. The web app (sign-in, the Orders screen, the bank user's list) runs on that API. The investigation agent, its checker, the action policy and most screens are still to build. State as of 15 December 2026; the table under [Status](#status) has the detail and [Limitations](#assumptions-and-limitations) the exact behaviour of the API.
+- **Status:** the engine (all 21 causes of the case's catalogue, bank lines, every one of the 2,400 orders classified) runs. The API has its full contract, and its Orders routes answer from real data; in engine mode every other merchant route answers with sample content and its write routes store nothing, and with real data a bank user's merchant list is empty and the bank summary answers `403 CONSENT_REQUIRED`. The web app (sign-in, the Orders screen, the bank user's list) runs on that API. The action policy is built in the rule engine, and the API does not call it yet. The investigation agent, its checker and most screens are still to build. State as of 16 December 2026; the table under [Status](#status) has the detail and [Limitations](#assumptions-and-limitations) the exact behaviour of the API.
 - **See it run:** after [Getting started](#getting-started), the steps are in [Run the API](#run-the-api) and [Front end](#front-end); the data package is not in the repository, so without it the product runs on sample data.
 - **Submission deadline:** 23:59, 23 December 2026.
 
@@ -50,7 +50,7 @@ The team agreed the product idea on 14 December 2026. The team product proposal,
 
 ## Status
 
-As of 15 December 2026. "Built" means merged on `develop`.
+As of 16 December 2026. "Built" means merged on `develop`.
 
 | Part | State | Detail |
 |---|---|---|
@@ -61,7 +61,7 @@ As of 15 December 2026. "Built" means merged on `develop`.
 | API behind the contract | Built in part | Only the orders list and the order detail answer from the engine. Every other merchant route answers with sample content, and the write routes store nothing. See [Limitations](#assumptions-and-limitations) |
 | Web app (`frontend/`) | Built in part | Sign-in, the Orders screen with its detail panel and a bank user's list of merchants, on the real API; with real data the bank list is empty. Every other screen shows a page saying it is unavailable. The interface is being redesigned |
 | Documents | Built | The proposal and design, the BRD first draft, the requirements matrix and use cases (first versions), research notes 01 to 11 and the decision log, four diagrams, the financial model, the slide storyline and the VPBank terms table, the team guide |
-| Action policy | In progress | Decides the proposed action and the number of approvals for a finding |
+| Action policy (`backend/src/mra/core/policy.py`) | Built and tested | In the rule engine: decides for each order the proposed action, its recipient, its amount and the number of approvals, with the journal lines, the reference dates and a draft. The API does not call it yet |
 | Investigation agent and its checker | Still to build | |
 | Wiring of the workflow routes to the store | Still to build | |
 | Case, Actions, Watching, Analyze, Channel advice and consent screens | Still to build | |
@@ -217,13 +217,13 @@ Write the printed head down outside the database. A pack exported by the workflo
 
 ## Testing
 
-Run the commands under [Checks](#checks). On this tree, without the data package, backend 1869 passed and 237 skipped, front end 309 passed; with it, backend 2106 passed, front end 309 passed. The skipped tests are those that need the organisers' data, and each skips with a notice.
+Run the commands under [Checks](#checks). On this tree, without the data package, backend 2991 passed and 260 skipped, front end 309 passed; with it, backend 3251 passed, front end 309 passed. The skipped tests are those that need the organisers' data, and each skips with a notice.
 
 **What the suites cover**
 
 | Suite | Covers |
 |---|---|
-| `backend/tests/core/` | Calendar and cut-off edges, whole-VND arithmetic, rule parameters, the data loader, the forecast, matching, every cause and its sizing, bank lines, the payout window, the clean-shape rule for matched orders, the mini data set, the command line and the repository's own rules |
+| `backend/tests/core/` | Calendar and cut-off edges, whole-VND arithmetic, rule parameters, the data loader, the forecast, matching, every cause and its sizing, bank lines, the payout window, the clean-shape rule for matched orders, the action policy, the mini data set, the command line and the repository's own rules |
 | `backend/tests/workflow/` | The workflow store: proposals and their states, two different named approvers, determinations, consent, merchant scoping, the audit trail, its hash chain and its tamper checks |
 | `backend/tests/api/` | Every route and its errors, response conventions, sign-in and the cookie, merchant isolation, no personal data in responses, the engine behind the Orders routes, the rules behind the 409 answers, and the match between the committed OpenAPI file and the code |
 | `frontend/src/`, `frontend/e2e/`, `frontend/e2e-smoke/` | Component and behaviour tests of the web app, layout and accessibility checks, and the end-to-end smoke against the real API |
@@ -272,7 +272,7 @@ grep ORD-00047 out/assess.csv
 
 The assessment file shows the code, the difference type, the entitlement, the money received, the exposure, the labels and the always-review flag of each order. It does not show the book difference of VND 6,712 or that the two orders of the pair share one finding; the tests above check both.
 
-The proposed action and the approval path for each situation (a claim to the carrier with one approver; a refund and a book entry with two; no action; an internal book correction with two; a determination by a person first, then a book correction with two) are the design in section 8.4 of [`docs/proposal/architecture.md`](docs/proposal/architecture.md). The action policy is in progress, so no test checks them yet. The workflow store already enforces two rules that these situations rely on. On a mis-linked pair, a proposal addressed to a customer is refused (`DETERMINATION_REQUIRED`) until a person records a determination, and any other proposal on the pair is held (`NEEDS_DETERMINATION`) until then. A two-approval proposal needs two different named people (`backend/tests/workflow/test_ac_determinations.py`, `test_ac_approvals.py`).
+The proposed action and the approval path for each situation (a claim to the carrier with one approver; a refund and a book entry with two; no action; an internal book correction with two; a determination by a person first, then a link and book correction with two) are the design in section 8.4 of [`docs/proposal/architecture.md`](docs/proposal/architecture.md). The rule engine's action policy decides them and its tests check them (`backend/tests/core/test_ac_policy_data.py`, which needs the data package); the API does not serve them yet. The workflow store already enforces two rules that these situations rely on. On a mis-linked pair, a proposal addressed to a customer is refused (`DETERMINATION_REQUIRED`) until a person records a determination, and any other proposal on the pair is held (`NEEDS_DETERMINATION`) until then. A two-approval proposal needs two different named people (`backend/tests/workflow/test_ac_determinations.py`, `test_ac_approvals.py`).
 
 ### The two merchant views
 
