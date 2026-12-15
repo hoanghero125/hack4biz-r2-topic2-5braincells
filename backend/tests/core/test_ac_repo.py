@@ -136,9 +136,14 @@ def test_ac15_no_secret_in_the_checked_files() -> None:
 
 def test_ac15_no_data_file_is_kept_under_backend_except_the_invented_mini_data_set() -> None:
     mini = BACKEND / "tests" / "fixtures" / "mini"
+    # Bundled reference data (architecture.md section 7.3): VPBank's published terms, not the
+    # organisers' data package.
+    reference = BACKEND / "src" / "mra" / "reference"
     csvs = [
         p
         for p in BACKEND.rglob("*.csv")
-        if not any(x.startswith(".") for x in p.parts) and mini not in p.parents
+        if not any(x.startswith(".") for x in p.parts)
+        and mini not in p.parents
+        and reference not in p.parents
     ]
     assert csvs == []
