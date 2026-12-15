@@ -92,6 +92,23 @@ The web app on the real API needs the two terminals above; without `MRA_DATA_DIR
 
 `test:layout` and `test:smoke` drive headless Chromium themselves and need the Playwright Chromium build (`npx playwright install chromium` in `frontend/` if it is not on the machine). `test:smoke` starts the API on port 8000 and the web app on port 5173 (free them first). It runs in sample mode, or against the engine when `MRA_DATA_DIR` is set in the environment or in the root `.env`. It signs in as a merchant user and as a bank user, allows a `401` on `GET /api/session`, the visitor's session check, and fails on any other answer of 4xx or 5xx. CI runs `test:smoke` on every pull request.
 
+## Workflow store
+
+Proposals, approvals, determinations, consent and the audit trail live in one SQLite file, `var/mra.sqlite3` by default or the path in `MRA_DB_PATH`. The file is git-ignored. To check that the audit trail has not been altered:
+
+```bash
+uv run --project backend mra audit verify   # add --db PATH to check another file
+```
+
+It reads the file without changing it and prints one line:
+
+- `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>`, or `AUDIT CHAIN OK: 0 events, no head` (exit 0);
+- with `--expect <sequence>:<hash>`, a head recorded earlier: `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>, expected <sequence>:<hash> found` (exit 0), or `AUDIT CHAIN BROKEN at sequence <s>:` with `the trail was cut` or `the trail was rewritten` (exit 1);
+- `AUDIT CHAIN BROKEN at sequence <s>: <reason>`, or `AUDIT CHAIN BROKEN: <reason>` when a protecting trigger is missing or altered (exit 1);
+- `no workflow database at <path>`, `not a workflow database: <path>` or `workflow database cannot be read now: <path>` when the file is locked or busy (exit 2).
+
+Write the printed head down outside the database; every exported pack also carries one. With `--expect`, a change or removal of any event up to that head is detected. Events written after the last recorded head are protected by the triggers only: the chain has no key, so a person with write access to the file can rewrite them undetected.
+
 ## Working agreement
 
 - **Branches:** GitFlow. `develop` is the integration branch and `main` holds released code only. Work lands in `develop` through pull requests. A task that is on the team's BuildToLaunch board uses the branch name the board gives it, so the board follows the pull request; other work uses `feature/<short-slug>`. See [`docs/research/07-buildtolaunch.md`](docs/research/07-buildtolaunch.md).

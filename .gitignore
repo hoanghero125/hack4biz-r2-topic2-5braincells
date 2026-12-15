@@ -27,7 +27,7 @@ node_modules/
 *.egg-info/
 dist/
 /out/
-/var/
+var/
 frontend/test-results/
 frontend/playwright-report/
 *.tsbuildinfo

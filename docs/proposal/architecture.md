@@ -702,7 +702,7 @@ Every event is one row, written in the same transaction as the change it records
 | Payload | The finding snapshot and its hash; the source record ids (table, record, fields) that the finding and the proposal rest on; run id, rules version; for agent events the prompt version, model asked, model served, API message ids, check report; for approvals the amount and the rule that set the number of approvals |
 | Chain | Hash of the previous event and hash of this one |
 
-Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recomputes the chain. The case page shows the trail for one finding: source records, investigation, checks, determination, proposal, each approval with the person's name.
+Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recomputes the chain and prints its head (`<sequence>:<hash>` of the last event); every exported pack carries the head as it stood after its export. Given a head recorded outside the database, `mra audit verify --expect <sequence>:<hash>` detects a change or removal of any event up to that head. Events written after the last recorded head are protected by the triggers only: the chain has no key, so a person with write access to the file can rewrite them undetected. The case page shows the trail for one finding: source records, investigation, checks, determination, proposal, each approval with the person's name.
 
 ### 5.4 Consent
 

@@ -1,0 +1,381 @@
+"""Enums and value types of the workflow store.
+
+Enum values are upper snake case and equal the API contract's values of the same meaning.
+Datetimes are timezone-aware UTC. Money is an `int` number of VND.
+"""
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+
+from mra.workflow.errors import InvalidInput
+
+HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Zs", "Zl", "Zp"})
+HASH_PATTERN = re.compile(r"[0-9a-f]{64}")
+HEAD_PATTERN = re.compile(r"([1-9][0-9]{0,18}):([0-9a-f]{64})")
+MAX_SEQUENCE = 2**63 - 1  # SQLite's largest integer, so a head can name any stored sequence
+
+
+class ActorKind(StrEnum):
+    USER = "USER"
+    AGENT = "AGENT"
+    SYSTEM = "SYSTEM"
+
+
+class Role(StrEnum):
+    MERCHANT_OWNER = "MERCHANT_OWNER"
+    MERCHANT_ACCOUNTANT = "MERCHANT_ACCOUNTANT"
+    SECOND_APPROVER = "SECOND_APPROVER"
+    BANK_STAFF = "BANK_STAFF"
+
+
+class ProposalState(StrEnum):
+    NEEDS_DETERMINATION = "NEEDS_DETERMINATION"
+    PROPOSED = "PROPOSED"
+    AWAITING_SECOND = "AWAITING_SECOND"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    DEFERRED = "DEFERRED"
+    SUPERSEDED = "SUPERSEDED"
+    EXPORTED = "EXPORTED"
+
+
+class Decision(StrEnum):
+    APPROVE = "APPROVE"
+    REJECT = "REJECT"
+
+
+class ProposalSource(StrEnum):
+    DETERMINISTIC = "DETERMINISTIC"
+    LIVE = "LIVE"
+
+
+class ApprovalRule(StrEnum):
+    AMOUNT_ABOVE_THRESHOLD = "AMOUNT_ABOVE_THRESHOLD"
+    CHANGES_BOOKS = "CHANGES_BOOKS"
+    SINGLE_APPROVAL = "SINGLE_APPROVAL"
+
+
+class ComponentKind(StrEnum):
+    WAIT = "WAIT"
+    BOOK_CORRECTION = "BOOK_CORRECTION"
+    LINK_CORRECTION = "LINK_CORRECTION"
+    APPLY_BANK_CREDIT = "APPLY_BANK_CREDIT"
+    CLAIM = "CLAIM"
+    PROVIDE_DOCUMENTS = "PROVIDE_DOCUMENTS"
+    DISPUTE_CHARGEBACK = "DISPUTE_CHARGEBACK"
+    REFUND_CUSTOMER = "REFUND_CUSTOMER"
+    COLLECT_FROM_CUSTOMER = "COLLECT_FROM_CUSTOMER"
+    INTERNAL_REVIEW = "INTERNAL_REVIEW"
+
+
+class RecipientKind(StrEnum):
+    PROVIDER = "PROVIDER"
+    CARRIER = "CARRIER"
+    MARKETPLACE = "MARKETPLACE"
+    CUSTOMER = "CUSTOMER"
+    BANK = "BANK"
+    INTERNAL = "INTERNAL"
+
+
+class DeterminationAnswer(StrEnum):
+    ACCEPT_RULES = "ACCEPT_RULES"
+    ACCEPT_AGENT = "ACCEPT_AGENT"
+    ACCEPT_GATEWAY_LINK = "ACCEPT_GATEWAY_LINK"
+    ACCEPT_OMS_LINK = "ACCEPT_OMS_LINK"
+    DEFER = "DEFER"
+
+
+class ConsentPurpose(StrEnum):
+    BANK_ADVISORY = "BANK_ADVISORY"
+    FINANCING_PRECHECK = "FINANCING_PRECHECK"
+
+
+class ConsentDecision(StrEnum):
+    GRANT = "GRANT"
+    WITHDRAW = "WITHDRAW"
+
+
+class ConsentStatus(StrEnum):
+    GRANTED = "GRANTED"
+    WITHDRAWN = "WITHDRAWN"
+    NOT_ASKED = "NOT_ASKED"
+
+
+class SubjectType(StrEnum):
+    ORDER = "ORDER"
+    FINDING = "FINDING"
+    INVESTIGATION = "INVESTIGATION"
+    PROPOSAL = "PROPOSAL"
+    CONSENT = "CONSENT"
+    RECOMMENDATION = "RECOMMENDATION"
+
+
+class AuditEventType(StrEnum):
+    INVESTIGATION_COMPLETED = "INVESTIGATION_COMPLETED"
+    CHECK_REPORTED = "CHECK_REPORTED"
+    AGREEMENT_COMPUTED = "AGREEMENT_COMPUTED"
+    DETERMINATION_RECORDED = "DETERMINATION_RECORDED"
+    PROPOSAL_CREATED = "PROPOSAL_CREATED"
+    APPROVAL_GRANTED = "APPROVAL_GRANTED"
+    APPROVAL_REJECTED = "APPROVAL_REJECTED"
+    PROPOSAL_SUPERSEDED = "PROPOSAL_SUPERSEDED"
+    PROPOSAL_EXPORTED = "PROPOSAL_EXPORTED"
+    CONSENT_GRANTED = "CONSENT_GRANTED"
+    CONSENT_WITHDRAWN = "CONSENT_WITHDRAWN"
+    RECOMMENDATION_GENERATED = "RECOMMENDATION_GENERATED"
+    ACCESS_DENIED = "ACCESS_DENIED"
+
+
+def as_enum[E: StrEnum](enum_type: type[E], value: object, name: str) -> E:
+    """The enum member for a member or for its plain string value; anything else is refused."""
+    if isinstance(value, enum_type):
+        return value
+    if isinstance(value, str):
+        try:
+            return enum_type(value)
+        except ValueError:
+            pass
+    raise InvalidInput(f"{name} is not a valid {enum_type.__name__}")
+
+
+def check_id(name: str, value: object) -> None:
+    """An id is non-empty text with no control, format or space character anywhere."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or any(unicodedata.category(char) in HIDDEN_CATEGORIES for char in value)
+    ):
+        raise InvalidInput(f"{name} must be non-empty text without control or space characters")
+
+
+def check_text(name: str, value: object) -> None:
+    if not isinstance(value, str):
+        raise InvalidInput(f"{name} must be text")
+
+
+def _check_name(name: str, value: object) -> None:
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise InvalidInput(f"{name} must be non-empty and have no surrounding whitespace")
+
+
+@dataclass(frozen=True)
+class Actor:
+    """Who performs a call; recorded on every row it writes."""
+
+    kind: ActorKind
+    actor_id: str
+    display_name: str
+    role: Role | None
+    merchant_id: str | None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "kind", as_enum(ActorKind, self.kind, "kind"))
+        if self.role is not None:
+            object.__setattr__(self, "role", as_enum(Role, self.role, "role"))
+        check_id("actor_id", self.actor_id)
+        _check_name("display_name", self.display_name)
+        if self.merchant_id is not None:
+            check_id("merchant_id", self.merchant_id)
+
+
+@dataclass(frozen=True)
+class Component:
+    kind: ComponentKind
+    recipient_kind: RecipientKind
+    recipient_ref: str | None
+    owner_team: str
+    amount_vnd: int
+    changes_books: bool
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "kind", as_enum(ComponentKind, self.kind, "kind"))
+        object.__setattr__(
+            self, "recipient_kind", as_enum(RecipientKind, self.recipient_kind, "recipient_kind")
+        )
+        if self.recipient_ref is not None:
+            check_text("recipient_ref", self.recipient_ref)
+        check_text("owner_team", self.owner_team)
+        if not isinstance(self.changes_books, bool):
+            raise InvalidInput("changes_books must be true or false")
+
+
+@dataclass(frozen=True)
+class NewProposal:
+    finding_ids: tuple[str, ...]
+    components: tuple[Component, ...]
+    action_amount_vnd: int
+    approvals_required: int
+    approval_rule: ApprovalRule
+    approval_rule_text: str
+    finding_snapshot: dict[str, object]
+    draft_vi: str
+    draft_en: str
+    source: ProposalSource
+    investigation_id: str | None = None
+    determination_subject: str | None = None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.finding_ids, str) or not isinstance(self.finding_ids, tuple | list):
+            raise InvalidInput("finding_ids must be a tuple or list of ids")
+        if not self.finding_ids:
+            raise InvalidInput("finding_ids is empty")
+        for finding_id in self.finding_ids:
+            check_id("finding_id", finding_id)
+        object.__setattr__(self, "finding_ids", tuple(self.finding_ids))
+        if not isinstance(self.components, tuple | list) or any(
+            not isinstance(c, Component) for c in self.components
+        ):
+            raise InvalidInput("components must be a tuple or list of Component")
+        object.__setattr__(self, "components", tuple(self.components))
+        object.__setattr__(
+            self, "approval_rule", as_enum(ApprovalRule, self.approval_rule, "approval_rule")
+        )
+        object.__setattr__(self, "source", as_enum(ProposalSource, self.source, "source"))
+        check_text("approval_rule_text", self.approval_rule_text)
+        check_text("draft_vi", self.draft_vi)
+        check_text("draft_en", self.draft_en)
+        if self.investigation_id is not None:
+            check_text("investigation_id", self.investigation_id)
+        if self.determination_subject is not None:
+            check_id("determination_subject", self.determination_subject)
+
+
+@dataclass(frozen=True)
+class Approval:
+    proposal_id: str
+    user_id: str
+    display_name: str
+    role: Role
+    decision: Decision
+    note: str | None
+    decided_at: datetime
+
+
+@dataclass(frozen=True)
+class Proposal:
+    proposal_id: str
+    merchant_id: str
+    state: ProposalState
+    finding_ids: tuple[str, ...]
+    components: tuple[Component, ...]
+    action_amount_vnd: int
+    changes_books: bool
+    approvals_required: int
+    approval_rule: ApprovalRule
+    approval_rule_text: str
+    finding_snapshot: dict[str, object]
+    finding_snapshot_hash: str
+    draft_vi: str
+    draft_en: str
+    source: ProposalSource
+    investigation_id: str | None
+    determination_subject: str | None
+    approvals: tuple[Approval, ...]
+    created_at: datetime
+    created_by_id: str
+
+
+@dataclass(frozen=True)
+class Determination:
+    determination_id: str
+    merchant_id: str
+    subject_id: str
+    question: str
+    answer: DeterminationAnswer
+    note: str
+    user_id: str
+    display_name: str
+    role: Role
+    recorded_at: datetime
+
+
+@dataclass(frozen=True)
+class Consent:
+    merchant_id: str
+    purpose: ConsentPurpose
+    status: ConsentStatus
+    user_id: str | None
+    display_name: str | None
+    text_version: str | None
+    recorded_at: datetime | None
+
+
+@dataclass(frozen=True)
+class AuditEvent:
+    sequence: int
+    occurred_at: datetime
+    actor_kind: ActorKind
+    actor_id: str
+    actor_display_name: str
+    actor_role: Role | None
+    merchant_id: str | None
+    event_type: AuditEventType
+    subject_type: SubjectType
+    subject_id: str
+    payload: dict[str, object]
+    previous_hash: str | None
+    hash: str
+
+
+@dataclass(frozen=True)
+class ChainHead:
+    """One event of the audit trail, written `<sequence>:<hash>`, to be recorded elsewhere.
+
+    A head recorded outside the database pins the trail up to that event: a later check given
+    it finds the event missing (the trail was cut) or changed (the trail was rewritten).
+    """
+
+    sequence: int
+    hash: str
+
+    def __post_init__(self) -> None:
+        if isinstance(self.sequence, bool) or not isinstance(self.sequence, int):
+            raise InvalidInput("a chain head's sequence must be an integer")
+        if not 1 <= self.sequence <= MAX_SEQUENCE:
+            raise InvalidInput(f"a chain head's sequence must be from 1 to {MAX_SEQUENCE}")
+        if not isinstance(self.hash, str) or not HASH_PATTERN.fullmatch(self.hash):
+            raise InvalidInput("a chain head's hash must be 64 lowercase hex characters")
+
+    def __str__(self) -> str:
+        return f"{self.sequence}:{self.hash}"
+
+    @classmethod
+    def parse(cls, text: str) -> "ChainHead":
+        """Read `<sequence>:<hash>` exactly as `str()` writes it; anything else is refused.
+
+        The pattern allows at most 19 digits, so the text is never converted to a huge number.
+        """
+        found = HEAD_PATTERN.fullmatch(text) if isinstance(text, str) else None
+        if found is None:
+            raise InvalidInput("a chain head is <sequence>:<hash> (64 lowercase hex characters)")
+        return cls(int(found[1]), found[2])
+
+
+@dataclass(frozen=True)
+class ExportPack:
+    proposal_id: str
+    merchant_id: str
+    state: ProposalState
+    finding_ids: tuple[str, ...]
+    components: tuple[Component, ...]
+    action_amount_vnd: int
+    draft_vi: str
+    draft_en: str
+    approvals: tuple[Approval, ...]
+    finding_snapshot_hash: str
+    exported_at: datetime
+    head: ChainHead
+    notice_vi: str = "Không có gì được gửi đi."
+    notice_en: str = "Nothing was sent."
+
+
+@dataclass(frozen=True)
+class ChainReport:
+    ok: bool
+    events_checked: int
+    first_bad_sequence: int | None
+    reason: str | None
+    head: ChainHead | None = None
