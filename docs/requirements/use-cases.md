@@ -7,6 +7,7 @@
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
 | State checked against | Commit `5fc8418` of `develop` |
+| BRD as corrected | The statements about BRD §2.5 and §3.2 step 9 (the actor table and the export use case) describe the BRD as corrected on 15 December 2026, which is later than that commit |
 
 ## Conventions
 
@@ -16,7 +17,7 @@
 |---|---|
 | Merchant owner | See all of the merchant's data, approve, reject, export, record determinations, grant and withdraw consent |
 | Merchant accountant | See all of the merchant's data, approve, reject, export, record determinations. The primary user |
-| Designated second approver | See proposals; approve, reject, export (as the workflow store allows; BRD §2.5 to be updated). Seeded for household businesses |
+| Designated second approver | See proposals; approve, reject, export (as the workflow store allows and BRD §2.5 states). Seeded for household businesses |
 | Bank staff | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
 | Agent | A system actor: creates investigations and drafts; has no route to approve, export or change anything |
 
@@ -481,7 +482,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Goal.** An approved action leaves the product as a document that a person sends or posts by hand; the product records the export and sends nothing.
 
-**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver. BRD §3.2 step 9 names the reconciliation accountant; the workflow store allows all three roles.
+**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver. BRD §3.2 step 9 names the reconciliation accountant as the usual actor; BRD §2.5 and the workflow store allow all three roles.
 
 **Trigger.** A proposal is `APPROVED`.
 
@@ -732,7 +733,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-35 | BR-26 | 5 Actions | RTM-29 | In part: built in the workflow store and the `mra audit verify` command (`test_ac8_the_command_reports_a_cut_tail_and_leaves_the_file_alone` for AC-3's exact line; `test_ac8_a_cut_tail_is_caught_only_with_the_recorded_head`; `test_ac8_a_deleted_middle_event_is_caught`, which checks that the break is caught at sequence 3 or 4 but not AC-4's exact line: that line is behaviour present, no test); the API's pack lacks the head (FS-07) |
 | US-36 | BR-23, BR-24 | 5 Actions | RTM-26 | In part: built in the workflow store; the API stub refuses AC-1 on sample data |
 | US-37 | BR-19, BR-31 | 8 Channel advice | RTM-19, RTM-37 | Planned (AI-07, FS-10) |
-| US-38 | BR-20, BR-21 | 8 Channel advice | RTM-20 to RTM-23 | Planned (AI-07, PD-09, FS-10) |
+| US-38 | BR-20, BR-21 | 8 Channel advice | RTM-20 to RTM-23 | In part: the VPBank terms table the block reads exists (`docs/business/vpbank-terms.csv`, with a status on every row); the loader, the block and its comparison are planned (AI-07, FS-10) |
 | US-39 | BR-21, BR-22 | 8 Channel advice | RTM-23, RTM-25 | Planned (AI-07) |
 | US-40 | BR-19 | 7 Analyze; 8 Channel advice | RTM-19 | Planned (FS-16, AI-07) |
 | US-41 | BR-27 | 9 Sharing and consent | RTM-30 | In part: AC-1 and AC-2 built in the workflow store; screen planned (FS-10) |
@@ -744,4 +745,4 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-47 | BR-37 | Every screen | RTM-61, RTM-C7 | Planned (ENG-02, test T18) |
 | US-48 | BR-37 | 4 Case | RTM-C4 | Planned (AI-05, AI-06) |
 
-Totals: 48 stories in 11 use cases. Built: 5 (US-01 to US-04, US-45); in part: 28; planned: 15.
+Totals: 48 stories in 11 use cases. Built: 5 (US-01 to US-04, US-45); in part: 29; planned: 14.
