@@ -637,7 +637,7 @@ Never cut: the four situations and the edge case, both merchant views with the V
 |---|---|---|
 | No model API key in time | A submission with no live AI loses most of the "meaningful AI" credit | The journey runs fully in rules-only mode; obtaining the key is a team action, not a fallback to rely on (Proposal §13) |
 | The agent disagrees with the rule engine often | Lower confidence in the AI layer | Read disagreements by cause and fix the tool, prompt or rule, capped at two days; agreement below 90% on the first full pass triggers this review; if still low, report the measured number as it is (Architecture §12) |
-| Money still due inside its payout window is given an action | Money in transit presented as a loss | The checker rejects it; any count above zero in the evaluation blocks the prompt's release (Architecture §12) |
+| Money still due inside its payout window is given an action that chases it | Money in transit presented as a loss | The checker rejects it; any count above zero in the evaluation blocks the prompt's release (Architecture §12) |
 | A late clarification changes a rule | Figures change | Every rule is one parameter with a test: change it, re-run the checks, regenerate the figures (Proposal §13) |
 | A number in a document differs from the code | Marks lost for inconsistency | Every document copies its numbers from the generated figures file (Proposal §14) |
 | Buyer personal data reaches the video | Breach of Case §6.4 | Masked by construction with no unmask switch; recorded from a fresh demo reset (Architecture §12) |
