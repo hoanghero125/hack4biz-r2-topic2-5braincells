@@ -219,7 +219,8 @@ SECRET_PATTERN = re.compile(
 
 # The scan reads every file git tracks. A file of these kinds is not UTF-8 text, so it is read as
 # bytes (every byte kept, so that a key written in it in plain letters is found); an .xlsx file is
-# a zip archive, so each of its parts is read as bytes. Each kind has its reason.
+# a zip archive (so is a .docx or .pptx file), so each of its parts is read as bytes. Each kind has
+# its reason.
 READ_AS_BYTES = {
     ".png": "an image, not UTF-8 text",
     ".jpg": "an image, not UTF-8 text",
@@ -233,7 +234,10 @@ READ_AS_BYTES = {
     ".otf": "a font, not UTF-8 text",
     ".pdf": "a document in a binary format, not UTF-8 text",
     ".xlsx": "a zip archive of XML parts: read part by part",
+    ".docx": "a zip archive of XML parts: read part by part",
+    ".pptx": "a zip archive of XML parts: read part by part",
 }
+READ_PART_BY_PART = (".xlsx", ".docx", ".pptx")
 
 
 def tracked_files(root: Path) -> list[str]:
@@ -252,10 +256,11 @@ def scanned_files(root: Path, files: list[str]) -> list[str]:
 
 def texts_of(root: Path, name: str) -> list[str] | None:
     """What to search in a file: its text, or for a kind read as bytes, its bytes (one string per
-    zip part for an .xlsx file). None for a file that is not UTF-8 and not of such a kind."""
+    zip part for an .xlsx, .docx or .pptx file). None for a file that is not UTF-8 and not of such
+    a kind."""
     raw = (root / name).read_bytes()
     suffix = Path(name).suffix.lower()
-    if suffix == ".xlsx":
+    if suffix in READ_PART_BY_PART:
         try:
             with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                 return [archive.read(part).decode("latin-1") for part in archive.namelist()]
@@ -413,6 +418,34 @@ def test_ac15_a_workbook_without_a_key_is_not_a_hit_and_one_that_is_not_a_zip_is
     assert secret_hits(tmp_path, ["clean.xlsx", "broken.xlsx"]) == ["broken.xlsx"]
 
 
+ARCHIVE_PARTS = {
+    ".docx": "word/document.xml",
+    ".pptx": "ppt/slides/slide1.xml",
+}
+
+
+@pytest.mark.parametrize("suffix", sorted(ARCHIVE_PARTS))
+def test_ac15_a_key_in_one_part_of_a_document_or_a_deck_is_found_although_it_is_compressed(
+    tmp_path: Path, suffix: str
+) -> None:
+    name = f"file{suffix}"
+    workbook(
+        tmp_path / name,
+        {"[Content_Types].xml": "<Types/>", ARCHIVE_PARTS[suffix]: f"<t>{fake_key()}</t>"},
+    )
+    assert fake_key().encode() not in (tmp_path / name).read_bytes()  # packed away
+    assert secret_hits(tmp_path, [name]) == [name]
+
+
+@pytest.mark.parametrize("suffix", sorted(ARCHIVE_PARTS))
+def test_ac15_a_clean_document_or_deck_is_not_a_hit_and_one_that_is_not_a_zip_is_read_as_bytes(
+    tmp_path: Path, suffix: str
+) -> None:
+    workbook(tmp_path / f"clean{suffix}", {ARCHIVE_PARTS[suffix]: "<t>nothing</t>"})
+    (tmp_path / f"broken{suffix}").write_bytes(b"not a zip " + fake_key().encode())
+    assert secret_hits(tmp_path, [f"clean{suffix}", f"broken{suffix}"]) == [f"broken{suffix}"]
+
+
 def test_ac15_a_file_that_is_not_text_and_not_a_kind_read_as_bytes_is_reported(
     tmp_path: Path,
 ) -> None:
@@ -476,6 +509,10 @@ def test_ac15_no_tracked_file_is_left_unread_and_the_binary_ones_are_read_as_byt
     assert [n for n in scanned if texts_of(ROOT, n) is None] == []
     workbooks = [n for n in binary if n.endswith(".xlsx")]
     assert all(len(texts_of(ROOT, n) or []) > 1 for n in workbooks), "a workbook has several parts"
+    for suffix in (".docx", ".pptx"):
+        archives = [n for n in binary if n.endswith(suffix)]
+        assert archives, suffix
+        assert all(len(texts_of(ROOT, n) or []) > 1 for n in archives), "an archive has parts"
 
 
 def test_ac15_no_secret_in_the_tracked_files() -> None:

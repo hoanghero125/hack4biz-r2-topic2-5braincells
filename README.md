@@ -236,7 +236,7 @@ For every merchant of the data package it runs the rules and the action policy a
 
 ## Testing
 
-Run the commands under [Checks](#checks). On this tree, without the data package, backend 3585 passed and 304 skipped, front end 323 passed; with it, backend 3889 passed. The skipped tests are those that need the organisers' data, and each skips with a notice.
+Run the commands under [Checks](#checks). On this tree, without the data package, backend 4280 passed and 306 skipped, front end 323 passed; with it, backend 4586 passed. The skipped tests are those that need the organisers' data, and each skips with a notice.
 
 **What the suites cover**
 
