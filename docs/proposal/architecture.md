@@ -212,14 +212,14 @@ def record_determination_and_propose(merchant_id: str, subject_id: str, question
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `proposals` | id, merchant, state, action components (kind, recipient, owner team, amount, changes-books flag), action amount, changes-books flag, required approvals with the rule and its text, finding snapshot and its hash, draft (vi, en), source, determination subject, created by and at, exported at | The findings it covers are in `proposal_findings` |
+| `proposals` | id, merchant, state, action components (kind, recipient, owner team, amount, changes-books flag), action amount, changes-books flag, required approvals with the rule and its text, finding snapshot and its hash, draft (vi, en), source, investigation id, determination subject, created by and at, exported at | The findings it covers are in `proposal_findings` |
 | `proposal_findings` | proposal, finding id, position | The findings of a proposal in the order given; a row cannot be changed or deleted |
 | `approvals` | proposal, user, display name, role, decision, note, time | Unique on (proposal, user); a row cannot be changed or deleted |
 | `determinations` | merchant, subject, question, answer, user, display name, role, note, time | A person's recorded answer where the evidence conflicts or the agent disagrees; unique on (merchant, subject); a row cannot be changed or deleted |
 | `consents` | merchant, purpose, status, user, display name, role, text version, time | Section 5.4; a row cannot be changed or deleted |
 | `audit_events` | sequence, time, actor, merchant, event type, subject, payload JSON, previous hash, hash | Append-only, section 5.3 |
 
-The store has no table of users. The demo users are generated from the data package when the API starts: an owner for every merchant, an accountant for a company or a designated second approver for a household business, and one bank staff user. Each merchant user is named by its role and the merchant code (for example `Owner MCH-001`) and the bank user is `Bank staff`, with no trade name and no invented person; where two users would share a name, the user id is added to both.
+The store has no table of users. With the data package set, the demo users are generated from it when the API starts (without it they are the sample users): an owner for every merchant, an accountant for a company or a designated second approver for a household business, and one bank staff user. Each merchant user is named by its role and the merchant code (for example `Owner MCH-001`) and the bank user is `Bank staff`, with no trade name and no invented person; where two users would share a name, the user id is added to both.
 
 ### 2.4 Tenant isolation, by construction
 
@@ -760,7 +760,7 @@ Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recompute
 | `BANK_ADVISORY` | Merchant owner | Bank staff opening this merchant at all: summary measures, recommendation, the VPBank comparison. Without it the route returns `403 CONSENT_REQUIRED` |
 | `FINANCING_PRECHECK` | Merchant owner | The "verified revenue statement" (period, sales credits verified against payouts, money on the way, open differences) being prepared for a financing conversation. Lending itself is outside the MVP; the gate and the record are in it |
 
-The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. The gate is one function, `has_active_consent`, called by the bank dependency (`get_bank_merchant`) and the bank list, so there is one place to test; `get_merchant` does not check consent. Where it appears in the journey: on the recommendation page, the button "Ask VPBank for a quote with my verified figures" opens the consent step.
+The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. In engine mode the gate is one function, `has_active_consent`, called by the bank dependency (`get_bank_merchant`) and the bank list, so there is one place to test (in sample mode the dependency reads the sample merchant's consent flag); `get_merchant` does not check consent. Where it appears in the journey: on the recommendation page, the button "Ask VPBank for a quote with my verified figures" opens the consent step.
 
 ### 5.5 Reference dates
 
@@ -941,7 +941,7 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | `GET /api/reference/root-causes`, `GET /api/reference/rules` | | The catalogue; the parameter table with sources | |
 | `POST /api/merchants/{merchantId}/questions` (outside the plan; not built) | `{question, locale}` | An answer with references resolved | 422 |
 
-The live re-run from the screen is cut; the investigation tab reads the stored investigation. There is no route that starts an investigation. In engine mode `GET /api/meta` says in its `availability` part by part what is real: the orders, findings, proposals, consents, audit events and cause catalogue answer from the engine, the action policy and the store, and the overview, measures, recommendation, investigation read and bank summary answer `501 NOT_AVAILABLE_YET`. In sample mode the routes read invented content, and the five writes (consent, determination, approval, export and regeneration) answer `501 NOT_AVAILABLE_YET`, change nothing and report `writesStored` as false.
+The live re-run from the screen is cut; the investigation tab reads the stored investigation. There is no route that starts an investigation. In engine mode `GET /api/meta` says in its `availability` part by part what is real: the orders, findings, proposals, consents, audit events and cause catalogue answer from the engine, the action policy and the store, and the overview, measures, recommendation, investigation read and bank summary answer `501 NOT_AVAILABLE_YET`. In sample mode the routes read invented content, and the five writes (consent, determination, approval, export and regeneration) answer `501 NOT_AVAILABLE_YET` and change nothing, and `GET /api/meta` reports `writesStored` as false.
 
 ### 8.3 Screens
 
