@@ -111,7 +111,7 @@ Design D, with the upper model open to one step down.
 | Every one of the 467 evaluation cases on each of the three models, once | about USD 64 | Agreement with the rule engine per cause and per model; cost and time per case |
 | The routed result, assembled from the stored runs of that comparison | nothing more | How often a routine case would be run again; whether routing matches all-Opus agreement. A real routed pass, about USD 10, runs on the release commit |
 
-A cause stays on the small model only if, on that cause, three things hold: the small model agrees with the rule engine as often as `claude-opus-5-5` does, or within one case of it; it gives no waiting order an action; and its answers pass the checker as often. Each cause rests on 15 to 30 cases from one run, so a difference of one case is treated as noise, and a larger difference moves the cause to the upper model. The routing table is configuration, so this changes no code.
+A cause stays on the small model only if, on that cause, three things hold: the small model agrees with the rule engine as often as `claude-opus-5-5` does, or within one case of it; it gives no in-window order a component that chases money and no order whose decision is a wait any component other than `WAIT`; and its answers pass the checker as often. Each cause rests on 15 to 30 cases from one run, so a difference of one case is treated as noise, and a larger difference moves the cause to the upper model. The routing table is configuration, so this changes no code.
 
 The build itself is estimated at USD 140 with these runs included, against USD 287 for the first design (I6). About USD 30 of that is a reserve for repeating the routed pass if the prompt changes after the comparison.
 

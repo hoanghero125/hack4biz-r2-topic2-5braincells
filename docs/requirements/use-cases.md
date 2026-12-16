@@ -3,10 +3,11 @@
 | Item | Detail |
 |---|---|
 | Version | 1, draft for review |
-| Date | 15 December 2026 |
+| Date | 16 December 2026 |
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
 | State checked against | Commit `5fc8418` of `develop` |
+| Action policy as of | 16 December 2026, commit `17b99b3` of `develop`: the status of US-16, US-18, US-19, US-22, US-25, US-31 and US-46, and the totals under the status table, describe that tree, which is later than commit `5fc8418` |
 | BRD as corrected | The statements about BRD §2.5 and §3.2 step 9 (the actor table and the export use case) describe the BRD as corrected on 15 December 2026, which is later than that commit |
 
 ## Conventions
@@ -444,7 +445,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Exception flows.**
 
-- E1. The agent proposes an action other than `WAIT`, or a cause other than in-transit, for money still due inside its window: the checker rejects the output under rule C4.
+- E1. The agent proposes a component that chases money for money still due inside its window: the checker rejects the output under rule C4. It proposes any other component than `WAIT` for an order whose decision is a wait: the checker rejects the output under rule C5 Action policy, since the wait's policy allows only `WAIT`.
 - E2. The agent's text uses words for a loss on an in-window case: the text is replaced by the rules-only draft under rule C11.
 
 **What the product never does.** It never proposes a claim, a refund or a book correction for money still due inside its window, never asks for an approval for it, never calls it a loss, and never counts it in any rate (due orders exclude in-transit orders, rule R-37).
@@ -711,22 +712,22 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-13 | BR-36 | 4 Case, pair view | RTM-39 | In part: finding built and tested; pair view planned (FS-06) |
 | US-14 | BR-36 | 4 Case | RTM-39 | In part: AC-1 and AC-2 built in the workflow store; AC-3 planned (AI-04) |
 | US-15 | BR-36 | 4 Case | RTM-39 | In part: AC-1 and AC-2 built in the workflow store; the API route answers sample state and its contract lacks `ROLE_NOT_ALLOWED` (FS-07); AC-3: behaviour present, no test (a test sending this request as bank staff belongs to FS-07) |
-| US-16 | BR-36, BR-25 | 4 Case | RTM-39, RTM-28 | In part: AC-1, AC-3 and AC-4 built in the workflow store; the two-approval count of AC-2 waits for the action policy (FS-19) |
+| US-16 | BR-36, BR-25 | 4 Case | RTM-39, RTM-28 | In part: AC-1, AC-3 and AC-4 built in the workflow store; the two-approval count of AC-2 is computed in the rule engine's action policy and no route uses it yet (FS-07) |
 | US-17 | BR-35 | 4 Case, Summary | RTM-C4 | Planned (AI-05, AI-06, FS-07) |
-| US-18 | BR-14, BR-24 | 5 Actions | RTM-14, RTM-27, RTM-33 | In part: one-approval path built in the workflow store; proposal, screen and route planned (FS-19, FS-07) |
-| US-19 | BR-16, BR-25 | 5 Actions | RTM-16, RTM-28 | In part: AC-4 built in the workflow store; AC-1 to AC-3 planned (FS-19, test T13) |
+| US-18 | BR-14, BR-24 | 5 Actions | RTM-14, RTM-27, RTM-33 | In part: one-approval path built in the workflow store; the rule engine decides the claim, its one approval and the missing statutory clock (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_1_a_claim_to_the_carrier_with_one_approver`, needs the data package); proposal, screen and route planned (FS-06, FS-07) |
+| US-19 | BR-16, BR-25 | 5 Actions | RTM-16, RTM-28 | In part: AC-4 built in the workflow store; AC-1 to AC-3 built in the rule engine (`backend/tests/core/test_ac_policy_approval.py`: `test_ac5_the_number_of_approvals_and_the_rule`); the route that creates the proposal from it (FS-07) and test T13 are planned |
 | US-20 | BR-24 | 5 Actions | RTM-27 | In part: built in the workflow store; route planned (FS-07) |
 | US-21 | BR-23, BR-24 | 5 Actions | RTM-26, RTM-27 | In part: AC-2 built in the workflow store; AC-1: behaviour present, no test (a test sending this request as bank staff belongs to FS-07) |
-| US-22 | BR-18, BR-25, BR-38 | 5 Actions; 4 Case | RTM-18, RTM-28, RTM-34 | In part: AC-1 built and tested; AC-2 to AC-4 planned (FS-19, FS-06) |
+| US-22 | BR-18, BR-25, BR-38 | 5 Actions; 4 Case | RTM-18, RTM-28, RTM-34 | In part: AC-1 built and tested; the refund, book entry, two approvals and clock date of AC-3 and AC-4 are decided in the rule engine (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_2_a_refund_and_a_book_entry_with_two_approvers`, needs the data package), with no route or screen yet (FS-07, FS-06); the queue order of AC-2 is planned (FS-06) |
 | US-23 | BR-25 | 5 Actions | RTM-28 | In part: built in the workflow store; route and screen planned (FS-07) |
 | US-24 | BR-25 | 5 Actions | RTM-28, RTM-36 | In part: built in the workflow store; the API stub still answers `403 NOT_AN_APPROVER` (FS-07) |
-| US-25 | BR-17, BR-25 | 4 Case; 5 Actions | RTM-17, RTM-36 | Planned (FS-19, FS-06) |
+| US-25 | BR-17, BR-25 | 4 Case; 5 Actions | RTM-17, RTM-36 | In part: the rule engine decides the book correction with its journal lines (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_4_a_book_correction_and_no_claim_to_the_provider`, needs the data package); the screen and route are planned (FS-06, FS-07) |
 | US-26 | BR-25 | 5 Actions | RTM-28 | Planned (FS-07) |
 | US-27 | BR-24, BR-26 | 5 Actions | RTM-27 | In part: the workflow store refuses a missing reason; the API stub accepts one (FS-07) |
 | US-28 | BR-26 | 5 Actions; 4 Case, History | RTM-29 | In part: stored as typed in the workflow store; History tab and form planned (FS-07) |
 | US-29 | BR-24 | 5 Actions | RTM-27 | In part: built in the workflow store; the API stub answers `ALREADY_DECIDED` to anyone on a decided proposal (FS-07) |
 | US-30 | BR-11, BR-33 | 6 Watching | RTM-35, RTM-44 | In part: AC-1 and AC-3 built and tested; Watching screen planned (FS-06) |
-| US-31 | BR-03, BR-14, BR-33 | 6 Watching; 7 Analyze | RTM-03, RTM-14, RTM-35, RTM-44 | Planned (FS-19, FS-06, FS-16) |
+| US-31 | BR-03, BR-14, BR-33 | 6 Watching; 7 Analyze | RTM-03, RTM-14, RTM-35, RTM-44 | In part: AC-1 built in the rule engine (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_3_no_action_wait_and_look_again_on_4_december`, needs the data package); AC-2 planned (FS-06); AC-3 planned (FS-16) |
 | US-32 | BR-33, BR-35 | 4 Case | RTM-35, RTM-C1 | Planned (AI-04) |
 | US-33 | BR-11 | 6 Watching; 4 Case | RTM-11, RTM-44 | In part: built and tested in the rule engine (`backend/tests/core/test_ac_causes_window.py`: `test_money_above_what_is_owed_inside_the_window_is_excess_at_once`, `test_a_short_payout_inside_the_window_is_in_transit_for_the_part_still_due`, `test_a_short_payout_inside_the_window_with_another_finding_keeps_both`, `test_an_order_paid_in_full_inside_its_window_is_matched`, `test_money_above_what_is_owed_outside_the_window_is_excess`, `test_a_short_payout_outside_the_window_is_a_loss`); screens 6 and 4 planned (FS-06) |
 | US-34 | BR-17, BR-23 | 5 Actions | RTM-17, RTM-26 | In part: built in the workflow store, whose pack lacks journal lines, reference dates and evidence ids; route and screen planned (FS-07) |
@@ -741,8 +742,8 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-43 | BR-27 | `/bank`; 10 Bank view | RTM-30 | In part: AC-1's page is built (`apiBank.test.tsx`, on a fixture list); its engine-mode half (the empty list for bank staff with the data package loaded) is behaviour present, no test (`get_visible_merchants` is code, not a test; FS-07). AC-2 built (`test_ac4_a_merchant_that_has_not_consented_is_403_consent_required` on sample data; `test_ac7_no_merchant_has_granted_consent`, which needs the data package). AC-3 and AC-4 planned: with the data package set, the owner's `POST …/consents` answers `201` with `GRANTED` but stores nothing (sample state), so the bank summary stays `403 CONSENT_REQUIRED` (FS-07, FS-10; rtm.md section 3, point 18) |
 | US-44 | BR-27 | 9 Sharing and consent | RTM-30 | In part: independent purposes built in the workflow store; the statement is planned |
 | US-45 | BR-37 | 1 Sign-in; every screen | RTM-61, RTM-C7 | Built (`shell.test.tsx`, "AC-2 the AI banner says the assistant is not available when GET /api/meta says so") |
-| US-46 | BR-37 | 4 Case | RTM-61, RTM-C4 | Planned (FS-19, FS-06) |
+| US-46 | BR-37 | 4 Case | RTM-61, RTM-C4 | Planned (the rules-only stand-in of the agent package, architecture §11.1 item 8; FS-06) |
 | US-47 | BR-37 | Every screen | RTM-61, RTM-C7 | Planned (ENG-02, test T18) |
 | US-48 | BR-37 | 4 Case | RTM-C4 | Planned (AI-05, AI-06) |
 
-Totals: 48 stories in 11 use cases. Built: 5 (US-01 to US-04, US-45); in part: 29; planned: 14.
+Totals: 48 stories in 11 use cases. Built: 5 (US-01 to US-04, US-45); in part: 31; planned: 12.
