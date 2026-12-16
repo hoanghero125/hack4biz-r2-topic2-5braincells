@@ -1,6 +1,6 @@
 # Tóm tắt đề xuất giải pháp
 
-Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Cập nhật ngày 15/12/2026: kỹ sư fullstack nhận thêm bộ quy tắc tính toán, việc xây dựng đi theo từng tình huống demo, BRD bắt đầu từ một bản nháp đầy đủ và nhóm khách hàng đã thống nhất có ghi chú nghiên cứu thị trường riêng (ghi chú 11). Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](tien-ve-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm). Engine Phụ lục A đã xây xong; phần còn lại đang được xây dựng.
+Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Cập nhật ngày 15/12/2026: kỹ sư fullstack nhận thêm bộ quy tắc tính toán, việc xây dựng đi theo từng tình huống demo, BRD bắt đầu từ một bản nháp đầy đủ và nhóm khách hàng đã thống nhất có ghi chú nghiên cứu thị trường riêng (ghi chú 11). Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](revia-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm). Engine Phụ lục A đã xây xong; phần còn lại đang được xây dựng.
 
 ## Chúng ta xây dựng gì
 

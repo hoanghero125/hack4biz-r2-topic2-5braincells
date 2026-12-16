@@ -1,6 +1,6 @@
 # Architecture: AI Merchant Revenue Assurance Agent (MVP)
 
-Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product is named REVIA, short for Revenue Intelligence Assistant, decided 17 December 2026). Updated 15 December 2026: the deterministic engine moves to engineer A, the build goes situation by situation, a refusal code for a role that may not act is added, and a rejection carries a reason. The customer, the user and the plan's dates follow the team's product proposal ([`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md)).
+Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product is named REVIA, short for Revenue Intelligence Assistant, decided 17 December 2026). Updated 15 December 2026: the deterministic engine moves to engineer A, the build goes situation by situation, a refusal code for a role that may not act is added, and a rejection carries a reason. The customer, the user and the plan's dates follow the team's product proposal ([`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md)).
 Submission deadline: 23:59, 23 December 2026 (Vietnam time).
 
 This is the full design that section 11 of the [solution proposal](proposal.md) summarises. The product decisions (the focus, the role of the AI, the protections, the demonstration situations) are made in the proposal. This document says how the product is put together.
