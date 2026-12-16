@@ -36,7 +36,7 @@ Toàn bộ các việc (57 việc tính đến 15/12) nằm trong một tệp: [
 | 5 | Đặt mục tiêu tuần 1 (câu chữ ở mục 6) | PM | Tab Việc → khung Mục tiêu → "Đặt mục tiêu" |
 | 6 | Kết nối repo GitHub của nhóm với Space | Kỹ sư fullstack | Cài đặt → GitHub → "Kết nối GitHub" |
 
-Câu giới thiệu gợi ý: "5 braincells xây dựng Tiền Về, một AI agent giúp các doanh nghiệp bán lẻ đa kênh quy mô nhỏ và vừa (SME) biết tiền từng đơn đã về đủ chưa, vì sao lệch và cần làm gì, cho Hack4Biz Vòng 2, Chủ đề 2 (VPBank)."
+Câu giới thiệu gợi ý: "5 braincells xây dựng REVIA, một AI agent giúp các doanh nghiệp bán lẻ đa kênh quy mô nhỏ và vừa (SME) biết tiền từng đơn đã về đủ chưa, vì sao lệch và cần làm gì, cho Hack4Biz Vòng 2, Chủ đề 2 (VPBank)."
 
 Ô "Tính vào mục tiêu tuần này" của mỗi việc bị khóa khi tuần chưa có mục tiêu. Sau bước 5, mỗi người mở các việc có hạn trong tuần của mình và đánh dấu ô đó.
 

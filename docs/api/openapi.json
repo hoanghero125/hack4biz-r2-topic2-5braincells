@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Merchant revenue assurance API",
+    "title": "REVIA API",
     "version": "1.0.0"
   },
   "paths": {

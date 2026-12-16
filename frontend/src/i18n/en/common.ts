@@ -1,7 +1,7 @@
 import type { common as vi } from '../vi/common'
 
 export const common: typeof vi = {
-  appName: 'Tiền Về',
+  appName: 'REVIA',
   retry: 'Try again',
   emptyValue: '–',
   language: {
