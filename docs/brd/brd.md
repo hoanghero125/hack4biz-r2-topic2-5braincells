@@ -9,7 +9,7 @@
 | Date | 15 December 2026 |
 | Case sponsor | VPBank |
 | Submission deadline | 23:59, 23 December 2026 (Case §9) |
-| Product name | Not yet agreed. This document says "the product" or "the solution" |
+| Product name | REVIA, short for Revenue Intelligence Assistant (decided 17 December 2026). This document says "the product" or "the solution" |
 
 **Who reviews which section**
 
@@ -929,7 +929,7 @@ All were accessed on 15 December 2026. Titles are as recorded in the source list
 
 | # | Point | Who decides | Status for this round |
 |---|---|---|---|
-| C15 | Product name: not yet agreed | The whole team | Open |
+| C15 | Product name: REVIA, short for Revenue Intelligence Assistant | The product owner, 17 December 2026 | Settled |
 | C16 | Definitions of the single features F01 to F16, and confirmation of the feature group given to each requirement in section 4 (in particular the Analyze measures and consent, placed under channel analysis) | Business analyst | Open |
 | C17 | The transfer-matching window in R-15 is 0 to 3 days (parameter `transfer_match_window_days` in `backend/src/mra/core/params.py`; Proposal §8 said 0 to 2 days) | Business analyst with the AI and data engineer | Settled in the build |
 | C18 | The full precedence order of root causes is the one listed in R-20 (parameter `primary_precedence`, all 21 cause codes, in `backend/src/mra/core/params.py`) | AI and data engineer, recorded by the business analyst | Settled in the build |

@@ -1,12 +1,12 @@
-# Proposal: Tiền Về, an AI revenue assurance agent for multi-channel SME retailers
+# Proposal: REVIA, an AI revenue assurance agent for multi-channel SME retailers
 
 Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Version 2, 14 December 2026 (version 1: 10 December 2026). Updated 15 December 2026: the deterministic engine moves to the fullstack engineer, the build goes situation by situation, the BRD starts from a full draft, and the market evidence for the agreed customer is in research note 11. Corrected in place on 15 December 2026: the team's name in this line, and the survey in section 4, which is of 435 Australian SME decision-makers.
 
-Tiền Về: an AI-powered collection assurance service for multi-channel SME retailers.
+REVIA: an AI-powered collection assurance service for multi-channel SME retailers.
 
 The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. How each part is built is still to be settled by the team. It is in Vietnamese in [`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
 
-Working product name: **Tiền Về** ("has the money come in?"), the question every seller asks. The name is temporary and has not been agreed.
+Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17 December 2026.
 
 ## How to read this
 
@@ -608,7 +608,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | Merchant's own refund target | 7 days, labelled as ours | No target |
 | Second approver for a household business | A second person the owner names | The bank; or one approver |
 | Buyer names on screen | Always masked | An unmask switch |
-| Product name | Tiền Về, as a working name. Not yet agreed | Any other |
+| Product name | REVIA, short for Revenue Intelligence Assistant (decided 17 December 2026) | Any other |
 | D-23. Who builds the deterministic engine (14 December) | The fullstack engineer: matching, evidence, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini data set. The AI and data engineer keeps the checker, the agent, the evaluation, the channel recommendation and the prompt document | Keep the split and accept the risk; pair on every item |
 | D-24. Order of building (14 December) | Situation by situation: the four situations and the edge case without AI by the end of 17 December, with AI by the end of 18 December; every order and cause on 18 and 19 December | Finish each layer for every order before joining them |
 | D-25. How the BRD is produced (14 December) | From a full draft written from the proposal, the design and the research notes; the business analyst and the product owner review and finish it section by section | Each section written from blank by its owner |
@@ -623,7 +623,7 @@ Replies to help questions on the platform send no notification, so someone must 
 
 | No. | What | Who |
 |---|---|---|
-| 1 | **Review this proposal.** The team agreed the product idea on 14 December. The name, and how each part is built, are still to be agreed; the repository owner confirms the plan and the design | The whole team; the repository owner |
+| 1 | **Review this proposal.** The team agreed the product idea on 14 December. How each part is built is still to be agreed; the repository owner confirms the plan and the design | The whole team; the repository owner |
 | 2 | **Add the collaborators to the repository,** so every member can read these documents and open pull requests | Fullstack engineer, as repository owner |
 | 3 | **Connect the BuildToLaunch Space to the repository.** Done on 14 December | Fullstack engineer |
 | 4 | **An Anthropic API key with about USD 150 of credit.** In place since 14 December | Fullstack engineer |
