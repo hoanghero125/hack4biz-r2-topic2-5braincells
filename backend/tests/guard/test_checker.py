@@ -41,6 +41,7 @@ from mra.core.policy import (
     decide,
 )
 from mra.core.records import OrderId
+from mra.core.tie import Tie
 from mra.guard.checker import (
     Agreement,
     CheckDisposition,
@@ -56,7 +57,8 @@ class _FakeClient:
     def __init__(self, responses: Sequence[dict[str, Any]]) -> None:
         self._responses = list(responses)
 
-    def create_message(self, _request: dict[str, Any]) -> dict[str, Any]:
+    def create_message(self, request: dict[str, Any]) -> dict[str, Any]:
+        del request
         return self._responses.pop(0)
 
 
@@ -285,7 +287,7 @@ def test_c6_secondary_forbids_customer_contact_and_c7_replaces_owner() -> None:
         evidence=(),
         explanatory_amount_vnd=None,
         book_gap_vnd=None,
-        tie=None,
+        tie=Tie.STRUCTURAL,
         always_review=False,
     )
     a_with_sec = replace(a, findings=(*a.findings, extra_finding))
