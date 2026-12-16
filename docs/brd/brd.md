@@ -598,6 +598,7 @@ This round delivers a working MVP on the organisers' data package and the eleven
 | A mobile app | A simple web UI meets the case (Case §6.1) |
 | Report and tax (stage 8 of Case Appendix C) | The case places it in the roadmap |
 | An e-invoice deadline rule | No dated source for a deadline (R-17) |
+| Proposing a provision for a disputed card chargeback | The catalogue's default action for a chargeback includes setting aside a provision for the amount taken, but the package's chart of accounts has no provision account and the product's proposed entries use only the accounts of that chart. The proposed entry books the dispute handling charge as an expense and holds the rest of the debit as a receivable while the dispute is open; a provision, where the merchant's policy calls for one, is an entry the merchant makes outside the product (Architecture §3.2, §4.7; `_chargeback_entry` in `backend/src/mra/core/policy_journal.py`) |
 
 ### 6.3 Only if time is left
 
