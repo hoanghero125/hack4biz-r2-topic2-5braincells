@@ -451,17 +451,14 @@ def check(
     expected_owner = _expected_owner(decision)
     if expected_owner is not None and parsed.proposed_action.owner_team != expected_owner:
         owner_replaced = expected_owner
-        corrected_action = parsed.proposed_action.model_copy(
-            update={"owner_team": expected_owner}
-        )
+        corrected_action = parsed.proposed_action.model_copy(update={"owner_team": expected_owner})
         corrected_result = parsed.model_copy(update={"proposed_action": corrected_action})
         issues.append(
             CheckIssue(
                 rule="C7",
                 severity=CheckSeverity.WARNING,
                 message=(
-                    f"Owner {parsed.proposed_action.owner_team!r} replaced with "
-                    f"{expected_owner!r}."
+                    f"Owner {parsed.proposed_action.owner_team!r} replaced with {expected_owner!r}."
                 ),
                 field="proposed_action.owner_team",
             )
