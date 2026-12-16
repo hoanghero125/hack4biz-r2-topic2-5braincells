@@ -120,7 +120,7 @@ export MRA_DATA_DIR="$PWD/assignment/dataset/ai-merchant-revenue-assurance"
 `.npmrc` silences npm's own messages so that `npm run check` prints its result first. Add `--loglevel=notice` to see them.
 
 ```bash
-npm run lint                    # ruff check, ruff format check, mypy, ESLint and the TypeScript check
+npm run lint                    # ruff check, ruff format check, mypy (all without their caches), ESLint and the TypeScript check
 env -u MRA_DATA_DIR npm test    # pytest over backend/tests, then Vitest over the web app; data tests skip with a notice
 MRA_DATA_DIR=<absolute path to the package folder> npm test   # the same with the data package: nothing skips
 npm run check                   # with the data package: the practice-set gate
@@ -200,7 +200,7 @@ Set `MRA_DATA_DIR` before `npm run dev:api` to see real orders.
 
 The engine-mode smoke above needs an absolute `MRA_DATA_DIR`, because the smoke starts the API from `frontend/`.
 
-`test:layout` and `test:smoke` drive headless Chromium and need the Playwright Chromium build: `npx playwright install chromium` in `frontend/`, or `npx playwright install --with-deps chromium` on a fresh Linux machine, which is what CI runs. Both start their own servers on port 5173 (`test:smoke` also on 8000) and fail if the port is taken, so free the ports first. `test:smoke` runs against the engine when `MRA_DATA_DIR` is set (give it `MRA_DB_PATH` too, so that it does not touch `var/`); CI runs it in sample mode because CI has no data; with `MRA_DATA_DIR` set to `backend/tests/fixtures/mini` it runs in engine mode without the organisers' data. It signs in as a merchant user and as a bank user, and fails on any answer of 4xx or 5xx except the `401` the visitor's session check returns. In engine mode, on a fresh database, the bank page must show its empty list.
+`test:layout` and `test:smoke` drive headless Chromium and need the Playwright Chromium build: `npx playwright install chromium` in `frontend/`, or `npx playwright install --with-deps chromium` on a fresh Linux machine, which is what CI runs. Both start their own servers on port 5173 (`test:smoke` also on 8000) and fail if the port is taken, so free the ports first. `test:smoke` runs against the engine when `MRA_DATA_DIR` is set (give it `MRA_DB_PATH` too, so that it does not touch `var/`); CI runs it in both modes: in sample mode, and in engine mode with `MRA_DATA_DIR` set to `backend/tests/fixtures/mini`, which needs no organisers' data. It signs in as a merchant user and as a bank user, and fails on any answer of 4xx or 5xx except the `401` the visitor's session check returns. In engine mode, on a fresh database, the bank page must show its empty list.
 
 ## Verify the audit trail
 

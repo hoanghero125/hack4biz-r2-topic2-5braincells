@@ -8,11 +8,11 @@ chargeback, the chart of accounts has no such account, so the draft describes th
 booked.
 """
 
-import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
+from mra.core.identifier_rule import TOKEN
 from mra.core.policy_table import (
     Action,
     ApprovalRule,
@@ -26,16 +26,15 @@ from mra.core.policy_types import (
     Waiting,
 )
 
-_TOKEN = re.compile(r"[A-Za-z0-9._:-]+")
-
 
 def check_token(value: str, what: str, max_length: int | None = None) -> None:
-    """Refuse an identifier or code that is not one token of letters, digits and `-_.:`, or that is
-    longer than `max_length` characters when a limit is given."""
-    if _TOKEN.fullmatch(value) is None:
-        raise PolicyError(f"{what} is not a plain identifier: {value!r}")
+    """Refuse an identifier or code that is longer than `max_length` characters when a limit is
+    given, or that is not one token of letters, digits and `-_.:`. The length is checked first and
+    a message never carries the value."""
     if max_length is not None and len(value) > max_length:
         raise PolicyError(f"{what} is longer than {max_length} characters")
+    if TOKEN.fullmatch(value) is None:
+        raise PolicyError(f"{what} is not a plain identifier")
 
 
 def format_vnd(amount_vnd: int, lang: str) -> str:

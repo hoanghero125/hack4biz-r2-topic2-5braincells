@@ -174,7 +174,10 @@ describe('focus', () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
     await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
-    expect(await screen.findByRole('heading', { name: t.signIn.title })).toHaveFocus()
+    const heading = await screen.findByRole('heading', { name: t.signIn.title })
+    // The heading is focused by a mount effect, which React may run after the commit that put the
+    // heading on the page; on a busy machine the lookup can resolve in between. Wait for the focus.
+    await waitFor(() => expect(heading).toHaveFocus())
   })
 
   it('goes to the table when the panel closes and its row is no longer on the page', async () => {

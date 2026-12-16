@@ -34,7 +34,7 @@ Counts quoted in this document are the dataset study's figures. Nothing in the s
 | Language (core, agent, API) | Python 3.12 |
 | Money | Python `int`, whole VND, everywhere. Rates are integer basis points. Day statistics are exact rationals. No `float` in the core |
 | API | FastAPI with Pydantic v2 models; OpenAPI generated from the code |
-| Data package | Read from the CSV files with the standard `csv` module into frozen, typed records; checked against `data/_manifest.json` (row counts and MD5) |
+| Data package | Read from the CSV files with the standard `csv` module into frozen, typed records; checked against `data/_manifest.json` (row counts and MD5); the loader also holds every kept cell to a rule by its kind and keeps file names inside the package folder without following links, and refuses the whole package otherwise |
 | Derived results | Recomputed in memory at start-up by pure functions. The dataset study's scripts ([`research/dataset-study/scripts/`](../../research/dataset-study/scripts/)) load the 36,705 rows and classify every order in under a second on the build machine |
 | Stored state | SQLite through the standard `sqlite3` module, one file, for what people do: proposals (the system's included), approvals, determinations, consents, audit events, and the agent's investigation, check and agreement events |
 | AI | Anthropic Python SDK, Messages API, a hand-written tool loop; `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones |
@@ -259,7 +259,7 @@ flowchart LR
 
 | Stage | Input | Output | What makes it testable |
 |---|---|---|---|
-| 1. Load | Path to the package | `Dataset` | Row counts and MD5 against the manifest; a mini fixture in the same schema runs in CI |
+| 1. Load | Path to the package | `Dataset` | Row counts and MD5 against the manifest; every kept cell held to a rule by its kind (identifiers and codes, references, kept text, integers with a sign only where the meaning allows, flags, ranges); manifest names kept inside the package without following links; the whole package refused otherwise; a mini fixture in the same schema runs in CI |
 | 2. Forecast | Scope, links, parameters | `Forecast` per order | Practice-set gate, 50 of 50 on both columns; calendar edge cases on synthetic timestamps |
 | 3. Match | Scope | `MatchSet` | Counts of joins on the real data (all payouts reach a bank line; payout lines reach a payment); the whitespace and wrong-link cases in the fixture |
 | 4. Classify bank lines | Scope, links | `BankLineClass` per line | Every line gets exactly one class; one credit matches at most one order |
@@ -319,6 +319,11 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 | Payment provider methods (`payment_provider_methods`) | `CARD`, `EWALLET`, `QR_GATEWAY`, `VIETQR`, `TRANSFER` | Ours | Data dictionary method codes paid through a payment provider, the only holder to which section 5.5 ties the legal complaint clock; a method outside the three groups is not known to be a payment provider |
 | Legal clock citation (`legal_clock_citation`) | "Circular 15/2024/TT-NHNN, Article 6", with a Vietnamese text | Binding | Section 5.5: the citation of the legal complaint clock, as a text per language |
 | Identifier length limit (`identifier_max_length`) | 64 characters | Ours | An identifier or code that reaches a text is one short token; the longest identifier of the data package is far below this, so a longer one is refused |
+| Text length limit (`text_max_length`) | 256 characters | Ours | The longest text the loader keeps in the data package is 156 characters; one value stays short in a response or a prompt, so a longer one is refused |
+| Integer digits limit (`integer_max_digits`) | 15 digits | Ours | The largest value in the data package has 9 digits; below 10^15 every amount is exact as a JSON number in a browser, so a longer one is refused |
+| Business days limit (`business_days_max`) | 30 business days | Ours | The longest SLA in the data package is 7 business days; 30 is six weeks, past any payout term, and bounds the walk over the calendar |
+| Basis points limit (`basis_points_max`) | 10,000 basis points | Ours | 100 percent: a rate in basis points cannot be more than the whole amount |
+| File size limit (`package_file_max_bytes`) | 67,108,864 bytes (64 MiB) | Ours | The largest file in the data package is 1,564,527 bytes; 64 MiB bounds the memory one file can take |
 | Ledger accounts (`ledger_accounts`) | 111 cash, 112 bank, 131 receivable, 138 other receivable, 3331 output VAT, 3387 unclassified excess, 511 revenue, 642 payment fee, 6422 commission, 811 withholding | Ours | The package's chart of accounts and the columns of the sub-ledger in the data dictionary: (name, account code) pairs; no account is checked against a scope's chart |
 
 ### 3.3 Match
