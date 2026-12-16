@@ -251,6 +251,65 @@ class RuleParams:
             "dictionary: (name, account code) pairs; no account is checked against a scope's chart",
         )
     )
+    # The order of the action queue: BRD R-26.
+    queue_levels: Param[tuple[tuple[str, int], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("DUPLICATE_CAPTURE", 1),
+                ("CANCEL_NOT_REFUNDED", 1),
+                ("CHARGEBACK", 2),
+                ("COD_NOT_REMITTED", 3),
+                ("SETTLEMENT_LATE", 4),
+                ("PROVIDER_HOLD", 4),
+                ("FEE_OVERCHARGE", 4),
+                ("SHIPPING_OMITTED", 4),
+                ("PAYOUT_NETTING", 4),
+                ("PARTIAL_PAYMENT", 5),
+                ("FALSE_PAYMENT_SUCCESS", 5),
+                ("CASH_DRAWER_SHORT", 5),
+                ("ORDER_MAPPING_ERROR", 5),
+                ("CAUSE_PENDING", 5),
+                ("SHORT_CASH_DAY", 5),
+                ("FEE_NOT_ACCRUED", 6),
+                ("COMMISSION_NOT_ACCRUED", 6),
+                ("WITHHOLDING_NOT_ACCRUED", 6),
+                ("PLATFORM_SUBSIDY_MISSING", 6),
+                ("STALE_FEE_SCHEDULE", 6),
+                ("REFUND_NOT_SYNCED", 6),
+                ("TRANSFER_UNMATCHED", 6),
+                ("PERIOD_COST_ADJUSTMENT", 6),
+                ("BANK_INTEREST", 6),
+                ("BANK_FEE", 6),
+                ("OWNER_TOPUP", 6),
+                ("UNEXPLAINED", 6),
+                ("IN_TRANSIT", 7),
+            ),
+            Kind.OURS,
+            "BRD R-26: (1) customer money, (2) losses with a clock, (3) overdue COD, "
+            "(4) money at risk with a provider, (5) money owed by a customer or missing, "
+            "(6) book corrections, (7) in transit. Placed by reason where R-26 names no level: "
+            "a mis-linked pair before its answer at 5 as after it, the answer being what releases "
+            "that money; a cause-pending order at 5, money not explained; a short cash day with "
+            "no order at 5, as the cash-drawer shortage; an unapplied transfer, a refund not "
+            "synced and every other merchant-level record at 6, records to book or explain",
+        )
+    )
+    queue_priority_by_level: Param[tuple[tuple[int, str], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                (1, "HIGH"),
+                (2, "HIGH"),
+                (3, "MEDIUM"),
+                (4, "MEDIUM"),
+                (5, "MEDIUM"),
+                (6, "LOW"),
+                (7, "LOW"),
+            ),
+            Kind.OURS,
+            "BRD R-26 levels to the contract's three priorities: levels 1 and 2 lose money when "
+            "late by a clock; 3 to 5 are money at risk; 6 and 7 are the books and money on its way",
+        )
+    )
 
 
 DEFAULT_PARAMS = RuleParams()

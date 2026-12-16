@@ -6,11 +6,21 @@ No model has a field for a buyer or payer name, phone, e-mail, address, account 
 free text taken from the data package.
 """
 
+import unicodedata
 from datetime import date
 from enum import StrEnum
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, JsonValue
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    ValidationInfo,
+    field_validator,
+)
 from pydantic.alias_generators import to_camel
+from pydantic_core import PydanticCustomError
 
 from mra.core.forecast import BlankReason
 
@@ -57,16 +67,20 @@ class LabelCode(StrEnum):
     ASSUMED_CARD_RAIL = "ASSUMED_CARD_RAIL"
     PROJECTION = "PROJECTION"
     REPORTING_CONVENTION = "REPORTING_CONVENTION"
+    CONFLICTING_EVIDENCE = "CONFLICTING_EVIDENCE"
+    NOT_YET_ASSESSED = "NOT_YET_ASSESSED"
+    CAUSE_PENDING = "CAUSE_PENDING"
 
 
 class DifferenceType(StrEnum):
-    """Follows from the order's money position."""
+    """Follows from the order's money position; NOT_ASSESSED when no rule covers the order."""
 
     DELAY = "DELAY"
     LOSS = "LOSS"
     EXCESS = "EXCESS"
     BOOKKEEPING = "BOOKKEEPING"
     NONE = "NONE"
+    NOT_ASSESSED = "NOT_ASSESSED"
 
 
 class EntitlementBasis(StrEnum):
@@ -85,6 +99,11 @@ class EvidenceKind(StrEnum):
     PAYOUT = "PAYOUT"
     BANK_LINE = "BANK_LINE"
     JOURNAL_LINE = "JOURNAL_LINE"
+    SHIPMENT = "SHIPMENT"
+    CONTRACT_ROW = "CONTRACT_ROW"
+    BOOK_ROW = "BOOK_ROW"
+    REFUND = "REFUND"
+    CASH_DAY = "CASH_DAY"
 
 
 class Priority(StrEnum):
@@ -97,6 +116,7 @@ class TieStrength(StrEnum):
     STRUCTURAL = "STRUCTURAL"
     STRUCTURAL_AND_TEXT = "STRUCTURAL_AND_TEXT"
     CONFLICTING = "CONFLICTING"
+    NONE = "NONE"
 
 
 class FindingState(StrEnum):
@@ -285,6 +305,27 @@ class ParameterKind(StrEnum):
     OURS = "OURS"
 
 
+class NoRecheckReason(StrEnum):
+    """Why a wait has no date to look again."""
+
+    AWAITING_DELIVERY = "AWAITING_DELIVERY"
+
+
+class PartStatus(StrEnum):
+    """What a part of the product answers from.
+
+    REAL: the part's reads answer from the loaded data package, the run, the action policy or the
+    store; each of its write routes stores what it accepts, or answers 501 while it is not built.
+    SAMPLE: the reads answer invented sample content and the writes answer 501.
+    NOT_AVAILABLE: the content is not computed in this version; its routes answer 501
+    NOT_AVAILABLE_YET to a user who passes the access checks.
+    """
+
+    REAL = "REAL"
+    SAMPLE = "SAMPLE"
+    NOT_AVAILABLE = "NOT_AVAILABLE"
+
+
 # --- Lists and pages ---------------------------------------------------------------------------
 
 
@@ -311,6 +352,23 @@ class Paginated[T](ApiModel):
 # --- Meta, users, session ----------------------------------------------------------------------
 
 
+class Availability(ApiModel):
+    """What each part of the product answers from, and whether a write is stored."""
+
+    orders: PartStatus
+    findings: PartStatus
+    proposals: PartStatus
+    consents: PartStatus
+    audit_events: PartStatus
+    overview: PartStatus
+    measures: PartStatus
+    recommendation: PartStatus
+    investigations: PartStatus
+    bank_summary: PartStatus
+    root_causes: PartStatus
+    writes_stored: bool
+
+
 class Meta(ApiModel):
     data_source: DataSource
     ai_available: bool
@@ -321,6 +379,7 @@ class Meta(ApiModel):
     cutoff_date: date
     data_checksum: str | None
     commit: str | None
+    availability: Availability
 
 
 class DemoUser(ApiModel):
@@ -457,6 +516,21 @@ class ReferenceDate(ApiModel):
     source: str | None
 
 
+class Waiting(ApiModel):
+    """What a wait still owes: the amount due, the date to look again, or why there is none."""
+
+    still_due_vnd: int
+    recheck_date: Day | None
+    no_recheck_reason: NoRecheckReason | None
+
+
+class UncoveredFinding(ApiModel):
+    """A finding on the order that the order's action does not cover."""
+
+    finding_id: str
+    code: str
+
+
 class Finding(ApiModel):
     finding_id: str
     order_id: str | None
@@ -473,6 +547,12 @@ class Finding(ApiModel):
     labels: list[LabelCode]
     reference_dates: list[ReferenceDate]
     proposal_id: str | None
+    waiting: Waiting | None = Field(
+        default=None,
+        description="The wait's figures when the source gives them; the sample never does.",
+    )
+    uncovered: list[UncoveredFinding] = []
+    needs_person: bool = False
 
 
 class ProposalRef(ApiModel):
@@ -517,10 +597,6 @@ class FindingPage(Paginated[Finding]):
 
 
 # --- Investigations and determinations ---------------------------------------------------------
-
-
-class InvestigationRequest(RequestModel):
-    force: bool = False
 
 
 class InvestigationStep(ApiModel):
@@ -589,12 +665,15 @@ class ApprovalRecord(ApiModel):
     display_name: str
     decision: ApprovalDecision
     decided_at: AwareDatetime
+    role: UserRole | None = None
+    note: str | None = None
 
 
 class JournalLine(ApiModel):
     account: str
     debit_vnd: int
     credit_vnd: int
+    order_id: str | None = None
 
 
 class BilingualText(ApiModel):
@@ -622,6 +701,7 @@ class Proposal(ApiModel):
     reference_dates: list[ReferenceDate]
     source: InvestigationSource
     created_at: AwareDatetime
+    approval_rule_text: BilingualText | None = None
 
 
 class ProposalPage(Paginated[Proposal]):
@@ -629,16 +709,34 @@ class ProposalPage(Paginated[Proposal]):
 
 
 class ApprovalRequest(RequestModel):
-    """A decision and an optional note."""
+    """A decision and a note; a rejection needs a note with something in it."""
 
     decision: ApprovalDecision
-    note: str | None = Field(default=None, max_length=2000)
+    note: str | None = Field(default=None, max_length=2000, validate_default=True)
+
+    @field_validator("note", mode="after")
+    @classmethod
+    def _rejection_needs_a_reason(cls, note: str | None, info: ValidationInfo) -> str | None:
+        if info.data.get("decision") == ApprovalDecision.REJECT and not (note or "").strip():
+            raise PydanticCustomError("rejection_reason", "A rejection needs a reason.")
+        return note
 
 
 class ApprovalResult(ApiModel):
     proposal_id: str
     approval: ApprovalRecord
     state: ProposalState
+
+
+class ComponentDetail(ApiModel):
+    """One part of an action: what, for whom, how much, and whether it changes the books."""
+
+    kind: ActionComponent
+    recipient_kind: RecipientKind
+    recipient_ref: str | None
+    owner_team: str
+    amount_vnd: int
+    changes_books: bool
 
 
 class ExportPack(ApiModel):
@@ -652,6 +750,16 @@ class ExportPack(ApiModel):
     reference_dates: list[ReferenceDate]
     evidence_record_ids: list[str]
     notice: BilingualText
+    head: str = Field(
+        description="`<position>:<hash>` of the export event in this merchant's own trail, as the"
+        " audit list shows it."
+    )
+    approvals: list[ApprovalRecord]
+    components: list[ComponentDetail]
+    action_amount_vnd: int
+    finding_ids: list[str]
+    finding_snapshot_hash: str
+    exported_at: AwareDatetime
 
 
 # --- Measures and recommendation ---------------------------------------------------------------
@@ -775,13 +883,27 @@ class ConsentRequest(RequestModel):
     decision: ConsentDecision
     text_version: str = Field(max_length=64)
 
+    @field_validator("text_version", mode="after")
+    @classmethod
+    def _text_version_is_required(cls, value: str) -> str:
+        if not value.strip():
+            raise PydanticCustomError("text_version_required", "A text version is required.")
+        if any(c.isspace() or unicodedata.category(c) in ("Cc", "Cf") for c in value):
+            raise PydanticCustomError(
+                "text_version_plain",
+                "A text version has no spaces or control characters.",
+            )
+        return value
+
 
 class ConsentList(Listed[Consent]):
     pass
 
 
 class AuditEvent(ApiModel):
-    sequence: int
+    sequence: int = Field(
+        description="The event's position in this merchant's own trail, numbered from 1."
+    )
     occurred_at: AwareDatetime
     actor_kind: ActorKind
     actor_id: str
@@ -792,8 +914,14 @@ class AuditEvent(ApiModel):
     subject_type: SubjectType
     subject_id: str
     payload: dict[str, JsonValue]
-    previous_hash: str | None
-    hash: str
+    previous_hash: str | None = Field(
+        description="The hash of the previous event in this merchant's own trail; null for the"
+        " first."
+    )
+    hash: str = Field(
+        description="The event's hash in this merchant's own trail: made from its own fields, its"
+        " position and the previous hash."
+    )
 
 
 class AuditEventPage(Paginated[AuditEvent]):

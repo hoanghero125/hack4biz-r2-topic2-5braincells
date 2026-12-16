@@ -58,6 +58,13 @@ def test_ac7_meta_says_the_source_is_the_engine(engine_app: FastAPI) -> None:
     response = anonymous(engine_app).get("/api/meta")
     assert response.status_code == 200
     assert response.json()["dataSource"] == "ENGINE"
+    # the engine says which parts are real: the run, the rules and the data it answers from
+    body = response.json()
+    assert body["runId"] != "engine" and body["rulesVersion"] != "1"
+    assert body["dataChecksum"] is not None
+    assert body["availability"]["orders"] == "REAL"
+    assert body["availability"]["overview"] == "NOT_AVAILABLE"
+    assert body["availability"]["writesStored"] is True
 
 
 def test_ac7_meta_says_sample_without_the_data(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -67,7 +74,7 @@ def test_ac7_meta_says_sample_without_the_data(monkeypatch: pytest.MonkeyPatch) 
 
 def test_ac7_an_invalid_data_folder_stops_the_start(tmp_path: Path) -> None:
     with pytest.raises((DatasetError, OSError)):
-        create_app(tmp_path / "no-such-folder")
+        create_app(tmp_path / "no-such-folder", db_path=tmp_path / "workflow.sqlite3")
 
 
 def test_ac7_demo_users_cover_every_merchant(engine_app: FastAPI, dataset: Dataset) -> None:
@@ -89,6 +96,7 @@ def test_ac7_demo_users_cover_every_merchant(engine_app: FastAPI, dataset: Datas
 
 
 def test_ac7_no_merchant_has_granted_consent(engine_app: FastAPI, owners: dict[str, str]) -> None:
+    # read from the store: on a database nothing has written, no merchant has granted anything
     bank = next(u["userId"] for u in demo_users(engine_app) if u["role"] == "BANK_STAFF")
     bank_client = signed_in(engine_app, bank)
     refused = 0
@@ -134,7 +142,8 @@ def test_ac7_every_listed_order_equals_the_engine_forecast(
             same = same and row["graceEnds"] == _iso(f.grace_ends)
             same = same and row["insideWindow"] is f.inside_window
             same = same and row["blankReason"] == (f.reason.value if f.reason else None)
-            same = same and row["labels"] == [label.value for label in f.labels]
+            # an order shows the labels of its assessment, which include the forecast's
+            same = same and set(row["labels"]) >= {label.value for label in f.labels}
             mismatches += not same
     assert compared == 2400
     assert mismatches == 0
@@ -215,32 +224,30 @@ def test_ac7_blank_orders_carry_a_reason_in_every_merchant(
     assert priced == 2400 - 82
 
 
-def test_ac7_the_fields_of_later_stages_are_null(
+def test_ac7_the_orders_carry_the_engines_assessment_and_no_investigation(
     engine_app: FastAPI, dataset: Dataset, owners: dict[str, str]
 ) -> None:
-    not_null = 0
+    # the assessment is served from the run (it was null until then): every assessed order has
+    # its cause, type, exposure and exception flag; nothing stores an investigation or a proposal
+    unset = 0
     checked = 0
     for merchant_id in sorted(owners)[:3]:
         client = signed_in(engine_app, owners[merchant_id])
         for row in all_pages(client, f"/api/merchants/{merchant_id}/orders"):
             checked += 1
-            not_null += any(row[key] is not None for key in LATER_STAGE)
+            unset += any(row[key] is None for key in LATER_STAGE)
     assert checked > 100
-    assert not_null == 0
-
-
-def test_ac7_the_detail_has_no_later_stage_content(
-    engine_app: FastAPI, dataset: Dataset, owners: dict[str, str]
-) -> None:
+    assert unset == 0
     order_id = KNOWN[0][0]
     merchant_id = owner_of_order(dataset, order_id)
-    client = signed_in(engine_app, owners[merchant_id])
-    body = client.get(f"/api/merchants/{merchant_id}/orders/{order_id}").json()
-    assert body["findings"] == []
-    assert body["moneyPosition"] is None
+    body = (
+        signed_in(engine_app, owners[merchant_id])
+        .get(f"/api/merchants/{merchant_id}/orders/{order_id}")
+        .json()
+    )
+    assert body["findings"] and body["moneyPosition"] is not None
     assert body["latestInvestigation"] is None
     assert body["proposal"] is None
-    assert all(body[key] is None for key in LATER_STAGE)
 
 
 def test_ac7_another_merchants_order_through_the_own_path_is_404(
@@ -263,13 +270,10 @@ def test_ac7_an_unknown_order_is_404(engine_app: FastAPI, owners: dict[str, str]
 def test_ac7_the_other_merchant_routes_answer_for_the_signed_in_merchant(
     engine_app: FastAPI, owners: dict[str, str]
 ) -> None:
+    # the overview and the recommendation are not computed from the data yet: they say so
+    # rather than answer the sample's figures under a real merchant id
     for merchant_id in sorted(owners)[:3]:
         client: TestClient = signed_in(engine_app, owners[merchant_id])
-        overview = client.get(f"/api/merchants/{merchant_id}/overview")
-        assert overview.status_code == 200
-        assert overview.json()["merchantId"] == merchant_id
+        assert client.get(f"/api/merchants/{merchant_id}/overview").status_code == 501
         assert client.get(f"/api/merchants/{merchant_id}/proposals").status_code == 200
-        assert (
-            client.get(f"/api/merchants/{merchant_id}/recommendation").json()["merchantId"]
-            == merchant_id
-        )
+        assert client.get(f"/api/merchants/{merchant_id}/recommendation").status_code == 501

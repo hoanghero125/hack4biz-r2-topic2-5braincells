@@ -318,13 +318,18 @@ def _summarise(runs: Mapping[MerchantId, MerchantRun]) -> AssuranceSummary:
     )
 
 
+def run_identity(manifest_digest: str, p: RuleParams) -> str:
+    """The run id: a digest of the package's manifest, the rules version and the parameters."""
+    identity = repr((manifest_digest, RULES_VERSION, _canonical(p)))
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
+
+
 def run_all(dataset: Dataset, p: RuleParams) -> AssuranceRun:
     """Run every merchant through `run_merchant` and total the result. The run id is a digest of
     the data package's manifest, the rules version and the parameters."""
     runs = {mid: run_merchant(dataset.scope(mid), p) for mid in dataset.merchant_ids()}
-    identity = repr((dataset.manifest_digest, RULES_VERSION, _canonical(p)))
     return AssuranceRun(
-        run_id=hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16],
+        run_id=run_identity(dataset.manifest_digest, p),
         merchant_runs=MappingProxyType(runs),
         implemented_codes=IMPLEMENTED_CODES,
         summary=_summarise(runs),

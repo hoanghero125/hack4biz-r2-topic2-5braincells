@@ -1,18 +1,25 @@
 """Dependencies: application state, the signed-in user, merchant access, paging."""
 
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path as FilePath
 from typing import Annotated
 
 from fastapi import Depends, Path, Query, Request
 from fastapi.security import APIKeyCookie
 
 from mra.api import session
-from mra.api.engine import EngineView, build_view
-from mra.api.errors import ApiError, ErrorCode
-from mra.api.sample_data import ENGINE_TEMPLATE, SAMPLE_MERCHANTS, SampleMerchant
+from mra.api.engine import EngineMerchant, build_engine_merchant, merchant_ref
+from mra.api.errors import ApiError, ErrorCode, not_available
+from mra.api.sample_data import SAMPLE_MERCHANTS, SampleMerchant
 from mra.api.schemas import DataSource, DemoUser, MerchantRef, SortOrder, UserRole
 from mra.core.loader import Dataset, DatasetError
+from mra.core.params import DEFAULT_PARAMS
+from mra.core.pipeline import run_identity
 from mra.core.records import MerchantId
+from mra.workflow import Actor, ActorKind, ConsentPurpose, Role, WorkflowStore
 
 SESSION_COOKIE = "mra_session"
 
@@ -28,23 +35,61 @@ class ApiState:
     dataset: Dataset | None
     session_secret: bytes
     users: tuple[DemoUser, ...]
-    views: dict[str, EngineView] = field(default_factory=dict)
+    db_path: FilePath | None = None
+    merchants: dict[str, EngineMerchant] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
 
     def user(self, user_id: str) -> DemoUser | None:
         return next((u for u in self.users if u.user_id == user_id), None)
+
+
+def actor_of(user: DemoUser) -> Actor:
+    """The workflow store's actor for a signed-in user."""
+    return Actor(
+        kind=ActorKind.USER,
+        actor_id=user.user_id,
+        display_name=user.display_name,
+        role=Role(user.role.value),
+        merchant_id=user.merchant_id,
+    )
 
 
 @dataclass(frozen=True, slots=True)
 class MerchantContext:
     """The checked answer of `get_merchant`: who acts, for which merchant, on what content.
 
-    `view` is the engine's forecast for the merchant in ENGINE mode and None in SAMPLE mode.
+    `sample` is set in SAMPLE mode and `engine` in ENGINE mode, except for the bank context of
+    ENGINE mode, which carries neither: its routes reach `501` through `sample_or_not_available()`.
     """
 
     merchant_id: str
     user: DemoUser
-    sample: SampleMerchant
-    view: EngineView | None
+    actor: Actor
+    sample: SampleMerchant | None
+    engine: EngineMerchant | None
+    db_path: FilePath | None
+
+    def sample_or_not_available(self) -> SampleMerchant:
+        """The sample content; in ENGINE mode the route has nothing real to answer: 501."""
+        if self.sample is None:
+            raise not_available()
+        return self.sample
+
+    def has_database(self) -> bool:
+        """Whether the workflow database exists yet. Without it nothing is stored, so a read by id
+        has nothing to find and need not create the file."""
+        return self.db_path is not None and self.db_path.is_file()
+
+    @contextmanager
+    def store(self) -> Iterator[WorkflowStore]:
+        """The merchant's workflow store, opened in the calling thread for one request.
+
+        A store holds one SQLite connection bound to the thread that made it, so a route opens
+        its own and closes it when the block ends.
+        """
+        assert self.db_path is not None, "SAMPLE mode has no workflow database"
+        with WorkflowStore(self.db_path) as opened:
+            yield opened
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,19 +122,33 @@ def current_user(
 UserDep = Annotated[DemoUser, Depends(current_user)]
 
 
+def _engine_merchant(merchant_id: str, state: ApiState) -> EngineMerchant | None:
+    """The merchant's run, computed once per process; None when the package has no such merchant."""
+    assert state.dataset is not None
+    with state.lock:
+        found = state.merchants.get(merchant_id)
+        if found is None:
+            try:
+                scope = state.dataset.scope(MerchantId(merchant_id))
+            except DatasetError:
+                return None
+            run_id = run_identity(state.dataset.manifest_digest, DEFAULT_PARAMS)
+            found = state.merchants[merchant_id] = build_engine_merchant(scope, run_id)
+        return found
+
+
 def _context(merchant_id: str, user: DemoUser, state: ApiState) -> MerchantContext | None:
     """The only place a merchant id becomes data; None when the merchant is unknown."""
+    actor = actor_of(user)
     if state.dataset is None:
         sample = SAMPLE_MERCHANTS.get(merchant_id)
-        return None if sample is None else MerchantContext(merchant_id, user, sample, None)
-    view = state.views.get(merchant_id)
-    if view is None:
-        try:
-            scope = state.dataset.scope(MerchantId(merchant_id))
-        except DatasetError:
+        if sample is None:
             return None
-        view = state.views.setdefault(merchant_id, build_view(scope))
-    return MerchantContext(merchant_id, user, ENGINE_TEMPLATE.with_merchant(merchant_id), view)
+        return MerchantContext(merchant_id, user, actor, sample, None, None)
+    engine = _engine_merchant(merchant_id, state)
+    if engine is None:
+        return None
+    return MerchantContext(merchant_id, user, actor, None, engine, state.db_path)
 
 
 def get_merchant(merchant_id: MerchantIdPath, user: UserDep, state: StateDep) -> MerchantContext:
@@ -118,9 +177,16 @@ def get_bank_merchant(
             state.dataset.scope(MerchantId(merchant_id))
         except DatasetError:
             raise ApiError(404, ErrorCode.NOT_FOUND, "Not found.") from None
-        raise ApiError(403, ErrorCode.CONSENT_REQUIRED, "The merchant has not shared its figures.")
+        assert state.db_path is not None
+        with WorkflowStore(state.db_path) as store:
+            shared = store.has_active_consent(merchant_id, ConsentPurpose.BANK_ADVISORY)
+        if not shared:
+            raise ApiError(
+                403, ErrorCode.CONSENT_REQUIRED, "The merchant has not shared its figures."
+            )
+        return MerchantContext(merchant_id, user, actor_of(user), None, None, state.db_path)
     context = _context(merchant_id, user, state)
-    if context is None:
+    if context is None or context.sample is None:
         raise ApiError(404, ErrorCode.NOT_FOUND, "Not found.")
     if not context.sample.has_bank_consent:
         raise ApiError(403, ErrorCode.CONSENT_REQUIRED, "The merchant has not shared its figures.")
@@ -132,13 +198,35 @@ BankMerchantDep = Annotated[MerchantContext, Depends(get_bank_merchant)]
 
 def get_visible_merchants(user: UserDep, state: StateDep) -> list[MerchantRef]:
     """A merchant user's own merchant; for bank staff, the merchants that have shared."""
+    if state.dataset is not None:
+        return _engine_visible(user, state.dataset, state)
     if user.role == UserRole.BANK_STAFF:
-        shared = [] if state.dataset is not None else SAMPLE_MERCHANTS.values()
-        return [m.ref for m in shared if m.has_bank_consent]
+        return [m.ref for m in SAMPLE_MERCHANTS.values() if m.has_bank_consent]
     context = _context(str(user.merchant_id), user, state)
-    if context is None:
-        return []
-    return [context.sample.ref if context.view is None else context.view.ref]
+    return [] if context is None or context.sample is None else [context.sample.ref]
+
+
+def _engine_visible(user: DemoUser, dataset: Dataset, state: ApiState) -> list[MerchantRef]:
+    """A merchant user's own merchant, or the merchants whose latest advisory consent is a grant
+    for bank staff, each with `sharedWithBank` as the store says. The one loop over merchant ids
+    with the data set lives here, in the checking point."""
+    assert state.db_path is not None
+    if user.role == UserRole.BANK_STAFF:
+        ids = dataset.merchant_ids()
+    else:
+        ids = (MerchantId(str(user.merchant_id)),)
+    refs: list[MerchantRef] = []
+    with WorkflowStore(state.db_path) as store:
+        for merchant_id in ids:
+            try:
+                ref = merchant_ref(dataset.scope(merchant_id))
+            except DatasetError:
+                continue
+            shared = store.has_active_consent(merchant_id, ConsentPurpose.BANK_ADVISORY)
+            if user.role == UserRole.BANK_STAFF and not shared:
+                continue
+            refs.append(ref.model_copy(update={"shared_with_bank": shared}))
+    return refs
 
 
 VisibleMerchantsDep = Annotated[list[MerchantRef], Depends(get_visible_merchants)]

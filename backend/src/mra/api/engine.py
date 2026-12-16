@@ -1,63 +1,112 @@
-"""The data package as API content: demo users and each merchant's forecast."""
+"""The data package as API content: demo users and each merchant's run, decisions and orders."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from mra.api import sample_data
+from mra.api import assembly
 from mra.api.schemas import (
     BusinessType,
     DemoUser,
     FeeBreakdown,
-    LabelCode,
     MerchantRef,
     OrderDetail,
     OrderSummary,
     UserRole,
 )
 from mra.core.calendar import local_time
-from mra.core.forecast import Forecast, forecast_scope
+from mra.core.forecast import Forecast
 from mra.core.loader import Dataset
-from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
+from mra.core.pipeline import MerchantRun, run_merchant
+from mra.core.queue import PolicyDecision, QueueEntry, queue_entries
+from mra.core.records import OrderId
 from mra.core.scope import MerchantScope
+from mra.core.sizing import OrderAssessment
+from mra.proposals import decisions_of
 
 PACKAGE_COMPANY = "company"  # business_type value of a company in the package
 
 
 @dataclass(frozen=True, slots=True)
 class EngineView:
-    """One merchant's orders as the engine forecasts them."""
+    """One merchant's orders as the engine forecasts and assesses them."""
 
     ref: MerchantRef
     summaries: tuple[OrderSummary, ...]
     details: Mapping[str, OrderDetail]
 
 
-def engine_users(dataset: Dataset) -> tuple[DemoUser, ...]:
-    """An owner for every merchant, an accountant for a company, a second approver otherwise."""
-    users: list[DemoUser] = []
-    for merchant_id in dataset.merchant_ids():
-        merchant = dataset.scope(merchant_id).merchant
-        roles = [
-            ("OWNER", "Owner", UserRole.MERCHANT_OWNER),
-            (
-                "ACCOUNTANT" if merchant.business_type == PACKAGE_COMPANY else "SECOND",
-                "Accountant" if merchant.business_type == PACKAGE_COMPANY else "Second approver",
-                UserRole.MERCHANT_ACCOUNTANT
-                if merchant.business_type == PACKAGE_COMPANY
-                else UserRole.SECOND_APPROVER,
-            ),
-        ]
-        users.extend(
-            DemoUser(
-                user_id=f"DEMO-{suffix}-{merchant_id}",
-                display_name=f"{title}, {merchant.trade_name}",
-                role=role,
-                merchant_id=merchant_id,
-            )
-            for suffix, title, role in roles
+@dataclass(frozen=True, slots=True)
+class EngineMerchant:
+    """What the API keeps for one merchant of the data package, computed once per process."""
+
+    scope: MerchantScope
+    run: MerchantRun
+    run_id: str
+    decisions: Mapping[OrderId, PolicyDecision]
+    entries: tuple[QueueEntry, ...]
+    view: EngineView
+
+
+def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
+    """Run the merchant's orders through the rules and the action policy, once. `run_id` names the
+    package and rules the run belongs to; a proposal's snapshot carries it."""
+    run = run_merchant(scope, DEFAULT_PARAMS)
+    decisions = decisions_of(run, DEFAULT_PARAMS)
+    return EngineMerchant(
+        scope=scope,
+        run=run,
+        run_id=run_id,
+        decisions=decisions,
+        entries=queue_entries(run, decisions, DEFAULT_PARAMS),
+        view=build_view(scope, run),
+    )
+
+
+ROLE_LABELS: Mapping[UserRole, str] = {
+    UserRole.MERCHANT_OWNER: "Owner",
+    UserRole.MERCHANT_ACCOUNTANT: "Accountant",
+    UserRole.SECOND_APPROVER: "Second approver",
+    UserRole.BANK_STAFF: "Bank staff",
+}
+
+BANK_USER_ID = "DEMO-BANK-STAFF"
+
+
+def name_users(users: Sequence[tuple[str, UserRole, str | None]]) -> tuple[DemoUser, ...]:
+    """Demo users from (user id, role, merchant id): the name is the role's label and the merchant
+    code, so it holds no trade name and no invented person. When two users would share a name, the
+    user id is added to both, so that no name stands for two users."""
+    names = [
+        ROLE_LABELS[role] if merchant_id is None else f"{ROLE_LABELS[role]} {merchant_id}"
+        for _, role, merchant_id in users
+    ]
+    return tuple(
+        DemoUser(
+            user_id=user_id,
+            display_name=f"{name} ({user_id})" if names.count(name) > 1 else name,
+            role=role,
+            merchant_id=merchant_id,
         )
-    return (*users, *(u for u in sample_data.SAMPLE_USERS if u.role == UserRole.BANK_STAFF))
+        for (user_id, role, merchant_id), name in zip(users, names, strict=True)
+    )
+
+
+def engine_users(dataset: Dataset) -> tuple[DemoUser, ...]:
+    """An owner for every merchant, an accountant for a company, a second approver otherwise,
+    and one bank user."""
+    users: list[tuple[str, UserRole, str | None]] = []
+    for merchant_id in dataset.merchant_ids():
+        company = dataset.scope(merchant_id).merchant.business_type == PACKAGE_COMPANY
+        users.append((f"DEMO-OWNER-{merchant_id}", UserRole.MERCHANT_OWNER, merchant_id))
+        if company:
+            users.append(
+                (f"DEMO-ACCOUNTANT-{merchant_id}", UserRole.MERCHANT_ACCOUNTANT, merchant_id)
+            )
+        else:
+            users.append((f"DEMO-SECOND-{merchant_id}", UserRole.SECOND_APPROVER, merchant_id))
+    users.append((BANK_USER_ID, UserRole.BANK_STAFF, None))
+    return name_users(users)
 
 
 def merchant_ref(scope: MerchantScope) -> MerchantRef:
@@ -75,7 +124,13 @@ def merchant_ref(scope: MerchantScope) -> MerchantRef:
     )
 
 
-def _detail(scope: MerchantScope, forecast: Forecast, providers: Mapping[str, str]) -> OrderDetail:
+def _detail(
+    scope: MerchantScope,
+    forecast: Forecast,
+    assessment: OrderAssessment,
+    providers: Mapping[str, str],
+) -> OrderDetail:
+    """An order as the forecast and the assessment give it, before anything stored is read."""
     order = scope.orders[forecast.order_id]
     fees = forecast.fees
     return OrderDetail(
@@ -88,11 +143,6 @@ def _detail(scope: MerchantScope, forecast: Forecast, providers: Mapping[str, st
         grace_ends=forecast.grace_ends,
         inside_window=forecast.inside_window,
         blank_reason=forecast.reason,
-        labels=[LabelCode(label.value) for label in forecast.labels],
-        root_cause=None,
-        difference_type=None,
-        exposure_vnd=None,
-        is_exception=None,
         contract_id=forecast.contract_id,
         capture_payment_id=forecast.capture_payment_id,
         clock_started_at=(
@@ -113,19 +163,24 @@ def _detail(scope: MerchantScope, forecast: Forecast, providers: Mapping[str, st
             )
         ),
         findings=[],
-        money_position=None,
-        evidence=[],
-        related_order_ids=[],
+        money_position=assembly.money_position(assessment),
+        evidence=assembly.evidence_records(assessment),
+        related_order_ids=assembly.related_orders(assessment),
         latest_investigation=None,
         proposal=None,
+        **assembly.assessment_summary(assessment),
     )
 
 
-def build_view(scope: MerchantScope) -> EngineView:
-    """The engine's forecast for every order of the scope."""
+def build_view(scope: MerchantScope, run: MerchantRun) -> EngineView:
+    """Every order of the scope: the forecast the run used and the run's assessment."""
     providers: dict[str, str] = {p.payment_id: p.provider_code for p in scope.payments}
-    forecasts = forecast_scope(scope, match_scope(scope), DEFAULT_PARAMS)
-    details: dict[str, OrderDetail] = {f.order_id: _detail(scope, f, providers) for f in forecasts}
+    details: dict[str, OrderDetail] = {
+        order_id: _detail(
+            scope, run.evidence[order_id].forecast, run.assessments[order_id], providers
+        )
+        for order_id in scope.orders
+    }
     return EngineView(
         ref=merchant_ref(scope),
         summaries=tuple(

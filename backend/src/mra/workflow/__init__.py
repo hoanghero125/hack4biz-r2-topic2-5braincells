@@ -1,6 +1,6 @@
 """The workflow store: proposals, approvals, determinations, consent and the audit trail."""
 
-from mra.workflow.audit import verify_file
+from mra.workflow.audit import merchant_trail, verify_file, verify_file_with_trail
 from mra.workflow.db import default_db_path
 from mra.workflow.errors import (
     AlreadyDecided,
@@ -42,6 +42,7 @@ from mra.workflow.types import (
     RecipientKind,
     Role,
     SubjectType,
+    TrailEvent,
 )
 
 __all__ = [
@@ -80,8 +81,11 @@ __all__ = [
     "SecondApproverMustDiffer",
     "StaleFinding",
     "SubjectType",
+    "TrailEvent",
     "WorkflowError",
     "WorkflowStore",
     "default_db_path",
+    "merchant_trail",
     "verify_file",
+    "verify_file_with_trail",
 ]

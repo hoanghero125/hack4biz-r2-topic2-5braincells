@@ -1,23 +1,22 @@
-"""Orders, their detail, and their investigations."""
+"""Orders, their detail, and the investigation read."""
 
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Body, Path, Query, Response
+from fastapi import APIRouter, Path, Query
 
-from mra.api import workflow
+from mra.api import assembly
 from mra.api.deps import MerchantContext, MerchantDep, PageDep
 from mra.api.errors import error_responses, not_found
 from mra.api.paging import paginate
 from mra.api.schemas import (
     DifferenceType,
     Investigation,
-    InvestigationRef,
-    InvestigationRequest,
     OrderDetail,
     OrderSummary,
     OrderSummaryPage,
 )
+from mra.core.params import DEFAULT_PARAMS as PARAMS
 
 router = APIRouter(prefix="/api/merchants/{merchantId}", tags=["orders"])
 
@@ -33,9 +32,11 @@ SORT_KEYS: dict[str, Callable[[OrderSummary], Any]] = {
 
 
 def find_order(ctx: MerchantContext, order_id: str) -> OrderDetail:
-    orders = (
-        ctx.view.details if ctx.view is not None else {o.order_id: o for o in ctx.sample.orders}
-    )
+    if ctx.engine is not None:
+        orders = ctx.engine.view.details
+    else:
+        assert ctx.sample is not None
+        orders = {o.order_id: o for o in ctx.sample.orders}
     order = orders.get(order_id)
     if order is None:
         raise not_found()
@@ -57,11 +58,13 @@ def list_orders(
     provider: Annotated[str | None, Query()] = None,
     is_exception: Annotated[bool | None, Query(alias="isException")] = None,
 ) -> OrderSummaryPage:
-    rows = (
-        ctx.view.summaries
-        if ctx.view is not None
-        else tuple(OrderSummary.model_validate(o, from_attributes=True) for o in ctx.sample.orders)
-    )
+    if ctx.engine is not None:
+        rows = ctx.engine.view.summaries
+    else:
+        assert ctx.sample is not None
+        rows = tuple(
+            OrderSummary.model_validate(o, from_attributes=True) for o in ctx.sample.orders
+        )
     kept = [
         row
         for row in rows
@@ -81,40 +84,31 @@ def list_orders(
     responses=error_responses(401, 403, 404, 422),
 )
 def get_order(ctx: MerchantDep, order_id: OrderIdPath) -> OrderDetail:
-    return find_order(ctx, order_id)
-
-
-@router.post(
-    "/orders/{orderId}/investigations",
-    response_model=InvestigationRef,
-    status_code=202,
-    responses={200: {"model": InvestigationRef}, **error_responses(401, 403, 404, 409, 422)},
-)
-def start_investigation(
-    ctx: MerchantDep,
-    order_id: OrderIdPath,
-    response: Response,
-    body: Annotated[InvestigationRequest | None, Body()] = None,
-) -> InvestigationRef:
-    """202 for a new investigation; 200 with the stored one for the same inputs."""
-    status, reference = workflow.investigate(
-        find_order(ctx, order_id), force=body is not None and body.force
-    )
-    response.status_code = status
-    return reference
+    order = find_order(ctx, order_id)
+    if ctx.engine is None:
+        return order
+    with ctx.store() as store:
+        return assembly.with_stored_findings(
+            order,
+            ctx.engine.run,
+            ctx.engine.entries,
+            ctx.engine.decisions,
+            store,
+            ctx,
+            PARAMS,
+        )
 
 
 @router.get(
     "/investigations/{investigationId}",
     response_model=Investigation,
-    responses=error_responses(401, 403, 404, 422),
+    responses=error_responses(401, 403, 404, 422, 501),
 )
 def get_investigation(
     ctx: MerchantDep, investigation_id: Annotated[str, Path(alias="investigationId")]
 ) -> Investigation:
-    found = next(
-        (i for i in ctx.sample.investigations if i.investigation_id == investigation_id), None
-    )
+    sample = ctx.sample_or_not_available()
+    found = next((i for i in sample.investigations if i.investigation_id == investigation_id), None)
     if found is None:
         raise not_found()
     return found

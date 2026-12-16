@@ -106,6 +106,28 @@ describe('session', () => {
     expect(meta.commit).toBeNull()
     expect(typeof meta.aiAvailable).toBe('boolean')
   })
+
+  it('serves meta with every part marked as sample content and nothing stored', async () => {
+    const { availability } = await client.getMeta()
+    const { writesStored, ...parts } = availability
+    expect(writesStored).toBe(false)
+    expect(Object.keys(parts).sort()).toEqual(
+      [
+        'auditEvents',
+        'bankSummary',
+        'consents',
+        'findings',
+        'investigations',
+        'measures',
+        'orders',
+        'overview',
+        'proposals',
+        'recommendation',
+        'rootCauses',
+      ].sort(),
+    )
+    expect(new Set(Object.values(parts))).toEqual(new Set(['SAMPLE']))
+  })
 })
 
 describe('merchants and access', () => {

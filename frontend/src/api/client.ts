@@ -16,7 +16,7 @@ const KNOWN_ERROR_CODES: Record<ErrorCode, true> = {
   NOT_SIGNED_IN: true,
   FORBIDDEN_MERCHANT: true,
   CONSENT_REQUIRED: true,
-  NOT_AN_APPROVER: true,
+  ROLE_NOT_ALLOWED: true,
   NOT_FOUND: true,
   METHOD_NOT_ALLOWED: true,
   INVALID_STATE: true,
@@ -24,9 +24,9 @@ const KNOWN_ERROR_CODES: Record<ErrorCode, true> = {
   ALREADY_DECIDED: true,
   STALE_FINDING: true,
   DETERMINATION_REQUIRED: true,
-  INVESTIGATION_IN_PROGRESS: true,
   VALIDATION_ERROR: true,
   INTERNAL: true,
+  NOT_AVAILABLE_YET: true,
 }
 
 /** Every non-2xx answer, a network failure and an unreadable body end up as this. */

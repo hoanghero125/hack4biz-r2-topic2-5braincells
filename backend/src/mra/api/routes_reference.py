@@ -4,10 +4,16 @@ from dataclasses import fields
 
 from fastapi import APIRouter
 
-from mra.api.deps import UserDep
+from mra.api.deps import StateDep, UserDep
 from mra.api.errors import error_responses
 from mra.api.sample_data import ROOT_CAUSES
-from mra.api.schemas import ParameterKind, RootCauseList, RuleParameter, RuleParameterList
+from mra.api.schemas import (
+    ParameterKind,
+    RootCause,
+    RootCauseList,
+    RuleParameter,
+    RuleParameterList,
+)
 from mra.core.params import DEFAULT_PARAMS, Kind
 
 router = APIRouter(prefix="/api/reference", tags=["reference"])
@@ -20,8 +26,24 @@ def _text(value: object) -> str:
 
 
 @router.get("/root-causes", response_model=RootCauseList, responses=error_responses(401))
-def list_root_causes(user: UserDep) -> RootCauseList:
-    return RootCauseList(data=list(ROOT_CAUSES))
+def list_root_causes(user: UserDep, state: StateDep) -> RootCauseList:
+    """The loaded package's catalogue in ENGINE mode; the sample's own codes otherwise."""
+    if state.dataset is None:
+        return RootCauseList(data=list(ROOT_CAUSES))
+    return RootCauseList(
+        data=[
+            RootCause(
+                code=row.root_cause_code,
+                name_vi=row.name_vi,
+                name_en=None,
+                is_exception=row.is_exception,
+                difficulty=row.difficulty,
+                loss_stage=row.loss_stage,
+                default_owner=row.default_owner,
+            )
+            for row in state.dataset.reference.root_causes
+        ]
+    )
 
 
 @router.get("/rules", response_model=RuleParameterList, responses=error_responses(401))

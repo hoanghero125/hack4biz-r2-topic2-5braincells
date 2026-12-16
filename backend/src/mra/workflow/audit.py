@@ -3,6 +3,7 @@
 import json
 import sqlite3
 from collections.abc import Iterable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,16 @@ from mra.workflow.db import (
     sha256_hex,
 )
 from mra.workflow.errors import DatabaseUnavailable, NotAWorkflowDatabase
-from mra.workflow.types import ChainHead, ChainReport
+from mra.workflow.types import (
+    ActorKind,
+    AuditEvent,
+    AuditEventType,
+    ChainHead,
+    ChainReport,
+    Role,
+    SubjectType,
+    TrailEvent,
+)
 
 Row = dict[str, Any]
 TRAIL_CUT = "expected event is missing; the trail was cut"
@@ -50,6 +60,56 @@ def event_hash(row: Row, payload: object) -> str:
     body = {name: value for name, value in row.items() if name not in ("hash", "payload")}
     body["payload"] = payload
     return sha256_hex(canonical_json(body))
+
+
+def event_of_row(row: Row) -> AuditEvent:
+    """A stored event row as an `AuditEvent`."""
+    return AuditEvent(
+        sequence=int(row["sequence"]),
+        occurred_at=datetime.fromisoformat(row["occurred_at"]),
+        actor_kind=ActorKind(row["actor_kind"]),
+        actor_id=str(row["actor_id"]),
+        actor_display_name=str(row["actor_display_name"]),
+        actor_role=None if row["actor_role"] is None else Role(row["actor_role"]),
+        merchant_id=row["merchant_id"],
+        event_type=AuditEventType(row["event_type"]),
+        subject_type=SubjectType(row["subject_type"]),
+        subject_id=str(row["subject_id"]),
+        payload=json.loads(row["payload"]),
+        previous_hash=row["previous_hash"],
+        hash=str(row["hash"]),
+    )
+
+
+def merchant_trail(events: Iterable[AuditEvent]) -> list[TrailEvent]:
+    """One merchant's trail, from that merchant's stored events in the database's order.
+
+    Entries are numbered from 1; each carries the hash of the entry before it (none for the first)
+    and a hash of its own made from the event's fields, its position and that previous hash. It
+    reads nothing but the events it is given, so no number or hash of the database's chain, and
+    nothing about any other merchant, enters it.
+    """
+    trail: list[TrailEvent] = []
+    previous: str | None = None
+    for position, event in enumerate(events, 1):
+        fields: dict[str, object] = {
+            "occurred_at": event.occurred_at.isoformat(),
+            "actor_kind": event.actor_kind.value,
+            "actor_id": event.actor_id,
+            "actor_display_name": event.actor_display_name,
+            "actor_role": None if event.actor_role is None else event.actor_role.value,
+            "merchant_id": event.merchant_id,
+            "event_type": event.event_type.value,
+            "subject_type": event.subject_type.value,
+            "subject_id": event.subject_id,
+            "payload": event.payload,
+            "position": position,
+            "previous_hash": previous,
+        }
+        digest = sha256_hex(canonical_json(fields))
+        trail.append(TrailEvent(position, previous, digest, event))
+        previous = digest
+    return trail
 
 
 class _NumberTooLong(Exception):
@@ -137,6 +197,18 @@ def verify_file(path: Path, expect: ChainHead | None = None) -> ChainReport:
     Raises NotAWorkflowDatabase when the file cannot be read as a workflow database, and
     DatabaseUnavailable when SQLite cannot read it now (locked, busy, cannot be opened).
     """
+    return _check_file(path, expect, None)[0]
+
+
+def verify_file_with_trail(path: Path, merchant_id: str) -> tuple[ChainReport, list[TrailEvent]]:
+    """`verify_file`, and on the same read-only connection the merchant's own trail rebuilt from
+    the stored events (empty when the chain does not verify). Changes nothing in the file."""
+    return _check_file(path, None, merchant_id)
+
+
+def _check_file(
+    path: Path, expect: ChainHead | None, merchant_id: str | None
+) -> tuple[ChainReport, list[TrailEvent]]:
     if not path.is_file():
         raise NotAWorkflowDatabase(str(path))
     try:
@@ -153,7 +225,7 @@ def verify_file(path: Path, expect: ChainHead | None = None) -> ChainReport:
             query_rows(conn, "SELECT * FROM audit_events ORDER BY sequence"), expect
         )
         if not report.ok:
-            return report
+            return report, []
         triggers = {
             str(name): normalised_sql(str(sql))
             for name, sql in conn.execute(
@@ -163,8 +235,16 @@ def verify_file(path: Path, expect: ChainHead | None = None) -> ChainReport:
         }
         problem = _trigger_problem(triggers)
         if problem is not None:
-            return ChainReport(False, report.events_checked, None, problem, report.head)
-        return report
+            return ChainReport(False, report.events_checked, None, problem, report.head), []
+        trail: list[TrailEvent] = []
+        if merchant_id is not None:
+            rows = query_rows(
+                conn,
+                "SELECT * FROM audit_events WHERE merchant_id = ? ORDER BY sequence",
+                (merchant_id,),
+            )
+            trail = merchant_trail(event_of_row(row) for row in rows)
+        return report, trail
     except sqlite3.OperationalError as exc:
         raise DatabaseUnavailable(str(path)) from exc
     except sqlite3.Error as exc:
