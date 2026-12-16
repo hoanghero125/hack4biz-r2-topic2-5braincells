@@ -4,7 +4,7 @@ Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Version 2, 14 D
 
 REVIA: an AI-powered collection assurance service for multi-channel SME retailers.
 
-The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. How each part is built is still to be settled by the team. It is in Vietnamese in [`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
+The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. How each part is built is still to be settled by the team. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
 
 Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17 December 2026.
 
@@ -133,7 +133,7 @@ Source: desk research on 10 December 2026, 65 sources of which 18 are official o
 - **Primary user:** the accountant or staff member in charge of reconciling revenue at such an SME. **Secondary user:** the owner, director or finance manager.
 - **Business stakeholder:** VPBank. **External parties:** carriers, payment gateways and marketplaces.
 
-The source is the team's product proposal, [`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md). It replaces the earlier focus (small merchants without accounting staff, household businesses first, on the own-online-store channel; decision D-13), which is now the secondary segment. The decision is recorded as D-21 in the research notes.
+The source is the team's product proposal, [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md). It replaces the earlier focus (small merchants without accounting staff, household businesses first, on the own-online-store channel; decision D-13), which is now the secondary segment. The decision is recorded as D-21 in the research notes.
 
 **Why it fits the evidence we have.**
 
@@ -641,7 +641,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | The demonstration situations | `docs/research/04-demo-situations.md` |
 | Decisions | `docs/research/06-decisions.md` |
 | The BuildToLaunch platform | `docs/research/07-buildtolaunch.md` |
-| The team's agreed product proposal (Vietnamese) | `docs/proposal/tien-ve-de-xuat-nhom.md` |
+| The team's agreed product proposal (Vietnamese) | `docs/proposal/revia-de-xuat-nhom.md` |
 | The detailed design behind section 11 | `docs/proposal/architecture.md`, `docs/proposal/agent-contracts.md` |
 | The team's guide to the board and each role's tasks (Vietnamese) | `docs/team/README.md`, `docs/team/tasks/` |
 | The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |

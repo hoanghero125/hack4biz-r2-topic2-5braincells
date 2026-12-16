@@ -32,7 +32,7 @@ Shared context for this project. The notes are written so that anyone joining th
 2. **Legal texts not yet read at source:** Circular 25/2025/TT-NHNN and Decree 70/2025/ND-CP, before the BRD cites them.
 3. **Card disputes:** chargeback evidence requirements and the NAPAS rules for domestic cards.
 
-The solution itself, with the alternatives considered, is in [`docs/proposal/`](../proposal/). The team's agreed product proposal, in Vietnamese (customer, users, problem and solution, agreed 14 December 2026), is [`tien-ve-de-xuat-nhom.md`](../proposal/tien-ve-de-xuat-nhom.md) in the same folder, and it wins over the solution proposal where the two differ on the product.
+The solution itself, with the alternatives considered, is in [`docs/proposal/`](../proposal/). The team's agreed product proposal, in Vietnamese (customer, users, problem and solution, agreed 14 December 2026), is [`revia-de-xuat-nhom.md`](../proposal/revia-de-xuat-nhom.md) in the same folder, and it wins over the solution proposal where the two differ on the product.
 
 ## Open questions
 
