@@ -125,7 +125,6 @@ def test_ac161_the_functions_other_modules_use_have_the_documented_parameters() 
 
 def test_ac161_the_system_actor_is_the_one_of_the_design() -> None:
     from mra.proposals import NO_CURRENT_PLAN, SYSTEM_ACTOR
-
     from mra.workflow import ActorKind
 
     assert SYSTEM_ACTOR.kind is ActorKind.SYSTEM

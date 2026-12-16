@@ -634,9 +634,8 @@ def test_ac193_a_proposal_with_a_two_id_key_reads_changed_and_cannot_be_approved
 
 
 def test_ac193_plan_for_takes_the_first_id_of_a_key_of_exactly_one_id() -> None:
-    from mra.proposals import plan_for
-
     from mra.core.params import DEFAULT_PARAMS
+    from mra.proposals import plan_for
 
     run = merchant_run(MINI_ROOT, MINI_C)
     plan = plan_of(MINI_ROOT, "ORD-0043")
