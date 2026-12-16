@@ -321,6 +321,18 @@ class AuditEvent:
 
 
 @dataclass(frozen=True)
+class TrailEvent:
+    """One event as it stands in its merchant's own trail: numbered from 1 within that merchant,
+    chained to the merchant's previous entry, and hashed from its own fields, its position and
+    that previous hash. `event` is the stored event it comes from."""
+
+    position: int
+    previous_hash: str | None
+    hash: str
+    event: AuditEvent
+
+
+@dataclass(frozen=True)
 class ChainHead:
     """One event of the audit trail, written `<sequence>:<hash>`, to be recorded elsewhere.
 

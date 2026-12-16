@@ -83,6 +83,18 @@ export const orders: typeof vi = {
       label: 'Reporting convention',
       explanation: 'The whole day\'s difference is booked on one order by the data package\'s reporting convention; this order alone did not cause it.',
     },
+    CONFLICTING_EVIDENCE: {
+      label: 'Conflicting records',
+      explanation: 'Two records link this payment to different orders, so the amount is provisional until a person confirms which order it belongs to.',
+    },
+    NOT_YET_ASSESSED: {
+      label: 'Not assessed yet',
+      explanation: "The rules of this version do not cover this order's situation yet, so no difference is shown.",
+    },
+    CAUSE_PENDING: {
+      label: 'Cause not found yet',
+      explanation: 'The money on this order differs from what it is owed, and no known cause fits the records yet. A person needs to look at it before any action.',
+    },
   },
   filters: {
     legend: 'Filters',

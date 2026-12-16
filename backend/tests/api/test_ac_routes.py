@@ -9,8 +9,9 @@ from pydantic import BaseModel
 
 from mra.api import sample_data as sd
 from mra.api import schemas as m
+from tests.api.route_support import assert_not_available
 from tests.api.support import (
-    Case,
+    all_pages,
     anonymous,
     assert_error,
     finding_cases,
@@ -44,6 +45,26 @@ def test_ac2_meta(sample_app: FastAPI) -> None:
     assert response.status_code == 200
     valid(m.Meta, response.json())
     assert response.json()["dataSource"] == "SAMPLE"
+    # sample mode says every part is sample content and that nothing is stored
+    assert response.json()["availability"] == {
+        **{
+            part: "SAMPLE"
+            for part in (
+                "orders",
+                "findings",
+                "proposals",
+                "consents",
+                "auditEvents",
+                "overview",
+                "measures",
+                "recommendation",
+                "investigations",
+                "bankSummary",
+                "rootCauses",
+            )
+        },
+        "writesStored": False,
+    }
 
 
 def test_ac2_demo_users(sample_app: FastAPI) -> None:
@@ -124,30 +145,26 @@ def test_ac2_recommendation_and_regenerate(owner: TestClient) -> None:
     got = owner.get(f"{BASE_A}/recommendation")
     assert got.status_code == 200
     valid(m.Recommendation, got.json())
-    again = owner.post(f"{BASE_A}/recommendation/regenerate")
-    assert again.status_code == 200
-    valid(m.Recommendation, again.json())
-    assert again.json()["inputHash"] == got.json()["inputHash"]
+    # sample mode stores nothing, so regenerating is refused (the recommendation is not computed)
+    assert_not_available(owner.post(f"{BASE_A}/recommendation/regenerate"))
+    assert owner.get(f"{BASE_A}/recommendation").json() == got.json()
 
 
 def test_ac2_consents_list_and_record(owner: TestClient) -> None:
     listed = owner.get(f"{BASE_A}/consents")
     assert listed.status_code == 200
     valid(m.ConsentList, listed.json())
+    # sample mode stores nothing, so recording a consent is refused
     body = {"purpose": "BANK_ADVISORY", "decision": "WITHDRAW", "textVersion": "v1"}
-    first = owner.post(f"{BASE_A}/consents", json=body)
-    assert first.status_code == 201
-    valid(m.Consent, first.json())
-    assert first.json()["purpose"] == "BANK_ADVISORY"
-    assert first.json()["status"] == "WITHDRAWN"
-    second = owner.post(f"{BASE_A}/consents", json=body)
-    assert second.json()["status"] == first.json()["status"]
+    assert_not_available(owner.post(f"{BASE_A}/consents", json=body))
 
 
-def test_ac2_recording_a_consent_stores_nothing(sample_app: FastAPI, owner: TestClient) -> None:
+def test_ac2_recording_a_consent_answers_501_and_nothing_changes(
+    sample_app: FastAPI, owner: TestClient
+) -> None:
     before = owner.get(f"{BASE_A}/consents").json()
     body = {"purpose": "BANK_ADVISORY", "decision": "WITHDRAW", "textVersion": "v1"}
-    assert owner.post(f"{BASE_A}/consents", json=body).status_code == 201
+    assert_not_available(owner.post(f"{BASE_A}/consents", json=body))
     assert owner.get(f"{BASE_A}/consents").json() == before
     bank = signed_in(sample_app, sd.USER_BANK_STAFF)
     assert bank.get(f"/api/bank/merchants/{A}/summary").status_code == 200
@@ -204,27 +221,22 @@ def test_ac2_the_household_merchant_answers_too(sample_app: FastAPI) -> None:
 # --- POST routes ------------------------------------------------------------------------------
 
 
-def test_ac2_start_an_investigation(sample_app: FastAPI) -> None:
-    cases = order_cases(sample_app, lambda c: c.item["latestInvestigation"] is None)
-    assert cases
-    case: Case = cases[0]
-    response = signed_in(sample_app, case.user["userId"]).post(
-        f"{case.base}/orders/{case.item['orderId']}/investigations", json={}
-    )
-    assert response.status_code == 202
-    valid(m.InvestigationRef, response.json())
+# Nothing stores an investigation in this version, so there is no route to start one.
 
 
 def test_ac2_record_a_determination(sample_app: FastAPI) -> None:
+    # sample mode stores nothing, so a determination is refused and the finding stays as it was
     cases = finding_cases(sample_app, lambda c: c.item["state"] == "AWAITING_DETERMINATION")
     assert cases
     case = cases[0]
-    response = signed_in(sample_app, case.user["userId"]).post(
+    client = signed_in(sample_app, case.user["userId"])
+    response = client.post(
         f"{case.base}/findings/{case.item['findingId']}/determinations",
         json={"answer": "ACCEPT_RULES", "note": "agreed"},
     )
-    assert response.status_code == 201
-    valid(m.DeterminationResult, response.json())
+    assert_not_available(response)
+    after = all_pages(client, f"{case.base}/findings")
+    assert case.item in after
 
 
 def test_ac2_approve_a_proposal(sample_app: FastAPI) -> None:
@@ -238,11 +250,11 @@ def test_ac2_approve_a_proposal(sample_app: FastAPI) -> None:
     )
     assert cases
     case = cases[0]
-    response = signed_in(sample_app, case.user["userId"]).post(
-        f"{case.base}/proposals/{case.item['proposalId']}/approvals", json={"decision": "APPROVE"}
-    )
-    assert response.status_code == 201
-    valid(m.ApprovalResult, response.json())
+    client = signed_in(sample_app, case.user["userId"])
+    url = f"{case.base}/proposals/{case.item['proposalId']}"
+    # sample mode stores nothing, so an approval is refused and the proposal stays as it was
+    assert_not_available(client.post(f"{url}/approvals", json={"decision": "APPROVE"}))
+    assert client.get(url).json() == case.item
 
 
 def test_ac2_export_an_approved_proposal(sample_app: FastAPI) -> None:
@@ -251,11 +263,11 @@ def test_ac2_export_an_approved_proposal(sample_app: FastAPI) -> None:
     )
     assert cases
     case = cases[0]
-    response = signed_in(sample_app, case.user["userId"]).post(
-        f"{case.base}/proposals/{case.item['proposalId']}/export"
-    )
-    assert response.status_code == 200
-    valid(m.ExportPack, response.json())
+    client = signed_in(sample_app, case.user["userId"])
+    url = f"{case.base}/proposals/{case.item['proposalId']}"
+    # sample mode stores nothing, so there is no export pack to hand over
+    assert_not_available(client.post(f"{url}/export"))
+    assert client.get(url).json() == case.item
 
 
 # --- bank staff -------------------------------------------------------------------------------

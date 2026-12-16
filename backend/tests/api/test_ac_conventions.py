@@ -290,7 +290,8 @@ def test_ac3_awaiting_me_splits_the_proposals_by_who_can_act_now(
             return False
         if proposal["state"] == "AWAITING_SECOND":
             return True
-        return proposal["state"] == "PROPOSED" and not is_second_approver
+        # a designated second approver decides like the other deciding roles
+        return bool(proposal["state"] == "PROPOSED")
 
     mine = _proposals(client, merchant_id, awaitingMe="true")
     rest = _proposals(client, merchant_id, awaitingMe="false")

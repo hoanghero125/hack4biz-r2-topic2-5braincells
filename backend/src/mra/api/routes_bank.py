@@ -12,13 +12,14 @@ router = APIRouter(prefix="/api/bank", tags=["bank"])
 @router.get(
     "/merchants/{merchantId}/summary",
     response_model=BankMerchantSummary,
-    responses=error_responses(401, 403, 404, 422),
+    responses=error_responses(401, 403, 404, 422, 501),
 )
 def get_merchant_summary(ctx: BankMerchantDep) -> BankMerchantSummary:
-    consent = next(c for c in ctx.sample.consents if c.purpose == ConsentPurpose.BANK_ADVISORY)
+    sample = ctx.sample_or_not_available()
+    consent = next(c for c in sample.consents if c.purpose == ConsentPurpose.BANK_ADVISORY)
     return BankMerchantSummary(
-        merchant=ctx.sample.ref,
+        merchant=sample.ref,
         consent=consent,
-        totals=ctx.sample.totals(),
-        recommendation=ctx.sample.recommendation,
+        totals=sample.totals(),
+        recommendation=sample.recommendation,
     )
