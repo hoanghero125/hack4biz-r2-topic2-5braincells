@@ -85,9 +85,9 @@ Source: the organisers' synthetic data package (40 merchants, 2,400 orders, 1 Se
 
 | Kind | What it means | Orders | Largest causes |
 |---|---|---:|---|
-| Loss or money at risk | The merchant is short | 189 | Carrier has not remitted COD (25 orders, 19.7M); provider holding a payment (15, 10.6M); payout overdue (25, 9.7M); payment linked to the wrong order (16 orders in 8 pairs, 7.4M); order marked paid with no money behind it (15, 6.4M); chargeback (15, 4.7M) |
+| Loss or money at risk | The merchant is short | 181 | Carrier has not remitted COD (25 orders, 19.7M); provider holding a payment (15, 10.6M); payout overdue (25, 9.7M); payment linked to the wrong order (8 orders, one of each of 8 pairs, 7.4M); order marked paid with no money behind it (15, 6.4M); chargeback (15, 4.7M) |
 | Excess | The merchant holds a customer's money | 30 | Customer charged twice (15, 9.1M); order cancelled but not refunded (15, 8.4M) |
-| Bookkeeping | Money is right, books or links are wrong | 148 | Fee, commission, withholding or platform subsidy not booked (88); customer transfers received but not matched to their order (25); refund not reversed in the books (20); books on an outdated fee rate (15) |
+| Bookkeeping | Money is right, books or links are wrong | 156 | Fee, commission, withholding or platform subsidy not booked (88); customer transfers received but not matched to their order (25); refund not reversed in the books (20); books on an outdated fee rate (15); the other order of each mis-linked pair (8) |
 
 Three parts of the VND 62.6 million owed are not plain facts, and the product labels them wherever they are shown: VND 7,419,000 is provisional (the 8 mis-linked pairs, awaiting a person's confirmation; see section 6), VND 10,560,034 is projected (held payments, dated by our own rule), and VND 85,128 rests on an assumed card rail.
 
