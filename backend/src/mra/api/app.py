@@ -25,7 +25,7 @@ from mra.core.loader import load_dataset
 from mra.env import load_env_file
 from mra.workflow import NotAWorkflowDatabase, default_db_path, verify_file
 
-TITLE = "Merchant revenue assurance API"
+TITLE = "REVIA API"
 VERSION = "1.0.0"
 DEV_SESSION_SECRET = "development-only-secret"
 

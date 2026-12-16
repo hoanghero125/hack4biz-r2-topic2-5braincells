@@ -1,7 +1,7 @@
 import type { ErrorCode, Role } from '../../api/types'
 
 export const common = {
-  appName: 'Tiền Về',
+  appName: 'REVIA',
   retry: 'Thử lại',
   emptyValue: '–',
   language: {
