@@ -445,7 +445,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Exception flows.**
 
-- E1. The agent proposes an action other than `WAIT`, or a cause other than in-transit, for money still due inside its window: the checker rejects the output under rule C4.
+- E1. The agent proposes a component that chases money for money still due inside its window: the checker rejects the output under rule C4. It proposes any other component than `WAIT` for an order whose decision is a wait: the checker rejects the output under rule C5 Action policy, since the wait's policy allows only `WAIT`.
 - E2. The agent's text uses words for a loss on an in-window case: the text is replaced by the rules-only draft under rule C11.
 
 **What the product never does.** It never proposes a claim, a refund or a book correction for money still due inside its window, never asks for an approval for it, never calls it a loss, and never counts it in any rate (due orders exclude in-transit orders, rule R-37).
