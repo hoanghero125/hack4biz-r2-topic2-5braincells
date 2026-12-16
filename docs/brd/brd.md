@@ -649,7 +649,7 @@ The case leaves the matching approach, tolerances, investigation logic, root-cau
 
 ### 5.3 Financial-model parameters
 
-The business case uses the defaults of Case Appendix B unchanged: a 3-year horizon after go-live, a 12% yearly discount rate, 1,760 productive hours per FTE a year, adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3, and about 6 hours of reconciliation per merchant per week today. No default has been changed, so none needs a new source. The team's additional assumptions are in section 7.3.
+The business case uses the defaults of Case Appendix B unchanged: a 3-year horizon after go-live, a 12% yearly discount rate, 1,760 productive hours per FTE a year, adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3, and about 6 hours of reconciliation per merchant per week today. No default has been changed, so none needs a new source. The case gives reconciliation time per week and no number of weeks a year; the business case counts 44 weeks, the working year behind the 1,760 productive hours (44 weeks of 40 hours). This converts a default; it does not change one. The team's additional assumptions are in section 7.3.
 
 ### 5.4 Register of the rule parameters in the code
 
@@ -829,7 +829,7 @@ The last four MVP metrics are proposed acceptance targets, to be confirmed throu
 
 ### 7.3 Business case
 
-These figures are the team's first estimate (Proposal §12) and feed the Project Overview slides.
+The inputs below are the team's, each with its reason here and in the financial model (Proposal §12, settled on 17 December 2026); the results feed the Project Overview slides.
 
 **Fixed by the case (Appendix B):** see section 5.3.
 
@@ -837,34 +837,36 @@ These figures are the team's first estimate (Proposal §12) and feed the Project
 
 | Input | Low | Base | High | Basis |
 |---|---|---|---|---|
-| Target base (merchants) | 5,000 | 20,000 | 50,000 | Assumption: VPBank reports about 200,000 SME customers [S26]; the base case is 10% of that. An assumption about reach, not a measured segment. No customer count for household businesses was found. Context, not a change: the target segment has only a ceiling, at most 363,585 enterprises in wholesale and retail including vehicle repair [N02], and the tax authority's e-commerce data cover over 104,000 enterprises across all sectors [N23] (section 1.3) |
-| Share of reconciliation time saved | 50% | 70% | 80% | Assumption |
+| Target base (merchants) | 5,000 | 20,000 | 50,000 | Assumption about reach, not a measured segment: 2.5%, 10% and 25% of VPBank's about 200,000 SME customers [S26]. No customer count for household businesses was found. Context, not a change: the target segment has only a ceiling, at most 363,585 enterprises in wholesale and retail including vehicle repair [N02], and the tax authority's e-commerce data cover over 104,000 enterprises across all sectors [N23] (section 1.3). With the other base inputs, the base NPV stays positive down to about 14,600 merchants |
+| Share of reconciliation time saved | 50% | 70% | 80% | Assumption, no market measure: no source measures the time a reconciliation tool saves. The rules settle clean and waiting orders and the accountant keeps the exceptions (Assumption A-07: about 5% of orders), the approvals and the checks, so 50%, 30% and 20% of today's hours remain; section 7.1 measures the real share |
 | Value of an hour | VND 25,500 | VND 25,500 | VND 25,500 | Assumption: the Region I minimum wage for 2026 [S41], used as a floor, so benefits are understated. Context, not a change: average monthly income in wholesale and retail was VND 11,327,000 in 2024 [N02], and most accountants earn VND 7,001,293 to VND 17,346,345 a month in 2026, method not stated [N32]. RN11 derives at least VND 54,457 an hour from the first figure, assuming 26 working days of 8 hours and excluding employer contributions |
-| Merchant's yearly revenue | VND 600M | VND 1.2bn | VND 2.4bn | Assumption |
-| Revenue recovered | 0.05% | 0.15% | 0.30% | Assumption. No Vietnamese leakage figure exists, and the dataset's rates must not be used. Context: incidents with COD and e-wallet money are on record but not as a rate (M60) |
-| Collections moved to VPBank QR | 10% | 20% | 30% | Assumption |
-| Bank's share of the 0.3% QR fee | 50% | 50% | 50% | Assumption; the 0.3% is VPBank's published VietQR Pay fee [S27]. Context, not a change: VPBank offers a "Zero Fee" programme for merchants registering for QR Payment in 2026 [N31]; the business case does not model it |
-| Extra average balance per merchant | VND 5M | VND 15M | VND 30M | Assumption |
-| Margin on balances | 3% | 3% | 3% | Assumption |
+| Merchant's yearly revenue | VND 600M | VND 1.2bn | VND 2.4bn | Assumption, bounded by dated sources: no source gives a typical revenue for the target customer. All three are far below the VND 10bn revenue ceiling of a micro enterprise in trade [N01] and sit around the VND 1bn line above which a household business files quarterly and must issue e-invoices [S16] |
+| Revenue recovered | 0.05% | 0.15% | 0.30% | Assumption, no market measure. No Vietnamese leakage figure exists, and the dataset's rates must not be used. Context: incidents with COD and e-wallet money are on record but not as a rate (M60). It counts only money that would not arrive without a claim (section 7.1): VND 0.3M, 1.8M and 7.2M a merchant a year |
+| Collections moved to VPBank QR | 10% | 20% | 30% | Assumption, no market measure: no source gives the share a seller would move to one bank's QR. Context: QR transfers carry most non-cash payments of one vendor's sellers [N04], and QR payment value grew over 150% in nine months of 2025 [S57]. With the other base inputs, the base NPV stays positive down to about 11% |
+| Bank's share of the 0.3% QR fee | 50% | 50% | 50% | Assumption, no market measure: VPBank does not publish how the fee is shared with the payer's bank and the switch; half is a middle value, and with the other base inputs the base NPV stays positive down to about 27%. The 0.3% is VPBank's published VietQR Pay fee [S27]. Context, not a change: VPBank offers a "Zero Fee" programme for merchants registering for QR Payment in 2026 [N31]; the business case does not model it |
+| Extra average balance per merchant | VND 5M | VND 15M | VND 30M | Assumption, no market measure: no typical SME balance was found (RN09 Q10). QR money lands in the merchant's VPBank account, so the balance is tied to the collections moved: about 30, 23 and 15 days of them. With the other base inputs, the base NPV stays positive down to about VND 9.5M |
+| Margin on balances | 3% | 3% | 3% | Assumption, bounded by dated sources: no VPBank deposit rate or margin was found. It is below the lowest lending rate VPBank publishes in the sources, 3.99% a year secured under its V20000 household package [S26], and far below its e-invoice overdraft from 1.7% a month [S35]. With the other base inputs, the base NPV stays positive down to about 1.9% |
 | CapEx | VND 3.0bn | VND 3.0bn | VND 3.5bn | Assumption: a team of six for six months, plus security and integration |
-| OpEx per year | VND 2.4bn | VND 3.0bn | VND 4.0bn | Assumption: run team, cloud, support |
-| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 150,000 | Assumption: model usage, onboarding and support. Model usage is estimated at about VND 54,000 of it in the base case (RN10) |
+| OpEx per year | VND 2.4bn | VND 3.0bn | VND 4.0bn | Assumption, no market measure: run team, cloud, support. The base keeps half of the build's spend of VND 0.5bn a month running for a year; low and high are 40% and 67% of that rate and rise with the target base, so no economy of scale is claimed. With the other base inputs, the base NPV stays positive up to about VND 4.6bn a year |
+| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 253,000 | Assumption: model usage, onboarding and support. Model usage is estimated at about VND 27,000, 54,000 and 107,000 (RN10); onboarding and support, which has no source, is the rest: VND 223,000 in the low case and VND 146,000 in the base and high cases, which claim no economy of scale. With the other base inputs, the base NPV stays positive up to about VND 365,000 |
 
 **Result over three years** (Proposal §12)
 
 | | Low | Base | High |
 |---|---:|---:|---:|
 | Active merchants in year 3 | 4,000 | 16,000 | 40,000 |
-| Hours saved per merchant per year | 156 | 218 | 250 |
-| Hours saved in year 3, as FTEs | 355 | 1,985 | 5,673 |
-| Value to merchants over 3 years (time and recovered revenue) | VND 32bn | VND 221bn | VND 1,017bn |
+| Hours saved per merchant per year | 132 | 185 | 211 |
+| Hours saved in year 3, as FTEs | 300 | 1,680 | 4,800 |
+| Value to merchants over 3 years (time and recovered revenue, less the QR fee they pay) | VND 26bn | VND 174bn | VND 782bn |
 | Bank income over 3 years (QR fees and balances) | VND 1.8bn | VND 24.3bn | VND 148.5bn |
-| Cost over 3 years (CapEx, OpEx and variable cost) | VND 12.1bn | VND 18.0bn | VND 26.8bn |
-| Net benefit for the bank over 3 years (derived from Proposal §12 and the financial model: income less cost, from the exact costs of VND 12.075bn, 18.0bn and 26.75bn) | −VND 10.3bn | +VND 6.3bn | +VND 121.8bn |
-| ROI for the bank | −85% | +35% | +455% |
-| NPV at 12% | −VND 8.8bn | +VND 3.8bn | +VND 91.8bn |
+| Cost over 3 years (CapEx, OpEx and variable cost) | VND 12.1bn | VND 18.0bn | VND 34.5bn |
+| Net benefit for the bank over 3 years (derived from Proposal §12 and the financial model: income less cost, from the exact costs of VND 12.075bn, 18.0bn and 34.475bn) | −VND 10.3bn | +VND 6.3bn | +VND 114.0bn |
+| ROI for the bank | −85% | +35% | +331% |
+| NPV at 12% | −VND 8.8bn | +VND 3.8bn | +VND 85.9bn |
 
-**How to read it** (Proposal §12). On fee and balance income alone, the product loses money in the low scenario and pays back in the base one. It does not count lower churn or lower cost to serve, which the case lists among the ways a bank measures value, or lending on verified revenue, which the case treats as a roadmap idea. The value to merchants is about nine times the bank's income in the base case, which supports offering the product as a free service that brings collections to the bank. The negative low case is shown on purpose.
+**How to read it** (Proposal §12). On fee and balance income alone, the product loses money in the low scenario and pays back in the base one. It does not count lower churn or lower cost to serve, which the case lists among the ways a bank measures value, or lending on verified revenue, which the case treats as a roadmap idea. The value to merchants, after the QR fee they pay on moved collections, is about seven times the bank's income in the base case, which supports offering the product as a free service that brings collections to the bank. The negative low case is shown on purpose.
+
+**What the bank can settle.** Two inputs only VPBank can give. With the other base inputs fixed, the base NPV turns negative if VPBank's share of the QR fee is below about 27%, or if its margin on SME deposits is below about 1.9%. The value to merchants counts no VAT on the fee and adds back none of the fees a merchant would stop paying on its current channels, because no dated source gives either.
 
 ### 7.4 Cost of running the AI
 
@@ -1128,7 +1130,7 @@ All were accessed on 15 December 2026. Titles are as recorded in the source list
 | C20 | Answers from the organisers on mis-linked payments, card orders with an undetermined rail, held and partly paid orders, the submission format and the clarifications log (Proposal §15), and on the two VPBank questions of C9 and C10 | Project manager, who raises them | Open |
 | C21 | The use cases and user stories (deliverable 4) are a separate document; its link is in section 4 | Business analyst | Settled: the link to `docs/requirements/use-cases.md` (version 1, draft for review) is in section 4 |
 | C22 | Comparison of section 5 with `backend/src/mra/core/params.py` before the final version; the module holds 28 parameters, 10 binding and 18 of the team's own | Business analyst | Open: all 28 parameters are in section 5 with value, kind and source, listed in the register of section 5.4 (rows R-45 to R-52 cover the eight parameters that no other row covers); the business analyst confirms the comparison |
-| C23 | Confirmation of the business case inputs and results in section 7.3 before the slides | Product and marketing | Open |
+| C23 | Confirmation of the business case inputs and results in section 7.3 before the slides | Product and marketing | Settled on 17 December 2026 (issue 32): inputs, reasons and results in section 7.3 and the financial model; product and marketing to confirm before the figures freeze on 20 December |
 | C24 | Diagrams for sections 3.1 and 3.2 | Project manager | Open: the As-Is diagram is in section 3.1 and the three To-Be panels are in section 3.2 (files in `docs/diagrams/`); the project manager confirms the choice of files |
 
 **C25. How the primary user is worded.** For the whole team to decide. Status for this round: open. The evidence is in sections 1.3 and 2.5: most enterprises are micro (M37, M53), micro enterprises may have a relative or an outside service do the accounting from 1 July 2026 (M54), 88% of responding enterprises use accounting software (M41), and no source measures how many have an in-house reconciliation accountant.
