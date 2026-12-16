@@ -142,6 +142,115 @@ class RuleParams:
             "once, as the order's own difference",
         )
     )
+    second_approver_threshold_vnd: Param[int] = field(
+        default_factory=lambda: Param(
+            1_000_000,
+            Kind.BINDING,
+            "Case 6.4: a sandbox control; an action above this amount needs a second approver",
+        )
+    )
+    refund_target_days: Param[int] = field(
+        default_factory=lambda: Param(
+            7,
+            Kind.OURS,
+            "Design 5.5: our target for refunding a cancelled order, counted in calendar days "
+            "from the cancellation; our target, not a legal deadline",
+        )
+    )
+    recheck_days_after_grace: Param[int] = field(
+        default_factory=lambda: Param(
+            1,
+            Kind.OURS,
+            "Design 5.2 and the overdue rule: the first calendar day after the last day of grace, "
+            "the first day on which the cut-off date is later than the expected date plus grace",
+        )
+    )
+    complaint_window_days: Param[int] = field(
+        default_factory=lambda: Param(
+            60,
+            Kind.BINDING,
+            "Circular 15/2024/TT-NHNN, Article 6, as design 5.5 cites it: calendar days from the "
+            "completion of a transaction in which a complaint may be lodged",
+        )
+    )
+    complaint_resolution_working_days: Param[int] = field(
+        default_factory=lambda: Param(
+            30,
+            Kind.BINDING,
+            "Circular 15/2024/TT-NHNN, Article 6, as design 5.5 cites it: working days within "
+            "which a complaint must be resolved",
+        )
+    )
+    complaint_compensation_working_days: Param[int] = field(
+        default_factory=lambda: Param(
+            5,
+            Kind.BINDING,
+            "Circular 15/2024/TT-NHNN, Article 6, as design 5.5 cites it: working days after the "
+            "resolution within which any compensation is paid",
+        )
+    )
+    escrow_methods: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"ESCROW"}),
+            Kind.OURS,
+            "Data dictionary method codes: a marketplace pays the order out of its own escrow, "
+            "so a claim for money it holds goes to the marketplace",
+        )
+    )
+    carrier_methods: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"COD"}),
+            Kind.OURS,
+            "Data dictionary method codes: the carrier collects cash on delivery and holds it "
+            "until it remits",
+        )
+    )
+    payment_provider_methods: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"CARD", "EWALLET", "QR_GATEWAY", "VIETQR", "TRANSFER"}),
+            Kind.OURS,
+            "Data dictionary method codes paid through a payment provider, the only holder to "
+            "which design 5.5 ties the legal complaint clock; a method outside the three groups "
+            "is not known to be a payment provider",
+        )
+    )
+    legal_clock_citation: Param[tuple[tuple[str, str], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("vi", "Thông tư 15/2024/TT-NHNN, Điều 6"),
+                ("en", "Circular 15/2024/TT-NHNN, Article 6"),
+            ),
+            Kind.BINDING,
+            "Design 5.5: the citation of the legal complaint clock, as a text per language",
+        )
+    )
+    identifier_max_length: Param[int] = field(
+        default_factory=lambda: Param(
+            64,
+            Kind.OURS,
+            "Design 5.5: an identifier or code that reaches a text is one short token; the longest "
+            "identifier of the data package is far below this, so a longer one is refused",
+        )
+    )
+    ledger_accounts: Param[tuple[tuple[str, str], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("cash", "111"),
+                ("bank", "112"),
+                ("receivable", "131"),
+                ("other_receivable", "138"),
+                ("output_vat", "3331"),
+                ("unclassified_excess", "3387"),
+                ("revenue", "511"),
+                ("payment_fee", "642"),
+                ("commission", "6422"),
+                ("withholding", "811"),
+            ),
+            Kind.OURS,
+            "The package's chart of accounts and the columns of the sub-ledger in the data "
+            "dictionary: (name, account code) pairs; no account is checked against a scope's chart",
+        )
+    )
 
 
 DEFAULT_PARAMS = RuleParams()
