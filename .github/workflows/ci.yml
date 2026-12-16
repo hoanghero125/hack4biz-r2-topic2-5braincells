@@ -1,5 +1,5 @@
 # One job. It has no API key and no data package: tests that need the data
-# skip with a notice.
+# skip with a notice. The engine-mode smoke runs over the small data set kept in the repository.
 
 name: ci
 
@@ -71,4 +71,11 @@ jobs:
 
       - name: "Front end: end-to-end smoke against the API"
         working-directory: frontend
+        run: npm run test:smoke
+
+      - name: "Front end: end-to-end smoke against the engine, over the mini data set"
+        working-directory: frontend
+        env:
+          MRA_DATA_DIR: ${{ github.workspace }}/backend/tests/fixtures/mini
+          MRA_DB_PATH: ${{ runner.temp }}/smoke-engine.sqlite3
         run: npm run test:smoke

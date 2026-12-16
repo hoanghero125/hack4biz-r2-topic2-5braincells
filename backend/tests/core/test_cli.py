@@ -163,7 +163,7 @@ def test_the_forecast_file_quotes_an_id_that_a_spreadsheet_would_run(
     pkg = copy_package(data_root, tmp_path / "pkg")
 
     def rename_last_order(rows: list[list[str]]) -> list[list[str]]:
-        rows[-1][rows[0].index("order_id")] = "=EVIL1"
+        rows[-1][rows[0].index("order_id")] = "-EVIL1"
         return rows
 
     edit_rows(pkg, "data/sales_orders.csv", rename_last_order)
@@ -174,7 +174,7 @@ def test_the_forecast_file_quotes_an_id_that_a_spreadsheet_would_run(
         col = rows[0].index("merchant_id")
         for row in rows[1:]:
             if row[col] == merchant:
-                row[col] = "=" + merchant
+                row[col] = "-" + merchant
         return rows
 
     manifest = json.loads(pkg.joinpath(MANIFEST).read_text(encoding="utf-8"))
@@ -191,10 +191,10 @@ def test_the_forecast_file_quotes_an_id_that_a_spreadsheet_would_run(
         rows = list(csv.DictReader(handle))
     order_ids = {row["order_id"] for row in rows}
     merchant_ids = {row["merchant_id"] for row in rows}
-    quoted_order = "'=EVIL1" in order_ids
-    bare_order = "=EVIL1" in order_ids
-    quoted_merchant = "'=" + merchant in merchant_ids
-    bare_merchant = "=" + merchant in merchant_ids
+    quoted_order = "'-EVIL1" in order_ids
+    bare_order = "-EVIL1" in order_ids
+    quoted_merchant = "'-" + merchant in merchant_ids
+    bare_merchant = "-" + merchant in merchant_ids
     assert quoted_order
     assert not bare_order
     assert quoted_merchant

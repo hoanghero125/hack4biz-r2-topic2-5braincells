@@ -22,9 +22,11 @@ ROOT = BACKEND.parent
 ORIGINAL_SCRIPTS = {
     "setup": "uv sync --project backend --locked",
     "test": "uv run --project backend pytest backend/tests",
+    # The lint runs without the tools' caches, so a stale cache cannot let a file pass.
     "lint": (
-        "uv run --directory backend ruff check && uv run --directory backend ruff format --check"
-        " && uv run --directory backend mypy"
+        "uv run --directory backend ruff check --no-cache"
+        " && uv run --directory backend ruff format --check --no-cache"
+        " && uv run --directory backend mypy --no-incremental"
     ),
     "check": "uv run --project backend mra check",
 }
@@ -78,6 +80,23 @@ def test_ac1_the_original_scripts_still_run_their_backend_command_first() -> Non
         extra = current[name][len(command) :]
         assert extra == "" or extra.startswith(" && "), f"{name}: anything added must follow ' && '"
     assert current["check"] == ORIGINAL_SCRIPTS["check"]
+
+
+def test_ac1_lint_runs_ruff_and_mypy_without_their_caches() -> None:
+    steps = [step.strip() for step in scripts()["lint"].split("&&")]
+    by_tool = {
+        tool: [s for s in steps if s.startswith(f"uv run --directory backend {tool}")]
+        for tool in ("ruff check", "ruff format --check", "mypy")
+    }
+    assert {tool: len(found) for tool, found in by_tool.items()} == {
+        "ruff check": 1,
+        "ruff format --check": 1,
+        "mypy": 1,
+    }
+    assert "--no-cache" in by_tool["ruff check"][0].split()
+    assert "--no-cache" in by_tool["ruff format --check"][0].split()
+    assert "--no-incremental" in by_tool["mypy"][0].split()
+    assert steps[-1] == "npm --prefix frontend run lint"
 
 
 def test_ac1_start_serves_without_reload() -> None:

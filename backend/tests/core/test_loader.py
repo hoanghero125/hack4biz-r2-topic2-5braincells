@@ -28,7 +28,7 @@ KEYED = [
 
 
 @pytest.mark.parametrize(("name", "column"), KEYED)
-def test_a_duplicate_key_is_reported_with_the_file_and_the_key(
+def test_a_duplicate_key_is_reported_with_the_file_and_never_the_key(
     data_root: Path, tmp_path: Path, name: str, column: str
 ) -> None:
     pkg = copy_package(data_root, tmp_path / "pkg")
@@ -46,7 +46,7 @@ def test_a_duplicate_key_is_reported_with_the_file_and_the_key(
     named = has(message, name)
     keyed = has(message, keys[0])
     assert named
-    assert keyed
+    assert not keyed
 
 
 def test_a_text_cell_where_a_number_belongs_names_the_file_row_and_column_only(

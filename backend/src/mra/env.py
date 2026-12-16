@@ -1,7 +1,9 @@
 """Reads the repository's `.env` file into the process environment.
 
-A variable that is already set wins over the file. Nothing is printed or logged: the file can hold
-secrets, and a line that cannot be read is skipped without being echoed.
+A variable that is already set wins over the file, and a line whose value is empty or only
+whitespace (after trimming and removing one pair of quotes) leaves its variable unset. Nothing is
+printed or logged: the file can hold secrets, and a line that cannot be read is skipped without
+being echoed.
 """
 
 import os
@@ -33,6 +35,7 @@ def load_env_file(path: Path | None = None) -> None:
             continue
         key, separator, value = stripped.partition("=")
         key = key.strip()
-        if not separator or not key:
+        value = _unquote(value.strip())
+        if not separator or not key or not value.strip():
             continue
-        os.environ.setdefault(key, _unquote(value.strip()))
+        os.environ.setdefault(key, value)

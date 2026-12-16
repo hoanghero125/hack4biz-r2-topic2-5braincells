@@ -232,6 +232,45 @@ class RuleParams:
             "identifier of the data package is far below this, so a longer one is refused",
         )
     )
+    text_max_length: Param[int] = field(
+        default_factory=lambda: Param(
+            256,
+            Kind.OURS,
+            "The longest text the loader keeps in the data package is 156 characters; one value "
+            "stays short in a response or a prompt, so a longer one is refused",
+        )
+    )
+    integer_max_digits: Param[int] = field(
+        default_factory=lambda: Param(
+            15,
+            Kind.OURS,
+            "The largest value in the data package has 9 digits; below 10^15 every amount is "
+            "exact as a JSON number in a browser, so a longer one is refused",
+        )
+    )
+    package_file_max_bytes: Param[int] = field(
+        default_factory=lambda: Param(
+            67_108_864,
+            Kind.OURS,
+            "The largest file in the data package is 1,564,527 bytes; 64 MiB bounds the memory "
+            "one file can take",
+        )
+    )
+    business_days_max: Param[int] = field(
+        default_factory=lambda: Param(
+            30,
+            Kind.OURS,
+            "The longest SLA in the data package is 7 business days; 30 is six weeks, past any "
+            "payout term, and bounds the walk over the calendar",
+        )
+    )
+    basis_points_max: Param[int] = field(
+        default_factory=lambda: Param(
+            10_000,
+            Kind.OURS,
+            "100 percent: a rate in basis points cannot be more than the whole amount",
+        )
+    )
     ledger_accounts: Param[tuple[tuple[str, str], ...]] = field(
         default_factory=lambda: Param(
             (
