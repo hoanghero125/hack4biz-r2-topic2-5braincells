@@ -1,0 +1,1996 @@
+{
+  "about": "This report measures the investigating agent against the rule engine, from the runs stored by `mra agent run`; no model was called to write it. A case is correct when the primary cause in the agent's answer is the one the rule engine found for the same order. That is agreement with the rule engine, not accuracy against an outside truth. Runs that failed (a timeout, a refusal, an answer that does not fit the schema) are reported apart in their own tables and are never counted as a wrong answer. Each exception order is counted once, by its latest stored case; earlier attempts are counted separately. Not in this report (architecture 4.10): the 100 control orders, the model comparison and the routed result, repeated runs, the oracle and null-agent wiring checks, the hand-verified cases, the separate metrics other than those below, and the commit in the stamp. A rate is shown as a count over a total and a percentage with two decimals. The interval is the Wilson score interval; where the rate is 100% its lower bound is the figure to read. A group of few cases is marked low volume or indicative.",
+  "run_id": "3aa782463fc0728f",
+  "tables": [
+    {
+      "id": "stamp",
+      "section": "Stamp",
+      "title": "What the figures describe",
+      "note": "",
+      "columns": [
+        {
+          "key": "item",
+          "header": "Item",
+          "kind": "text"
+        },
+        {
+          "key": "value",
+          "header": "Value",
+          "kind": "text"
+        }
+      ],
+      "rows": [
+        {
+          "item": "Rule run",
+          "value": "3aa782463fc0728f"
+        },
+        {
+          "item": "Cases",
+          "value": "367"
+        },
+        {
+          "item": "Prompt version",
+          "value": "fe8853f69105"
+        },
+        {
+          "item": "Routine tier: model asked",
+          "value": "claude-haiku-5-5 (effort medium)"
+        },
+        {
+          "item": "Upper tier: model asked",
+          "value": "claude-opus-5-5 (effort medium)"
+        }
+      ],
+      "total": null,
+      "sums": []
+    },
+    {
+      "id": "coverage",
+      "section": "Coverage",
+      "title": "Exception orders and stored cases",
+      "note": "A case is counted once, by its latest stored case of this rule run.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Group",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Orders",
+          "kind": "count"
+        },
+        {
+          "key": "share",
+          "header": "Share",
+          "kind": "rate"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Cases with a stored latest attempt",
+          "cases": 367,
+          "share": {
+            "numerator": 367,
+            "denominator": 367,
+            "bps": 10000
+          }
+        },
+        {
+          "label": "Cases not stored",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        }
+      ],
+      "total": {
+        "label": "Exception orders of the run",
+        "cases": 367,
+        "share": {
+          "numerator": 367,
+          "denominator": 367,
+          "bps": 10000
+        }
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "outside_the_set",
+      "section": "Coverage",
+      "title": "Stored cases of orders that are not exceptions of the run",
+      "note": "These are left out of every figure.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Group",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Stored cases outside the exception set",
+          "cases": 0
+        }
+      ],
+      "total": null,
+      "sums": []
+    },
+    {
+      "id": "shown",
+      "section": "What is shown",
+      "title": "What the case shows",
+      "note": "LIVE: the agent's answer. RULES_ONLY: the rule engine's own text. NO_ACTION: nothing is to be done. NOTHING: no answer can be shown.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Shown",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        },
+        {
+          "key": "share",
+          "header": "Share",
+          "kind": "rate"
+        }
+      ],
+      "rows": [
+        {
+          "label": "LIVE",
+          "cases": 333,
+          "share": {
+            "numerator": 333,
+            "denominator": 367,
+            "bps": 9074
+          }
+        },
+        {
+          "label": "RULES_ONLY",
+          "cases": 34,
+          "share": {
+            "numerator": 34,
+            "denominator": 367,
+            "bps": 926
+          }
+        },
+        {
+          "label": "NO_ACTION",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        },
+        {
+          "label": "NOTHING",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        }
+      ],
+      "total": {
+        "label": "Stored cases",
+        "cases": 367,
+        "share": {
+          "numerator": 367,
+          "denominator": 367,
+          "bps": 10000
+        }
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "agreement_headline",
+      "section": "Agreement with the rule engine",
+      "title": "Agreement of the answer's primary cause with the rule engine's",
+      "note": "The denominator is stated in each row. The interval is the 95% Wilson score interval (z = 1.96). The upper tier runs again when the routine answer disagrees with the rule engine, has no opinion, is rejected by the checker or does not fit the schema, so the latest answer includes that second run; the first row is the routine tier's answer before it. The last row counts the agreeing latest answers that are not shown live.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Denominator",
+          "kind": "text"
+        },
+        {
+          "key": "rate",
+          "header": "Agreeing cases",
+          "kind": "rate"
+        },
+        {
+          "key": "low",
+          "header": "Interval, lower bound",
+          "kind": "bps"
+        },
+        {
+          "key": "high",
+          "header": "Interval, upper bound",
+          "kind": "bps"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Routine tier, first answer of each case (before any second run; failed runs apart)",
+          "rate": {
+            "numerator": 335,
+            "denominator": 360,
+            "bps": 9306
+          },
+          "low": 8995,
+          "high": 9525
+        },
+        {
+          "label": "Latest answer, cases with an answer",
+          "rate": {
+            "numerator": 367,
+            "denominator": 367,
+            "bps": 10000
+          },
+          "low": 9896,
+          "high": 10000
+        },
+        {
+          "label": "Latest answer, all stored cases (a case with no answer does not agree)",
+          "rate": {
+            "numerator": 367,
+            "denominator": 367,
+            "bps": 10000
+          },
+          "low": 9896,
+          "high": 10000
+        },
+        {
+          "label": "Agreeing latest answers not shown live (see the table of why a case is not shown live)",
+          "rate": {
+            "numerator": 34,
+            "denominator": 367,
+            "bps": 926
+          },
+          "low": null,
+          "high": null
+        }
+      ],
+      "total": null,
+      "sums": []
+    },
+    {
+      "id": "routine_first_answers",
+      "section": "Agreement with the rule engine",
+      "title": "The routine tier's first answer of each stored case, by agreement",
+      "note": "Counted by case, before any second run. A run that failed has no answer; its failure class is shown.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "First answer",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        },
+        {
+          "key": "share",
+          "header": "Share",
+          "kind": "rate"
+        }
+      ],
+      "rows": [
+        {
+          "label": "AGREE",
+          "cases": 335,
+          "share": {
+            "numerator": 335,
+            "denominator": 367,
+            "bps": 9128
+          }
+        },
+        {
+          "label": "PARTIAL",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        },
+        {
+          "label": "DISAGREE",
+          "cases": 16,
+          "share": {
+            "numerator": 16,
+            "denominator": 367,
+            "bps": 436
+          }
+        },
+        {
+          "label": "NO_OPINION",
+          "cases": 9,
+          "share": {
+            "numerator": 9,
+            "denominator": 367,
+            "bps": 245
+          }
+        },
+        {
+          "label": "No answer: BAD_SCHEMA",
+          "cases": 7,
+          "share": {
+            "numerator": 7,
+            "denominator": 367,
+            "bps": 191
+          }
+        }
+      ],
+      "total": {
+        "label": "Stored cases",
+        "cases": 367,
+        "share": {
+          "numerator": 367,
+          "denominator": 367,
+          "bps": 10000
+        }
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "agreement_values",
+      "section": "Agreement with the rule engine",
+      "title": "Answers by agreement",
+      "note": "Over the cases where the agent gave an answer.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Agreement",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        },
+        {
+          "key": "share",
+          "header": "Share",
+          "kind": "rate"
+        }
+      ],
+      "rows": [
+        {
+          "label": "AGREE",
+          "cases": 367,
+          "share": {
+            "numerator": 367,
+            "denominator": 367,
+            "bps": 10000
+          }
+        },
+        {
+          "label": "PARTIAL",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        },
+        {
+          "label": "DISAGREE",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        },
+        {
+          "label": "NO_OPINION",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        }
+      ],
+      "total": {
+        "label": "Cases with an answer",
+        "cases": 367,
+        "share": {
+          "numerator": 367,
+          "denominator": 367,
+          "bps": 10000
+        }
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "no_answer",
+      "section": "Agreement with the rule engine",
+      "title": "Cases with no answer to score",
+      "note": "Counted by case. Not mixed into the score.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Why",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [],
+      "total": {
+        "label": "Stored cases with no answer",
+        "cases": 0
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "agreement_by_cause",
+      "section": "Agreement with the rule engine",
+      "title": "Agreement per cause of the rule engine",
+      "note": "Each row holds few cases; read it as indicative. A row below the minimum sample is low volume.",
+      "columns": [
+        {
+          "key": "group",
+          "header": "Rule engine's primary cause",
+          "kind": "text"
+        },
+        {
+          "key": "exceptions",
+          "header": "Exception orders",
+          "kind": "count"
+        },
+        {
+          "key": "not_stored",
+          "header": "Not stored",
+          "kind": "count"
+        },
+        {
+          "key": "no_answer",
+          "header": "No answer",
+          "kind": "count"
+        },
+        {
+          "key": "answered",
+          "header": "Answered",
+          "kind": "count"
+        },
+        {
+          "key": "agree",
+          "header": "AGREE",
+          "kind": "count"
+        },
+        {
+          "key": "partial",
+          "header": "PARTIAL",
+          "kind": "count"
+        },
+        {
+          "key": "disagree",
+          "header": "DISAGREE",
+          "kind": "count"
+        },
+        {
+          "key": "no_opinion",
+          "header": "NO_OPINION",
+          "kind": "count"
+        },
+        {
+          "key": "rate",
+          "header": "Agreement over the answers",
+          "kind": "rate"
+        },
+        {
+          "key": "reading",
+          "header": "Reading",
+          "kind": "text"
+        }
+      ],
+      "rows": [
+        {
+          "group": "CANCEL_NOT_REFUNDED",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "CASH_DRAWER_SHORT",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "CHARGEBACK",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "COD_NOT_REMITTED",
+          "exceptions": 25,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 25,
+          "agree": 25,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 25,
+            "denominator": 25,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "COMMISSION_NOT_ACCRUED",
+          "exceptions": 25,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 25,
+          "agree": 25,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 25,
+            "denominator": 25,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "DUPLICATE_CAPTURE",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "FALSE_PAYMENT_SUCCESS",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "FEE_NOT_ACCRUED",
+          "exceptions": 30,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 30,
+          "agree": 30,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 30,
+            "denominator": 30,
+            "bps": 10000
+          },
+          "reading": ""
+        },
+        {
+          "group": "FEE_OVERCHARGE",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "ORDER_MAPPING_ERROR",
+          "exceptions": 16,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 16,
+          "agree": 16,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 16,
+            "denominator": 16,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "PARTIAL_PAYMENT",
+          "exceptions": 18,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 18,
+          "agree": 18,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 18,
+            "denominator": 18,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "PAYOUT_NETTING",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "PLATFORM_SUBSIDY_MISSING",
+          "exceptions": 18,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 18,
+          "agree": 18,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 18,
+            "denominator": 18,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "PROVIDER_HOLD",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "REFUND_NOT_SYNCED",
+          "exceptions": 20,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 20,
+          "agree": 20,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 20,
+            "denominator": 20,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "SETTLEMENT_LATE",
+          "exceptions": 25,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 25,
+          "agree": 25,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 25,
+            "denominator": 25,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "SHIPPING_OMITTED",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "STALE_FEE_SCHEDULE",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "TRANSFER_UNMATCHED",
+          "exceptions": 25,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 25,
+          "agree": 25,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 25,
+            "denominator": 25,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        },
+        {
+          "group": "WITHHOLDING_NOT_ACCRUED",
+          "exceptions": 15,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 15,
+          "agree": 15,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 15,
+            "denominator": 15,
+            "bps": 10000
+          },
+          "reading": "indicative"
+        }
+      ],
+      "total": {
+        "group": "All",
+        "exceptions": 367,
+        "not_stored": 0,
+        "no_answer": 0,
+        "answered": 367,
+        "agree": 367,
+        "partial": 0,
+        "disagree": 0,
+        "no_opinion": 0,
+        "rate": {
+          "numerator": 367,
+          "denominator": 367,
+          "bps": 10000
+        },
+        "reading": ""
+      },
+      "sums": [
+        "exceptions",
+        "not_stored",
+        "no_answer",
+        "answered",
+        "agree",
+        "partial",
+        "disagree",
+        "no_opinion"
+      ]
+    },
+    {
+      "id": "agreement_by_difference_type",
+      "section": "Agreement with the rule engine",
+      "title": "Agreement per difference type of the rule engine",
+      "note": "The same columns, grouped by the type of difference the rule engine found.",
+      "columns": [
+        {
+          "key": "group",
+          "header": "Rule engine's difference type",
+          "kind": "text"
+        },
+        {
+          "key": "exceptions",
+          "header": "Exception orders",
+          "kind": "count"
+        },
+        {
+          "key": "not_stored",
+          "header": "Not stored",
+          "kind": "count"
+        },
+        {
+          "key": "no_answer",
+          "header": "No answer",
+          "kind": "count"
+        },
+        {
+          "key": "answered",
+          "header": "Answered",
+          "kind": "count"
+        },
+        {
+          "key": "agree",
+          "header": "AGREE",
+          "kind": "count"
+        },
+        {
+          "key": "partial",
+          "header": "PARTIAL",
+          "kind": "count"
+        },
+        {
+          "key": "disagree",
+          "header": "DISAGREE",
+          "kind": "count"
+        },
+        {
+          "key": "no_opinion",
+          "header": "NO_OPINION",
+          "kind": "count"
+        },
+        {
+          "key": "rate",
+          "header": "Agreement over the answers",
+          "kind": "rate"
+        },
+        {
+          "key": "reading",
+          "header": "Reading",
+          "kind": "text"
+        }
+      ],
+      "rows": [
+        {
+          "group": "BOOKKEEPING",
+          "exceptions": 156,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 156,
+          "agree": 156,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 156,
+            "denominator": 156,
+            "bps": 10000
+          },
+          "reading": ""
+        },
+        {
+          "group": "EXCESS",
+          "exceptions": 30,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 30,
+          "agree": 30,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 30,
+            "denominator": 30,
+            "bps": 10000
+          },
+          "reading": ""
+        },
+        {
+          "group": "LOSS",
+          "exceptions": 181,
+          "not_stored": 0,
+          "no_answer": 0,
+          "answered": 181,
+          "agree": 181,
+          "partial": 0,
+          "disagree": 0,
+          "no_opinion": 0,
+          "rate": {
+            "numerator": 181,
+            "denominator": 181,
+            "bps": 10000
+          },
+          "reading": ""
+        }
+      ],
+      "total": {
+        "group": "All",
+        "exceptions": 367,
+        "not_stored": 0,
+        "no_answer": 0,
+        "answered": 367,
+        "agree": 367,
+        "partial": 0,
+        "disagree": 0,
+        "no_opinion": 0,
+        "rate": {
+          "numerator": 367,
+          "denominator": 367,
+          "bps": 10000
+        },
+        "reading": ""
+      },
+      "sums": [
+        "exceptions",
+        "not_stored",
+        "no_answer",
+        "answered",
+        "agree",
+        "partial",
+        "disagree",
+        "no_opinion"
+      ]
+    },
+    {
+      "id": "failed_runs",
+      "section": "Not mixed into the score",
+      "title": "Live runs that failed, by failure class",
+      "note": "Counted by run, over the live runs of the latest cases. A failed run has no answer and is not scored. A case whose routine run failed can still be answered by the upper tier: the next table counts cases.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Failure class",
+          "kind": "text"
+        },
+        {
+          "key": "routine",
+          "header": "Routine tier",
+          "kind": "count"
+        },
+        {
+          "key": "upper",
+          "header": "Upper tier",
+          "kind": "count"
+        },
+        {
+          "key": "all",
+          "header": "Both tiers",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "BAD_SCHEMA",
+          "routine": 7,
+          "upper": 0,
+          "all": 7
+        }
+      ],
+      "total": {
+        "label": "Failed live runs",
+        "routine": 7,
+        "upper": 0,
+        "all": 7
+      },
+      "sums": [
+        "routine",
+        "upper",
+        "all"
+      ]
+    },
+    {
+      "id": "failed_cases",
+      "section": "Not mixed into the score",
+      "title": "Cases that had a failed live run, by whether the case has an answer",
+      "note": "Counted by case. A case answered by the upper tier after a failed routine run is in the agreement figures; a case with no answer is not.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Case",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "A failed run, and an answer from another run",
+          "cases": 7
+        },
+        {
+          "label": "A failed run, and no answer",
+          "cases": 0
+        }
+      ],
+      "total": {
+        "label": "Cases with a failed live run",
+        "cases": 7
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "earlier_attempts",
+      "section": "Not mixed into the score",
+      "title": "Earlier attempts replaced by a later case of the same order",
+      "note": "Counted here only; every other table holds the latest case of each order.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Last live run of the earlier case",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Live run failed: BAD_SCHEMA",
+          "cases": 28
+        },
+        {
+          "label": "Live run failed: TIMEOUT",
+          "cases": 8
+        }
+      ],
+      "total": {
+        "label": "Earlier cases replaced",
+        "cases": 36
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "tier_cases",
+      "section": "Tiers",
+      "title": "Cases by the tiers that ran",
+      "note": "",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Shape",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        },
+        {
+          "key": "share",
+          "header": "Share",
+          "kind": "rate"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Routine tier alone, answered",
+          "cases": 227,
+          "share": {
+            "numerator": 227,
+            "denominator": 367,
+            "bps": 6185
+          }
+        },
+        {
+          "label": "Routine tier alone, no answer",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        },
+        {
+          "label": "Escalated to the upper tier",
+          "cases": 140,
+          "share": {
+            "numerator": 140,
+            "denominator": 367,
+            "bps": 3815
+          }
+        },
+        {
+          "label": "No live run",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        },
+        {
+          "label": "Another shape",
+          "cases": 0,
+          "share": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          }
+        }
+      ],
+      "total": {
+        "label": "Stored cases",
+        "cases": 367,
+        "share": {
+          "numerator": 367,
+          "denominator": 367,
+          "bps": 10000
+        }
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "escalation_reasons",
+      "section": "Tiers",
+      "title": "Escalated cases by the reasons of the escalation",
+      "note": "A case may have two reasons; each case is in one row.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Reasons",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "BAD_SCHEMA",
+          "cases": 7
+        },
+        {
+          "label": "CHECK_REJECTED",
+          "cases": 108
+        },
+        {
+          "label": "CHECK_REJECTED + DISAGREE",
+          "cases": 16
+        },
+        {
+          "label": "CHECK_REJECTED + NO_OPINION",
+          "cases": 6
+        },
+        {
+          "label": "NO_OPINION",
+          "cases": 3
+        }
+      ],
+      "total": {
+        "label": "Escalated cases",
+        "cases": 140
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "escalation_mentions",
+      "section": "Tiers",
+      "title": "Escalated cases naming each reason",
+      "note": "A case naming two reasons is in two rows, so the rows do not add up to the escalated cases.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Reason",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "REFUSAL",
+          "cases": 0
+        },
+        {
+          "label": "BAD_SCHEMA",
+          "cases": 7
+        },
+        {
+          "label": "CHECK_REJECTED",
+          "cases": 130
+        },
+        {
+          "label": "PARTIAL",
+          "cases": 0
+        },
+        {
+          "label": "DISAGREE",
+          "cases": 16
+        },
+        {
+          "label": "NO_OPINION",
+          "cases": 9
+        }
+      ],
+      "total": null,
+      "sums": []
+    },
+    {
+      "id": "upper_outcome",
+      "section": "Tiers",
+      "title": "Outcome on the upper tier of the escalated cases",
+      "note": "",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Outcome",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Accepted",
+          "cases": 115
+        },
+        {
+          "label": "Accepted with warnings",
+          "cases": 14
+        },
+        {
+          "label": "Accepted, routed to a person",
+          "cases": 0
+        },
+        {
+          "label": "Rejected",
+          "cases": 11
+        },
+        {
+          "label": "Failed (no usable result)",
+          "cases": 0
+        },
+        {
+          "label": "No upper run stored",
+          "cases": 0
+        }
+      ],
+      "total": {
+        "label": "Escalated cases",
+        "cases": 140
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "models",
+      "section": "Tiers",
+      "title": "The model that served each tier",
+      "note": "The model served is compared with the model asked on every live run.",
+      "columns": [
+        {
+          "key": "tier",
+          "header": "Tier",
+          "kind": "text"
+        },
+        {
+          "key": "asked",
+          "header": "Model asked",
+          "kind": "text"
+        },
+        {
+          "key": "effort",
+          "header": "Effort",
+          "kind": "text"
+        },
+        {
+          "key": "runs",
+          "header": "Live runs",
+          "kind": "count"
+        },
+        {
+          "key": "as_asked",
+          "header": "Served as asked",
+          "kind": "count"
+        },
+        {
+          "key": "other",
+          "header": "Served another model",
+          "kind": "count"
+        },
+        {
+          "key": "none",
+          "header": "No model recorded",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "tier": "routine",
+          "asked": "claude-haiku-5-5",
+          "effort": "medium",
+          "runs": 367,
+          "as_asked": 367,
+          "other": 0,
+          "none": 0
+        },
+        {
+          "tier": "upper",
+          "asked": "claude-opus-5-5",
+          "effort": "medium",
+          "runs": 140,
+          "as_asked": 140,
+          "other": 0,
+          "none": 0
+        }
+      ],
+      "total": {
+        "tier": "All",
+        "asked": "",
+        "effort": "",
+        "runs": 507,
+        "as_asked": 507,
+        "other": 0,
+        "none": 0
+      },
+      "sums": [
+        "runs",
+        "as_asked",
+        "other",
+        "none"
+      ]
+    },
+    {
+      "id": "model_differences",
+      "section": "Tiers",
+      "title": "Runs served by a model other than the one asked",
+      "note": "Empty when every run was served by the model asked.",
+      "columns": [
+        {
+          "key": "tier",
+          "header": "Tier",
+          "kind": "text"
+        },
+        {
+          "key": "asked",
+          "header": "Model asked",
+          "kind": "text"
+        },
+        {
+          "key": "served",
+          "header": "Model served",
+          "kind": "text"
+        },
+        {
+          "key": "runs",
+          "header": "Live runs",
+          "kind": "count"
+        }
+      ],
+      "rows": [],
+      "total": null,
+      "sums": []
+    },
+    {
+      "id": "checker_fired",
+      "section": "Checker",
+      "title": "Live runs each checker rule fired on, per tier",
+      "note": "A run can fire several rules, so the rows do not add up.",
+      "columns": [
+        {
+          "key": "rule",
+          "header": "Rule",
+          "kind": "text"
+        },
+        {
+          "key": "routine",
+          "header": "Routine tier",
+          "kind": "rate"
+        },
+        {
+          "key": "upper",
+          "header": "Upper tier",
+          "kind": "rate"
+        }
+      ],
+      "rows": [
+        {
+          "rule": "C1",
+          "routine": {
+            "numerator": 7,
+            "denominator": 367,
+            "bps": 191
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C2",
+          "routine": {
+            "numerator": 84,
+            "denominator": 367,
+            "bps": 2289
+          },
+          "upper": {
+            "numerator": 5,
+            "denominator": 140,
+            "bps": 357
+          }
+        },
+        {
+          "rule": "C3",
+          "routine": {
+            "numerator": 37,
+            "denominator": 367,
+            "bps": 1008
+          },
+          "upper": {
+            "numerator": 6,
+            "denominator": 140,
+            "bps": 429
+          }
+        },
+        {
+          "rule": "C4",
+          "routine": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C5",
+          "routine": {
+            "numerator": 24,
+            "denominator": 367,
+            "bps": 654
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C6",
+          "routine": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C7",
+          "routine": {
+            "numerator": 11,
+            "denominator": 367,
+            "bps": 300
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C8",
+          "routine": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C9",
+          "routine": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C10",
+          "routine": {
+            "numerator": 0,
+            "denominator": 367,
+            "bps": 0
+          },
+          "upper": {
+            "numerator": 0,
+            "denominator": 140,
+            "bps": 0
+          }
+        },
+        {
+          "rule": "C11",
+          "routine": {
+            "numerator": 18,
+            "denominator": 367,
+            "bps": 490
+          },
+          "upper": {
+            "numerator": 14,
+            "denominator": 140,
+            "bps": 1000
+          }
+        }
+      ],
+      "total": null,
+      "sums": []
+    },
+    {
+      "id": "checker_disposition",
+      "section": "Checker",
+      "title": "Disposition of each live run, per tier",
+      "note": "",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Disposition",
+          "kind": "text"
+        },
+        {
+          "key": "routine",
+          "header": "Routine tier",
+          "kind": "count"
+        },
+        {
+          "key": "upper",
+          "header": "Upper tier",
+          "kind": "count"
+        },
+        {
+          "key": "all",
+          "header": "Both tiers",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "PASS",
+          "routine": 221,
+          "upper": 115,
+          "all": 336
+        },
+        {
+          "label": "PASS_WITH_WARNINGS",
+          "routine": 9,
+          "upper": 14,
+          "all": 23
+        },
+        {
+          "label": "ROUTE_TO_PERSON",
+          "routine": 0,
+          "upper": 0,
+          "all": 0
+        },
+        {
+          "label": "REJECT",
+          "routine": 130,
+          "upper": 11,
+          "all": 141
+        },
+        {
+          "label": "FAILED",
+          "routine": 7,
+          "upper": 0,
+          "all": 7
+        }
+      ],
+      "total": {
+        "label": "Live runs",
+        "routine": 367,
+        "upper": 140,
+        "all": 507
+      },
+      "sums": [
+        "routine",
+        "upper",
+        "all"
+      ]
+    },
+    {
+      "id": "not_live",
+      "section": "Why a case is not shown live",
+      "title": "Cases shown from the rule engine's own text",
+      "note": "Each case is in one row, in the first group that fits.",
+      "columns": [
+        {
+          "key": "group",
+          "header": "Group",
+          "kind": "text"
+        },
+        {
+          "key": "detail",
+          "header": "Detail",
+          "kind": "text"
+        },
+        {
+          "key": "cases",
+          "header": "Cases",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "group": "Rejected on both tiers",
+          "detail": "Both runs rejected",
+          "cases": 10
+        },
+        {
+          "group": "Text replaced after a warning",
+          "detail": "C11",
+          "cases": 23
+        },
+        {
+          "group": "Anything else",
+          "detail": "Last live run (upper tier): REJECT, agreement AGREE",
+          "cases": 1
+        }
+      ],
+      "total": {
+        "group": "RULES_ONLY cases",
+        "detail": "",
+        "cases": 34
+      },
+      "sums": [
+        "cases"
+      ]
+    },
+    {
+      "id": "cost",
+      "section": "Cost, tokens and time",
+      "title": "Cost per case, in US dollars",
+      "note": "From the stored micro-cents. A routine or upper row counts runs; the last row counts cases that ran live and adds both tiers of a case. Failed runs are included.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Scope",
+          "kind": "text"
+        },
+        {
+          "key": "number",
+          "header": "Number",
+          "kind": "count"
+        },
+        {
+          "key": "total",
+          "header": "Total",
+          "kind": "microcents"
+        },
+        {
+          "key": "mean",
+          "header": "Mean",
+          "kind": "microcents"
+        },
+        {
+          "key": "median",
+          "header": "Median",
+          "kind": "microcents"
+        },
+        {
+          "key": "max",
+          "header": "Maximum",
+          "kind": "microcents"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Routine run",
+          "number": 367,
+          "total": 116976428,
+          "mean": 318737,
+          "median": 308427,
+          "max": 580321
+        },
+        {
+          "label": "Upper run",
+          "number": 140,
+          "total": 958079920,
+          "mean": 6843428,
+          "median": 6491810,
+          "max": 13789400
+        }
+      ],
+      "total": {
+        "label": "Per case, both tiers",
+        "number": 367,
+        "total": 1075056348,
+        "mean": 2929309,
+        "median": 379654,
+        "max": 14003841
+      },
+      "sums": [
+        "total"
+      ]
+    },
+    {
+      "id": "cost_attempts",
+      "section": "Cost, tokens and time",
+      "title": "Cost of the latest cases and of the earlier attempts",
+      "note": "Each stored run is counted once.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Group",
+          "kind": "text"
+        },
+        {
+          "key": "total",
+          "header": "Total",
+          "kind": "microcents"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Latest cases (the report)",
+          "total": 1075056348
+        },
+        {
+          "label": "Earlier attempts (not in the score)",
+          "total": 10053661
+        }
+      ],
+      "total": {
+        "label": "All stored runs of these orders",
+        "total": 1085110009
+      },
+      "sums": [
+        "total"
+      ]
+    },
+    {
+      "id": "tokens",
+      "section": "Cost, tokens and time",
+      "title": "Tokens by kind",
+      "note": "Live runs of the latest cases.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Kind",
+          "kind": "text"
+        },
+        {
+          "key": "routine",
+          "header": "Routine tier",
+          "kind": "count"
+        },
+        {
+          "key": "upper",
+          "header": "Upper tier",
+          "kind": "count"
+        },
+        {
+          "key": "all",
+          "header": "Both tiers",
+          "kind": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Input",
+          "routine": 2852,
+          "upper": 1132,
+          "all": 3984
+        },
+        {
+          "label": "Output",
+          "routine": 1761449,
+          "upper": 318643,
+          "all": 2080092
+        },
+        {
+          "label": "Cache write",
+          "routine": 1185405,
+          "upper": 458271,
+          "all": 1643676
+        },
+        {
+          "label": "Cache read",
+          "routine": 17021408,
+          "upper": 6851636,
+          "all": 23873044
+        }
+      ],
+      "total": null,
+      "sums": []
+    },
+    {
+      "id": "time",
+      "section": "Cost, tokens and time",
+      "title": "Time per case, in seconds",
+      "note": "From the start and end times of each stored run; runs of the two tiers of a case follow each other. Several cases ran at once, so the total is not the wall time.",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Scope",
+          "kind": "text"
+        },
+        {
+          "key": "number",
+          "header": "Number",
+          "kind": "count"
+        },
+        {
+          "key": "total",
+          "header": "Total",
+          "kind": "micros"
+        },
+        {
+          "key": "mean",
+          "header": "Mean",
+          "kind": "micros"
+        },
+        {
+          "key": "median",
+          "header": "Median",
+          "kind": "micros"
+        },
+        {
+          "key": "max",
+          "header": "Maximum",
+          "kind": "micros"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Routine run",
+          "number": 367,
+          "total": 8499801781,
+          "mean": 23160223,
+          "median": 22701148,
+          "max": 42227219
+        },
+        {
+          "label": "Upper run",
+          "number": 140,
+          "total": 3058991736,
+          "mean": 21849941,
+          "median": 20979294,
+          "max": 37238460
+        }
+      ],
+      "total": {
+        "label": "Per case, both tiers",
+        "number": 367,
+        "total": 11558793517,
+        "mean": 31495350,
+        "median": 28112917,
+        "max": 68931804
+      },
+      "sums": [
+        "total"
+      ]
+    }
+  ]
+}

@@ -64,7 +64,8 @@ As of 17 December 2026. "Built" means merged on `develop`.
 | Action policy (`backend/src/mra/core/policy.py`) | Built and tested | Decides the proposed action, its components, the number of approvals, the journal lines and the reference dates for a finding, or that it only waits |
 | Proposals (`backend/src/mra/proposals.py`, `mra proposals create`) | Built and tested | Turns the policy's plans into stored proposals and keeps each tied to the finding it rests on |
 | Wiring of the workflow routes to the store | Built | Consent, the audit list, proposals, approvals, answers to findings and the export pack run on the store in engine mode |
-| Investigation agent, its checker and `mra agent run` (`backend/src/mra/agent/`, `guard/`, `batch/`) | Built and tested | Investigates an order on the routine tier and once more on the upper tier when needed, checks every answer, falls back to the rules-only draft, and stores each case; no run over the organisers' data has been made |
+| Investigation agent, its checker and `mra agent run` (`backend/src/mra/agent/`, `guard/`, `batch/`) | Built and tested | Investigates an order on the routine tier and once more on the upper tier when needed, checks every answer, falls back to the rules-only draft, and stores each case; it was run over every exception order of the organisers' data on 17 December 2026 and the results are in `docs/generated/agent-eval.md` (the store itself is not committed) |
+| Agent evaluation (`backend/src/mra/agent_eval.py`, `agent_eval_store.py`, `mra agent eval`) | Built in part | Reads the stored runs read-only, calls no model, and writes `docs/generated/agent-eval.md` and `agent-eval.json`: coverage, what is shown, agreement of the answer's primary cause with the rule engine (with a 95% Wilson interval, for the routine tier's first answer and for the latest answer, and per core cause), failures apart from the score, tiers, checker rules per tier, why a case is not shown live, cost, tokens and time. Left out: the 100 control orders, the model comparison and routed result, repeated runs, the oracle and null-agent wiring checks, the hand-verified cases, the other separate metrics of architecture 4.10 and the commit in the stamp. It reports the run over the 367 exception orders of the organisers' data, which is stored in `var/` and not committed |
 | Case, Actions, Watching, Analyze, Channel advice and consent screens | Still to build | |
 | Prompt engineering document (`backend/src/mra/prompt_document.py`, `mra prompt-document`) | Built and tested | Models and parameters, system prompt, examples, tools, output schema, guardrails and edge cases, all read from the code; written to `docs/generated/prompt-engineering.generated.md` |
 | Measures (`backend/src/mra/core/measures.py`, `mra figures`) | Built and tested | The measures of architecture section 6 for every merchant, by channel and by provider, and for the whole package, with the merchant overview; written to `docs/generated/figures.md`, with the rule parameters in `docs/generated/rules.md` |
@@ -77,7 +78,7 @@ As of 17 December 2026. "Built" means merged on `develop`.
 |---|---|
 | [`backend/`](backend/) | The Python package `mra` (`backend/src/mra/`): the engine in `core/`, the workflow store in `workflow/`, the HTTP API in `api/` and the command line in `cli.py`. The tests are in `backend/tests/` |
 | [`frontend/`](frontend/) | The web app (Vite, React, TypeScript, Tailwind): sign-in, the Orders screen and the bank user's page |
-| [`docs/`](docs/) | All documents: `api/` (the generated API description), `brd/`, `business/`, `diagrams/`, `generated/` (the figures and rules tables and the prompt engineering document), `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
+| [`docs/`](docs/) | All documents: `api/` (the generated API description), `brd/`, `business/`, `diagrams/`, `generated/` (the figures and rules tables, the prompt engineering document and the agent evaluation), `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
 | [`assignment/`](assignment/) | The official case study. On your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`research/dataset-study/scripts/`](research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
 | `.github/workflows/` | The continuous integration job |
@@ -182,6 +183,7 @@ The routes answer under `/api`. For example, `curl http://127.0.0.1:8000/api/met
 - **Sign-in is simulated.** Pick a user from `GET /api/demo-users`, then `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie named `mra_session`. `MRA_SESSION_SECRET` is the signing key. It has a fixed development default, so set your own value anywhere but on a development machine.
 - **The API description and the types.** After a change to the routes or models, run `npm run gen:api`. It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
 - **The figures and the rules table.** After a change to the rules or their parameters, run `npm run gen:figures` with the data package set. It rewrites `docs/generated/figures.md` (with the recommendation counts of section 9) and `docs/generated/rules.md` (with the recommendation thresholds). A test fails when the committed rules table differs from the code and, with the package, when the committed figures differ from a fresh run.
+- **The agent evaluation.** After a new stored run, run `npm run gen:agent-eval` with the data package set (it reads `var/mra.sqlite3`, or `MRA_DB_PATH`). It rewrites `docs/generated/agent-eval.md` and `agent-eval.json`. No test compares them with a fresh run, because CI has no store; a test checks that they agree with each other.
 - **The prompt engineering document.** After a change to the agent, its prompt, tools, schema, checker or parameters, run `npm run gen:prompt-document` (no data package needed). It rewrites `docs/generated/prompt-engineering.generated.md`, built from the code. A test fails when the committed file differs from what the code generates.
 
 ## Front end
@@ -245,6 +247,14 @@ uv run --project backend mra agent run --data DIR --merchant ID [--order ID] [--
 ```
 
 It needs the `ai` extra and `ANTHROPIC_API_KEY`, and refuses without them (exit 4). `--data` is required. It investigates one order, or the merchant's exceptions, and stores each case in the workflow database as it finishes. It resumes: a completed investigation that the checker accepted, with the same inputs, is not asked again, while failed ones are; `--force` asks every one again. The spend is capped at USD 15 (`run_budget_cents`), and a reserve is held for each case that may call the model. It prints counts, tokens and cost, never text. It exits 0, 1, 2, 4, or 5 when it stopped early or a case failed for a reason a later run can fix. A case the rules refuse is reported and the command exits 2.
+
+## Evaluate the agent
+
+```bash
+uv run --project backend mra agent eval --out docs/generated   # add --data DIR and --db PATH to name either; or: npm run gen:agent-eval
+```
+
+It writes `agent-eval.md` and `agent-eval.json` from the cases `mra agent run` stored. It opens the database read-only, calls no model and needs neither the `ai` extra nor a key. It takes the exception orders and the rule engine's primary cause of each from the data package, and counts each order once, by its latest stored case; earlier attempts of an order are counted apart. It refuses (exit 2, nothing written) when the store holds cases of another rule run and not every exception order of the current run, so that one report describes one run. "Correct" means that the answer's primary cause is the rule engine's: agreement with the engine, not accuracy against an outside truth. The upper tier runs again when the routine answer disagrees, has no opinion, is rejected or does not fit the schema, so the latest answer includes that second run; the report therefore gives the routine tier's first answer as its first row and the latest answer after it, and the report, not this page, holds the figures. Runs that failed are listed by class and are never scored. The files hold counts only: no order or merchant id and no text of an answer. The committed files come from the real store, which CI does not have, so a test keeps the two files equal to each other and the JSON equal to the structure the code makes, not to a fresh run.
 
 ## Testing
 
@@ -346,7 +356,7 @@ The case asks for the merchant view and the channel recommendation, with the VPB
 
 **Limitations of the whole**
 
-- The engine and the API use rules only and call no model. The agent and its checker are built and run only from `mra agent run` and `mra agent smoke`; no run over the organisers' data has been made, and its evaluation is still to do.
+- The engine and the API use rules only and call no model. The agent and its checker are built and run only from `mra agent run` and `mra agent smoke`. A run over the organisers' data has been made and `mra agent eval` reports it (`docs/generated/agent-eval.md`); the report measures agreement with the rule engine only. The 100 control orders, the model comparison, repeated runs and the hand-verified cases of architecture 4.10 are still to do.
 - The audit trail has no key: see [Verify the audit trail](#verify-the-audit-trail) for what it does and does not detect.
 - Every integration with a bank, provider, marketplace or carrier is simulated from the organisers' data package, the only data the product reads.
 - Nothing is executed. An approved action is designed to end as an exported document.
@@ -398,7 +408,7 @@ The 11 deliverables of the case. All are required.
 | 5 | Wireframe or UI Mockup | Not in the repository yet | In preparation |
 | 6 | Sequence Diagram | [`docs/diagrams/`](docs/diagrams/) | Drawn; review and placement in the documents to come |
 | 7 | API Specification | [`docs/api/openapi.json`](docs/api/openapi.json) | Contract generated from the code; written specification due 20 December |
-| 8 | Prompt Engineering Document | [`docs/generated/prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); contracts in [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | Generated from the code by `mra prompt-document`; a test fails when it differs from the code. Its run over the organisers' data and its evaluation are still to do |
+| 8 | Prompt Engineering Document | [`docs/generated/prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); contracts in [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | Generated from the code by `mra prompt-document`; a test fails when it differs from the code. The agent's run over the organisers' data is reported in `docs/generated/agent-eval.md`; the prompt document has no evaluation of its own yet |
 | 9 | Source code (GitHub) | This repository | In progress |
 | 10 | README | This file | Written; the merchant views are added to Testing when they run |
 | 11 | Video Demo (3 to 5 minutes) | Not in the repository yet | Planned for the submission commit |

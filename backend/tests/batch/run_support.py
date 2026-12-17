@@ -30,6 +30,7 @@ from mra.core.scope import MerchantScope
 from mra.workflow import WorkflowStore
 from tests.agent.loop_support import (
     ROUTINE_MODEL,
+    UPPER_MODEL,
     api_error,
     call_block,
     dossier_call,
@@ -223,6 +224,21 @@ class OrderClient:
 
     def models_for(self, order: str) -> list[str]:
         return [c.model for c in sorted(self.log, key=lambda c: c.start) if c.order == order]
+
+
+def bad_on_routine(order: str, stage: int, model: str) -> ModelResponse | None:
+    """A `hook`: the routine tier's answer is text that is not a result; the upper tier answers
+    as usual."""
+    if stage == 2 and model == ROUTINE_MODEL:
+        return reply("end_turn", [text_block("not json")], model=model, message_id=f"bad_{order}")
+    return None
+
+
+def bad_then_down(order: str, stage: int, model: str) -> ModelResponse | None:
+    """A `hook`: the routine tier's answer is not a result and the upper tier's service is down."""
+    if model == UPPER_MODEL:
+        raise api_error(503)
+    return bad_on_routine(order, stage, model)
 
 
 def tool_turn_with(

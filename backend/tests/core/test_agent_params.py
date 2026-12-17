@@ -51,6 +51,10 @@ SCALARS: list[tuple[str, int | str | tuple[tuple[int, int], ...] | tuple[int, in
     ("run_pool_default", 4, Kind.OURS),
     ("run_pool_max", 8, Kind.OURS),
     ("stop_after_failed_cases", 3, Kind.OURS),
+    # the evaluation report: z of the 95% interval in hundredths, and the size of a group below
+    # which a per-cause figure is marked indicative
+    ("eval_interval_z_hundredths", 196, Kind.OURS),
+    ("eval_indicative_below_cases", 30, Kind.OURS),
 ]
 # the four parameters that hold the numbers the checker and the smoke report would otherwise write
 # inline: integers only

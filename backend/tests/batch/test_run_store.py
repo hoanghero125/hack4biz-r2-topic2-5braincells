@@ -16,13 +16,15 @@ from mra.batch.case import run_case
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.policy import NoAction, ProposalPlan, Wait, decide
 from mra.core.records import OrderId
-from tests.agent.loop_support import text_block
+from tests.agent.loop_support import ROUTINE_MODEL, UPPER_MODEL, text_block
 from tests.batch.run_support import (
     EXCEPTIONS,
+    GOOD_ORDERS,
     RUN_ID,
     SOME_ORDER,
     OrderClient,
     audit_payloads,
+    bad_on_routine,
     batch,
     database_bytes,
     good_answer,
@@ -103,6 +105,28 @@ def test_ac108_the_case_of_an_order_that_needed_no_action_is_stored_too(tmp_path
     assert view.shown_run is None
 
 
+def test_ac108_a_case_escalated_for_a_bad_schema_is_stored_with_that_reason(
+    tmp_path: Path,
+) -> None:
+    store = open_store(tmp_path)
+    order = GOOD_ORDERS[0]
+    client = OrderClient(hook=bad_on_routine)
+    report = batch(store, [order], client)
+    assert report.stopped is None
+    view = store.latest_case(merchant_id(), order, RUN_ID)
+    assert view is not None
+    assert tuple(view.escalation) == ("BAD_SCHEMA",)
+    assert view.shown.value == "LIVE" and view.agreement == "AGREE"
+    assert client.models_for(order) == [ROUTINE_MODEL] * 2 + [UPPER_MODEL] * 2
+    stored = runs_of_case(tmp_path / "workflow.sqlite3", view.case_id)
+    assert [(r["tier"], r["status"]) for r in stored] == [
+        ("routine", "FAILED"),
+        ("upper", "COMPLETED"),
+    ]
+    rows = investigation_rows(tmp_path / "workflow.sqlite3", "source = 'LIVE'")
+    assert sorted(r["failure_class"] or "" for r in rows) == ["", "BAD_SCHEMA"]
+
+
 # --- AC-109: no text the checker did not accept unchanged ---------------------------------------
 
 PHRASE = "quokka zebra sentinel phrase"
@@ -147,9 +171,13 @@ def test_ac110_a_field_that_fails_validation_leaves_its_value_nowhere(
     caplog.set_level(logging.DEBUG)
     store = open_store(tmp_path)
     batch(store, ["ORD-0046"], OrderClient(answers={"ORD-0046": bad}))
-    (row,) = investigation_rows(tmp_path / "workflow.sqlite3", "source = 'LIVE'")
-    assert row["status"] == "FAILED" and row["failure_class"] == "BAD_SCHEMA"
-    assert row["result"] is None
+    # the same answer comes from both tiers, so the case holds two failed runs: check every row
+    rows = investigation_rows(tmp_path / "workflow.sqlite3", "source = 'LIVE'")
+    assert sorted(r["tier"] for r in rows) == ["routine", "upper"]
+    for row in rows:
+        assert row["status"] == "FAILED" and row["failure_class"] == "BAD_SCHEMA"
+        assert row["result"] is None
+        assert sentinel not in str(tuple(row))
     assert sentinel.encode() not in database_bytes(tmp_path)
     assert sentinel not in audit_payloads(store)
     assert sentinel not in caplog.text

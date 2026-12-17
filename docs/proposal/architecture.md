@@ -485,7 +485,7 @@ Common settings: adaptive thinking (`thinking: {"type": "adaptive"}`; always on 
 
 The last signal uses the order's exposure, which is simpler than the action amount of the approval rule (section 5.2); the two differ on one order in the study, ORD-01801. Needing a second approver does not by itself make a case hard: 175 routine cases need one only because they change the books.
 
-A routine case is run again on the upper model when its result fails a check: the checker rejects it, it does not agree with the core, it reports low confidence, or the model declines. The plan assumes this happens to 10% of routine cases; the evaluation measures it. A cause can be moved between tiers in the routing table without touching code.
+A routine case is run again on the upper model when its result fails a check: the checker rejects it, it does not agree with the core, it reports low confidence, the model declines, or its answer does not fit the result schema. Any other failure (a timeout, an API error, a limit reached, a truncated answer, an answer about another order, a missing tool call or a tool error) does not send a case up. The plan assumes this happens to 10% of routine cases; the evaluation measures it. A cause can be moved between tiers in the routing table without touching code.
 
 The two tiers share one loop, one system prompt, one tool list and one output schema. Each has its own prompt cache, because a cache belongs to a model. The vendor's guidance is to choose a model last and against an evaluation, so the split above is a plan: section 4.10 says what confirms or changes it.
 
@@ -607,7 +607,7 @@ The account's rate limits for the two models are not known yet. The batch run ma
 | `NO_OPINION` | The agent answers `UNDETERMINED` or low confidence | "AI could not decide" | Person |
 | `NOT_RUN`, `FAILED` | Deterministic mode, refusal, timeout, error | "Rules only" | Proposal from the core with a deterministic draft, labelled |
 
-A case that ran on the routine tier and came out as `PARTIAL`, `DISAGREE` or `NO_OPINION`, or whose answer the checker rejected, is run once more on the upper tier before anything is shown. The outcome of that second run is the one in the table. Both runs are kept in the case's record and stored with it (section 4.5).
+A case that ran on the routine tier and came out as `PARTIAL`, `DISAGREE` or `NO_OPINION`, or whose answer the checker rejected, or whose answer did not fit the result schema, or that ended in a refusal, is run once more on the upper tier before anything is shown. A routine run that failed in any other way (a timeout, an API error, a limit reached, a truncated answer, an answer about another order, a missing tool call or a tool error) is not. The outcome of that second run is the one in the table. Both runs are kept in the case's record and stored with it (section 4.5).
 
 A person resolving a disagreement can confirm the core's finding or defer the case. The agent's alternative reading is recorded and shown, but cannot by itself become the basis of an action in the MVP, because every figure must come from the core. Disagreements are also the list an engineer reads to find a gap in a rule.
 
@@ -667,7 +667,7 @@ Whoever holds the money is the carrier for cash on delivery, the marketplace whe
 | No credentials, no network, authentication error | SDK error on the first call | The stored investigation if one exists (labelled "recorded on <date>"); otherwise a deterministic draft (labelled). The banner says AI is offline |
 | Refusal | `stop_reason` is `refusal`, checked before reading content | On the routine tier the case is run again on the upper tier. On the upper tier the server-side fallback has already retried on another model and the serving model is recorded. If the final answer is still a refusal: "Rules only", case to a person. No tool from that turn is executed |
 | Truncated | `stop_reason` is `max_tokens` | One retry with a doubled limit, cut to what the investigation's output ceiling leaves (no retry if that is less than the first limit), then failed |
-| Malformed | Schema validation fails | Cannot occur at a normal end of turn under structured output; treated as failed if it does |
+| Malformed | The answer does not fit the result schema, or the model stops in a way that gives no answer | It does occur on the routine tier despite structured output; the run is failed. On the routine tier the case is run again on the upper tier; on the upper tier it stays failed: "Rules only" |
 | Timeout or a loop that does not end | 180 seconds per request, 300 seconds per investigation, at most 8 model turns and 12 tool calls | Failed, "Rules only" |
 | Rate limit, overload | SDK error; no retry inside the investigation | Failed, "Rules only"; the next run of `mra agent run` runs it again, and a run stops starting cases after three such cases in a row; the service's `retry-after` is not read (section 4.5) |
 | Wrong cause | Agreement | Person |
@@ -699,7 +699,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Repeats | One run per case for the full pass; three runs on a 40-case subset to report how often the answer changes between runs |
 | Trace | Each investigation's steps are stored with it: per model turn the serving model, message id, stop reason and tokens; per tool call the tool, whether it erred and the record ids it returned. The model's own messages and the raw tool results are not stored, so a surprising score is read from the checked result, the check report and the steps |
 | Output | `docs/generated/agent-eval.md` and a JSON file, stamped with the prompt version, tier, model, effort and commit |
-| Command | `mra agent eval` (needs a key and the data); `mra agent eval --offline` runs the wiring checks |
+| Command | `mra agent eval` (needs a key and the data); `mra agent eval --offline` runs the wiring checks. Today `mra agent eval` is narrower: it needs the data and the workflow database, no key and no model call, and writes `docs/generated/agent-eval.md` and `agent-eval.json` from the stored runs (coverage, what is shown, agreement with the core with a Wilson interval, for the routine tier's first answer and for the latest answer, and per cause, failures and earlier attempts apart from the score, tiers, checker rules, cost, tokens and time per case). The controls, the model comparison and routed result, the repeats, the wiring checks (`--offline`), the hand-verified cases, the separate metrics other than these and the commit in the stamp are not built |
 
 ## 5. Approvals, audit and consent
 

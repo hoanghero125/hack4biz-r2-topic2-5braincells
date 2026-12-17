@@ -67,9 +67,10 @@ A request also carries the system prompt, the tools and the messages, and the re
 
 Run one case. The first live run is on `tier`, which is the routine tier unless the caller says otherwise; a batch run never does. Raises `ValueError`, before the model is asked, when the run and the scope are not one merchant's or the order is not in the run. `reuse` maps an investigation id to a stored investigation or None. A stored one is checked against today's decision and the model is not asked for it (design 4.5).
 
-The allow-list of design 4.6: only a routine live run, and only a refusal, a rejected check, or an agreement that is PARTIAL, DISAGREE or NO_OPINION. Every other failure, and a check that failed, give nothing.
+The allow-list of design 4.6: only a routine live run, and only a refusal, an answer that did not fit the result schema, a rejected check, or an agreement that is PARTIAL, DISAGREE or NO_OPINION. Every other failure, and a check that failed, give nothing.
 
 - `REFUSAL`: the routine run ended in a refusal
+- `BAD_SCHEMA`: the routine run's answer did not fit the result schema, or the model stopped in a way that gives none
 - `CHECK_REJECTED`: the checker rejected the routine run's answer
 - `PARTIAL`: the routine answer's agreement with the core is PARTIAL
 - `DISAGREE`: the routine answer's agreement with the core is DISAGREE
@@ -129,6 +130,13 @@ A run of many cases (design 4.5): one order or a merchant's exceptions, a few ca
 | `run_pool_default` | `4` | OURS | Design 4.5: a pool of four conversations |
 | `run_pool_max` | `8` | OURS | Design 4.5's time table goes to eight at a time; the account's rate limits are not known |
 | `stop_after_failed_cases` | `3` | OURS | An authentication error, an exhausted rate limit or an outage fails every later case at no token cost; three in a row stops the run so the next run resumes them |
+
+### Evaluation report
+
+| Parameter | Value | Kind | Source or reason |
+|---|---|---|---|
+| `eval_interval_z_hundredths` | `196` | OURS | Design 4.10: the headline agreement carries a 95% interval. The two-sided 95% point of the normal distribution is 1.96, written in hundredths so that no float is stored; the Wilson interval is computed from it in exact arithmetic |
+| `eval_indicative_below_cases` | `30` | OURS | Design 4.10: per-cause figures rest on 15 to 30 cases and are indicative; the evaluation report marks a group of fewer than this many cases as indicative (a group below the measures' minimum sample, measure_min_sample_orders, is marked low volume) |
 
 ### Identifiers and answer sizes
 
