@@ -190,7 +190,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R4",
         "R",
         "| Investigation agent and its checker | Still to build | |",
-        "| Investigation agent, its checker and `mra agent run` (`backend/src/mra/agent/`, `guard/`, `batch/`) | Built and tested | Investigates an order on the routine tier and once more on the upper tier when needed, checks every answer, falls back to the rules-only draft, and stores each case; no run over the organisers' data has been made |",
+        "| Investigation agent, its checker and `mra agent run` (`backend/src/mra/agent/`, `guard/`, `batch/`) | Built and tested | Investigates an order on the routine tier and once more on the upper tier when needed, checks every answer, falls back to the rules-only draft, and stores each case; it was run over every exception order of the organisers' data on 17 December 2026 and the results are in `docs/generated/agent-eval.md` (the store itself is not committed) |",
     ),
     (
         "R5",
@@ -263,6 +263,7 @@ GONE_FOR_GOOD = [
     ("R", "No AI runs today."),
     ("R", "the agent, which is still to build"),
     ("T", "Not built: the agent, the checker,"),
+    ("R", "no run over the organisers' data has been made"),
 ]
 
 

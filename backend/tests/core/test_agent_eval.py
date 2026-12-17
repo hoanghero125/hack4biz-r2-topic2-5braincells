@@ -7,11 +7,13 @@ count worked out by hand from that scenario:
   ORD-0043  routine tier answers, accepted, agrees                      -> LIVE
   ORD-0046  routine answer rejected by the checker, upper tier accepted -> LIVE
   ORD-0048  both tiers rejected                                         -> RULES_ONLY
-  ORD-0049  routine run fails (BAD_SCHEMA), not escalated               -> RULES_ONLY
+  ORD-0049  routine run fails on the schema (escalates), upper accepted -> LIVE
   ORD-0050  accepted with a warning, the text is replaced (C11)         -> RULES_ONLY
-  ORD-0051  first run BAD_SCHEMA, run again and accepted (two cases)    -> LIVE
-  ORD-0052  cause pending, answer "undetermined" on both tiers          -> RULES_ONLY (NO_OPINION)
-  ORD-0053  another cause on both tiers                                 -> RULES_ONLY (DISAGREE)
+  ORD-0051  two cases: first both tiers fail on the schema, then the
+            routine tier answers and is accepted                        -> LIVE
+  ORD-0052  routine run is about another order (WRONG_ORDER, which does
+            not escalate)                                               -> RULES_ONLY
+  ORD-0053  both tiers fail on the schema                               -> RULES_ONLY
 
 Each stand-in run costs two requests of 100 input and 10 output tokens: 3,000 micro-cents on the
 routine model and 120,000 on the upper one (prices in `AgentParams.model_prices`), and takes one
@@ -76,7 +78,6 @@ from tests.batch.run_support import (
     good_answer,
     merchant_run,
     merchant_scope,
-    other_cause_answer,
     settings,
     with_explanation,
 )
@@ -87,20 +88,20 @@ PHRASE = "quokka zebra sentinel phrase"
 PASS_ORDER = "ORD-0043"
 ESCALATED_ORDER = "ORD-0046"
 BOTH_REJECTED_ORDER = "ORD-0048"
-ROUTINE_FAILED_ORDER = "ORD-0049"
+SCHEMA_ESCALATED_ORDER = "ORD-0049"
 REPLACED_ORDER = "ORD-0050"
 TWICE_ORDER = "ORD-0051"
-PENDING_ORDER = "ORD-0052"
-DISAGREE_ORDER = "ORD-0053"
+WRONG_ORDER_ORDER = "ORD-0052"
+BOTH_FAILED_ORDER = "ORD-0053"
 ORDERS = [
     PASS_ORDER,
     ESCALATED_ORDER,
     BOTH_REJECTED_ORDER,
-    ROUTINE_FAILED_ORDER,
+    SCHEMA_ESCALATED_ORDER,
     REPLACED_ORDER,
     TWICE_ORDER,
-    PENDING_ORDER,
-    DISAGREE_ORDER,
+    WRONG_ORDER_ORDER,
+    BOTH_FAILED_ORDER,
 ]
 ROUTINE_RUN = 3_000
 UPPER_RUN = 120_000
@@ -116,12 +117,17 @@ def _bad_schema(order: str) -> dict[str, Any]:
     return answer
 
 
-def _routine_rejected_hook(order: str, stage: int, model: str) -> ModelResponse | None:
-    """The routine tier's final answer for one order is rejected; the upper tier's is good."""
-    if order == ESCALATED_ORDER and stage == 2 and model == ROUTINE_MODEL:
+def _routine_only_hook(order: str, stage: int, model: str) -> ModelResponse | None:
+    """The routine tier's final answer is rejected for one order and fails the schema for
+    another; the upper tier's answer for both is the good one."""
+    routine_answers = {
+        ESCALATED_ORDER: _rejected(order),
+        SCHEMA_ESCALATED_ORDER: _bad_schema(order),
+    }
+    if order in routine_answers and stage == 2 and model == ROUTINE_MODEL:
         return reply(
             "end_turn",
-            [text_block(json.dumps(_rejected(order)))],
+            [text_block(json.dumps(routine_answers[order]))],
             model=model,
             message_id="msg_hook",
             token_usage=Usage(100, 10, 0, 0),
@@ -155,14 +161,14 @@ def build_store(path: Path, run_id: str) -> None:
     answers = {
         PASS_ORDER: with_explanation(PASS_ORDER, PHRASE),
         BOTH_REJECTED_ORDER: _rejected(BOTH_REJECTED_ORDER),
-        ROUTINE_FAILED_ORDER: _bad_schema(ROUTINE_FAILED_ORDER),
         REPLACED_ORDER: with_explanation(
             REPLACED_ORDER, f"{PHRASE}: we set aside a provision for it."
         ),
-        TWICE_ORDER: _bad_schema(TWICE_ORDER),
-        DISAGREE_ORDER: other_cause_answer(DISAGREE_ORDER),
+        TWICE_ORDER: _bad_schema(TWICE_ORDER),  # both tiers, in the first case
+        WRONG_ORDER_ORDER: good_answer(PASS_ORDER),  # an answer about another order
+        BOTH_FAILED_ORDER: _bad_schema(BOTH_FAILED_ORDER),
     }
-    client = OrderClient(answers=answers, hook=_routine_rejected_hook)
+    client = OrderClient(answers=answers, hook=_routine_only_hook)
     _run(store, ORDERS, client, run_id)
     _run(store, [TWICE_ORDER], OrderClient(), run_id)  # the second attempt answers well
     store.close()
@@ -249,14 +255,14 @@ def test_coverage_counts_the_exception_orders_the_stored_cases_and_the_rest(
 
 def test_what_is_shown_is_live_rules_only_no_action_nothing(scenario: Scenario) -> None:
     assert counts(scenario, "shown", "label", "cases") == {
-        "LIVE": 3,
-        "RULES_ONLY": 5,
+        "LIVE": 4,  # 0043, 0046, 0049 (answered by the upper tier after a failed routine run), 0051
+        "RULES_ONLY": 4,  # 0048, 0050, 0052, 0053
         "NO_ACTION": 0,
         "NOTHING": 0,
         "TOTAL": 8,
     }
     shares = {r["label"]: r["share"] for r in table(scenario, "shown")["rows"]}
-    assert shares["LIVE"] == rate(3, 8) and shares["RULES_ONLY"] == rate(5, 8)
+    assert shares["LIVE"] == rate(4, 8) and shares["RULES_ONLY"] == rate(4, 8)
 
 
 # --- agreement ----------------------------------------------------------------------------------
@@ -266,30 +272,31 @@ def test_the_headline_agreement_names_its_denominator_and_carries_the_interval(
     scenario: Scenario,
 ) -> None:
     rows = table(scenario, "agreement_headline")["rows"]
-    # 5 agree of 7 answers; 5 of the 8 stored cases (the case with no answer does not agree).
-    # Wilson, z = 1.96, worked out apart from the code:
-    #   5/7: 0.35893 to 0.91778 and 5/8: 0.30574 to 0.86316, in basis points rounded half up
+    # 6 agree of 6 answers (0043, 0046, 0048, 0049, 0050, 0051); 6 of the 8 stored cases (0052 and
+    # 0053 have no answer). Wilson, z = 1.96, worked out apart from the code: 6 of 6 is
+    # 6 / (6 + 3.8416) = 0.60966 to 1; 6 of 8 is 0.40927 to 0.92852; basis points, half up
     assert rows[0] == {
         "label": "Cases with an answer",
-        "rate": rate(5, 7),
-        "low": 3589,
-        "high": 9178,
+        "rate": rate(6, 6),
+        "low": 6097,
+        "high": 10_000,
     }
     assert rows[1]["label"].startswith("All stored cases")
-    assert (rows[1]["rate"], rows[1]["low"], rows[1]["high"]) == (rate(5, 8), 3057, 8632)
+    assert (rows[1]["rate"], rows[1]["low"], rows[1]["high"]) == (rate(6, 8), 4093, 9285)
 
 
 def test_the_answers_by_agreement_add_up_to_the_cases_with_an_answer(scenario: Scenario) -> None:
     assert counts(scenario, "agreement_values", "label", "cases") == {
-        "AGREE": 5,
+        "AGREE": 6,
         "PARTIAL": 0,
-        "DISAGREE": 1,
-        "NO_OPINION": 1,
-        "TOTAL": 7,
+        "DISAGREE": 0,
+        "NO_OPINION": 0,
+        "TOTAL": 6,
     }
     assert counts(scenario, "no_answer", "label", "cases") == {
-        "Live run failed: BAD_SCHEMA": 1,
-        "TOTAL": 1,
+        "Live run failed: BAD_SCHEMA": 1,  # 0053, whose last run is the failed upper run
+        "Live run failed: WRONG_ORDER": 1,  # 0052
+        "TOTAL": 2,
     }
 
 
@@ -298,16 +305,20 @@ def test_agreement_per_cause_has_a_row_per_core_cause_and_marks_small_groups(
 ) -> None:
     found = table(scenario, "agreement_by_cause")
     by_cause = {row["group"]: row for row in found["rows"]}
-    pending = by_cause["CAUSE_PENDING"]  # ORD-0052 and ORD-0053 answered, a third not stored
-    assert (pending["exceptions"], pending["not_stored"], pending["answered"]) == (3, 1, 2)
-    assert (pending["agree"], pending["disagree"], pending["no_opinion"]) == (0, 1, 1)
-    assert pending["rate"] == rate(0, 2) and pending["reading"] == "low volume"
-    # the platform subsidy order is the routine failure: stored, no answer
+    pending = by_cause["CAUSE_PENDING"]  # ORD-0052 and ORD-0053 stored, no answer; a third not
+    assert (pending["exceptions"], pending["not_stored"], pending["no_answer"]) == (3, 1, 2)
+    assert pending["answered"] == 0 and pending["reading"] == "no answers"
+    assert pending["rate"] == rate(0, 0)
+    # ORD-0048 and ORD-0050 are the two stored of three fee overcharges, both agreeing
+    overcharge = by_cause["FEE_OVERCHARGE"]
+    assert (overcharge["exceptions"], overcharge["not_stored"], overcharge["agree"]) == (3, 1, 2)
+    assert overcharge["rate"] == rate(2, 2) and overcharge["reading"] == "low volume"
+    # the platform subsidy order was answered by the upper tier after a failed routine run
     subsidy = by_cause["PLATFORM_SUBSIDY_MISSING"]
-    assert (subsidy["not_stored"], subsidy["no_answer"], subsidy["answered"]) == (0, 1, 0)
-    assert subsidy["reading"] == "no answers"
+    assert (subsidy["not_stored"], subsidy["no_answer"], subsidy["agree"]) == (0, 0, 1)
     assert found["total"]["exceptions"] == exception_count()
-    assert (found["total"]["answered"], found["total"]["agree"]) == (7, 5)
+    assert (found["total"]["answered"], found["total"]["agree"]) == (6, 6)
+    assert found["total"]["no_answer"] == 2
     for row in found["rows"]:  # every row adds up to the orders of its cause
         assert row["exceptions"] == row["not_stored"] + row["no_answer"] + row["answered"]
         assert row["answered"] == (
@@ -320,23 +331,42 @@ def test_agreement_per_difference_type_adds_up_like_the_per_cause_table(
 ) -> None:
     found = table(scenario, "agreement_by_difference_type")
     assert found["total"]["exceptions"] == exception_count()
-    assert (found["total"]["answered"], found["total"]["no_answer"]) == (7, 1)
-    assert sum(row["answered"] for row in found["rows"]) == 7
+    assert (found["total"]["answered"], found["total"]["no_answer"]) == (6, 2)
+    assert sum(row["answered"] for row in found["rows"]) == 6
 
 
 # --- not mixed into the score, and the latest-attempt rule -------------------------------------
 
 
 def test_failed_runs_are_counted_by_class_apart_from_the_score(scenario: Scenario) -> None:
+    # runs of the latest cases: 0049 routine BAD_SCHEMA; 0052 routine WRONG_ORDER; 0053 routine and
+    # upper BAD_SCHEMA. The failed first runs of 0051 are in an earlier case, not here.
     found = table(scenario, "failed_runs")
-    assert found["rows"] == [{"label": "BAD_SCHEMA", "routine": 1, "upper": 0, "all": 1}]
-    assert found["total"] == {"label": "Failed live runs", "routine": 1, "upper": 0, "all": 1}
+    assert found["rows"] == [
+        {"label": "BAD_SCHEMA", "routine": 2, "upper": 1, "all": 3},
+        {"label": "WRONG_ORDER", "routine": 1, "upper": 0, "all": 1},
+    ]
+    assert found["total"] == {"label": "Failed live runs", "routine": 3, "upper": 1, "all": 4}
+
+
+def test_failed_runs_and_cases_with_a_failed_run_have_their_own_denominators(
+    scenario: Scenario,
+) -> None:
+    # four failed runs in three cases: 0049 has an answer (from the upper tier), 0052 and 0053 not
+    assert counts(scenario, "failed_cases", "label", "cases") == {
+        "A failed run, and an answer from another run": 1,
+        "A failed run, and no answer": 2,
+        "TOTAL": 3,
+    }
+    # the cases shown live (0049 among them) are not in the not-shown table: it adds up to the
+    # rules-only cases alone
+    assert table(scenario, "not_live")["total"]["cases"] == 4
 
 
 def test_a_case_with_two_attempts_counts_once_and_the_earlier_one_apart(
     scenario: Scenario,
 ) -> None:
-    # ORD-0051 has two cases: its first run failed, its second was accepted
+    # ORD-0051 has two cases: both tiers failed in the first, the second was accepted
     assert counts(scenario, "earlier_attempts", "label", "cases") == {
         "Live run failed: BAD_SCHEMA": 1,
         "TOTAL": 1,
@@ -349,7 +379,8 @@ def test_a_case_with_two_attempts_counts_once_and_the_earlier_one_apart(
     (earlier,) = stored.earlier
     assert earlier.key[1] == TWICE_ORDER and earlier.shown is CaseShown.RULES_ONLY
     assert earlier.agreement is Agreement.FAILED
-    assert sum(1 for run in earlier.live if run.status is InvestigationStatus.FAILED) == 1
+    assert [run.tier for run in earlier.live] == [Tier.ROUTINE, Tier.UPPER]
+    assert all(run.status is InvestigationStatus.FAILED for run in earlier.live)
     # the stored investigation of the order has two attempts; the case that was kept uses the later
     conn = sqlite3.connect(f"{scenario.db.as_uri()}?mode=ro", uri=True)
     try:
@@ -360,7 +391,7 @@ def test_a_case_with_two_attempts_counts_once_and_the_earlier_one_apart(
         ).fetchall()
     finally:
         conn.close()
-    assert attempts == [(1,), (2,)]
+    assert attempts == [(1,), (1,), (2,)]  # attempt 1: routine and upper run; attempt 2: routine
     assert {run.run_key[2] for run in latest.live} == {2}
 
 
@@ -370,34 +401,36 @@ def test_a_case_with_two_attempts_counts_once_and_the_earlier_one_apart(
 def test_tiers_split_the_cases_and_the_escalations(scenario: Scenario) -> None:
     assert counts(scenario, "tier_cases", "label", "cases") == {
         "Routine tier alone, answered": 3,  # 0043, 0050, 0051
-        "Routine tier alone, no answer": 1,  # 0049
-        "Escalated to the upper tier": 4,  # 0046, 0048, 0052, 0053
+        "Routine tier alone, no answer": 1,  # 0052 (WRONG_ORDER does not escalate)
+        "Escalated to the upper tier": 4,  # 0046, 0048, 0049, 0053
         "No live run": 0,
         "Another shape": 0,
         "TOTAL": 8,
     }
     assert counts(scenario, "escalation_reasons", "label", "cases") == {
-        "CHECK_REJECTED": 2,
-        "DISAGREE": 1,
-        "NO_OPINION": 1,
+        "BAD_SCHEMA": 2,  # 0049, 0053
+        "CHECK_REJECTED": 2,  # 0046, 0048
         "TOTAL": 4,
     }
     assert counts(scenario, "escalation_mentions", "label", "cases") == {
         "REFUSAL": 0,
+        "BAD_SCHEMA": 2,
         "CHECK_REJECTED": 2,
         "PARTIAL": 0,
-        "DISAGREE": 1,
-        "NO_OPINION": 1,
+        "DISAGREE": 0,
+        "NO_OPINION": 0,
     }
     assert counts(scenario, "upper_outcome", "label", "cases") == {
-        "Accepted": 3,  # 0046, 0052, 0053
+        "Accepted": 2,  # 0046, 0049
         "Accepted with warnings": 0,
         "Accepted, routed to a person": 0,
         "Rejected": 1,  # 0048
-        "Failed (no usable result)": 0,
+        "Failed (no usable result)": 1,  # 0053
         "No upper run stored": 0,
         "TOTAL": 4,
     }
+    # every reason of the code is a row of the mentions table, in the code's order
+    assert list(counts(scenario, "escalation_mentions", "label", "cases")) == list(REASONS)
 
 
 def test_the_model_that_served_each_tier_is_the_model_asked(scenario: Scenario) -> None:
@@ -452,7 +485,9 @@ def test_checker_rules_fired_per_tier(scenario: Scenario) -> None:
         for row in table(scenario, "checker_fired")["rows"]
     }
     assert list(fired) == [rule.value for rule in Rule]  # C1 to C11, in order
-    expected = {"C1": (1, 0), "C2": (2, 1), "C11": (1, 0)}  # all other rules fired on no run
+    # C1 (no usable answer) fires on each failed run: routine 0049, 0052, 0053, upper 0053;
+    # C2 on the rejected runs: routine 0046, 0048, upper 0048; C11 on the replaced text of 0050
+    expected = {"C1": (3, 1), "C2": (2, 1), "C11": (1, 0)}  # all other rules fired on no run
     for name, (routine, upper) in fired.items():
         assert routine == rate(*[expected.get(name, (0, 0))[0], 8]), name
         assert upper == rate(*[expected.get(name, (0, 0))[1], 4]), name
@@ -462,11 +497,11 @@ def test_the_disposition_of_each_live_run_per_tier(scenario: Scenario) -> None:
     found = table(scenario, "checker_disposition")
     cells = {row["label"]: (row["routine"], row["upper"], row["all"]) for row in found["rows"]}
     assert cells == {
-        "PASS": (4, 3, 7),
-        "PASS_WITH_WARNINGS": (1, 0, 1),
+        "PASS": (2, 2, 4),  # routine 0043, 0051; upper 0046, 0049
+        "PASS_WITH_WARNINGS": (1, 0, 1),  # routine 0050
         "ROUTE_TO_PERSON": (0, 0, 0),
-        "REJECT": (2, 1, 3),
-        "FAILED": (1, 0, 1),
+        "REJECT": (2, 1, 3),  # routine 0046, 0048; upper 0048
+        "FAILED": (3, 1, 4),  # routine 0049, 0052, 0053; upper 0053
     }
     assert found["total"] == {"label": "Live runs", "routine": 8, "upper": 4, "all": 12}
 
@@ -478,14 +513,15 @@ def test_the_reasons_a_case_is_not_shown_live_add_up_to_the_rules_only_count(
     scenario: Scenario,
 ) -> None:
     found = table(scenario, "not_live")
+    # 0049 is shown live (answered by the upper tier) and is not in this table although its routine
+    # run failed; the cases here are 0052, 0053, 0048 and 0050
     assert [(r["group"], r["detail"], r["cases"]) for r in found["rows"]] == [
-        ("Routine run failed, not escalated", "BAD_SCHEMA", 1),
+        ("Routine run failed, not escalated", "WRONG_ORDER", 1),
+        ("Failed on both tiers", "Routine BAD_SCHEMA, upper BAD_SCHEMA", 1),
         ("Rejected on both tiers", "Both runs rejected", 1),
         ("Text replaced after a warning", "C11", 1),
-        ("Anything else", "Last live run (upper tier): PASS, agreement DISAGREE", 1),
-        ("Anything else", "Last live run (upper tier): PASS, agreement NO_OPINION", 1),
     ]
-    assert found["total"]["cases"] == 5 == counts(scenario, "shown", "label", "cases")["RULES_ONLY"]
+    assert found["total"]["cases"] == 4 == counts(scenario, "shown", "label", "cases")["RULES_ONLY"]
 
 
 # --- cost, tokens and time ----------------------------------------------------------------------
@@ -509,8 +545,9 @@ def test_cost_per_tier_and_per_case_from_the_stored_micro_cents(scenario: Scenar
     )
     assert counts(scenario, "cost_attempts", "label", "total") == {
         "Latest cases (the report)": whole,
-        "Earlier attempts (not in the score)": ROUTINE_RUN,  # the first run of ORD-0051
-        "TOTAL": whole + ROUTINE_RUN,  # the row "All stored runs of these orders"
+        # the first case of ORD-0051: its routine and upper runs both failed
+        "Earlier attempts (not in the score)": ROUTINE_RUN + UPPER_RUN,
+        "TOTAL": whole + ROUTINE_RUN + UPPER_RUN,  # the row "All stored runs of these orders"
     }
 
 
@@ -906,3 +943,68 @@ def test_an_escalated_case_with_no_upper_run_and_a_refusal_are_in_their_own_rows
             DEFAULT_PARAMS,
             AGENT,
         )
+
+
+def test_disagreeing_and_undecided_answers_and_a_failed_routine_run_with_an_upper_answer() -> None:
+    exceptions = {
+        ("M", "O1"): CoreView("A", "LOSS"),
+        ("M", "O2"): CoreView("A", "LOSS"),
+        ("M", "O3"): CoreView("B", "LOSS"),
+    }
+    disagree, undecided = Agreement.DISAGREE, Agreement.NO_OPINION
+    failed_routine = _run_facts(
+        status=InvestigationStatus.FAILED,
+        failure_class=FailureClass.BAD_SCHEMA,
+        disposition=Disposition.FAILED,
+    )
+    upper = {"tier": Tier.UPPER, "run_key": ("M", "i", 2)}
+    latest = {
+        ("M", "O1"): _case(
+            "O1",
+            disagree,
+            CaseShown.RULES_ONLY,
+            _run_facts(),
+            _run_facts(**upper),
+            escalation=(EscalationReason.DISAGREE.value,),
+        ),
+        ("M", "O2"): _case(
+            "O2",
+            undecided,
+            CaseShown.RULES_ONLY,
+            _run_facts(),
+            _run_facts(**upper),
+            escalation=(EscalationReason.NO_OPINION.value,),
+        ),
+        # a failed routine run, escalated because of it, and an accepted upper run that is shown:
+        # the case has an answer, the run failed
+        ("M", "O3"): _case(
+            "O3",
+            Agreement.AGREE,
+            CaseShown.LIVE,
+            failed_routine,
+            _run_facts(**upper),
+            escalation=(EscalationReason.BAD_SCHEMA.value,),
+        ),
+    }
+    report = compute(EvalInput("r", exceptions, latest, (), REASONS), DEFAULT_PARAMS, AGENT)
+    tables = {t.id: t for t in report.tables}
+    values = {r["label"]: r["cases"] for r in tables["agreement_values"].rows}
+    assert values == {"AGREE": 1, "PARTIAL": 0, "DISAGREE": 1, "NO_OPINION": 1}
+    total = tables["agreement_values"].total
+    assert total is not None and total["cases"] == 3
+    assert [(r["group"], r["detail"]) for r in tables["not_live"].rows] == [
+        ("Anything else", "Last live run (upper tier): PASS, agreement DISAGREE"),
+        ("Anything else", "Last live run (upper tier): PASS, agreement NO_OPINION"),
+    ]
+    assert [(r["label"], r["cases"]) for r in tables["failed_cases"].rows] == [
+        ("A failed run, and an answer from another run", 1),
+        ("A failed run, and no answer", 0),
+    ]
+    assert tables["failed_runs"].rows == (
+        {"label": "BAD_SCHEMA", "routine": 1, "upper": 0, "all": 1},
+    )
+    assert {r["label"]: r["cases"] for r in tables["escalation_reasons"].rows} == {
+        "DISAGREE": 1,
+        "NO_OPINION": 1,
+        "BAD_SCHEMA": 1,
+    }

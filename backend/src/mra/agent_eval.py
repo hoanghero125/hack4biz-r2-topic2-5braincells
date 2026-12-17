@@ -444,6 +444,17 @@ def _not_live_reason(case: CaseFacts) -> tuple[str, str]:
     if (
         routine
         and upper
+        and routine[0].status is InvestigationStatus.FAILED
+        and upper[0].status is InvestigationStatus.FAILED
+    ):
+        return (
+            "Failed on both tiers",
+            f"Routine {routine[0].failure_class and routine[0].failure_class.value},"
+            f" upper {upper[0].failure_class and upper[0].failure_class.value}",
+        )
+    if (
+        routine
+        and upper
         and routine[0].disposition is Disposition.REJECT
         and upper[0].disposition is Disposition.REJECT
     ):
@@ -466,6 +477,7 @@ def _not_live_reason(case: CaseFacts) -> tuple[str, str]:
 
 _NOT_LIVE_GROUPS = (
     "Routine run failed, not escalated",
+    "Failed on both tiers",
     "Rejected on both tiers",
     "Text replaced after a warning",
     "Anything else",
@@ -658,7 +670,7 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
             "no_answer",
             section,
             "Cases with no answer to score",
-            "Not mixed into the score.",
+            "Counted by case. Not mixed into the score.",
             (text("label", "Why"), count("cases", "Cases")),
             tuple({"label": label, "cases": no_answer[label]} for label in sorted(no_answer)),
             {"label": "Stored cases with no answer", "cases": stored - len(answered)},
@@ -717,7 +729,9 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
             "failed_runs",
             section,
             "Live runs that failed, by failure class",
-            "Runs of the latest cases. A failed run has no answer and is not scored.",
+            "Counted by run, over the live runs of the latest cases. A failed run has no answer and"
+            " is not scored. A case whose routine run failed can still be answered by the upper"
+            " tier: the next table counts cases.",
             (
                 text("label", "Failure class"),
                 count("routine", "Routine tier"),
@@ -732,6 +746,27 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
                 "all": len(failed),
             },
             ("routine", "upper", "all"),
+        )
+    )
+    with_failure = [case for case in case_list if any(run in failed for run in case.live)]
+    answered_after = sum(case.agreement in _ANSWERED for case in with_failure)
+    tables.append(
+        Table(
+            "failed_cases",
+            section,
+            "Cases that had a failed live run, by whether the case has an answer",
+            "Counted by case. A case answered by the upper tier after a failed routine run is in"
+            " the agreement figures; a case with no answer is not.",
+            (text("label", "Case"), count("cases", "Cases")),
+            (
+                {"label": "A failed run, and an answer from another run", "cases": answered_after},
+                {
+                    "label": "A failed run, and no answer",
+                    "cases": len(with_failure) - answered_after,
+                },
+            ),
+            {"label": "Cases with a failed live run", "cases": len(with_failure)},
+            ("cases",),
         )
     )
     earlier_reason = Counter(
