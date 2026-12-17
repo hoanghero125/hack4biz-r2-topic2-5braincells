@@ -17,6 +17,8 @@ export const bank = {
       held: 'Tiền của khách doanh nghiệp đang giữ, phải trả lại',
       heldNone: 'Doanh nghiệp không giữ tiền của khách',
     },
+    cardTitles: { owed: 'Còn thiếu' },
+    needsActionNote: 'số tiền ở Còn thiếu và Đang giữ hộ khách',
     verdicts: 'Kết luận theo kênh',
     noAdvice: 'Chưa có kết luận theo kênh cho doanh nghiệp này.',
     error: 'Không tải được bản tóm tắt.',

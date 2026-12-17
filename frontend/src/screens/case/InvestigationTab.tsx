@@ -36,12 +36,10 @@ function Evidence({ title, keys, investigation }: { title: string; keys: string[
         {keys.map((key) => {
           const ref = investigation.references.find((r) => r.reference === key)
           if (!ref) return <li key={key}>{t.common.emptyValue}</li>
-          const field = ref.field ?? key.split('.').at(-1) ?? ''
-          if (!isDerived(ref)) {
-            // A record named without a cited field shows once, by its id.
-            if (!ref.field && (ref.value === null || ref.value === undefined)) return <li key={key}>{ref.recordId ?? key}</li>
-            return <li key={key}>{`${ref.recordId ?? key} · ${field}: ${value(key)}`}</li>
-          }
+          // A whole record or block, named without a field and a value, shows once, by the id the API gives.
+          if (!ref.field && (ref.value === null || ref.value === undefined)) return <li key={key}>{ref.recordId ?? t.common.emptyValue}</li>
+          const field = ref.field ?? ''
+          if (!isDerived(ref)) return <li key={key}>{`${ref.recordId ?? t.common.emptyValue} · ${field}: ${value(key)}`}</li>
           const subject = subjectOf(ref)
           return (
             <li key={key}>

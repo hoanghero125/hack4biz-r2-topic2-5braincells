@@ -181,38 +181,38 @@ export function SummaryTab({ data }: { data: CaseData }) {
       {related && <PairView a={order} b={related} />}
 
       {(!related || hasDeductions) && (
-      <section>
-        <SectionTitle>{related ? c.summary.deductionsTitle : c.summary.statementTitle}</SectionTitle>
-        <div className={`mt-2 grid gap-x-8 gap-y-4 ${related ? '' : 'md:grid-cols-2'}`}>
-          {!related && (
-            <table className="w-full border-collapse text-left">
-              <Head first={c.summary.statementColumns.line} />
-              <tbody>
-                <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} wrap /> : dash}</Row>
-                <Row label={c.summary.received}>{position ? <Money vnd={position.moneyReceivedVnd} /> : dash}</Row>
-                <Row label={difference?.label ?? c.summary.difference} total>
-                  {difference ? <Money vnd={difference.vnd} labels={labels} wrap /> : dash}
-                </Row>
-              </tbody>
-            </table>
-          )}
-          {hasDeductions && (
-            <table className="w-full border-collapse text-left">
-              <Head first={c.summary.deductionsTitle} />
-              <tbody>
-                {feeLines.map((line) => (
-                  <Row key={line.label} label={line.label}>
-                    <Money vnd={line.vnd} />
+        <section>
+          <SectionTitle>{related ? c.summary.deductionsTitle : c.summary.statementTitle}</SectionTitle>
+          <div className={`mt-2 grid gap-x-8 gap-y-4 ${related ? '' : 'md:grid-cols-2'}`}>
+            {!related && (
+              <table className="w-full border-collapse text-left">
+                <Head first={c.summary.statementColumns.line} />
+                <tbody>
+                  <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} wrap /> : dash}</Row>
+                  <Row label={c.summary.received}>{position ? <Money vnd={position.moneyReceivedVnd} /> : dash}</Row>
+                  <Row label={difference?.label ?? c.summary.difference} total>
+                    {difference ? <Money vnd={difference.vnd} labels={labels} wrap /> : dash}
                   </Row>
-                ))}
-                <Row label={c.summary.contract} code>
-                  {order.contractId ?? dash}
-                </Row>
-              </tbody>
-            </table>
-          )}
-        </div>
-      </section>
+                </tbody>
+              </table>
+            )}
+            {hasDeductions && (
+              <table className="w-full border-collapse text-left">
+                <Head first={c.summary.deductionsTitle} />
+                <tbody>
+                  {feeLines.map((line) => (
+                    <Row key={line.label} label={line.label}>
+                      <Money vnd={line.vnd} />
+                    </Row>
+                  ))}
+                  <Row label={c.summary.contract} code>
+                    {order.contractId ?? dash}
+                  </Row>
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
       )}
 
       <section>

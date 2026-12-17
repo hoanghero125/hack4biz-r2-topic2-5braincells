@@ -705,6 +705,21 @@ describe('UI AC-14 payout calendar', () => {
     await settled()
     expect(await screen.findByText(VI.emptyCalendar)).toBeInTheDocument()
   })
+
+  it.each([
+    [1, [706]],
+    [2, [706, 707]],
+  ] as const)('UI AC-14 %i order(s) on the way with no expected date: the calendar says so and does not say that no order is on its way', async (count, undated) => {
+    const d = (n: number) =>
+      makeOrder(n, { differenceType: 'DELAY', expectedPayoutDate: null, graceEnds: null, contractualNetVnd: 77_700, insideWindow: true, isException: false, exposureVnd: 0 })
+    await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld({ delay: undated.map(d) }) })
+    await settled()
+    const note = `${count} đơn đang trên đường về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.`
+    const block = await waitFor(() => blockOf(VI.calendar, (el) => textOf(el).includes(note)))
+    expect(textOf(block)).toContain(note)
+    expect(textOf(block)).not.toContain(VI.emptyCalendar)
+    expect(within(block).queryAllByRole('button')).toHaveLength(0)
+  })
 })
 
 // ---- AC-15 states ----------------------------------------------------------------------------------

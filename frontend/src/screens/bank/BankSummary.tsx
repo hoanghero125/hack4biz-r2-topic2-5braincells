@@ -64,7 +64,7 @@ export function BankSummary() {
               {interpolate(b.consent, { date: formatTimestampDate(state.data.consent.recordedAt) })}
             </p>
           )}
-          <Cards overview={overview} retry={retry} lines={b.cards} />
+          <Cards overview={overview} retry={retry} lines={b.cards} titles={b.cardTitles} />
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start">
             <section aria-labelledby="bank-verdicts" className="min-w-0">
               <h2 id="bank-verdicts" className="mb-2 mt-0 text-sm font-semibold leading-5">
@@ -72,7 +72,7 @@ export function BankSummary() {
               </h2>
               {verdicts}
             </section>
-            <OrdersByState overview={overview} retry={retry} />
+            <OrdersByState overview={overview} retry={retry} needsActionNote={b.needsActionNote} />
           </div>
         </>
       )}

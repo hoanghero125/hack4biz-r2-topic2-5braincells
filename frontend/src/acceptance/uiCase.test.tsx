@@ -2,7 +2,7 @@
 // Every id, name and figure here is made up for these tests; the Vietnamese texts are the ones the criteria and the design name.
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { MERCHANT_A, dict, failure, openApp, proposalIdOf, switchTo, type App, type World } from './test/contractApi'
+import { MERCHANT_A, dict, failure, investigationIdOf, openApp, proposalIdOf, switchTo, type App, type FakeReference, type World } from './test/contractApi'
 import {
   ACCOUNTANT_ID,
   BANK_AT_MERCHANT_ID,
@@ -299,6 +299,19 @@ describe('UI AC-17 summary', () => {
     expect(textOf(steps[3]).toLowerCase()).toContain('hạn chót')
   })
 
+  it.each([
+    [1, 'base day plus 1 working day under the contract'],
+    [2, 'base day plus 2 working days under the contract'],
+  ] as const)('UI AC-17 in English a contract of %i business day(s) reads "%s"', async (days, sentence) => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    order.slaBusinessDays = days
+    await openCase(N.loss, undefined, { world, language: 'en' })
+    await waitFor(() => expect(dateSteps().length).toBe(5), { timeout: 4000 })
+    expect(textOf(dateSteps()[2])).toContain(sentence)
+    expect(textOf(dateSteps()[2])).not.toMatch(/working day\(s\)/)
+  })
+
   it('UI AC-17 the last step says "đã qua hạn chót" past the window and "còn trong hạn" inside it', async () => {
     await openCase(N.loss)
     await pageHas('Bắt đầu tính')
@@ -434,6 +447,70 @@ describe('UI AC-19 investigation', () => {
     expect(first, 'supported and rejected read differently').not.toBe(second.replace('hai', 'một'))
     const statusOf = (s: string) => s.replace(/Giả thuyết thử nghiệm \S+\./, '').replace(/T-\S+ · \S+: \S+( ₫)?/g, '')
     expect(statusOf(first)).not.toBe(statusOf(second))
+  })
+
+  describe('references of every kind', () => {
+    const refOf = (reference: string, valueType: string, value: FakeReference['value'], field: string | null, recordId: string | null): FakeReference => ({
+      reference,
+      recordId,
+      table: 't',
+      field,
+      value,
+      valueType,
+      labels: [],
+    })
+    function referenceWorld(): World {
+      const world = buildCaseWorld()
+      const inv = world.investigations[investigationIdOf(N.loss)]!
+      inv.references = [
+        ...inv.references,
+        refOf('T-CON-1.fee_bps', 'bps', 183, 'fee_bps', 'T-CON-1'),
+        refOf('T-CON-1.cap_bps', 'bps', 9100, 'cap_bps', 'T-CON-1'),
+        refOf('T-ID-1.status', 'id', 'PENDING', 'status', 'T-ID-1'),
+        refOf('T-ID-1.count', 'int', 42, 'count', 'T-ID-1'),
+        refOf('T-REC-77', 'string', null, null, 'T-REC-77'),
+        refOf('calc.T-ORD-9', 'string', null, null, null),
+      ]
+      inv.result!.explanation = {
+        vi: 'Phí {{T-CON-1.fee_bps}}, trần {{T-CON-1.cap_bps}}; mã {{T-ID-1.status}}; số {{T-ID-1.count}}; khối {{calc.T-ORD-9}}.',
+        en: 'Fee {{T-CON-1.fee_bps}}, cap {{T-CON-1.cap_bps}}; id {{T-ID-1.status}}; count {{T-ID-1.count}}; block {{calc.T-ORD-9}}.',
+      }
+      inv.result!.hypotheses = [{ ...inv.result!.hypotheses[0]!, evidenceFor: ['T-REC-77', 'calc.T-ORD-9', `T-SHP-${N.loss}.cod_amount_vnd`] }, ...inv.result!.hypotheses.slice(1)]
+      return world
+    }
+
+    it('UI AC-19 a bps value shows as a percentage, an id or an int value as it is', async () => {
+      await openCase(N.loss, 'investigation', { world: referenceWorld() })
+      await pageHas('Phí 1,83%, trần 91%;')
+      const p = page()
+      expect(p, 'an id is not looked up as a code').toContain('mã PENDING;')
+      expect(p).not.toContain('Đang chờ')
+      expect(p).toContain('số 42;')
+      expect(p).not.toContain('{{')
+    })
+
+    it('UI AC-19 a bps value shows as a percentage in English, with a decimal point', async () => {
+      await openCase(N.loss, 'investigation', { world: referenceWorld(), language: 'en' })
+      await pageHas('Fee 1.83%, cap 91%;')
+      expect(page()).toContain('id PENDING;')
+      expect(page()).toContain('count 42;')
+    })
+
+    it('UI AC-19 a reference that names only a record shows the record id once and no dash', async () => {
+      await openCase(N.loss, 'investigation', { world: referenceWorld() })
+      await pageHas('Giả thuyết thử nghiệm một.')
+      const items = within(panel()).getAllByRole('listitem').filter((li) => textOf(li).includes('T-REC-77'))
+      expect(items).toHaveLength(1)
+      expect(textOf(items[0])).toBe('T-REC-77')
+      expect(page().split('T-REC-77')).toHaveLength(2)
+    })
+
+    it('UI AC-19 a reference to a whole worked-out block prints no raw internal key', async () => {
+      await openCase(N.loss, 'investigation', { world: referenceWorld() })
+      await pageHas('Giả thuyết thử nghiệm một.')
+      expect(page()).not.toContain('calc.')
+      expect(page()).not.toContain('T-ORD-9')
+    })
   })
 
   it('UI AC-19 the conclusion that holds under all hypotheses shows when the API gives it', async () => {

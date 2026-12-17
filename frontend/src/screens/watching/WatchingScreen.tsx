@@ -23,12 +23,21 @@ export function WatchingScreen() {
   const dash = t.common.emptyValue
 
   const load = useCallback(async (): Promise<Row[]> => {
+    // Every page of each list, so no row is lost past the first hundred.
+    const everyPage = async <T,>(page: (n: number) => Promise<{ data: T[]; pagination: { totalPages: number } }>): Promise<T[]> => {
+      const all: T[] = []
+      for (let n = 1; ; n += 1) {
+        const result = await page(n)
+        all.push(...result.data)
+        if (n >= result.pagination.totalPages) return all
+      }
+    }
     const [findings, orders] = await Promise.all([
-      client.getFindings(merchantId, { state: 'WATCHING', pageSize: 100 }),
-      client.getOrders(merchantId, { differenceType: 'DELAY', sortBy: 'expectedPayoutDate', sortOrder: 'ASC', pageSize: 100 }),
+      everyPage((page) => client.getFindings(merchantId, { state: 'WATCHING', page, pageSize: 100 })),
+      everyPage((page) => client.getOrders(merchantId, { differenceType: 'DELAY', sortBy: 'expectedPayoutDate', sortOrder: 'ASC', page, pageSize: 100 })),
     ])
-    const byId = new Map(orders.data.map((o) => [o.orderId, o]))
-    const rows = findings.data.map((finding) => ({ finding, order: finding.orderId === null ? undefined : byId.get(finding.orderId) }))
+    const byId = new Map(orders.map((o) => [o.orderId, o]))
+    const rows = findings.map((finding) => ({ finding, order: finding.orderId === null ? undefined : byId.get(finding.orderId) }))
     // The API does not sort findings, so the expected day of the joined order decides; an order without one goes last.
     return rows.sort((a, b) => {
       const x = a.order?.expectedPayoutDate ?? null

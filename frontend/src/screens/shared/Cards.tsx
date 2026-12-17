@@ -23,8 +23,18 @@ function figureOf(overview: MerchantOverview, key: CardKey): { vnd: number; part
   }
 }
 
-/** The four totals: due, received, owed and held. `lines` words the line under each card for its reader. */
-export function Cards({ overview, retry, lines }: { overview: Loaded<MerchantOverview>; retry: () => void; lines?: CardLines }) {
+/** The four totals: due, received, owed and held. `lines` and `titles` word the line and the title of a card for its reader. */
+export function Cards({
+  overview,
+  retry,
+  lines,
+  titles = {},
+}: {
+  overview: Loaded<MerchantOverview>
+  retry: () => void
+  lines?: CardLines
+  titles?: Partial<Record<CardKey, string>>
+}) {
   const { t } = useT()
   const keys: CardKey[] = ['earned', 'received', 'owed', 'held']
   const cards = t.overview.cards
@@ -43,7 +53,7 @@ export function Cards({ overview, retry, lines }: { overview: Loaded<MerchantOve
         </p>
       )}
       {keys.map((key) => {
-        const card = cards[key]
+        const card = { ...cards[key], title: titles[key] ?? cards[key].title }
         if (overview.status === 'loading') {
           return <SummaryCard key={key} title={card.title} value={<span aria-hidden="true" className="block h-7 w-32 rounded-control bg-tint" />} sub={sub[key]} />
         }

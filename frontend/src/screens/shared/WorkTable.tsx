@@ -148,9 +148,7 @@ export function WorkTable({
                 <KindBadge kind={f.differenceType} />
               </Td>
               <Td className="hidden w-full min-w-[6rem] text-[13px] leading-4 md:table-cell">
-                <span className="line-clamp-2" title={cause}>
-                  <BreakableCause text={cause} />
-                </span>
+                <BreakableCause text={cause} />
               </Td>
               <Td num className="font-medium">
                 {money}

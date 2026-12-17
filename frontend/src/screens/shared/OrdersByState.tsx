@@ -53,7 +53,7 @@ function Donut({ segments, total, centre, label }: { segments: Segment[]; total:
 }
 
 /** The orders split into the piles of the overview: matched, on the way, needing action, and (only when there are some) not assessed. */
-export function OrdersByState({ overview, retry }: { overview: Loaded<MerchantOverview>; retry: () => void }) {
+export function OrdersByState({ overview, retry, needsActionNote }: { overview: Loaded<MerchantOverview>; retry: () => void; needsActionNote?: string }) {
   const { t } = useT()
   const s = t.overview.state
 
@@ -86,7 +86,7 @@ export function OrdersByState({ overview, retry }: { overview: Loaded<MerchantOv
         />
         <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0">
           {entries.map((e) => {
-            const detail = e.key === 'needsAction' ? s.needsActionNote : e.amount ? <Money vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
+            const detail = e.key === 'needsAction' ? (needsActionNote ?? s.needsActionNote) : e.amount ? <Money vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
             return (
               <li key={e.key} className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-2">
                 <i className="mt-1 size-3 rounded-[3px]" style={{ background: `var(${e.colorVar})` }} />

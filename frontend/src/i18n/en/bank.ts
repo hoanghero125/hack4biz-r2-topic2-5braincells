@@ -18,6 +18,8 @@ export const bank: typeof vi = {
       held: 'Customer money the business holds and must return',
       heldNone: 'The business holds no customer money',
     },
+    cardTitles: { owed: 'Owed to the business' },
+    needsActionNote: 'the amounts are under Owed to the business and Held for customers',
     verdicts: 'Verdict for each channel',
     noAdvice: 'There are no channel verdicts for this business yet.',
     error: 'The summary could not be loaded.',

@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
 import type { Proposal, ProposalState } from '../../api/types'
@@ -47,14 +47,16 @@ export function ProposalsScreen() {
   const prefix = useId()
   const p = t.proposals
   const [selected, setSelected] = useState<{ proposal: Proposal; orderId: string | null } | null>(null)
-  // The button that opened the panel: focus goes back to it when the panel closes.
-  const opener = useRef<HTMLElement | null>(null)
+  // The proposal whose button opened the panel. When the panel closes, focus goes back to that row's button; the
+  // list may have reloaded meanwhile (a decision), so the button is looked up again once the list is back.
+  const returnTo = useRef<string | null>(null)
+  const tabPanel = useRef<HTMLDivElement>(null)
+  function openPanel(proposal: Proposal, orderId: string | null) {
+    returnTo.current = proposal.proposalId
+    setSelected({ proposal, orderId })
+  }
   function closePanel() {
     setSelected(null)
-    const button = opener.current
-    opener.current = null
-    // The row's button stays in the page; one that left (the proposal was decided) gets no focus.
-    if (button?.isConnected) button.focus()
   }
 
   const everyone = params.get('view') === 'all'
@@ -69,6 +71,16 @@ export function ProposalsScreen() {
     return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf }
   }, [client, merchantId, everyone, state])
   const { state: loaded, retry } = useLoad(load)
+
+  // After the panel closed and the list is on screen: the row's button, or the tab panel when the row is gone
+  // (a decided proposal leaves the "waiting for me" list).
+  useEffect(() => {
+    if (selected !== null || loaded.status === 'loading' || returnTo.current === null) return
+    const id = returnTo.current
+    returnTo.current = null
+    const button = [...(tabPanel.current?.querySelectorAll<HTMLElement>('[data-proposal]') ?? [])].find((el) => el.dataset.proposal === id)
+    ;(button ?? tabPanel.current)?.focus()
+  }, [selected, loaded])
 
   const mineCount = !everyone && loaded.status === 'ready' ? loaded.data.total : counts.proposals
   const items = [
@@ -117,10 +129,8 @@ export function ProposalsScreen() {
                 <Button
                   variant="outline"
                   aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
-                  onClick={(e) => {
-                    opener.current = e.currentTarget
-                    setSelected({ proposal, orderId })
-                  }}
+                  data-proposal={proposal.proposalId}
+                  onClick={() => openPanel(proposal, orderId)}
                 >
                   {p.view}
                 </Button>
@@ -163,10 +173,8 @@ export function ProposalsScreen() {
                     <Button
                       variant="outline"
                       aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
-                      onClick={(e) => {
-                    opener.current = e.currentTarget
-                    setSelected({ proposal, orderId })
-                  }}
+                      data-proposal={proposal.proposalId}
+                      onClick={() => openPanel(proposal, orderId)}
                     >
                       {p.view}
                     </Button>
@@ -196,7 +204,7 @@ export function ProposalsScreen() {
             </Select>
           )}
         </div>
-        <div role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, everyone ? 'all' : 'mine')}>
+        <div ref={tabPanel} tabIndex={-1} className="focus-target" role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, everyone ? 'all' : 'mine')}>
           {body}
         </div>
       </section>

@@ -23,7 +23,7 @@ import {
   type World,
 } from './test/contractApi'
 import { ACCOUNTANT_ID, BANK_ID, ENGINE_META, OWNER_ID, SAMPLE_META } from './test/caseWorld'
-import { VI, cardOf, installDialogPolyfill, main, money, norm, textOf } from './test/ui'
+import { VI, cardOf, everyString, installDialogPolyfill, main, money, norm, textOf } from './test/ui'
 
 vitest.setConfig({ testTimeout: 30_000 })
 beforeAll(installDialogPolyfill)
@@ -736,6 +736,20 @@ describe('UI AC-32 the bank sees a merchant only after a grant', () => {
     await openApp({ path: summaryPath, signedInAs: OWNER_ID, world })
     await waitFor(() => expect(pageText()).not.toContain(REASON_A.vi))
     expect(pageText()).not.toContain(money(456_789))
+  })
+
+  it('UI AC-32 in English the owed card of the bank summary is titled "Owed to the business" and "Owed to you" is nowhere on the bank\'s screens', async () => {
+    const world = channelWorld()
+    world.consents[MERCHANT_A] = [makeConsent(MERCHANT_A, 'BANK_ADVISORY', 'GRANTED')]
+    await openApp({ path: summaryPath, signedInAs: BANK_ID, world, language: 'en' })
+    await screen.findByText(REASON_A.en)
+    expect(within(main()).getAllByText('Owed to the business', { exact: true }).length).toBeGreaterThan(0)
+    expect(textOf(cardOf('Owed to the business'))).toMatch(/\d ₫/)
+    expect(everyString().filter((x) => x.includes('Owed to you'))).toEqual([])
+    cleanup()
+    await openApp({ path: '/bank', signedInAs: BANK_ID, world, language: 'en' })
+    await screen.findByRole('link', { name: new RegExp(TRADE_NAME_A) })
+    expect(everyString().filter((x) => x.includes('Owed to you'))).toEqual([])
   })
 
   it('UI AC-32 the bank summary does not speak in the merchant\'s voice: no "Tiền của bạn", no "cần trả lại"', async () => {

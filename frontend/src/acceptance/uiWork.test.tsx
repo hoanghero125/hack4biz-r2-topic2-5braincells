@@ -145,6 +145,23 @@ describe('UI AC-26 work', () => {
     expect(textOf(within(first).getByRole('button'))).toMatch(/^Quyết định/)
   })
 
+  it('UI AC-26 the cause cell does not clamp its lines, and a cause code keeps its text whole around the break opportunities', async () => {
+    const world = workWorld()
+    world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) => (f.orderId === code(901) ? { ...f, rootCause: 'T_CAUSE_NO_ENGLISH' } : f))
+    await openApp({ path: `${BASE}/work`, signedInAs: OWNER_ID, world, language: 'en' })
+    await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
+    const row = rowsOf().find((r) => r.textContent?.includes(code(901)))!
+    const heads = within(main()).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
+    const cell = within(row).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!
+    // English shows the code when the catalogue has no English name; the break opportunities add no characters
+    expect(cell.textContent).toBe('T_CAUSE_NO_ENGLISH')
+    expect([cell, ...cell.querySelectorAll('*')].filter((el) => /(^|\s)line-clamp/.test(el.getAttribute('class') ?? ''))).toEqual([])
+    for (const other of rowsOf()) {
+      const c = within(other).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!
+      expect([c, ...c.querySelectorAll('*')].filter((el) => /(^|\s)line-clamp/.test(el.getAttribute('class') ?? ''))).toEqual([])
+    }
+  })
+
   it('UI AC-26 an order that is only waiting is not on the work list', async () => {
     const app = await openWork('work')
     await workReady()
@@ -253,6 +270,41 @@ describe('UI AC-27 on the way', () => {
     expect(cell).not.toBe('')
     expect(cell).not.toBe('–')
     expect(cell).not.toContain('AWAITING_DELIVERY')
+  })
+
+  it('UI AC-27 a projected order with no expected date and no deadline says "Chưa có ngày" in both cells, not a dash', async () => {
+    const world = workWorld()
+    world.orders[MERCHANT_A] = world.orders[MERCHANT_A]!.map((o) =>
+      o.orderId === orderIdOf(982) ? { ...o, expectedPayoutDate: null, graceEnds: null, labels: ['PROJECTION'] } : o,
+    )
+    await openWork('watching', world)
+    const table = await watchingReady()
+    const heads = within(table).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
+    const at = (name: string) => heads.findIndex((h) => h.includes(name))
+    const row = rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(982)))!
+    const cells = cellsOf(row)
+    expect(cells[at('dự kiến')]).toBe('Chưa có ngày')
+    expect(cells[at('hạn chót')]).toBe('Chưa có ngày')
+    // the row's other dates are still dates, and the undated row goes last
+    expect(codesIn(rowsOf(table)).at(-1)).toBe(orderIdOf(982))
+  })
+
+  it('UI AC-27 more than 100 orders on the way: the screen reads past the first page and the 101st row shows its channel', async () => {
+    const ids = Array.from({ length: 105 }, (_, i) => 1001 + i)
+    const world = makeWorld({}, ENGINE_META)
+    world.orders[MERCHANT_A] = ids.map((n) =>
+      makeOrder(n, { differenceType: 'DELAY', channel: n === 1101 ? 'CH_BEYOND' : 'CH_ALPHA', provider: 'PV_ONE', expectedPayoutDate: '2026-12-10', graceEnds: '2026-12-11', insideWindow: true, isException: false, exposureVnd: 0 }),
+    )
+    world.findings[MERCHANT_A] = ids.map((n) =>
+      makeFinding(n, { state: 'WATCHING', differenceType: 'DELAY', exposureVnd: 0, proposalId: null, waiting: { stillDueVnd: 10_000 + n, recheckDate: '2026-12-12', noRecheckReason: null } }),
+    )
+    world.proposals[MERCHANT_A] = []
+    const app = await openWork('watching', world)
+    const table = await watchingReady()
+    await waitFor(() => expect(rowsOf(table)).toHaveLength(105))
+    expect(textOf(rowsOf(table)[100]!)).toContain(orderIdOf(1101))
+    expect(textOf(rowsOf(table)[100]!)).toContain('CH_BEYOND')
+    expect(callsFor(app, 'WATCHING').some((c) => c.params.get('page') === '2')).toBe(true)
   })
 
   it('UI AC-27 no row has a button', async () => {
@@ -418,6 +470,34 @@ describe('UI AC-28 proposals', () => {
     await waitFor(() => expect(codesIn(rowsOf())).not.toContain(code(N.loss)))
     expect(rowsOf()).toHaveLength(4)
     expect(awaitingCount(4)).toBeInTheDocument()
+  })
+
+  async function approveFromPanelThenEscape(path: string): Promise<App> {
+    const app = await openWork(path, buildCaseWorld())
+    await proposalsReady()
+    await app.user.click(within(proposalRow(N.loss)).getByRole('button'))
+    const root = await topDialog().catch(() => screen.getByRole('complementary'))
+    await app.user.click(await within(root).findByRole('button', { name: 'Duyệt' }))
+    const dialog = await topDialog()
+    await app.user.click(within(dialog).getAllByRole('button').find((b) => /^(Xác nhận|Duyệt)/.test(textOf(b)))!)
+    await waitFor(() => expect(app.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/approvals'))).toHaveLength(1))
+    await waitFor(() => expect(app.callsTo('GET', `${API}/proposals`).length).toBeGreaterThan(1))
+    await app.user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    return app
+  }
+
+  it('UI AC-28 approving from the panel and closing it with Escape in "Tất cả": focus is on that row\'s button, never on the page body', async () => {
+    await approveFromPanelThenEscape('proposals?view=all')
+    await waitFor(() => expect(document.activeElement).toBe(within(proposalRow(N.loss)).getByRole('button')))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('UI AC-28 approving from the panel and closing it with Escape in "Chờ tôi duyệt": the row is gone and focus is on the tab panel, never on the page body', async () => {
+    await approveFromPanelThenEscape('proposals')
+    await waitFor(() => expect(codesIn(rowsOf())).not.toContain(code(N.loss)))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tabpanel')))
+    expect(document.activeElement).not.toBe(document.body)
   })
 
   it('UI AC-28 a proposal that needs two approvals leaves the list of the one who gave the first approval', async () => {
