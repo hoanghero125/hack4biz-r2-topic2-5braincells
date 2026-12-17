@@ -45,8 +45,13 @@ logger = logging.getLogger(__name__)
 
 
 class StopReason(StrEnum):
+    # the run started as many counted cases as `limit` allows; a case whose routine run is reused
+    # from storage does not count
     LIMIT = "LIMIT"
+    # the spend so far and the reserves of the cases that may call the model would pass the
+    # budget, or a case cost more than its reserve
     BUDGET = "BUDGET"
+    # `stop_after_failed_cases` cases in a row failed for a reason of the service
     FAILURES = "FAILURES"
 
 
@@ -84,8 +89,8 @@ class BatchReport:
 
 
 def select_orders(run: MerchantRun, order_id: OrderId | None) -> tuple[OrderId, ...]:
-    """The named order, or every exception of the merchant sorted by id. `ValueError` when the
-    named order is not in the run."""
+    """The orders a run investigates: the named order, or every exception of the merchant sorted
+    by id. A named order that is not in the run is refused with `ValueError`."""
     if order_id is not None:
         if order_id not in run.assessments:
             raise ValueError("the order is not in the run")
@@ -98,7 +103,8 @@ def _utc_now() -> datetime:
 
 
 def service_failed(case: CaseRecord) -> bool:
-    """Whether the case's last live run was asked and failed for a reason of the service."""
+    """Whether the case counts as a failure of the service: its last live run was asked in this
+    run (not reused) and failed for a reason of the service."""
     if not case.live_runs:
         return False
     last = case.live_runs[-1]
@@ -127,7 +133,7 @@ def run_batch(
     on_case: Callable[[CaseOutcome], None] | None = None,
 ) -> BatchReport:
     """Run the cases in the order given and store each as it finishes. The first case runs alone;
-    the rest run `settings.pool` at a time."""
+    the rest run several at a time, as many as the pool size in the settings."""
     merchant_id = scope.merchant.merchant_id
     hits: dict[str, Investigation] = {}
     attempts: dict[str, int] = {}

@@ -46,17 +46,18 @@ logger = logging.getLogger(__name__)
 class EscalationReason(StrEnum):
     """Why a case got a second run; the declaration order is the order of the reasons."""
 
-    REFUSAL = "REFUSAL"
-    CHECK_REJECTED = "CHECK_REJECTED"
-    PARTIAL = "PARTIAL"
-    DISAGREE = "DISAGREE"
-    NO_OPINION = "NO_OPINION"
+    REFUSAL = "REFUSAL"  # the routine run ended in a refusal
+    CHECK_REJECTED = "CHECK_REJECTED"  # the checker rejected the routine run's answer
+    PARTIAL = "PARTIAL"  # the routine answer's agreement with the core is PARTIAL
+    DISAGREE = "DISAGREE"  # the routine answer's agreement with the core is DISAGREE
+    NO_OPINION = "NO_OPINION"  # the routine answer's agreement with the core is NO_OPINION
 
 
 class Shown(StrEnum):
-    LIVE = "LIVE"
-    RULES_ONLY = "RULES_ONLY"
-    NO_ACTION = "NO_ACTION"
+    LIVE = "LIVE"  # the last live run's answer: completed, accepted, not replaced, in agreement
+    RULES_ONLY = "RULES_ONLY"  # the rules-only stand-in's answer, which the checker accepted
+    NO_ACTION = "NO_ACTION"  # the decision is that nothing is to be done: no answer is shown
+    # no live answer can be shown and the checker did not accept the stand-in's answer
     NOTHING = "NOTHING"
 
 
@@ -174,8 +175,9 @@ def run_case(
     reuse: Callable[[str], Investigation | None] | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> CaseRecord:
-    """Run one case. `ValueError` when the run and the scope are not one merchant's
-    or the order is not in the run; the model is not asked in that case.
+    """Run one case. The first live run is on `tier`, which is the routine tier unless the caller
+    says otherwise; a batch run never does. Raises `ValueError`, before the model is asked, when
+    the run and the scope are not one merchant's or the order is not in the run.
 
     `reuse` maps an investigation id to a stored investigation or None. A stored one is checked
     against today's decision and the model is not asked for it (design 4.5)."""

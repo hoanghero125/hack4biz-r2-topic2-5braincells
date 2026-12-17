@@ -25,6 +25,7 @@ from mra.figures import (
     rules_markdown,
     unsafe_column,
     write_figures,
+    write_texts,
 )
 from mra.proposals import CreationReport, DecisionRefused, create_proposals, decisions_of
 from mra.workflow import (
@@ -93,6 +94,10 @@ def build_parser() -> argparse.ArgumentParser:
     figures = sub.add_parser("figures", help="write the figures and the rule parameters as text")
     figures.add_argument("--out", required=True, type=Path, help="folder to write into")
     figures.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    document = sub.add_parser(
+        "prompt-document", help="write the prompt engineering document, built from the code"
+    )
+    document.add_argument("--out", required=True, type=Path, help="folder to write into")
     openapi = sub.add_parser("openapi", help="write the OpenAPI document")
     openapi.add_argument("--out", required=True, type=Path, help="JSON file to write")
     proposals = sub.add_parser("proposals", help="work with the proposed actions")
@@ -343,6 +348,30 @@ def _figures(dataset: Dataset, out: Path) -> int:
         print(f"error: cannot write {out}", file=sys.stderr)
         return EXIT_CANNOT_WRITE
     print(f"FIGURES WRITTEN: {len(measures.merchants)} merchants, run {measures.run_id}")
+    return EXIT_OK
+
+
+def prompt_document_text() -> str:
+    """The prompt engineering document. This module hands it the parts of `mra.batch` it reads,
+    since only `mra.batch` and this module import that package."""
+    # imported here for the same reason as in `_write_openapi`
+    from mra.batch import case, run, smoke, stored
+    from mra.prompt_document import BatchModules, prompt_document_markdown
+
+    return prompt_document_markdown(BatchModules(case, run, smoke, stored))
+
+
+def _write_prompt_document(out: Path) -> int:
+    """Write `prompt-engineering.generated.md` into the folder; it needs no data package."""
+    from mra.prompt_document import FILE_NAME
+
+    text = prompt_document_text()
+    try:
+        write_texts(out, ((FILE_NAME, text),))
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    print(f"PROMPT DOCUMENT WRITTEN: {FILE_NAME}")
     return EXIT_OK
 
 
@@ -742,6 +771,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _serve(args.host, args.port, args.reload)
     if args.command == "openapi":
         return _write_openapi(args.out)
+    if args.command == "prompt-document":
+        return _write_prompt_document(args.out)
     if args.command == "audit":
         return _audit_verify(args.db, args.expect, args.merchant)
     try:

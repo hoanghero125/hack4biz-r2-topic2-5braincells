@@ -422,13 +422,17 @@ def rules_markdown(p: RuleParams) -> str:
 
 
 def write_figures(out: Path, figures: str, rules: str) -> None:
-    """Create the folder and replace both files whole; both texts are already built.
+    """Create the folder and replace `figures.md` and `rules.md` whole; see `write_texts`."""
+    write_texts(out, (("figures.md", figures), ("rules.md", rules)))
+
+
+def write_texts(out: Path, texts: Sequence[tuple[str, str]]) -> None:
+    """Create the folder and replace each named file whole; every text is already built.
 
     A folder or a file that is a symbolic link, or a target that is not a plain file, is refused
-    (`OSError`). Each text goes to a temporary file in the folder first; only when both are written
+    (`OSError`). Each text goes to a temporary file in the folder first; only when all are written
     are they moved onto their names, so a failure leaves the old files as they were.
     """
-    texts = (("figures.md", figures), ("rules.md", rules))
     if out.is_symlink():
         raise OSError(f"{out} is a symbolic link")
     for name, _ in texts:
