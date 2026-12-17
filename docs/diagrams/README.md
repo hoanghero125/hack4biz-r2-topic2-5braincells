@@ -173,7 +173,7 @@ One picture of the product, in a full version and a slide cut:
 | The agent's stand-in, handed the finding, checked, labelled "Rules only", used when no live answer can be shown | Architecture §2.2, §4.9 |
 | What the model sees and never sees | Architecture §2.4 (point 4), §2.5, §4.2, §4.3; BRD §2.5 |
 | Roles and their rights | Architecture §5.1 |
-| The screens of the web app; Businesses as bank staff's only screen | Architecture §8.3, §2.4 (point 6), §5.4; the built navigation |
+| The screens of the web app; Businesses and Business summary as bank staff's screens | Architecture §8.3, §2.4 (point 6), §5.4; the built navigation |
 | Evaluation harness: reads the stored runs through the workflow store, calls no model | Architecture §4.10 |
 
 Left out on purpose:

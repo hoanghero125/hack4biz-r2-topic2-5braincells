@@ -51,7 +51,7 @@
     <rect x="1144" y="72" width="360" height="128" rx="4" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
     <text x="1160" y="96" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff</text>
     <rect x="1160" y="104" width="156" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="1168" y="121" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No approval rights</text>
-    <text x="1160" y="152" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1160" y="152" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sees consenting merchants'</tspan><tspan x="1160" y="171" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">summaries and recommendations;</tspan><tspan x="1160" y="190" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">only screen: Businesses</tspan></text>
+    <text x="1160" y="152" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1160" y="152" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sees consenting merchants'</tspan><tspan x="1160" y="171" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">summaries and recommendations;</tspan><tspan x="1160" y="190" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">screens: Businesses and Business summary</tspan></text>
   </g>
 
   <!-- Entry points -->

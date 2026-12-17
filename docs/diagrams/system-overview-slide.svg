@@ -37,7 +37,7 @@
     <rect x="392" y="84" width="196" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="400" y="104" font-size="18" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves, decides</text>
     <text x="768" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Designated second approver</text>
     <rect x="768" y="84" width="108" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="776" y="104" font-size="18" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
-    <text x="1144" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff: Businesses only</text>
+    <text x="1144" y="72" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff: Businesses, Business summary</text>
     <rect x="1144" y="84" width="208" height="28" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="1152" y="104" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No approval rights</text>
   </g>
 

@@ -13,6 +13,7 @@ from PIL import ImageFont
 
 REPO = Path(__file__).resolve().parents[3]
 DIAG = str(REPO / "docs" / "diagrams") + "/"
+SHOTS = str(REPO / "docs" / "design" / "images") + "/"
 OUT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent / "REVIA-overview.pptx")
 FONT = "Arial"
 INK = RGBColor(0x1A, 0x1A, 0x1A)
@@ -111,10 +112,15 @@ def picture(slide, fname, x, y, w, alt):
     pic.name = fname; pic._element.nvPicPr.cNvPr.set("descr", alt)
     return pic
 
-def placeholder(slide, x, y, w, h, what):
-    txt = "Screen of the product to be placed here: %s" % what
-    tb(slide, x, y, w, h, [dict(runs=[(txt, BODY_PT, False, GREY)])], "Screen placeholder",
-       anchor=MSO_ANCHOR.MIDDLE, fill=BOXFILL, line=RGBColor(0x9A, 0xA1, 0xAB), dash=True, margin=0.3, align=PP_ALIGN.CENTER)
+def screen(slide, x, y, w, h, fname, alt, caption):
+    """Screenshot scaled to fit the box without distortion, centred, thin neutral border, caption under the picture."""
+    from PIL import Image
+    iw, ih = Image.open(SHOTS + fname).size
+    sc = min(w / iw, h / ih); pw, ph = iw * sc, ih * sc
+    pic = slide.shapes.add_picture(SHOTS + fname, Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), width=Inches(pw), height=Inches(ph))
+    pic.name = fname; pic._element.nvPicPr.cNvPr.set("descr", alt)
+    pic.line.color.rgb = RGBColor(0x9A, 0xA1, 0xAB); pic.line.width = Pt(0.75)
+    simple(slide, x, y + (h + ph) / 2 + 0.08, w, 0.5, caption, SRC_PT, GREY, name="Screen caption")
 
 def column(slide, x, y, w, h, items, status=None):
     """items: (figure, label) in one paragraph; figure bold accent."""
@@ -248,8 +254,9 @@ s = base("For every order, the product works out what should have arrived and wh
  "Every one of the 2,400 orders in the data package falls into one category: no difference (1,813), only waiting (220), or an exception (367: loss 181, excess 30, bookkeeping 156).\n\n"
  "The money at stake is kept in two totals that are never netted: owed to the merchant VND 62,569,719, and held for customers VND 17,436,254 (Proposal §3; BRD §1.4).\n\n"
  "Each exception gets a cause from the organisers' catalogue (22 codes, 21 of them causes), an amount, an owner and an approval path. Parts of the owed total that are not plain facts carry a label: VND 7,419,000 provisional, VND 10,560,034 projected, VND 85,128 on an assumed card rail (Proposal §3; BRD BR-12).\n\n"
- "Screen to capture: the Merchant home for MCH-018 (Architecture §8.3, screen 2): \"what you earned, what you received\" and the three piles: arrived and matched, on the way and not a loss, needs action (owed to you, held for customers). No capture exists yet.")
-placeholder(s, MX, TOP, 5.4, 4.6, "Merchant home for one merchant, showing what was earned and what was received, and three piles: arrived and matched, on the way and not a loss, needs action")
+ "Screen: the Overview, taken on a small invented data set, not on MCH-018. It shows the four cards \"Due under contract\", \"Received\", \"Owed to you\" and \"Held for customers\", the orders by status in three groups (arrived and matched, on the way, needs action), the To do list and the automatic matching by sales channel.")
+screen(s, MX, TOP, 5.4, 4.6, "shot-overview-en.png", "The Overview screen of the product: four money cards, orders by status in three groups, the To do list and matching by sales channel",
+ "The Overview, on a small invented data set: four cards, orders by status, the To do list and matching by sales channel.")
 r1 = [["Of 2,400 orders", "Count"], ["Matched, no difference", "1,813"], ["Waiting inside the payout window (not a loss)", "220"],
       ["Exceptions", "367"], ["Loss, excess, bookkeeping", "181, 30, 156"]]
 _, h1 = table(s, 6.4, TOP, [4.43, 1.9], r1, "Order classes table")
@@ -286,7 +293,7 @@ s = base("The four demonstration situations cover every kind of difference, incl
  "Delay: ORD-02186 (MCH-018). COD in transit, expected 2 December with grace to 3 December; the product says to do nothing and look again after 3 December. Without the one-day grace, 75 waiting orders (VND 35,923,664) would be flagged wrongly.\n\n"
  "Bookkeeping: ORD-02095 (MCH-030, a household business). MoMo charged the correct new rate (VND 25,170) and the books kept the old one (VND 18,458), leaving VND 6,712 open; the agent concludes \"correct the books, do not claim\".\n\n"
  "Edge case: ORD-01482 and ORD-01483. One payment of VND 1,918,000; the gateway and the payer's name point at different orders, so the case goes to a person and no customer is contacted.\n\n"
- "Screen to capture: the Case screen for ORD-02095 (Architecture §8.3, screen 4), Investigation tab: the two competing explanations (provider overcharged; books out of date), the contract row checked by date, and the conclusion.")
+ "Screen: the AI investigation tab of the Case file, taken on a small invented data set, not on ORD-02095. It shows ORD-0008, a payment captured twice, with the labelled rules-only stand-in, because the retake asks no model. It shows the explanation, each hypothesis with its outcome (Supported, Rejected) and the records for and against it, and beside them the proposal, a refund that needs two named approvers.")
 rows = [["Situation", "Order", "What the product does"],
  ["Loss", "ORD-00047", "COD unpaid since the expected date of 14 Sep: claim of VND 418,460"],
  ["Excess", "ORD-00373", "Double charge: customer owed VND 931,000; merchant holds VND 922,807 too much"],
@@ -294,7 +301,8 @@ rows = [["Situation", "Order", "What the product does"],
  ["Bookkeeping", "ORD-02095", "Charged VND 25,170, booked VND 18,458, open VND 6,712: correct the books, do not claim"],
  ["Edge case", "ORD-01482, -01483", "One payment of VND 1,918,000, two orders: goes to a person, no customer contacted"]]
 _, h = table(s, MX, TOP, [1.5, 1.7, 4.6], rows, "Demonstration situations table", aligns=["l", "l", "l"])
-placeholder(s, 8.7, TOP, 4.03, 4.3, "Case screen for one bookkeeping difference, showing the two competing explanations, the contract row checked by date, and the conclusion")
+screen(s, 8.7, TOP, 4.03, 4.3, "shot-case-investigation-en.png", "The AI investigation tab of the Case file: the explanation, each hypothesis with its outcome, and the proposal needing two approvers",
+ "Case file, AI investigation tab, on a small invented data set (ORD-0008, a payment captured twice). The labelled rules-only stand-in is shown: the picture was taken without a model.")
 checks.append((cur_slide[0], "Demonstration table height", round(h, 2), 4.75))
 
 # ---------------------------------------------------------------- slide 6
@@ -346,8 +354,9 @@ s = base("For VPBank, the product is a way to win merchants: it shows what each 
  "What is built: the rules give one verdict per listed channel, with the rule behind it and the VPBank block; an agent-written recommendation is not built. Over the 40 merchants, the VPBank block shows VPBank cheaper in 2 cases and dearer in 45, and leaves 248 unranked: the VPBank service is not a direct match, not every order could be priced, a term is an assumption, or the volume is low. Of 99 channels: keep 66, change provider 20, add 11, drop 2; a separate business account is advised to 4 merchants; 295 VPBank blocks (verdicts: Figures, section 9; VPBank blocks: backend/tests/data_expectations.toml, [recommendation], computed by backend/src/mra/core/recommend.py; BRD R-41).\n\n"
  "Banks already advertise reconciliation of the money that passes through their own accounts: OCB, and VPBank itself in Shop Thịnh Vượng Pro and on its QR Payment page; MB targets multi-channel sellers by name (over 1.5 million multi-channel business customers, by its own claim), without a named reconciliation feature. What the product adds, on the BRD's inference, is the money of the other channels and the reason for each difference.\n\n"
  "The bank sees a payout when it lands, but not the orders behind it, nor the money while a carrier, e-wallet or marketplace holds it (the BRD's inference). So the product is pitched as a way to win merchants: moving what can move from COD to QR brings collections onto rails the bank can see, which matches VPBank's 2026 pillar of a modern merchant ecosystem and acquiring services. VPBank has about 200,000 SME customers.\n\n"
- "Screen to capture: the Channel advice screen for MCH-018 (Architecture §8.3, screen 8): the verdict per channel, the re-pricing figures and the VPBank block with its \"published\" and \"assumption\" badges. No capture exists yet.")
-placeholder(s, MX, TOP, 5.2, 4.2, "Channel advice for one merchant, showing the verdict per channel, the re-pricing figures and the VPBank block with its published and assumption badges")
+ "Screen: the Advice tab of Channel analysis, taken on a small invented data set, not on MCH-018. It shows one card per channel with its verdict, the rule behind it and its reason, under the label \"Rules only\", and under each card the figures, the providers and the reference comparison with VPBank, folded. Opened, the comparison gives each figure's source in a \"Source\" column and marks an assumed term with the chip \"Assumption\".")
+screen(s, MX, TOP, 5.2, 4.2, "shot-channels-advice-en.png", "The Advice tab of Channel analysis: one card per channel with its verdict, the rule behind it and its reason, labelled Rules only",
+ "Channel analysis, Advice tab, on a small invented data set: a verdict per channel, labelled \"Rules only\". The VPBank comparison gives a \"Source\" column and an \"Assumption\" chip.")
 rows = [["VND 436,000 order", "Cost"], ["Paid by COD (carrier fee)", "17,540"], ["Paid by VietQR Pay", "1,308"]]
 _, h = table(s, 6.1, TOP, [4.43, 2.2], rows, "Channel cost table")
 column(s, 6.1, TOP + h + 0.1, 6.63, 4.7 - h, [
@@ -410,8 +419,8 @@ ch = chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 7.6, TOP, 5.13, 4.7, ["Low", "Base
  "Value to merchants (net of QR fee) and bank income over 3 years, VND bn", ['#,##0','#,##0.0'], [ACC, RGBColor(0x9A, 0xA1, 0xAB)], name="Merchant value and income chart")
 
 cp = prs.core_properties
-cp.author = cp.last_modified_by = "REVIA team"
-cp.title = "REVIA: project overview (draft)"
+cp.author = cp.last_modified_by = "REVIA"
+cp.title = "REVIA: project overview"
 cp.created = cp.modified = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
 cp.comments = cp.keywords = cp.subject = cp.category = ""
 prs.save(OUT)
