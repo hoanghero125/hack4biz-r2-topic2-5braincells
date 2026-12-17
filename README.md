@@ -4,7 +4,7 @@ Hack4Biz Season 1 · Round 2 · Topic 2 · Team 5 braincells · case sponsor VPB
 
 REVIA, short for Revenue Intelligence Assistant, is the name of the product. A Vietnamese merchant collects through cash, cards, QR codes, e-wallets, its own website, cash on delivery and marketplaces, and each channel pays on its own schedule with its own fees. The product is designed to work out, for every order, what the merchant should have received and when, to compare that with what arrived, and to say whether a difference is a delay, a loss, an excess or a bookkeeping error. For each exception it is designed to name the cause and the amount at stake and to propose an action for named people to approve. It is designed never to move money or change the books itself. It is being built for the case below, and the Status line says what exists today.
 
-- **Status:** the engine (all 21 causes of the case's catalogue, bank lines, every one of the 2,400 orders classified) runs. The API has its full contract, and in engine mode its orders, order detail, findings (the action queue, in the BRD's R-26 order), proposals, approvals, answers to findings, export packs and cause catalogue run on the rule engine, the action policy and the workflow store; the overview, measures, recommendation and investigation read answer `501 NOT_AVAILABLE_YET` rather than invented content, and `/api/meta` says which parts are real. In sample mode (no data package) the routes read invented content and every write answers `501`. With real data, consent is stored: a bank user's merchant list holds the merchants whose latest advisory consent is a grant (none on a fresh database), and the bank summary answers `403 CONSENT_REQUIRED` until one is given, then `501`. The web app (sign-in, the Orders screen, the bank user's list) runs on that API. The investigation agent, its checker and most screens are still to build. State as of 16 December 2026; the table under [Status](#status) has the detail and [Limitations](#assumptions-and-limitations) the exact behaviour of the API.
+- **Status:** the engine (all 21 causes of the case's catalogue, bank lines, every one of the 2,400 orders classified) runs. The API has its full contract, and in engine mode its orders, order detail, findings (the action queue, in the BRD's R-26 order), proposals, approvals, answers to findings, export packs, cause catalogue, overview and measures (by channel and by provider) run on the rule engine, the action policy and the workflow store; the recommendation and the investigation read answer `501 NOT_AVAILABLE_YET` rather than invented content, and `/api/meta` says which parts are real. `mra figures` writes every merchant's measures to `docs/generated/figures.md`. In sample mode (no data package) the routes read invented content and every write answers `501`. With real data, consent is stored: a bank user's merchant list holds the merchants whose latest advisory consent is a grant (none on a fresh database), and the bank summary answers `403 CONSENT_REQUIRED` until one is given, then the merchant's totals; its advice is not computed yet (`recommendation` is null). The web app (sign-in, the Orders screen, the bank user's list) runs on that API. The investigation agent, its checker and most screens are still to build. State as of 17 December 2026; the table under [Status](#status) has the detail and [Limitations](#assumptions-and-limitations) the exact behaviour of the API.
 - **See it run:** after [Getting started](#getting-started), the steps are in [Run the API](#run-the-api) and [Front end](#front-end); the data package is not in the repository, so without it the product runs on sample data.
 - **Submission deadline:** 23:59, 23 December 2026.
 
@@ -50,7 +50,7 @@ The team agreed the product idea on 14 December 2026. The team product proposal,
 
 ## Status
 
-As of 16 December 2026. "Built" means merged on `develop`.
+As of 17 December 2026. "Built" means merged on `develop`.
 
 | Part | State | Detail |
 |---|---|---|
@@ -58,7 +58,7 @@ As of 16 December 2026. "Built" means merged on `develop`.
 | Workflow store (`backend/src/mra/workflow/`) | Built and tested | Proposals, approvals by two different named people, determinations, consent and an append-only, hash-chained audit trail in one SQLite file. The API stores and reads them in engine mode |
 | Mini data set (`backend/tests/fixtures/mini/`) | Built and tested | Invented orders in the data package's schema, one per cause plus near-misses, orders with two problems and calendar edges, so the tests run without the organisers' data |
 | API contract | Built and tested | Every route of the contract, described in `docs/api/openapi.json`, which a test keeps equal to the code |
-| API behind the contract | Built in part | In engine mode the orders, findings, proposals, consents, audit events and cause catalogue answer from the engine, the policy and the store, and approvals, answers, consent and the export are stored. The overview, measures, recommendation, investigation read and the bank summary answer `501 NOT_AVAILABLE_YET`, and every write route answers `501` in sample mode. See [Limitations](#assumptions-and-limitations) |
+| API behind the contract | Built in part | In engine mode the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures and bank summary answer from the engine, the policy and the store, and approvals, answers, consent and the export are stored. The recommendation and the investigation read answer `501 NOT_AVAILABLE_YET`, and every write route answers `501` in sample mode. See [Limitations](#assumptions-and-limitations) |
 | Web app (`frontend/`) | Built in part | Sign-in, the Orders screen with its detail panel and a bank user's list of merchants, on the real API; with real data the bank list is empty until a merchant grants consent. Every other screen shows a page saying it is unavailable. The interface is being redesigned |
 | Documents | Built | The proposal and design, the BRD first draft, the requirements matrix and use cases (first versions), research notes 01 to 11 and the decision log, four diagrams, the financial model, the slide storyline and the VPBank terms table, the team guide |
 | Action policy (`backend/src/mra/core/policy.py`) | Built and tested | Decides the proposed action, its components, the number of approvals, the journal lines and the reference dates for a finding, or that it only waits |
@@ -66,7 +66,8 @@ As of 16 December 2026. "Built" means merged on `develop`.
 | Wiring of the workflow routes to the store | Built | Consent, the audit list, proposals, approvals, answers to findings and the export pack run on the store in engine mode |
 | Investigation agent and its checker | Still to build | |
 | Case, Actions, Watching, Analyze, Channel advice and consent screens | Still to build | |
-| Measures per channel and the channel recommendation with the VPBank alternative | Still to build | |
+| Measures (`backend/src/mra/core/measures.py`, `mra figures`) | Built and tested | The measures of architecture section 6 for every merchant, by channel and by provider, and for the whole package, with the merchant overview; written to `docs/generated/figures.md`, with the rule parameters in `docs/generated/rules.md` |
+| Channel recommendation with the VPBank alternative | Still to build | |
 | Evaluation of the agent | Still to build | |
 
 ## What is here
@@ -75,7 +76,7 @@ As of 16 December 2026. "Built" means merged on `develop`.
 |---|---|
 | [`backend/`](backend/) | The Python package `mra` (`backend/src/mra/`): the engine in `core/`, the workflow store in `workflow/`, the HTTP API in `api/` and the command line in `cli.py`. The tests are in `backend/tests/` |
 | [`frontend/`](frontend/) | The web app (Vite, React, TypeScript, Tailwind): sign-in, the Orders screen and the bank user's page |
-| [`docs/`](docs/) | All documents: `api/` (the generated API description), `brd/`, `business/`, `diagrams/`, `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
+| [`docs/`](docs/) | All documents: `api/` (the generated API description), `brd/`, `business/`, `diagrams/`, `generated/` (the figures and rules tables), `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
 | [`assignment/`](assignment/) | The official case study. On your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`research/dataset-study/scripts/`](research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
 | `.github/workflows/` | The continuous integration job |
@@ -113,7 +114,7 @@ To set the data folder for one shell, run this from the repository root:
 export MRA_DATA_DIR="$PWD/assignment/dataset/ai-merchant-revenue-assurance"
 ```
 
-`mra forecast`, `mra check` and `mra assess` also accept `--data <folder>`. `mra serve` and `npm test` take no `--data` option.
+`mra forecast`, `mra check`, `mra assess` and `mra figures` also accept `--data <folder>`. `mra serve` and `npm test` take no `--data` option.
 
 ## Checks
 
@@ -179,6 +180,7 @@ The routes answer under `/api`. For example, `curl http://127.0.0.1:8000/api/met
 - **Sample or engine.** Without `MRA_DATA_DIR`, the routes read sample data and every write answers `501 NOT_AVAILABLE_YET`. With it set, the orders list, the order detail and the findings list serve the engine's assessment and the action policy's decisions for the signed-in merchant, `GET /api/meta` carries the run id that `mra assess` prints, the rules version and the checksum of the data package's manifest, and the demo users are generated from the data. `GET /api/meta` carries an `availability` object that says, part by part, whether the answers are `REAL`, `SAMPLE` or `NOT_AVAILABLE`, and whether a write is stored. What every other route answers in engine mode is set out under [Limitations](#assumptions-and-limitations).
 - **Sign-in is simulated.** Pick a user from `GET /api/demo-users`, then `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie named `mra_session`. `MRA_SESSION_SECRET` is the signing key. It has a fixed development default, so set your own value anywhere but on a development machine.
 - **The API description and the types.** After a change to the routes or models, run `npm run gen:api`. It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
+- **The figures and the rules table.** After a change to the rules or their parameters, run `npm run gen:figures` with the data package set. It rewrites `docs/generated/figures.md` and `docs/generated/rules.md`. A test fails when the committed rules table differs from the code and, with the package, when the committed figures differ from a fresh run.
 
 ## Front end
 
@@ -236,15 +238,15 @@ For every merchant of the data package it runs the rules and the action policy a
 
 ## Testing
 
-Run the commands under [Checks](#checks). On this tree, without the data package, backend 7654 passed and 319 skipped, front end 323 passed; with it, backend 7963 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
+Run the commands under [Checks](#checks). On this tree, without the data package, backend 7868 passed and 414 skipped, front end 323 passed; with it, backend 8272 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 **What the suites cover**
 
 | Suite | Covers |
 |---|---|
-| `backend/tests/core/` | Calendar and cut-off edges, whole-VND arithmetic, rule parameters, the data loader, the forecast, matching, every cause and its sizing, bank lines, the payout window, the clean-shape rule for matched orders, the action policy, the mini data set, the command line and the repository's own rules |
+| `backend/tests/core/` | Calendar and cut-off edges, whole-VND arithmetic, rule parameters, the data loader, the forecast, matching, every cause and its sizing, bank lines, the payout window, the clean-shape rule for matched orders, the action policy, the Analyze measures and the overview figures, the mini data set, the command line (with `mra figures` and the drift of `docs/generated/`) and the repository's own rules |
 | `backend/tests/workflow/` | The workflow store: proposals and their states, two different named approvers, determinations, consent, merchant scoping, the audit trail, its hash chain and its tamper checks |
-| `backend/tests/api/` | Every route and its errors, response conventions, sign-in and the cookie, merchant isolation, no personal data in responses, the engine, the action policy and the store behind the routes (orders, findings, proposals, approvals, answers to findings, consent, the audit list and the export pack), the 501 answers, `mra proposals create`, the four situations through the API, the rules behind the 409 answers, and the match between the committed OpenAPI file and the code |
+| `backend/tests/api/` | Every route and its errors, response conventions, sign-in and the cookie, merchant isolation, no personal data in responses, the engine, the action policy and the store behind the routes (orders, findings, proposals, approvals, answers to findings, consent, the audit list and the export pack), the overview, measures and bank summary from the engine, the 501 answers of the recommendation and the investigation read, `mra proposals create`, the four situations through the API, the rules behind the 409 answers, and the match between the committed OpenAPI file and the code |
 | `frontend/src/`, `frontend/e2e/`, `frontend/e2e-smoke/` | Component and behaviour tests of the web app, layout and accessibility checks, and the end-to-end smoke against the real API |
 
 ### The four demonstration situations and the edge case
@@ -295,7 +297,7 @@ The proposed action and the approval path for each situation (a claim to the car
 
 ### The two merchant views
 
-The case asks for the merchant view and the channel recommendation, with the VPBank alternative, for MCH-018 and MCH-011. They are still to build. No test covers them: the measures and recommendation routes answer `501 NOT_AVAILABLE_YET` in engine mode and return sample data in sample mode, and nothing computes measures per channel from the organisers' data yet.
+The case asks for the merchant view and the channel recommendation, with the VPBank alternative, for MCH-018 and MCH-011. The merchant view is built: `GET …/overview` and `GET …/measures` answer from the engine, and `docs/generated/figures.md` holds both merchants' measures by channel and by provider. MCH-018: 45 orders matched, 6 on the way, 8 needing action (VND 1,853,890 owed); money matched 46 of 53 due orders (86.79%). MCH-011: owed VND 1,838,585 and held for customers VND 1,720,047, never netted. The tests are `backend/tests/core/test_ac_measures_data.py` and `backend/tests/api/test_ac_routes_measures.py` (the figures of the package need it). The channel recommendation is still to build: its route answers `501 NOT_AVAILABLE_YET` in engine mode and returns sample data in sample mode.
 
 ### Edge cases covered by tests today
 
@@ -324,11 +326,11 @@ The case asks for the merchant view and the channel recommendation, with the VPB
 
 **Limitations of the API and the web app**
 
-- In engine mode the orders list, the order detail, the findings list and the cause catalogue answer from the engine and the action policy, and consent and the audit events are read from the store (consent is also written to it). Proposals are created by `mra proposals create`, and by the server only as the result of a person's answer to a finding. Stored proposals are read from the store and approved or rejected through the API; each is compared with what the rules say now, and one whose finding has changed is refused with `409 STALE_FINDING`. A person's answer to a finding that awaits one is stored together with the proposal it leads to, and an approved proposal is handed over as one export pack that is the same each time it is asked for; nothing is sent. Every other merchant route (the overview, measures, the recommendation and the investigation read) answers `501 NOT_AVAILABLE_YET`, so no figure of the sample is ever shown under a real merchant id.
+- In engine mode the orders list, the order detail, the findings list and the cause catalogue answer from the engine and the action policy, and consent and the audit events are read from the store (consent is also written to it). Proposals are created by `mra proposals create`, and by the server only as the result of a person's answer to a finding. Stored proposals are read from the store and approved or rejected through the API; each is compared with what the rules say now, and one whose finding has changed is refused with `409 STALE_FINDING`. A person's answer to a finding that awaits one is stored together with the proposal it leads to, and an approved proposal is handed over as one export pack that is the same each time it is asked for; nothing is sent. The overview and the measures answer from the engine's figures for the signed-in merchant. The recommendation and the investigation read answer `501 NOT_AVAILABLE_YET`, so no figure of the sample is ever shown under a real merchant id.
 - The audit list of one merchant is that merchant's own trail: its events only, numbered from 1 (`sequence`), each with the hash of the one before it (`previousHash`, null for the first) and a hash of its own (`hash`). None of the three depends on what other merchants wrote. The database itself keeps one chain for everyone; its numbers and hashes are shown to no merchant and are checked by `mra audit verify`.
 - A finding's state in engine mode is worked out from the policy's decision and what the store holds. On a database no one has run `mra proposals create` on, a finding reads as proposed or closed only through an answer given through the API: the link answer on a mis-linked pair stores its proposal, and a deferral closes the finding it defers. A stored proposal puts its finding in the state its own state says, and a finding whose plan the store refuses to hold before an answer (one for a customer) reads as awaiting a determination.
 - In sample mode the routes read invented content and every write route (consent, approvals, determinations, export, regenerate) answers `501 NOT_AVAILABLE_YET` and changes nothing. There is no route to start an investigation.
-- With real data a bank user's merchant list holds the merchants that granted advisory consent, and the bank summary is refused with `403 CONSENT_REQUIRED` without it; once consent is given the summary answers `501 NOT_AVAILABLE_YET`, because its totals are not computed yet.
+- With real data a bank user's merchant list holds the merchants that granted advisory consent, and the bank summary is refused with `403 CONSENT_REQUIRED` without it; once consent is given the summary answers the merchant's totals (the same as its owner's overview, without the action queue), and `recommendation` is null because no advice is computed yet.
 - The web app has the sign-in, the Orders screen and the bank user's list. Its other screens show an unavailable page, and its interface is being redesigned.
 - Sign-in is simulated (see [Run the API](#run-the-api)).
 

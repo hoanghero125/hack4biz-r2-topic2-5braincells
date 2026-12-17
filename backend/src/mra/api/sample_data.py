@@ -65,6 +65,7 @@ from mra.api.schemas import (
     Proposal,
     ProposalRef,
     ProposalState,
+    Rate,
     RecipientKind,
     Recommendation,
     RecommendationSource,
@@ -83,6 +84,7 @@ from mra.api.schemas import (
 )
 from mra.core.calendar import Calendar, expected_payout_date, is_overdue, local_time
 from mra.core.forecast import BlankReason
+from mra.core.measures import ratio_bps
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.records import PACKAGE_TZ
 
@@ -515,7 +517,12 @@ def _exposure(total: int, contractual: int, projected: int = 0) -> ExposureBreak
         projected_vnd=projected,
         assumed_card_rail_vnd=total - contractual - projected,
         conflicting_evidence_vnd=0,
+        reporting_convention_vnd=0,
     )
+
+
+def _pile(order_count: int, amount: ExposureBreakdown) -> Pile:
+    return Pile(order_count=order_count, amount_vnd=amount.total_vnd, parts=amount)
 
 
 def _overview(merchant: str, priorities: list[PriorityItem], scale: int) -> MerchantOverview:
@@ -523,11 +530,17 @@ def _overview(merchant: str, priorities: list[PriorityItem], scale: int) -> Merc
         merchant_id=f"DEMO-SHOP-{merchant}",
         cutoff_date=CUTOFF_DATE,
         earned_vnd=48_000_000 * scale,
+        earned_parts=_exposure(48_000_000 * scale, 47_100_000 * scale, 700_000 * scale),
         received_vnd=44_500_000 * scale,
         piles=Piles(
-            matched=Pile(order_count=120 * scale, amount_vnd=40_000_000 * scale),
-            on_the_way=Pile(order_count=8 * scale, amount_vnd=3_100_000 * scale),
-            needs_action=Pile(order_count=6 * scale, amount_vnd=4_900_000 * scale),
+            matched=_pile(120 * scale, _exposure(40_000_000 * scale, 40_000_000 * scale)),
+            on_the_way=_pile(
+                8 * scale, _exposure(3_100_000 * scale, 2_700_000 * scale, 400_000 * scale)
+            ),
+            needs_action=_pile(
+                6 * scale, _exposure(4_900_000 * scale, 4_500_000 * scale, 400_000 * scale)
+            ),
+            not_assessed=_pile(0, _exposure(0, 0)),
         ),
         owed=_exposure(3_400_000 * scale, 3_000_000 * scale, 400_000 * scale),
         held=_exposure(1_250_000 * scale, 1_250_000 * scale),
@@ -537,29 +550,79 @@ def _overview(merchant: str, priorities: list[PriorityItem], scale: int) -> Merc
 
 def _deductions(scale: int, taken: bool) -> DeductionBreakdown:
     extra = 0 if taken else 12_000
+    fee, commission = 410_000 * scale + extra, 620_000 * scale
+    withholding, shipping = 95_000 * scale, 130_000 * scale
+    penalties = 0 if not taken else 20_000
     return DeductionBreakdown(
-        payment_fee_vnd=410_000 * scale + extra,
-        commission_vnd=620_000 * scale,
-        withholding_vnd=95_000 * scale,
-        shipping_merchant_vnd=130_000 * scale,
-        penalties_vnd=0 if not taken else 20_000,
+        payment_fee_vnd=fee,
+        commission_vnd=commission,
+        withholding_vnd=withholding,
+        shipping_merchant_vnd=shipping,
+        penalties_vnd=penalties,
+        total_vnd=fee + commission + withholding + shipping + penalties,
+        assumed_card_rail_vnd=0,
     )
 
 
-def _measure_row(key: str, scale: int, low_volume: bool = False) -> MeasureRow:
+SAMPLE_MIN_SAMPLE = DEFAULT_PARAMS.measure_min_sample_orders.value
+
+
+def _rate(numerator: int, denominator: int, sample_orders: int) -> Rate:
+    """A rate over its own sample; its bps are the counts' ratio, half up."""
+    return Rate(
+        numerator=numerator,
+        denominator=denominator,
+        sample_orders=sample_orders,
+        bps=ratio_bps(numerator, denominator),
+        low_volume=sample_orders < SAMPLE_MIN_SAMPLE,
+    )
+
+
+def _measure_row(
+    key: str, scale: int, *, few_orders: bool = False, period_costs: bool = False
+) -> MeasureRow:
+    """One row of a sample sheet; the sheet's total is the sum of its rows. `few_orders`
+    gives a row of fewer than five settled orders, which is a low-volume row."""
+    due, paid, settled = (6, 5, 4) if few_orders else (60 * scale, 55 * scale, 50 * scale)
+    gross = 21_000_000 * scale
+    taken, by_contract = _deductions(scale, True), _deductions(scale, False)
+    money_matched = _rate(55 * scale if not few_orders else 5, due, due)
+    fully_matched = _rate(50 * scale if not few_orders else 4, due, due)
+    effective = _rate(taken.payment_fee_vnd + taken.commission_vnd, gross, settled)
+    contract = _rate(by_contract.payment_fee_vnd + by_contract.commission_vnd, gross, settled)
+    total_rate = _rate(taken.total_vnd, gross, settled)
+    on_time = _rate(52 * scale if not few_orders else 4, paid, paid)
     return MeasureRow(
         key=key,
-        due_orders=60 * scale,
-        money_matched_bps=9_200 - 300 * scale,
-        fully_matched_bps=8_600 - 300 * scale,
-        deductions_as_taken=_deductions(scale, True),
-        deductions_by_contract=_deductions(scale, False),
-        gross_receivable_vnd=21_000_000 * scale,
-        effective_fee_bps=190 + 10 * scale,
-        contract_fee_bps=190,
-        total_deduction_rate_bps=420 + 10 * scale,
+        orders=due + 2 * scale,
+        in_transit_orders=2 * scale,
+        not_assessed_orders=0,
+        due_orders=due,
+        money_matched_bps=money_matched.bps,
+        fully_matched_bps=fully_matched.bps,
+        money_matched=money_matched,
+        fully_matched=fully_matched,
+        deductions_as_taken=taken,
+        deductions_by_contract=by_contract,
+        second_capture_fees_vnd=0,
+        other_deductions_vnd=0,
+        period_costs_vnd=25_000 * scale if period_costs else None,
+        settled_orders=settled,
+        gross_receivable_vnd=gross,
+        effective_fee_bps=effective.bps,
+        contract_fee_bps=contract.bps,
+        total_deduction_rate_bps=total_rate.bps,
+        effective_fee=effective,
+        contract_fee=contract,
+        contract_fee_labels=[],
+        total_deduction_rate=total_rate,
         settlement=SettlementSpeed(
-            median_days="2.5", paid_count=55 * scale, max_days=6, on_time_rate_bps=9_400
+            median_days="2.5",
+            paid_count=paid,
+            max_days=6,
+            on_time_rate_bps=on_time.bps,
+            on_time=on_time,
+            unpaid_past_grace=0,
         ),
         unresolved=[
             DifferenceCount(difference_type=DifferenceType.LOSS, count=3 * scale),
@@ -568,11 +631,108 @@ def _measure_row(key: str, scale: int, low_volume: bool = False) -> MeasureRow:
         open_owed=_exposure(1_700_000 * scale, 1_500_000 * scale, 200_000 * scale),
         open_held=_exposure(600_000 * scale, 600_000 * scale),
         ageing=[
-            AgeingBucket(from_days=0, to_days=7, owed_vnd=900_000 * scale, held_vnd=300_000),
-            AgeingBucket(from_days=8, to_days=30, owed_vnd=500_000 * scale, held_vnd=300_000),
-            AgeingBucket(from_days=31, to_days=None, owed_vnd=300_000 * scale, held_vnd=0),
+            AgeingBucket(
+                from_days=0, to_days=30, owed_vnd=1_400_000 * scale, held_vnd=600_000 * scale
+            ),
+            AgeingBucket(from_days=31, to_days=60, owed_vnd=300_000 * scale, held_vnd=0),
+            AgeingBucket(from_days=61, to_days=90, owed_vnd=0, held_vnd=0),
+            AgeingBucket(from_days=91, to_days=None, owed_vnd=0, held_vnd=0),
         ],
-        low_volume=low_volume,
+        oldest_owed_days=45,
+        oldest_held_days=20,
+        low_volume=settled < SAMPLE_MIN_SAMPLE,
+    )
+
+
+def _sum_rate(rates: list[Rate], sample_orders: int) -> Rate:
+    return _rate(sum(r.numerator for r in rates), sum(r.denominator for r in rates), sample_orders)
+
+
+def _sum_deductions(parts: list[DeductionBreakdown]) -> DeductionBreakdown:
+    fields = DeductionBreakdown.model_fields
+    return DeductionBreakdown(**{name: sum(getattr(p, name) for p in parts) for name in fields})
+
+
+def _sum_exposure(parts: list[ExposureBreakdown]) -> ExposureBreakdown:
+    fields = ExposureBreakdown.model_fields
+    return ExposureBreakdown(**{name: sum(getattr(p, name) for p in parts) for name in fields})
+
+
+def _total_row(rows: list[MeasureRow]) -> MeasureRow:
+    """The sheet's total: every count and amount of its rows added up, its rates taken over the
+    summed counts, so a total always agrees with the rows above it."""
+    settled = sum(r.settled_orders for r in rows)
+    due = sum(r.due_orders for r in rows)
+    money_matched = _sum_rate([r.money_matched for r in rows], due)
+    fully_matched = _sum_rate([r.fully_matched for r in rows], due)
+    effective = _sum_rate([r.effective_fee for r in rows], settled)
+    contract = _sum_rate([r.contract_fee for r in rows], settled)
+    total_rate = _sum_rate([r.total_deduction_rate for r in rows], settled)
+    paid = sum(r.settlement.paid_count for r in rows)
+    unpaid = sum(r.settlement.unpaid_past_grace for r in rows)
+    on_time = _sum_rate([r.settlement.on_time for r in rows], paid + unpaid)
+    costs = [r.period_costs_vnd for r in rows if r.period_costs_vnd is not None]
+    first = rows[0]
+    return first.model_copy(
+        update={
+            "key": "ALL",
+            "orders": sum(r.orders for r in rows),
+            "in_transit_orders": sum(r.in_transit_orders for r in rows),
+            "not_assessed_orders": sum(r.not_assessed_orders for r in rows),
+            "due_orders": due,
+            "money_matched_bps": money_matched.bps,
+            "fully_matched_bps": fully_matched.bps,
+            "money_matched": money_matched,
+            "fully_matched": fully_matched,
+            "deductions_as_taken": _sum_deductions([r.deductions_as_taken for r in rows]),
+            "deductions_by_contract": _sum_deductions([r.deductions_by_contract for r in rows]),
+            "second_capture_fees_vnd": sum(r.second_capture_fees_vnd for r in rows),
+            "other_deductions_vnd": sum(r.other_deductions_vnd for r in rows),
+            "period_costs_vnd": sum(costs) if costs else None,
+            "settled_orders": settled,
+            "gross_receivable_vnd": sum(r.gross_receivable_vnd for r in rows),
+            "effective_fee_bps": effective.bps,
+            "contract_fee_bps": contract.bps,
+            "total_deduction_rate_bps": total_rate.bps,
+            "effective_fee": effective,
+            "contract_fee": contract,
+            "total_deduction_rate": total_rate,
+            "settlement": first.settlement.model_copy(
+                update={
+                    "paid_count": paid,
+                    "max_days": max(r.settlement.max_days or 0 for r in rows),
+                    "on_time_rate_bps": on_time.bps,
+                    "on_time": on_time,
+                    "unpaid_past_grace": unpaid,
+                }
+            ),
+            "unresolved": [
+                DifferenceCount(
+                    difference_type=entry.difference_type,
+                    count=sum(
+                        e.count
+                        for r in rows
+                        for e in r.unresolved
+                        if e.difference_type == entry.difference_type
+                    ),
+                )
+                for entry in first.unresolved
+            ],
+            "open_owed": _sum_exposure([r.open_owed for r in rows]),
+            "open_held": _sum_exposure([r.open_held for r in rows]),
+            "ageing": [
+                AgeingBucket(
+                    from_days=bucket.from_days,
+                    to_days=bucket.to_days,
+                    owed_vnd=sum(r.ageing[i].owed_vnd for r in rows),
+                    held_vnd=sum(r.ageing[i].held_vnd for r in rows),
+                )
+                for i, bucket in enumerate(first.ageing)
+            ],
+            "oldest_owed_days": max(r.oldest_owed_days or 0 for r in rows),
+            "oldest_held_days": max(r.oldest_held_days or 0 for r in rows),
+            "low_volume": settled < SAMPLE_MIN_SAMPLE,
+        }
     )
 
 
@@ -587,18 +747,33 @@ def _measures(
         owner_topups_vnd=2_000_000,
         other_credits_vnd=300_000,
     )
-    return tuple(
-        MeasureSheet(
-            merchant_id=f"DEMO-SHOP-{merchant}",
-            group_by=group,
-            rows=[_measure_row(keys[0], 1), _measure_row(keys[1], 2, low_volume=True)],
-            credits=credits,
+    sheets: list[MeasureSheet] = []
+    for group, keys in (
+        (MeasureGroupBy.CHANNEL, channels),
+        (MeasureGroupBy.PROVIDER, providers),
+    ):
+        costs = group == MeasureGroupBy.PROVIDER
+        rows = [
+            _measure_row(keys[0], 1, period_costs=costs),
+            _measure_row(keys[1], 2, few_orders=True, period_costs=costs),
+        ]
+        sheets.append(
+            MeasureSheet(
+                merchant_id=f"DEMO-SHOP-{merchant}",
+                group_by=group,
+                rows=rows,
+                total=_total_row(rows),
+                credits=credits,
+            )
         )
-        for group, keys in (
-            (MeasureGroupBy.CHANNEL, channels),
-            (MeasureGroupBy.PROVIDER, providers),
-        )
+    # Period costs belong to the provider rows only, yet the merchant's total carries them on
+    # both sheets: the channel sheet's total takes the provider sheet's.
+    channel_sheet, provider_sheet = sheets
+    channel_total = channel_sheet.total.model_copy(
+        update={"period_costs_vnd": provider_sheet.total.period_costs_vnd}
     )
+    sheets[0] = channel_sheet.model_copy(update={"total": channel_total})
+    return tuple(sheets)
 
 
 def _figure(label: str, vnd: int | None, bps: int | None, status: FigureStatus) -> Figure:
@@ -1127,6 +1302,7 @@ def _company() -> SampleMerchant:
             root_cause=f.root_cause,
             priority=f.priority,
             exposure_vnd=f.exposure_vnd,
+            labels=f.labels,
         )
         for f in findings
         if f.state in (FindingState.PROPOSED, FindingState.AWAITING_DETERMINATION)
@@ -1294,6 +1470,7 @@ def _household() -> SampleMerchant:
             root_cause=f.root_cause,
             priority=f.priority,
             exposure_vnd=f.exposure_vnd,
+            labels=f.labels,
         )
         for f in findings[:2]
     ]

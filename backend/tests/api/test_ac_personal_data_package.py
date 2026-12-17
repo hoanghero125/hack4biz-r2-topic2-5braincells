@@ -106,6 +106,7 @@ class Walk:
             self.post(owner, f"{base}/proposals/{pid}/export", {}, 200)
         for part in ("overview", "measures", "recommendation", "consents"):
             self.get(owner, f"{base}/{part}")
+        self.get(owner, f"{base}/measures", groupBy="PROVIDER")
         for part in ("orders", "findings", "proposals", "audit-events"):
             self.pages(owner, f"{base}/{part}")
         bank = [u["userId"] for u in users if u["role"] == "BANK_STAFF"]

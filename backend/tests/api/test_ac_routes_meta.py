@@ -34,7 +34,17 @@ PARTS = (
     "bankSummary",
     "rootCauses",
 )
-REAL_IN_ENGINE = {"orders", "findings", "proposals", "consents", "auditEvents", "rootCauses"}
+REAL_IN_ENGINE = {
+    "orders",
+    "findings",
+    "proposals",
+    "consents",
+    "auditEvents",
+    "rootCauses",
+    "overview",
+    "measures",
+    "bankSummary",
+}
 ENGINE_AVAILABILITY = {
     **{p: "REAL" if p in REAL_IN_ENGINE else "NOT_AVAILABLE" for p in PARTS},
     "writesStored": True,
@@ -67,6 +77,9 @@ def test_ac11_the_real_parts_of_the_engine_answer_no_501(mini_app: FastAPI) -> N
     for tail in ("orders", "findings", "proposals", "consents", "audit-events"):
         assert owner.get(f"{base}/{tail}").status_code == 200, tail
     assert owner.get("/api/reference/root-causes").status_code == 200
+    assert owner.get(f"{base}/overview").status_code == 200
+    for group in ("CHANNEL", "PROVIDER"):
+        assert owner.get(f"{base}/measures", params={"groupBy": group}).status_code == 200, group
 
 
 # --- the run, the rules and the data ---------------------------------------------------------
@@ -121,8 +134,10 @@ def test_ac8_no_engine_answer_of_mini_carries_the_samples_content(
         client = client_of(mini_app_shared, role, merchant)
         base = f"/api/merchants/{merchant}"
         texts = [client.get("/api/merchants").text, client.get("/api/reference/root-causes").text]
-        for tail in ("findings", "proposals", "consents", "audit-events"):
+        for tail in ("findings", "proposals", "consents", "audit-events", "overview"):
             texts.append(client.get(f"{base}/{tail}").text)
+        for group in ("CHANNEL", "PROVIDER"):
+            texts.append(client.get(f"{base}/measures", params={"groupBy": group}).text)
         for order in all_pages(client, f"{base}/orders"):
             texts.append(client.get(f"{base}/orders/{order['orderId']}").text)
         for text in texts:

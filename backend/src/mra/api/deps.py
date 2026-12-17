@@ -19,7 +19,15 @@ from mra.core.loader import Dataset, DatasetError
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import run_identity
 from mra.core.records import MerchantId
-from mra.workflow import Actor, ActorKind, ConsentPurpose, Role, WorkflowStore
+from mra.workflow import (
+    Actor,
+    ActorKind,
+    Consent,
+    ConsentPurpose,
+    ConsentStatus,
+    Role,
+    WorkflowStore,
+)
 
 SESSION_COOKIE = "mra_session"
 
@@ -58,8 +66,7 @@ def actor_of(user: DemoUser) -> Actor:
 class MerchantContext:
     """The checked answer of `get_merchant`: who acts, for which merchant, on what content.
 
-    `sample` is set in SAMPLE mode and `engine` in ENGINE mode, except for the bank context of
-    ENGINE mode, which carries neither: its routes reach `501` through `sample_or_not_available()`.
+    `sample` is set in SAMPLE mode and `engine` in ENGINE mode.
     """
 
     merchant_id: str
@@ -68,6 +75,7 @@ class MerchantContext:
     sample: SampleMerchant | None
     engine: EngineMerchant | None
     db_path: FilePath | None
+    consent: Consent | None = None  # the bank route's granted record, ENGINE mode
 
     def sample_or_not_available(self) -> SampleMerchant:
         """The sample content; in ENGINE mode the route has nothing real to answer: 501."""
@@ -166,6 +174,18 @@ def get_merchant(merchant_id: MerchantIdPath, user: UserDep, state: StateDep) ->
 MerchantDep = Annotated[MerchantContext, Depends(get_merchant)]
 
 
+def _require_grant(merchant_id: str, db_path: FilePath) -> Consent:
+    """The latest bank-advisory consent record when it is a grant, else 403 CONSENT_REQUIRED.
+    Without a database file there is no consent, and the read creates no file."""
+    consent = None
+    if db_path.is_file():
+        with WorkflowStore(db_path) as store:
+            consent = store.consent_status(merchant_id, ConsentPurpose.BANK_ADVISORY)
+    if consent is None or consent.status is not ConsentStatus.GRANTED:
+        raise ApiError(403, ErrorCode.CONSENT_REQUIRED, "The merchant has not shared its figures.")
+    return consent
+
+
 def get_bank_merchant(
     merchant_id: MerchantIdPath, user: UserDep, state: StateDep
 ) -> MerchantContext:
@@ -178,13 +198,15 @@ def get_bank_merchant(
         except DatasetError:
             raise ApiError(404, ErrorCode.NOT_FOUND, "Not found.") from None
         assert state.db_path is not None
-        with WorkflowStore(state.db_path) as store:
-            shared = store.has_active_consent(merchant_id, ConsentPurpose.BANK_ADVISORY)
-        if not shared:
-            raise ApiError(
-                403, ErrorCode.CONSENT_REQUIRED, "The merchant has not shared its figures."
-            )
-        return MerchantContext(merchant_id, user, actor_of(user), None, None, state.db_path)
+        _require_grant(merchant_id, state.db_path)  # before anything is built for a refusal
+        engine = _engine_merchant(merchant_id, state)
+        assert engine is not None  # the scope above exists
+        # The grant is read again after the run is built; that read is the one the route answers
+        # with, so the figures and the consent they show come from the same record.
+        consent = _require_grant(merchant_id, state.db_path)
+        return MerchantContext(
+            merchant_id, user, actor_of(user), None, engine, state.db_path, consent
+        )
     context = _context(merchant_id, user, state)
     if context is None or context.sample is None:
         raise ApiError(404, ErrorCode.NOT_FOUND, "Not found.")

@@ -63,7 +63,8 @@ def test_ac7_meta_says_the_source_is_the_engine(engine_app: FastAPI) -> None:
     assert body["runId"] != "engine" and body["rulesVersion"] != "1"
     assert body["dataChecksum"] is not None
     assert body["availability"]["orders"] == "REAL"
-    assert body["availability"]["overview"] == "NOT_AVAILABLE"
+    assert body["availability"]["overview"] == "REAL"
+    assert body["availability"]["recommendation"] == "NOT_AVAILABLE"
     assert body["availability"]["writesStored"] is True
 
 
@@ -270,10 +271,12 @@ def test_ac7_an_unknown_order_is_404(engine_app: FastAPI, owners: dict[str, str]
 def test_ac7_the_other_merchant_routes_answer_for_the_signed_in_merchant(
     engine_app: FastAPI, owners: dict[str, str]
 ) -> None:
-    # the overview and the recommendation are not computed from the data yet: they say so
-    # rather than answer the sample's figures under a real merchant id
+    # the recommendation is not computed from the data yet: it says so rather than answer the
+    # sample's under a real merchant id
     for merchant_id in sorted(owners)[:3]:
         client: TestClient = signed_in(engine_app, owners[merchant_id])
-        assert client.get(f"/api/merchants/{merchant_id}/overview").status_code == 501
+        overview = client.get(f"/api/merchants/{merchant_id}/overview")
+        assert overview.status_code == 200
+        assert overview.json()["merchantId"] == merchant_id
         assert client.get(f"/api/merchants/{merchant_id}/proposals").status_code == 200
         assert client.get(f"/api/merchants/{merchant_id}/recommendation").status_code == 501
