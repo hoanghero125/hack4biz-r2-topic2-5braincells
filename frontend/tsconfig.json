@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["vite/client", "node", "@testing-library/jest-dom"]
   },
-  "include": ["src", "e2e", "e2e-smoke", "vite.config.ts", "playwright.config.ts", "playwright.smoke.config.ts", "eslint.config.js"]
+  "include": ["src", "e2e", "e2e-smoke", "e2e-walk","vite.config.ts", "playwright.config.ts", "playwright.smoke.config.ts", "eslint.config.js"]
 }

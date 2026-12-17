@@ -4,7 +4,7 @@ import { useT } from '../i18n'
 function Fallback() {
   const { t } = useT()
   return (
-    <div role="alert" className="m-6 max-w-xl rounded bg-alert-bg px-4 py-3 text-alert-text">
+    <div role="alert" className="m-6 max-w-xl rounded-control bg-danger-bg px-4 py-3 text-danger">
       {t.common.errors.INTERNAL}
     </div>
   )

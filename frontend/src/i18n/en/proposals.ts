@@ -1,0 +1,31 @@
+import type { proposals as vi } from '../vi/proposals'
+
+export const proposals: typeof vi = {
+  title: 'Proposals and approvals',
+  viewsLabel: 'Choose a list of proposals',
+  mine: 'Waiting for me',
+  all: 'All',
+  stateFilter: 'Filter by state',
+  anyState: 'Any state',
+  tableLabel: 'Proposals',
+  columns: {
+    orderId: 'Order',
+    task: 'Task',
+    amount: 'Amount',
+    approvals: 'Approvals',
+    state: 'State',
+    created: 'Created',
+    action: 'Action',
+  },
+  approvalsOf: '{given}/{required}',
+  view: 'Review and approve',
+  viewFor: 'Review and approve the proposal of order {orderId}',
+  emptyMine: 'No proposal is waiting for your approval.',
+  emptyAll: 'There is no proposal.',
+  error: 'The list of proposals could not be loaded.',
+  panel: {
+    title: 'Proposal of order {orderId}',
+    close: 'Close the proposal panel',
+    openCase: 'Open the case file of order',
+  },
+}

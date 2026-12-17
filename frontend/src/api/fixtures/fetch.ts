@@ -1,4 +1,7 @@
+import { fixtureBankSummary, fixtureConsents, fixtureRecommendation } from './channelsData'
+import { fixtureAuditEvents, fixtureCaseOrder, fixtureInvestigation, fixtureProposal } from './caseData'
 import { fixtureMerchants, fixtureMeta, fixtureOrderDetails, fixtureRootCauses, fixtureUsers, toSummary } from './data'
+import { fixtureFindings, fixtureMeasures, fixtureOverview, fixtureProposals } from './overviewData'
 import type { DemoUser, ErrorCode, ErrorResponse, OrderSortBy, OrderSummary, SortOrder } from '../types'
 
 // Typed against the contract, so a sort value the contract adds or drops fails the type check.
@@ -66,11 +69,21 @@ export function createFixtureFetch(): typeof fetch {
       }
     }
 
+    // The sample data keeps no decision, so a decision on a proposal or a finding is answered as not yet available.
+    if (method === 'POST' && /^\/api\/merchants\/[^/]+\/(proposals\/[^/]+\/(approvals|export)|findings\/[^/]+\/determinations)$|^\/api\/merchants\/[^/]+\/consents$/.test(path)) {
+      return signedIn ? fail(501, 'NOT_AVAILABLE_YET', 'The sample data keeps no decisions') : fail(401, 'NOT_SIGNED_IN', 'Not signed in')
+    }
     if (method !== 'GET') return fail(404, 'NOT_FOUND', 'No such route')
 
     const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
     if (path === '/api/reference/root-causes') {
       return signedIn ? json({ data: fixtureRootCauses }) : fail(401, 'NOT_SIGNED_IN', 'Not signed in')
+    }
+    if (parts.length === 5 && parts[0] === 'api' && parts[1] === 'bank' && parts[2] === 'merchants' && parts[4] === 'summary') {
+      if (!signedIn) return fail(401, 'NOT_SIGNED_IN', 'Not signed in')
+      if (signedIn.role !== 'BANK_STAFF') return fail(403, 'FORBIDDEN_MERCHANT', 'This summary is not open to you')
+      const summary = fixtureBankSummary(parts[3] as string)
+      return summary ? json(summary) : fail(403, 'CONSENT_REQUIRED', 'The business has not agreed to share')
     }
     const isMerchants = parts[0] === 'api' && parts[1] === 'merchants'
     if (!isMerchants) return fail(404, 'NOT_FOUND', 'No such route')
@@ -98,6 +111,7 @@ export function createFixtureFetch(): typeof fetch {
       const sortBy = q.get('sortBy') ?? 'orderTime'
       const sortOrder = q.get('sortOrder') ?? 'ASC'
       const isException = q.get('isException')
+      const differenceType = q.get('differenceType')
 
       if (page === null) return fail(422, 'VALIDATION_ERROR', 'page must be 1 or more', { field: 'page' })
       if (pageSize === null || pageSize > 100) {
@@ -122,6 +136,7 @@ export function createFixtureFetch(): typeof fetch {
         .filter((o) => channel === null || o.channel === channel)
         .filter((o) => provider === null || o.provider === provider)
         .filter((o) => isException === null || o.isException === (isException === 'true'))
+        .filter((o) => differenceType === null || o.differenceType === differenceType)
         .sort((a, b) => {
           const av = a[key]
           const bv = b[key]
@@ -138,9 +153,67 @@ export function createFixtureFetch(): typeof fetch {
       })
     }
 
+    if (parts.length === 4 && parts[3] === 'overview') return json(fixtureOverview(merchantId))
+    if (parts.length === 4 && parts[3] === 'recommendation') return json(fixtureRecommendation(merchantId))
+    if (parts.length === 4 && parts[3] === 'consents') return json({ data: fixtureConsents(merchantId) })
+
+    if (parts.length === 4 && parts[3] === 'measures') {
+      const groupBy = url.searchParams.get('groupBy') ?? 'CHANNEL'
+      if (groupBy !== 'CHANNEL' && groupBy !== 'PROVIDER') {
+        return fail(422, 'VALIDATION_ERROR', 'groupBy must be CHANNEL or PROVIDER', { field: 'groupBy' })
+      }
+      return json(fixtureMeasures(merchantId, groupBy))
+    }
+
+    if (parts.length === 4 && (parts[3] === 'findings' || parts[3] === 'proposals')) {
+      const q = url.searchParams
+      const page = positiveInt(q.get('page'), 1)
+      const pageSize = positiveInt(q.get('pageSize'), 25)
+      if (page === null) return fail(422, 'VALIDATION_ERROR', 'page must be 1 or more', { field: 'page' })
+      if (pageSize === null || pageSize > 100) {
+        return fail(422, 'VALIDATION_ERROR', 'pageSize must be from 1 to 100', { field: 'pageSize' })
+      }
+      const state = q.get('state')
+      const kind = q.get('differenceType')
+      // A proposal waits for the signed-in user when they may approve it and it is open for them.
+      const mayApprove = signedIn.role !== 'BANK_STAFF'
+      const all: { data: unknown[] } =
+        parts[3] === 'proposals'
+          ? {
+              data: fixtureProposals(merchantId)
+                .filter((p) => state === null || p.state === state)
+                .filter((p) => q.get('awaitingMe') !== 'true' || (mayApprove && p.state === 'PROPOSED')),
+            }
+          : {
+              data: fixtureFindings(merchantId)
+                .filter((f) => state === null || f.state === state)
+                .filter((f) => kind === null || f.differenceType === kind),
+            }
+      const totalItems = all.data.length
+      return json({
+        data: all.data.slice((page - 1) * pageSize, page * pageSize),
+        pagination: { page, pageSize, totalItems, totalPages: Math.ceil(totalItems / pageSize) },
+      })
+    }
+
     if (parts.length === 5 && parts[3] === 'orders') {
       const order = orders.find((o) => o.orderId === parts[4])
-      return order ? json(order) : fail(404, 'NOT_FOUND', 'No such order')
+      return order ? json(fixtureCaseOrder(merchantId, order)) : fail(404, 'NOT_FOUND', 'No such order')
+    }
+
+    if (parts.length === 5 && parts[3] === 'investigations') {
+      const investigation = fixtureInvestigation(merchantId, parts[4] as string)
+      return investigation ? json(investigation) : fail(404, 'NOT_FOUND', 'No such investigation')
+    }
+
+    if (parts.length === 5 && parts[3] === 'proposals') {
+      const proposal = fixtureProposal(merchantId, parts[4] as string)
+      return proposal ? json(proposal) : fail(404, 'NOT_FOUND', 'No such proposal')
+    }
+
+    if (parts.length === 4 && parts[3] === 'audit-events') {
+      const data = fixtureAuditEvents(merchantId, url.searchParams.get('subjectId') ?? '')
+      return json({ data, pagination: { page: 1, pageSize: 100, totalItems: data.length, totalPages: data.length === 0 ? 0 : 1 } })
     }
 
     return fail(404, 'NOT_FOUND', 'No such route')

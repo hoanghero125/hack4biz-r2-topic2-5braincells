@@ -1,0 +1,41 @@
+import { useId, type ReactNode } from 'react'
+
+const bar = "flex items-center gap-2 before:h-4 before:w-[3px] before:rounded-[1px] before:bg-accent before:content-['']"
+
+/** A figure with its title and one line under it. */
+export function SummaryCard({ title, value, sub }: { title: string; value: ReactNode; sub?: ReactNode }) {
+  return (
+    <article className="min-w-0 rounded-card border border-rule bg-sheet p-3 sm:px-[18px] sm:py-3.5">
+      <h2 className={`${bar} text-[13px] font-medium leading-[18px] text-muted`}>{title}</h2>
+      <div className="mt-1.5 text-xl font-semibold leading-7 sm:text-[22px]">{value}</div>
+      {sub && <div className="mt-1 text-[13px] leading-[18px] text-muted">{sub}</div>}
+    </article>
+  )
+}
+
+/** A titled block of a screen: title with its accent bar, a note at the right, the content, a footer. */
+export function SectionCard({
+  title,
+  meta,
+  children,
+  footer,
+}: {
+  title: string
+  meta?: ReactNode
+  children: ReactNode
+  footer?: ReactNode
+}) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="min-w-0 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+      <div className="mb-2.5 flex min-h-6 items-center justify-between gap-3">
+        <h2 id={id} className={`${bar} text-sm font-semibold leading-5`}>
+          {title}
+        </h2>
+        {meta && <div className="text-[13px] text-muted">{meta}</div>}
+      </div>
+      {children}
+      {footer && <div className="flex justify-end px-3 pt-2.5">{footer}</div>}
+    </section>
+  )
+}

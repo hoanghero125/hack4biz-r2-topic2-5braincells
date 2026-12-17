@@ -1,0 +1,107 @@
+import { useCallback } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import type { Finding, OrderSummary } from '../../api/types'
+import { Money } from '../../components/Money'
+import { TableScroll, Td, Th } from '../../components/Table'
+import { formatDate } from '../../format'
+import { useT } from '../../i18n'
+import { useSession } from '../../session'
+import { Failed, Loading } from '../shared/states'
+import { useLoad } from '../shared/useLoad'
+
+interface Row {
+  finding: Finding
+  order: OrderSummary | undefined
+}
+
+/** Orders still inside their contract window, by the day the money is expected, with the day to look again. */
+export function WatchingScreen() {
+  const { t } = useT()
+  const { client } = useSession()
+  const { merchantId = '' } = useParams()
+  const w = t.watching
+  const dash = t.common.emptyValue
+
+  const load = useCallback(async (): Promise<Row[]> => {
+    const [findings, orders] = await Promise.all([
+      client.getFindings(merchantId, { state: 'WATCHING', pageSize: 100 }),
+      client.getOrders(merchantId, { differenceType: 'DELAY', sortBy: 'expectedPayoutDate', sortOrder: 'ASC', pageSize: 100 }),
+    ])
+    const byId = new Map(orders.data.map((o) => [o.orderId, o]))
+    const rows = findings.data.map((finding) => ({ finding, order: finding.orderId === null ? undefined : byId.get(finding.orderId) }))
+    // The API does not sort findings, so the expected day of the joined order decides; an order without one goes last.
+    return rows.sort((a, b) => {
+      const x = a.order?.expectedPayoutDate ?? null
+      const y = b.order?.expectedPayoutDate ?? null
+      if (x === y) return (a.finding.orderId ?? '').localeCompare(b.finding.orderId ?? '')
+      if (x === null) return 1
+      if (y === null) return -1
+      return x < y ? -1 : 1
+    })
+  }, [client, merchantId])
+  const { state, retry } = useLoad(load)
+
+  let body
+  if (state.status === 'loading') body = <Loading />
+  else if (state.status === 'error') body = <Failed message={w.error} code={state.code} onRetry={retry} />
+  else if (state.data.length === 0) body = <p className="m-0 py-3 text-muted">{w.empty}</p>
+  else {
+    body = (
+      <TableScroll plain label={w.tableLabel}>
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <Th>{w.columns.orderId}</Th>
+              <Th className="hidden md:table-cell">{w.columns.channel}</Th>
+              <Th className="hidden md:table-cell">{w.columns.provider}</Th>
+              <Th align="right">{w.columns.stillDue}</Th>
+              <Th>{w.columns.expected}</Th>
+              <Th>{w.columns.grace}</Th>
+              <Th>{w.columns.recheck}</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {state.data.map(({ finding, order }) => {
+              const orderId = finding.orderId
+              const waiting = finding.waiting
+              return (
+                <tr key={finding.findingId} className="hover:bg-tint">
+                  <Td className="whitespace-nowrap font-semibold">
+                    {orderId === null ? (
+                      dash
+                    ) : (
+                      <Link to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}`} className="text-text hover:text-accent hover:underline">
+                        {orderId}
+                      </Link>
+                    )}
+                  </Td>
+                  <Td className="hidden md:table-cell">{order?.channel ?? dash}</Td>
+                  <Td className="hidden md:table-cell">{order?.provider ?? dash}</Td>
+                  <Td num className="whitespace-nowrap font-medium">
+                    {waiting ? <Money vnd={waiting.stillDueVnd} labels={finding.labels} /> : dash}
+                  </Td>
+                  <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
+                  <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
+                  <Td className="tnum text-[13px]">
+                    {waiting?.recheckDate
+                      ? formatDate(waiting.recheckDate)
+                      : waiting?.noRecheckReason
+                        ? t.caseFile.rail.noRecheck[waiting.noRecheckReason]
+                        : dash}
+                  </Td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </TableScroll>
+    )
+  }
+
+  return (
+    <section className="rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+      <p className="mb-3 mt-0 text-sm">{w.note}</p>
+      {body}
+    </section>
+  )
+}

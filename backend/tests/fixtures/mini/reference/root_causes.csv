@@ -1,23 +1,23 @@
 ﻿root_cause_code,is_exception,difficulty,loss_stage,default_owner,name_vi,definition_vi,default_action_vi
-NONE,0,n/a,none,,Matched,Money and books agree.,Review the order
-IN_TRANSIT,0,n/a,in_transit,,In transit,Money not yet due.,Review the order
-FEE_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Fee not booked,Fee unbooked.,Review the order
-FEE_OVERCHARGE,1,n/a,at_risk,payment_ops,Fee overcharge,Fee above contract.,Review the order
-STALE_FEE_SCHEDULE,1,n/a,accounting,merchant_finance,Old fee rate,Old rate.,Review the order
-SETTLEMENT_LATE,1,n/a,at_risk,payment_ops,Payout late,"No payout, overdue.",Review the order
-REFUND_NOT_SYNCED,1,n/a,accounting,merchant_finance,Refund not booked,Refund.,Review the order
-COD_NOT_REMITTED,1,n/a,at_risk,carrier_ops,COD not remitted,Carrier holds.,Review the order
-TRANSFER_UNMATCHED,1,n/a,unapplied,bank_recon,Transfer unapplied,Credit.,Review the order
-DUPLICATE_CAPTURE,1,n/a,excess,payment_ops,Captured twice,Two captures.,Review the order
-PARTIAL_PAYMENT,1,n/a,at_risk,merchant_finance,Part paid,Part payment.,Review the order
-PLATFORM_SUBSIDY_MISSING,1,n/a,accounting,merchant_finance,Subsidy,Subsidy.,Review the order
-COMMISSION_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Commission,Unbooked.,Review the order
-PROVIDER_HOLD,1,n/a,at_risk,payment_ops,Provider hold,Held payment.,Review the order
-SHIPPING_OMITTED,1,n/a,at_risk,payment_ops,Shipping omitted,Short sale.,Review the order
-CHARGEBACK,1,n/a,realized,payment_ops,Chargeback,Debit by acquirer.,Review the order
-CANCEL_NOT_REFUNDED,1,n/a,excess,merchant_finance,"Cancelled, kept",Kept.,Review the order
-ORDER_MAPPING_ERROR,1,n/a,allocation,payment_ops,Mis-linked,Two keys.,Review the order
-FALSE_PAYMENT_SUCCESS,1,n/a,at_risk,payment_ops,False success,No capture.,Review the order
-CASH_DRAWER_SHORT,1,n/a,realized,store_ops,Drawer short,Shortage.,Review the order
-WITHHOLDING_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Withholding,Unbooked.,Review the order
-PAYOUT_NETTING,1,n/a,at_risk,marketplace_ops,Netting,Penalty on time.,Review the order
+NONE,0,n/a,none,,Khớp,Money and books agree.,Review the order
+IN_TRANSIT,0,n/a,in_transit,,Tiền đang trong hạn quyết toán,Money not yet due.,Review the order
+FEE_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Chưa hạch toán phí cổng,Fee unbooked.,Review the order
+FEE_OVERCHARGE,1,n/a,at_risk,payment_ops,Phí cao hơn hợp đồng,Fee above contract.,Review the order
+STALE_FEE_SCHEDULE,1,n/a,accounting,merchant_finance,Nội bộ đang dùng biểu phí cũ,Old rate.,Review the order
+SETTLEMENT_LATE,1,n/a,at_risk,payment_ops,Payout quá hạn,"No payout, overdue.",Review the order
+REFUND_NOT_SYNCED,1,n/a,accounting,merchant_finance,Đã hoàn tiền nhưng sổ chưa đảo,Refund.,Review the order
+COD_NOT_REMITTED,1,n/a,at_risk,carrier_ops,COD đã thu nhưng chưa nộp về,Carrier holds.,Review the order
+TRANSFER_UNMATCHED,1,n/a,unapplied,bank_recon,Báo có chưa gắn được vào đơn,Credit.,Review the order
+DUPLICATE_CAPTURE,1,n/a,excess,payment_ops,Bị trừ tiền hai lần,Two captures.,Review the order
+PARTIAL_PAYMENT,1,n/a,at_risk,merchant_finance,Khách thanh toán thiếu,Part payment.,Review the order
+PLATFORM_SUBSIDY_MISSING,1,n/a,accounting,merchant_finance,Chưa ghi trợ giá sàn,Subsidy.,Review the order
+COMMISSION_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Chưa hạch toán hoa hồng sàn,Unbooked.,Review the order
+PROVIDER_HOLD,1,n/a,at_risk,payment_ops,Nhà cung cấp đang giữ tiền,Held payment.,Review the order
+SHIPPING_OMITTED,1,n/a,at_risk,payment_ops,Payout thiếu tiền ship,Short sale.,Review the order
+CHARGEBACK,1,n/a,realized,payment_ops,Bị ghi nợ tranh chấp thẻ,Debit by acquirer.,Review the order
+CANCEL_NOT_REFUNDED,1,n/a,excess,merchant_finance,Đơn hủy nhưng chưa hoàn khách,Kept.,Review the order
+ORDER_MAPPING_ERROR,1,n/a,allocation,payment_ops,Gắn nhầm mã đơn,Two keys.,Review the order
+FALSE_PAYMENT_SUCCESS,1,n/a,at_risk,payment_ops,POS báo thành công nhưng không có tiền,No capture.,Review the order
+CASH_DRAWER_SHORT,1,n/a,realized,store_ops,Tiền mặt cuối ca bị thiếu,Shortage.,Review the order
+WITHHOLDING_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Chưa ghi khoản khấu trừ trên payout,Unbooked.,Review the order
+PAYOUT_NETTING,1,n/a,at_risk,marketplace_ops,Bị phạt payout dù giao đúng hạn,Penalty on time.,Review the order

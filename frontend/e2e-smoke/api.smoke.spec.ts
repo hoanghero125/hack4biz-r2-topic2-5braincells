@@ -36,7 +36,11 @@ function unexpectedFailures(seen: Seen[]): Seen[] {
   return seen.filter((s) => s.status >= 400 && !(s.method === 'GET' && s.path === '/api/session' && s.status === 401))
 }
 
-const isOrdersList = (r: Response) => r.request().method() === 'GET' && /\/api\/merchants\/[^/]+\/orders(\?|$)/.test(new URL(r.url()).pathname + new URL(r.url()).search)
+// The Orders screen's own list. The Overview also lists orders (the waiting ones, `differenceType=DELAY`); that call is not this one.
+const isOrdersList = (r: Response) =>
+  r.request().method() === 'GET' &&
+  /\/api\/merchants\/[^/]+\/orders$/.test(new URL(r.url()).pathname) &&
+  !new URL(r.url()).searchParams.has('differenceType')
 const isOrderDetail = (r: Response) => r.request().method() === 'GET' && /\/api\/merchants\/[^/]+\/orders\/[^/?]+$/.test(new URL(r.url()).pathname)
 
 // ---- helpers --------------------------------------------------------------------------------------
@@ -90,14 +94,105 @@ async function switchLanguage(page: Page, to: 'vi' | 'en') {
     .click()
 }
 
+// ---- the Overview (UI AC-9 to AC-15) ----------------------------------------------------------------
+// What the screen shows is compared with what the API answered, so it holds in sample mode and in engine mode.
+
+const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} ₫`
+const dmy = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/')
+
+interface OverviewAnswers {
+  overview?: { earnedVnd: number; receivedVnd: number; owed: { totalVnd: number }; held: { totalVnd: number } }
+  findingTotals: Record<string, number>
+  measures?: { rows: { key: string }[] }
+  delay?: { data: { expectedPayoutDate: string | null }[]; pagination: { totalItems: number; pageSize: number } }
+}
+
+/** Collects what the Overview's calls answered, from before the sign-in click. */
+function collectOverview(page: Page): OverviewAnswers {
+  const answers: OverviewAnswers = { findingTotals: {} }
+  page.on('response', (r) => {
+    if (r.request().method() !== 'GET' || r.status() !== 200) return
+    const url = new URL(r.url())
+    const merchantPath = /^\/api\/merchants\/[^/]+\/(overview|findings|measures|orders)$/.exec(url.pathname)
+    if (!merchantPath) return
+    void r.json().then((body: unknown) => {
+      const what = merchantPath[1]
+      if (what === 'overview') answers.overview = body as OverviewAnswers['overview']
+      if (what === 'findings' && !url.searchParams.has('differenceType')) {
+        const state = url.searchParams.get('state') ?? ''
+        answers.findingTotals[state] = (body as { pagination: { totalItems: number } }).pagination.totalItems
+      }
+      if (what === 'measures' && url.searchParams.get('groupBy') === 'CHANNEL') answers.measures = body as OverviewAnswers['measures']
+      if (what === 'orders' && url.searchParams.get('differenceType') === 'DELAY') answers.delay = body as OverviewAnswers['delay']
+    })
+  })
+  return answers
+}
+
+async function checkOverview(page: Page, answers: OverviewAnswers) {
+  const meta = (await (await page.request.get('/api/meta')).json()) as { cutoffDate: string; dataSource: string; aiAvailable: boolean }
+  const main = page.getByRole('main')
+  await expect(page.getByRole('heading', { level: 1, name: 'Tổng quan đối soát' })).toBeVisible()
+  await expect.poll(() => answers.overview !== undefined && answers.measures !== undefined && answers.delay !== undefined && Object.keys(answers.findingTotals).length === 2, { message: 'the Overview asked for its data' }).toBe(true)
+
+  // header: the context line holds the cut-off date, the pills follow meta
+  await expect(page.getByText(`Dữ liệu đến ${dmy(meta.cutoffDate)}`, { exact: false })).toBeVisible()
+  const pills = page.getByRole('status')
+  await expect(pills.filter({ hasText: 'AI chỉ đề xuất · người duyệt có tên mới thực hiện' })).toBeVisible()
+  await expect(pills.filter({ hasText: 'Trợ lý AI đang tắt' })).toHaveCount(meta.aiAvailable ? 0 : 1)
+  await expect(pills.filter({ hasText: 'Dữ liệu mẫu · thao tác không được lưu' })).toHaveCount(meta.dataSource === 'SAMPLE' ? 1 : 0)
+
+  // four cards with the API's figures
+  const o = answers.overview!
+  for (const [title, value] of [
+    ['Phải nhận theo hợp đồng', o.earnedVnd],
+    ['Đã nhận', o.receivedVnd],
+    ['Còn thiếu', o.owed.totalVnd],
+    ['Đang giữ hộ khách', o.held.totalVnd],
+  ] as const) {
+    await expect(main.getByText(title, { exact: true }).first(), title).toBeVisible()
+    await expect(main.getByText(money(value), { exact: false }).first(), `${title} ${money(value)}`).toBeVisible()
+  }
+
+  // work list head: "{n} việc" is the sum of the two totals
+  const awaiting = answers.findingTotals['AWAITING_DETERMINATION'] ?? -1
+  const proposed = answers.findingTotals['PROPOSED'] ?? -1
+  expect(awaiting).toBeGreaterThanOrEqual(0)
+  expect(proposed).toBeGreaterThanOrEqual(0)
+  await expect(main.getByText(`${awaiting + proposed} việc`, { exact: true })).toBeVisible()
+  await expect(main.getByRole('tab')).toHaveCount(4)
+
+  // channel matching: one row per measures row
+  const channelTable = main.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Kênh', exact: true }) })
+  await expect(channelTable.getByRole('columnheader')).toHaveCount(5)
+  await expect(channelTable.getByRole('row')).toHaveCount(answers.measures!.rows.length + 1)
+
+  // calendar: one button per distinct expected date (when one page holds them all)
+  const day = main.getByRole('button').and(page.locator('[aria-pressed]'))
+  if (answers.delay!.pagination.totalItems <= answers.delay!.pagination.pageSize) {
+    const dates = new Set(answers.delay!.data.map((x) => x.expectedPayoutDate).filter((d): d is string => d !== null))
+    await expect(day).toHaveCount(dates.size)
+    if (dates.size > 0) {
+      await expect(day.first()).toBeVisible()
+      await expect(main.getByRole('button', { pressed: true })).toHaveCount(1)
+    }
+  }
+}
+
 // ---- the merchant journey ------------------------------------------------------------------------
 
 test('API AC-5 a merchant user: rows, every sort in both directions, paging, every filter, a detail panel, language, sign-out', async ({ page }) => {
   const seen = record(page)
+  const overviewAnswers = collectOverview(page)
 
-  // sign in as a merchant user, taken from what the chooser shows
-  const firstList = page.waitForResponse(isOrdersList)
+  // sign in as a merchant user, taken from what the chooser shows: the Overview (UI AC-9)
   await signInWithRole(page, [t.common.roles.MERCHANT_OWNER, t.common.roles.MERCHANT_ACCOUNTANT])
+  await expect(page).toHaveURL(/\/merchants\/[^/]+\/overview$/)
+  await checkOverview(page, overviewAnswers)
+
+  // then the Orders screen, from the sidebar
+  const firstList = page.waitForResponse(isOrdersList)
+  await page.getByRole('navigation', { name: t.shell.navigationLabel }).getByRole('link', { name: /^Đơn hàng/ }).click()
   const first = await firstList
   const firstUrl = new URL(first.url())
   expect(first.status(), 'the first orders request answers 200').toBe(200)
@@ -221,7 +316,7 @@ test('API AC-5 a bank user lands on the merchants list, and no request of theirs
   const meta = (await (await page.request.get('/api/meta')).json()) as { dataSource: string }
   const merchants = page.waitForResponse((r) => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/merchants' && r.status() === 200)
   await signInWithRole(page, [t.common.roles.BANK_STAFF])
-  const answer = (await (await merchants).json()) as { data: { tradeName: string }[] }
+  const answer = (await (await merchants).json()) as { data: { merchantId: string; tradeName: string; sharedWithBank: boolean }[] }
   await expect(page).toHaveURL(/\/bank$/)
   const main = page.getByRole('main')
   await expect(main).toBeVisible()
@@ -231,8 +326,16 @@ test('API AC-5 a bank user lands on the merchants list, and no request of theirs
     await expect(main).toContainText(t.bank.empty)
   }
   for (const merchant of answer.data.slice(0, 20)) await expect(main).toContainText(merchant.tradeName)
-  // plain text, not links
-  for (const merchant of answer.data.slice(0, 20)) await expect(main.getByRole('link', { name: merchant.tradeName })).toHaveCount(0)
+  // a merchant that has not shared with the bank is plain text; one that has is a link to its bank summary
+  for (const merchant of answer.data.slice(0, 20)) {
+    const links = main.getByRole('link', { name: merchant.tradeName })
+    if (merchant.sharedWithBank) {
+      await expect(links).toHaveCount(1)
+      await expect(links).toHaveAttribute('href', new RegExp(`/bank/merchants/${encodeURIComponent(merchant.merchantId)}$`))
+    } else {
+      await expect(links).toHaveCount(0)
+    }
+  }
   // arrival asked for no merchant's orders
   expect(seen.filter((s) => /\/orders/.test(s.path))).toEqual([])
   expect(unexpectedFailures(seen), 'no answer of /api/ was 4xx or 5xx').toEqual([])

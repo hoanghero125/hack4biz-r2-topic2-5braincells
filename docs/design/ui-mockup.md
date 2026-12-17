@@ -1,0 +1,260 @@
+# REVIA: wireframes and UI mockup
+
+Deliverable 5 of the case: the wireframe or UI mockup of the key screens of the working journey.
+
+REVIA, the Revenue Intelligence Assistant, is a web app for the accountant of a Vietnamese merchant who sells through several channels. This document shows its screens in three parts: the design direction (part 1), each screen with a screenshot and, except for two, a wireframe (part 2), and the four demonstration situations and the edge case walked screen by screen (part 3).
+
+**What the pictures are.** The History tab of the case file and the list of Businesses have a screenshot but no wireframe of their own. The wireframes are drawn by hand in plain boxes and labels, in grey only, with no real figure. The screenshots are taken from the running product, in engine mode, on a small invented data set that mirrors the organisers' situations (`backend/tests/fixtures/mini`: three invented businesses, MCH-A, MCH-B and MCH-C). No screenshot comes from the organisers' data. The screenshots are English; two screens also appear in Vietnamese, the product's default language. The command that retakes every screenshot is at the end, in [Retaking the screenshots](#retaking-the-screenshots).
+
+**What every screen keeps to.**
+
+- The AI only proposes; a named person approves. A pill at the top of every screen says so. When the AI assistant is off, a second pill says that the figures come from the rules.
+- What people approve is the rules' proposal and its draft. A proposal is created by `mra proposals create`, or after a person's determination.
+- The agent writes an explanation with its investigation: a summary, the explanation and the hypotheses it weighed. It is information on the screen and is never put to approval.
+- A person's determination is asked only where the rules' plan sends the finding to a person. It is not asked because the agent disagrees: the agent's agreement or disagreement is information on the screen.
+- Every case starts on the routine tier of the agent, with at most one run on the upper tier. When no live answer can be shown, a labelled rules-only stand-in is shown in its place.
+- No personal or free-text field is loaded, so no screen shows one.
+- Money that is still inside its contract window is waiting money, never a loss. A figure that rests on an assumed card rail carries the chip "assumed" next to the number.
+
+## Part 1. Design direction
+
+The product designer's mockup of the Overview screen fixed the look. It is kept as it was drawn, with its resolution reduced; two order ids and one amount in the picture were replaced by sample values.
+
+![The product designer's mockup of the Overview screen](images/mockup-overview.png)
+
+**What was taken from the mockup.**
+
+- *Tokens.* A pale green page (`#EDF5E8`) under white cards with a 1 px border and no shadow; a deep green for the mark and the selected segment (`#024A3F`); a mid green for the primary button, links and the small bar before a section title (`#23784B`); a light lime for the active navigation item and tab (`#E2EAB7`); amber for money that is still owed to the merchant, never for money held for customers. No figure is ever red: red is for error messages. The typeface is Inter, self-hosted, with tabular figures so that amounts line up.
+- *Layout.* A light sidebar of 248 px with the "R" mark and the product name, the merchant's name and the signed-in role at the bottom; a header with the screen title, the context line and the AI pill; four figure cards across the top of the Overview; two columns below, with the work list and the matching table on the left and the ring and the payout calendar on the right. The case file keeps a 336 px decision rail beside its tabs.
+- *Components.* Cards with a titled bar, pill tabs and line tabs, chips in pill shape, tables with a 36 px header and 40 px rows, an outline button at the end of each row, and a donut for the orders by status. The mockup's week strip for the payouts was replaced (see the table below).
+
+**What was replaced or left out, and why.** Every element was checked against what the API returns. An element stays where a field backs it, is replaced by the nearest real figure, or is left out.
+
+| Mockup element | Decision | Reason |
+|---|---|---|
+| Seven navigation entries | Replaced by six: Overview, Orders, To do, On the way, Proposals and approvals, Channel analysis | "Load data", "Reconciliation" and "Investigate the cause" have no screen of their own: there is no upload, matching is the status of an order, and the investigation is a tab of the case file |
+| Week, month and year buttons, the date range | Left out | The API serves one assessed run with no period parameter. The context line says "Data as of" the cut-off date once |
+| Channel filter "All platforms and shops" | Left out of the Overview | The overview route takes no filter. The Orders screen keeps its channel filter |
+| "Export file" | Left out of the Overview | The only export is the case file of an approved proposal, from the case or the proposals list |
+| Cards "Revenue" and "Orders sold" with a change against the previous period | Replaced by "Due under contract" and "Received" | There is no previous period, so no comparison |
+| Cards "Money arrived and matched" and "Money on its way" | Replaced by "Owed to you" and "Held for customers" | The two piles' amounts move to the legend of the ring, so each figure appears once. Labelled parts ("provisional", "assumed", "conflicting evidence", "reporting convention") are listed under the figure with a dashed label |
+| Work list columns, with "Deadline" | Cause replaces Deadline | A finding carries a cause from the catalogue, not a deadline. The kind chips and one action per row are kept |
+| "Cash flow summary" donut with percentages | Replaced by "Orders by status" | The ring is drawn by the number of orders in each pile and shows no percentage, because that would be computed on the screen |
+| "Load and automatic matching status", with load times | Replaced by "Automatic matching by sales channel" | No load status or time exists. The table comes from the measures by channel |
+| Status dots | Left out | A coding with no legend |
+| "Payouts due soon" week strip | Replaced by one button per expected payout date | The dates come only from the API: no week is generated |
+
+## Part 2. Key screens of the working journey
+
+One section per screen. Each shows the wireframe and the screenshot, then what the screen shows, the API route it reads, the requirement it serves (the screen number of the architecture, section 8.3, and the RTM rows), and where the AI acts and where a person approves. In the wireframes, a dashed box appears only on an action or in a given state. "Table · n rows" and "Figure" stand for what the screenshot shows.
+
+The names below are the English names in the product's navigation and headings.
+
+### 2.1 Sign in
+
+![Wireframe: Sign in](images/wf-sign-in.svg)
+![Screenshot: Sign in](images/shot-sign-in-en.png)
+
+- **Shows.** The chooser of demo users, each as a button with the role and the business code, the language switch, the AI pill and a note that the sign-in is simulated. No business name or personal name appears before sign-in.
+- **API.** `GET /api/demo-users`, `POST /api/session`, `GET /api/meta` (for the pills).
+- **Serves.** Architecture 8.3 screen 1; RTM-01, RTM-61.
+- **AI and people.** No AI acts. The pill states the principle from the first screen.
+
+### 2.2 Overview
+
+![Wireframe: Overview](images/wf-overview.svg)
+![Screenshot: Overview](images/shot-overview-en.png)
+![Screenshot: Overview in Vietnamese](images/shot-overview-vi.png)
+
+- **Shows.** "Reconciliation overview": four cards (due under contract, received, owed to you, held for customers); the first rows of the work list with a verb button each; the orders by status as a ring with its legend; the automatic matching by sales channel; and the payouts due soon, one button per expected date, with the orders of the day pressed. In the screenshot the business's only waiting order has no expected date, so no day button shows; Journey 3, step 1, shows the buttons.
+- **API.** `GET …/overview`; `GET …/findings?state=AWAITING_DETERMINATION` and `?state=PROPOSED`; `GET …/proposals`; `GET …/measures?groupBy=CHANNEL`; `GET …/orders?differenceType=DELAY`; `GET /api/reference/root-causes`; `GET /api/meta`.
+- **Serves.** Architecture 8.3 screen 2 (Overview, with the matching table from screen 7); RTM-03, RTM-06, RTM-07, RTM-11, RTM-18, RTM-37.
+- **AI and people.** The rules compute every figure. The verb on a row (claim, refund, correct the books, decide) is the first component of the rules' plan; pressing it opens the case, where a person decides. Customer money comes first in the list.
+
+### 2.3 Orders
+
+![Wireframe: Orders](images/wf-orders.svg)
+![Screenshot: Orders](images/shot-orders-en.png)
+
+- **Shows.** Every order of the business with what it should pay under the contract, its expected payout date, its difference and its status. Filters by channel, provider and exceptions; sorting; paging. The order code is a link to the case file; a Details button opens a side panel with the figures and dates.
+- **API.** `GET …/orders`, `GET …/orders/{orderId}`.
+- **Serves.** Architecture 8.3 screen 3; RTM-09, RTM-11.
+- **AI and people.** The rules forecast every order, so no order is skipped. Nothing is proposed or approved here.
+
+### 2.4 Case file: Summary
+
+![Wireframe: Case file, Summary tab](images/wf-case-summary.svg)
+![Screenshot: Case file, Summary tab](images/shot-case-summary-en.png)
+![Screenshot: Case file, Summary tab, in Vietnamese](images/shot-case-summary-vi.png)
+
+- **Shows.** The header, in this order: the link back to Orders with the order code, the heading "Case file for order …", the business name with the data date, and a row with the kind and state chips, the channel, the payment provider and the order time. Below it, one conclusion sentence with no figure in it; the kind of difference, cause, priority and the agreement of the AI; "what you are owed" (due under the contract, received, and what is owed to you or held), the fees the contract takes, and the five date steps from the clock start to the data cut-off. For a mis-linked payment, the two orders side by side. The decision rail is on the right.
+- **API.** `GET …/orders/{orderId}`; the rail uses `GET …/proposals/{proposalId}` and `POST …/proposals/{proposalId}/approvals` and `…/export`, and `POST …/findings/{findingId}/determinations`.
+- **Serves.** Architecture 8.3 screen 4; RTM-09, RTM-12, RTM-15, RTM-16, RTM-33 to RTM-36, RTM-39.
+- **AI and people.** The conclusion and the amounts are the rules'. The rail holds the decision: **Approve** and **Reject** appear only to the roles that may decide and only in a state that accepts them; a rejection needs a note; a proposal that needs two people shows "You approved. Another person has to approve." Where the rules send the finding to a person, the rail shows the answer form instead and no Approve button, until a determination is recorded. A waiting order shows that there is nothing to do and the date to look again, with no button.
+
+### 2.5 Case file: Evidence
+
+![Wireframe: Case file, Evidence tab](images/wf-case-evidence.svg)
+![Screenshot: Case file, Evidence tab](images/shot-case-evidence-en.png)
+
+- **Shows.** One row for each record the finding rests on: the kind (order, payment, payout line, bank line, book row, contract row) and its record id. The table has columns for when the record happened and its amount, but in this version the API sends neither for an evidence record, so both show "–", as in the screenshot. No personal or free-text field is shown.
+- **API.** `GET …/orders/{orderId}` (the `evidence` list).
+- **Serves.** Architecture 8.3 screen 4; RTM-10, RTM-13, RTM-17, RTM-31.
+- **AI and people.** No AI acts on this tab: it is the records. The accountant can check each record id against the source.
+
+### 2.6 Case file: AI investigation
+
+![Wireframe: Case file, AI investigation tab](images/wf-case-investigation.svg)
+![Screenshot: Case file, AI investigation tab](images/shot-case-investigation-en.png)
+
+- **Shows.** The investigation stored for the case. A first line gives the source chip ("AI investigation" or "Rules only"), the agreement with the rules, the confidence, the model served and the time it finished. Then the explanation, with every figure resolved from a stored record; the hypotheses, one row each with its outcome (Supported, Rejected or Unresolved) always in the same place, in the first column on the left, and the evidence for and against it under the statement; the overall conclusion, when there is one; and the checks by the rules, C1 to C11, each with its outcome. With no investigation stored, the tab says that the conclusion on the page comes from the rules. The screenshot shows the rules-only stand-in of ORD-0008, with its "Rules only" chip and "Not compared with the rules": the retake stores the stand-in without asking any model (see [Retaking the screenshots](#retaking-the-screenshots)). The stand-in cites whole records by their id rather than a value in them, so each cited record shows once, as its id, in the evidence lists and in the sentence "Records: …"; the figure in its explanation is resolved. An investigation made by the model cites a field of a record with its value, and the evidence list then shows the record id, the field and the value.
+- **API.** `GET …/investigations/{investigationId}`.
+- **Serves.** Architecture 8.3 screen 4; RTM-12, RTM-38, RTM-C4.
+- **AI and people.** This is where the AI acts. Every case starts on the routine tier of the agent, with at most one run on the upper tier, and the answer passes the checker before it can be shown. When no live answer can be shown, the labelled rules-only stand-in appears, as in the screenshot. The agent's explanation is information: its agreement or disagreement with the rules does not send the finding to a person and puts nothing to approval.
+
+### 2.7 Case file: Proposal
+
+![Wireframe: Case file, Proposal tab](images/wf-case-proposal.svg)
+![Screenshot: Case file, Proposal tab](images/shot-case-proposal-en.png)
+![Screenshot: Case file, History tab](images/shot-case-history-en.png)
+
+- **Shows.** What the decision rail does not show. The rail holds the action in one line, the recipient, the proposed amount, the approval rule and the approval state, and the tab does not repeat them. The tab lists every part of the action, in order, by its action word, so a refund that also corrects the books shows both parts; the recipient and the amount belong to the whole proposal and stay in the rail. Then come the owning team, the planned journal lines (account, debit, credit, order) when the books change, the reference dates with the basis of each, and the rules' draft in the language of the screen. The History tab, with a screenshot but no wireframe of its own, lists the audit events of the finding, the investigation and the proposal in order: time, who, role and event.
+- **API.** `GET …/proposals/{proposalId}`; `GET …/audit-events` for the History tab.
+- **Serves.** Architecture 8.3 screen 4; RTM-14 to RTM-17, RTM-26 to RTM-29.
+- **AI and people.** The proposal and its draft are the rules', and they are what a person approves. The product sends nothing: after approval the accountant exports the case file and sends it on their own. The Approve button asks for a confirmation in a dialog; the Reject button asks for a note.
+
+### 2.8 To do
+
+![Wireframe: To do](images/wf-work.svg)
+![Screenshot: To do](images/shot-work-en.png)
+
+- **Shows.** The findings that need a person, with the tabs All, Customer money, Owed to you and Books: awaiting a decision first, then proposed, each with the cause, the amount and one verb button that opens the case. The records of the whole business, which no single order explains, sit in a closed section below, with no action.
+- **API.** `GET …/findings?state=AWAITING_DETERMINATION` and `?state=PROPOSED`, `?state=OPEN`; `GET /api/reference/root-causes`.
+- **Serves.** Architecture 8.3 screen 5 (the queue); RTM-11, RTM-14, RTM-18.
+- **AI and people.** The queue is in the rules' order, customer money first. A row is a call for a person: the button opens the case, where the determination or the approval is made.
+
+### 2.9 On the way
+
+![Wireframe: On the way](images/wf-watching.svg)
+![Screenshot: On the way](images/shot-watching-en.png)
+
+- **Shows.** The orders whose money is still inside its contract window, by expected date: the amount still due, the expected date, the last day of the window and the date to look again. An order whose payout is only projected has no expected date and no last day yet, because the API gives none; those two cells read "No date yet" rather than a dash, and the order carries the "provisional" chip on its amount. One sentence above the table says that the money is not lost and that nothing is chased. No row has a button.
+- **API.** `GET …/findings?state=WATCHING`, joined to `GET …/orders?differenceType=DELAY`.
+- **Serves.** Architecture 8.3 screen 6; RTM-35, RTM-44, RTM-C1 (waiting money is never a loss).
+- **AI and people.** The rules decide that the money is waiting; the checker forbids a proposal to chase it. No one has anything to approve.
+
+### 2.10 Proposals and approvals
+
+![Wireframe: Proposals and approvals](images/wf-proposals.svg)
+![Screenshot: Proposals and approvals](images/shot-proposals-en.png)
+
+- **Shows.** The proposals of the business. "Waiting for me" is the first tab, with its count; "All" adds a filter by state. Each row has the order code, the task, the amount, the approvals given of those required, the state and the creation date, and one button, "Review and approve". The button opens a side panel on the right with the decision and a link to the case file; while the panel is open, the state and date columns step aside.
+- **API.** `GET …/proposals?awaitingMe=true`, `GET …/proposals?state=`; `GET …/findings` (to map a finding to its order); `POST …/proposals/{proposalId}/approvals`.
+- **Serves.** Architecture 8.3 screen 5; RTM-16, RTM-27, RTM-28.
+- **AI and people.** A person approves. When a proposal needs two people, the first approver then reads "You approved. Another person has to approve." and no longer sees the Approve and Reject buttons on it, and the proposal leaves their "Waiting for me" list. The API also refuses a second approval by the same person (`SECOND_APPROVER_MUST_DIFFER`), so the rule holds whatever screen is used. After a decision the list and the count in the sidebar refresh.
+
+### 2.11 Channel analysis: Measures
+
+![Wireframe: Channel analysis, Measures tab](images/wf-channels-measures.svg)
+![Screenshot: Channel analysis, Measures tab](images/shot-channels-measures-en.png)
+
+- **Shows.** The measures per sales channel or per payment provider, by a toggle: orders, due orders, money matched and fully matched as a count of the due orders, the effective and contract fee, the total deduction rate, the median days to payout, the on-time rate, and what is owed and held. A chip marks a row with little data. The business row comes from the total.
+- **API.** `GET …/measures?groupBy=CHANNEL` and `?groupBy=PROVIDER`.
+- **Serves.** Architecture 8.3 screen 7; RTM-03 to RTM-07.
+- **AI and people.** The rules compute every rate and show it with its count. A contract fee that rests on an assumed card rail carries the chip "assumed". No approval is asked here.
+
+### 2.12 Channel analysis: Advice
+
+![Wireframe: Channel analysis, Advice tab](images/wf-channels-advice.svg)
+![Screenshot: Channel analysis, Advice tab](images/shot-channels-advice-en.png)
+
+- **Shows.** One card for each channel verdict and for each verdict about the business as a whole. A card shows the verdict chip (Keep, Change provider, Add a way to collect, Drop, Not enough data), the rule line, the reason and, where there is one, the switch line ("Move … to …", or the way to collect to add). Under it, three sections are closed, each with its count in its title, so that one business's advice reads in a screen or two. The figures behind the verdict: a caption, a value and a muted "Source" column (the contract and the business's own records, or a published source with its date). The providers on the channel, with their settled orders, exceptions and what is owed to you. The reference comparison with VPBank: one block per service, with its fit, the payment type it covers, the ranking and rows of figures, and a note that it is for reference only and is not an offer. Only two marks are chips: "Assumption" on a figure that rests on an assumption, and "excl. VAT" on a figure that leaves VAT out. No button applies for or buys a VPBank service.
+- **API.** `GET …/recommendation`.
+- **Serves.** Architecture 8.3 screen 8; RTM-19 to RTM-25, RTM-37.
+- **AI and people.** The verdicts come from the rules only: a verdict by a fixed precedence from stated thresholds, and the VPBank block priced from the dated fee schedule. A VPBank service that ranks first needs the same evidence as any other. The agent's own ordering and narrative do not exist in this version. The accountant reads; nothing is approved here.
+
+### 2.13 Channel analysis: Sharing with the bank
+
+![Wireframe: Channel analysis, Sharing with the bank tab](images/wf-channels-sharing.svg)
+![Screenshot: Channel analysis, Sharing with the bank tab](images/shot-channels-sharing-en.png)
+
+- **Shows.** A table with one row per purpose of sharing (payment channel advice, financing pre-check): what the bank may see, the status, who set it and when. Who set it is shown as the API records it: the user's id, or the signed-in user's own name when it was them; no name or role is added. The business owner, and only the owner, has one button per row, "Agree to share" or "Withdraw"; the others read that only the owner decides. "Agree to share" opens a dialog whose text lists what the bank will see, and the version of that text is sent with the answer. The screenshot is taken after the owner agreed to share the channel advice.
+- **API.** `GET …/consents`, `POST …/consents`.
+- **Serves.** Architecture 8.3 screen 9; RTM-30.
+- **AI and people.** No AI acts. A named person, the owner, grants or withdraws the consent, and nothing about the business reaches the bank before it is granted.
+
+### 2.14 Businesses and Business summary (bank staff)
+
+![Wireframe: Businesses, the summary of one business for bank staff](images/wf-bank.svg)
+![Screenshot: Businesses, the list for bank staff](images/shot-businesses-en.png)
+![Screenshot: Business summary, the summary of one business for bank staff](images/shot-bank-en.png)
+
+- **Shows.** For bank staff, the landing page "Businesses" lists only the businesses that agreed to share, each as a link. The summary of one business is labelled "Business summary" above its name, which is the heading; the data date, a link back to the list and the date of the agreement. Below them are its four figure cards, whose lines speak about the business rather than to it. Then come two columns: on the left, the verdict for each channel, with the same closed sections as the Advice tab; on the right, the ring of its orders by status. The advice about the business as a whole is not shared. After a withdrawal the bank user gets the message that the business has not agreed to share, and no figure.
+- **API.** `GET /api/merchants` (for bank staff, only the consenting businesses), `GET /api/bank/merchants/{merchantId}/summary`.
+- **Serves.** Architecture 8.3 screen 10; RTM-30.
+- **AI and people.** The verdicts are the rules'. Bank staff cannot decide or approve anything for a business.
+
+## Part 3. The journey through the four situations
+
+The four situations of the case and its edge case are walked screen by screen. The data is the small invented set, because the screenshots may not come from the organisers' data: each situation is mirrored by one invented order that has the same shape. The amounts differ from the organisers'; the path through the screens is the same. Each picture is a step; the first line of each journey says who is signed in.
+
+| Situation | Invented order that mirrors it | Signed in as |
+|---|---|---|
+| 1. Money at risk: a carrier collected cash on delivery and never remitted it | ORD-0043 (MCH-C) | Accountant MCH-C |
+| 2. The customer's money: two captures of one payment, both paid out | ORD-0008 (MCH-A) | Owner MCH-A, then Second approver MCH-A |
+| 3. No loss, nothing to chase: still inside the contract window | ORD-0028 (MCH-B) | Owner MCH-B |
+| 4. Books wrong, money right: the books kept a superseded fee | ORD-0009 (MCH-A) | Owner MCH-A, then Second approver MCH-A |
+| Edge case: two identifiers disagree | ORD-0036 and ORD-0037 (MCH-B) | Owner MCH-B, then Accountant MCH-B |
+
+### Journey 1. Money at risk: ORD-0043
+
+The accountant finds the order on the Overview, reads that the money has not arrived and that the contract deadline has passed, sees the claim to the carrier, approves it (one approver is enough, because the books do not change) and exports the case file. The export sends nothing.
+
+1. Overview: the order is in the first rows of the work list, owed to you, with the cause COD_NOT_REMITTED. ![Journey 1, step 1](images/journey-1-overview.png)
+2. Case file, Summary: the conclusion, what is owed to you and the date steps. ![Journey 1, step 2](images/journey-1-summary.png)
+3. Case file, Proposal: the claim to the carrier in the tab and the rules' draft; the rail beside it says that one approver is enough. ![Journey 1, step 3](images/journey-1-proposal.png)
+4. After "Approve": the proposal is approved and the rail offers "Export case file". ![Journey 1, step 4](images/journey-1-approved.png)
+5. After "Export case file": the notice that nothing was sent, and the `.json` download. ![Journey 1, step 5](images/journey-1-exported.png)
+
+### Journey 2. The customer's money: ORD-0008
+
+The customer paid twice and both payments were paid out. The merchant holds money that is not its own. The refund and the book entry need two different people, because the books change.
+
+1. Case file, Summary: the kind "customer money", the money held for the customer, never netted against what is owed. ![Journey 2, step 1](images/journey-2-summary.png)
+2. Case file, Proposal: both parts of the action, the refund and the book correction, then the journal lines and the reference date of the payment complaint. ![Journey 2, step 2](images/journey-2-proposal.png)
+3. After the owner approves: "You approved. Another person has to approve." The owner no longer sees the buttons. ![Journey 2, step 3](images/journey-2-first-approval.png)
+4. The second approver signs in and finds the proposal waiting in "Proposals and approvals". The same person cannot approve twice: the API refuses it. ![Journey 2, step 4](images/journey-2-second-approver.png)
+
+### Journey 3. No loss, nothing to chase: ORD-0028
+
+The order is still inside its contract window. The product shows waiting money as waiting, and offers nothing to do.
+
+1. Overview: under "Payouts due soon", the button of the data cut-off day is pressed and lists the order with its expected day and its last day. ![Journey 3, step 1](images/journey-3-overview.png)
+2. Case file: "Nothing to do", the last day of the window and the date to look again; no button anywhere. ![Journey 3, step 2](images/journey-3-case.png)
+3. On the way: the order in the list of waiting money, with no button. It is not in the To do list. ![Journey 3, step 3](images/journey-3-watching.png)
+
+### Journey 4. Books wrong, money right: ORD-0009
+
+The provider charged the fee of the contract row in force, and the books used the superseded one. The correct action is to correct the books, not to claim from the provider. It changes the books, so two people approve.
+
+1. Case file, Summary: the kind "books", the money received in full with no difference, and the book correction in the rail. ![Journey 4, step 1](images/journey-4-summary.png)
+2. Case file, Proposal: the internal book correction and its journal lines. ![Journey 4, step 2](images/journey-4-proposal.png)
+3. After the second approver approves from "Proposals and approvals": the proposal is listed as approved with both approvals. ![Journey 4, step 3](images/journey-4-approved.png)
+
+### Edge case: ORD-0036 and ORD-0037
+
+A payment's two identifiers name different orders. The evidence conflicts, so the rules send the finding to a person before anything can be approved; nobody is contacted.
+
+1. Case file, Summary of the pair: the two orders side by side, and the answer form in the rail with no Approve button. ![Edge case, step 1](images/journey-edge-pair.png)
+2. After the owner records the answer (the gateway reference holds): the rules' plan appears in the rail, a link correction, ready to approve. ![Edge case, step 2](images/journey-edge-decided.png)
+3. After the owner and the accountant have approved and the case file is exported: the notice that nothing was sent; the Proposal tab lists both parts of the action, the link correction and the book correction. ![Edge case, step 3](images/journey-edge-exported.png)
+
+## Retaking the screenshots
+
+Every `shot-` and `journey-` picture is taken by one command from the repository root:
+
+```
+npm --prefix frontend run shots:docs
+```
+
+It starts the API on port 8000 in engine mode over `backend/tests/fixtures/mini`, with a new store in a private temporary folder, and creates the proposals on it with `mra proposals create`. It then stores, for every exception order, the rules-only stand-in investigation: it calls the backend's own case runner with no model client, so no model is asked, and the model key is not passed to that step. It starts the web app on port 5173, signs in through the chooser as the invented users only, and writes the pictures into `docs/design/images/` at 1440 × 900, scale 1. The approvals and exports of the journeys are made on that new store, so a retake gives the same pictures. The folder is removed at the end. The ports must be free, and Chromium must be installed for Playwright (`npx playwright install chromium` in `frontend/`). The wireframes are SVG files drawn by hand; they are not produced by the command. More in [`README.md`](README.md).

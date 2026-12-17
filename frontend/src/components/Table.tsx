@@ -1,8 +1,21 @@
-import type { ReactNode, Ref } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 import { SortIcon } from './Icons'
 
-/** A table that scrolls inside its own area; the page never scrolls sideways. */
-export function TableScroll({ label, children, ref }: { label: string; children: ReactNode; ref?: Ref<HTMLDivElement> }) {
+/**
+ * A table that scrolls inside its own area; the page never scrolls sideways.
+ * `plain` drops the frame, for a table that already sits in a card.
+ */
+export function TableScroll({
+  label,
+  children,
+  ref,
+  plain = false,
+}: {
+  label: string
+  children: ReactNode
+  ref?: Ref<HTMLDivElement>
+  plain?: boolean
+}) {
   return (
     // The scroll area takes a Tab stop so it can be scrolled with the keyboard.
     <div
@@ -10,7 +23,7 @@ export function TableScroll({ label, children, ref }: { label: string; children:
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="relative min-h-0 min-w-0 flex-1 overflow-auto rounded border border-rule bg-sheet"
+      className={`relative min-w-0 overflow-auto bg-sheet ${plain ? '' : 'min-h-0 flex-1 rounded-card border border-rule'}`}
     >
       {children}
     </div>
@@ -38,7 +51,7 @@ export function Th({
     <th
       scope="col"
       aria-sort={ariaSort}
-      className={`sticky top-0 z-10 border-b-[3px] border-double border-rule-strong bg-[#e8edf1] px-3 py-2 text-xs font-semibold text-text ${
+      className={`sticky top-0 z-10 h-9 bg-band px-2.5 text-xs font-semibold text-muted first:rounded-l-control first:pl-3 last:rounded-r-control last:pr-3 ${
         align === 'right' ? 'text-right' : 'text-left'
       } ${className}`}
     >
@@ -48,12 +61,26 @@ export function Th({
         <button
           type="button"
           onClick={onSort}
-          className={`min-h-6 rounded-sm font-semibold hover:text-accent-strong ${align === 'right' ? 'text-right' : 'text-left'}`}
+          className={`min-h-7 rounded-sm font-semibold hover:text-text ${align === 'right' ? 'text-right' : 'text-left'}`}
         >
           {children}
           <SortIcon direction={sort} className="ml-1 inline-block align-middle" />
         </button>
       )}
     </th>
+  )
+}
+
+/** A body cell: 40 px rows, a 1 px rule between them; `num` right-aligns a figure. */
+export function Td({ num = false, className = '', children, ...props }: ComponentProps<'td'> & { num?: boolean }) {
+  return (
+    <td
+      className={`h-10 border-b border-rule px-2.5 align-middle first:pl-3 last:pr-3 ${num ? 'tnum text-right' : ''} ${className}`}
+      {...props}
+    >
+      {/* A space of its own keeps a figure from running into the cell before it when the page text is read as one string. */}
+      {num && ' '}
+      {children}
+    </td>
   )
 }

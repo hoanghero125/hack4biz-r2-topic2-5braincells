@@ -1,0 +1,230 @@
+import { useCallback, useId, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import type { ApiClient } from '../../api/client'
+import type { Proposal, ProposalState } from '../../api/types'
+import { Button } from '../../components/Button'
+import { Money } from '../../components/Money'
+import { Panel } from '../../components/Panel'
+import { Select } from '../../components/Select'
+import { TableScroll, Td, Th } from '../../components/Table'
+import { Tabs, panelId, tabId } from '../../components/Tabs'
+import { useNarrow } from '../../focus'
+import { formatDateTime } from '../../format'
+import { interpolate, useT } from '../../i18n'
+import { useNavCounts } from '../../layout/NavCounts'
+import { useSession } from '../../session'
+import { Failed, Loading } from '../shared/states'
+import { useLoad } from '../shared/useLoad'
+import { ProposalDecision } from '../shared/ProposalDecision'
+import { actionSentence } from '../shared/actionSentence'
+
+interface Loaded {
+  proposals: Proposal[]
+  total: number
+  /** Order code by finding id, to show which order a proposal is about. */
+  orderOf: Map<string, string>
+}
+
+/** Every finding of the merchant, page after page, so a proposal can name its order. */
+async function readOrderCodes(client: ApiClient, merchantId: string): Promise<Map<string, string>> {
+  const map = new Map<string, string>()
+  for (let page = 1; page <= 50; page += 1) {
+    const result = await client.getFindings(merchantId, { page, pageSize: 100 })
+    for (const f of result.data) if (f.orderId !== null) map.set(f.findingId, f.orderId)
+    if (page >= result.pagination.totalPages) break
+  }
+  return map
+}
+
+/** The proposals waiting for this user, or all of them by state; a side panel decides one. */
+export function ProposalsScreen() {
+  const { t } = useT()
+  const { client } = useSession()
+  const { merchantId = '' } = useParams()
+  const [params, setParams] = useSearchParams()
+  const counts = useNavCounts()
+  const narrow = useNarrow()
+  const prefix = useId()
+  const p = t.proposals
+  const [selected, setSelected] = useState<{ proposal: Proposal; orderId: string | null } | null>(null)
+  // The button that opened the panel: focus goes back to it when the panel closes.
+  const opener = useRef<HTMLElement | null>(null)
+  function closePanel() {
+    setSelected(null)
+    const button = opener.current
+    opener.current = null
+    // The row's button stays in the page; one that left (the proposal was decided) gets no focus.
+    if (button?.isConnected) button.focus()
+  }
+
+  const everyone = params.get('view') === 'all'
+  const asked = params.get('state')
+  const state: ProposalState | null = everyone ? (Object.keys(t.caseFile.proposalStates).find((s) => s === asked) as ProposalState | undefined) ?? null : null
+
+  const load = useCallback(async (): Promise<Loaded> => {
+    const [proposals, orderOf] = await Promise.all([
+      client.getProposals(merchantId, everyone ? { state: state ?? undefined, pageSize: 100 } : { awaitingMe: true, pageSize: 100 }),
+      readOrderCodes(client, merchantId),
+    ])
+    return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf }
+  }, [client, merchantId, everyone, state])
+  const { state: loaded, retry } = useLoad(load)
+
+  const mineCount = !everyone && loaded.status === 'ready' ? loaded.data.total : counts.proposals
+  const items = [
+    { id: 'mine', label: mineCount === null ? p.mine : `${p.mine} (${mineCount})` },
+    { id: 'all', label: p.all },
+  ]
+
+  function choose(id: string) {
+    setParams(id === 'all' ? { view: 'all' } : {})
+  }
+  function chooseState(value: string) {
+    setParams(value === '' ? { view: 'all' } : { view: 'all', state: value })
+  }
+  function decided(next: Proposal) {
+    setSelected((s) => (s ? { ...s, proposal: next } : s))
+    retry()
+    counts.refresh()
+  }
+
+  let body
+  if (loaded.status === 'loading') body = <Loading />
+  else if (loaded.status === 'error') body = <Failed message={p.error} code={loaded.code} onRetry={retry} />
+  else if (loaded.data.proposals.length === 0) body = <p className="m-0 py-3 text-muted">{everyone ? p.emptyAll : p.emptyMine}</p>
+  else {
+    const { proposals, orderOf } = loaded.data
+    const approved = (proposal: Proposal) => proposal.approvalsGiven.filter((a) => a.decision === 'APPROVE').length
+    body = narrow ? (
+      // Below 560 px each proposal is a stacked row: order and state on top, the task, then amount, approvals and the action.
+      <ul aria-label={p.tableLabel} className="m-0 list-none p-0">
+        {proposals.map((proposal) => {
+          const orderId = orderOf.get(proposal.findingIds[0] ?? '') ?? null
+          return (
+            <li key={proposal.proposalId} className="flex flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold">{orderId ?? t.common.emptyValue}</span>
+                <span className="text-[13px] text-muted">{t.caseFile.proposalStates[proposal.state]}</span>
+              </div>
+              <span className="text-[13px]">{actionSentence(t, proposal)}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium">
+                  <Money vnd={proposal.actionAmountVnd} />
+                  <span className="tnum ml-2 text-[13px] font-normal text-muted">
+                    {interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
+                  </span>
+                </span>
+                <Button
+                  variant="outline"
+                  aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
+                  onClick={(e) => {
+                    opener.current = e.currentTarget
+                    setSelected({ proposal, orderId })
+                  }}
+                >
+                  {p.view}
+                </Button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    ) : (
+      <TableScroll plain label={p.tableLabel}>
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <Th>{p.columns.orderId}</Th>
+              <Th>{p.columns.task}</Th>
+              <Th align="right">{p.columns.amount}</Th>
+              <Th align="right">{p.columns.approvals}</Th>
+              <Th className={selected ? 'hidden' : ''}>{p.columns.state}</Th>
+              <Th className={`hidden ${selected ? '' : 'md:table-cell'}`}>{p.columns.created}</Th>
+              <Th align="right">{p.columns.action}</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {proposals.map((proposal) => {
+              const orderId = orderOf.get(proposal.findingIds[0] ?? '') ?? null
+              const given = approved(proposal)
+              return (
+                <tr key={proposal.proposalId} className="hover:bg-tint">
+                  <Td className="whitespace-nowrap font-semibold">{orderId ?? t.common.emptyValue}</Td>
+                  <Td className="whitespace-nowrap">{actionSentence(t, proposal)}</Td>
+                  <Td num className="whitespace-nowrap font-medium">
+                    <Money vnd={proposal.actionAmountVnd} />
+                  </Td>
+                  <Td num className="tnum whitespace-nowrap">
+                    {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
+                  </Td>
+                  <Td className={`whitespace-nowrap ${selected ? 'hidden' : ''}`}>{t.caseFile.proposalStates[proposal.state]}</Td>
+                  <Td className={`tnum hidden whitespace-nowrap ${selected ? '' : 'md:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
+                  <Td num className="whitespace-nowrap">
+                    <Button
+                      variant="outline"
+                      aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
+                      onClick={(e) => {
+                    opener.current = e.currentTarget
+                    setSelected({ proposal, orderId })
+                  }}
+                    >
+                      {p.view}
+                    </Button>
+                  </Td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </TableScroll>
+    )
+  }
+
+  return (
+    <div className="flex min-h-0 flex-col gap-4 lg:flex-row lg:items-start">
+      <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+        <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
+          <Tabs items={items} value={everyone ? 'all' : 'mine'} onChange={choose} label={p.viewsLabel} prefix={prefix} />
+          {everyone && (
+            <Select label={p.stateFilter} value={state ?? ''} onChange={(e) => chooseState(e.target.value)}>
+              <option value="">{p.anyState}</option>
+              {Object.entries(t.caseFile.proposalStates).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </div>
+        <div role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, everyone ? 'all' : 'mine')}>
+          {body}
+        </div>
+      </section>
+      {selected && (
+        <Panel
+          title={interpolate(p.panel.title, { orderId: selected.orderId ?? t.common.emptyValue })}
+          closeLabel={p.panel.close}
+          onClose={closePanel}
+        >
+          <ProposalDecision
+            key={selected.proposal.proposalId}
+            proposal={selected.proposal}
+            merchantId={merchantId}
+            onChanged={decided}
+            draftTo={selected.orderId ? `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}?tab=proposal` : '?'}
+          />
+          {selected.orderId && (
+            <p className="mb-0 mt-3 text-[13px]">
+              <Link
+                to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}`}
+                className="text-brand underline"
+              >
+                {p.panel.openCase} {selected.orderId}
+              </Link>
+            </p>
+          )}
+        </Panel>
+      )}
+    </div>
+  )
+}
