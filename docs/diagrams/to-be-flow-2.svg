@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1092" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb2-title tb2-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1092">
   <title id="tb2-title">To-Be, panel 2 of 3: steps 7 to 10</title>
-  <desc id="tb2-desc">Steps 7 to 10: the AI drafts the action, code checks it and fills every figure, the accountant prepares it; one named person approves, the state machine counts the approvals and sends the proposal to a second, different person above VND 1,000,000 or for any change to the books; the accountant exports a document that a person sends outside the product; every event lands in the audit trail.</desc>
+  <desc id="tb2-desc">Steps 7 to 10: code makes the proposal from the rules' plan and draft, whatever the agent answered, either from the command that stores the plans or after a person's determination; the accountant prepares it; one named person approves, the state machine counts the approvals and sends the proposal to a second, different person above VND 1,000,000 or for any change to the books, and refuses a stale finding or a held proposal; the accountant exports a document that a person sends outside the product, and the product sends nothing; every event lands in the audit trail. The AI's wording belongs to the investigation; the proposal is not made from it.</desc>
   <defs>
     
     
@@ -50,7 +50,6 @@
   <circle id="tb2-from6" cx="172" cy="528" r="14" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="2"/>
   <text x="172" y="533" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">6</text>
   <path id="tb2-f0" d="M 186 528 H 207" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="198.00,524.00 208.00,528.00 198.00,532.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tb2-f1" d="M 328 696 V 665" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="324.00,674.00 328.00,664.00 332.00,674.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
   <path id="tb2-f2" d="M 328 488 V 457" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="324.00,466.00 328.00,456.00 332.00,466.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tb2-f3" d="M 448 320 H 471" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="462.00,316.00 472.00,320.00 462.00,324.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tb2-f4" d="M 592 456 V 487" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="596.00,478.00 592.00,488.00 588.00,478.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
@@ -70,7 +69,6 @@
     <rect x="44" y="12" width="68" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Prepare the action</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Reconciliation accountant:</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a claim, a refund or a book</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">correction, with owner,</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">evidence and dates</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Actions screen</text>
   </g>
   <!-- 8 Approve -->
   <g transform="translate(472,280)">
@@ -80,7 +78,6 @@
     <rect x="44" y="12" width="144" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Person approves</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approve</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">One named approver for</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">every action. Any approver</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">may reject, with a reason</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Actions screen</text>
   </g>
   <!-- 8 Second approver -->
   <g transform="translate(736,280)">
@@ -90,7 +87,6 @@
     <rect x="44" y="12" width="144" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Person approves</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Second approver</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A different named person,</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">above VND 1,000,000 or</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">for any change to the</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">books</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Actions screen</text>
   </g>
   <!-- 9 Export and act outside the product -->
   <g transform="translate(1000,280)">
@@ -99,7 +95,6 @@
     <rect x="44" y="12" width="68" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="58" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Export and act</tspan><tspan x="12" y="78" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">outside the product</tspan></text>
     <text x="12" y="102" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="102" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Reconciliation accountant</tspan><tspan x="12" y="121" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">exports a document; the</tspan><tspan x="12" y="140" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">product sends nothing</tspan></text>
-    <text x="12" y="164" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Actions screen</text>
     <line x1="200" y1="176" x2="200" y2="183" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="183" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
 
@@ -109,8 +104,7 @@
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">7</text>
     <rect x="44" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Propose the action</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Draft checked; every figure</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">filled by the rules; only</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">permitted actions; customer</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">money first</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Actions screen</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Made from the rules' plan</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">and draft, whatever the</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">agent answered; every figure</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">from the rules; only permitted</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">actions; customer money first</tspan></text>
     <line x1="200" y1="176" x2="200" y2="183" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="183" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
   <!-- 8 State machine (code) -->
@@ -119,8 +113,7 @@
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">8</text>
     <rect x="44" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">State machine</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Counts one or two</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">approvals; refuses a</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">second approval by the</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">same person</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Actions screen</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Counts one or two</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">approvals; refuses a second</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">approval by the same person,</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a stale finding or a held</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">proposal</tspan></text>
     <line x1="200" y1="176" x2="200" y2="183" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="183" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
 
@@ -130,9 +123,8 @@
     <rect x="4" y="12" width="4" height="128" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">7</text>
     <rect x="44" y="12" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
-    <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Draft the action</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">In the recipient's terms,</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">with record references, not</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">typed figures</tspan></text>
-    <text x="12" y="144" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: Proposed action tab</text>
+    <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Word the action</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Part of the investigation:</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">references, not typed</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">figures; checked. The</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">proposal is not made from it</tspan></text>
   </g>
 
   <!-- 10 Audit trail -->
@@ -141,8 +133,7 @@
     <rect x="12" y="12" width="28" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="26" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">10</text>
     <rect x="48" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="112" y="30" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Keep the audit trail</text>
-    <text x="290" y="30" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: History tab</text>
-    <text x="12" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every investigation, check, determination, proposal, approval, export, consent, recommendation and refused access is one event, chained to the</tspan><tspan x="12" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">previous one; events cannot be changed or deleted. AI events carry the prompt version and the model.</tspan></text>
+    <text x="12" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every investigation, check, agreement, determination, proposal, approval, export and consent is one event, chained to the previous one; events cannot be</tspan><tspan x="12" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">changed or deleted. A role refused a write leaves an event; a refused bank request (403) writes none; the recommendation is not stored.</tspan></text>
   </g>
 
   <!-- legend -->

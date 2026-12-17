@@ -12,8 +12,8 @@ The script reads the diagrams from `docs/diagrams/` and writes `docs/business/sl
 
 ## What is still placeholder
 
-- Slides 3, 5 and 8 carry placeholders where a screen of the product will go: no capture exists yet.
-- Every model figure on slides 9 and 10 is marked with a dagger and "to be frozen 20 Dec"; the figures come from `docs/business/financial-model.xlsx` and must be re-read from its Summary sheet before the freeze.
+- Slides 3, 5 and 8 carry placeholders where a screen of the product will go; they await the screenshots.
+- The figures are frozen as of 18 December 2026 (`docs/business/slide-storyline.md`); the model figures on slides 9 and 10 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026, and the deck carries no freeze marks.
 - Colours, fonts and layout are a plain working style, not the final design.
 
 ## Who finishes it

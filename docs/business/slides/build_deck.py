@@ -112,7 +112,7 @@ def picture(slide, fname, x, y, w, alt):
     return pic
 
 def placeholder(slide, x, y, w, h, what):
-    txt = "Product screen: %s (to be captured from the submitted commit)" % what
+    txt = "Screen of the product to be placed here: %s" % what
     tb(slide, x, y, w, h, [dict(runs=[(txt, BODY_PT, False, GREY)])], "Screen placeholder",
        anchor=MSO_ANCHOR.MIDDLE, fill=BOXFILL, line=RGBColor(0x9A, 0xA1, 0xAB), dash=True, margin=0.3, align=PP_ALIGN.CENTER)
 
@@ -206,7 +206,8 @@ s = base("A merchant that sells on several channels cannot tell money that is la
  "Fees change under the merchant's feet. In May 2026 TikTok Shop raised its transaction fee from 5% to 6% and Lazada its processing fee from 5% to 6%, and Lazada added VND 3,000 per successful order (BRD §1.2, M42 and M45). The Finance Ministry's magazine writes that a seller finds it hard to tell whether a payout gap comes from a return, a cost or withheld tax.\n\n"
  "The books alone do not show what is wrong. In the data package, 220 of 451 open receivables belong to orders that are only waiting, and 136 exceptions have no open receivable at all (Proposal §3, dataset observation).\n\n"
  "The evidence on the size of the pain is thin. In the BRD's words, the research \"found no Vietnamese measurement of reconciliation time or revenue leakage: the 6-hour default rests on an Australian vendor survey\" (435 Australian SMEs; BRD §1.8, M29).\n\n"
- "Diagram: the eight stages of today's order-to-cash journey, who does each, and the two stages where money is found late (stage 4) or not recovered (stage 7).",
+ "Diagram: the eight stages of today's order-to-cash journey, who does each, and the two stages where money is found late (stage 4) or not recovered (stage 7).\n\n"
+ "The figures in this deck were frozen on 18 December 2026: they come from the generated files of the submission branch and from the financial model as recalculated on 17 December 2026.",
  tag="REVIA (Revenue Intelligence Assistant)  |  Project overview")
 picture(s, "as-is-flow-slide.png", MX, TOP + 0.1, 8.6, "The merchant's order-to-cash journey today in eight stages, who does each, with money found late at stage 4 and not recovered at stage 7")
 column(s, 9.5, TOP, 3.23, 4.7, [
@@ -241,13 +242,13 @@ column(s, 7.5, TOP, 5.23, 4.7, [
 
 # ---------------------------------------------------------------- slide 3
 s = base("For every order, the product works out what should have arrived and when, and sorts each difference into a delay, a loss, an excess or a bookkeeping issue.",
- "Sources: Proposal §1, §3 (dataset observation), §11, \"Words used here\"; BRD §1.4, BR-12; README status table (state as of 16 December 2026).",
+ "Sources: Proposal §1, §3 (dataset observation), §11, \"Words used here\"; BRD §1.4, BR-12.",
  "Message: the numbers are exact under the contract rules (50 of 50 practice orders, one card order blank, as the practice set has it), and money held for customers is shown apart from money owed to the merchant.\n\n"
  "The payout rules are read correctly: the product reproduces the organisers' practice set, 50 of 50 orders (Proposal §1, §11).\n\n"
  "Every one of the 2,400 orders in the data package falls into one category: no difference (1,813), only waiting (220), or an exception (367: loss 181, excess 30, bookkeeping 156).\n\n"
  "The money at stake is kept in two totals that are never netted: owed to the merchant VND 62,569,719, and held for customers VND 17,436,254 (Proposal §3; BRD §1.4).\n\n"
  "Each exception gets a cause from the organisers' catalogue (22 codes, 21 of them causes), an amount, an owner and an approval path. Parts of the owed total that are not plain facts carry a label: VND 7,419,000 provisional, VND 10,560,034 projected, VND 85,128 on an assumed card rail (Proposal §3; BRD BR-12).\n\n"
- "Screen to capture: the Merchant home for MCH-018 (Architecture §8.3, screen 2): \"what you earned, what you received\" and the three piles: arrived and matched, on the way and not a loss, needs action (owed to you, held for customers). The rule engine is built; this screen is not yet.")
+ "Screen to capture: the Merchant home for MCH-018 (Architecture §8.3, screen 2): \"what you earned, what you received\" and the three piles: arrived and matched, on the way and not a loss, needs action (owed to you, held for customers). No capture exists yet.")
 placeholder(s, MX, TOP, 5.4, 4.6, "Merchant home for one merchant, showing what was earned and what was received, and three piles: arrived and matched, on the way and not a loss, needs action")
 r1 = [["Of 2,400 orders", "Count"], ["Matched, no difference", "1,813"], ["Waiting inside the payout window (not a loss)", "220"],
       ["Exceptions", "367"], ["Loss, excess, bookkeeping", "181, 30, 156"]]
@@ -261,30 +262,29 @@ simple(s, 6.4, y3, 6.33, 6.75 - y3,
 
 # ---------------------------------------------------------------- slide 4
 s = base("Rules compute, an AI agent investigates, a checker screens what the agent writes, and a named person approves every action.",
- "Sources: Proposal §2, §7, §9, §11; Architecture §4.7; Note 10; README status table (the agent and its checker are still to build as of 16 December 2026).",
+ "Sources: Proposal §2, §7, §9, §11; Architecture §4.7; Agent evaluation (docs/generated/agent-eval.md).",
  "Message: the AI proposes and explains, only people approve, and the product itself moves no money and posts nothing.\n\n"
- "The rule engine computes every amount and date. The agent is designed to investigate each exception with read-only tools (6 tools, one merchant each) and is not told the engine's answer (Proposal §7, §11).\n\n"
- "The two readings are to be compared. Agreement means the evidence has been read twice; a disagreement, an undecided agent or conflicting evidence goes to a person. Planned on all 367 exceptions, agreement to be reported per cause; no model has been run on these cases yet (Proposal §7; Note 10).\n\n"
+ "The rule engine computes every amount and date. The agent investigates each exception with read-only tools (6 tools, one merchant each) and is not told the engine's answer (Proposal §7, §11).\n\n"
+ "The two readings are compared. Agreement means the evidence has been read twice; a disagreement, an undecided agent or conflicting evidence goes to a person. Agreement is with the rule engine, not accuracy against an outside truth. First answer on the small model: 335 of 360 agree (93.06%, 95% interval 89.95% to 95.25%). Latest answer, after at most one run on the stronger model: 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%), the rules' on 34 (Agent evaluation; Proposal §7).\n\n"
  "The checker rejects agent text that contains a typed figure, cites a record it was not given or another merchant's record, calls waiting money a loss, proposes an action not allowed for the cause, or contains buyer data; the engine's finding then stands with a \"rules only\" draft (11 checker rules; Proposal §7; Architecture §4.7).\n\n"
  "Every action has a named approver; a second, different person approves anything above VND 1,000,000 or any change to the books. The product sends and posts nothing (Proposal §2, §9).\n\n"
- "Diagram: where the AI acts (violet), where a person approves, decides or consents (brown), and the wait path that proposes nothing.\n\n"
- "Status: the rule engine and the workflow store are built; the investigation agent and its checker are still to build.")
+ "Diagram: where the AI acts (violet), where a person approves, decides or consents (brown), and the wait path that proposes nothing.")
 picture(s, "to-be-flow-slide.png", MX, TOP + 0.1, 8.6, "The to-be flow: where the AI acts, where a person approves, and the wait path that proposes nothing")
 column(s, 9.5, TOP, 3.23, 4.7, [
- ("6 tools", "read-only, one merchant each, for the agent"),
- ("11 rules", "in the checker that screens what the agent writes"),
+ ("6 tools, 11 rules", "for the agent, read-only and one merchant each, and the checker rules that screen what it writes"),
+ ("335 of 360", "first answers on the small model agree with the rules (93.06%); 367 of 367 after at most one run on the stronger model"),
+ ("333 of 367", "cases show the agent's own answer (90.74%), the rules' on 34"),
  ("VND 1,000,000", "above this, or for any change to the books, a second approver"),
- ("367", "exceptions to be read twice, by the rules and by the agent; not yet run"),
-], status="Status: rules built; agent and checker in progress.")
+], status="Agreement is with the rule engine, not accuracy against an outside truth.")
 
 # ---------------------------------------------------------------- slide 5
 s = base("The four demonstration situations cover every kind of difference, including money the product leaves alone and a claim it stops.",
- "Sources: Proposal §6; BRD §1.4; README status table (the investigation agent and the case screen are still to build as of 16 December 2026).",
+ "Sources: Proposal §6; BRD §1.4.",
  "Message: the product shows money in transit as waiting, never as a loss, and it stops a wrong claim against a provider.\n\n"
  "Loss: ORD-00047 (MCH-018). COD collected by the carrier on 3 September, expected 14 September, still unpaid; a claim of VND 418,460 after the carrier fee.\n\n"
  "Excess: ORD-00373 (MCH-011). Two charges three minutes apart; the customer is owed VND 931,000 and the merchant holds VND 922,807 too much. The refund goes to the top of the queue, with two approvers because the books change.\n\n"
  "Delay: ORD-02186 (MCH-018). COD in transit, expected 2 December with grace to 3 December; the product says to do nothing and look again after 3 December. Without the one-day grace, 75 waiting orders (VND 35,923,664) would be flagged wrongly.\n\n"
- "Bookkeeping: ORD-02095 (MCH-030, a household business). MoMo charged the correct new rate (VND 25,170) and the books kept the old one (VND 18,458), leaving VND 6,712 open; the agent is designed to conclude \"correct the books, do not claim\".\n\n"
+ "Bookkeeping: ORD-02095 (MCH-030, a household business). MoMo charged the correct new rate (VND 25,170) and the books kept the old one (VND 18,458), leaving VND 6,712 open; the agent concludes \"correct the books, do not claim\".\n\n"
  "Edge case: ORD-01482 and ORD-01483. One payment of VND 1,918,000; the gateway and the payer's name point at different orders, so the case goes to a person and no customer is contacted.\n\n"
  "Screen to capture: the Case screen for ORD-02095 (Architecture §8.3, screen 4), Investigation tab: the two competing explanations (provider overcharged; books out of date), the contract row checked by date, and the conclusion.")
 rows = [["Situation", "Order", "What the product does"],
@@ -295,121 +295,119 @@ rows = [["Situation", "Order", "What the product does"],
  ["Edge case", "ORD-01482, -01483", "One payment of VND 1,918,000, two orders: goes to a person, no customer contacted"]]
 _, h = table(s, MX, TOP, [1.5, 1.7, 4.6], rows, "Demonstration situations table", aligns=["l", "l", "l"])
 placeholder(s, 8.7, TOP, 4.03, 4.3, "Case screen for one bookkeeping difference, showing the two competing explanations, the contract row checked by date, and the conclusion")
-simple(s, 8.7, TOP + 4.4, 4.03, 0.3, "Status: rules built; agent in progress.", 12, GREY, name="Status")
 checks.append((cur_slide[0], "Demonstration table height", round(h, 2), 4.75))
 
 # ---------------------------------------------------------------- slide 6
-s = base("The AI works only where judgement is needed, which puts its estimated cost at about VND 54,000 per merchant a year in the base case.",
- "Sources: Proposal §7, §12; Note 10 (I1, I2, I4, I5); Model, OpEx. Estimates: no model has been run on these cases yet. Base case: VND 1.2bn revenue, 5% exception rate, USD 1 = VND 26,000.",
+s = base("The AI works only where judgement is needed: at the cost measured per exception, about VND 72,000 per merchant a year in the base case.",
+ "Sources: Agent evaluation (\"Tiers\", \"Cost, tokens and time\"); Proposal §7, §12; Note 10 (I1, I4, I5); BRD §7.4; Model, OpEx. Base case: VND 1.2bn revenue, 5% exception rate, USD 1 = VND 26,000.",
  "Message: the AI is placed where a person would weigh evidence, and its running cost fits a product sold to small businesses.\n\n"
  "Rules settle clean and waiting orders with no model at all: 2,033 of 2,400 orders (85%) (Note 10, I1; Proposal §7).\n\n"
- "Routine exceptions go to the smallest model (claude-haiku-5-5, 318 of 367 exceptions, 87%); exceptions a rule marks as hard, and routine ones that fail a check, go to the strongest (claude-opus-5-5, about 22% with re-runs) (Proposal §7; Note 10, I2).\n\n"
- "Cost per exception falls to about a quarter of running the strongest model on everything: USD 0.022 against USD 0.090 (Note 10, I4).\n\n"
- "Per merchant a year in the base case, the AI costs VND 54,000 of the VND 200,000 the business case allows for model usage, onboarding and support; running the strongest model on everything would cost VND 244,000 and exceed it (Proposal §7, §12; Model, OpEx).\n\n"
- "These are estimates: \"No model has been run on these cases yet\"; token counts are replaced by measured figures after a first trial run (a 20-case trial per tier; Note 10).")
-chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, MX, TOP, 6.9, 4.7, ["All on the strongest model", "Routed: smallest and strongest (chosen)", "Routed with the middle model", "All on the smallest model"],
- [("AI cost per merchant a year", (244, 54, 30, 6))], "AI cost per merchant a year, base case (VND thousand, estimated)", ['#,##0'], [LIGHT], legend=False, name="AI cost by design chart", gap=50)
+ "Every exception starts on the smallest model (claude-haiku-5-5, all 367 exceptions); it is run once more on the strongest when the model refuses, the answer does not fit the schema or is rejected by the checker, or it agrees only in part with the rules, disagrees or gives no opinion (claude-opus-5-5, 140 of them: 38.15%, against the 22% planned) (Agent evaluation, \"Tiers\"; Proposal §7).\n\n"
+ "Cost per exception, measured over the 367 exceptions: USD 0.0293, against USD 0.022 estimated and USD 0.090 for the strongest model alone (Agent evaluation, \"Cost, tokens and time\"; Proposal §7; Note 10, I4).\n\n"
+ "Per merchant a year in the base case, the AI costs about VND 72,000, projected from the measured cost per exception over an assumed 94 exceptions a year (the model keeps the estimate of VND 54,000) of the VND 200,000 the business case allows for variable cost; running the strongest model on everything would cost VND 244,000 and exceed it (BRD §7.4; Proposal §7, §12; Model, OpEx).\n\n"
+ "The cost is measured on the data package, which was built to contain exceptions; one pass of 367 cases cost USD 10.75. The comparison of models was not run (Agent evaluation; BRD §7.4).")
+chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, MX, TOP, 6.9, 4.7, ["All on the strongest model", "Routed design (estimate)", "Built product (measured cost per exception)", "Routed with the middle model", "All on the smallest model"],
+ [("AI cost per merchant a year", (244, 54, 72, 30, 6))], "AI cost per merchant a year, base case (VND thousand)", ['#,##0'], [LIGHT], legend=False, name="AI cost by design chart", gap=50)
 ser = prs.slides[-1].shapes[-1].chart.plots[0].series[0]
-pt = ser.points[1]; pt.format.fill.solid(); pt.format.fill.fore_color.rgb = ACC
-pt0 = ser.points[0]; pt0.format.fill.solid(); pt0.format.fill.fore_color.rgb = RGBColor(0x9A, 0xA1, 0xAB)
-for i in (2, 3):
+for i in (0, 1, 3, 4):
     p_ = ser.points[i]; p_.format.fill.solid(); p_.format.fill.fore_color.rgb = RGBColor(0x9A, 0xA1, 0xAB)
+pt = ser.points[2]; pt.format.fill.solid(); pt.format.fill.fore_color.rgb = ACC
 column(s, 8.0, TOP, 4.73, 4.7, [
  ("2,033 of 2,400", "orders (85%) are settled by rules with no model"),
- ("87% / about 22%", "of exceptions go to the smallest / the strongest model"),
- ("USD 0.022", "per exception, against USD 0.090 on the strongest model alone"),
- ("VND 54,000", "of the VND 200,000 a year allowed per merchant; the strongest model alone would cost VND 244,000"),
-], status="Estimates: no model has been run on these cases yet; a 20-case trial per tier will replace them.")
+ ("140 of 367", "exceptions run again on the strongest model (38.15%, against the 22% planned)"),
+ ("USD 0.0293", "per exception, measured; estimated USD 0.022; USD 0.090 on the strongest model alone"),
+ ("about VND 72,000", "of the VND 200,000 a year allowed per merchant, projected from the measured cost over an assumed 94 exceptions a year; the strongest model alone would cost VND 244,000"),
+], status="Measured on the data package, built to contain exceptions: one pass of 367 cases cost USD 10.75. The comparison of models was not run.")
 
 # ---------------------------------------------------------------- slide 7
-s = base("The architecture keeps each merchant's data apart, masks buyer data before any model sees it, and still runs when the model does not.",
+s = base("The architecture keeps each merchant's data apart, loads no buyer personal data, and still runs when the model does not.",
  "Sources: Proposal §3, §4, §7, §9, §11; Architecture §8.1; BRD A-12. Law 91/2025/QH15 as read by the team; real use also needs a data agreement.",
  "Message: the safeguards the case requires are part of how the product is put together, and the product works without the model.\n\n"
  "Every stage, tool and API route receives a scope for exactly one merchant; a tool asked for something outside it answers \"not found\", the same as something that does not exist; the API answers 403 for another merchant's data and 404 for another merchant's order. There are 40 merchants in the data package, each seen only through its own scope.\n\n"
- "Names, phone numbers, addresses and free-text fields are masked in every prompt, log and screen, with no unmask switch. This is our answer to the Personal Data Protection Law (Law 91/2025/QH15, in force 1 January 2026) on our reading; real use also needs a data agreement (BRD A-12).\n\n"
+ "Names, phone numbers, addresses and free-text fields are not loaded, so they are in no prompt, log or screen, and there is nothing to unmask. This is our answer to the Personal Data Protection Law (Law 91/2025/QH15, in force 1 January 2026) on our reading; real use also needs a data agreement (BRD A-12).\n\n"
  "The agent writes references to record fields, never digits; the product fills in the engine's values, and the checker rejects any text with a typed number. This is a design rule.\n\n"
  "Without the model the whole journey runs in a labelled rules-only mode, and a judge needs no database server, no Docker and no API key to see it: 3 commands to set up (Proposal §7, §11).\n\n"
  "Diagram: the modules and the direction of their dependencies, the agent reaching the model only through read-only tools scoped to one merchant, what the model sees and never sees, and the workflow module as the only writer.")
 picture(s, "system-overview-slide.png", MX, TOP + 0.1, 8.6, "System overview: modules, the read-only scoped tools between the agent and the model, and the workflow module as the only writer")
 column(s, 9.5, TOP, 3.23, 4.7, [
  ("40 merchants,", "each seen only through its own scope: 403 for another's data, 404 for another's order"),
- ("Law 91/2025/QH15", "in force 1 Jan 2026: buyer data masked before any model"),
+ ("Law 91/2025/QH15", "in force 1 Jan 2026: buyer personal data never loaded, so no model sees it"),
  ("No typed numbers:", "the agent cites fields, the engine supplies values"),
  ("3 commands", "to run it, with no Docker or API key; works without the model"),
 ])
 
 # ---------------------------------------------------------------- slide 8
 s = base("For VPBank, the product is a way to win merchants: it shows what each channel really costs and recommends VPBank only where its published fees support it.",
- "Sources: Proposal §4, §5, §10; BRD §1.3, §1.8 (M19, M21, M22, M46, M50, M56), R-42, A-01 to A-03; vpbank-terms.csv. README: the channel recommendation is still to build.",
+ "Sources: Proposal §4, §5, §10; BRD §1.3, §1.8 (M19, M21, M22, M46, M50, M56), R-41, R-42, A-01 to A-03; Figures §9 (verdicts); backend/tests/data_expectations.toml [recommendation] and core/recommend.py (VPBank blocks); vpbank-terms.csv.",
  "Message: the VPBank alternative uses real, dated fees and says plainly where VPBank is not the better choice.\n\n"
  "VPBank's acceptance fees are public and dated (schedule effective 1 August 2026): VietQR Pay 0.3% excl. VAT; EcomPay domestic debit 0.7% plus VND 1,500, excl. VAT. The sandbox contracts' fees never stand in for VPBank's. VPBank does not publish its settlement times, any reconciliation file, or whether a QR carries an order reference that comes back in a statement or file; these are assumptions (3 of 20 terms) and never move VPBank up the ranking. Its QR Payment page does say dynamic QR can be made on NEOBiz.\n\n"
  "For MCH-018, a VND 436,000 order paid by COD costs the carrier fee (VND 17,540) and is out of the merchant's hands for at least seven business days; the same order by VietQR Pay would cost VND 1,308. Two of its COD orders are overdue, with VND 1,161,970 at stake.\n\n"
  "The comparison is honest: on VietQR, VPBank is not cheaper than the merchant's current provider (0%, a sandbox contract, synthetic, against 0.3% excl. VAT); EcomPay is cheaper only above a break-even of about VND 142,000 per order and only if the cards are domestic debit, which is an assumption.\n\n"
- "Banks already advertise reconciliation of the money that passes through their own accounts: OCB, and VPBank itself in Shop Thinh Vuong Pro and on its QR Payment page; MB targets multi-channel sellers by name (over 1.5 million multi-channel business customers, by its own claim), without a named reconciliation feature. What the product adds, on the BRD's inference, is the money of the other channels and the reason for each difference.\n\n"
+ "What is built: the rules give one verdict per listed channel, with the rule behind it and the VPBank block; an agent-written recommendation is not built. Over the 40 merchants, the VPBank block shows VPBank cheaper in 2 cases and dearer in 45, and leaves 248 unranked: the VPBank service is not a direct match, not every order could be priced, a term is an assumption, or the volume is low. Of 99 channels: keep 66, change provider 20, add 11, drop 2; a separate business account is advised to 4 merchants; 295 VPBank blocks (verdicts: Figures, section 9; VPBank blocks: backend/tests/data_expectations.toml, [recommendation], computed by backend/src/mra/core/recommend.py; BRD R-41).\n\n"
+ "Banks already advertise reconciliation of the money that passes through their own accounts: OCB, and VPBank itself in Shop Thịnh Vượng Pro and on its QR Payment page; MB targets multi-channel sellers by name (over 1.5 million multi-channel business customers, by its own claim), without a named reconciliation feature. What the product adds, on the BRD's inference, is the money of the other channels and the reason for each difference.\n\n"
  "The bank sees a payout when it lands, but not the orders behind it, nor the money while a carrier, e-wallet or marketplace holds it (the BRD's inference). So the product is pitched as a way to win merchants: moving what can move from COD to QR brings collections onto rails the bank can see, which matches VPBank's 2026 pillar of a modern merchant ecosystem and acquiring services. VPBank has about 200,000 SME customers.\n\n"
- "Screen to capture: the Channel advice screen for MCH-018 (Architecture §8.3, screen 8): the verdict per channel, the re-pricing figures and the VPBank block with its \"published\" and \"assumption\" badges. The channel recommendation is still to build.")
+ "Screen to capture: the Channel advice screen for MCH-018 (Architecture §8.3, screen 8): the verdict per channel, the re-pricing figures and the VPBank block with its \"published\" and \"assumption\" badges. No capture exists yet.")
 placeholder(s, MX, TOP, 5.2, 4.2, "Channel advice for one merchant, showing the verdict per channel, the re-pricing figures and the VPBank block with its published and assumption badges")
-simple(s, MX, TOP + 4.3, 5.2, 0.3, "Status: channel advice in progress.", 12, GREY, name="Status")
 rows = [["VND 436,000 order", "Cost"], ["Paid by COD (carrier fee)", "17,540"], ["Paid by VietQR Pay", "1,308"]]
 _, h = table(s, 6.1, TOP, [4.43, 2.2], rows, "Channel cost table")
 column(s, 6.1, TOP + h + 0.1, 6.63, 4.7 - h, [
  ("VND 1,161,970", "at stake in two overdue COD orders of this merchant"),
  ("0.3% excl. VAT", "VietQR Pay, from the schedule effective 1 Aug 2026; 3 of 20 terms are assumptions"),
  ("Not always cheaper:", "on VietQR VPBank costs more than the current provider (0%, sandbox contract); EcomPay wins above about VND 142,000 an order, if the cards are domestic debit"),
+ ("99 channels", "over the 40 merchants: keep 66, change provider 20, add 11, drop 2; VPBank cheaper in 2 cases, dearer in 45, 248 unranked"),
  ("About 200,000", "SME customers; COD moved to QR brings collections onto rails the bank can see"),
 ])
 
 # ---------------------------------------------------------------- slide 9
 s = base("In the base case the bank earns VND 24.3bn over three years against VND 18.0bn of cost, an NPV of VND 3.8bn, and the low case loses money.",
- "Sources: Proposal §12; Model (Summary, OpEx, Assumptions); Case Appendix B; BRD §5.3, §7.3, M21 (N31). Case defaults unchanged. † Model figures, to be frozen 20 Dec.",
+ "Sources: Proposal §12; Model (Summary, OpEx, Assumptions); Case Appendix B; BRD §5.3, §7.3, M21 (N31). Case defaults unchanged.",
  "Message: the case uses the organisers' defaults, and it shows a losing scenario on purpose: \"a business case with no losing scenario is not believable\" (Proposal §12).\n\n"
  "The case's defaults are used unchanged: 3 years after go-live, 12% a year, 1,760 hours per FTE, adoption of 20%, 50% and 80%, 6 hours a week today (Case Appendix B; BRD §5.3; Model, Assumptions).\n\n"
  "Cost, low / base / high: CapEx once VND 3.0bn, 3.0bn, 3.5bn; fixed OpEx VND 2.4bn, 3.0bn, 4.0bn a year; variable cost over three years VND 1.875bn, 6.0bn, 18.975bn; total over three years VND 12.075bn, 18.0bn, 34.475bn.\n\n"
  "The base variable cost of VND 200,000 per merchant a year is split, not increased: VND 54,000 for AI model usage and VND 146,000 for onboarding and support. In the high case the support stays at the base VND 146,000, so the AI usage of VND 107,000 and support make VND 253,000: no economy of scale is claimed. Every other input is labelled an assumption, with its reason on the Assumptions sheet of the model.\n\n"
  "Bank income over three years from QR fees and balances: VND 1.8bn, 24.3bn, 148.5bn, with additional deposits in year 3 of VND 20bn, 240bn, 1,200bn. QR fees are VND 10.8bn of the base 24.3bn (44%), and the model leaves out VPBank's 2026 \"Zero Fee\" programme for merchants registering for QR Payment.\n\n"
- "Return for the bank, low / base / high: ROI -85%, +35%, +331%; NPV -VND 8.8bn, +3.8bn, +85.9bn.\n\n"
- "STATUS OF THE FIGURES: every model figure on this slide waits for the figures freeze on 20 December; the assumptions behind the model were settled on 17 December, and the product role confirms them by 19 December. Only the case defaults and the VietQR Pay fee of 0.3% are published or given values.")
+ "Return for the bank, low / base / high: ROI -85%, +35%, +331%; NPV -VND 8.8bn, +3.8bn, +85.9bn.")
 rows = [["VND bn", "Low", "Base", "High"],
- ["CapEx, once †", "3.0", "3.0", "3.5"],
- ["Fixed OpEx a year †", "2.4", "3.0", "4.0"],
- ["Variable cost, 3 years †", "1.875", "6.0", "18.975"],
- ["Total cost, 3 years †", "12.075", "18.0", "34.475"],
- ["Bank income, 3 years †", "1.8", "24.3", "148.5"],
- ["Deposits added, year 3 †", "20", "240", "1,200"],
- ["ROI †", "-85%", "+35%", "+331%"],
- ["NPV at 12% †", "-8.8", "+3.8", "+85.9"]]
+ ["CapEx, once", "3.0", "3.0", "3.5"],
+ ["Fixed OpEx a year", "2.4", "3.0", "4.0"],
+ ["Variable cost, 3 years", "1.875", "6.0", "18.975"],
+ ["Total cost, 3 years", "12.075", "18.0", "34.475"],
+ ["Bank income, 3 years", "1.8", "24.3", "148.5"],
+ ["Deposits added, year 3", "20", "240", "1,200"],
+ ["ROI", "-85%", "+35%", "+331%"],
+ ["NPV at 12%", "-8.8", "+3.8", "+85.9"]]
 rows = [[c.replace("-", "−") if (ri > 0 and ci > 0) else c for ci, c in enumerate(r)] for ri, r in enumerate(rows)]
 _, h = table(s, MX, TOP, [3.1, 1.2, 1.2, 1.2], rows, "Business case table")
 simple(s, MX, TOP + h + 0.1, 6.7, 6.75 - (TOP + h + 0.1),
- "† To be frozen 20 Dec. Case defaults unchanged: 3 years, 12% a year, adoption 20%, 50%, 80%. QR fees are VND 10.8bn of the base income; VPBank's 2026 \"Zero Fee\" programme is left out.",
+ "Case defaults unchanged: 3 years, 12% a year, adoption 20%, 50%, 80%. QR fees are VND 10.8bn of the base income; VPBank's 2026 \"Zero Fee\" programme is left out.",
  BODY_PT, GREY, name="Table note")
 chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 7.6, TOP, 5.13, 4.7, ["Low\nNPV −8.8", "Base\nNPV +3.8", "High\nNPV +85.9"],
  [("Cost", (12.075, 18.0, 34.475)), ("Bank income", (1.8, 24.3, 148.5))],
- "Cost and bank income over 3 years, VND bn, NPV in VND bn (to be frozen 20 Dec)", ['#,##0.0#', '#,##0.0#'], [RGBColor(0x9A, 0xA1, 0xAB), ACC], name="Cost and income chart")
+ "Cost and bank income over 3 years, VND bn, NPV in VND bn", ['#,##0.0#', '#,##0.0#'], [RGBColor(0x9A, 0xA1, 0xAB), ACC], name="Cost and income chart")
 
 # ---------------------------------------------------------------- slide 10
-s = base("In the base case, merchants gain about seven times what the bank earns, after the QR fee they pay, so the product makes sense as a free service that brings collections to the bank.",
- "Sources: Proposal §12; Model (Summary; Cash flow and metrics); BRD §7.3, §1.8, M24. † Model figures, to be frozen 20 Dec.",
+s = base("Most of the value goes to merchants as time, about 185 hours a year each, so the bank offers the product free and earns only if collections move to VPBank.",
+ "Sources: Proposal §12; Model (Summary; Cash flow and metrics; Assumptions S8, S18); financial-model.md \"Sensitivity\"; BRD §7.3, §1.8, M24.",
  "Message: the merchant gains far more than the bank earns, which makes the product a reason for merchants to bring their collections to VPBank.\n\n"
  "Value to merchants over three years, from hours saved and revenue recovered, less the QR fee they pay on moved collections, low / base / high: VND 26bn, 174bn, 782bn (QR fee paid: VND 1.35bn, 21.6bn, 162bn). Hours saved per merchant a year, over 44 working weeks (the year behind the case's 1,760 hours per FTE): 132, 185, 211; in year 3 as full-time staff: 300, 1,680, 4,800 FTEs.\n\n"
  "In the base case the value to merchants is about seven times the bank's income (7.15 in the base case; 14.5 in the low, 5.3 in the high), after the whole QR fee (0.3%, excluding VAT) they pay on moved collections; the fees they would stop paying on their current channels are not added back, because no dated source gives them.\n\n"
- "The bank's income counts only QR fees and balances; lower churn, lower cost to serve and lending on verified revenue are not counted (3 sources of value left out).\n\n"
- "The inputs rest on assumptions, and the BRD says so: the target base (20,000 merchants in the base case) is \"an assumption about reach, not a measured segment\", and the research found no public count of merchants using VPBank's acceptance services; no Vietnamese leakage figure exists; an hour is valued at the minimum wage (VND 25,500), a floor (BRD §7.3; §1.8, M24).\n\n"
- "STATUS OF THE FIGURES: all model figures on this slide wait for the figures freeze on 20 December; the assumptions behind the model were settled on 17 December, and the product role confirms them by 19 December.")
+ "The bank's income counts only QR fees and balances, and both come from collections moved to VPBank: the balance is derived from them, so with nothing moved the bank earns nothing. Lower churn, lower cost to serve and lending on verified revenue are not counted (3 sources of value left out) (Model, Assumptions S8, S18).\n\n"
+ "The base NPV depends on merchants acting on the advice: with half of them consenting, it is about -VND 5.5bn; with a revenue 20% lower, about +VND 0.07bn; with no margin on balances, about -VND 6.5bn, each with one input changed (docs/business/financial-model.md, \"Sensitivity\").\n\n"
+ "The inputs rest on assumptions, and the BRD says so: the target base (20,000 merchants in the base case) is \"an assumption about reach, not a measured segment\", and the research found no public count of merchants using VPBank's acceptance services; no Vietnamese leakage figure exists; an hour is valued at the minimum wage (VND 25,500), a floor (BRD §7.3; §1.8, M24).")
 rows = [["Over 3 years", "Low", "Base", "High"],
- ["Value to merchants, net, VND bn †", "26", "174", "782"],
- ["QR fee merchants pay, VND bn †", "1.35", "21.6", "162"],
- ["Bank income, VND bn †", "1.8", "24.3", "148.5"],
- ["Value (net) per VND of bank income †", "14.5", "7.15", "5.3"],
- ["Hours saved per merchant a year †", "132", "185", "211"],
- ["Year-3 hours as full-time staff †", "300", "1,680", "4,800"]]
+ ["Value to merchants, net, VND bn", "26", "174", "782"],
+ ["QR fee merchants pay, VND bn", "1.35", "21.6", "162"],
+ ["Bank income, VND bn", "1.8", "24.3", "148.5"],
+ ["Value (net) per VND of bank income", "14.5", "7.15", "5.3"],
+ ["Hours saved per merchant a year", "132", "185", "211"],
+ ["Year-3 hours as full-time staff", "300", "1,680", "4,800"]]
 _, h = table(s, MX, TOP, [3.9, 0.9, 0.9, 1.0], rows, "Merchant value table")
 simple(s, MX, TOP + h + 0.1, 6.6, 6.75 - (TOP + h + 0.1),
- "† To be frozen 20 Dec. Base case: 20,000 merchants; an hour valued at VND 25,500, a floor. Hours use 44 working weeks a year. The 0.3% QR fee (excl. VAT) is deducted; fees merchants stop paying elsewhere are not added back. Not counted: lower churn, lower cost to serve, lending on verified revenue.",
- BODY_PT, GREY, name="Table note")
+ "Base case: 20,000 merchants; an hour valued at VND 25,500, a floor. Hours use 44 working weeks a year. The 0.3% QR fee (excl. VAT) is deducted; fees merchants stop paying elsewhere are not added back. The bank earns only on collections moved to VPBank. Base NPV with one input changed: half the merchants consenting about −VND 5.5bn; revenue 20% lower about +VND 0.07bn; no margin on balances about −VND 6.5bn.",
+ 12, GREY, name="Table note")
 ch = chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 7.6, TOP, 5.13, 4.7, ["Low", "Base", "High"],
  [("Value to merchants, net", (26, 174, 782)), ("Bank income", (1.8, 24.3, 148.5))],
- "Value to merchants (net of QR fee) and bank income over 3 years, VND bn (to be frozen 20 Dec)", ['#,##0', '#,##0.0'], [ACC, RGBColor(0x9A, 0xA1, 0xAB)], name="Merchant value and income chart")
+ "Value to merchants (net of QR fee) and bank income over 3 years, VND bn", ['#,##0','#,##0.0'], [ACC, RGBColor(0x9A, 0xA1, 0xAB)], name="Merchant value and income chart")
 
 cp = prs.core_properties
 cp.author = cp.last_modified_by = "REVIA team"

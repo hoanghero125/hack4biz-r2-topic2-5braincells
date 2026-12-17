@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1100" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq3-title sq3-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1100">
   <title id="sq3-title">Sequence, panel 3 of 3: approving and exporting</title>
-  <desc id="sq3-desc">A named person approves or rejects the stored proposal; above VND 1,000,000 or for a change to the books a second, different named person approves; the accountant exports the document; the workflow store records each decision and the export, and nothing leaves the product.</desc>
+  <desc id="sq3-desc">A named person approves or rejects the stored proposal; the API compares the finding with the rules now and refuses a changed one, or a held one; above VND 1,000,000 or for a change to the books a second, different named person approves; a named approver exports the document; the workflow store records each decision and the export, and nothing leaves the product.</desc>
   <defs>
     
     
   </defs>
   <rect width="1600" height="1100" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
   <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 3 of 3: approving and exporting</text>
-  <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Starts from a stored proposal: created by the batch run on agreement (panel 1), or after a determination (panel 2).</text>
+  <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Starts from a stored proposal: the rules' plan and draft, stored by mra proposals create, or after a determination (panel 2).</text>
 
   <!-- lifelines: user 228, web app 608, API 988, workflow 1368 -->
   <line x1="228" y1="176" x2="228" y2="916" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
@@ -25,6 +25,10 @@
   <text x="332" y="202" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="332" y="202" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approve, or reject with</tspan><tspan x="332" y="220" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a reason</tspan></text>
   <path id="sq3-n2" d="M 608 276 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,272.00 988.00,276.00 978.00,280.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="620" y="264" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST approval</text>
+  <g transform="translate(620,292)">
+    <rect width="350" height="96" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="12" y="24" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="24" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Compares the finding with the rules now:</tspan><tspan x="12" y="43" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a changed one is refused (409 STALE_FINDING);</tspan><tspan x="12" y="62" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a held proposal answers</tspan><tspan x="12" y="81" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">409 DETERMINATION_REQUIRED</tspan></text>
+  </g>
   <path id="sq3-n3" d="M 988 332 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,328.00 1368.00,332.00 1358.00,336.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="1000" y="302" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1000" y="302" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">One decision per person;</tspan><tspan x="1000" y="320" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">APPROVAL_GRANTED or APPROVAL_REJECTED</tspan></text>
   <path id="sq3-n4" d="M 1368 380 H 989" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="998.00,384.00 988.00,380.00 998.00,376.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
