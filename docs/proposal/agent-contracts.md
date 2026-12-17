@@ -62,8 +62,8 @@ Other jobs:
 | Model turns | 8 | Status `FAILED`, class `BUDGET` |
 | Tool calls | 12 | Same |
 | Wall clock | 300 seconds | Status `FAILED`, class `TIMEOUT` |
-| Size of one tool result | 20 records for a search, one order for a dossier | `LIMIT_EXCEEDED` returned to the model |
-| Retry on `max_tokens` | Once, with `max_tokens` doubled | Then `FAILED`, class `TRUNCATED` |
+| Size of one tool result | 20 records for a search or a list of bank lines, one order for a dossier; a cash day lists its orders only up to 20 | `LIMIT_EXCEEDED` returned to the model |
+| Retry on `max_tokens` | Once, with `max_tokens` doubled, cut to what the output ceiling of the investigation leaves; no retry if that is less than the first limit | Then `FAILED`, class `TRUNCATED`, or `BUDGET` when no retry fits |
 
 ## 3. Tools
 
@@ -99,7 +99,7 @@ All tools are read-only and are built per investigation as closures over one mer
   },
   {
     "name": "get_journal",
-    "description": "Return the journal lines the merchant posted for this order: account code, account name, debit, credit. Call this to see exactly which booking is missing or differs from the payout.",
+    "description": "Return the journal lines the merchant posted for this order: account code, the account's role, debit, credit. Call this to see exactly which booking is missing or differs from the payout.",
     "strict": true,
     "input_schema": {
       "type": "object",
@@ -171,7 +171,7 @@ All tools are read-only and are built per investigation as closures over one mer
 }
 ```
 
-Every `(id, field)` pair that leaves a tool is entered in the investigation's fact registry with its value and type (`vnd`, `date`, `datetime`, `int`, `bps`, `code`, `bool`, `id`). A reference in the agent's text is `{{id.field}}`, or `{{id}}` for the record itself. The order identifiers in the example are illustrative; none is fixed in the code or the prompt.
+Every `(id, field)` pair that leaves a tool is entered in the investigation's fact registry with its value and type (`vnd`, `date`, `datetime`, `int`, `bps`, `code`, `bool`, `id`). A reference in the agent's text is `{{id.field}}`, or `{{id}}` for the record itself. A record may also carry `labels` (field to label codes, such as `ASSUMED_CARD_RAIL`) and `withheld` (fields whose loaded value is not one plain token, returned as null); neither is a field. A loaded record carries only fields that are the same whichever order is asked about; a value relative to one order, such as which payments are linked to it or a contract row's prices for it, is a computed block whose id names the order. The order identifiers in the example are illustrative; none is fixed in the code or the prompt.
 
 Errors are returned as a tool result with `is_error: true`:
 
@@ -185,11 +185,10 @@ Codes: `NOT_FOUND` (also for anything outside the merchant), `INVALID_INPUT`, `L
 
 | Block | Fields | Notes |
 |---|---|---|
-| `order` | Channel, order time, fulfilment status, promise and delivery times, cancellation time, GMV, discounts, shipping amounts, seller basis, customer payable, e-invoice status; `buyer_ref` | No name, phone or note |
+| `order` | Channel, order time, fulfilment status, promise and delivery times, cancellation time, GMV, discounts, shipping amounts, seller basis, customer payable, VAT, e-invoice status | No name, phone or note |
 | `order_system_belief` | Payment status, settlement status, amount it says was paid | Labelled as a belief |
-| `payments_by_gateway_reference` | Per payment: provider, method, status, initiated and completed times, amount, fee shown, failure or hold reason code, `payer_ref` | |
+| `payments_by_gateway_reference` | Per payment: provider, method, status, initiated and completed times, amount, fee shown, failure or hold reason code | |
 | `payments_by_order_system_link` | The same for payments the order system attached to this order | When the two lists differ: `link_conflict: true` and `related_order_ids` |
-| `payer_evidence` | `payer_matches_customer_of`: this order, a related order, neither, both, or not available | A comparison made inside the core; no name is returned |
 | `payout_lines` | Per payment: line type, amount, the payout it sits in | Lines are joined by transaction id |
 | `payout` and `bank_line` | Payout date, net, bank reference; the bank line's date and amount | |
 | `receivable` | Invoice amount, VAT, revenue, fee, commission, withholding and shipping booked, bank and cash booked, open receivable, balance on 3387 | |
@@ -292,7 +291,7 @@ References allowed that the model has not seen: `{{finding.exposure_vnd}}`, `{{f
 
 ## 5. System prompt, outline
 
-The file `agent/prompts/investigator.system.md` is the prompt, verbatim. Its version is the first twelve characters of the SHA-256 of the file and is stored on every investigation. The prompt engineering document is generated from this file, the tool definitions, the output schema and the request parameters, and a test fails when the committed document differs.
+The file `agent/prompts/investigator.system.md` is the prompt, with part 4 rendered from the loaded catalogue and part 5 from the policy table. Its version is the first twelve characters of the SHA-256 of the text sent and is carried by every investigation. The prompt engineering document is generated from this file, the tool definitions, the output schema and the request parameters, and a test fails when the committed document differs.
 
 | Part | Content |
 |---|---|
@@ -300,7 +299,7 @@ The file `agent/prompts/investigator.system.md` is the prompt, verbatim. Its ver
 | 2. Method | Start with the dossier. State the explanations that could fit. Test each with a tool where the dossier does not settle it. Say which evidence supports and which contradicts each one. Choose the cause the evidence supports. If the evidence conflicts, do not choose by guessing: say what is true under every remaining explanation and what a person must confirm |
 | 3. Reading money and dates | Every amount and date comes from a tool. Do not add, subtract or count days; the comparisons are computed for you. Money whose cut-off is inside the window is on its way: it is not a loss and nothing is chased |
 | 4. The causes | The 22 entries of the catalogue with their definitions and default actions, in Vietnamese as published, plus `UNDETERMINED` |
-| 5. Action policy | The table in section 4.7 of [`architecture.md`](architecture.md). Customer money comes first. A difference in the books is corrected in the books and is never claimed from a provider. A bank credit with no order reference is applied, never collected again. When two identifiers disagree about which order was paid, nothing is sent to either customer |
+| 5. Action policy | The table in section 4.7 of [`architecture.md`](architecture.md). Customer money comes first. A difference in the books is corrected in the books and is never claimed from a provider. A bank credit with no order reference is applied, never collected again. When two identifiers disagree about which order was paid, nothing is sent to either customer. The recipient named is the first component's |
 | 6. Writing | Vietnamese and English. Plain words first; the owner or finance manager, who approves, must understand the explanation and the summary, and the accountant must be able to check them against the entries. Write no digits: every amount, date, count and identifier is a reference in double braces to a field a tool returned. Do not write a number in words. Do not name a person |
 | 7. Honesty | Use `UNDETERMINED` and low confidence when the evidence does not settle the cause. Never invent a record or a reference |
 | 8. Examples | Three worked investigations from the synthetic test fixture: one overdue carrier remittance, one book difference with the money right, one pair with conflicting identifiers |

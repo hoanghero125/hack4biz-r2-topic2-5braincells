@@ -352,3 +352,233 @@ class RuleParams:
 
 
 DEFAULT_PARAMS = RuleParams()
+
+
+# --- The agent and the checker (design 4.1, 4.7, agent-contracts 1, 2) ---
+
+
+@dataclass(frozen=True, slots=True)
+class AgentParams:
+    """Limits of the investigating agent and the phrase lists of the checker. A separate class so
+    `RuleParams`, and with it the id of a rule run, stay as they are. Integers and strings only."""
+
+    max_model_turns: Param[int] = field(
+        default_factory=lambda: Param(8, Kind.OURS, "agent-contracts 2")
+    )
+    max_tool_calls: Param[int] = field(
+        default_factory=lambda: Param(12, Kind.OURS, "agent-contracts 2")
+    )
+    investigation_seconds: Param[int] = field(
+        default_factory=lambda: Param(
+            300,
+            Kind.OURS,
+            "agent-contracts 2: the wall clock of one investigation; design 4.8 says so",
+        )
+    )
+    request_timeout_seconds: Param[int] = field(
+        default_factory=lambda: Param(180, Kind.OURS, "agent-contracts 1 and design 4.8")
+    )
+    max_tokens_per_request: Param[int] = field(
+        default_factory=lambda: Param(
+            16_000,
+            Kind.OURS,
+            "agent-contracts 1 and design 4.1; doubled once after a truncation (agent-contracts 2)",
+        )
+    )
+    max_output_tokens_per_investigation: Param[int] = field(
+        default_factory=lambda: Param(
+            48_000,
+            Kind.OURS,
+            "The truncated attempt plus one retry at twice the limit (16,000 + 32,000): usage is "
+            "summed over every turn, the truncated one included, so a smaller ceiling would throw "
+            "away a retry that answered; about sixteen times the 3,000 output tokens a case is "
+            "estimated to need (design 4.5), so it stops only a run that does not end; at USD 20 "
+            "per million output tokens on claude-opus-5-5 (design 4.5) it caps one run's output "
+            "at USD 0.96",
+        )
+    )
+    investigation_id_hex_length: Param[int] = field(
+        default_factory=lambda: Param(
+            16,
+            Kind.OURS,
+            "Hex characters of SHA-256 kept in an investigation id: 64 bits, so two different "
+            "inputs of one data set share an id with odds far below one in a billion for the few "
+            "thousand cases a run holds; short enough to read in a log",
+        )
+    )
+    prompt_version_hex_length: Param[int] = field(
+        default_factory=lambda: Param(
+            12,
+            Kind.OURS,
+            'agent-contracts 5: "the first twelve characters of the SHA-256"',
+        )
+    )
+    result_record_limit: Param[int] = field(
+        default_factory=lambda: Param(
+            20,
+            Kind.OURS,
+            "agent-contracts 2 (a search); applied also to unlinked bank lines and to the orders "
+            "listed for a cash day, the other two tools whose result grows with the data",
+        )
+    )
+    agent_text_max_length: Param[int] = field(
+        default_factory=lambda: Param(
+            4_000,
+            Kind.OURS,
+            "Characters per language in one text. agent-contracts 4: an explanation is two or "
+            "three sentences and a draft one letter; the longest stand-in text is far below "
+            "this; caps a hostile or runaway answer",
+        )
+    )
+    list_max_items: Param[int] = field(
+        default_factory=lambda: Param(
+            64,
+            Kind.OURS,
+            "Items per list in a result (hypotheses, evidence references, components, additional "
+            "causes): a hypothesis list is the cause and its near-misses (at most four), there "
+            "are ten components, and one dossier holds far fewer records",
+        )
+    )
+    effort: Param[str] = field(
+        default_factory=lambda: Param("medium", Kind.OURS, "design 4.1 and agent-contracts 1")
+    )
+    # fmt: off
+    loss_words: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "loss", "losses", "lost", "lose", "losing", "overdue", "past due", "unpaid",
+                "never paid", "missing money", "write off", "written off",
+                "bad debt", "chase", "chasing", "file a claim", "make a claim",
+                "mat tien", "bi mat", "da mat", "mat mat", "that thoat", "thua lo", "khoan lo",
+                "bi lo", "qua han", "tre han", "no xau", "khong thu duoc", "khong thu hoi",
+                "doi tien", "doi no", "khieu nai", "truy thu", "xoa no",
+            ),  # fmt: skip
+            Kind.OURS,
+            "design 4.7 C11 and the product limit never to present money still inside its "
+            "settlement window as a loss: words for loss, lateness and chasing, stored folded "
+            "(no diacritics, lower case) and matched as whole phrases on folded text of both "
+            "languages",
+        )
+    )
+    collect_words: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "collect from the customer", "collect from customer", "collect from the buyer",
+                "ask the customer to pay", "ask the buyer to pay", "pay again",
+                "charge the customer", "charge the buyer", "contact the customer",
+                "contact the buyer", "request payment from the customer",
+                "request payment from the buyer", "thu tien khach", "thu tien cua khach",
+                "thu tien tu khach", "thu lai tu khach", "yeu cau khach thanh toan",
+                "de nghi khach thanh toan", "chuyen khoan lai", "thanh toan lai",
+                "lien he khach", "doi khach", "nhac khach",
+            ),  # fmt: skip
+            Kind.OURS,
+            "design 4.7 C11 and C6: words for taking money from the customer, for orders where "
+            "contact is forbidden; stored and matched as loss_words",
+        )
+    )
+    provision_words: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "provision", "provisions", "provisioning", "make a provision",
+                "set aside a provision", "du phong", "lap du phong", "trich lap",
+                "trich lap du phong",
+            ),  # fmt: skip
+            Kind.OURS,
+            "BRD 6.2, last row: the package's chart of accounts has no provision account, so the "
+            "product proposes no provision; design 4.7 C11: a promise of one in free text is "
+            "replaced on every order; stored and matched as loss_words",
+        )
+    )
+    # fmt: on
+    contact_patterns: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (  # applied to folded text with references removed
+                r"(?<![^\s@])[^\s@]+@[^\s@]+\.[^\s@]+",  # an e-mail address
+                r"(?<![\w.])@[a-z0-9_]{2,}",  # an @handle
+                r"(?<![a-z0-9+.-])[a-z][a-z0-9+.-]*://",  # a web address with a scheme
+                r"\bwww\.",  # a web address without one
+                r"<\s*/?\s*[a-z!?]",  # a markup tag
+                r"^\s*(?:[=+@]|-(?=\S))",  # a spreadsheet formula
+                # a host name
+                r"(?<![a-z0-9.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?![a-z0-9-])",
+                r"(?<![:\w])//\S",  # a protocol-relative link
+                r"\bjavascript:",  # a script link
+                r"\bdata:",  # a data link
+                r"\bvbscript:",  # a script link
+                r"\]\s*\(",  # a markdown link
+            ),
+            Kind.OURS,
+            "design 4.7 C8: the only personal or outside values a model can still write once "
+            "digits are stopped by C3; also markup and spreadsheet formulas, which no text of "
+            "ours needs; a dotted host name (labels of letters, digits or hyphens, the last of "
+            "two or more letters, then any character that cannot continue a label, punctuation "
+            "included, or the end) is a link without a scheme, a protocol-relative // and the "
+            "three script schemes are links that run or load without a scheme the first pattern "
+            "would see; a closing square bracket followed by an opening round one is a markdown "
+            "link, whose target a renderer opens whatever it holds, and no text of ours writes "
+            "one; a list dash followed by a space is not a formula; a match may start only where "
+            "a run of characters begins, so the cost of a long text is linear; the host name "
+            "pattern also fires on an abbreviation written with a dot and no space after it "
+            "(TP.HCM), followed by punctuation or not, an accepted false positive",
+        )
+    )
+    typographic_marks: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            ("–", "—", "‘", "’", "“", "”", "…"),
+            Kind.OURS,
+            "design 4.7 C8: the marks a message in either language uses beyond ASCII and the "
+            "Latin letters (the en and em dashes, the four curly quotes and the ellipsis); any "
+            "other character outside the letters, digits, punctuation and spaces a message "
+            "needs fires C8",
+        )
+    )
+    model_prices: Param[tuple[tuple[str, int, int, int], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("claude-haiku-5-5", 10, 50, 1),
+                ("claude-sonnet-5-5", 200, 1000, 10),
+                ("claude-opus-5-5", 400, 2000, 20),
+            ),
+            Kind.OURS,
+            "docs/research/10-model-cost.md, prices per million tokens, written in whole US "
+            "cents so that no float is stored: (model, input, output, cache read); the note "
+            "gives no cache-write price, so a cache write is priced at the input price",
+        )
+    )
+    latin_letter_blocks: Param[tuple[tuple[int, int], ...]] = field(
+        default_factory=lambda: Param(
+            ((0x00C0, 0x024F), (0x1E00, 0x1EFF)),
+            Kind.BINDING,
+            "Unicode: the letters of Latin-1 Supplement from U+00C0, Latin Extended-A, Latin "
+            "Extended-B and Latin Extended Additional, as (first, last) code points; the only "
+            "blocks a non-ASCII letter of a message may come from",
+        )
+    )
+    printable_ascii: Param[tuple[int, int]] = field(
+        default_factory=lambda: Param(
+            (0x20, 0x7E),
+            Kind.BINDING,
+            "ASCII printable characters, from the space (0x20) to the tilde (0x7E), as (first, "
+            "last) code points",
+        )
+    )
+    tokens_per_price_unit: Param[int] = field(
+        default_factory=lambda: Param(
+            1_000_000,
+            Kind.OURS,
+            "docs/research/10-model-cost.md prices per million tokens; the unit the cost note "
+            "chose",
+        )
+    )
+    cents_per_dollar: Param[int] = field(
+        default_factory=lambda: Param(
+            100,
+            Kind.OURS,
+            "The prices are whole US cents (model_prices); a cost in dollars divides by this; "
+            "the unit the cost note chose",
+        )
+    )
+
+
+DEFAULT_AGENT_PARAMS = AgentParams()

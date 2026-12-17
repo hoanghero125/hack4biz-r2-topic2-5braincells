@@ -222,6 +222,6 @@ def test_ac119_no_order_or_merchant_id_of_the_data_is_written_in_product_code() 
     assert not offenders, offenders
 
 
-def test_ac135_this_item_adds_no_agent_guard_or_recommendation_package() -> None:
-    for name in ("agent", "guard", "recommend"):
+def test_ac135_this_item_adds_no_recommendation_package() -> None:
+    for name in ("recommend",):
         assert not (SRC / name).exists(), name

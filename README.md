@@ -104,7 +104,7 @@ npm run setup   # uv sync for the backend, npm ci for the web app
 | Variable | Purpose |
 |---|---|
 | `MRA_DATA_DIR` | The folder of the organisers' data package, the one that holds `data/`, `reference/` and `practice_set/`. Use an absolute path: the tests start the command line from other folders, and a relative path breaks them |
-| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Nothing that exists today uses it |
+| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. One command uses it today, `mra agent smoke`: it investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost. It needs the optional `ai` extra (`uv sync --extra ai` in `backend`). The API and every other command call no model |
 | `MRA_SESSION_SECRET` | Signs the API's sign-in cookie. See [Run the API](#run-the-api) |
 
 To set the data folder for one shell, run this from the repository root:
@@ -236,7 +236,7 @@ For every merchant of the data package it runs the rules and the action policy a
 
 ## Testing
 
-Run the commands under [Checks](#checks). On this tree, without the data package, backend 4280 passed and 306 skipped, front end 323 passed; with it, backend 4586 passed. The skipped tests are those that need the organisers' data, and each skips with a notice.
+Run the commands under [Checks](#checks). On this tree, without the data package, backend 7608 passed and 319 skipped, front end 323 passed; with it, backend 7917 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 **What the suites cover**
 

@@ -9,6 +9,9 @@ dependencies = [
     "pydantic>=2.8,<3",
 ]
 
+[project.optional-dependencies]
+ai = ["anthropic>=1.17,<2"]
+
 [project.scripts]
 mra = "mra.cli:main"
 
@@ -43,3 +46,8 @@ strict = true
 python_version = "3.12"
 mypy_path = "src"
 files = ["src", "tests"]
+
+# The SDK is the optional extra `ai`: the check passes with or without it installed.
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
+ignore_missing_imports = true
