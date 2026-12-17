@@ -12,7 +12,7 @@ Beside this document:
 
 ## 0. Decision in one paragraph, and what this design rests on
 
-A Python core computes, with integer arithmetic and no model, what every order was entitled to and when (Appendix A), ties payments, payouts, bank lines and book entries together, keeps every finding on an order with one primary cause, and sizes the money gap at order level. A Claude agent then investigates each exception blind to the core's verdict, through six read-only tools bound to one merchant, and returns hypotheses, cited evidence and a drafted action in Vietnamese and English. The agent never types a number: every figure in its text is a reference to a record field, and a deterministic checker resolves the references, compares the agent's cause with the core's, and rejects anything outside the action policy. Agreement is shown as confirmation, disagreement and conflicting evidence go to a named person. Actions are proposals only, approved by one or two named people, recorded in an append-only audit trail. A FastAPI service exposes this to a bilingual React front end. With no API key or no network, the same journey runs on deterministic drafts, labelled as such.
+A Python core computes, with integer arithmetic and no model, what every order was entitled to and when (Appendix A), ties payments, payouts, bank lines and book entries together, keeps every finding on an order with one primary cause, and sizes the money gap at order level. A Claude agent then investigates each exception blind to the core's verdict, through six read-only tools bound to one merchant, and returns hypotheses, cited evidence and a drafted action in Vietnamese and English. The agent never types a number: every figure in its text is a reference to a record field, and a deterministic checker resolves the references, compares the agent's cause with the core's, and rejects anything outside the action policy. The agreement between the two readings is computed, stored and shown; it decides only whether a case is run once more on the upper tier and whether the agent's answer is shown. Proposals do not depend on it: they are made from the rules' plan, with the rules' draft, whatever the agent answered, and only a finding that the rules send to a person (conflicting evidence, or a finding the action leaves out) waits for that person's determination. Actions are proposals only, approved by one or two named people, recorded in an append-only audit trail. A FastAPI service exposes this to a bilingual React front end. The agent command refuses to start without an API key; a case with no live answer that can be shown carries a checked rules-only draft, labelled as such, and the proposals, approvals and export work the same without a model.
 
 **Sources, in the order they win:** the organisers' clarifications log (none seen), the case, the data package, then the project's own published documents: the [solution proposal](proposal.md) for product decisions, and the research notes for the evidence behind them. Two research notes shape this design most:
 
@@ -90,23 +90,22 @@ flowchart TB
   api --> proposals
   proposals --> workflow
   proposals --> core
-  api --> agent
-  api --> guard
   api --> core
-  workflow --> guard
-  workflow --> core
   agent --> core
   guard --> core
   guard --> agent
   eval --> agent
   eval --> guard
   eval --> core
+  eval --> workflow
 ```
+
+As built, the API imports `mra.workflow`, `mra.proposals` and `mra.core`, and never `mra.agent` or `mra.guard`; `mra.workflow` imports no other `mra` package. The design of 15 December drew arrows from the API to the agent and the checker and from the workflow store to the checker and the core; they do not exist. The evaluation harness reads the stored runs through the workflow store and calls no model.
 
 | Package | Responsible for | Must not |
 |---|---|---|
 | `mra.core` | Everything that produces a number, a date, a cause or a measure. Pure functions over one merchant's records. Also the action policy, the journal lines of a proposed book correction and the action queue (`core/queue.py`: the entries, their state, level and rank, BRD R-26) | Import any other `mra` package, open a network connection, call a model, or write to disk |
-| `mra.agent` | Talking to Claude: prompts, tool execution, the loop, returning the investigation and its transcript to its caller, the deterministic stand-in used when no model is available | Import `core.classify`, `core.sizing` or anything holding the core's verdict (enforced by a test, section 9). Compute any figure |
+| `mra.agent` | Talking to Claude: prompts, tool execution, the loop, returning the investigation and its transcript to its caller, the deterministic stand-in, which `mra.batch` uses when no live answer can be shown | Import `core.classify`, `core.sizing` or anything holding the core's verdict (enforced by a test, section 9). Compute any figure |
 | `mra.guard` | The deterministic checker between the agent and the user; the agreement computation; rendering of references into formatted values | Call a model, or import from mra.agent anything but the result shape and its types |
 | `mra.workflow` | The only code that writes: state machines for proposals, approvals, determinations and consents; the append-only audit log | Change a finding or a figure |
 | `mra.proposals` | From the action policy's decisions to stored proposals: the plan behind a stored proposal, what a proposal rests on (its snapshot and the snapshot's current hash), and the creation and superseding of a merchant's proposals. Used by the API and by the command `mra proposals create` | Import any `mra` package but `mra.core` and `mra.workflow`; take the data set or a merchant id |
@@ -217,7 +216,7 @@ def record_case(merchant_id: str, new: NewCase, actor: Actor) -> RecordedCase   
 | `proposals` | id, merchant, state, action components (kind, recipient, owner team, amount, changes-books flag), action amount, changes-books flag, required approvals with the rule and its text, finding snapshot and its hash, draft (vi, en), source, investigation id, determination subject, created by and at, exported at | The findings it covers are in `proposal_findings` |
 | `proposal_findings` | proposal, finding id, position | The findings of a proposal in the order given; a row cannot be changed or deleted |
 | `approvals` | proposal, user, display name, role, decision, note, time | Unique on (proposal, user); a row cannot be changed or deleted |
-| `determinations` | merchant, subject, question, answer, user, display name, role, note, time | A person's recorded answer where the evidence conflicts or the agent disagrees; unique on (merchant, subject); a row cannot be changed or deleted |
+| `determinations` | merchant, subject, question, answer, user, display name, role, note, time | A person's recorded answer where the rules send a finding to a person (as designed, also where the agent disagrees; as built, the agent's agreement is not read); unique on (merchant, subject); a row cannot be changed or deleted |
 | `consents` | merchant, purpose, status, user, display name, role, text version, time | Section 5.4; a row cannot be changed or deleted |
 | `investigations` | merchant, investigation id, attempt, order, source, status, failure class, tier, model asked and served, effort, prompt version, input hash, tokens, cost in micro-cents, the checked result and the facts it cites (only when the checker accepted it unchanged), the owner the model named when the checker replaced it, the steps without their messages, started and completed, recorded by and at | One row per attempt; a later run of the same id is a new attempt; a row cannot be changed or deleted |
 | `investigation_cases` | id, merchant, order, run id, decision kind, shown, agreement, escalation reasons, the finding's figures, the shown run, recorded by and at | One row per stored case; a row cannot be changed or deleted |
@@ -234,7 +233,7 @@ One rule carries it: **only the composition root holds the whole dataset; everyt
 2. Every core function takes a scope. There is no function that takes a merchant id and a dataset, so code cannot reach another merchant's rows by passing a different id.
 3. Every row-level route sits under `/api/merchants/{merchantId}/…`. One FastAPI dependency, `get_merchant`, checks that the signed-in user may act for that merchant (any other user, bank staff included, gets `403 FORBIDDEN_MERCHANT`) and returns the merchant's context: the user, the actor the workflow store takes, and the merchant's run. Route handlers have no other way to reach data. An order id that is not in the scope is `404`, whether or not it exists elsewhere.
 4. Agent tools are built per investigation as closures over one scope. No tool has a merchant parameter, so the model cannot name another tenant. The shared, cached part of the prompt (system prompt and tool definitions) contains no merchant data.
-5. Proposals, investigations with their steps, and audit events are stored with their merchant and served only through scoped routes (section 4.5). Application logs carry identifiers, codes and counts, never record payloads, and pass through the masking filter.
+5. Proposals, investigations with their steps, and audit events are stored with their merchant and served only through scoped routes (section 4.5). Application logs carry identifiers, codes and counts, never record payloads. No personal field is loaded, so none can reach a log.
 6. Bank staff are a second kind of principal: they reach a merchant only where that merchant has granted consent (section 5.4). The portfolio over many merchants is cut from the plan.
 
 The test in section 9 walks every JSON payload, tool result and transcript produced for merchant A and fails if any identifier in it belongs to another merchant's partition.
@@ -243,12 +242,12 @@ The test in section 9 walks every JSON payload, tool result and transcript produ
 
 | Rule | Mechanism |
 |---|---|
-| Personal fields never leave the core in clear | A column classification table marks each sensitive column: buyer name, payer name, phone, account number, account name, tax code, e-mail, address, free text. The loader wraps those values in `Sensitive`, whose `str`, `repr` and JSON form are the masked value |
-| The core may compare, not reveal | `Sensitive.matches(other)` compares normalised values (diacritics removed, case folded, spaces collapsed) and returns a boolean. This is how the payer-name evidence on transfers and on mis-linked payments is produced. There is no accessor that returns the clear value to a caller outside `core.privacy` |
+| Personal fields are not loaded | A column classification marks each sensitive column: buyer name, payer name, phone, account number, account name, tax code, e-mail, address, free text. The loader keeps none of their values. Two narrow exceptions: the merchant's own trade name, city and district are loaded as its business identity; and the loader reads a bank line's counterparty and description, and the merchant's bank account name, only to derive a counterparty kind, a provider code and the merchant's own order references found in the description, and keeps no clear value. As designed on 15 December, the loader wrapped these values in a masking type and kept them; as built, they are not loaded, so nothing is masked and nothing needs unmasking |
+| No name is compared | Matching and conflicts use structured keys. A mis-linked payment is a conflict between the gateway reference and the OMS link. The comparison of normalised payer names in the design (`Sensitive.matches`) is not built |
 | The model sees no payer | No tool returns a payer or buyer value, not even a pseudonym: the loader keeps none |
 | Free text from the data package never reaches the model or a screen | `description`, `memo`, `note`, `reason_text`, `latest_note` and `symptom` are exposed only as derived facts, for example "the bank line's text contains the reference of this order: yes". This also removes the route by which text in a transfer memo could instruct the model. A rejection reason typed by a signed-in user is that user's own record, not the package's, and is shown on the History tab (D-35) |
-| A counterparty is shown only when it is a known institution | `counterparty` is shown in clear when it equals a provider code in the contracts or the merchant's own bank; otherwise it is treated as a person and masked |
-| Screens are masked by default with no unmask in the MVP | The video cannot leak what the screen never has |
+| A counterparty is kept as a kind | The loader keeps the counterparty's kind (a provider, the merchant's own bank, the merchant's own account, or other) and the provider code when it is one; never the name |
+| Screens carry no personal field, so there is nothing to unmask | The video cannot leak what the screen never has |
 | The checker scans output | The checker rejects agent text that carries an e-mail address, a handle, a web address or markup (section 4.7, C8) |
 
 ## 3. The pipeline, end to end
@@ -257,8 +256,9 @@ The test in section 9 walks every JSON payload, tool result and transcript produ
 flowchart LR
   L[Load] --> F[Forecast] --> M[Match] --> B[Classify bank lines] --> E[Evidence] --> C[Find causes] --> S[Assess and size]
   S --> A[Analyze measures] --> R2[Channel recommendation]
-  S --> I[Agent investigation] --> K[Checker and agreement] --> P[Proposal] --> AP[Approval] --> AU[(Audit)]
-  K -->|disagree, conflict, reject| H[Human determination] --> P
+  S --> I[Agent investigation] --> K[Checker and agreement, shown with the case]
+  S --> P[Proposal, from the rules' plan] --> AP[Approval] --> AU[(Audit)]
+  S -->|the rules send the finding to a person| H[Human determination] --> P
   R2 --> K
 ```
 
@@ -489,7 +489,7 @@ A routine case is run again on the upper model when its result fails a check: th
 
 The two tiers share one loop, one system prompt, one tool list and one output schema. Each has its own prompt cache, because a cache belongs to a model. The vendor's guidance is to choose a model last and against an evaluation, so the split above is a plan: section 4.10 says what confirms or changes it.
 
-**Why the Messages API with our own loop.** The vendor's default for a new agent is Managed Agents, where Anthropic hosts the loop. It was rejected here: the tools are in-process functions over local data that must stay bound to one merchant; every tool call must be masked, logged in the investigation's trace, and written to the audit trail when the batch run stores it; the product must run the same journey with no network; session history would be retained on the vendor's side until deleted; and the prompt engineering document is checked against the code at the Hackathon, which is simplest when the model, parameters, prompt and loop are plain code in the repository. The SDK's tool runner (beta) was rejected for the same logging and gating reasons; its own documentation recommends the manual loop for them. The Batches API was rejected because one batch request is one model call, so a tool loop would need a batch round per turn and hours of waiting to save about USD 4 on a pass over the exceptions, and it does not accept the fallback parameter.
+**Why the Messages API with our own loop.** The vendor's default for a new agent is Managed Agents, where Anthropic hosts the loop. It was rejected here: the tools are in-process functions over local data that must stay bound to one merchant; every tool call must be logged in the investigation's trace, and written to the audit trail when the batch run stores it; the product must run the same journey with no network; session history would be retained on the vendor's side until deleted; and the prompt engineering document is checked against the code at the Hackathon, which is simplest when the model, parameters, prompt and loop are plain code in the repository. The SDK's tool runner (beta) was rejected for the same logging and gating reasons; its own documentation recommends the manual loop for them. The Batches API was rejected because one batch request is one model call, so a tool loop would need a batch round per turn and hours of waiting to save about USD 4 on a pass over the exceptions, and it does not accept the fallback parameter.
 
 ### 4.2 What the agent is told, and what it is not
 
@@ -510,7 +510,7 @@ All six are read-only, bound to one merchant, take no merchant parameter, and re
 
 | Tool | Input | Returns | Used to test |
 |---|---|---|---|
-| `get_order_dossier` | `order_id` | The order (masked), what the OMS believes, payments by gateway reference and by OMS link with a conflict flag and related orders, payout lines per payment, the payout and its bank line, the receivable row, shipment, refunds, the forecast block with its labels, the comparisons | Every hypothesis starts here |
+| `get_order_dossier` | `order_id` | The order (no personal field), what the OMS believes, payments by gateway reference and by OMS link with a conflict flag and related orders, payout lines per payment, the payout and its bank line, the receivable row, shipment, refunds, the forecast block with its labels, the comparisons | Every hypothesis starts here |
 | `compare_contract_rows` | `order_id` | Every contract row of the order's provider, including superseded rows and both card rails, with the fee and net this order would have under each, which row is in force, and which rows equal the fee charged and the fee booked | Overcharge, outdated fee in the books, card rail |
 | `get_journal` | `order_id` | Journal lines by account with debit and credit, no memo | Which booking is missing or wrong |
 | `list_unlinked_bank_lines` | `date_from`, `date_to`, `direction`, `amount_vnd` or null | Bank lines with no payout link in the window: class, counterparty class, amount, date, derived text facts | Chargeback, unapplied transfer |
@@ -601,17 +601,19 @@ The account's rate limits for the two models are not known yet. The batch run ma
 
 ### 4.6 Agreement with the rule engine
 
-| Outcome | Condition | Shown as | Route |
+The agreement is computed by the guard, stored with the check report, and shown. As built, it decides two things: whether the case runs once more on the upper tier, and whether the agent's answer is shown. It never creates a proposal and never sends a finding to a person: proposals come from the core's plan (section 5.2), and only the core's plan sends a finding to a person. The Route column of the design of 15 December (AGREE: proposal created; PARTIAL, DISAGREE, NO_OPINION: a person) was not built; the column below says what the built product does.
+
+| Outcome | Condition | Shown as | Route, as built |
 |---|---|---|---|
-| `AGREE` | The agent's primary cause equals the core's primary | "Rules and AI agree" | Proposal created, unless the finding is always-review |
-| `PARTIAL` | The agent's primary equals one of the core's secondary findings, or the reverse | "Same order, different lead cause", both shown | Person |
-| `DISAGREE` | Anything else, including an exception the agent sees on an order the core cleared and the reverse | Both readings side by side with their evidence | Person |
-| `NO_OPINION` | The agent answers `UNDETERMINED` or low confidence | "AI could not decide" | Person |
-| `NOT_RUN`, `FAILED` | Deterministic mode, refusal, timeout, error | "Rules only" | Proposal from the core with a deterministic draft, labelled |
+| `AGREE` | The agent's primary cause equals the core's primary | "Rules and AI agree" | The agent's answer is shown, if the checker accepted it unchanged. The proposal does not depend on it |
+| `PARTIAL` | The agent's primary equals one of the core's secondary findings, or the reverse | "Same order, different lead cause", both shown | A routine run is run again on the upper tier; the agent's answer is shown only if the last run agrees, otherwise the rules-only stand-in is shown |
+| `DISAGREE` | Anything else, including an exception the agent sees on an order the core cleared and the reverse | Both readings side by side with their evidence | As `PARTIAL` |
+| `NO_OPINION` | The agent answers `UNDETERMINED` or low confidence | "AI could not decide" | As `PARTIAL` |
+| `NOT_RUN`, `FAILED` | Refusal, timeout, error, or the stand-in | "Rules only" | The rules-only stand-in is shown if the checker accepts its draft; if it rejects it, nothing is shown. The proposal is the core's, with its own draft, as in every row |
 
 A case that ran on the routine tier and came out as `PARTIAL`, `DISAGREE` or `NO_OPINION`, or whose answer the checker rejected, or whose answer did not fit the result schema, or that ended in a refusal, is run once more on the upper tier before anything is shown. A routine run that failed in any other way (a timeout, an API error, a limit reached, a truncated answer, an answer about another order, a missing tool call or a tool error) is not. The outcome of that second run is the one in the table. Both runs are kept in the case's record and stored with it (section 4.5).
 
-A person resolving a disagreement can confirm the core's finding or defer the case. The agent's alternative reading is recorded and shown, but cannot by itself become the basis of an action in the MVP, because every figure must come from the core. Disagreements are also the list an engineer reads to find a gap in a rule.
+As designed, a person resolving a disagreement could confirm the core's finding or defer the case; as built, a person answers only where the core's plan sends the finding to one (section 5.2), and a disagreement is not routed. The agent's alternative reading is recorded and shown, but cannot by itself become the basis of an action in the MVP, because every figure must come from the core. Disagreements are also the list an engineer reads to find a gap in a rule.
 
 ### 4.7 The checker
 
@@ -681,7 +683,7 @@ Failed investigations are never scored or shown as an opinion. The loop is appen
 
 ### 4.9 Deterministic mode
 
-`mra.agent.deterministic` builds the same result schema from the core's decision with templates in both languages, using the same references. Its caller hands it a `StandInFacts` value filled from the core's decision (2.2): it is a function separate from the model loop, which is never given the verdict, and the agent package still imports nothing that holds the verdict (D-37). Its output carries the source `DETERMINISTIC` and the label "Rules only". It goes through the same checker and the same proposal flow. Every screen and every stored item carries its source: `LIVE`, recorded (`LIVE` with an earlier date) or `DETERMINISTIC`. This is the mode CI runs in, the mode a judge gets from a fresh clone, and the fallback for a live demo. Runs are stored in the workflow database (section 4.5); moving a recorded run between machines (`mra agent export`, `mra agent import`) is not built, and a recorded run is not committed, because it is derived from the organisers' data.
+`mra.agent.deterministic` builds the same result schema from the core's decision with templates in both languages, using the same references. Its caller hands it a `StandInFacts` value filled from the core's decision (2.2): it is a function separate from the model loop, which is never given the verdict, and the agent package still imports nothing that holds the verdict (D-37). Its output carries the source `DETERMINISTIC` and the label "Rules only". It goes through the same checker, and `mra.batch` uses it whenever no live answer can be shown: the run did not complete, the checker rejected or changed the answer, or the agreement is not `AGREE` after the last run. The command `mra agent run` refuses to start without an API key, so the stand-in never replaces a missing model on that command. Proposals do not come from the agent or from this mode: `mra proposals create` makes them from the core's plan, with the core's draft, whether or not an agent ran. Every screen and every stored item carries its source: `LIVE`, recorded (`LIVE` with an earlier date) or `DETERMINISTIC`. This is the mode CI runs in, the mode a judge gets from a fresh clone, and the fallback for a live demo. Runs are stored in the workflow database (section 4.5); moving a recorded run between machines (`mra agent export`, `mra agent import`) is not built, and a recorded run is not committed, because it is derived from the organisers' data.
 
 ### 4.10 Evaluation harness
 
@@ -726,7 +728,7 @@ Sign-in is simulated: the user picks a seeded demo user, and the README says so.
 ```mermaid
 stateDiagram-v2
   [*] --> NEEDS_DETERMINATION: a plan sent to a person that the answer does not change, with no component addressed to a customer
-  [*] --> PROPOSED: checker passed and rules and AI agree, or rules only
+  [*] --> PROPOSED: created by mra proposals create from the rules' plan and draft, whatever the agent answered, or after a determination
   NEEDS_DETERMINATION --> PROPOSED: a named person records the answer
   NEEDS_DETERMINATION --> DEFERRED: person defers
   PROPOSED --> APPROVED: first approval, one approval required
@@ -957,7 +959,7 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | `GET /api/merchants` | | Merchants the user may open | |
 | `GET /api/merchants/{merchantId}/overview` | | Earned (the contract's entitlement of the assessed orders, with its labelled parts) against received (the money recorded for them); three piles (matched, on the way, needs action) with counts, amounts and labelled parts, and a fourth for orders not yet assessed; owed and held with their labelled parts; priorities (the head of the action queue) | |
 | `GET /api/merchants/{merchantId}/orders` | Filters: `differenceType`, `rootCause`, `channel`, `provider`, `isException`; paging | `OrderSummary[]`: contractual net, expected payout date, labels, primary cause, difference type, exposure | 422 |
-| `GET /api/merchants/{merchantId}/orders/{orderId}` | | `OrderDetail`: entitlement breakdown, date steps, records in the evidence trail (masked), all findings, money position, related orders, latest investigation, proposal | 404 |
+| `GET /api/merchants/{merchantId}/orders/{orderId}` | | `OrderDetail`: entitlement breakdown, date steps, records in the evidence trail (no personal field), all findings, money position, related orders, latest investigation, proposal | 404 |
 | `GET /api/merchants/{merchantId}/findings` | Filters: `state`, `differenceType`, `priority`; paging | The action queue, customer money first, including merchant-level findings | 422 |
 | `GET /api/merchants/{merchantId}/investigations/{investigationId}` | | Status, tool steps, result with the facts its references cite (only text the checker accepted unchanged), check report, agreement, source, model served, usage | 404 |
 | `POST /api/merchants/{merchantId}/findings/{findingId}/determinations` | `{answer, note}` | The determination, the finding's state after it, and the proposal it creates or releases, if any | 404, 409 `INVALID_STATE`, 422 `VALIDATION_ERROR` (an answer that does not apply to the finding), 501 in sample mode |
@@ -1177,15 +1179,15 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 | Risk | Sign | What the team does |
 |---|---|---|
 | The API key fails or runs out | No working key when a run starts | The key has been in place since 14 December. The deterministic journey is complete without it and is what a judge gets from a clone. But a submission with no live AI would lose most of the "meaningful AI" credit. If the key is lost, item 11 moves and item 15's narrative is cut to rule-based text |
-| The agent disagrees with the engine on many orders | Agreement below 90% on the first full pass | Read the disagreements by cause: a missing fact in a tool, an unclear definition in the prompt, or a rule in the engine that is wrong. Fix the first two on the 40-case subset, with a cap of two days. Fix the third with a test. Never tune the engine toward the model without evidence. If agreement is still low, ship it: disagreements go to a person by design, and the measured number is reported as it is. The video shows one disagreement being handled |
+| The agent disagrees with the engine on many orders | Agreement below 90% on the first full pass | Read the disagreements by cause: a missing fact in a tool, an unclear definition in the prompt, or a rule in the engine that is wrong. Fix the first two on the 40-case subset, with a cap of two days. Fix the third with a test. Never tune the engine toward the model without evidence. If agreement is still low, ship it: a disagreement is run once more on the upper tier and shown with the case, and the measured number is reported as it is (as designed, disagreements also went to a person; as built, only the rules' plan sends a finding to a person). The video shows one disagreement being handled |
 | An in-window order is given a component that chases money, or an order whose decision is a wait is given any component other than `WAIT` | Any count above zero in the evaluation | The checker already rejects it under C4 or C5; the count is still treated as a release blocker for the prompt |
-| Time runs out before the UI is polished | Item 10 not done on 17 December | Items 19, 20 and 21 are outside the plan already. Two cuts are applied now: the bank portfolio (one consent-gated merchant page stays) and the live re-run (the stored trace stays). If time still runs short, cut in this order: charts (tables stay); AI narrative for merchants other than the three in the demonstration (deterministic text stays); the automatic re-run of a routine case on the upper tier (a failed case then goes to a person with a deterministic draft). One case is added to this order: if the other 16 causes are not done by the evening of 19 December, the channel screens are built on the measures that exist and the agent's evaluation is reported for the implemented causes only. Never cut: the four situations, the edge case, both merchant views with the VPBank block, approvals with two people, the audit trail, the consent gate, masking, tenant isolation, deterministic mode, the README's Testing section |
+| Time runs out before the UI is polished | Item 10 not done on 17 December | Items 19, 20 and 21 are outside the plan already. Two cuts are applied now: the bank portfolio (one consent-gated merchant page stays) and the live re-run (the stored trace stays). If time still runs short, cut in this order: charts (tables stay); AI narrative for merchants other than the three in the demonstration (deterministic text stays); the automatic re-run of a routine case on the upper tier (a failed case then goes to a person with a deterministic draft). One case is added to this order: if the other 16 causes are not done by the evening of 19 December, the channel screens are built on the measures that exist and the agent's evaluation is reported for the implemented causes only. Never cut: the four situations, the edge case, both merchant views with the VPBank block, approvals with two people, the audit trail, the consent gate, no personal data loaded, tenant isolation, deterministic mode, the README's Testing section |
 | A late clarification changes a rule | A new entry in the organisers' log | Every rule choice is a parameter with a test. Change it, run `npm run check`, update the expectations file in a reviewed pull request, run `npm run gen`. The agent reruns only the cases whose evidence changed. After the freeze, a clarification that is not a one-parameter change is documented as an assumption in the README |
 | The dataset study's counts change | A total differs | One expectations file; the structure does not depend on any count |
 | Rate limits on a new account | 429 responses during the run | Lower the concurrency; the run resumes; run overnight |
 | A beta parameter combination is rejected (fallback with structured output) | 400 on the smoke call | Drop the fallback parameter; a refusal then goes straight to "Rules only", which is already designed |
 | The two engineers collide | Conflicts in the same file | File ownership per item; the three shared files have one owner each; contract changes are their own small pull request, merged first |
-| Personal data in the video | A name on screen | Masked by construction with no unmask; T11; the recording uses a fresh `demo:reset` |
+| Personal data in the video | A name on screen | No personal field is loaded, so none can be shown; T11; the recording uses a fresh `demo:reset` |
 | A VPBank term changes after the schedule effective 1 August 2026, or a row was entered wrongly | A new notice from the bank; a check against the PDF | It is one row in a table with a status and a source; correct it or set it to `ASSUMPTION`, and the screen and ranking follow |
 | The board does not follow pull requests into `develop` | The first tracked pull request | Tick the task by hand |
 
@@ -1194,7 +1196,7 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 - Internal names of classes, functions and files inside a module, within the interfaces of section 2.2.
 - The exact wording of the prompts, within the outline and the rules in `agent-contracts.md`; the three worked examples from the fixture.
 - The visual design: colours, typography, spacing, the chart types, the wording of every string in both languages.
-- The masked form of a name on screen and the hashing detail of the pseudonym.
+- Nothing on the form of a name on screen: no name is loaded, so there is no masked form and no pseudonym to settle.
 - The SQL of the stored tables, within the columns of section 2.3.
 - Threshold values of the recommendation rules, as parameters with a reason each.
 - Versions of dependencies and of the CI actions, pinned at build time to current stable releases.
@@ -1239,7 +1241,7 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 | A second named approver above VND 1,000,000 or for any change to the books | Section 5.2, computed by the core; unique constraint on (proposal, user); test T13 at the boundary |
 | An audit trail linking each finding and action to its source records and approvers | Section 5.3; evidence references on findings; history tab |
 | Consent recorded before verified revenue is used for financing or any other purpose | Section 5.4, two purposes, one gate function, audit events |
-| Buyer personal data masked in prompts, logs and the video | Section 2.5; checker C8; test T11 |
+| Buyer personal data kept out of prompts, logs and the video (not loaded at all) | Section 2.5; checker C8; test T11 |
 | One merchant's data never shown to another | Section 2.4; checker C9; test T10 |
 
 ### 14.3 What loses marks or earns none
@@ -1265,12 +1267,12 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | AD-05 | React, TypeScript and Vite with Tailwind and shadcn/ui; typed dictionaries for Vietnamese and English | UX is marked; a missing translation fails the build | Streamlit; server-rendered templates with HTMX; Next.js; an i18n library |
 | AD-06 | REST with one error shape, pagination, generated OpenAPI and generated front-end types | The API specification is a deliverable and must match the code; two people build either side of it | Hand-written specification; GraphQL |
 | AD-07 | Root npm scripts as the task runner; one CI job; CI runs on a hand-written mini fixture | Works on every teammate's machine; the organisers' data is not in the repository | Makefile; `just`; committing the data |
-| AD-08 | Messages API with our own tool loop | Tools are local and bound to one merchant; every call is masked, logged and audited; the product must run offline; the prompt document must match the code | Managed Agents (the vendor's default for agents); the SDK tool runner; the Batches API |
-| AD-09 | Two models routed by a rule: `claude-haiku-5-5` for routine exceptions, channel advice and questions; `claude-opus-5-5` for the exceptions a rule marks as hard and for routine cases that fail a check. One loop, one prompt, a model name per tier | About USD 0.022 per exception instead of USD 0.090, and about VND 54,000 per merchant a year instead of VND 244,000 in the base case (research note 10). The hard 13% keep the strongest model | `claude-opus-5-5` on every exception: four times the cost, and more than the business case allows per merchant. `claude-haiku-5-5` on everything: cheapest, but the hard cases are where a wrong reading costs most. A second code path with batching: saves USD 0.0014 per case |
+| AD-08 | Messages API with our own tool loop | Tools are local and bound to one merchant; every call is logged and audited, and its records carry no personal field; the product must run offline; the prompt document must match the code | Managed Agents (the vendor's default for agents); the SDK tool runner; the Batches API |
+| AD-09 | Two models routed by a rule: `claude-haiku-5-5` for routine exceptions, channel advice and questions; `claude-opus-5-5` for the exceptions a rule marks as hard (as designed; the rule is not built, section 4.1) and for routine cases that fail a check. One loop, one prompt, a model name per tier | About USD 0.022 per exception instead of USD 0.090, and about VND 54,000 per merchant a year instead of VND 244,000 in the base case (research note 10). The hard 13% keep the strongest model | `claude-opus-5-5` on every exception: four times the cost, and more than the business case allows per merchant. `claude-haiku-5-5` on everything: cheapest, but the hard cases are where a wrong reading costs most. A second code path with batching: saves USD 0.0014 per case |
 | AD-10 | The agent writes references, never figures; the checker rejects any digit | A number on screen is the core's or absent; formatting per language comes free | Letting the model write numbers and validating them afterwards |
 | AD-11 | The agent investigates without seeing the core's cause or exposure | Agreement then carries information | Giving the model the core's verdict to explain |
 | AD-12 | Tenant isolation by a per-merchant scope object passed to every stage, tool and route | A leak materially reduces marks; isolation by construction is testable | Filtering by merchant id inside each query |
-| AD-13 | Personal fields wrapped at load, masked everywhere, compared only inside the core; free text from the data package never reaches the model or a screen (a reason typed by a signed-in user is that user's own record) | Required protection; removes instruction text hidden in data | Masking at the prompt boundary only; an unmask switch |
+| AD-13 | Personal and free-text fields are not loaded: as decided on 15 December they were wrapped at load, masked everywhere and compared only inside the core; as built they are not loaded at all, so none reaches the model or a screen (a reason typed by a signed-in user is that user's own record) | Required protection; removes instruction text hidden in data | Masking at the prompt boundary only; an unmask switch |
 | AD-14 | Every signature is tested on every order; one primary by precedence; exposure is entitlement minus money received at order level | First-match precedence can hide one problem behind another; a per-cause amount is wrong when two causes meet | First match wins; sizing per cause |
 | AD-15 | Bank lines are classified by counterparty and link fields; transfers match one credit to one order | No dependence on description text; an interest credit can otherwise match an order | Classifying by the description |
 | AD-16 | A chargeback is tied by structure (acquirer, timing, amount relation); the text only corroborates and can never classify alone | Text ties fail silently when a format changes | Reading the order reference from the description |
@@ -1300,9 +1302,9 @@ These are the choices this design asks the team to confirm, and the questions it
 | The stack | As section 1; or Python with Streamlit; or TypeScript everywhere | As section 1 |
 | API spending and the models | Routed: `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones, ceiling USD 150 (section 4.5). Or `claude-opus-5-5` on everything: about USD 290. Or `claude-sonnet-5-5` on the hard cases: lower again, if the middle model is added to the comparison and it supports it. Or no live AI | Routed, with the ceiling of USD 150. The comparison run decides whether `claude-sonnet-5-5` takes over the hard cases |
 | Refusal fallback | Enabled: a request the model declines is retried by the vendor on another Claude model, and the serving model is recorded. Or disabled: a refusal goes straight to "Rules only" | Enabled |
-| Merchant data sent to the model provider | Masked order, payment and book figures of synthetic merchants go to the Anthropic API. Or deterministic mode only | Send; state it in the README and as a production risk in the BRD |
+| Merchant data sent to the model provider | Order, payment and book figures of synthetic merchants, with no personal or free-text field, go to the Anthropic API. Or deterministic mode only | Send; state it in the README and as a production risk in the BRD |
 | Who hosts the agent loop | Our own loop on the Messages API; or Managed Agents, in beta, hosted by the vendor, billed for session time and keeping session history until deleted | Our own loop |
-| Buyer names on screen | Always masked, no unmask; or an unmask switch for the merchant's own users | Always masked in the MVP |
+| Buyer names on screen | None loaded, so none shown and no unmask; or an unmask switch for the merchant's own users | None loaded in the MVP |
 | Second approver for a household business | A second person named by the merchant owner; or the bank; or one approver for households | A second named person; without one, two-approval actions wait |
 | CI without the organisers' data | A hand-written mini fixture; or committing the data to the private repository | Mini fixture |
 | The dates in section 11.3 | As proposed; or a later freeze with less spare time before submission | As proposed |

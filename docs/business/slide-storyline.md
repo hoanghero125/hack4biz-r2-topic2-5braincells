@@ -12,7 +12,7 @@ Every figure has its source. "Proposal" is `docs/proposal/proposal.md`, "BRD" is
 4. Rules compute, an AI agent investigates, a checker screens what the agent writes, and a named person approves every action.
 5. The four demonstration situations cover every kind of difference, including money the product leaves alone and a claim it stops.
 6. The AI works only where judgement is needed: at the cost measured per exception, about VND 72,000 per merchant a year in the base case.
-7. The architecture keeps each merchant's data apart, masks buyer data before any model sees it, and still runs when the model does not.
+7. The architecture keeps each merchant's data apart, loads no buyer personal data, and still runs when the model does not.
 8. For VPBank, the product is a way to win merchants: it shows what each channel really costs and recommends VPBank only where its published fees support it.
 9. In the base case the bank earns VND 24.3bn over three years against VND 18.0bn of cost, an NPV of VND 3.8bn, and the low case loses money.
 10. Most of the value goes to merchants as time, about 185 hours a year each, so the bank offers the product free and earns only if collections move to VPBank.
@@ -70,11 +70,11 @@ Title: Rules compute, an AI agent investigates, a checker screens what the agent
 | Supporting point | Figure | Source |
 |---|---|---|
 | The rule engine computes every amount and date; the agent investigates each exception with read-only tools and is not told the engine's answer | 6 read-only tools, one merchant each | Proposal §7, §11 |
-| The two readings are compared. Agreement means the evidence has been read twice; a disagreement, an undecided agent or conflicting evidence goes to a person. Agreement is with the rule engine, not accuracy against an outside truth | First answer on the small model: 335 of 360 agree (93.06%, 95% interval 89.95% to 95.25%). Latest answer, after at most one run on the stronger model: 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%), the rules' on 34 | Agent evaluation; Proposal §7 |
+| The two readings are compared. Agreement means the evidence has been read twice; a disagreement or an undecided agent is run once more on the stronger model and shown with the case, and only the rules' plan, for example on conflicting evidence, sends a finding to a person. Agreement is with the rule engine, not accuracy against an outside truth | First answer on the small model: 335 of 360 agree (93.06%, 95% interval 89.95% to 95.25%). Latest answer, after at most one run on the stronger model: 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%), the rules' on 34 | Agent evaluation; Proposal §7 |
 | The checker rejects agent text that contains a typed figure, cites a record it was not given or another merchant's record, calls waiting money a loss, proposes an action not allowed for the cause, or contains buyer data; the engine's finding then stands with a "rules only" draft | 11 checker rules | Proposal §7; Architecture §4.7 |
 | Every action has a named approver; a second, different person approves anything above the threshold or any change to the books. The product sends and posts nothing | VND 1,000,000 | Proposal §2, §9 |
 
-Visual: `docs/diagrams/to-be-flow-slide.png`. It must show where the AI acts (violet) and where a person approves, decides or consents (brown), and the wait path that proposes nothing.
+Visual: `docs/diagrams/to-be-flow-slide.png`. It must show where the AI acts (violet) and where a person approves, decides or consents (brown), and the wait path that proposes nothing. The deck uses this slide cut (the BRD uses the BPMN diagrams). It shows the product as built: no personal field is loaded; the agent runs in a batch before a case is opened; the comparison routes nothing; only the rules' plan sends a case to a person; the proposal is the rules' plan and draft, whatever the agent answered.
 
 What a judge should remember: the AI proposes and explains, only people approve, and the product itself moves no money and posts nothing.
 
@@ -112,12 +112,12 @@ What a judge should remember: the AI is placed where a person would weigh eviden
 
 ## Slide 7
 
-Title: The architecture keeps each merchant's data apart, masks buyer data before any model sees it, and still runs when the model does not.
+Title: The architecture keeps each merchant's data apart, loads no buyer personal data, and still runs when the model does not.
 
 | Supporting point | Figure | Source |
 |---|---|---|
 | Every stage, tool and API route receives a scope for exactly one merchant; a tool asked for something outside it answers "not found", the same as something that does not exist; the API answers 403 for another merchant's data and 404 for another merchant's order | 40 merchants in the data package, each seen only through its own scope | Proposal §3, §11; Architecture §8.1 |
-| Names, phone numbers, addresses and free-text fields are masked in every prompt, log and screen, with no unmask switch: our answer to the Personal Data Protection Law on our reading; real use also needs a data agreement (BRD A-12) | Law 91/2025/QH15, in force 1 January 2026 | Proposal §4, §9, §11; BRD A-12 |
+| Names, phone numbers, addresses and free-text fields are not loaded, so they are in no prompt, log or screen, and there is nothing to unmask: our answer to the Personal Data Protection Law on our reading; real use also needs a data agreement (BRD A-12) | Law 91/2025/QH15, in force 1 January 2026 | Proposal §4, §9, §11; BRD A-12 |
 | The agent writes references to record fields, never digits; the product fills in the engine's values, and the checker rejects any text with a typed number | none: a design rule | Proposal §11 |
 | Without the model the whole journey runs in a labelled rules-only mode, and a judge needs no database server, no Docker and no API key to see it | 3 commands to set up | Proposal §7, §11 |
 

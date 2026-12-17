@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 792" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sqs-title sqs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="792">
   <title id="sqs-title">Sequence: one exception, start to finish (slide cut)</title>
-  <desc id="sqs-desc">Slide version of the sequence: the application has the agent investigate without the answer, through read-only tools; the checker checks; the workflow store saves and audits, and creates the proposal on agreement; one or two people approve; the export is recorded and nothing is sent.</desc>
+  <desc id="sqs-desc">Slide version of the sequence: the application has the agent investigate without the answer, through read-only tools; the checker checks; if the first answer fails the agent runs once on the upper tier, and if no live answer can be shown a checked rules-only draft is used; the workflow store saves the case and audits it; the proposal is the rules' proposal, approved by one or two different people; the export is recorded and nothing is sent.</desc>
   <defs>
     
     
@@ -24,7 +24,7 @@
   <rect x="724" y="204" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="742" y="222" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
   <text x="768" y="224" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Read-only tools</text>
   <path id="sqs-a3" d="M 1204 276 H 713" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="724.00,281.00 712.00,276.00 724.00,271.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="1192" y="264" font-size="18" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Masked records</text>
+  <text x="1192" y="264" font-size="18" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Records, no personal fields</text>
   <path id="sqs-a4" d="M 712 336 H 449" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="460.00,341.00 448.00,336.00 460.00,331.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
   <rect x="460" y="284" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="478" y="302" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
   <text x="504" y="304" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Cause and draft,</text>
@@ -34,11 +34,11 @@
   <path id="sqs-a6" d="M 960 416 H 449" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="460.00,421.00 448.00,416.00 460.00,411.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="724" y="404" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Report and agreement</text>
   <path id="sqs-a7" d="M 448 476 H 1443" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1432.00,471.00 1444.00,476.00 1432.00,481.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="460" y="444" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="460" y="444" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Save and audit;</tspan><tspan x="460" y="464" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">proposal on agreement</tspan></text>
+  <text x="460" y="464" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Save the case and audit it</text>
   <path id="sqs-a8" d="M 152 536 H 447" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="434.00,530.00 448.00,536.00 434.00,542.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/>
   <rect x="164" y="484" width="104" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="216" y="502" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
-  <text x="276" y="504" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">one, or two</text>
-  <text x="164" y="524" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">different people</text>
+  <text x="276" y="504" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the rules' proposal:</text>
+  <text x="164" y="524" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">one, or two different people</text>
   <path id="sqs-a9" d="M 448 576 H 1443" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1432.00,571.00 1444.00,576.00 1432.00,581.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="460" y="564" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record; audit</text>
   <path id="sqs-a10" d="M 152 616 H 447" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="436.00,611.00 448.00,616.00 436.00,621.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
@@ -49,12 +49,12 @@
   <text x="436" y="684" font-size="18" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">"Nothing was sent"</text>
 
   <g transform="translate(1216,160)">
-    <rect width="216" height="80" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
-    <text x="12" y="24" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="24" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No model:</tspan><tspan x="12" y="46" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a rules-only</tspan><tspan x="12" y="68" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">stand-in</tspan></text>
+    <rect width="216" height="130" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="12" y="24" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="24" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Upper tier once,</tspan><tspan x="12" y="46" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">if the first answer</tspan><tspan x="12" y="68" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">fails. No live</tspan><tspan x="12" y="90" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">answer: a checked</tspan><tspan x="12" y="112" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">rules-only draft</tspan></text>
   </g>
   <g transform="translate(164,344)">
-    <rect width="272" height="80" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
-    <text x="12" y="24" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="24" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Readings differ or</tspan><tspan x="12" y="46" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">evidence conflicts:</tspan><tspan x="12" y="68" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a person decides</tspan></text>
+    <rect width="272" height="58" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="12" y="24" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="24" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Evidence conflicts:</tspan><tspan x="12" y="46" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a person decides</tspan></text>
   </g>
 
   <g transform="translate(40,56)">

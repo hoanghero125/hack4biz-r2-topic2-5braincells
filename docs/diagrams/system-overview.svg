@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1244" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ov-title ov-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1244">
   <title id="ov-title">System overview</title>
-  <desc id="ov-desc">The product's modules and the direction of their dependencies: the web app's screens call the API; the API and the batch run, the two entry points, use the workflow module, the checker, the agent and the rule engine; the rule engine reads the data package once at start-up; the agent reaches the language model through read-only tools scoped to one merchant; only the workflow module writes.</desc>
+  <desc id="ov-desc">The product's modules and the direction of their dependencies: the web app's screens call the API; the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command mra proposals create use only the workflow module and the rule engine; the checker depends on the agent's result shape; the rule engine reads the data package once at start-up; the agent reaches the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; only the workflow module writes.</desc>
   <defs>
     
     
@@ -13,16 +13,16 @@
   <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Arrows point from a module to the one it uses. The data comes in once, at start-up; only the workflow module writes.</text>
 
   <!-- connectors -->
-  <path id="ov-web-api" d="M 740 316 V 395" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="744.00,386.00 740.00,396.00 736.00,386.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="752" y="344" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">JSON over HTTP</text>
-  <path id="ov-e-wf" d="M 470 488 V 535" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="474.00,526.00 470.00,536.00 466.00,526.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="ov-e-ck" d="M 770 488 V 535" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="774.00,526.00 770.00,536.00 766.00,526.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="ov-e-core" d="M 910 488 V 771" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="914.00,762.00 910.00,772.00 906.00,762.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="ov-e-ag" d="M 1080 488 V 535" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1084.00,526.00 1080.00,536.00 1076.00,526.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ov-web-api" d="M 740 316 V 413" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="744.00,404.00 740.00,414.00 736.00,404.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="752" y="334" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">JSON over HTTP</text>
+  <path id="ov-e-wf" d="M 470 508 V 535" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="474.00,526.00 470.00,536.00 466.00,526.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ov-e-ck" d="M 800 508 V 535" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="804.00,526.00 800.00,536.00 796.00,526.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ov-e-core" d="M 630 508 V 771" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="634.00,762.00 630.00,772.00 626.00,762.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ov-e-ag" d="M 1080 508 V 535" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1084.00,526.00 1080.00,536.00 1076.00,526.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="ov-wf-store" d="M 340 620 H 261" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="270.00,624.00 260.00,620.00 270.00,616.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="300" y="608" font-size="14" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Writes</text>
-  <path id="ov-wf-ck" d="M 600 620 H 659" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="650.00,616.00 660.00,620.00 650.00,624.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="ov-wf-core" d="M 470 712 V 771" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="474.00,762.00 470.00,772.00 466.00,762.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="ov-ck-ag" d="M 881 700 H 939" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="930.00,696.00 940.00,700.00 930.00,704.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="910" y="736" font-size="14" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">result shape</text>
   <path id="ov-ck-core" d="M 770 712 V 771" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="774.00,762.00 770.00,772.00 766.00,762.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="ov-ag-core" d="M 1080 712 V 771" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1084.00,762.00 1080.00,772.00 1076.00,762.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="ov-ag-model" d="M 1220 600 H 1299" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="1290.00,596.00 1300.00,600.00 1290.00,604.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
@@ -35,7 +35,7 @@
     <rect id="ov-web" width="1520" height="216" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Web app</text>
     <text x="104" y="30" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Vietnamese with an English switch. Sign-in is simulated: the user picks a seeded demo user.</text>
-    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="16.00" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Screens: </tspan><tspan x="79.05" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sign-in, Merchant home, Orders, Case, Actions, Watching, Analyze, Channel advice, Sharing and consent, Bank view, Rules and method</tspan></text>
+    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="16.00" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Screens built: </tspan><tspan x="112.47" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sign-in, Orders (with the order detail panel), Bank view</tspan></text>
     <rect x="16" y="72" width="364" height="128" rx="4" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
     <text x="32" y="96" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Merchant owner</text>
     <rect x="32" y="104" width="232" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="40" y="121" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves, decides, consents</text>
@@ -47,7 +47,7 @@
     <rect x="768" y="72" width="364" height="128" rx="4" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
     <text x="784" y="96" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Designated second approver</text>
     <rect x="784" y="104" width="84" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="792" y="121" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
-    <text x="784" y="152" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="784" y="152" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sees proposals and approves;</tspan><tspan x="784" y="171" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">seeded for household businesses</tspan></text>
+    <text x="784" y="152" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="784" y="152" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sees proposals; approves, rejects,</tspan><tspan x="784" y="171" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">exports; seeded for household</tspan><tspan x="784" y="190" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">businesses</tspan></text>
     <rect x="1144" y="72" width="360" height="128" rx="4" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
     <text x="1160" y="96" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff</text>
     <rect x="1160" y="104" width="156" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="1168" y="121" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No approval rights</text>
@@ -55,14 +55,14 @@
   </g>
 
   <!-- Entry points -->
-  <rect x="340" y="364" width="880" height="124" rx="6" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
-  <text x="356" y="386" font-size="14" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Entry points: each uses the four modules below</text>
-  <g transform="translate(356,396)">
+  <rect x="340" y="344" width="880" height="164" rx="6" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+  <text x="356" y="364" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="356" y="364" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Entry points:</tspan><tspan x="442.34" y="364.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"> the batch run uses all four modules below;</tspan><tspan x="356" y="382" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">the API and the command mra proposals create use the</tspan><tspan x="356" y="400" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">workflow module and the rule engine</tspan></text>
+  <g transform="translate(356,414)">
     <rect id="ov-api" width="416" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="16" y="26" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">API</text>
     <text x="16" y="48" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="48" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Routes and sign-in; one access check between</tspan><tspan x="16" y="66" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a user and a merchant's data; no business rules</tspan></text>
   </g>
-  <g transform="translate(788,396)">
+  <g transform="translate(788,414)">
     <rect id="ov-batch" width="416" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="16" y="26" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Batch run (command line)</text>
     <text x="16" y="48" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="48" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Starts every investigation and stores it,</tspan><tspan x="16" y="66" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">with its check report, through the workflow store</tspan></text>
@@ -79,7 +79,7 @@
   <g transform="translate(340,536)">
     <rect id="ov-workflow" width="260" height="176" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/>
     <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Workflow</text>
-    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Proposals, approvals,</tspan><tspan x="16" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">determinations, consents,</tspan><tspan x="16" y="94" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the audit trail</tspan></text>
+    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Proposals, investigations,</tspan><tspan x="16" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">approvals, determinations,</tspan><tspan x="16" y="94" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">consents, the audit trail</tspan></text>
     <text x="16" y="130" font-size="15" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The only code that writes</text>
   </g>
   <!-- Checker -->
@@ -95,14 +95,14 @@
     <rect x="4" y="12" width="4" height="152" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
     <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Agent</text>
     <text x="16" y="54" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="54" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Investigates and drafts</tspan><tspan x="16" y="73" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">through the model; never told</tspan><tspan x="16" y="92" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the rule engine's verdict</tspan></text>
-    <text x="16" y="120" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No model: a stand-in drafts</tspan><tspan x="16" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">from the finding it is handed,</tspan><tspan x="16" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">labelled "Rules only"</tspan></text>
+    <text x="16" y="120" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No live answer: a stand-in</tspan><tspan x="16" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">drafts from the finding it is</tspan><tspan x="16" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">handed; checked, "Rules only"</tspan></text>
   </g>
   <!-- Language model -->
   <g transform="translate(1300,536)">
     <rect id="ov-model" width="260" height="176" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/>
     <rect x="4" y="12" width="4" height="152" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
     <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Language model</text>
-    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Claude, two tiers, chosen</tspan><tspan x="16" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">by a rule in the rule engine</tspan></text>
+    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Claude: every case starts on</tspan><tspan x="16" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the routine tier; one re-run on</tspan><tspan x="16" y="94" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the upper tier if the first</tspan><tspan x="16" y="113" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">answer fails or does not agree;</tspan><tspan x="16" y="132" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">never a third</tspan></text>
   </g>
 
   <!-- Data package -->
@@ -115,28 +115,28 @@
   <g transform="translate(340,772)">
     <rect id="ov-core" width="880" height="160" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine</text>
-    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every figure, date, cause and measure: pure functions over one merchant's records.</tspan><tspan x="16" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Holds the loader (manifest check at start-up), the merchant scope, the masking of personal</tspan><tspan x="16" y="94" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">fields and the action policy.</tspan></text>
+    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every figure, date, cause and measure: pure functions over one merchant's records.</tspan><tspan x="16" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Holds the loader (manifest check at start-up; keeps no personal or free-text field), the</tspan><tspan x="16" y="94" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">merchant scope and the action policy.</tspan></text>
     <text x="16" y="130" font-size="15" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Never opens a network connection, calls a model or writes to disk</text>
   </g>
 
   <!-- What the model sees: a note -->
   <g transform="translate(1300,772)">
-    <rect width="260" height="360" rx="6" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <rect width="260" height="322" rx="6" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
     <text x="16" y="30" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">What the model sees</text>
     <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Six read-only tools,</tspan><tspan x="30" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">bound to one merchant</tspan></text>
-    <text x="16" y="101" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Records with personal</tspan><tspan x="30" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">fields masked</tspan></text>
-    <text x="16" y="146" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="146" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="146" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Payers as pseudonyms</tspan></text>
-    <text x="16" y="184" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">What it never sees</text>
-    <text x="16" y="210" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="210" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="210" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The rule engine's cause</tspan><tspan x="30" y="229" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">and exposure</tspan></text>
-    <text x="16" y="255" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="255" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="255" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Names, phones, accounts,</tspan><tspan x="30" y="274" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">addresses, free text</tspan></text>
-    <text x="16" y="300" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="300" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="300" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Other merchants</tspan></text>
-    <text x="16" y="326" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="326" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="326" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A tool that writes</tspan></text>
+    <text x="16" y="101" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Records with no personal</tspan><tspan x="30" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or free-text field</tspan></text>
+    <text x="16" y="146" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">What it never sees</text>
+    <text x="16" y="172" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="172" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="172" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The rule engine's cause</tspan><tspan x="30" y="191" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">and exposure</tspan></text>
+    <text x="16" y="217" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="217" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="217" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Names, phones, accounts,</tspan><tspan x="30" y="236" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">addresses, free text</tspan></text>
+    <text x="16" y="262" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="262" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="262" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Other merchants</tspan></text>
+    <text x="16" y="288" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="288" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">•</tspan><tspan x="30" y="288" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A tool that writes</tspan></text>
   </g>
 
   <!-- Evaluation harness -->
   <g transform="translate(40,964)">
-    <rect width="1180" height="56" rx="6" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="8, 5"/>
-    <text x="16" y="34" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="16.00" y="34.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Evaluation harness</tspan><tspan x="153.56" y="34.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"> scores the agent against the rule engine. It uses the agent, the checker and the rule engine; the product never imports it.</tspan></text>
+    <rect width="1180" height="74" rx="6" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="8, 5"/>
+    <text x="16" y="30" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="16.00" y="30.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Evaluation harness</tspan><tspan x="153.56" y="30.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"> (mra agent eval) reads the stored runs through the workflow store and scores them against the</tspan></text>
+    <text x="16" y="52" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">rule engine. It calls no model; the API never imports it.</text>
   </g>
 
   <!-- legend -->

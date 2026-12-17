@@ -145,8 +145,8 @@ Each line is the union of the references of the use case's stories (closing tabl
 **Alternate flows.**
 
 - A1. The agent agrees with the rule engine: the badge reads "Rules and AI agree" (architecture §4.6).
-- A2. The agent names one of the rule engine's secondary findings as primary: "Same order, different lead cause", both shown; a person decides (UC-03).
-- A3. The agent disagrees or cannot decide: both readings side by side, or "AI could not decide"; a person decides (UC-03).
+- A2. The agent names one of the rule engine's secondary findings as primary: "Same order, different lead cause", both shown; the case is run once more on the upper tier, and a person is asked only if the rules' plan sends the finding to one (UC-03).
+- A3. The agent disagrees or cannot decide: both readings side by side, or "AI could not decide"; the case is run once more on the upper tier and, if the last answer still does not agree, the rules-only draft is shown. A disagreement does not send the case to a person; only the rules' plan does (UC-03).
 - A4. No investigation was run (rules-only mode): the case is labelled "Rules only" (UC-11).
 
 **Exception flows.**
@@ -193,7 +193,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Actor.** Merchant owner or merchant accountant (the roles that may record a determination).
 
-**Trigger.** A finding awaits a determination: a mis-linked payment (always), an order sent to a person whose plan the answer does not change (such as an order whose cause is pending), or an agent reading that differs from the rule engine's or is undecided.
+**Trigger.** A finding awaits a determination: a mis-linked payment (always), an order sent to a person whose plan the answer does not change (such as an order whose cause is pending). A difference between the agent's reading and the rule engine's is not a trigger: only the rules' plan sends a finding to a person.
 
 **Preconditions.** The finding reads `AWAITING_DETERMINATION`. For a mis-linked pair nothing is stored before a person answers: there is no proposal yet.
 
@@ -208,7 +208,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 **Alternate flows.**
 
 - A1. The user cannot tell: the user records `DEFER` (cannot tell); the determination is stored, no proposal is created and the finding is closed.
-- A2. The agent's reading differs from the rule engine's (architecture §4.6): both readings are shown side by side with their evidence; the user records `ACCEPT_RULES` (the rule engine's finding holds) or `DEFER`. The agent's alternative reading is recorded and shown but cannot by itself become the basis of an action.
+- A2. A held proposal (a plan the rules send to a person that the answer does not change, with no component addressed to a customer): the user records `ACCEPT_RULES` (the rule engine's finding holds) or `DEFER`. Where the agent's reading differs from the rule engine's (architecture §4.6), both readings are shown side by side with their evidence, but the difference does not hold a proposal; the agent's alternative reading is recorded and shown and cannot by itself become the basis of an action.
 
 **Exception flows.**
 
@@ -244,10 +244,10 @@ Each line is the union of the references of the use case's stories (closing tabl
 - AC-3. Given the pair awaits a determination, when `DEFER` is recorded instead, then the determination is stored, no proposal is created and the finding reads `CLOSED`.
 - AC-4. Given a determination is already recorded on the pair, when a second one is recorded on the same finding, then it is refused with `409 INVALID_STATE` and the first stands.
 
-**US-17.** As a merchant accountant, I want a disagreement between the agent and the rule engine shown with both readings, so that I decide which holds.
+**US-17.** As a merchant accountant, I want a disagreement between the agent and the rule engine shown with both readings, so that I see where they differ.
 
-- AC-1. Given an exception where the agent's primary cause differs from the rule engine's and from all its secondary findings (cases to come from the evaluation run, AI-06), when I open the case, then the Summary tab shows both readings side by side with their evidence and the proposal is in `NEEDS_DETERMINATION`.
-- AC-2. Given that case, when I record `ACCEPT_RULES`, then the proposal moves to `PROPOSED` with the figures of the rule engine.
+- AC-1. Given an exception where the agent's primary cause differs from the rule engine's and from all its secondary findings (cases to come from the evaluation run, AI-06), when I open the case, then the Summary tab shows both readings side by side with their evidence; the case has been run once more on the upper tier, and the proposal is the rules' own, held in `NEEDS_DETERMINATION` only if the rules' plan sends the finding to a person.
+- AC-2. Given a held proposal, when I record `ACCEPT_RULES`, then the proposal moves to `PROPOSED` with the figures of the rule engine.
 - AC-3. Given that case, when anyone tries to create an action from the agent's reading alone, then no proposal is created.
 
 ---
@@ -650,20 +650,20 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Actor.** Every user. The agent and its rules-only stand-in are built; the screens that show the "Rules only" label are not.
 
-**Trigger.** The product starts with no model available, or a model call fails during the batch run.
+**Trigger.** The product runs with no API key (the agent command then refuses to start, and the rules still decide and propose), or, during the batch run, a model call fails or its answer is refused, rejected or does not agree after the last run.
 
 **Preconditions.** The data package is loaded.
 
 **Main flow.**
 
 1. Screen 1 and every screen show the banner that the AI assistant is not available and that the figures are still computed by the rules.
-2. Each case shows its finding with the label "Rules only" and the source `DETERMINISTIC`; the draft is built from templates in both languages from the rule engine's finding, goes through the same checker, and follows the same proposal flow.
+2. Each case shows its finding with the label "Rules only" and the source `DETERMINISTIC`; the draft is built from templates in both languages from the rule engine's finding, goes through the same checker, and the proposal is the same: it is made from the rule engine's plan with the rules' draft, whatever the agent answered.
 3. Every figure is the same as with the model, because every figure comes from the rule engine.
 
 **Alternate flows.**
 
 - A1. A stored investigation exists from an earlier run: it is shown, labelled "recorded on <date>".
-- A2. A call is refused, times out or fails during the batch run: that case gets "Rules only" and goes to a person.
+- A2. A call is refused, times out or fails during the batch run: that case gets "Rules only"; its proposal is unchanged, and it goes to a person only if the rules' plan sends it to one.
 
 **What the product never does.** It never hides that the AI is off, never invents a figure to fill a gap, and never blocks the journey for lack of a model.
 
