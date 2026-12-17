@@ -2,7 +2,7 @@
 
 Ten slides for the Project Overview (Case §8, deliverable 1: problem, solution, workflow, system architecture, business value and financial metrics). Each slide's title is its main idea, written as a full sentence. Read in order, the ten titles tell the whole story.
 
-Every figure has its source. "Proposal" is `docs/proposal/proposal.md`, "BRD" is `docs/brd/brd.md`, "Note" is a research note in `docs/research/`, and "Model" is `docs/business/financial-model.xlsx` (sheet named). Figures from the organisers' data package describe the sandbox, not the market; the package says its exceptions are more frequent than in real life (Proposal §3). Visual design, colours and layout are decided separately.
+Every figure has its source. "Proposal" is `docs/proposal/proposal.md`, "BRD" is `docs/brd/brd.md`, "Note" is a research note in `docs/research/`, and "Model" is `docs/business/financial-model.xlsx` (sheet named). Figures from the organisers' data package describe the sandbox, not the market; the package says its exceptions are more frequent than in real life (Proposal §3). "Agent evaluation" is `docs/generated/agent-eval.md` and "Figures" is `docs/generated/figures.md`. The figures were frozen on 18 December 2026: they come from the generated files of the submission branch and from the financial model as recalculated on 17 December 2026. Visual design, colours and layout are decided separately.
 
 ## The ten titles
 
@@ -11,11 +11,11 @@ Every figure has its source. "Proposal" is `docs/proposal/proposal.md`, "BRD" is
 3. For every order, the product works out what should have arrived and when, and sorts each difference into a delay, a loss, an excess or a bookkeeping issue.
 4. Rules compute, an AI agent investigates, a checker screens what the agent writes, and a named person approves every action.
 5. The four demonstration situations cover every kind of difference, including money the product leaves alone and a claim it stops.
-6. The AI works only where judgement is needed, which puts its estimated cost at about VND 54,000 per merchant a year in the base case.
+6. The AI works only where judgement is needed: at the cost measured per exception, about VND 72,000 per merchant a year in the base case.
 7. The architecture keeps each merchant's data apart, masks buyer data before any model sees it, and still runs when the model does not.
 8. For VPBank, the product is a way to win merchants: it shows what each channel really costs and recommends VPBank only where its published fees support it.
 9. In the base case the bank earns VND 24.3bn over three years against VND 18.0bn of cost, an NPV of VND 3.8bn, and the low case loses money.
-10. In the base case, merchants gain about seven times what the bank earns, after the QR fee they pay, so the product makes sense as a free service that brings collections to the bank.
+10. Most of the value goes to merchants as time, about 185 hours a year each, so the bank offers the product free and earns only if collections move to VPBank.
 
 ## Slide 1
 
@@ -70,7 +70,7 @@ Title: Rules compute, an AI agent investigates, a checker screens what the agent
 | Supporting point | Figure | Source |
 |---|---|---|
 | The rule engine computes every amount and date; the agent investigates each exception with read-only tools and is not told the engine's answer | 6 read-only tools, one merchant each | Proposal §7, §11 |
-| The two readings are to be compared. Agreement means the evidence has been read twice; a disagreement, an undecided agent or conflicting evidence goes to a person | Planned on all 367 exceptions, agreement to be reported per cause; no model has been run on these cases yet | Proposal §7; Note 10 |
+| The two readings are compared. Agreement means the evidence has been read twice; a disagreement, an undecided agent or conflicting evidence goes to a person. Agreement is with the rule engine, not accuracy against an outside truth | First answer on the small model: 335 of 360 agree (93.06%, 95% interval 89.95% to 95.25%). Latest answer, after at most one run on the stronger model: 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%), the rules' on 34 | Agent evaluation; Proposal §7 |
 | The checker rejects agent text that contains a typed figure, cites a record it was not given or another merchant's record, calls waiting money a loss, proposes an action not allowed for the cause, or contains buyer data; the engine's finding then stands with a "rules only" draft | 11 checker rules | Proposal §7; Architecture §4.7 |
 | Every action has a named approver; a second, different person approves anything above the threshold or any change to the books. The product sends and posts nothing | VND 1,000,000 | Proposal §2, §9 |
 
@@ -96,17 +96,17 @@ What a judge should remember: the product shows money in transit as waiting, nev
 
 ## Slide 6
 
-Title: The AI works only where judgement is needed, which puts its estimated cost at about VND 54,000 per merchant a year in the base case.
+Title: The AI works only where judgement is needed: at the cost measured per exception, about VND 72,000 per merchant a year in the base case.
 
 | Supporting point | Figure | Source |
 |---|---|---|
 | Rules settle clean and waiting orders with no model at all | 2,033 of 2,400 orders (85%) | Note 10, I1; Proposal §7 |
-| Routine exceptions go to the smallest model; exceptions a rule marks as hard, and routine ones that fail a check, go to the strongest | `claude-haiku-5-5` for 87% of exceptions; `claude-opus-5-5` for about 22% | Proposal §7; Note 10, I2 |
-| Cost per exception falls to about a quarter of running the strongest model on everything | USD 0.022 against USD 0.090 | Proposal §7; Note 10, I4 |
-| Per merchant a year in the base case, the AI costs part of the variable cost the business case allows, and running the strongest model on everything would exceed it | VND 54,000 of VND 200,000; VND 244,000 for the strongest model alone | Proposal §7, §12; Model, OpEx |
-| These are estimates: "No model has been run on these cases yet"; token counts are replaced by measured figures after a first trial run | 20-case trial per tier | Proposal §7; Note 10 |
+| Every exception starts on the smallest model; it is run once more on the strongest when the model refuses, the answer does not fit the schema or is rejected by the checker, or it agrees only in part with the rules, disagrees or gives no opinion | `claude-haiku-5-5` for all 367 exceptions; `claude-opus-5-5` for 140 of them (38.15%, against the 22% planned) | Agent evaluation, "Tiers"; Proposal §7 |
+| Cost per exception, measured over the 367 exceptions, against the estimate and against the strongest model on everything | USD 0.0293 measured; USD 0.022 estimated; USD 0.090 for the strongest alone | Agent evaluation, "Cost, tokens and time"; Proposal §7; Note 10, I4 |
+| Per merchant a year in the base case, the AI costs part of the variable cost the business case allows, and running the strongest model on everything would exceed it | about VND 72,000, projected from the measured cost per exception over an assumed 94 exceptions a year (the model keeps the estimate of VND 54,000), of VND 200,000; VND 244,000 for the strongest model alone | BRD §7.4; Proposal §7, §12; Model, OpEx |
+| The cost is measured on the data package, which was built to contain exceptions; the comparison of models was not run | one pass of 367 cases: USD 10.75 | Agent evaluation; BRD §7.4 |
 
-Visual: a chart to make from note 10, table I5: cost per merchant a year in the base case for the four designs (all on the strongest model VND 244,000; routed VND 54,000; routed with the middle model VND 30,000; all on the smallest model VND 6,000).
+Visual: a chart to make from note 10, table I5, and the measurement: cost per merchant a year in the base case for the four designs (all on the strongest model VND 244,000; routed VND 54,000; routed with the middle model VND 30,000; all on the smallest model VND 6,000), with the built product's cost, about VND 72,000 projected from the cost measured per exception, marked beside the routed design.
 
 What a judge should remember: the AI is placed where a person would weigh evidence, and its running cost fits a product sold to small businesses.
 
@@ -134,6 +134,7 @@ Title: For VPBank, the product is a way to win merchants: it shows what each cha
 | VPBank's acceptance fees are public and dated, and the comparison uses them; the sandbox contracts' fees never stand in for VPBank's. VPBank does not publish its settlement times, any reconciliation file, or whether a QR carries an order reference that comes back in a statement or file; these are assumptions and never move VPBank up the ranking. Its QR Payment page does say dynamic QR can be made on NEOBiz | schedule effective 1 August 2026; VietQR Pay 0.3% excl. VAT; EcomPay domestic debit 0.7% plus VND 1,500, excl. VAT; 3 of 20 terms assumed | Proposal §4, §10; BRD M21, M22, §1.3, R-42, A-01 to A-03; `vpbank-terms.csv` |
 | For MCH-018, a VND 436,000 order paid by COD costs the carrier fee and is out of the merchant's hands for at least seven business days; the same order by VietQR Pay would cost far less. Two of its COD orders are overdue | VND 17,540 against VND 1,308; VND 1,161,970 at stake | Proposal §10 |
 | The comparison is honest: on VietQR, VPBank is not cheaper than the merchant's current provider; EcomPay is cheaper only above a break-even and only if the cards are domestic debit, which is an assumption | 0% (sandbox contract, synthetic) against 0.3% excl. VAT; break-even about VND 142,000 per order | Proposal §10 |
+| What is built: the rules give one verdict per listed channel, with the rule behind it and the VPBank block; an agent-written recommendation is not built. Over the 40 merchants, the VPBank block shows VPBank cheaper in 2 cases and dearer in 45, and leaves 248 unranked: the VPBank service is not a direct match, not every order could be priced, a term is an assumption, or the volume is low | 99 channels: keep 66, change provider 20, add 11, drop 2; separate business account advised to 4 merchants; 295 VPBank blocks | Verdicts: Figures, section 9; VPBank blocks: `backend/tests/data_expectations.toml`, `[recommendation]`, computed by `backend/src/mra/core/recommend.py`; BRD R-41 |
 | Banks already advertise reconciliation of the money that passes through their own accounts: OCB, and VPBank itself in Shop Thịnh Vượng Pro and on its QR Payment page; MB targets multi-channel sellers by name, without a named reconciliation feature. What the product adds, on the BRD's inference, is the money of the other channels and the reason for each difference | MB: over 1.5 million multi-channel business customers, by its own claim | BRD §1.8; BRD M46, M50, M56 |
 | The bank sees a payout when it lands, but not the orders behind it, nor the money while a carrier, e-wallet or marketplace holds it (the BRD's inference). So the product is pitched as a way to win merchants: moving what can move from COD to QR brings collections onto rails the bank can see, which matches VPBank's 2026 pillar of a modern merchant ecosystem and acquiring services | about 200,000 SME customers | BRD §1.8; Proposal §5, §10; BRD M19 |
 
@@ -159,14 +160,15 @@ What a judge should remember: the case uses the organisers' defaults, and it sho
 
 ## Slide 10
 
-Title: In the base case, merchants gain about seven times what the bank earns, after the QR fee they pay, so the product makes sense as a free service that brings collections to the bank.
+Title: Most of the value goes to merchants as time, about 185 hours a year each, so the bank offers the product free and earns only if collections move to VPBank.
 
 | Supporting point | Figure | Source |
 |---|---|---|
 | Value to merchants over three years, from hours saved and revenue recovered, less the QR fee they pay on moved collections, low, base and high | VND 26bn; 174bn; 782bn (QR fee paid VND 1.35bn; 21.6bn; 162bn) | Proposal §12; Model, Summary |
 | Hours saved per merchant a year, over 44 working weeks (the year behind the case's 1,760 hours per FTE), and in year 3 as full-time staff | 132, 185, 211 hours; 300, 1,680, 4,800 FTEs | Proposal §12; Model, Summary |
 | In the base case the value to merchants is about seven times the bank's income, after the whole QR fee (0.3%, excl. VAT) they pay on moved collections; the fees they would stop paying on their current channels are not added back | 7.15 times in the base case; 14.5 in the low, 5.3 in the high | Proposal §12; Model, Cash flow and metrics |
-| The bank's income counts only QR fees and balances; lower churn, lower cost to serve and lending on verified revenue are not counted | 3 sources of value left out | Proposal §12 |
+| The bank's income counts only QR fees and balances, and both come from collections moved to VPBank: the balance is derived from them, so with nothing moved the bank earns nothing. Lower churn, lower cost to serve and lending on verified revenue are not counted | 3 sources of value left out | Proposal §12; Model, Assumptions (S8, S18) |
+| The base NPV depends on merchants acting on the advice: with half of them consenting, it is about −VND 5.5bn; with a revenue 20% lower, about +VND 0.07bn; with no margin on balances, about −VND 6.5bn | each with one input changed | `docs/business/financial-model.md`, "Sensitivity" |
 | The inputs rest on assumptions, and the BRD says so: the target base is "an assumption about reach, not a measured segment", and the research found no public count of merchants using VPBank's acceptance services; no Vietnamese leakage figure exists; an hour is valued at the minimum wage, a floor | 20,000 merchants in the base case; VND 25,500 an hour | BRD §7.3; BRD §1.8, M24 |
 
 Visual: no chart exists yet; make it from the Summary sheet of `financial-model.xlsx`. It must show value to merchants against bank income over three years for the three scenarios.

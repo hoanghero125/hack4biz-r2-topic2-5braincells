@@ -1,0 +1,107 @@
+# REVIA API specification
+
+The contract is [`openapi.json`](openapi.json) (OpenAPI 3, title "REVIA API", version 1.0.0). It is generated from the code, and a test fails when the committed file differs from what the code generates. This page summarises it: where the routes are, how to sign in, what each route takes and answers, and the errors. Where this page and `openapi.json` differ, `openapi.json` is right.
+
+## Base path and format
+
+- Every route answers under `/api`. Run locally, the API serves on `http://127.0.0.1:8000` (README, "Run the API").
+- Requests and answers are JSON. Field names are in camelCase. Money is a whole number of VND in a field ending in `Vnd`. Dates are ISO 8601.
+- The contract has 25 operations on 22 paths: no `PUT` or `PATCH`, and one `DELETE` (sign-out).
+- List routes are paged with `page` (from 1, default 1) and `pageSize` (1 to 100, default 25), sorted with `sortBy` and `sortOrder` (`ASC` or `DESC`), and answer a `pagination` object with `page`, `pageSize`, `totalItems` and `totalPages`.
+- There is no route that starts an investigation. Investigations are run and stored by the command `mra agent run`; the API only reads them.
+
+## Signing in
+
+Sign-in is simulated, for the demonstration users only.
+
+1. `GET /api/demo-users` lists the users: each has a `userId`, a `displayName`, a `role` and, for a merchant user, a `merchantId`.
+2. `POST /api/session` with `{"userId": "..."}` signs in. The answer is the signed-in user, and the session is a signed, HttpOnly cookie named `mra_session`. An unknown user id answers `404 NOT_FOUND`.
+3. `GET /api/session` answers the signed-in user, or `401 NOT_SIGNED_IN`. `DELETE /api/session` clears the cookie and answers `204`, signed in or not.
+
+The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the designated second approver) and `BANK_STAFF`. Every route except `/api/meta`, `/api/demo-users` and the session routes needs a signed-in user and otherwise answers `401 NOT_SIGNED_IN`.
+
+## Routes
+
+`{m}` stands for `/api/merchants/{merchantId}`.
+
+| Route | Purpose | Inputs | Answer | Errors |
+|---|---|---|---|---|
+| `GET /api/meta` | What the API is running on: data source (`ENGINE` or `SAMPLE`), whether the AI is available, model, prompt and rules versions, run id, cut-off date, data checksum, commit, and the `availability` of each part | None | `Meta` | None |
+| `GET /api/demo-users` | The users one can sign in as | None | `DemoUserList` | None |
+| `GET /api/session` | The signed-in user | Cookie | `SessionUser` | 401 |
+| `POST /api/session` | Sign in | `userId` | `SessionUser` and the cookie | 404, 422 |
+| `DELETE /api/session` | Sign out | None | `204`, no body | None |
+| `GET /api/merchants` | The merchants open to the user: a merchant user's own; for bank staff, the merchants whose latest bank-advisory consent is a grant | None | `MerchantList` | 401 |
+| `GET {m}/overview` | The merchant's figures: what it earned and received, the piles (matched, on the way, needs action, not assessed) and the next things to do | None | `MerchantOverview` | 401, 403, 422 |
+| `GET {m}/orders` | The orders, with their forecast and assessment | Filters `differenceType`, `rootCause`, `channel`, `provider`, `isException`; `sortBy` `orderTime`, `expectedPayoutDate`, `contractualNetVnd` or `exposureVnd`; paging | `OrderSummaryPage` | 401, 403, 422 |
+| `GET {m}/orders/{orderId}` | One order: how its net and date were worked out, the evidence records, the finding, the proposal and the latest investigation | None | `OrderDetail` | 401, 403, 404, 422 |
+| `GET {m}/investigations/{investigationId}` | One stored investigation: steps, hypotheses, checks, agreement with the rule engine, source (agent or rules only) | None | `Investigation` | 401, 403, 404, 422 |
+| `GET {m}/findings` | The action queue, customer money first | Filters `state`, `differenceType`, `priority`; `sortBy` `priority` or `exposureVnd`; paging | `FindingPage` | 401, 403, 422 |
+| `POST {m}/findings/{findingId}/determinations` | Record a person's answer to a finding, and in the same transaction the proposal that follows | `answer` (`ACCEPT_RULES`, `ACCEPT_AGENT`, `ACCEPT_GATEWAY_LINK`, `ACCEPT_OMS_LINK`, `DEFER`); `note` | `201` `DeterminationResult` | 401, 403, 404, 409, 422, 501 |
+| `GET {m}/proposals` | The proposed actions | Filters `state`, `awaitingMe`; `sortBy` `createdAt` or `actionAmountVnd`; paging | `ProposalPage` | 401, 403, 422 |
+| `GET {m}/proposals/{proposalId}` | One proposal: components, amount, approvals required and given, journal lines, reference dates, draft | None | `Proposal` | 401, 403, 404, 422 |
+| `POST {m}/proposals/{proposalId}/approvals` | Approve, or reject with a reason. A proposal whose finding has changed since it was made is refused | `decision` (`APPROVE` or `REJECT`); `note`, required with something in it for a rejection | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/proposals/{proposalId}/export` | Hand over an approved proposal as one pack. Nothing is sent; asking again answers the same pack | None | `ExportPack` | 401, 403, 404, 409, 422, 501 |
+| `GET {m}/measures` | Measures by channel or by provider: orders, money matched, fees, settlement speed, exposure, ageing | `groupBy` (`CHANNEL` or `PROVIDER`) | `MeasureSheet` | 401, 403, 422 |
+| `GET {m}/recommendation` | One verdict per listed channel, with the rule behind it and the VPBank block; merchant-level advice | None | `Recommendation` | 401, 403, 422 |
+| `POST {m}/recommendation/regenerate` | Not built: the rules-only recommendation is computed from the loaded data and not stored, so there is nothing to regenerate | None | `Recommendation` (never answered today) | 401, 403, 422, 501 |
+| `GET {m}/consents` | One consent per purpose (`BANK_ADVISORY`, `FINANCING_PRECHECK`); `NOT_ASKED` where nothing is stored | None | `ConsentList` | 401, 403, 422 |
+| `POST {m}/consents` | Grant or withdraw consent for one purpose | `purpose`; `decision` (`GRANT` or `WITHDRAW`); `textVersion`, the version of the consent text shown | `201` `Consent` | 401, 403, 422, 501 |
+| `GET {m}/audit-events` | The merchant's own audit trail | Filters `subjectType`, `subjectId`; `sortBy` `sequence` or `occurredAt`; paging | `AuditEventPage` | 401, 403, 422 |
+| `GET /api/bank/merchants/{merchantId}/summary` | Bank staff only: one consenting merchant's figures and, in engine mode, its rules-only channel verdicts with the VPBank blocks, without the merchant-level advice | None | `BankMerchantSummary` | 401, 403, 404, 422 |
+| `GET /api/reference/root-causes` | The catalogue of causes | None | `RootCauseList` | 401 |
+| `GET /api/reference/rules` | The rule parameters, each with its value, kind and source or reason | None | `RuleParameterList` | 401 |
+
+Who may write: an approval or a rejection, the owner, the accountant or the designated second approver; a determination, the owner or the accountant; an export, any of the three; a consent, the owner only. Any other role answers `403 ROLE_NOT_ALLOWED` and the refusal is written to the audit trail as `ACCESS_DENIED`. Bank staff may write nothing.
+
+## Sample mode and engine mode
+
+`GET /api/meta` says which mode runs (`dataSource`) and, in `availability`, part by part, whether the answers are `REAL`, `SAMPLE` or `NOT_AVAILABLE`, and whether a write is stored (`writesStored`).
+
+- **Sample mode**, when the data package is not set (`MRA_DATA_DIR` unset): every read answers invented sample content, and every write answers `501 NOT_AVAILABLE_YET`.
+- **Engine mode**, with the data package set: the reads answer from the rule engine, the action policy, the stored agent run and the workflow store; determinations, approvals, exports and consents are stored. The recommendation is the rules' only.
+
+## Operations that answer 501
+
+Five operations document `501 NOT_AVAILABLE_YET`: the determination, the approval, the export, the consent write and the regeneration of the recommendation. In sample mode all five answer it. In engine mode only the regeneration of the recommendation does. A `501` is answered only to a user who has passed the sign-in and merchant checks.
+
+## Errors
+
+Every error has one shape:
+
+```json
+{"error": {"code": "FORBIDDEN_MERCHANT", "message": "This merchant is not open to you.", "details": null}}
+```
+
+A request that is not valid answers `422` with `code` `VALIDATION_ERROR` and `details` as a list of `{"field": ..., "message": ...}`; the submitted value is never echoed. The message is a fixed sentence and never the text of an internal error.
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `NOT_SIGNED_IN` | No valid session cookie |
+| 403 | `FORBIDDEN_MERCHANT` | A merchant route for a merchant that is not the user's own, a merchant route called by bank staff, or the bank route called by a merchant user |
+| 403 | `CONSENT_REQUIRED` | The bank route for a merchant whose latest bank-advisory consent is not a grant |
+| 403 | `ROLE_NOT_ALLOWED` | A write the user's role may not make |
+| 404 | `NOT_FOUND` | An unknown user, merchant, order, finding, investigation or proposal, including one of another merchant asked for under the user's own merchant |
+| 405 | `METHOD_NOT_ALLOWED` | A method the path does not have |
+| 409 | `INVALID_STATE` | The request does not fit the current state, for example exporting a proposal that is not approved |
+| 409 | `SECOND_APPROVER_MUST_DIFFER` | The second approval comes from the person who gave the first |
+| 409 | `ALREADY_DECIDED` | The same person repeats the same decision |
+| 409 | `STALE_FINDING` | The finding changed after the proposal was made |
+| 409 | `DETERMINATION_REQUIRED` | A person must record a determination first |
+| 422 | `VALIDATION_ERROR` | A body, path or query value that is not valid |
+| 500 | `INTERNAL` | An unexpected error |
+| 501 | `NOT_AVAILABLE_YET` | See above |
+
+## Merchant isolation
+
+Every merchant route takes the merchant id from the path and checks it once, against the signed-in user, before anything is read (`backend/src/mra/api/deps.py`). A merchant user opens only its own merchant; any other merchant id answers `403 FORBIDDEN_MERCHANT`. A record of another merchant asked for under the user's own merchant answers `404 NOT_FOUND`, the same as a record that does not exist. Bank staff use only `/api/bank/...`, one merchant at a time, and only with that merchant's bank-advisory consent. No answer carries a buyer's name, phone number, address or other personal field.
+
+## Regenerating the contract
+
+After a change to the routes or their models, run from the repository root:
+
+```bash
+npm run gen:api
+```
+
+It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. `backend/tests/api/test_ac_openapi.py` (`test_ac8_the_committed_file_equals_what_the_code_generates`) fails when the committed file differs from what the code generates, and `backend/tests/api/test_ac_routes_contract.py` holds the contract's shape: the 25 operations, the five operations with a `501`, and the error codes.
