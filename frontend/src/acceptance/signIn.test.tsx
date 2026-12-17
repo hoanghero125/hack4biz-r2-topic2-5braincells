@@ -1,19 +1,20 @@
 import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fixtureUsers } from '../api/fixtures/data'
-import { ACCOUNTANT, M1, ORDERS_PATH, dict, interpolate, merchantName, setup, user } from './harness'
+import { ACCOUNTANT, FIRST_RENDER_MS, M1, ORDERS_PATH, dict, interpolate, merchantName, setup, user } from './harness'
 
 const t = dict.vi
+const FIRST_RENDER = { timeout: FIRST_RENDER_MS }
 
 describe('AC-3 sign-in', () => {
   it('AC-3 an unsigned visitor to an Orders address lands on the chooser', async () => {
     const h = await setup({ path: ORDERS_PATH })
-    expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
-    await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
+    expect(await screen.findByRole('heading', { name: t.signIn.title }, FIRST_RENDER)).toBeInTheDocument()
+    await waitFor(() => expect(h.pathname()).toBe('/sign-in'), FIRST_RENDER)
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     await h.go(ORDERS_PATH)
-    expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
-    await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
+    expect(await screen.findByRole('heading', { name: t.signIn.title }, FIRST_RENDER)).toBeInTheDocument()
+    await waitFor(() => expect(h.pathname()).toBe('/sign-in'), FIRST_RENDER)
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
@@ -40,12 +41,12 @@ describe('AC-3 sign-in', () => {
   it('AC-3 choosing a user calls POST /api/session and lands on that user\'s Orders', async () => {
     const h = await setup({ path: '/sign-in' })
     const name = interpolate(t.signIn.signInAs, { name: user(ACCOUNTANT).displayName })
-    await h.user.click(await screen.findByRole('button', { name }))
-    await waitFor(() => expect(h.callsTo('POST', '/api/session')).toHaveLength(1))
+    await h.user.click(await screen.findByRole('button', { name }, FIRST_RENDER))
+    await waitFor(() => expect(h.callsTo('POST', '/api/session')).toHaveLength(1), FIRST_RENDER)
     expect(h.callsTo('POST', '/api/session')[0]).toBeDefined()
-    await waitFor(() => expect(h.pathname()).toBe(ORDERS_PATH))
-    expect(await screen.findByRole('heading', { name: t.orders.title })).toBeInTheDocument()
-    expect(await screen.findByRole('table')).toBeInTheDocument()
+    await waitFor(() => expect(h.pathname()).toBe(ORDERS_PATH), FIRST_RENDER)
+    expect(await screen.findByRole('heading', { name: t.orders.title }, FIRST_RENDER)).toBeInTheDocument()
+    expect(await screen.findByRole('table', {}, FIRST_RENDER)).toBeInTheDocument()
   })
 
   it('AC-3 a user with two merchants lands on the Orders of one of their merchants', async () => {

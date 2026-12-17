@@ -120,9 +120,12 @@ export function ddmmyyyy(iso: string): string {
   return `${d}/${m}/${y}`
 }
 
+// The first full render took up to 1,000 ms under load, the default limit of an async query.
+export const FIRST_RENDER_MS = 3000
+
 /** The Orders table once its rows have loaded. */
 export async function ordersTable(): Promise<HTMLElement> {
-  const table = await screen.findByRole('table')
+  const table = await screen.findByRole('table', {}, { timeout: FIRST_RENDER_MS })
   await waitFor(() => expect(within(table).getAllByRole('row').length).toBeGreaterThan(1))
   return table
 }
@@ -163,7 +166,7 @@ export async function findPanel(lang: Language = 'vi'): Promise<HTMLElement> {
       }
       throw new Error('detail panel not found')
     },
-    { timeout: 3000 },
+    { timeout: FIRST_RENDER_MS },
   )
 }
 

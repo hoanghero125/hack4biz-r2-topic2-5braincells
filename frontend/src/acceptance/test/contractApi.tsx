@@ -12,6 +12,7 @@ import { createApiClient } from '../../api/client'
 import { LanguageProvider, interpolate, type Language } from '../../i18n'
 import { en } from '../../i18n/en'
 import { vi } from '../../i18n/vi'
+import { FIRST_RENDER_MS } from '../harness'
 
 export { interpolate }
 export const dict = { vi, en }
@@ -341,7 +342,7 @@ export function bodyRows(table: HTMLElement): HTMLElement[] {
     .filter((r) => within(r).queryAllByRole('columnheader').length === 0)
 }
 export async function ordersTable(): Promise<HTMLElement> {
-  const table = await screen.findByRole('table')
+  const table = await screen.findByRole('table', {}, { timeout: FIRST_RENDER_MS })
   await waitFor(() => expect(bodyRows(table).length).toBeGreaterThan(0))
   return table
 }
