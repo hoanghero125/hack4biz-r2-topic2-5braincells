@@ -154,7 +154,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "A17",
         "A",
         "the orders, findings, proposals, consents, audit events and cause catalogue answer from the engine, the action policy and the store, and the overview, measures, recommendation, investigation read and bank summary answer `501 NOT_AVAILABLE_YET`.",
-        "the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures, bank summary and investigation read answer from the engine, the action policy and the store, and the recommendation answers `501 NOT_AVAILABLE_YET`.",
+        "the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures, recommendation, bank summary and investigation read answer from the engine, the action policy and the store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` (in both modes).",
     ),
     (
         "A18",
@@ -172,7 +172,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R1",
         "R",
         "the overview, measures, recommendation and investigation read answer `501 NOT_AVAILABLE_YET` rather than invented content",
-        "the investigation read serves what `mra agent run` stored, and the recommendation answers `501 NOT_AVAILABLE_YET` rather than invented content",
+        "the investigation read serves what `mra agent run` stored, only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` rather than invented content",
     ),
     (
         "R2",
@@ -184,7 +184,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R3",
         "R",
         "The overview, measures, recommendation, investigation read and the bank summary answer `501 NOT_AVAILABLE_YET`, and every write route answers `501` in sample mode.",
-        "The investigation read serves stored investigations. The recommendation answers `501 NOT_AVAILABLE_YET`, and every write route answers `501` in sample mode.",
+        "The investigation read serves stored investigations. Only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` in engine mode, and every write route answers `501` in sample mode.",
     ),
     (
         "R4",
@@ -214,19 +214,19 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "T1",
         "T",
         "the overview, measures, recommendation, investigation read and bank summary answer `501 NOT_AVAILABLE_YET`; without the package",
-        "the investigation read serves what `mra agent run` stored; the recommendation answers `501 NOT_AVAILABLE_YET`; without the package",
+        "the investigation read serves what `mra agent run` stored; only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET`; without the package",
     ),
     (
         "T2",
         "T",
         "while the overview, measures, recommendation, investigation read and bank summary answer `501` there (section 3)",
-        "while the recommendation answers `501` there (section 3)",
+        "while the regeneration of the recommendation answers `501` there (section 3)",
     ),
     (
         "T3",
         "T",
         "With the data package set, the overview, measures, recommendation and investigation read answer `501 NOT_AVAILABLE_YET`",
-        "With the data package set, the recommendation answers `501 NOT_AVAILABLE_YET`, the investigation read serves stored investigations",
+        "With the data package set, the recommendation answers from the rules for the signed-in merchant (only its regeneration answers `501 NOT_AVAILABLE_YET`), the investigation read serves stored investigations",
     ),
     (
         "T4",
@@ -263,6 +263,12 @@ GONE_FOR_GOOD = [
     ("R", "No AI runs today."),
     ("R", "the agent, which is still to build"),
     ("T", "Not built: the agent, the checker,"),
+    # the recommendation answers from the engine; only its regeneration answers 501
+    ("A", "and the recommendation answers `501 NOT_AVAILABLE_YET`"),
+    ("R", "and the recommendation answers `501 NOT_AVAILABLE_YET`"),
+    ("R", "The recommendation answers `501 NOT_AVAILABLE_YET`"),
+    ("T", "stored; the recommendation answers `501 NOT_AVAILABLE_YET`;"),
+    ("T", "while the recommendation answers `501` there"),
 ]
 
 

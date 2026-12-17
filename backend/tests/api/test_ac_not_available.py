@@ -2,7 +2,8 @@
 sample mode refuses (it stores nothing). One test per route family proves the order of the
 checks: not signed in 401, then the wrong merchant or bank staff 403 FORBIDDEN_MERCHANT, then a
 body or query the request model refuses 422, and only then the answer: 501 for the
-recommendation and the investigation read, the figures for the overview and the measures.
+regeneration of the recommendation, the figures for the overview, the measures and the
+recommendation. The investigation read answers 404 while nothing is stored.
 
 The sample half covers the five write routes of sample mode; the engine half covers the merchant
 reads that are not stored over the loaded data, on the mini data set.
@@ -50,7 +51,9 @@ ENGINE_ROUTES: list[tuple[str, str, str, dict[str, Any] | None, dict[str, str]]]
 ]
 # the merchant reads that still answer 501 in engine mode: the others answer the figures
 ENGINE_NOT_AVAILABLE = [
-    r for r in ENGINE_ROUTES if r[0] not in {"overview", "measures-channel", "measures-provider"}
+    r
+    for r in ENGINE_ROUTES
+    if r[0] not in {"overview", "measures-channel", "measures-provider", "recommendation"}
 ]
 ENGINE_FIGURES = [r for r in ENGINE_ROUTES if r not in ENGINE_NOT_AVAILABLE]
 
@@ -210,7 +213,8 @@ def test_ac148_only_after_the_owners_grant_does_the_bank_summary_answer(
     assert body["merchant"]["sharedWithBank"] is True
     assert body["consent"]["status"] == "GRANTED"
     assert body["totals"] == {k: v for k, v in overview.json().items() if k != "priorities"}
-    assert body["recommendation"] is None
+    own = owner.get(f"/api/merchants/{MINI_A}/recommendation").json()
+    assert body["recommendation"] == {**own, "merchantVerdicts": []}
     assert (db_state(mini_db), db_rows(mini_db)) == before
     assert_error(
         bank.get(f"/api/bank/merchants/{MINI_B}/summary"), 403, "CONSENT_REQUIRED"

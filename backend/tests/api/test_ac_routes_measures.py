@@ -879,11 +879,15 @@ def test_ac11_reads_of_the_three_routes_write_nothing(mini_app: FastAPI, mini_db
 # --- AC-16: the bank summary's recommendation -----------------------------------------------------
 
 
-def test_ac16_the_bank_summarys_recommendation_is_null_in_engine_mode(mini_app: FastAPI) -> None:
+def test_ac16_the_bank_summarys_recommendation_is_the_engine_result_in_engine_mode(
+    mini_app: FastAPI,
+) -> None:
     consent(mini_app, MINI_A)
     body = bank_client(mini_app).get(f"/api/bank/merchants/{MINI_A}/summary").json()
     assert set(body) == {"merchant", "consent", "totals", "recommendation"}
-    assert body["recommendation"] is None
+    owner = client_of(mini_app, "MERCHANT_OWNER", MINI_A)
+    own = owner.get(f"/api/merchants/{MINI_A}/recommendation").json()
+    assert body["recommendation"] == {**own, "merchantVerdicts": []}
 
 
 def test_ac16_the_bank_summary_equals_the_core_figures_mapped(mini_app: FastAPI) -> None:
@@ -902,7 +906,7 @@ def test_ac16_org_the_bank_summary_totals_are_the_owners_figures(
     app = org_app_factory()
     consent(app, "MCH-018")
     body = bank_client(app).get("/api/bank/merchants/MCH-018/summary").json()
-    assert body["recommendation"] is None
+    assert body["recommendation"] is not None
     assert body["totals"]["merchantId"] == "MCH-018"
     assert (body["totals"]["earnedVnd"], body["totals"]["receivedVnd"]) == (13_801_399, 10_435_640)
     assert body["totals"] == {

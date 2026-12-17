@@ -414,7 +414,7 @@ def _text(value: object) -> str:
     return str(value)
 
 
-def parameter_rows(p: RuleParams) -> tuple[tuple[str, str, Kind, str], ...]:
+def parameter_rows(p: "RuleParams | RecommendParams") -> tuple[tuple[str, str, Kind, str], ...]:
     """Every parameter as (key, value text, kind, source), in field order."""
     rows: list[tuple[str, str, Kind, str]] = []
     for item in fields(p):
@@ -695,3 +695,247 @@ DEFAULT_AGENT_PARAMS = AgentParams()
 MICROCENTS_PER_CENT = 1_000_000
 """A micro-cent is a millionth of a US cent, the unit stored investigation costs are kept in
 (design 4.5)."""
+
+
+# --- The channel recommendation (architecture 7) ---
+
+
+@dataclass(frozen=True, slots=True)
+class RecommendParams:
+    """Thresholds and rule choices of the rules-only channel recommendation. A class of its own,
+    beside `RuleParams` and `AgentParams`, so that `RuleParams`, and with it the id of a rule run,
+    stay as they are. Integers and strings only; a rule or a verdict kind is named by its code."""
+
+    comparable_rail_groups: Param[tuple[tuple[str, tuple[str, ...]], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("COD_CARRIER", ("COD",)),
+                ("QR_AND_TRANSFER", ("QR_GATEWAY", "TRANSFER", "VIETQR")),
+                ("EWALLET", ("EWALLET",)),
+                ("CARD", ("CARD",)),
+            ),
+            Kind.OURS,
+            "Architecture 7.1 item 2: rails of the same kind, keyed by the data dictionary's "
+            "method code; cash and marketplace escrow are in no group: cash has no rail, and a "
+            "marketplace's escrow is the marketplace",
+        )
+    )
+    prepaid_methods: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            ("CARD", "EWALLET", "QR_GATEWAY", "TRANSFER", "VIETQR"),
+            Kind.OURS,
+            "Architecture 7.1 (the cash-on-delivery paragraph): "
+            "the methods a buyer pays before delivery; "
+            "every method of the data dictionary that is not cash, cash on delivery or escrow",
+        )
+    )
+    provider_attributable_causes: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "SETTLEMENT_LATE",
+                "COD_NOT_REMITTED",
+                "PROVIDER_HOLD",
+                "FEE_OVERCHARGE",
+                "SHIPPING_OMITTED",
+                "PAYOUT_NETTING",
+                "CHARGEBACK",
+            ),
+            Kind.OURS,
+            "Architecture 7.1 item 1: the causes a provider or carrier is answerable for; an "
+            "order is counted once, on its primary cause",
+        )
+    )
+    change_saving_min_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            50,
+            Kind.OURS,
+            "Architecture 7.1 (rule CHANGE_PROVIDER_CHEAPER_RAIL): "
+            "half a percent of the money moved, the point "
+            "where asking buyers to pay another way is worth it. On the organisers' data every "
+            "positive saving between comparable rails is 30 bps (MoMo to ZaloPay) or 88 bps "
+            "(VNPAY to VietQR or transfer), because the sandbox contracts are the same for every "
+            "merchant; any value from 30 to 87 gives the same result",
+        )
+    )
+    fewer_exceptions_min_orders: Param[int] = field(
+        default_factory=lambda: Param(
+            2,
+            Kind.OURS,
+            "Architecture 7.1 (rule CHANGE_PROVIDER_FEWER_EXCEPTIONS): "
+            "provider-attributable orders of one provider "
+            "on one channel; one exception is an incident its finding handles, two are a pattern "
+            "a change of provider can remove",
+        )
+    )
+    keep_on_time_min_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            9500,
+            Kind.OURS,
+            "Architecture 7.1 (rule KEEP_SOUND): "
+            "19 payouts of 20 on time, so that a channel paid late "
+            "without an attributable cause is not called sound",
+        )
+    )
+    drop_share_max_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            1500,
+            Kind.OURS,
+            "Architecture 7.1 (rule DROP_SMALL_AND_COSTLY): "
+            "a small share of the merchant's gross sales, under about "
+            "one seventh. Gross sales cover cash orders and are taken before deductions, so a "
+            "costly channel is not counted twice",
+        )
+    )
+    drop_deduction_min_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            2500,
+            Kind.OURS,
+            "Architecture 7.1 (rule DROP_SMALL_AND_COSTLY): "
+            "a quarter of the channel's gross taken by deductions; on "
+            "the organisers' data only food-delivery channels exceed it",
+        )
+    )
+    drop_money_not_right_min_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            2000,
+            Kind.OURS,
+            "Architecture 7.1 (rule DROP_SMALL_AND_COSTLY): "
+            "strictly more than one due order in five with money not "
+            "right. A channel the rules recommend on has at least 5 settled orders and so at "
+            "least 5 due orders, so one bad order alone (at most 2,000 bps) never reaches it",
+        )
+    )
+    cod_share_min_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            2000,
+            Kind.OURS,
+            "Architecture 7.1 (the cash-on-delivery paragraph): a large COD share, a fifth of the "
+            "channel's gross sales. The COD rules also need the channel's carriers together to "
+            "have at least `measure_min_sample_orders` COD orders whose payout is known: paid, "
+            "or unpaid past the grace period (architecture 7.1, the cash-on-delivery "
+            "paragraph)",
+        )
+    )
+    cod_late_min_orders: Param[int] = field(
+        default_factory=lambda: Param(
+            1,
+            Kind.OURS,
+            "Case Appendix C: a carrier is not a licensed payment intermediary and overdue COD "
+            "deserves early warning; one COD order paid late or unpaid past grace is enough "
+            "where COD is material",
+        )
+    )
+    cod_alternative_choice: Param[str] = field(
+        default_factory=lambda: Param(
+            "LOWEST_COST_THEN_RECORD_THEN_SLA",
+            Kind.OURS,
+            "Architecture 7.1 (the cash-on-delivery paragraph): "
+            "the prepaid provider the channel already "
+            "uses that costs least on the priced COD orders, then the better record (lower "
+            "not-right rate), then the shorter payout term, then the code. The COD fee avoided "
+            "is the carrier's contract fee per order; delivery cost is unchanged",
+        )
+    )
+    reference_causes: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            ("TRANSFER_UNMATCHED", "PARTIAL_PAYMENT"),
+            Kind.OURS,
+            "Architecture 7.1 (rule ADD_ORDER_REFERENCE_QR); case Appendix C: "
+            "a dynamic QR per order reconciles on "
+            "arrival, which removes the unapplied transfer and the part payment",
+        )
+    )
+    reference_min_orders: Param[int] = field(
+        default_factory=lambda: Param(
+            2,
+            Kind.OURS,
+            "Architecture 7.1 (rule ADD_ORDER_REFERENCE_QR): "
+            "orders on the channel in the period; one is an incident, "
+            "two are a pattern a change of process removes",
+        )
+    )
+    add_account_min_vnd: Param[int] = field(
+        default_factory=lambda: Param(
+            1,
+            Kind.OURS,
+            "Case Appendix C: owner top-ups and credits of unclear origin are signals; a "
+            "separate business account is useful advice. Bank interest is excluded: every "
+            "account earns it",
+        )
+    )
+    add_method_orders: Param[tuple[tuple[str, tuple[str, ...]], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("PREPAID_AT_CHECKOUT", ("COD",)),
+                ("DYNAMIC_QR_PER_ORDER", ("TRANSFER", "VIETQR")),
+            ),
+            Kind.OURS,
+            "Architecture 7.2: which of the channel's orders an added method would take",
+        )
+    )
+    verdict_rule_precedence: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "NOT_ENOUGH_DATA_LOW_VOLUME",
+                "DROP_SMALL_AND_COSTLY",
+                "CHANGE_PROVIDER_COD_TO_PREPAID",
+                "ADD_PREPAID_AT_CHECKOUT",
+                "CHANGE_PROVIDER_FEWER_EXCEPTIONS",
+                "ADD_ORDER_REFERENCE_QR",
+                "CHANGE_PROVIDER_CHEAPER_RAIL",
+                "KEEP_SOUND",
+                "KEEP_NO_SUPPORTED_ALTERNATIVE",
+            ),
+            Kind.OURS,
+            "Architecture 7.1 item 4 (precedence): no evidence first; leaving a channel makes "
+            "other moves moot; then money at risk before cost, weakest protection first (COD "
+            "held by a carrier, then money a provider holds or took, then money already in the "
+            "account but unapplied or short), then cost; keep last",
+        )
+    )
+    verdict_tie_break: Param[str] = field(
+        default_factory=lambda: Param(
+            "STAKE_THEN_RECORD_THEN_SLA_THEN_CODES",
+            Kind.OURS,
+            "Architecture 7.1 item 4: "
+            "within one rule the larger money at stake, then the alternative's "
+            "lower not-right rate, then the shorter payout term; codes only as a last resort",
+        )
+    )
+    vpbank_block_verdicts: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            ("KEEP", "CHANGE_PROVIDER", "ADD"),
+            Kind.BINDING,
+            "Case 6.3: the VPBank alternative is shown where a recommendation names or keeps a "
+            "non-VPBank service",
+        )
+    )
+    vpbank_period_and_date_basis: Param[str] = field(
+        default_factory=lambda: Param(
+            "ORDER_LOCAL_DATE_FIRST_ORDER_TO_CUTOFF",
+            Kind.OURS,
+            "Architecture 7.3: VPBank terms waive a fee by the month of the transactions; a "
+            "transaction's month is the local date of the order, and the period runs from the "
+            "merchant's first order date to the cut-off date",
+        )
+    )
+    vpbank_monthly_fee_months: Param[str] = field(
+        default_factory=lambda: Param(
+            "EVERY_CALENDAR_MONTH_THE_PERIOD_TOUCHES",
+            Kind.OURS,
+            "Architecture 7.3: the bank charges rental and gateway fees per calendar month, so "
+            "every month the period touches is charged in full. This errs against VPBank by up "
+            "to one month's fee and never in its favour",
+        )
+    )
+    vpbank_device_choice: Param[str] = field(
+        default_factory=lambda: Param(
+            "RANGE_OVER_DEVICES",
+            Kind.OURS,
+            "Architecture 7.3: the device is the merchant's choice, so the monthly fee is a "
+            "range: low is the cheapest device, high the dearest",
+        )
+    )
+
+
+DEFAULT_RECOMMEND_PARAMS = RecommendParams()

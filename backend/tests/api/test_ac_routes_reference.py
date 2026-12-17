@@ -84,7 +84,11 @@ def test_ac14_the_catalogue_needs_a_signed_in_user(mini_app_shared: FastAPI) -> 
 def test_ac15_the_rules_list_every_parameter_with_the_two_new_ones(
     sample_app: FastAPI, mini_app_shared: FastAPI
 ) -> None:
-    names = {f.name for f in fields(DEFAULT_PARAMS)}
+    from mra.core.params import DEFAULT_RECOMMEND_PARAMS
+
+    names = {f.name for f in fields(DEFAULT_PARAMS)} | {
+        f.name for f in fields(DEFAULT_RECOMMEND_PARAMS)
+    }
     assert {"queue_levels", "queue_priority_by_level"} <= names
     for user in (
         signed_in(sample_app, "DEMO-USER-A-OWNER"),

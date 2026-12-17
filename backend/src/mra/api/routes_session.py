@@ -34,6 +34,7 @@ _ENGINE_REAL = frozenset(
         "investigations",
         "overview",
         "measures",
+        "recommendation",
         "bank_summary",
     }
 )

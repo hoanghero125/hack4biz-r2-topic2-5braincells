@@ -6,7 +6,7 @@ All values come from note 09 and, for T20, note 11 through BRD M22, with the sou
 
 ## File format
 
-UTF-8 without a byte-order mark, comma-separated, one header row, one figure per row, no rows after the data. Fields that contain a comma are in double quotes. The value columns hold plain integers with no thousands separators; amounts written inside the `note` text carry separators for reading. Dates are `YYYY-MM-DD`. An empty cell means the column has no value for that row.
+UTF-8 without a byte-order mark, comma-separated, one header row, one figure per row, no rows after the data. The code columns (`term_type`, `unit`, `status`) hold the upper snake case value of the enum the loader reads. The loader reads a byte-identical copy of this file at `backend/src/mra/reference/vpbank_terms.csv`, next to the service map `backend/src/mra/reference/vpbank_service_map.csv`; a test fails when the two copies differ. Fields that contain a comma are in double quotes. The value columns hold plain integers with no thousands separators; amounts written inside the `note` text carry separators for reading. Dates are `YYYY-MM-DD`. An empty cell means the column has no value for that row.
 
 ## Columns
 
@@ -16,13 +16,13 @@ In the order of Architecture §7.3:
 |---|---|---|
 | `term_id` | Identifier of the row | `T01` to `T20`, unique |
 | `service` | Which VPBank service | MerchantQR, POS and softPOS, POS, softPOS, EcomPay, Any service. VietQR Pay and VietQR Global are products of MerchantQR, as Architecture §7.2, note 09 and the case group them, so they appear in `applies_to` |
-| `term_type` | What kind of term the row holds | One of the six §7.3 names: `percentage fee`, `fee per transaction`, `monthly fee`, `settlement time`, `eligibility`, `reconciliation data` |
+| `term_type` | What kind of term the row holds | One of the six §7.3 names, in upper snake case: `PERCENTAGE_FEE`, `FEE_PER_TRANSACTION`, `MONTHLY_FEE`, `SETTLEMENT_TIME`, `ELIGIBILITY`, `RECONCILIATION_DATA` |
 | `applies_to` | Channel, method, and card type and place of issue the figure applies to | Text: the channel or method, then a semicolon, then the product, card or item. The channel words come from Architecture §7.2 ("card at the counter", "on the website") |
 | `value_min`, `value_max` | The figure. A single figure has the same minimum and maximum; a published range keeps both ends in one row | Integers in the unit of the row; empty where VPBank publishes no figure |
-| `unit` | Unit of the value | One of the four §7.3 names: `basis points` (70 = 0.7%), `VND`, `business days`, `text` |
+| `unit` | Unit of the value | One of the four §7.3 names: `BASIS_POINTS` (70 = 0.7%), `VND`, `BUSINESS_DAYS`, `TEXT` |
 | `waived_at_monthly_turnover_vnd` | For a monthly fee, the monthly turnover at which the schedule waives it | Integer VND on the three waived monthly fees; empty otherwise |
-| `status` | `published`: VPBank publishes the figure. `assumption`: VPBank publishes no figure or statement that settles the term | `published` or `assumption` |
-| `source_title`, `source_url`, `effective_date`, `retrieved_on` | The source. Required when the status is `published` | Filled on every published row; on assumed rows only `retrieved_on` is filled, the date the pages were last checked (2026-12-10 for T18; 2026-12-15 for T19 and T20, which also rest on N30 and N31 from note 11) |
+| `status` | `PUBLISHED`: VPBank publishes the figure. `ASSUMPTION`: VPBank publishes no figure or statement that settles the term | `PUBLISHED` or `ASSUMPTION` |
+| `source_title`, `source_url`, `effective_date`, `retrieved_on` | The source. Required when the status is `PUBLISHED` | Filled on every published row, with an `https://` address (the loader refuses any other); on assumed rows only `retrieved_on` is filled, the date the pages were last checked (2026-12-10 for T18; 2026-12-15 for T19 and T20, which also rest on N30 and N31 from note 11) |
 | `note` | For example "excludes VAT" | Source ids, VAT, the waiver period, the promotions caveat, and for an assumed row the reason |
 
 Every fee excludes VAT. Every published row comes from the schedule effective 1 August 2026 (S27, a PDF on VPBank's site; the notice of 24 July 2026 is S28), the date PD-09 requires. `source_title` uses the title printed on the first page of the PDF, "BIỂU PHÍ DỊCH VỤ CHẤP NHẬN THANH TOÁN CỦA VPBANK" (the page reads "Hiệu lực từ ngày 01/8/2026"), which Architecture §7.3 gives too. Note 09's source list records it without diacritics, as "Bieu phi dich vu chap nhan thanh toan cua VPBank (image PDF, read visually)".
@@ -67,11 +67,13 @@ An assumed row never moves VPBank up a ranking: options are ranked on contract a
 - VPBank's "Zero Fee" programme for merchants registering for QR Payment in 2026 (N31, BRD M21) is in note 11, not note 09, and BRD §7.3 does not model it.
 - The settlement-time pages checked for each service: MerchantQR (S21, S25), POS (S22), EcomPay (S33). The table holds one settlement-time row for any service, as the design's example does, and names these sources in its note.
 
-## Open points for the loader
+## Format points, settled
 
-Four format points belong to the AI and data engineer, who writes the loader, and are to be settled before 18 December. The file follows Architecture §7.3 as written until then.
+The loader is `backend/src/mra/core/vpbank.py`. It reads this table and the service map and refuses a file that breaks the format, naming the row. Four format points were open; each is settled as follows.
 
-1. **File name and folder.** This file is `docs/business/vpbank-terms.csv`; the design places the loader's file at `backend/src/mra/reference/vpbank_terms.csv`. Options: (a) copy this file to the design's path and name when the loader is built, with a test that the two are identical; (b) move it there and keep only a pointer in `docs/business/`; (c) point the loader at `docs/business/` and change the design's path.
-2. **Case of `term_type` and `unit`.** The file uses §7.3's lowercase prose (`percentage fee`, `basis points`); the API uses upper snake case for enum values (Architecture §8.1). Options: (a) rewrite the two columns in upper snake case (`PERCENTAGE_FEE`, `BASIS_POINTS`) and update §7.3 to match; (b) keep the prose and map it to enums in the loader; (c) keep the prose in both the file and the API.
-3. **`applies_to` as free text.** "Card at the counter; domestic debit card" can be read by a person but cannot be matched to a rail by the re-pricing code. Options: (a) split it into structured columns (for example channel, method, card type, place of issue) and update §7.3; (b) keep one column with a fixed vocabulary that the loader parses; (c) keep the free text and add a mapping from each `term_id` to its rail in the loader.
-4. **Empty values on the `text` and unknown rows (T18, T19, T20).** The file leaves `value_min` and `value_max` empty, and §7.3's example shows the value as "(empty)". Options: (a) keep them empty and have the loader read empty as "not published"; (b) write "Not published by VPBank" in both value columns and change §7.3's example to match; (c) use a fixed marker such as `NOT_PUBLISHED`.
+1. **File name and folder.** The loader reads `backend/src/mra/reference/vpbank_terms.csv`, a byte-identical copy of this file `docs/business/vpbank-terms.csv`, and a test fails when the two differ. The installed package has to carry its data, and the documents that name `docs/business/vpbank-terms.csv` stay right.
+2. **Case of `term_type`, `unit` and `status`.** Upper snake case (`PERCENTAGE_FEE`, `BASIS_POINTS`, `PUBLISHED`), so that one rule holds for every code column: the cell is the enum value, and the loader classifies nothing by wording. `status` follows the same rule although the point named only the first two columns.
+3. **`applies_to`.** It stays product text, shown to the reader and never read by a rule. The service map names the term ids of each service row, so no free text is parsed.
+4. **Empty values on the unknown rows (T18, T19, T20).** An empty `value_min` and `value_max` mean "not published", read as no value.
+
+The service map `backend/src/mra/reference/vpbank_service_map.csv` gives, for each channel, covered transaction type and card rail, the VPBank service, the fit, whether the buyer has to change how they pay, and the term ids that price it (Architecture §7.2). The loader refuses a mapping that names a term of the wrong kind, such as a monthly fee in the percentage column.

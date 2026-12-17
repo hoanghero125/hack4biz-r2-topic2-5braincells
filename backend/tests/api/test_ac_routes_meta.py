@@ -44,6 +44,7 @@ REAL_IN_ENGINE = {
     "investigations",
     "overview",
     "measures",
+    "recommendation",
     "bankSummary",
 }
 ENGINE_AVAILABILITY = {

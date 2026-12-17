@@ -51,9 +51,9 @@ FINAL_PATHS = {
     "/api/reference/rules",
 }
 
-# The six operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
+# The five operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
+# The recommendation read is not among them: it answers the engine's result or the sample's.
 NOT_AVAILABLE_OPERATIONS = {
-    f"GET {BASE}/recommendation",
     f"POST {BASE}/recommendation/regenerate",
     f"POST {BASE}/findings/{{findingId}}/determinations",
     f"POST {BASE}/proposals/{{proposalId}}/approvals",
@@ -70,7 +70,17 @@ ADDED_ENUM_VALUES = {
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
 }
-NEW_ENUMS = {"PartStatus", "NoRecheckReason", "RuleOutcome", "HypothesisStatus"}
+NEW_ENUMS = {
+    "PartStatus",
+    "NoRecheckReason",
+    "RuleOutcome",
+    "HypothesisStatus",
+    "AddMethod",
+    "VpbankRanking",
+    "NotRankedReason",
+    "CoveredType",
+    "FigureCode",
+}
 
 # The only new response fields that carry a default, with their type.
 DEFAULTED_FIELDS = {
@@ -81,6 +91,35 @@ DEFAULTED_FIELDS = {
     "Finding.waiting": "Waiting|null",
     "Finding.uncovered": "list[UncoveredFinding]",
     "Finding.needsPerson": "boolean",
+    # the channel recommendation (architecture sections 7 and 8.1)
+    "Figure.code": "FigureCode|null",
+    "Figure.caption": "BilingualText|null",
+    "Figure.valueVndHigh": "integer|null",
+    "Figure.valueBpsHigh": "integer|null",
+    "Figure.valueCount": "integer|null",
+    "Figure.valueBusinessDays": "integer|null",
+    "Figure.valueDays": "null|string",
+    "Figure.ratio": "Ratio|null",
+    "Figure.labels": "list[LabelCode]",
+    "Figure.excludesVat": "boolean",
+    "Figure.termId": "null|string",
+    "Figure.productText": "null|string",
+    "Figure.sourceUrl": "null|string",
+    "Figure.effectiveDate": "null|string:date",
+    "Figure.retrievedOn": "null|string:date",
+    "Figure.pricedOn": "list[string]",
+    "VpbankBlock.covers": "CoveredType|null",
+    "VpbankBlock.ranking": "VpbankRanking",
+    "VpbankBlock.notRankedReasons": "list[NotRankedReason]",
+    "VpbankBlock.betterIfText": "BilingualText|null",
+    "ChannelVerdict.reason": "BilingualText|null",
+    "ChannelVerdict.alternativeProvider": "null|string",
+    "ChannelVerdict.movedProviders": "list[string]",
+    "ChannelVerdict.addMethod": "AddMethod|null",
+    "ChannelVerdict.providers": "list[ProviderFacts]",
+    "ChannelVerdict.vpbankBlocks": "list[VpbankBlock]",
+    "Recommendation.merchantVerdicts": "list[ChannelVerdict]",
+    # the investigation store
     "CheckResult.outcome": "RuleOutcome|null",
     "InvestigationResult.explanation": "BilingualText|null",
     "InvestigationResult.hypotheses": "list[InvestigationHypothesis]",
@@ -356,13 +395,45 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_four_named_ones() -> None:
+def test_ac141_the_new_enums_are_the_nine_named_ones_with_their_values() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
     assert now["RuleOutcome"] == {"PASSED", "FIRED", "NOT_APPLICABLE", "NOT_RUN"}
     assert now["HypothesisStatus"] == {"SUPPORTED", "REJECTED", "UNRESOLVED"}
+    assert now["AddMethod"] == {
+        "PREPAID_AT_CHECKOUT",
+        "DYNAMIC_QR_PER_ORDER",
+        "SEPARATE_BUSINESS_ACCOUNT",
+    }
+    assert now["VpbankRanking"] == {
+        "VPBANK_CHEAPER",
+        "VPBANK_COSTLIER",
+        "NOT_DECIDED",
+        "NOT_RANKED",
+    }
+    assert now["NotRankedReason"] == {
+        "NOT_DIRECT",
+        "NOT_ALL_PRICED",
+        "RESTS_ON_ASSUMPTION",
+        "LOW_VOLUME",
+        "MONTHLY_FEES_NOT_COMPUTED",
+    }
+    assert now["CoveredType"] == {
+        "VIETQR",
+        "TRANSFER",
+        "QR_GATEWAY",
+        "EWALLET",
+        "CARD",
+        "COD",
+        "ESCROW",
+        "PREPAID_AT_CHECKOUT",
+        "DYNAMIC_QR_PER_ORDER",
+    }
+    from tests.core.recommend_support import FIGURE_CODES
+
+    assert now["FigureCode"] == set(FIGURE_CODES)
 
 
 def test_ac141_nothing_that_stays_is_dropped_or_invented() -> None:
@@ -403,7 +474,7 @@ def test_ac142_a_wait_and_an_uncovered_finding_have_their_fields() -> None:
 # --- the 501 and the availability of the parts -------------------------------------------------
 
 
-def test_ac143_not_available_is_documented_on_exactly_six_operations() -> None:
+def test_ac143_not_available_is_documented_on_exactly_five_operations() -> None:
     found = set()
     for path, ops in contract()["paths"].items():
         for method, operation in ops.items():
