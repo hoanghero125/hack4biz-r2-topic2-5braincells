@@ -18,6 +18,6 @@ These are the criteria the tests named `test_ac_*.py` in this folder check, cite
 - **AC-12 Parameters in one place.** The cut-off date, the holiday, the grace and the rounding rule live in `core/params.py`, each with its kind and source. The SLA and cut-off hour come from the contract row.
 - **AC-13 CI.** `.github/workflows/ci.yml` runs one job with no data and no key: install, lint, type-check, test.
 - **AC-14 README.** The README says how to install, how to point the engine at the data, and how to run the check and the tests.
-- **AC-15 No secrets, no personal data.** No secret and no buyer personal data is committed, and no output or error message prints one.
+- **AC-15 No secrets, no personal data.** No secret and no buyer personal data is committed, and no output or error message prints one. No data file is kept under `backend/` except the invented mini data set and the two reference tables the product ships (`src/mra/reference/vpbank_terms.csv` and `vpbank_service_map.csv`: published fees with their sources, and a mapping of transaction types to services, written by the team); the check judges paths relative to `backend/`, so where the repository is checked out does not matter.
 
 Out of scope: causes and classification, matching beyond the payment-to-order link, bank lines, the API, any screen, the agent, the mini fixture (item 2).
