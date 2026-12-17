@@ -17,9 +17,9 @@ from mra.agent.types import Usage
 
 
 class ModelErrorKind(StrEnum):
-    TIMEOUT = "TIMEOUT"
-    CONNECTION = "CONNECTION"
-    STATUS = "STATUS"
+    TIMEOUT = "TIMEOUT"  # the request timed out
+    CONNECTION = "CONNECTION"  # the connection failed
+    STATUS = "STATUS"  # the service answered with an error status, kept as `status_code`
 
 
 class ModelCallError(Exception):

@@ -58,8 +58,8 @@ _KIND_OF: Mapping[type, DecisionKind] = {
 
 
 def servable(run: RunRecord) -> bool:
-    """Whether the run's text may be shown and so stored: completed, accepted by the checker and
-    not replaced by the stand-in's text."""
+    """A run's text may be shown, and so stored, only when the run completed, the checker accepted
+    it and the checker did not replace its text with the stand-in's."""
     return (
         run.investigation.status is RunStatus.COMPLETED
         and run.check.accepted
@@ -239,9 +239,9 @@ def new_case(
 
 
 def rebuilt(stored: StoredInvestigation, merchant_id: MerchantId) -> Investigation | None:
-    """A stored live run as an `Investigation` to be checked again: its result from the stored
-    text with the owner the model named put back, a registry of the facts it cited, no trace.
-    None when today's schema or registry refuses the stored row."""
+    """Rebuilds a stored live run as an `Investigation` to be checked again: its result from the
+    stored text with the owner the model named put back, a registry of the facts it cited, no
+    trace. None when today's schema or registry refuses the stored row."""
     try:
         return _rebuilt(stored, merchant_id)
     except (ValidationError, ValueError, KeyError, TypeError) as error:

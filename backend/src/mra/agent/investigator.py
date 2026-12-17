@@ -102,9 +102,9 @@ def _digest(text: str) -> str:
 
 
 def _first_message(scope: MerchantScope, order_id: OrderId, rule_params: RuleParams) -> str:
-    """The case: the order through `json.dumps` and nothing built from the id otherwise, with the
-    merchant's business type and channels. A value that is not one plain token, as the tools
-    return one, is sent as `null`."""
+    """The first user message of an investigation: it names the order (written with `json.dumps`,
+    and nothing else is built from the id), the merchant's business type and its channels. A value
+    that is not one plain token, as the tools return one, is sent as `null`."""
     token = re.compile(f"{TOKEN}{{1,{rule_params.identifier_max_length.value}}}")
 
     def plain(value: str) -> str:
@@ -121,6 +121,8 @@ def _first_message(scope: MerchantScope, order_id: OrderId, rule_params: RulePar
 
 
 def _re_ask(order_id: OrderId) -> str:
+    """The message sent once when the model ends its turn without having called any tool: it
+    names the dossier call. A second such ending fails the case as `NO_TOOL_CALL`."""
     return (
         "You have not called any tool yet. Call get_order_dossier for the order "
         f"{json.dumps(order_id)} before you return your result."
@@ -388,7 +390,12 @@ def investigate(
     agent_params: AgentParams = DEFAULT_AGENT_PARAMS,
     clock: Callable[[], float] = time.monotonic,
 ) -> Investigation:
-    """Investigate one order on one tier."""
+    """Investigate one order on one tier.
+
+    An answer cut off at the token limit (stop reason `max_tokens`) is asked again once, with
+    twice `max_tokens_per_request` or what the output-token ceiling still leaves if that is less;
+    if that is less than the limit of the request that was cut off, the case fails as `BUDGET`.
+    A second cut-off fails it as `TRUNCATED`."""
     return investigate_observed(
         scope,
         order_id,

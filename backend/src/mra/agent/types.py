@@ -46,15 +46,22 @@ class InvestigationStatus(StrEnum):
 class FailureClass(StrEnum):
     """The ways a case can fail (design 4.8, agent-contracts 2)."""
 
-    OUT_OF_SCOPE = "OUT_OF_SCOPE"
-    TIMEOUT = "TIMEOUT"
-    API_ERROR = "API_ERROR"
+    OUT_OF_SCOPE = "OUT_OF_SCOPE"  # the order is not the merchant's: no request is made
+    TIMEOUT = "TIMEOUT"  # the investigation's wall clock ran out, or a request timed out
+    API_ERROR = "API_ERROR"  # a request failed for a reason of the service other than a timeout
+    # a limit was reached: the turns, the tool calls or the output-token ceiling
     BUDGET = "BUDGET"
-    REFUSAL = "REFUSAL"
+    REFUSAL = "REFUSAL"  # the model stopped with a refusal
+    # a model turn was cut off at the token limit for the second time in the investigation
     TRUNCATED = "TRUNCATED"
+    # the answer is not a result that fits the schema, or the model stopped in a way that gives
+    # none
     BAD_SCHEMA = "BAD_SCHEMA"
-    WRONG_ORDER = "WRONG_ORDER"
+    WRONG_ORDER = "WRONG_ORDER"  # the result is for another order than the one asked
+    # the model ended its turn without a tool call, and again after being asked to call one
     NO_TOOL_CALL = "NO_TOOL_CALL"
+    # an exception was raised inside a tool call, or the dossier could not be built before any
+    # request
     TOOL_ERROR = "TOOL_ERROR"
 
 

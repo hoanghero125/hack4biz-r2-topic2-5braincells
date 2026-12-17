@@ -134,7 +134,8 @@ def render_policy() -> str:
 def system_prompt(
     catalogue: Sequence[RootCause], agent_params: AgentParams = DEFAULT_AGENT_PARAMS
 ) -> SystemPrompt:
-    """The text sent to the model and its version, the hash of exactly that text
+    """The system prompt: the text sent to the model and its version, the first
+    `prompt_version_hex_length` hex characters of the SHA-256 of exactly that text
     (agent-contracts 5)."""
     text = (
         PROMPT_PATH.read_text(encoding="utf-8")

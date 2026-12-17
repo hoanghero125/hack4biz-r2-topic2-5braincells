@@ -67,8 +67,10 @@ class SmokeReport:
 
 
 def _token_cents(usage: Usage, model: str, agent_params: AgentParams) -> int:
-    """`usage` priced at `model`, in cents per `tokens_per_price_unit` tokens (a whole number).
-    The source gives no cache-write price, so a cache write is priced as input."""
+    """The tokens a run used, priced at the model's row of `model_prices`, as a whole number:
+    tokens times cents per `tokens_per_price_unit` tokens, which is the cost in cents multiplied
+    by `tokens_per_price_unit`. The source gives no cache-write price, so a cache write is priced
+    as input."""
     for name, price_in, price_out, price_cache_read in agent_params.model_prices.value:
         if name == model:
             return (
@@ -80,7 +82,8 @@ def _token_cents(usage: Usage, model: str, agent_params: AgentParams) -> int:
 
 
 def cost_usd(usage: Usage, model: str, agent_params: AgentParams = DEFAULT_AGENT_PARAMS) -> Decimal:
-    """The cost of `usage` at the prices of `model` in the parameter block."""
+    """The cost in US dollars of the tokens a run used, at the prices of its model in the
+    parameter block."""
     cents = _token_cents(usage, model, agent_params)
     unit = agent_params.tokens_per_price_unit.value * agent_params.cents_per_dollar.value
     return Decimal(cents) / Decimal(unit)
@@ -101,7 +104,8 @@ def cost_microcents(
 
 
 def priced_model(investigation: Investigation, agent_params: AgentParams) -> str:
-    """The model that served the run when it has a price, else the one asked for."""
+    """The model whose price a run is charged at: the one that served it when it has a price, else
+    the one asked for."""
     priced = {row[0] for row in agent_params.model_prices.value}
     served = investigation.model_served
     return served if served in priced and served is not None else str(investigation.model_asked)

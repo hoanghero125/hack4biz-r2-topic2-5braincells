@@ -1577,7 +1577,8 @@ class WorkflowStore:
             return RecordedCase(case_id, True)
 
     def reusable_investigations(self, merchant_id: str) -> tuple[StoredInvestigation, ...]:
-        """Per id, the latest attempt, kept only when it is live, completed and has a result."""
+        """The stored investigations of this merchant that a later run may reuse: per investigation
+        id the latest attempt, kept only when it is live, completed and has a result."""
         _merchant(merchant_id)
         rows = self._all(
             "SELECT i.* FROM investigations i WHERE i.merchant_id = ? AND i.attempt ="

@@ -66,6 +66,7 @@ As of 17 December 2026. "Built" means merged on `develop`.
 | Wiring of the workflow routes to the store | Built | Consent, the audit list, proposals, approvals, answers to findings and the export pack run on the store in engine mode |
 | Investigation agent, its checker and `mra agent run` (`backend/src/mra/agent/`, `guard/`, `batch/`) | Built and tested | Investigates an order on the routine tier and once more on the upper tier when needed, checks every answer, falls back to the rules-only draft, and stores each case; no run over the organisers' data has been made |
 | Case, Actions, Watching, Analyze, Channel advice and consent screens | Still to build | |
+| Prompt engineering document (`backend/src/mra/prompt_document.py`, `mra prompt-document`) | Built and tested | Models and parameters, system prompt, examples, tools, output schema, guardrails and edge cases, all read from the code; written to `docs/generated/prompt-engineering.generated.md` |
 | Measures (`backend/src/mra/core/measures.py`, `mra figures`) | Built and tested | The measures of architecture section 6 for every merchant, by channel and by provider, and for the whole package, with the merchant overview; written to `docs/generated/figures.md`, with the rule parameters in `docs/generated/rules.md` |
 | Channel recommendation with the VPBank alternative | Still to build | |
 | Evaluation of the agent | Still to build | |
@@ -76,7 +77,7 @@ As of 17 December 2026. "Built" means merged on `develop`.
 |---|---|
 | [`backend/`](backend/) | The Python package `mra` (`backend/src/mra/`): the engine in `core/`, the workflow store in `workflow/`, the HTTP API in `api/` and the command line in `cli.py`. The tests are in `backend/tests/` |
 | [`frontend/`](frontend/) | The web app (Vite, React, TypeScript, Tailwind): sign-in, the Orders screen and the bank user's page |
-| [`docs/`](docs/) | All documents: `api/` (the generated API description), `brd/`, `business/`, `diagrams/`, `generated/` (the figures and rules tables), `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
+| [`docs/`](docs/) | All documents: `api/` (the generated API description), `brd/`, `business/`, `diagrams/`, `generated/` (the figures and rules tables and the prompt engineering document), `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
 | [`assignment/`](assignment/) | The official case study. On your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`research/dataset-study/scripts/`](research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
 | `.github/workflows/` | The continuous integration job |
@@ -181,6 +182,7 @@ The routes answer under `/api`. For example, `curl http://127.0.0.1:8000/api/met
 - **Sign-in is simulated.** Pick a user from `GET /api/demo-users`, then `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie named `mra_session`. `MRA_SESSION_SECRET` is the signing key. It has a fixed development default, so set your own value anywhere but on a development machine.
 - **The API description and the types.** After a change to the routes or models, run `npm run gen:api`. It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
 - **The figures and the rules table.** After a change to the rules or their parameters, run `npm run gen:figures` with the data package set. It rewrites `docs/generated/figures.md` and `docs/generated/rules.md`. A test fails when the committed rules table differs from the code and, with the package, when the committed figures differ from a fresh run.
+- **The prompt engineering document.** After a change to the agent, its prompt, tools, schema, checker or parameters, run `npm run gen:prompt-document` (no data package needed). It rewrites `docs/generated/prompt-engineering.generated.md`, built from the code. A test fails when the committed file differs from what the code generates.
 
 ## Front end
 
@@ -246,13 +248,13 @@ It needs the `ai` extra and `ANTHROPIC_API_KEY`, and refuses without them (exit 
 
 ## Testing
 
-Run the commands under [Checks](#checks). On this tree, without the data package, backend 8226 passed and 414 skipped, front end 323 passed; with it, backend 8630 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
+Run the commands under [Checks](#checks). On this tree, without the data package, backend 8262 passed and 414 skipped, front end 323 passed; with it, backend 8666 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 **What the suites cover**
 
 | Suite | Covers |
 |---|---|
-| `backend/tests/core/` | Calendar and cut-off edges, whole-VND arithmetic, rule parameters, the data loader, the forecast, matching, every cause and its sizing, bank lines, the payout window, the clean-shape rule for matched orders, the action policy, the Analyze measures and the overview figures, the mini data set, the command line (with `mra figures` and the drift of `docs/generated/`) and the repository's own rules |
+| `backend/tests/core/` | Calendar and cut-off edges, whole-VND arithmetic, rule parameters, the data loader, the forecast, matching, every cause and its sizing, bank lines, the payout window, the clean-shape rule for matched orders, the action policy, the Analyze measures and the overview figures, the mini data set, the command line (with `mra figures`, `mra prompt-document` and the drift of `docs/generated/`) and the repository's own rules |
 | `backend/tests/workflow/` | The workflow store: proposals and their states, two different named approvers, determinations, consent, merchant scoping, the audit trail, its hash chain and its tamper checks |
 | `backend/tests/api/` | Every route and its errors, response conventions, sign-in and the cookie, merchant isolation, no personal data in responses, the engine, the action policy and the store behind the routes (orders, findings, proposals, approvals, answers to findings, consent, the audit list and the export pack), the overview, measures and bank summary from the engine, the 501 answers of the recommendation and the investigation read, `mra proposals create`, the four situations through the API, the rules behind the 409 answers, and the match between the committed OpenAPI file and the code |
 | `frontend/src/`, `frontend/e2e/`, `frontend/e2e-smoke/` | Component and behaviour tests of the web app, layout and accessibility checks, and the end-to-end smoke against the real API |
@@ -396,7 +398,7 @@ The 11 deliverables of the case. All are required.
 | 5 | Wireframe or UI Mockup | Not in the repository yet | In preparation |
 | 6 | Sequence Diagram | [`docs/diagrams/`](docs/diagrams/) | Drawn; review and placement in the documents to come |
 | 7 | API Specification | [`docs/api/openapi.json`](docs/api/openapi.json) | Contract generated from the code; written specification due 20 December |
-| 8 | Prompt Engineering Document | Contracts in [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | The document follows the agent, which is built; its run over the organisers' data and its evaluation are still to do |
+| 8 | Prompt Engineering Document | [`docs/generated/prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); contracts in [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | Generated from the code by `mra prompt-document`; a test fails when it differs from the code. Its run over the organisers' data and its evaluation are still to do |
 | 9 | Source code (GitHub) | This repository | In progress |
 | 10 | README | This file | Written; the merchant views are added to Testing when they run |
 | 11 | Video Demo (3 to 5 minutes) | Not in the repository yet | Planned for the submission commit |
