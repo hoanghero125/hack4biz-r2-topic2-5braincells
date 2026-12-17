@@ -430,7 +430,8 @@ CHANGES: list[Change] = [
         ),
         "| C10 Evidence | Fewer than two hypotheses, or fewer than two resolvable evidence"
         " references on a supported hypothesis; not applied to the answer that nothing is wrong"
-        " | Person |",
+        " | Accepted; recorded as `ROUTE_TO_PERSON`, which sends nothing to a person (only the"
+        " rules' plan does, section 5.2) |",
     ),
     (
         "D32",

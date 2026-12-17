@@ -6,7 +6,7 @@
 | Date | 18 December 2026 |
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
-| State checked against | Commit `4a6b283` of `develop`; the rows of US-11, US-17, US-37 and US-46 and the totals rechecked on 18 December 2026 against commit `6adbde9`; the rows of the stories shown on a screen, and the totals, rechecked again on 18 December 2026 against the screens in `frontend/src/screens/` and their tests |
+| State checked against | Commit `4a6b283` of `develop`; the rows of US-11, US-17, US-37 and US-46 and the totals rechecked on 18 December 2026 against commit `6adbde9`; the rows of the stories shown on a screen, and the totals, rechecked again on the tree of 18 December 2026 that carries the screens and these documents, against the screens in `frontend/src/screens/` and their tests |
 | BRD as corrected | The statements about BRD §2.5 and §3.2 (the actor table and the export use case) describe BRD version 1.0 of 18 December 2026 |
 
 ## Conventions

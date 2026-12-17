@@ -178,7 +178,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R2",
         "R",
         "The investigation agent, its checker and most screens are still to build.",
-        "The investigation agent, its checker and the command that runs and stores it are built; most screens are still to build.",
+        "The investigation agent, its checker and the command that runs and stores it are built.",
     ),
     (
         "R3",
@@ -232,7 +232,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "T4",
         "T",
         "Built in part: no History tab (FS-07); investigation events wait for the agent (AI-05)",
-        "Built in part: no History tab (FS-07); `mra agent run` writes each stored investigation's events",
+        "Built in part: `mra agent run` writes each stored investigation's events, and the History tab lists the events of the finding, the investigation and the proposal",
     ),
     (
         "U1",

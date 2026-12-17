@@ -261,7 +261,7 @@ It writes `agent-eval.md` and `agent-eval.json` from the cases `mra agent run` s
 
 ## Testing
 
-Run the commands under [Checks](#checks). On this tree, without the data package, backend 8641 passed and 447 skipped, front end 323 passed; with it, backend 9078 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
+Run the commands under [Checks](#checks). On this tree, without the data package, backend 8715 passed and 447 skipped, front end 754 passed; with it, backend 9152 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 **What the suites cover**
 
@@ -424,7 +424,7 @@ The 11 deliverables of the case. All are required.
 | 7 | API Specification | [`docs/api/README.md`](docs/api/README.md); contract [`docs/api/openapi.json`](docs/api/openapi.json) | Written specification and the contract generated from the code; a test fails when the contract differs from the code |
 | 8 | Prompt Engineering Document | [`docs/generated/prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); contracts in [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | Generated from the code by `mra prompt-document`; a test fails when it differs from the code. The agent's run over the organisers' data is reported in `docs/generated/agent-eval.md`; the prompt document has no evaluation of its own yet |
 | 9 | Source code (GitHub) | This repository | In progress |
-| 10 | README | This file | Written; Testing covers the four situations, the edge case, the two merchant views and the agent, and how to walk the situations on screen. Still to state: the test counts and the commit of the submission |
+| 10 | README | This file | Written; Testing covers the four situations, the edge case, the two merchant views and the agent, and how to walk the situations on screen. Still to state: the commit of the submission |
 | 11 | Video Demo (3 to 5 minutes) | Not in the repository yet | Planned for the submission commit |
 
 The requirements traceability matrix, [`docs/requirements/rtm.md`](docs/requirements/rtm.md), traces each of these deliverables to its evidence.
