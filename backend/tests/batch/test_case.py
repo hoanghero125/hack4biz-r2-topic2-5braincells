@@ -174,7 +174,14 @@ def test_the_record_and_its_parts_have_the_fields_of_the_design() -> None:
         "shown",
         "agreement",
     ]
-    assert [f.name for f in fields(RunRecord)] == ["investigation", "check", "agreement"]
+    assert [f.name for f in fields(RunRecord)] == [
+        "investigation",
+        "check",
+        "agreement",
+        "reused",
+        "started_at",
+        "completed_at",
+    ]
     assert CaseRecord.__dataclass_params__.frozen  # type: ignore[attr-defined]
     assert RunRecord.__dataclass_params__.frozen  # type: ignore[attr-defined]
 
@@ -816,12 +823,12 @@ def test_ac85_the_guard_imports_neither_the_loop_nor_the_tools_nor_the_stand_in(
             assert f"mra.guard.{module}" not in found, (path.name, module)
 
 
-def test_ac85_the_batch_imports_neither_the_workflow_nor_the_api_nor_the_evaluation() -> None:
+def test_ac85_the_batch_imports_neither_the_api_nor_the_evaluation() -> None:
     files = sorted((SRC / "batch").glob("*.py"))
     assert {f.name for f in files} >= {"__init__.py", "case.py"}
     for path in files:
         for module in imported_modules(path):
-            for forbidden in ("mra.workflow", "mra.api", "mra.eval"):
+            for forbidden in ("mra.api", "mra.eval"):
                 assert module != forbidden and not module.startswith(forbidden + "."), (
                     path.name,
                     module,

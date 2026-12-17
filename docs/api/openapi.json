@@ -613,16 +613,6 @@
               }
             },
             "description": "Unprocessable Entity"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -2110,7 +2100,9 @@
         "enum": [
           "AGREE",
           "DISAGREE",
-          "NOT_COMPARED"
+          "NOT_COMPARED",
+          "PARTIAL",
+          "NO_OPINION"
         ],
         "title": "Agreement",
         "description": "Whether the investigation's cause agrees with the rule engine's."
@@ -2571,6 +2563,16 @@
               }
             ],
             "title": "Message"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3531,6 +3533,15 @@
         "title": "FindingState",
         "description": "WATCHING: inside its window. AWAITING_DETERMINATION: a person must answer first."
       },
+      "HypothesisStatus": {
+        "type": "string",
+        "enum": [
+          "SUPPORTED",
+          "REJECTED",
+          "UNRESOLVED"
+        ],
+        "title": "HypothesisStatus"
+      },
       "Investigation": {
         "properties": {
           "investigationId": {
@@ -3615,6 +3626,14 @@
                 "type": "null"
               }
             ]
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationReference"
+            },
+            "type": "array",
+            "title": "References",
+            "default": []
           }
         },
         "type": "object",
@@ -3634,6 +3653,43 @@
           "usage"
         ],
         "title": "Investigation"
+      },
+      "InvestigationHypothesis": {
+        "properties": {
+          "cause": {
+            "type": "string",
+            "title": "Cause"
+          },
+          "status": {
+            "$ref": "#/components/schemas/HypothesisStatus"
+          },
+          "statement": {
+            "$ref": "#/components/schemas/BilingualText"
+          },
+          "evidenceFor": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidencefor"
+          },
+          "evidenceAgainst": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidenceagainst"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cause",
+          "status",
+          "statement",
+          "evidenceFor",
+          "evidenceAgainst"
+        ],
+        "title": "InvestigationHypothesis"
       },
       "InvestigationRef": {
         "properties": {
@@ -3667,6 +3723,94 @@
         "title": "InvestigationRef",
         "description": "`reused` is true when the stored investigation for the same inputs is returned."
       },
+      "InvestigationReference": {
+        "properties": {
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "recordId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordid"
+          },
+          "table": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "valueType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuetype"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Labels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference",
+          "recordId",
+          "table",
+          "field",
+          "value",
+          "valueType",
+          "labels"
+        ],
+        "title": "InvestigationReference",
+        "description": "A value a text of the result cites by `{{reference}}`: a record's field the agent's tools\nreturned, or a figure of the finding (`finding.<name>`)."
+      },
       "InvestigationResult": {
         "properties": {
           "rootCause": {
@@ -3679,6 +3823,34 @@
           "summary": {
             "type": "string",
             "title": "Summary"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationHypothesis"
+            },
+            "type": "array",
+            "title": "Hypotheses",
+            "default": []
+          },
+          "conclusionUnderAllHypotheses": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3736,6 +3908,19 @@
               }
             ],
             "title": "Summary"
+          },
+          "recordIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recordids",
+            "default": []
+          },
+          "isError": {
+            "type": "boolean",
+            "title": "Iserror",
+            "default": false
           }
         },
         "type": "object",
@@ -5360,6 +5545,17 @@
           "data"
         ],
         "title": "RootCauseList"
+      },
+      "RuleOutcome": {
+        "type": "string",
+        "enum": [
+          "PASSED",
+          "FIRED",
+          "NOT_APPLICABLE",
+          "NOT_RUN"
+        ],
+        "title": "RuleOutcome",
+        "description": "What one rule of the checker found: held, fired, did not apply, or was not run."
       },
       "RuleParameter": {
         "properties": {

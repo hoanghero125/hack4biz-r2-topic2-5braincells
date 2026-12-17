@@ -4,7 +4,7 @@ import json
 import os
 import sqlite3
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -41,6 +41,8 @@ from mra.workflow.types import (
     ApprovalRule,
     AuditEvent,
     AuditEventType,
+    CaseShown,
+    CaseView,
     ChainHead,
     ChainReport,
     Component,
@@ -50,15 +52,24 @@ from mra.workflow.types import (
     ConsentPurpose,
     ConsentStatus,
     Decision,
+    DecisionKind,
     Determination,
     DeterminationAnswer,
     ExportPack,
+    InvestigationStatus,
+    InvestigationView,
+    NewCase,
+    NewCaseRun,
+    NewInvestigation,
     NewProposal,
     Proposal,
     ProposalSource,
     ProposalState,
     RecipientKind,
+    RecordedCase,
     Role,
+    StoredCheck,
+    StoredInvestigation,
     SubjectType,
     as_enum,
     check_id,
@@ -211,6 +222,252 @@ def _consent(row: Row) -> Consent:
         display_name=str(row["display_name"]),
         text_version=str(row["text_version"]),
         recorded_at=datetime.fromisoformat(row["recorded_at"]),
+    )
+
+
+RUN_COLUMNS = (
+    "order_id",
+    "source",
+    "status",
+    "failure_class",
+    "tier",
+    "model_asked",
+    "model_served",
+    "effort",
+    "prompt_version",
+    "input_hash",
+    "input_tokens",
+    "output_tokens",
+    "cache_write_tokens",
+    "cache_read_tokens",
+    "cost_microcents",
+    "result",
+    "facts",
+    "steps",
+    "answered_owner",
+)
+CHECK_COLUMNS = (
+    "investigation_id",
+    "attempt",
+    "reused",
+    "servable",
+    "disposition",
+    "outcomes",
+    "issues",
+    "owner_replaced_with",
+    "text_replaced",
+    "agreement",
+)
+MAX_CASE_RUNS = 3
+LATEST_CASE_ORDER = "ORDER BY c.recorded_at DESC, c.rowid DESC LIMIT 1"
+
+
+def _canon(name: str, value: object) -> str:
+    """The canonical JSON of a value, or InvalidInput when it cannot be stored."""
+    problem = json_value_problem(value, MAX_JSON_DEPTH)
+    if problem is not None:
+        raise InvalidInput(f"{name} {problem}")
+    try:
+        return canonical_json(value)
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise InvalidInput(f"{name} is not JSON: {type(exc).__name__}") from exc
+
+
+def _canon_or_none(name: str, value: object) -> str | None:
+    return None if value is None else _canon(name, value)
+
+
+def _check_optional_id(name: str, value: object) -> None:
+    if value is not None:
+        check_id(name, value)
+
+
+def _check_count(name: str, value: object) -> None:
+    if not _is_money(value):
+        raise InvalidInput(f"{name} must be a whole number from 0 to {MAX_JSON_INT}")
+
+
+def _check_aware(name: str, value: object) -> None:
+    if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+        raise InvalidInput(f"{name} must be an aware datetime")
+
+
+def _check_run(order_id: str, run: NewInvestigation) -> None:
+    """A new run as the store accepts it (design 4.5)."""
+    check_id("investigation_id", run.investigation_id)
+    check_id("order_id", run.order_id)
+    if run.order_id != order_id:
+        raise InvalidInput("a run belongs to another order than its case")
+    as_enum(ProposalSource, run.source, "source")
+    status = as_enum(InvestigationStatus, run.status, "status")
+    for name in ("failure_class", "tier", "model_asked", "model_served", "effort"):
+        _check_optional_id(name, getattr(run, name))
+    _check_optional_id("prompt_version", run.prompt_version)
+    _check_optional_id("answered_owner", run.answered_owner)
+    if run.answered_owner is not None and run.result is None:
+        raise InvalidInput("an answered owner is stored only with a result")
+    check_id("input_hash", run.input_hash)
+    for name in (
+        "input_tokens",
+        "output_tokens",
+        "cache_write_tokens",
+        "cache_read_tokens",
+        "cost_microcents",
+    ):
+        _check_count(name, getattr(run, name))
+    if status is InvestigationStatus.COMPLETED:
+        if run.failure_class is not None:
+            raise InvalidInput("a completed run has no failure class")
+    elif run.failure_class is None or run.result is not None:
+        raise InvalidInput("a failed run has a failure class and no result")
+    if (run.result is None) != (run.facts is None):
+        raise InvalidInput("result and facts are given together or not at all")
+    if run.result is not None and not isinstance(run.result, dict):
+        raise InvalidInput("result must be an object")
+    if run.facts is not None and (
+        not isinstance(run.facts, tuple | list) or any(not isinstance(f, dict) for f in run.facts)
+    ):
+        raise InvalidInput("facts must be a list of objects")
+    if not isinstance(run.steps, tuple | list) or any(not isinstance(s, dict) for s in run.steps):
+        raise InvalidInput("steps must be a list of objects")
+    _canon("result", run.result)
+    _canon("facts", None if run.facts is None else list(run.facts))
+    _canon("steps", list(run.steps))
+    _check_aware("started_at", run.started_at)
+    _check_aware("completed_at", run.completed_at)
+
+
+def _check_case_run(order_id: str, run: NewCaseRun) -> None:
+    if (run.new is None) == (run.reused is None):
+        raise InvalidInput("a case run holds exactly one of a new run and a reused one")
+    if run.new is not None:
+        if not isinstance(run.new, NewInvestigation):
+            raise InvalidInput("new must be a NewInvestigation")
+        _check_run(order_id, run.new)
+        if (run.new.result is not None) != run.servable:
+            raise InvalidInput("a run is servable exactly when it has a result")
+    elif run.reused is not None:
+        check_id("investigation_id", run.reused.investigation_id)
+        attempt = run.reused.attempt
+        if type(attempt) is not int or not 1 <= attempt <= MAX_JSON_INT:
+            raise InvalidInput("a reused attempt is a whole number from 1")
+    if not isinstance(run.servable, bool) or not isinstance(run.text_replaced, bool):
+        raise InvalidInput("servable and text_replaced must be true or false")
+    check_id("disposition", run.disposition)
+    check_id("agreement", run.agreement)
+    _check_optional_id("owner_replaced_with", run.owner_replaced_with)
+    if not isinstance(run.outcomes, Mapping):
+        raise InvalidInput("outcomes must be a mapping")
+    for rule, outcome in run.outcomes.items():
+        check_id("rule", rule)
+        check_id("outcome", outcome)
+    for issue in run.issues:
+        if len(issue) != 3:
+            raise InvalidInput("an issue is (rule, field, code)")
+        for part in issue:
+            check_id("issue", part)
+    _canon("outcomes", dict(run.outcomes))
+    _canon("issues", [list(issue) for issue in run.issues])
+
+
+def _check_case(merchant_id: str, new: NewCase) -> tuple[DecisionKind, CaseShown]:
+    _merchant(merchant_id)
+    check_id("order_id", new.order_id)
+    check_id("run_id", new.run_id)
+    kind = as_enum(DecisionKind, new.decision_kind, "decision_kind")
+    shown = as_enum(CaseShown, new.shown, "shown")
+    check_id("agreement", new.agreement)
+    for reason in new.escalation:
+        check_id("escalation", reason)
+    if not isinstance(new.finding_facts, Mapping):
+        raise InvalidInput("finding_facts must be a mapping")
+    for name, value in new.finding_facts.items():
+        check_id("finding fact name", name)
+        if isinstance(value, bool) or not isinstance(value, int | str):
+            raise InvalidInput("a finding fact is a whole number or a date text")
+    _canon("finding_facts", dict(new.finding_facts))
+    _canon("escalation", list(new.escalation))
+    if not 1 <= len(new.runs) <= MAX_CASE_RUNS:
+        raise InvalidInput("a case holds one to three runs")
+    for run in new.runs:
+        _check_case_run(new.order_id, run)
+    has_run = shown in (CaseShown.LIVE, CaseShown.RULES_ONLY)
+    position = new.shown_position
+    if has_run:
+        if type(position) is not int or not 1 <= position <= len(new.runs):
+            raise InvalidInput("shown_position names one of the runs")
+    elif position is not None:
+        raise InvalidInput("shown_position is set only when a run is shown")
+    return kind, shown
+
+
+def _run_content(run: NewInvestigation) -> tuple[object, ...]:
+    """The values that make two runs the same work: everything but the times and the recorder."""
+    return (
+        run.order_id,
+        as_enum(ProposalSource, run.source, "source").value,
+        as_enum(InvestigationStatus, run.status, "status").value,
+        run.failure_class,
+        run.tier,
+        run.model_asked,
+        run.model_served,
+        run.effort,
+        run.prompt_version,
+        run.input_hash,
+        run.input_tokens,
+        run.output_tokens,
+        run.cache_write_tokens,
+        run.cache_read_tokens,
+        run.cost_microcents,
+        _canon_or_none("result", run.result),
+        _canon_or_none("facts", None if run.facts is None else list(run.facts)),
+        _canon("steps", list(run.steps)),
+        run.answered_owner,
+    )
+
+
+def _stored_investigation(row: Row) -> StoredInvestigation:
+    return StoredInvestigation(
+        investigation_id=str(row["investigation_id"]),
+        order_id=str(row["order_id"]),
+        source=ProposalSource(row["source"]),
+        status=InvestigationStatus(row["status"]),
+        failure_class=row["failure_class"],
+        tier=row["tier"],
+        model_asked=row["model_asked"],
+        model_served=row["model_served"],
+        effort=row["effort"],
+        prompt_version=row["prompt_version"],
+        input_hash=str(row["input_hash"]),
+        input_tokens=int(row["input_tokens"]),
+        output_tokens=int(row["output_tokens"]),
+        cache_write_tokens=int(row["cache_write_tokens"]),
+        cache_read_tokens=int(row["cache_read_tokens"]),
+        cost_microcents=int(row["cost_microcents"]),
+        result=None if row["result"] is None else json.loads(row["result"]),
+        facts=None if row["facts"] is None else tuple(json.loads(row["facts"])),
+        steps=tuple(json.loads(row["steps"])),
+        answered_owner=row["answered_owner"],
+        started_at=datetime.fromisoformat(row["started_at"]),
+        completed_at=datetime.fromisoformat(row["completed_at"]),
+        attempt=int(row["attempt"]),
+        recorded_at=datetime.fromisoformat(row["recorded_at"]),
+        recorded_by_id=str(row["recorded_by_id"]),
+    )
+
+
+def _stored_check(row: Row) -> StoredCheck:
+    return StoredCheck(
+        case_id=str(row["case_id"]),
+        position=int(row["position"]),
+        reused=bool(row["reused"]),
+        servable=bool(row["servable"]),
+        disposition=str(row["disposition"]),
+        outcomes=json.loads(row["outcomes"]),
+        issues=tuple((i[0], i[1], i[2]) for i in json.loads(row["issues"])),
+        owner_replaced_with=row["owner_replaced_with"],
+        text_replaced=bool(row["text_replaced"]),
+        agreement=str(row["agreement"]),
     )
 
 
@@ -1063,6 +1320,353 @@ class WorkflowStore:
         """True only when the latest record for the purpose is a grant."""
         _merchant(merchant_id)
         return self.consent_status(merchant_id, purpose).status is ConsentStatus.GRANTED
+
+    # --- investigations ---------------------------------------------------------------------
+
+    def _latest_attempt(self, merchant_id: str, investigation_id: str) -> Row | None:
+        return self._one(
+            "SELECT * FROM investigations WHERE merchant_id = ? AND investigation_id = ?"
+            " ORDER BY attempt DESC LIMIT 1",
+            (merchant_id, investigation_id),
+        )
+
+    def _resolve_runs(
+        self, merchant_id: str, new: NewCase
+    ) -> list[tuple[str, int, NewInvestigation | None, str]]:
+        """Per run: (id, attempt, the run to insert or None, source), refusing a bad reference."""
+        resolved: list[tuple[str, int, NewInvestigation | None, str]] = []
+        for run in new.runs:
+            if run.new is not None:
+                latest = self._latest_attempt(merchant_id, run.new.investigation_id)
+                content = _run_content(run.new)
+                source = str(content[1])
+                # only the rules-only run, which sends no request, is stored once for equal work;
+                # every live run is an attempt of its own (design 4.5)
+                if (
+                    latest is not None
+                    and source == ProposalSource.DETERMINISTIC.value
+                    and tuple(latest[c] for c in RUN_COLUMNS) == content
+                ):
+                    attempt = int(latest["attempt"])
+                    resolved.append((run.new.investigation_id, attempt, None, source))
+                else:
+                    attempt = 1 if latest is None else int(latest["attempt"]) + 1
+                    resolved.append((run.new.investigation_id, attempt, run.new, source))
+            elif run.reused is not None:
+                row = self._one(
+                    "SELECT * FROM investigations"
+                    " WHERE merchant_id = ? AND investigation_id = ? AND attempt = ?",
+                    (merchant_id, run.reused.investigation_id, run.reused.attempt),
+                )
+                if (
+                    row is None
+                    or row["order_id"] != new.order_id
+                    or row["status"] != InvestigationStatus.COMPLETED.value
+                    or row["result"] is None
+                ):
+                    raise InvalidInput("a reused run is a completed, accepted run of this order")
+                resolved.append(
+                    (run.reused.investigation_id, run.reused.attempt, None, str(row["source"]))
+                )
+        return resolved
+
+    def _check_values(
+        self, run: NewCaseRun, resolved: tuple[str, int, NewInvestigation | None, str]
+    ) -> tuple[object, ...]:
+        """The values of a case run's row, in `CHECK_COLUMNS` order."""
+        return (
+            resolved[0],
+            resolved[1],
+            0 if run.new is not None else 1,
+            int(run.servable),
+            run.disposition,
+            _canon("outcomes", dict(run.outcomes)),
+            _canon("issues", [list(issue) for issue in run.issues]),
+            run.owner_replaced_with,
+            int(run.text_replaced),
+            run.agreement,
+        )
+
+    def _unchanged_case(
+        self,
+        merchant_id: str,
+        new: NewCase,
+        kind: DecisionKind,
+        shown: CaseShown,
+        values: list[tuple[object, ...]],
+    ) -> str | None:
+        """The id of the latest case of this run when `new` equals it in every value, else None."""
+        latest = self._one(
+            "SELECT c.* FROM investigation_cases c"
+            " WHERE c.merchant_id = ? AND c.order_id = ? AND c.run_id = ? " + LATEST_CASE_ORDER,
+            (merchant_id, new.order_id, new.run_id),
+        )
+        if latest is None:
+            return None
+        same = (
+            latest["decision_kind"] == kind.value
+            and latest["shown"] == shown.value
+            and latest["agreement"] == new.agreement
+            and latest["escalation"] == _canon("escalation", list(new.escalation))
+            and latest["finding_facts"] == _canon("finding_facts", dict(new.finding_facts))
+            and latest["shown_position"] == new.shown_position
+        )
+        if not same:
+            return None
+        stored = self._all(
+            "SELECT * FROM investigation_case_runs WHERE case_id = ? ORDER BY position",
+            (latest["case_id"],),
+        )
+        # whether a run was reused is how this case came about, not what it found: two cases that
+        # agree in everything else are the same case
+        compared = [c for c in CHECK_COLUMNS if c != "reused"]
+        skip = CHECK_COLUMNS.index("reused")
+        if [tuple(r[c] for c in compared) for r in stored] != [
+            (*v[:skip], *v[skip + 1 :]) for v in values
+        ]:
+            return None
+        return str(latest["case_id"])
+
+    def record_case(self, merchant_id: str, new: NewCase, actor: Actor) -> RecordedCase:
+        """Store one case with its runs and write its audit events, in one transaction.
+
+        Investigation rows are only ever appended: a changed run of a stored id is the next
+        attempt (design 4.5). An agent or system actor records; a user does not.
+        """
+        kind, shown = _check_case(merchant_id, new)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                (),
+                "RECORD_CASE",
+                SubjectType.ORDER,
+                new.order_id,
+                (ActorKind.AGENT, ActorKind.SYSTEM),
+            )
+            resolved = self._resolve_runs(merchant_id, new)
+            values = [self._check_values(r, p) for r, p in zip(new.runs, resolved, strict=True)]
+            if all(p[2] is None for p in resolved):
+                existing = self._unchanged_case(merchant_id, new, kind, shown, values)
+                if existing is not None:
+                    return RecordedCase(existing, False)
+            stamp = _iso(now)
+            for _, attempt, fresh, _ in resolved:
+                if fresh is None:
+                    continue
+                run = fresh
+                self._conn.execute(
+                    "INSERT INTO investigations (merchant_id, investigation_id, attempt,"
+                    f" {', '.join(RUN_COLUMNS)}, started_at, completed_at, recorded_at,"
+                    " recorded_by_id) VALUES (?, ?, ?" + ", ?" * (len(RUN_COLUMNS) + 4) + ")",
+                    (
+                        merchant_id,
+                        run.investigation_id,
+                        attempt,
+                        *_run_content(run),
+                        _iso(run.started_at),
+                        _iso(run.completed_at),
+                        stamp,
+                        actor.actor_id,
+                    ),
+                )
+                self._insert_event(
+                    now,
+                    merchant_id,
+                    actor,
+                    AuditEventType.INVESTIGATION_COMPLETED,
+                    SubjectType.INVESTIGATION,
+                    run.investigation_id,
+                    {
+                        "order_id": run.order_id,
+                        "attempt": attempt,
+                        "source": as_enum(ProposalSource, run.source, "source").value,
+                        "status": as_enum(InvestigationStatus, run.status, "status").value,
+                        "failure_class": run.failure_class,
+                        "tier": run.tier,
+                        "model_asked": run.model_asked,
+                        "model_served": run.model_served,
+                        "effort": run.effort,
+                        "prompt_version": run.prompt_version,
+                        "input_hash": run.input_hash,
+                        "message_ids": [
+                            s["message_id"] for s in run.steps if s.get("message_id") is not None
+                        ],
+                        "usage": {
+                            "input": run.input_tokens,
+                            "output": run.output_tokens,
+                            "cache_write": run.cache_write_tokens,
+                            "cache_read": run.cache_read_tokens,
+                        },
+                        "cost_microcents": run.cost_microcents,
+                    },
+                )
+            case_id = uuid.uuid4().hex
+            self._conn.execute(
+                "INSERT INTO investigation_cases (case_id, merchant_id, order_id, run_id,"
+                " decision_kind, shown, agreement, escalation, finding_facts, shown_position,"
+                " recorded_at, recorded_by_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    case_id,
+                    merchant_id,
+                    new.order_id,
+                    new.run_id,
+                    kind.value,
+                    shown.value,
+                    new.agreement,
+                    _canon("escalation", list(new.escalation)),
+                    _canon("finding_facts", dict(new.finding_facts)),
+                    new.shown_position,
+                    stamp,
+                    actor.actor_id,
+                ),
+            )
+            for position, (case_run, plan, row) in enumerate(
+                zip(new.runs, resolved, values, strict=True), start=1
+            ):
+                self._conn.execute(
+                    "INSERT INTO investigation_case_runs (case_id, position, merchant_id,"
+                    f" {', '.join(CHECK_COLUMNS)}) VALUES (?, ?, ?"
+                    + ", ?" * len(CHECK_COLUMNS)
+                    + ")",
+                    (case_id, position, merchant_id, *row),
+                )
+                investigation_id, attempt, _, source = plan
+                self._insert_event(
+                    now,
+                    merchant_id,
+                    actor,
+                    AuditEventType.CHECK_REPORTED,
+                    SubjectType.INVESTIGATION,
+                    investigation_id,
+                    {
+                        "case_id": case_id,
+                        "position": position,
+                        "order_id": new.order_id,
+                        "attempt": attempt,
+                        "run_id": new.run_id,
+                        "reused": case_run.reused is not None,
+                        "disposition": case_run.disposition,
+                        "fired": [r for r, o in case_run.outcomes.items() if o == "FIRED"],
+                        "issues": [list(issue) for issue in case_run.issues],
+                        "owner_replaced_with": case_run.owner_replaced_with,
+                        "text_replaced": case_run.text_replaced,
+                        "shown": shown.value,
+                    },
+                )
+                if source == ProposalSource.LIVE.value:
+                    self._insert_event(
+                        now,
+                        merchant_id,
+                        actor,
+                        AuditEventType.AGREEMENT_COMPUTED,
+                        SubjectType.INVESTIGATION,
+                        investigation_id,
+                        {
+                            "case_id": case_id,
+                            "position": position,
+                            "order_id": new.order_id,
+                            "attempt": attempt,
+                            "run_id": new.run_id,
+                            "agreement": case_run.agreement,
+                            "escalation": list(new.escalation),
+                        },
+                    )
+            return RecordedCase(case_id, True)
+
+    def reusable_investigations(self, merchant_id: str) -> tuple[StoredInvestigation, ...]:
+        """Per id, the latest attempt, kept only when it is live, completed and has a result."""
+        _merchant(merchant_id)
+        rows = self._all(
+            "SELECT i.* FROM investigations i WHERE i.merchant_id = ? AND i.attempt ="
+            " (SELECT MAX(attempt) FROM investigations"
+            "  WHERE merchant_id = i.merchant_id AND investigation_id = i.investigation_id)"
+            " AND i.source = ? AND i.status = ? AND i.result IS NOT NULL"
+            " ORDER BY i.investigation_id",
+            (merchant_id, ProposalSource.LIVE.value, InvestigationStatus.COMPLETED.value),
+        )
+        return tuple(_stored_investigation(r) for r in rows)
+
+    def _view(self, case_row: Row, check_row: Row) -> InvestigationView:
+        found = self._one(
+            "SELECT * FROM investigations"
+            " WHERE merchant_id = ? AND investigation_id = ? AND attempt = ?",
+            (case_row["merchant_id"], check_row["investigation_id"], check_row["attempt"]),
+        )
+        if found is None:
+            raise NotFound("investigation not found")
+        return InvestigationView(
+            investigation=_stored_investigation(found),
+            check=_stored_check(check_row),
+            finding_facts=json.loads(case_row["finding_facts"]),
+        )
+
+    def get_investigation(
+        self, merchant_id: str, investigation_id: str
+    ) -> InvestigationView | None:
+        """The latest attempt of an id with the check of the latest case that used it."""
+        _merchant(merchant_id)
+        try:
+            check_id("investigation_id", investigation_id)
+        except InvalidInput:
+            return None
+        latest = self._latest_attempt(merchant_id, investigation_id)
+        if latest is None:
+            return None
+        check_row = self._one(
+            "SELECT r.* FROM investigation_case_runs r"
+            " JOIN investigation_cases c ON c.case_id = r.case_id"
+            " WHERE r.merchant_id = ? AND r.investigation_id = ? AND r.attempt = ? "
+            + LATEST_CASE_ORDER,
+            (merchant_id, investigation_id, latest["attempt"]),
+        )
+        case_row = (
+            None
+            if check_row is None
+            else self._one(
+                "SELECT * FROM investigation_cases WHERE case_id = ?", (check_row["case_id"],)
+            )
+        )
+        if check_row is None or case_row is None:
+            return None
+        return self._view(case_row, check_row)
+
+    def latest_case(self, merchant_id: str, order_id: str, run_id: str) -> CaseView | None:
+        """The most recently recorded case of an order under a rule run, with its shown run."""
+        _merchant(merchant_id)
+        try:
+            check_id("order_id", order_id)
+            check_id("run_id", run_id)
+        except InvalidInput:
+            return None
+        row = self._one(
+            "SELECT c.* FROM investigation_cases c"
+            " WHERE c.merchant_id = ? AND c.order_id = ? AND c.run_id = ? " + LATEST_CASE_ORDER,
+            (merchant_id, order_id, run_id),
+        )
+        if row is None:
+            return None
+        shown_run = None
+        if row["shown_position"] is not None:
+            check_row = self._one(
+                "SELECT * FROM investigation_case_runs WHERE case_id = ? AND position = ?",
+                (row["case_id"], row["shown_position"]),
+            )
+            if check_row is not None:
+                shown_run = self._view(row, check_row)
+        return CaseView(
+            case_id=str(row["case_id"]),
+            order_id=str(row["order_id"]),
+            run_id=str(row["run_id"]),
+            decision_kind=DecisionKind(row["decision_kind"]),
+            shown=CaseShown(row["shown"]),
+            agreement=str(row["agreement"]),
+            escalation=tuple(json.loads(row["escalation"])),
+            recorded_at=datetime.fromisoformat(row["recorded_at"]),
+            shown_run=shown_run,
+        )
 
     # --- audit ------------------------------------------------------------------------------
 

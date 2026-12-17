@@ -51,11 +51,10 @@ FINAL_PATHS = {
     "/api/reference/rules",
 }
 
-# The seven operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
+# The six operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
 NOT_AVAILABLE_OPERATIONS = {
     f"GET {BASE}/recommendation",
     f"POST {BASE}/recommendation/regenerate",
-    f"GET {BASE}/investigations/{{investigationId}}",
     f"POST {BASE}/findings/{{findingId}}/determinations",
     f"POST {BASE}/proposals/{{proposalId}}/approvals",
     f"POST {BASE}/proposals/{{proposalId}}/export",
@@ -69,8 +68,9 @@ ADDED_ENUM_VALUES = {
     "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET"},
     "DifferenceType": {"NOT_ASSESSED"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
+    "Agreement": {"PARTIAL", "NO_OPINION"},
 }
-NEW_ENUMS = {"PartStatus", "NoRecheckReason"}
+NEW_ENUMS = {"PartStatus", "NoRecheckReason", "RuleOutcome", "HypothesisStatus"}
 
 # The only new response fields that carry a default, with their type.
 DEFAULTED_FIELDS = {
@@ -81,6 +81,13 @@ DEFAULTED_FIELDS = {
     "Finding.waiting": "Waiting|null",
     "Finding.uncovered": "list[UncoveredFinding]",
     "Finding.needsPerson": "boolean",
+    "CheckResult.outcome": "RuleOutcome|null",
+    "InvestigationResult.explanation": "BilingualText|null",
+    "InvestigationResult.hypotheses": "list[InvestigationHypothesis]",
+    "InvestigationResult.conclusionUnderAllHypotheses": "BilingualText|null",
+    "Investigation.references": "list[InvestigationReference]",
+    "InvestigationStep.recordIds": "list[string]",
+    "InvestigationStep.isError": "boolean",
 }
 
 AVAILABILITY_PARTS = (
@@ -349,11 +356,13 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_two_named_ones() -> None:
+def test_ac141_the_new_enums_are_the_four_named_ones() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
+    assert now["RuleOutcome"] == {"PASSED", "FIRED", "NOT_APPLICABLE", "NOT_RUN"}
+    assert now["HypothesisStatus"] == {"SUPPORTED", "REJECTED", "UNRESOLVED"}
 
 
 def test_ac141_nothing_that_stays_is_dropped_or_invented() -> None:
@@ -363,7 +372,7 @@ def test_ac141_nothing_that_stays_is_dropped_or_invented() -> None:
     assert "NONE" not in now["RecipientKind"]
 
 
-def test_ac142_the_new_fields_with_a_default_are_exactly_the_seven_named() -> None:
+def test_ac142_the_new_fields_with_a_default_are_exactly_the_named_ones() -> None:
     now, before = fields_now(), baseline_fields()
     new_in_old_schemas = {
         k
@@ -394,7 +403,7 @@ def test_ac142_a_wait_and_an_uncovered_finding_have_their_fields() -> None:
 # --- the 501 and the availability of the parts -------------------------------------------------
 
 
-def test_ac143_not_available_is_documented_on_exactly_seven_operations() -> None:
+def test_ac143_not_available_is_documented_on_exactly_six_operations() -> None:
     found = set()
     for path, ops in contract()["paths"].items():
         for method, operation in ops.items():

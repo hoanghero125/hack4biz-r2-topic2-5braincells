@@ -28,7 +28,7 @@ REJECT = {"decision": "REJECT", "note": "not agreed"}
 FIRST_APPROVER_ROLES = ("MERCHANT_OWNER", "MERCHANT_ACCOUNTANT")
 
 # method, url, json body: every route that needs a signed-in user, with ids that need not exist
-# (the investigation start is not a route: nothing stores an investigation in this version)
+# (the investigation start is not a route: the command `mra agent run` starts them)
 GUARDED: list[tuple[str, str, dict[str, Any] | None]] = [
     ("get", "/api/session", None),
     ("get", "/api/merchants", None),

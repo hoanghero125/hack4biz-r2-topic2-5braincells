@@ -161,6 +161,23 @@ class Agreement(StrEnum):
     AGREE = "AGREE"
     DISAGREE = "DISAGREE"
     NOT_COMPARED = "NOT_COMPARED"
+    PARTIAL = "PARTIAL"
+    NO_OPINION = "NO_OPINION"
+
+
+class RuleOutcome(StrEnum):
+    """What one rule of the checker found: held, fired, did not apply, or was not run."""
+
+    PASSED = "PASSED"
+    FIRED = "FIRED"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+    NOT_RUN = "NOT_RUN"
+
+
+class HypothesisStatus(StrEnum):
+    SUPPORTED = "SUPPORTED"
+    REJECTED = "REJECTED"
+    UNRESOLVED = "UNRESOLVED"
 
 
 class Confidence(StrEnum):
@@ -604,17 +621,35 @@ class FindingPage(Paginated[Finding]):
 # --- Investigations and determinations ---------------------------------------------------------
 
 
+class BilingualText(ApiModel):
+    vi: str
+    en: str
+
+
 class InvestigationStep(ApiModel):
     sequence: int
     kind: StepKind
     tool_name: str | None
     summary: str | None
+    record_ids: list[str] = []
+    is_error: bool = False
+
+
+class InvestigationHypothesis(ApiModel):
+    cause: str
+    status: HypothesisStatus
+    statement: BilingualText
+    evidence_for: list[str]
+    evidence_against: list[str]
 
 
 class InvestigationResult(ApiModel):
     root_cause: str
     confidence: Confidence
     summary: str
+    explanation: BilingualText | None = None
+    hypotheses: list[InvestigationHypothesis] = []
+    conclusion_under_all_hypotheses: BilingualText | None = None
 
 
 class CheckResult(ApiModel):
@@ -623,6 +658,20 @@ class CheckResult(ApiModel):
     rule: str
     passed: bool
     message: str | None
+    outcome: RuleOutcome | None = None
+
+
+class InvestigationReference(ApiModel):
+    """A value a text of the result cites by `{{reference}}`: a record's field the agent's tools
+    returned, or a figure of the finding (`finding.<name>`)."""
+
+    reference: str
+    record_id: str | None
+    table: str | None
+    field: str | None
+    value: int | str | bool | None
+    value_type: str | None
+    labels: list[str]
 
 
 class TokenUsage(ApiModel):
@@ -646,6 +695,7 @@ class Investigation(ApiModel):
     model_served: str | None
     prompt_version: str
     usage: TokenUsage | None
+    references: list[InvestigationReference] = []
 
 
 class DeterminationRequest(RequestModel):
@@ -679,11 +729,6 @@ class JournalLine(ApiModel):
     debit_vnd: int
     credit_vnd: int
     order_id: str | None = None
-
-
-class BilingualText(ApiModel):
-    vi: str
-    en: str
 
 
 class Proposal(ApiModel):
