@@ -261,7 +261,7 @@ It writes `agent-eval.md` and `agent-eval.json` from the cases `mra agent run` s
 
 ## Testing
 
-Run the commands under [Checks](#checks). On this tree, without the data package, backend 8715 passed and 447 skipped, front end 754 passed; with it, backend 9152 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
+Run the commands under [Checks](#checks). On the tree of 18 December 2026, without the data package, backend 8715 passed and 447 skipped, front end 754 passed; with it, backend 9152 passed and 10 skipped. Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 **What the suites cover**
 

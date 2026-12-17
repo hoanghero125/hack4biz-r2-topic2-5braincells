@@ -210,7 +210,7 @@ The `test_assess_ac7_*` tests are in `backend/tests/core/test_assess_data.py`, t
 |---|---|
 | Built and tested | 11 (RTM-02, RTM-04, RTM-05, RTM-11 to RTM-14, RTM-18, RTM-26, RTM-27, RTM-32) |
 | Built (rules only) | 8 (RTM-19 to RTM-25, RTM-37) |
-| Built (documents) | 17 (RTM-40 to RTM-48, RTM-52 to RTM-59) |
+| Built | 17 (RTM-40 to RTM-48, RTM-52 to RTM-59) |
 | Built in part | 24 (RTM-01, RTM-03, RTM-06 to RTM-10, RTM-15 to RTM-17, RTM-28 to RTM-31, RTM-33 to RTM-36, RTM-38, RTM-39, RTM-49, RTM-50, RTM-61, RTM-62) |
 | Planned | 2 (RTM-51, RTM-60) |
 | Total | 62 |

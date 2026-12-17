@@ -106,7 +106,7 @@ The audit trail (step 10) is a band at the foot of each panel, in its own lane, 
 | Steps 11 to 13: channels, consent, bank view; the recommendation is computed by rules, not stored, no event; without consent a bank request answers 403 | The product as built: Architecture §5.4 |
 | "What no step does" | BRD §2.5 (the agent's row); BRD §3.2 steps 4 and 9; Architecture §5.2 |
 
-The BRD uses the BPMN diagrams; the deck uses the slide cuts of this flow and of the As-Is flow. This flow, the sequence diagram and the system overview show the product as built. Of the screens, the drawing names only Orders, under the forecast step. "Bank view" in panel 3 is the name of step 13, not of a screen; the screen bank staff use is Businesses.
+The BRD uses the BPMN diagrams; the deck uses the slide cuts of this flow and of the As-Is flow. This flow, the sequence diagram and the system overview show the product as built. Of the screens, the drawing names only Orders, under the forecast step. "Bank view" in panel 3 is the name of step 13, not of a screen; the screens bank staff use are Businesses and Business summary.
 
 Left out on purpose:
 
