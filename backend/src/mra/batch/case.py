@@ -2,7 +2,7 @@
 
 Investigate on the first tier, check, agreement, at most one more run on the upper tier chosen by
 an allow-list, then the rules-only stand-in when no live answer can be shown. Every run is kept.
-The record is returned and nothing is stored (design 4.5).
+The record is returned and nothing is stored here; the caller stores it (design 4.5).
 """
 
 from __future__ import annotations
@@ -10,12 +10,13 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from enum import StrEnum
 
 from mra.agent.client import ModelClient
 from mra.agent.deterministic import StandInFacts, stand_in
-from mra.agent.investigator import investigate
+from mra.agent.investigator import investigate, investigation_key
 from mra.agent.types import (
     FailureClass,
     Investigation,
@@ -45,17 +46,18 @@ logger = logging.getLogger(__name__)
 class EscalationReason(StrEnum):
     """Why a case got a second run; the declaration order is the order of the reasons."""
 
-    REFUSAL = "REFUSAL"
-    CHECK_REJECTED = "CHECK_REJECTED"
-    PARTIAL = "PARTIAL"
-    DISAGREE = "DISAGREE"
-    NO_OPINION = "NO_OPINION"
+    REFUSAL = "REFUSAL"  # the routine run ended in a refusal
+    CHECK_REJECTED = "CHECK_REJECTED"  # the checker rejected the routine run's answer
+    PARTIAL = "PARTIAL"  # the routine answer's agreement with the core is PARTIAL
+    DISAGREE = "DISAGREE"  # the routine answer's agreement with the core is DISAGREE
+    NO_OPINION = "NO_OPINION"  # the routine answer's agreement with the core is NO_OPINION
 
 
 class Shown(StrEnum):
-    LIVE = "LIVE"
-    RULES_ONLY = "RULES_ONLY"
-    NO_ACTION = "NO_ACTION"
+    LIVE = "LIVE"  # the last live run's answer: completed, accepted, not replaced, in agreement
+    RULES_ONLY = "RULES_ONLY"  # the rules-only stand-in's answer, which the checker accepted
+    NO_ACTION = "NO_ACTION"  # the decision is that nothing is to be done: no answer is shown
+    # no live answer can be shown and the checker did not accept the stand-in's answer
     NOTHING = "NOTHING"
 
 
@@ -64,6 +66,9 @@ class RunRecord:
     investigation: Investigation
     check: CheckReport  # `check(None, ...)` for a failed run, so every run has eleven outcomes
     agreement: Agreement  # FAILED for a failed live run; NOT_RUN for the stand-in and for FAILED C1
+    reused: bool = False  # a stored investigation, checked again; no request was made
+    started_at: datetime | None = None  # None for a reused run
+    completed_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,9 +172,15 @@ def run_case(
     rule_params: RuleParams = DEFAULT_PARAMS,
     agent_params: AgentParams = DEFAULT_AGENT_PARAMS,
     clock: Callable[[], float] = time.monotonic,
+    reuse: Callable[[str], Investigation | None] | None = None,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> CaseRecord:
-    """Run one case. `ValueError` when the run and the scope are not one merchant's
-    or the order is not in the run; the model is not asked in that case."""
+    """Run one case. The first live run is on `tier`, which is the routine tier unless the caller
+    says otherwise; a batch run never does. Raises `ValueError`, before the model is asked, when
+    the run and the scope are not one merchant's or the order is not in the run.
+
+    `reuse` maps an investigation id to a stored investigation or None. A stored one is checked
+    against today's decision and the model is not asked for it (design 4.5)."""
     merchant_id = scope.merchant.merchant_id
     if run.merchant_id != merchant_id:
         raise ValueError("the run and the scope belong to different merchants")
@@ -178,42 +189,38 @@ def run_case(
     decision = decide(run, order_id, rule_params)
     ids = scope_record_ids(scope)
 
+    def live_run(tier_asked: Tier, asked: ModelClient) -> RunRecord:
+        if reuse is not None:
+            key = investigation_key(
+                scope, order_id, tier_asked, rule_params=rule_params, agent_params=agent_params
+            )
+            found = reuse(key)
+            if found is not None:
+                return replace(check_live_run(found, decision, run, ids), reused=True)
+        started = now()
+        investigation = investigate(
+            scope,
+            order_id,
+            tier_asked,
+            client=asked,
+            rule_params=rule_params,
+            agent_params=agent_params,
+            clock=clock,
+        )
+        return replace(
+            check_live_run(investigation, decision, run, ids),
+            started_at=started,
+            completed_at=now(),
+        )
+
     live: list[RunRecord] = []
     escalation: tuple[EscalationReason, ...] = ()
     if client is not None:
-        first = check_live_run(
-            investigate(
-                scope,
-                order_id,
-                tier,
-                client=client,
-                rule_params=rule_params,
-                agent_params=agent_params,
-                clock=clock,
-            ),
-            decision,
-            run,
-            ids,
-        )
+        first = live_run(tier, client)
         live.append(first)
         escalation = escalation_reasons(first)
         if escalation:
-            live.append(
-                check_live_run(
-                    investigate(
-                        scope,
-                        order_id,
-                        Tier.UPPER,
-                        client=client,
-                        rule_params=rule_params,
-                        agent_params=agent_params,
-                        clock=clock,
-                    ),
-                    decision,
-                    run,
-                    ids,
-                )
-            )
+            live.append(live_run(Tier.UPPER, client))
 
     last = live[-1] if live else None
     standing: RunRecord | None = None
@@ -228,7 +235,10 @@ def run_case(
     ):
         shown = Shown.LIVE
     else:
-        standing = _stand_in_run(scope, order_id, decision, ids)
+        started = now()
+        standing = replace(
+            _stand_in_run(scope, order_id, decision, ids), started_at=started, completed_at=now()
+        )
         shown = Shown.RULES_ONLY if standing.check.accepted else Shown.NOTHING
 
     for kept in (*live, *([standing] if standing is not None else [])):

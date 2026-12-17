@@ -24,7 +24,9 @@ from mra.core.records import (
 
 @dataclass(frozen=True, slots=True)
 class MerchantScope:
-    """Mappings are read-only views (`types.MappingProxyType`)."""
+    """One merchant's records and the reference tables, and nothing else of the data set: the
+    agent's tools read only through it, and the checker is given its record ids. Mappings are
+    read-only views (`types.MappingProxyType`)."""
 
     merchant: Merchant
     orders: Mapping[OrderId, Order]

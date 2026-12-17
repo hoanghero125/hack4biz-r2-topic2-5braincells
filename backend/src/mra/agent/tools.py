@@ -1,7 +1,6 @@
 """Six read-only merchant-scoped tools for the Investigation Agent.
 
 Matches docs/proposal/agent-contracts.md sections 2 and 3 and design 4.3.
-Strictly imports NO verdict/sizing/pipeline/guard/workflow modules.
 Every tool reads through one MerchantScope and populates a per-investigation FactRegistry, and
 every figure and date it returns is the core's.
 """
@@ -98,12 +97,15 @@ def _tool_error(code: str, message: str) -> dict[str, JsonValue]:
 
 
 def is_tool_error(payload: Mapping[str, JsonValue]) -> bool:
-    """Return True when a tool payload represents an error envelope."""
+    """Whether a tool payload is an error envelope, the answer of a tool that cannot answer: an
+    `error` object holding a `code` and a `message`."""
     return isinstance(payload.get("error"), dict)
 
 
 class MerchantToolbox:
-    """Binds all 6 read-only tools as closures over one MerchantScope + FactRegistry."""
+    """The six tools of one investigation, bound to one merchant's `MerchantScope` and one fact
+    registry: they read that merchant's records only, change nothing, and register each record
+    and computed block they return."""
 
     def __init__(
         self,
@@ -164,7 +166,8 @@ class MerchantToolbox:
         return handler(dict(arguments))
 
     def _probe(self, tool: str) -> dict[str, JsonValue]:
-        """NOT_FOUND for an order id outside this scope: counted and logged, the input never."""
+        """A call that names an order id outside this merchant's scope is answered NOT_FOUND; the
+        probe is counted and logged, the input never."""
         self._probe_count += 1
         logger.warning(
             "scope probe: merchant=%s tool=%s count=%d", self.merchant_id, tool, self._probe_count
@@ -200,10 +203,12 @@ class MerchantToolbox:
         labels_by_field: Mapping[str, tuple[str, ...]] | None = None,
         names: frozenset[str] = frozenset(),
     ) -> dict[str, JsonValue]:
-        """Write a record (`is_record`) or a computed block to the registry and return its envelope.
+        """A tool returns each record or computed block as an envelope and registers it in the
+        fact registry: the block's id, the table for a loaded record, then its fields, with
+        `labels` and `withheld` when there are any.
 
         An id or code that is not one plain token is returned `null` and listed in `withheld`. A
-        field in `names` holds the id of a loaded record: it is kept only when that id is in this
+        field that holds the id of a loaded record is kept only when that id is in this merchant's
         scope, else `null`. A list is returned and never registered. A value of `None` is not
         registered. Labels go on the non-null fields they are given for, in both places."""
         self.registry.add_record(block_id, table, sources)
@@ -260,7 +265,7 @@ class MerchantToolbox:
         labels_by_field: Mapping[str, tuple[str, ...]] | None = None,
         names: frozenset[str] = frozenset(),
     ) -> dict[str, JsonValue]:
-        """A loaded record, by its own id (agent-contracts 3.1)."""
+        """A loaded record is returned and registered under its own id (agent-contracts 3.1)."""
         return self._emit(
             record_id,
             table,
@@ -281,8 +286,8 @@ class MerchantToolbox:
         labels_by_field: Mapping[str, tuple[str, ...]] | None = None,
         names: frozenset[str] = frozenset(),
     ) -> dict[str, JsonValue]:
-        """A computed block; its sources are the loaded ids it was built from
-        (agent-contracts 3.1)."""
+        """A computed block is returned and registered under its own id; its sources are the
+        loaded ids it was built from (agent-contracts 3.1)."""
         return self._emit(
             block_id,
             table,

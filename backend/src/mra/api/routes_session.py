@@ -31,6 +31,7 @@ _ENGINE_REAL = frozenset(
         "consents",
         "audit_events",
         "root_causes",
+        "investigations",
         "overview",
         "measures",
         "recommendation",

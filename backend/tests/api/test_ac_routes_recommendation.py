@@ -310,7 +310,7 @@ def test_ac28_meta_says_the_recommendation_is_real_in_engine_mode_and_sample_in_
     assert meta_of(mini_app_shared)["availability"]["recommendation"] == "REAL"
     assert meta_of(sample_app)["availability"]["recommendation"] == "SAMPLE"
     engine = meta_of(mini_app_shared)["availability"]
-    assert engine["investigations"] == "NOT_AVAILABLE"  # the rest of the parts do not move
+    assert engine["investigations"] == "REAL"  # the investigation store is real in engine mode
 
 
 # --- AC-29: the rules route ---------------------------------------------------------------------
@@ -479,11 +479,35 @@ def test_ac31_the_docstrings_the_change_names() -> None:
     assert "no recommendation is computed" not in summary
 
 
-def test_ac31_the_operations_and_the_501_of_the_get_are_as_before() -> None:
+def test_ac31_the_operations_are_as_before_and_the_get_documents_no_501() -> None:
     document = create_app(None).openapi()
     path = document["paths"]["/api/merchants/{merchantId}/recommendation"]["get"]
-    assert "501" in path["responses"]  # still documented, as the contract baseline requires
+    assert "501" not in path["responses"]  # it answers the engine's result or the sample's
+    assert "200" in path["responses"]
     assert sum(len(ops) for ops in document["paths"].values()) == 25
+
+
+# --- AC-151: the GET answers 200 in both modes and documents no 501 -------------------------------
+
+
+def test_ac151_the_get_answers_200_in_engine_mode_and_in_sample_mode_and_documents_no_501(
+    mini_app_shared: FastAPI, sample_app: FastAPI
+) -> None:
+    engine = client_of(mini_app_shared, "MERCHANT_OWNER", MINI_A).get(
+        f"/api/merchants/{MINI_A}/recommendation"
+    )
+    assert engine.status_code == 200
+    assert engine.json()["merchantId"] == MINI_A
+    sample = signed_in(sample_app, sd.USER_COMPANY_OWNER).get(
+        f"/api/merchants/{sd.MERCHANT_COMPANY}/recommendation"
+    )
+    assert sample.status_code == 200
+    assert sample.json()["merchantId"] == sd.MERCHANT_COMPANY
+    for app in (mini_app_shared, sample_app):
+        responses = app.openapi()["paths"]["/api/merchants/{merchantId}/recommendation"]["get"][
+            "responses"
+        ]
+        assert "501" not in responses
 
 
 # --- AC-34: no recommendation type is reachable from a proposal or the export pack --------------

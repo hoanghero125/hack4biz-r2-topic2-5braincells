@@ -41,6 +41,7 @@ REAL_IN_ENGINE = {
     "consents",
     "auditEvents",
     "rootCauses",
+    "investigations",
     "overview",
     "measures",
     "recommendation",
@@ -78,6 +79,7 @@ def test_ac11_the_real_parts_of_the_engine_answer_no_501(mini_app: FastAPI) -> N
     for tail in ("orders", "findings", "proposals", "consents", "audit-events"):
         assert owner.get(f"{base}/{tail}").status_code == 200, tail
     assert owner.get("/api/reference/root-causes").status_code == 200
+    assert owner.get(f"{base}/investigations/NO-SUCH-INVESTIGATION").status_code == 404
     assert owner.get(f"{base}/overview").status_code == 200
     for group in ("CHANNEL", "PROVIDER"):
         assert owner.get(f"{base}/measures", params={"groupBy": group}).status_code == 200, group

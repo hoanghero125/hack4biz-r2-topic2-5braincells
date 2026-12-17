@@ -282,7 +282,8 @@ CHANGES: list[Change] = [
         ),
         "The file `agent/prompts/investigator.system.md` is the prompt, with part 4 rendered from"
         " the loaded catalogue and part 5 from the policy table. Its version is the first twelve"
-        " characters of the SHA-256 of the text sent and is carried by every investigation.",
+        " characters of the SHA-256 of the text sent and is carried by every investigation"
+        " and stored with every live one.",
     ),
     (
         "D17",
@@ -290,10 +291,11 @@ CHANGES: list[Change] = [
         (
             "Starting every investigation: calling the agent and the checker, and storing the"
             " result through the workflow store",
+            "and agreement to its caller and stores nothing yet (section 4.5)",
         ),
-        "Running one case: the agent, the checker, the agreement, at most one re-run on the upper"
-        " tier and the rules-only stand-in; it returns the case's investigations, check reports"
-        " and agreement to its caller and stores nothing yet (section 4.5)",
+        "Running one case (the agent, the checker, the agreement, at most one re-run on the upper"
+        " tier and the rules-only stand-in), and running a chosen set of cases, storing each"
+        " through the workflow store as it finishes (section 4.5)",
     ),
     (
         "D18",
@@ -301,10 +303,11 @@ CHANGES: list[Change] = [
         (
             "The batch run calls the agent, then the checker, then stores the investigation, the"
             " check report and the agreement through the workflow store.",
+            "are a later step (section 4.5).",
         ),
-        "The batch run calls the agent, then the checker, and returns the investigations, the"
-        " check reports and the agreement to its caller; storing them, and the command"
-        " `mra agent run` that will do it, are a later step (section 4.5).",
+        "The batch run calls the agent, then the checker; the command `mra agent run` stores each"
+        " finished case, with its investigations, check reports and agreement, through the"
+        " workflow store (section 4.5).",
     ),
     (
         "D19",
@@ -312,10 +315,10 @@ CHANGES: list[Change] = [
         (
             "Transcripts, proposals and audit events are stored with their merchant and served"
             " only through scoped routes.",
+            "investigations and their transcripts will be too, once they are stored",
         ),
-        "Proposals and audit events are stored with their merchant and served only through scoped"
-        " routes; investigations and their transcripts will be too, once they are stored"
-        " (section 4.5).",
+        "Proposals, investigations with their steps, and audit events are stored with their"
+        " merchant and served only through scoped routes (section 4.5).",
     ),
     (
         "D20",
@@ -326,10 +329,9 @@ CHANGES: list[Change] = [
     (
         "D21",
         ARCHITECTURE,
-        (),
+        ("it stores nothing. The rest of this paragraph",),
         "`run_case` in `mra.batch` runs one case and returns its investigations, check reports and"
-        " agreement to its caller; it stores nothing. The rest of this paragraph, the command and"
-        " the storing it does, is a later step; section 2.3 lists no table for it yet.",
+        " agreement; `run_batch` runs a chosen set and stores each case.",
     ),
     (
         "D22",
@@ -339,39 +341,47 @@ CHANGES: list[Change] = [
             " concurrency as an option, so a low limit lengthens the run and breaks nothing.",
         ),
         "The batch run makes no SDK retry (section 4.8) and takes the concurrency as an option."
-        " Once it stores each case (above) it is resumable and runs again the cases a limit"
-        " stopped, so a low limit lengthens the run and breaks nothing; until then such a case is"
-        " shown rules-only.",
+        " It stores each case as it finishes, so it is resumable: a case a limit stopped is shown"
+        " rules-only and run again by the next run of the command, and a run stops starting cases"
+        " after three such cases in a row. A low limit lengthens the run and breaks nothing.",
     ),
     (
         "D23",
         ARCHITECTURE,
-        ("Both runs are stored.",),
-        "Both runs are kept in the case's record, and stored with it once cases are stored"
-        " (section 4.5).",
+        ("Both runs are stored.", "and stored with it once cases are stored"),
+        "Both runs are kept in the case's record and stored with it (section 4.5).",
     ),
     (
         "D24",
         ARCHITECTURE,
-        ("| Rate limit, overload | The SDK retries; the batch run backs off and continues |",),
+        (
+            "| Rate limit, overload | The SDK retries; the batch run backs off and continues |",
+            "a later pass runs it again with a backoff that honours `retry-after`",
+        ),
         '| Rate limit, overload | SDK error; no retry inside the investigation | Failed, "Rules'
-        ' only"; once cases are stored, a later pass runs it again with a backoff that honours'
-        " `retry-after` (section 4.5) |",
+        ' only"; the next run of `mra agent run` runs it again, and a run stops starting cases'
+        " after three such cases in a row; the service's `retry-after` is not read (section 4.5) |",
     ),
     (
         "D25",
         ARCHITECTURE,
-        ("A recorded run can be moved between machines with `mra agent export`",),
-        "Once runs are stored (section 4.5), a recorded run can be moved between machines with"
-        " `mra agent export` and `mra agent import`; it is not committed, because it is derived"
-        " from the organisers' data.",
+        (
+            "A recorded run can be moved between machines with `mra agent export`",
+            "Once runs are stored (section 4.5), a recorded run can be moved",
+        ),
+        "Runs are stored in the workflow database (section 4.5); moving a recorded run between"
+        " machines (`mra agent export`, `mra agent import`) is not built, and a recorded run is"
+        " not committed, because it is derived from the organisers' data.",
     ),
     (
         "D26",
         ARCHITECTURE,
-        ("the investigation tab reads the stored investigation.",),
-        "The live re-run from the screen is cut; the investigation tab is to read the stored"
-        " investigation, which is not stored yet (section 4.5).",
+        (
+            "the investigation tab reads the stored investigation.",
+            "the investigation tab is to read the stored investigation, which is not stored yet",
+        ),
+        "The live re-run from the screen is cut; the investigation tab reads the stored"
+        " investigation (section 4.5).",
     ),
     (
         "D28",
@@ -382,9 +392,10 @@ CHANGES: list[Change] = [
             " investigation and imports agent, guard, workflow and core.",
             "to be started by the command `mra agent run` in `cli.py` (a later step, section 4.5)"
             " and imports agent, guard, workflow and core.",
+            "and the workflow store once it stores cases;",
         ),
         "Three entry points sit on top of these packages: the API; the batch run, `mra.batch`,"
-        " which imports agent, guard and core, and the workflow store once it stores cases;",
+        " which imports agent, guard and core, and the workflow store;",
     ),
     (
         "D29",

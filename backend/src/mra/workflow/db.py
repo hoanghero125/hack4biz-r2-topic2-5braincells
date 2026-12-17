@@ -228,6 +228,109 @@ SCHEMA = (
     CREATE TRIGGER IF NOT EXISTS proposal_findings_no_delete BEFORE DELETE ON proposal_findings
     BEGIN SELECT RAISE(ABORT, 'proposal_findings rows cannot be deleted'); END
     """,
+    """
+    CREATE TABLE IF NOT EXISTS investigations (
+        merchant_id TEXT NOT NULL,
+        investigation_id TEXT NOT NULL,
+        attempt INTEGER NOT NULL CHECK (attempt >= 1),
+        order_id TEXT NOT NULL,
+        source TEXT NOT NULL,
+        status TEXT NOT NULL,
+        failure_class TEXT,
+        tier TEXT,
+        model_asked TEXT,
+        model_served TEXT,
+        effort TEXT,
+        prompt_version TEXT,
+        input_hash TEXT NOT NULL,
+        input_tokens INTEGER NOT NULL CHECK (input_tokens >= 0),
+        output_tokens INTEGER NOT NULL CHECK (output_tokens >= 0),
+        cache_write_tokens INTEGER NOT NULL CHECK (cache_write_tokens >= 0),
+        cache_read_tokens INTEGER NOT NULL CHECK (cache_read_tokens >= 0),
+        cost_microcents INTEGER NOT NULL CHECK (cost_microcents >= 0),
+        result TEXT,
+        facts TEXT,
+        steps TEXT NOT NULL,
+        answered_owner TEXT,
+        started_at TEXT NOT NULL,
+        completed_at TEXT NOT NULL,
+        recorded_at TEXT NOT NULL,
+        recorded_by_id TEXT NOT NULL,
+        PRIMARY KEY (merchant_id, investigation_id, attempt),
+        CHECK ((result IS NULL) = (facts IS NULL)),
+        CHECK (answered_owner IS NULL OR result IS NOT NULL)
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_investigations_order
+        ON investigations (merchant_id, order_id)
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS investigation_cases (
+        case_id TEXT PRIMARY KEY,
+        merchant_id TEXT NOT NULL,
+        order_id TEXT NOT NULL,
+        run_id TEXT NOT NULL,
+        decision_kind TEXT NOT NULL,
+        shown TEXT NOT NULL,
+        agreement TEXT NOT NULL,
+        escalation TEXT NOT NULL,
+        finding_facts TEXT NOT NULL,
+        shown_position INTEGER,
+        recorded_at TEXT NOT NULL,
+        recorded_by_id TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_cases_order
+        ON investigation_cases (merchant_id, order_id, run_id)
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS investigation_case_runs (
+        case_id TEXT NOT NULL REFERENCES investigation_cases (case_id),
+        position INTEGER NOT NULL CHECK (position IN (1, 2, 3)),
+        merchant_id TEXT NOT NULL,
+        investigation_id TEXT NOT NULL,
+        attempt INTEGER NOT NULL,
+        reused INTEGER NOT NULL CHECK (reused IN (0, 1)),
+        servable INTEGER NOT NULL CHECK (servable IN (0, 1)),
+        disposition TEXT NOT NULL,
+        outcomes TEXT NOT NULL,
+        issues TEXT NOT NULL,
+        owner_replaced_with TEXT,
+        text_replaced INTEGER NOT NULL CHECK (text_replaced IN (0, 1)),
+        agreement TEXT NOT NULL,
+        PRIMARY KEY (case_id, position),
+        FOREIGN KEY (merchant_id, investigation_id, attempt)
+            REFERENCES investigations (merchant_id, investigation_id, attempt)
+    )
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS investigations_no_update BEFORE UPDATE ON investigations
+    BEGIN SELECT RAISE(ABORT, 'investigations rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS investigations_no_delete BEFORE DELETE ON investigations
+    BEGIN SELECT RAISE(ABORT, 'investigations rows cannot be deleted'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS investigation_cases_no_update BEFORE UPDATE ON investigation_cases
+    BEGIN SELECT RAISE(ABORT, 'investigation_cases rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS investigation_cases_no_delete BEFORE DELETE ON investigation_cases
+    BEGIN SELECT RAISE(ABORT, 'investigation_cases rows cannot be deleted'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS investigation_case_runs_no_update
+        BEFORE UPDATE ON investigation_case_runs
+    BEGIN SELECT RAISE(ABORT, 'investigation_case_runs rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS investigation_case_runs_no_delete
+        BEFORE DELETE ON investigation_case_runs
+    BEGIN SELECT RAISE(ABORT, 'investigation_case_runs rows cannot be deleted'); END
+    """,
 )
 
 

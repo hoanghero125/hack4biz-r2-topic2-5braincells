@@ -37,16 +37,49 @@ PolicyDecision = NoAction | Wait | ProposalPlan
 
 
 class Rule(StrEnum):
+    # The answer is missing, does not fit the result schema, or is for another order than the
+    # decision's. When it fires the disposition is FAILED and no other rule is evaluated.
     C1 = "C1"
+    # A reference, in a text or an evidence list, that the registry does not resolve and the
+    # decision has no finding fact for, or a brace left in a text once the references are removed.
+    # The answer is rejected.
     C2 = "C2"
+    # A digit, or a character with a numeric value, outside a reference in any text. The answer is
+    # rejected.
     C3 = "C3"
+    # A policy that allows a wait only is answered with anything but a wait, or a component that
+    # chases money is proposed inside the settlement window. The answer is rejected. Not applicable
+    # when the policy is neither wait-only nor inside the window.
     C4 = "C4"
+    # The components and the recipient against the order's own policy: no component for an order
+    # that has an action, a component not allowed or never allowed, a required component missing,
+    # no component of a required choice, a first component other than the first required one, or
+    # a recipient other than the first component's. The answer is rejected. Not applicable when
+    # the policy is wait-only, which C4 reads.
     C5 = "C5"
+    # A recipient of CUSTOMER, or a refund or a collection from the customer, where the policy
+    # forbids contact with the customer. The answer is rejected.
     C6 = "C6"
+    # The owner team of the answer differs from the owner the decision names. The shown answer
+    # takes the decision's owner and a warning is given. Not applicable when the decision names no
+    # owner (an order with no action).
     C7 = "C7"
+    # A character a message does not need (anything but printable ASCII, the newline, the
+    # no-break space, the Latin letters with diacritics, the d with a stroke and the typographic
+    # marks), or a contact pattern: an e-mail address, a handle, a link, markup or a spreadsheet
+    # formula. The answer is rejected.
     C8 = "C8"
+    # A cited reference whose record or block was built from a record outside the merchant's, or
+    # that resolves to a field naming such a record. The answer is rejected.
     C9 = "C9"
+    # Fewer than two hypotheses, or a supported hypothesis whose evidence_for holds fewer than two
+    # distinct references the registry resolves. The order goes to a person; the answer is
+    # accepted. Not applicable when the primary cause is NONE.
     C10 = "C10"
+    # A listed phrase in a text that is not a rejected hypothesis's: loss wording inside the
+    # settlement window, collection wording where contact with the customer is forbidden, or
+    # provision wording. A warning is given and the model's texts are replaced by the rules-only
+    # texts.
     C11 = "C11"
 
 
@@ -73,12 +106,17 @@ class Disposition(StrEnum):
 
 
 class Agreement(StrEnum):
-    AGREE = "AGREE"
+    AGREE = "AGREE"  # the answer's primary cause is the core's
+    # the answer's primary cause is another finding of the core, or the core's primary cause is
+    # among the answer's additional causes
     PARTIAL = "PARTIAL"
+    # neither AGREE nor PARTIAL applies, and NO_OPINION did not
     DISAGREE = "DISAGREE"
+    # the answer is UNDETERMINED or its confidence is LOW; read before AGREE, PARTIAL and
+    # DISAGREE, which apply only otherwise
     NO_OPINION = "NO_OPINION"
-    NOT_RUN = "NOT_RUN"
-    FAILED = "FAILED"
+    NOT_RUN = "NOT_RUN"  # no comparison: the rules-only run, or a run the checker failed (C1)
+    FAILED = "FAILED"  # a live run that gave no result
 
 
 # The one table of severities (design 4.7); the disposition reads nothing else.
@@ -275,6 +313,11 @@ def _references(result: InvestigationResult, texts: Sequence[_Text]) -> list[tup
         ):
             cited += [(f"hypotheses[{index}].{name}", item) for item in items]
     return cited
+
+
+def cited_references(result: InvestigationResult) -> tuple[tuple[str, str], ...]:
+    """Each `(where, reference)` the answer cites, in the order C2 reads them."""
+    return tuple(_references(result, _texts(result)))
 
 
 def unresolved_references(
@@ -570,5 +613,6 @@ __all__ = [
     "Severity",
     "agreement",
     "check",
+    "cited_references",
     "unresolved_references",
 ]

@@ -17,6 +17,7 @@ import logging
 import re
 import time
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 
 from mra.agent.client import ModelCallError, ModelClient, ModelErrorKind, ModelResponse
 from mra.agent.prompt import SystemPrompt, system_prompt
@@ -101,9 +102,9 @@ def _digest(text: str) -> str:
 
 
 def _first_message(scope: MerchantScope, order_id: OrderId, rule_params: RuleParams) -> str:
-    """The case: the order through `json.dumps` and nothing built from the id otherwise, with the
-    merchant's business type and channels. A value that is not one plain token, as the tools
-    return one, is sent as `null`."""
+    """The first user message of an investigation: it names the order (written with `json.dumps`,
+    and nothing else is built from the id), the merchant's business type and its channels. A value
+    that is not one plain token, as the tools return one, is sent as `null`."""
     token = re.compile(f"{TOKEN}{{1,{rule_params.identifier_max_length.value}}}")
 
     def plain(value: str) -> str:
@@ -120,6 +121,8 @@ def _first_message(scope: MerchantScope, order_id: OrderId, rule_params: RulePar
 
 
 def _re_ask(order_id: OrderId) -> str:
+    """The message sent once when the model ends its turn without having called any tool: it
+    names the dossier call. A second such ending fails the case as `NO_TOOL_CALL`."""
     return (
         "You have not called any tool yet. Call get_order_dossier for the order "
         f"{json.dumps(order_id)} before you return your result."
@@ -236,21 +239,25 @@ class _Run:
     def completed(self, result: InvestigationResult) -> Investigation:
         return self._build(result, None)
 
+    def key(self) -> str:
+        """The id this run's investigation gets, whatever its outcome."""
+        return investigation_id(
+            source=InvestigationSource.LIVE,
+            tier=self.tier,
+            model_asked=self.model_asked,
+            effort=self.agent_params.effort.value,
+            prompt_version=self.system.version,
+            input_hash=self.input_hash,
+            order_id=self.order_id,
+            agent_params=self.agent_params,
+        )
+
     def _build(
         self, result: InvestigationResult | None, failure_class: FailureClass | None
     ) -> Investigation:
         effort = self.agent_params.effort.value
         return Investigation(
-            investigation_id=investigation_id(
-                source=InvestigationSource.LIVE,
-                tier=self.tier,
-                model_asked=self.model_asked,
-                effort=effort,
-                prompt_version=self.system.version,
-                input_hash=self.input_hash,
-                order_id=self.order_id,
-                agent_params=self.agent_params,
-            ),
+            investigation_id=self.key(),
             order_id=self.order_id,
             merchant_id=self.scope.merchant.merchant_id,
             source=InvestigationSource.LIVE,
@@ -267,6 +274,93 @@ class _Run:
             trace=tuple(self.steps),
             registry=self.registry,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class _Prepared:
+    """Steps 0 to 2 of an investigation: what is known before any request."""
+
+    run: _Run
+    codes: list[str]
+    schema: Mapping[str, JsonValue]
+    first_message: str
+    toolbox: MerchantToolbox | None
+    failure: FailureClass | None  # set when the case ends before any request
+
+
+def _prepare(
+    scope: MerchantScope,
+    order_id: OrderId,
+    tier: Tier,
+    rule_params: RuleParams,
+    agent_params: AgentParams,
+) -> _Prepared:
+    # Step 0.
+    system = system_prompt(scope.reference.root_causes, agent_params)
+    codes = [row.root_cause_code for row in scope.reference.root_causes]
+    schema = investigation_schema(codes)
+
+    # Step 1: an order outside the scope ends before any request.
+    if order_id not in scope.orders:
+        logger.warning("scope probe: merchant=%s tool=investigate", scope.merchant.merchant_id)
+        run = _Run(
+            scope,
+            order_id,
+            tier,
+            system,
+            _digest(system.text + json.dumps(order_id)),
+            FactRegistry(),
+            agent_params,
+        )
+        return _Prepared(run, codes, schema, "", None, FailureClass.OUT_OF_SCOPE)
+
+    # Step 2: the input hash comes from a throw-away toolbox and registry, before any request;
+    # the run's own toolbox starts empty, so the model's calls are registered as they happen. A
+    # failure here (a loaded record id that is not one plain token) ends the case before any
+    # request.
+    first_message = _first_message(scope, order_id, rule_params)
+    try:
+        dossier = MerchantToolbox(scope, FactRegistry(), rule_params, agent_params).call(
+            "get_order_dossier", {"order_id": order_id}
+        )
+    except Exception as exc:  # the dossier could not be built (design 4.8)
+        logger.warning(
+            "dossier failed: merchant=%s error=%s", scope.merchant.merchant_id, type(exc).__name__
+        )
+        run = _Run(
+            scope,
+            order_id,
+            tier,
+            system,
+            _digest(system.text + first_message),
+            FactRegistry(),
+            agent_params,
+        )
+        return _Prepared(run, codes, schema, first_message, None, FailureClass.TOOL_ERROR)
+    registry = FactRegistry()
+    run = _Run(
+        scope,
+        order_id,
+        tier,
+        system,
+        _digest(system.text + first_message + canonical_json(dossier)),
+        registry,
+        agent_params,
+    )
+    toolbox = MerchantToolbox(scope, registry, rule_params, agent_params)
+    return _Prepared(run, codes, schema, first_message, toolbox, None)
+
+
+def investigation_key(
+    scope: MerchantScope,
+    order_id: OrderId,
+    tier: Tier,
+    *,
+    rule_params: RuleParams = DEFAULT_PARAMS,
+    agent_params: AgentParams = DEFAULT_AGENT_PARAMS,
+) -> str:
+    """The id `investigate` gives the same inputs, worked out without any request (design 4.5)."""
+    return _prepare(scope, order_id, tier, rule_params, agent_params).run.key()
 
 
 def _report(
@@ -296,7 +390,12 @@ def investigate(
     agent_params: AgentParams = DEFAULT_AGENT_PARAMS,
     clock: Callable[[], float] = time.monotonic,
 ) -> Investigation:
-    """Investigate one order on one tier."""
+    """Investigate one order on one tier.
+
+    An answer cut off at the token limit (stop reason `max_tokens`) is asked again once, with
+    twice `max_tokens_per_request` or what the output-token ceiling still leaves if that is less;
+    if that is less than the limit of the request that was cut off, the case fails as `BUDGET`.
+    A second cut-off fails it as `TRUNCATED`."""
     return investigate_observed(
         scope,
         order_id,
@@ -321,57 +420,13 @@ def investigate_observed(
 ) -> Investigation:
     """`investigate`, and when the answer fails the result schema `on_schema_failure` is given what
     it broke by kind and path only; it never changes the outcome."""
-    # Step 0.
-    system = system_prompt(scope.reference.root_causes, agent_params)
-    codes = [row.root_cause_code for row in scope.reference.root_causes]
-    schema = investigation_schema(codes)
-
-    # Step 1: an order outside the scope ends before any request.
-    if order_id not in scope.orders:
-        logger.warning("scope probe: merchant=%s tool=investigate", scope.merchant.merchant_id)
-        return _Run(
-            scope,
-            order_id,
-            tier,
-            system,
-            _digest(system.text + json.dumps(order_id)),
-            FactRegistry(),
-            agent_params,
-        ).failed(FailureClass.OUT_OF_SCOPE)
-
-    # Step 2: the input hash comes from a throw-away toolbox and registry, before any request;
-    # the run's own toolbox starts empty, so the model's calls are registered as they happen. A
-    # failure here (a loaded record id that is not one plain token) ends the case before any
-    # request.
-    first_message = _first_message(scope, order_id, rule_params)
-    try:
-        dossier = MerchantToolbox(scope, FactRegistry(), rule_params, agent_params).call(
-            "get_order_dossier", {"order_id": order_id}
-        )
-    except Exception as exc:  # the dossier could not be built (design 4.8)
-        logger.warning(
-            "dossier failed: merchant=%s error=%s", scope.merchant.merchant_id, type(exc).__name__
-        )
-        return _Run(
-            scope,
-            order_id,
-            tier,
-            system,
-            _digest(system.text + first_message),
-            FactRegistry(),
-            agent_params,
-        ).failed(FailureClass.TOOL_ERROR)
-    registry = FactRegistry()
-    toolbox = MerchantToolbox(scope, registry, rule_params, agent_params)
-    run = _Run(
-        scope,
-        order_id,
-        tier,
-        system,
-        _digest(system.text + first_message + canonical_json(dossier)),
-        registry,
-        agent_params,
-    )
+    prepared = _prepare(scope, order_id, tier, rule_params, agent_params)
+    run, codes, schema = prepared.run, prepared.codes, prepared.schema
+    first_message = prepared.first_message
+    system = run.system
+    if prepared.failure is not None or prepared.toolbox is None:
+        return run.failed(prepared.failure or FailureClass.TOOL_ERROR)
+    toolbox = prepared.toolbox
     messages: list[dict[str, JsonValue]] = [{"role": "user", "content": first_message}]
     deadline = clock() + agent_params.investigation_seconds.value
     base_tokens = agent_params.max_tokens_per_request.value

@@ -11,6 +11,7 @@
     "dev:web": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "gen:api": "uv run --project backend mra openapi --out docs/api/openapi.json && npm --prefix frontend run gen:api",
-    "gen:figures": "uv run --project backend mra figures --out docs/generated"
+    "gen:figures": "uv run --project backend mra figures --out docs/generated",
+    "gen:prompt-document": "uv run --project backend mra prompt-document --out docs/generated"
   }
 }

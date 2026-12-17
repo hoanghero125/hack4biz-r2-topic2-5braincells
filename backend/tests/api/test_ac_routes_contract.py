@@ -51,11 +51,10 @@ FINAL_PATHS = {
     "/api/reference/rules",
 }
 
-# The seven operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
+# The five operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
+# The recommendation read is not among them: it answers the engine's result or the sample's.
 NOT_AVAILABLE_OPERATIONS = {
-    f"GET {BASE}/recommendation",
     f"POST {BASE}/recommendation/regenerate",
-    f"GET {BASE}/investigations/{{investigationId}}",
     f"POST {BASE}/findings/{{findingId}}/determinations",
     f"POST {BASE}/proposals/{{proposalId}}/approvals",
     f"POST {BASE}/proposals/{{proposalId}}/export",
@@ -69,10 +68,13 @@ ADDED_ENUM_VALUES = {
     "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET"},
     "DifferenceType": {"NOT_ASSESSED"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
+    "Agreement": {"PARTIAL", "NO_OPINION"},
 }
 NEW_ENUMS = {
     "PartStatus",
     "NoRecheckReason",
+    "RuleOutcome",
+    "HypothesisStatus",
     "AddMethod",
     "VpbankRanking",
     "NotRankedReason",
@@ -117,6 +119,14 @@ DEFAULTED_FIELDS = {
     "ChannelVerdict.providers": "list[ProviderFacts]",
     "ChannelVerdict.vpbankBlocks": "list[VpbankBlock]",
     "Recommendation.merchantVerdicts": "list[ChannelVerdict]",
+    # the investigation store
+    "CheckResult.outcome": "RuleOutcome|null",
+    "InvestigationResult.explanation": "BilingualText|null",
+    "InvestigationResult.hypotheses": "list[InvestigationHypothesis]",
+    "InvestigationResult.conclusionUnderAllHypotheses": "BilingualText|null",
+    "Investigation.references": "list[InvestigationReference]",
+    "InvestigationStep.recordIds": "list[string]",
+    "InvestigationStep.isError": "boolean",
 }
 
 AVAILABILITY_PARTS = (
@@ -385,11 +395,13 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_seven_named_ones_with_their_values() -> None:
+def test_ac141_the_new_enums_are_the_nine_named_ones_with_their_values() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
+    assert now["RuleOutcome"] == {"PASSED", "FIRED", "NOT_APPLICABLE", "NOT_RUN"}
+    assert now["HypothesisStatus"] == {"SUPPORTED", "REJECTED", "UNRESOLVED"}
     assert now["AddMethod"] == {
         "PREPAID_AT_CHECKOUT",
         "DYNAMIC_QR_PER_ORDER",
@@ -462,7 +474,7 @@ def test_ac142_a_wait_and_an_uncovered_finding_have_their_fields() -> None:
 # --- the 501 and the availability of the parts -------------------------------------------------
 
 
-def test_ac143_not_available_is_documented_on_exactly_seven_operations() -> None:
+def test_ac143_not_available_is_documented_on_exactly_five_operations() -> None:
     found = set()
     for path, ops in contract()["paths"].items():
         for method, operation in ops.items():

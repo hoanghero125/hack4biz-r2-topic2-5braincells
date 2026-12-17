@@ -455,7 +455,7 @@ export interface components {
          * @description Whether the investigation's cause agrees with the rule engine's.
          * @enum {string}
          */
-        Agreement: "AGREE" | "DISAGREE" | "NOT_COMPARED";
+        Agreement: "AGREE" | "DISAGREE" | "NOT_COMPARED" | "PARTIAL" | "NO_OPINION";
         /**
          * ApprovalDecision
          * @enum {string}
@@ -637,6 +637,7 @@ export interface components {
             passed: boolean;
             /** Message */
             message: string | null;
+            outcome?: components["schemas"]["RuleOutcome"] | null;
         };
         /**
          * ComponentDetail
@@ -1024,6 +1025,11 @@ export interface components {
          * @enum {string}
          */
         FindingState: "WATCHING" | "AWAITING_DETERMINATION" | "OPEN" | "PROPOSED" | "CLOSED";
+        /**
+         * HypothesisStatus
+         * @enum {string}
+         */
+        HypothesisStatus: "SUPPORTED" | "REJECTED" | "UNRESOLVED";
         /** Investigation */
         Investigation: {
             /** Investigationid */
@@ -1050,6 +1056,22 @@ export interface components {
             /** Promptversion */
             promptVersion: string;
             usage: components["schemas"]["TokenUsage"] | null;
+            /**
+             * References
+             * @default []
+             */
+            references: components["schemas"]["InvestigationReference"][];
+        };
+        /** InvestigationHypothesis */
+        InvestigationHypothesis: {
+            /** Cause */
+            cause: string;
+            status: components["schemas"]["HypothesisStatus"];
+            statement: components["schemas"]["BilingualText"];
+            /** Evidencefor */
+            evidenceFor: string[];
+            /** Evidenceagainst */
+            evidenceAgainst: string[];
         };
         /**
          * InvestigationRef
@@ -1065,6 +1087,27 @@ export interface components {
             /** Reused */
             reused: boolean;
         };
+        /**
+         * InvestigationReference
+         * @description A value a text of the result cites by `{{reference}}`: a record's field the agent's tools
+         *     returned, or a figure of the finding (`finding.<name>`).
+         */
+        InvestigationReference: {
+            /** Reference */
+            reference: string;
+            /** Recordid */
+            recordId: string | null;
+            /** Table */
+            table: string | null;
+            /** Field */
+            field: string | null;
+            /** Value */
+            value: number | string | boolean | null;
+            /** Valuetype */
+            valueType: string | null;
+            /** Labels */
+            labels: string[];
+        };
         /** InvestigationResult */
         InvestigationResult: {
             /** Rootcause */
@@ -1072,6 +1115,13 @@ export interface components {
             confidence: components["schemas"]["Confidence"];
             /** Summary */
             summary: string;
+            explanation?: components["schemas"]["BilingualText"] | null;
+            /**
+             * Hypotheses
+             * @default []
+             */
+            hypotheses: components["schemas"]["InvestigationHypothesis"][];
+            conclusionUnderAllHypotheses?: components["schemas"]["BilingualText"] | null;
         };
         /**
          * InvestigationSource
@@ -1092,6 +1142,16 @@ export interface components {
             toolName: string | null;
             /** Summary */
             summary: string | null;
+            /**
+             * Recordids
+             * @default []
+             */
+            recordIds: string[];
+            /**
+             * Iserror
+             * @default false
+             */
+            isError: boolean;
         };
         /** JournalLine */
         JournalLine: {
@@ -1620,6 +1680,12 @@ export interface components {
             /** Data */
             data: components["schemas"]["RootCause"][];
         };
+        /**
+         * RuleOutcome
+         * @description What one rule of the checker found: held, fired, did not apply, or was not run.
+         * @enum {string}
+         */
+        RuleOutcome: "PASSED" | "FIRED" | "NOT_APPLICABLE" | "NOT_RUN";
         /** RuleParameter */
         RuleParameter: {
             /** Key */
@@ -2177,15 +2243,6 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     list_findings_api_merchants__merchantId__findings_get: {
@@ -2695,15 +2752,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

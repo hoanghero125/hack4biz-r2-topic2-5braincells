@@ -1,5 +1,5 @@
 """Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
-`mra audit verify` and `mra agent smoke`."""
+`mra audit verify` and `mra agent smoke` and `mra agent run`."""
 
 import argparse
 import csv
@@ -7,12 +7,14 @@ import os
 import sqlite3
 import sys
 from collections.abc import Sequence
+from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from mra.core.forecast import Forecast, Label, forecast_scope
 from mra.core.loader import Dataset, DatasetError, load_dataset, load_practice_set
 from mra.core.match import match_scope
-from mra.core.params import DEFAULT_PARAMS
+from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS, MICROCENTS_PER_CENT
 from mra.core.pipeline import MerchantFindingKind, run_all, run_identity, run_merchant
 from mra.core.records import MerchantId, OrderId
 from mra.core.sizing import MoneyLabel
@@ -23,6 +25,7 @@ from mra.figures import (
     rules_markdown,
     unsafe_column,
     write_figures,
+    write_texts,
 )
 from mra.proposals import CreationReport, DecisionRefused, create_proposals, decisions_of
 from mra.workflow import (
@@ -38,11 +41,16 @@ from mra.workflow import (
     verify_file_with_trail,
 )
 
+if TYPE_CHECKING:
+    from mra.agent.client import AnthropicClient
+    from mra.batch.run import BatchReport, BatchSettings
+
 EXIT_OK = 0
 EXIT_GATE_FAILED = 1
 EXIT_NO_DATA = 2
 EXIT_CANNOT_WRITE = 3
 EXIT_NO_MODEL = 4
+EXIT_INCOMPLETE = 5  # a run stopped early or a case failed for a reason a later run can fix
 KEY_VARIABLE = "ANTHROPIC_API_KEY"
 # Variables the SDK or its HTTP library reads that send the request elsewhere, write it to a log
 # (with the key), or trust another certificate authority, so that a third party could read it.
@@ -86,6 +94,10 @@ def build_parser() -> argparse.ArgumentParser:
     figures = sub.add_parser("figures", help="write the figures and the rule parameters as text")
     figures.add_argument("--out", required=True, type=Path, help="folder to write into")
     figures.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    document = sub.add_parser(
+        "prompt-document", help="write the prompt engineering document, built from the code"
+    )
+    document.add_argument("--out", required=True, type=Path, help="folder to write into")
     openapi = sub.add_parser("openapi", help="write the OpenAPI document")
     openapi.add_argument("--out", required=True, type=Path, help="JSON file to write")
     proposals = sub.add_parser("proposals", help="work with the proposed actions")
@@ -129,7 +141,49 @@ def build_parser() -> argparse.ArgumentParser:
         default="both",
         help="the tier to run: one of the two, or both (the default)",
     )
+    run = agent_sub.add_parser(
+        "run", help="investigate one order or a merchant's exceptions and store each case"
+    )
+    run.add_argument("--data", type=Path, required=True, help="data package folder")
+    run.add_argument("--merchant", required=True, help="the merchant to run")
+    run.add_argument("--order", help="one order; without it, every exception of the merchant")
+    run.add_argument(
+        "--limit",
+        type=_at_least_one,
+        help="start at most this many cases that need the model; run again to go on",
+    )
+    run.add_argument(
+        "--pool",
+        type=_pool_size,
+        default=DEFAULT_AGENT_PARAMS.run_pool_default.value,
+        help=f"cases at a time, from 1 to {DEFAULT_AGENT_PARAMS.run_pool_max.value}"
+        f" (default {DEFAULT_AGENT_PARAMS.run_pool_default.value})",
+    )
+    run.add_argument(
+        "--force", action="store_true", help="ask the model again for every case already stored"
+    )
+    run.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
     return parser
+
+
+def _at_least_one(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a whole number") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
+
+
+def _pool_size(text: str) -> int:
+    value = _at_least_one(text)
+    largest = DEFAULT_AGENT_PARAMS.run_pool_max.value
+    if value > largest:
+        raise argparse.ArgumentTypeError(f"must be at most {largest}")
+    return value
 
 
 def _chain_head(text: str) -> ChainHead:
@@ -297,6 +351,30 @@ def _figures(dataset: Dataset, out: Path) -> int:
     return EXIT_OK
 
 
+def prompt_document_text() -> str:
+    """The prompt engineering document. This module hands it the parts of `mra.batch` it reads,
+    since only `mra.batch` and this module import that package."""
+    # imported here for the same reason as in `_write_openapi`
+    from mra.batch import case, run, smoke, stored
+    from mra.prompt_document import BatchModules, prompt_document_markdown
+
+    return prompt_document_markdown(BatchModules(case, run, smoke, stored))
+
+
+def _write_prompt_document(out: Path) -> int:
+    """Write `prompt-engineering.generated.md` into the folder; it needs no data package."""
+    from mra.prompt_document import FILE_NAME
+
+    text = prompt_document_text()
+    try:
+        write_texts(out, ((FILE_NAME, text),))
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    print(f"PROMPT DOCUMENT WRITTEN: {FILE_NAME}")
+    return EXIT_OK
+
+
 def _check(dataset: Dataset, root: Path) -> int:
     forecasts: dict[OrderId, Forecast] = {f.order_id: f for _, f in _forecast_all(dataset)}
     practice = load_practice_set(root)
@@ -393,11 +471,30 @@ def _audit_verify(db: Path | None, expect: ChainHead | None, merchant: str | Non
     return EXIT_GATE_FAILED
 
 
-def _agent_smoke(data: Path, merchant: str, order: str, tier: str) -> int:
-    """One real investigation per tier asked for (the model is paid for). The key is checked here
-    and read only by the SDK; it is never printed. Each tier's block is printed as soon as that
-    tier ends, so the figures of a paid run stay on the screen if a later step fails."""
+def _model_client() -> "AnthropicClient | int":
+    """The client of a command that pays for the model, or the exit code that refuses it. The key
+    is checked here and read only by the SDK; it is never printed, nor the value of a variable that
+    could send the request elsewhere. Nothing is built before every check has passed."""
     from mra.agent.client import AnthropicClient, ModelUnavailable  # the SDK is an optional extra
+
+    for variable in REDIRECTING_VARIABLES:
+        if variable in os.environ:
+            print(f"error: {variable} is set; unset it to run the agent", file=sys.stderr)
+            return EXIT_NO_MODEL
+    if not os.environ.get(KEY_VARIABLE, "").strip():
+        print(f"error: {KEY_VARIABLE} is not set or is empty", file=sys.stderr)
+        return EXIT_NO_MODEL
+    try:
+        return AnthropicClient()
+    except ModelUnavailable as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_MODEL
+
+
+def _agent_smoke(data: Path, merchant: str, order: str, tier: str) -> int:
+    """One real investigation per tier asked for (the model is paid for). Each tier's block is
+    printed as soon as that tier ends, so the figures of a paid run stay on the screen if a later
+    step fails."""
     from mra.agent.types import Tier
     from mra.batch.smoke import (
         BOTH_TIERS,
@@ -409,18 +506,9 @@ def _agent_smoke(data: Path, merchant: str, order: str, tier: str) -> int:
     )
     from mra.core.pipeline import run_merchant
 
-    for variable in REDIRECTING_VARIABLES:
-        if variable in os.environ:
-            print(f"error: {variable} is set; unset it to run the smoke command", file=sys.stderr)
-            return EXIT_NO_MODEL
-    if not os.environ.get(KEY_VARIABLE, "").strip():
-        print(f"error: {KEY_VARIABLE} is not set or is empty", file=sys.stderr)
-        return EXIT_NO_MODEL
-    try:
-        client = AnthropicClient()
-    except ModelUnavailable as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return EXIT_NO_MODEL
+    client = _model_client()
+    if isinstance(client, int):
+        return client
     shown: list[TierReport] = []
 
     def show(tier: TierReport) -> None:
@@ -444,6 +532,164 @@ def _agent_smoke(data: Path, merchant: str, order: str, tier: str) -> int:
         return EXIT_NO_DATA
     print(render_total(report.total_cost_usd))
     return EXIT_OK
+
+
+def _usd(microcents: int) -> str:
+    """Whole micro-cents as US dollars with eight decimals."""
+    unit = MICROCENTS_PER_CENT * DEFAULT_AGENT_PARAMS.cents_per_dollar.value
+    return f"{Decimal(microcents) / Decimal(unit):.8f}"
+
+
+def _agent_run(
+    data: Path,
+    merchant: str,
+    order: str | None,
+    limit: int | None,
+    pool: int,
+    force: bool,
+    db: Path | None,
+) -> int:
+    """Investigate one order or a merchant's exceptions with the real model and store each case as
+    it finishes (design 4.5). Prints labels and plain figures only: no text the model wrote, no
+    record value, no key."""
+    from mra.agent.types import InvestigationSource
+    from mra.batch.case import RunRecord
+    from mra.batch.run import BatchSettings as Settings
+    from mra.batch.run import CaseOutcome, run_batch, select_orders
+
+    client = _model_client()
+    if isinstance(client, int):
+        return client
+    params = DEFAULT_AGENT_PARAMS
+    try:
+        dataset = load_dataset(_data_root(data))
+        scope = dataset.scope(MerchantId(merchant))
+        run = run_merchant(scope, DEFAULT_PARAMS)
+        orders = select_orders(run, None if order is None else OrderId(order))
+    except (DatasetError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    path = db if db is not None else default_db_path()
+    if path.is_file():
+        try:
+            checked = verify_file(path)
+        except (DatabaseUnavailable, NotAWorkflowDatabase):
+            print(
+                f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr
+            )
+            return EXIT_NO_DATA
+        if not checked.ok:
+            where = (
+                ""
+                if checked.first_bad_sequence is None
+                else f" at sequence {checked.first_bad_sequence}"
+            )
+            print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
+            return EXIT_GATE_FAILED
+    run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
+    settings = Settings(
+        pool=pool,
+        limit=limit,
+        force=force,
+        budget_microcents=params.run_budget_cents.value * MICROCENTS_PER_CENT,
+        reserve_microcents=params.case_cost_reserve_cents.value * MICROCENTS_PER_CENT,
+        stop_after_failed_cases=params.stop_after_failed_cases.value,
+    )
+
+    def run_text(each: RunRecord) -> str:
+        investigation = each.investigation
+        tier = "rules" if investigation.source is InvestigationSource.DETERMINISTIC else None
+        label = tier or str(investigation.tier)
+        text = f"{label}:{investigation.status.value}/{each.check.disposition.value}"
+        return text + (" reused" if each.reused else "")
+
+    def show(outcome: CaseOutcome) -> None:
+        case = outcome.case
+        runs = [*case.live_runs, *([case.rules_only] if case.rules_only is not None else [])]
+        print(
+            f"case {case.order_id}: shown {case.shown.value}, agreement {case.agreement.value},"
+            f" runs {', '.join(run_text(each) for each in runs)},"
+            f" cost USD {_usd(outcome.cost_microcents)}"
+            + ("" if outcome.recorded.stored else ", unchanged"),
+            flush=True,
+        )
+
+    try:
+        opened = WorkflowStore(path)
+    except (sqlite3.Error, OSError, WorkflowError):
+        print(f"error: the workflow database cannot be opened: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    with opened as store:
+        report = run_batch(
+            store,
+            run,
+            scope,
+            orders,
+            client=client,
+            run_id=run_id,
+            settings=settings,
+            agent_params=params,
+            on_case=show,
+        )
+    return _print_run_summary(report, settings)
+
+
+def _print_run_summary(report: "BatchReport", settings: "BatchSettings") -> int:
+    """The counts, tokens and cost of a run, and its exit code."""
+    from mra.agent.types import Tier
+    from mra.batch.case import Shown
+    from mra.batch.run import StopReason, service_failed
+
+    outcomes = report.outcomes
+    stored = sum(1 for o in outcomes if o.recorded.stored)
+    shown = {kind: sum(1 for o in outcomes if o.case.shown is kind) for kind in Shown}
+    live = [r for o in outcomes for r in o.case.live_runs]
+    asked = [r for r in live if not r.reused]
+    failures: dict[str, int] = {}
+    for each in asked:
+        failed = each.investigation.failure_class
+        if failed is not None:
+            failures[failed.value] = failures.get(failed.value, 0) + 1
+    usage = report.usage
+    for order in report.refused:
+        print(f"case {order}: refused by the rules")
+    print(f"run: {report.run_id}")
+    print(f"merchant: {report.merchant_id}")
+    print(f"selected: {report.selected}")
+    print(f"refused: {len(report.refused)}")
+    print(
+        f"stored: {stored}, unchanged: {len(outcomes) - stored}, not started: {report.not_started}"
+    )
+    print("shown: " + ", ".join(f"{kind.value} {count}" for kind, count in shown.items()))
+    print(
+        f"runs: new routine {sum(1 for r in asked if r.investigation.tier is Tier.ROUTINE)},"
+        f" new upper {sum(1 for r in asked if r.investigation.tier is Tier.UPPER)},"
+        f" reused {len(live) - len(asked)},"
+        f" escalated {sum(1 for o in outcomes if o.case.escalation)}"
+    )
+    print(
+        "failures: "
+        + (", ".join(f"{name} {count}" for name, count in sorted(failures.items())) or "none")
+    )
+    print(
+        f"tokens: input {usage.input_tokens}, output {usage.output_tokens},"
+        f" cache read {usage.cache_read_input_tokens},"
+        f" cache write {usage.cache_creation_input_tokens}"
+    )
+    print(f"cost USD: {_usd(report.cost_microcents)}")
+    print(
+        f"budget USD: {_usd(settings.budget_microcents)},"
+        f" reserve per case USD: {_usd(settings.reserve_microcents)},"
+        f" over reserve: {report.over_reserve}"
+    )
+    print(f"stopped: {'none' if report.stopped is None else report.stopped.value}")
+    print("note: cache writes are priced at the input price")
+    incomplete = report.stopped in (StopReason.BUDGET, StopReason.FAILURES) or any(
+        service_failed(o.case) for o in outcomes
+    )
+    if report.refused:
+        return EXIT_NO_DATA  # a data problem: running again does not fix it
+    return EXIT_INCOMPLETE if incomplete else EXIT_OK
 
 
 def _proposals_create(dataset: Dataset, db: Path | None) -> int:
@@ -516,11 +762,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "audit" and args.merchant is not None and args.expect is None:
         parser.error("--merchant needs --expect <position>:<hash>")
     if args.command == "agent":
+        if args.agent_command == "run":
+            return _agent_run(
+                args.data, args.merchant, args.order, args.limit, args.pool, args.force, args.db
+            )
         return _agent_smoke(args.data, args.merchant, args.order, args.tier)
     if args.command == "serve":
         return _serve(args.host, args.port, args.reload)
     if args.command == "openapi":
         return _write_openapi(args.out)
+    if args.command == "prompt-document":
+        return _write_prompt_document(args.out)
     if args.command == "audit":
         return _audit_verify(args.db, args.expect, args.merchant)
     try:

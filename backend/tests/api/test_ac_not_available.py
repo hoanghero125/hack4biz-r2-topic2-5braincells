@@ -2,7 +2,8 @@
 sample mode refuses (it stores nothing). One test per route family proves the order of the
 checks: not signed in 401, then the wrong merchant or bank staff 403 FORBIDDEN_MERCHANT, then a
 body or query the request model refuses 422, and only then the answer: 501 for the
-recommendation and the investigation read, the figures for the overview and the measures.
+regeneration of the recommendation, the figures for the overview, the measures and the
+recommendation. The investigation read answers 404 while nothing is stored.
 
 The sample half covers the five write routes of sample mode; the engine half covers the merchant
 reads that are not stored over the loaded data, on the mini data set.
@@ -47,7 +48,6 @@ ENGINE_ROUTES: list[tuple[str, str, str, dict[str, Any] | None, dict[str, str]]]
     ("measures-provider", "get", "/measures", None, {"groupBy": "PROVIDER"}),
     ("recommendation", "get", "/recommendation", None, {}),
     ("regenerate", "post", "/recommendation/regenerate", None, {}),
-    ("investigation", "get", "/investigations/ANY-ID", None, {}),
 ]
 # the merchant reads that still answer 501 in engine mode: the others answer the figures
 ENGINE_NOT_AVAILABLE = [
@@ -273,12 +273,13 @@ def test_ac145_engine_the_own_merchants_owner_gets_the_figures_and_nothing_is_wr
 @pytest.mark.parametrize(
     "investigation_id", ["DEMO-INVESTIGATION-A-01", "NO-SUCH-INVESTIGATION", "a b", "0", "ä" * 40]
 )
-def test_ac10_the_investigation_read_is_501_for_every_id(
-    mini_app: FastAPI, investigation_id: str
+def test_ac10_the_investigation_read_is_404_for_every_id_while_nothing_is_stored(
+    mini_app: FastAPI, mini_db: Any, investigation_id: str
 ) -> None:
     owner = client_of(mini_app, "MERCHANT_OWNER", MINI_A)
     response = owner.get(f"/api/merchants/{MINI_A}/investigations/{investigation_id}")
-    assert_not_available(response)
+    assert_error(response, 404, "NOT_FOUND")
+    assert not mini_db.exists()
 
 
 @pytest.mark.parametrize("role", ["MERCHANT_OWNER", "MERCHANT_ACCOUNTANT", "SECOND_APPROVER"])

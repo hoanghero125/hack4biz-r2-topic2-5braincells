@@ -31,12 +31,13 @@ def get_measures(
 @router.get(
     "/recommendation",
     response_model=Recommendation,
-    responses=error_responses(401, 403, 422, 501),
+    responses=error_responses(401, 403, 422),
 )
 def get_recommendation(ctx: MerchantDep) -> Recommendation:
     if ctx.engine is not None:
         return ctx.engine.recommendation
-    return ctx.sample_or_not_available().recommendation
+    assert ctx.sample is not None
+    return ctx.sample.recommendation
 
 
 @router.post(
