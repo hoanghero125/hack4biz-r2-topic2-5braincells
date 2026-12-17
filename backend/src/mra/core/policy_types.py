@@ -31,6 +31,10 @@ class ActionPolicy:
     never: tuple[Action, ...]
     customer_contact_forbidden: bool
     wait_only: bool  # true exactly when the decision is a `Wait`
+    in_window: bool  # the assessment's difference type is DELAY (design 3.6, 4.7 C4)
+    recipients: Mapping[Action, Recipient]
+    """Each allowed component other than WAIT -> its recipient for this order, the holder resolved;
+    empty on a Wait and on a matched or not-assessed order (a deferred answer keeps its plan's)."""
 
 
 @dataclass(frozen=True, slots=True)

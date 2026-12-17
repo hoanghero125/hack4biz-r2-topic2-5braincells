@@ -31,6 +31,12 @@ def clean_env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
     return monkeypatch
 
 
+def env_value(name: str) -> str | None:
+    """One variable's value. An assertion on it never shows the process environment, which pytest
+    renders in full when it explains `os.environ.get(...)` or `name in os.environ`."""
+    return os.environ.get(name)
+
+
 def write_env(path: Path, text: str) -> Path:
     path.write_text(text, encoding="utf-8")
     return path
@@ -58,8 +64,8 @@ def test_load_ignores_blank_lines_and_comments(
         f"\n# MRA_TEST_ONE={SECRET}\n   \n  # MRA_TEST_TWO=x\nMRA_TEST_THREE=kept\n",
     )
     mra.env.load_env_file(file)
-    assert "MRA_TEST_ONE" not in os.environ
-    assert "MRA_TEST_TWO" not in os.environ
+    assert env_value("MRA_TEST_ONE") is None
+    assert env_value("MRA_TEST_TWO") is None
     assert os.environ["MRA_TEST_THREE"] == "kept"
 
 
@@ -94,11 +100,84 @@ def test_load_keeps_an_equals_sign_inside_the_value(
     assert os.environ["MRA_TEST_ONE"] == "a=b=c"
 
 
-def test_load_keeps_an_empty_value_as_an_empty_string(
+@pytest.mark.parametrize(
+    "line",
+    [
+        "MRA_TEST_ONE=",
+        "MRA_TEST_ONE=   ",
+        'MRA_TEST_ONE=""',
+        "MRA_TEST_ONE=''",
+        'MRA_TEST_ONE=" "',
+        "MRA_TEST_ONE='  '",
+        'MRA_TEST_ONE=  "\t"  ',
+    ],
+    ids=[
+        "nothing",
+        "spaces",
+        "double quotes",
+        "single quotes",
+        "quoted space",
+        "quoted spaces",
+        "quoted tab",
+    ],
+)
+def test_load_leaves_a_variable_unset_when_its_value_is_empty(
+    tmp_path: Path, clean_env: pytest.MonkeyPatch, line: str
+) -> None:
+    mra.env.load_env_file(write_env(tmp_path / ".env", f"{line}\nMRA_TEST_TWO=kept\n"))
+    assert env_value("MRA_TEST_ONE") is None
+    assert os.environ["MRA_TEST_TWO"] == "kept"
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["", "   ", '""', "''", '" "', "'  '"],
+    ids=["nothing", "spaces", "dq", "sq", "quoted space", "quoted spaces"],
+)
+def test_load_leaves_the_api_key_unset_when_its_value_is_empty(
+    tmp_path: Path, clean_env: pytest.MonkeyPatch, value: str
+) -> None:
+    clean_env.setenv("ANTHROPIC_API_KEY", "x")
+    clean_env.delenv("ANTHROPIC_API_KEY")  # unset now, and put back as it was after the test
+    mra.env.load_env_file(write_env(tmp_path / ".env", f"ANTHROPIC_API_KEY={value}\n"))
+    assert env_value("ANTHROPIC_API_KEY") is None
+
+
+def test_load_still_sets_the_api_key_when_it_has_a_value(
     tmp_path: Path, clean_env: pytest.MonkeyPatch
 ) -> None:
+    clean_env.setenv("ANTHROPIC_API_KEY", "x")
+    clean_env.delenv("ANTHROPIC_API_KEY")
+    mra.env.load_env_file(write_env(tmp_path / ".env", f"ANTHROPIC_API_KEY={SECRET}\n"))
+    assert os.environ["ANTHROPIC_API_KEY"] == SECRET
+
+
+def test_an_empty_line_does_not_replace_a_value_already_in_the_environment(
+    tmp_path: Path, clean_env: pytest.MonkeyPatch
+) -> None:
+    clean_env.setenv("MRA_TEST_ONE", "from-the-environment")
     mra.env.load_env_file(write_env(tmp_path / ".env", "MRA_TEST_ONE=\n"))
-    assert os.environ["MRA_TEST_ONE"] == ""
+    assert os.environ["MRA_TEST_ONE"] == "from-the-environment"
+
+
+def test_a_later_line_with_a_value_sets_a_variable_an_earlier_empty_line_left_unset(
+    tmp_path: Path, clean_env: pytest.MonkeyPatch
+) -> None:
+    mra.env.load_env_file(write_env(tmp_path / ".env", f"MRA_TEST_ONE=\nMRA_TEST_ONE={SECRET}\n"))
+    assert os.environ["MRA_TEST_ONE"] == SECRET
+
+
+def test_an_empty_value_is_not_printed_or_logged(
+    tmp_path: Path,
+    clean_env: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with caplog.at_level(logging.DEBUG):
+        mra.env.load_env_file(write_env(tmp_path / ".env", "MRA_TEST_ONE=\n"))
+    captured = capsys.readouterr()
+    assert captured.out == "" and captured.err == ""
+    assert caplog.text == ""
 
 
 def test_a_variable_already_in_the_environment_wins(
@@ -123,7 +202,8 @@ def test_an_empty_variable_in_the_environment_still_wins(
 def test_a_missing_file_does_nothing(tmp_path: Path, clean_env: pytest.MonkeyPatch) -> None:
     before = dict(os.environ)
     mra.env.load_env_file(tmp_path / "no-such.env")
-    assert dict(os.environ) == before
+    changed = {k for k in before.keys() | os.environ.keys() if os.environ.get(k) != before.get(k)}
+    assert changed == set()  # names only: a failure never shows a value
 
 
 def test_lines_without_an_equals_sign_are_skipped(
@@ -165,7 +245,7 @@ def test_main_reads_the_env_file_before_it_parses_anything(
     clean_env.setattr(mra.env, "env_file_path", lambda: file)
     with pytest.raises(SystemExit):
         main(["serve", "--help"])
-    assert os.environ.get("MRA_TEST_ONE") == SECRET
+    assert env_value("MRA_TEST_ONE") == SECRET
 
 
 def test_main_uses_a_data_folder_that_only_the_env_file_names(
@@ -186,7 +266,7 @@ def test_the_api_started_from_the_environment_reads_the_env_file(
     file = write_env(tmp_path / ".env", f"MRA_TEST_ONE={SECRET}\n")
     clean_env.setattr(mra.env, "env_file_path", lambda: file)
     app_from_env()
-    assert os.environ.get("MRA_TEST_ONE") == SECRET
+    assert env_value("MRA_TEST_ONE") == SECRET
 
 
 def test_create_app_does_not_read_the_env_file(
@@ -195,7 +275,7 @@ def test_create_app_does_not_read_the_env_file(
     file = write_env(tmp_path / ".env", f"MRA_TEST_ONE={SECRET}\n")
     clean_env.setattr(mra.env, "env_file_path", lambda: file)
     create_app(None)
-    assert "MRA_TEST_ONE" not in os.environ
+    assert env_value("MRA_TEST_ONE") is None
 
 
 def test_the_api_started_from_the_environment_sees_a_data_folder_that_only_the_env_file_names(

@@ -1,5 +1,5 @@
 """Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
-`mra audit verify`."""
+`mra audit verify` and `mra agent smoke`."""
 
 import argparse
 import csv
@@ -42,6 +42,22 @@ EXIT_OK = 0
 EXIT_GATE_FAILED = 1
 EXIT_NO_DATA = 2
 EXIT_CANNOT_WRITE = 3
+EXIT_NO_MODEL = 4
+KEY_VARIABLE = "ANTHROPIC_API_KEY"
+# Variables the SDK or its HTTP library reads that send the request elsewhere, write it to a log
+# (with the key), or trust another certificate authority, so that a third party could read it.
+REDIRECTING_VARIABLES = (
+    "ANTHROPIC_LOG",
+    "ANTHROPIC_BASE_URL",
+    "HTTPS_PROXY",
+    "https_proxy",
+    "HTTP_PROXY",
+    "http_proxy",
+    "ALL_PROXY",
+    "all_proxy",
+    "SSL_CERT_FILE",
+    "SSL_CERT_DIR",
+)
 FORECAST_COLUMNS = (
     "order_id",
     "merchant_id",
@@ -98,6 +114,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--merchant",
         metavar="MERCHANT_ID",
         help="check --expect against this merchant's own trail instead of the whole database",
+    )
+    agent = sub.add_parser("agent", help="work with the investigating agent")
+    agent_sub = agent.add_subparsers(dest="agent_command", required=True)
+    smoke = agent_sub.add_parser(
+        "smoke", help="run one order once on each model tier and print the figures"
+    )
+    smoke.add_argument("--data", type=Path, required=True, help="data package folder")
+    smoke.add_argument("--merchant", required=True, help="the merchant of the order")
+    smoke.add_argument("--order", required=True, help="the order to investigate")
+    smoke.add_argument(
+        "--tier",
+        choices=("routine", "upper", "both"),
+        default="both",
+        help="the tier to run: one of the two, or both (the default)",
     )
     return parser
 
@@ -363,6 +393,59 @@ def _audit_verify(db: Path | None, expect: ChainHead | None, merchant: str | Non
     return EXIT_GATE_FAILED
 
 
+def _agent_smoke(data: Path, merchant: str, order: str, tier: str) -> int:
+    """One real investigation per tier asked for (the model is paid for). The key is checked here
+    and read only by the SDK; it is never printed. Each tier's block is printed as soon as that
+    tier ends, so the figures of a paid run stay on the screen if a later step fails."""
+    from mra.agent.client import AnthropicClient, ModelUnavailable  # the SDK is an optional extra
+    from mra.agent.types import Tier
+    from mra.batch.smoke import (
+        BOTH_TIERS,
+        TierReport,
+        render_header,
+        render_tier,
+        render_total,
+        run_smoke,
+    )
+    from mra.core.pipeline import run_merchant
+
+    for variable in REDIRECTING_VARIABLES:
+        if variable in os.environ:
+            print(f"error: {variable} is set; unset it to run the smoke command", file=sys.stderr)
+            return EXIT_NO_MODEL
+    if not os.environ.get(KEY_VARIABLE, "").strip():
+        print(f"error: {KEY_VARIABLE} is not set or is empty", file=sys.stderr)
+        return EXIT_NO_MODEL
+    try:
+        client = AnthropicClient()
+    except ModelUnavailable as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_MODEL
+    shown: list[TierReport] = []
+
+    def show(tier: TierReport) -> None:
+        if not shown:
+            print(render_header(OrderId(order), MerchantId(merchant)))
+        shown.append(tier)
+        print(render_tier(tier), flush=True)
+
+    try:
+        scope = load_dataset(_data_root(data)).scope(MerchantId(merchant))
+        report = run_smoke(
+            run_merchant(scope, DEFAULT_PARAMS),
+            scope,
+            OrderId(order),
+            client=client,
+            tiers=BOTH_TIERS if tier == "both" else (Tier(tier),),
+            on_tier=show,
+        )
+    except (DatasetError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    print(render_total(report.total_cost_usd))
+    return EXIT_OK
+
+
 def _proposals_create(dataset: Dataset, db: Path | None) -> int:
     """Store the proposals the policy plans, merchant by merchant, and print what was done: ids
     and counts only. Running it again on the same data stores nothing."""
@@ -432,6 +515,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "audit" and args.merchant is not None and args.expect is None:
         parser.error("--merchant needs --expect <position>:<hash>")
+    if args.command == "agent":
+        return _agent_smoke(args.data, args.merchant, args.order, args.tier)
     if args.command == "serve":
         return _serve(args.host, args.port, args.reload)
     if args.command == "openapi":

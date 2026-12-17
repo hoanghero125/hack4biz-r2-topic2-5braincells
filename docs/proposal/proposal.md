@@ -85,9 +85,9 @@ Source: the organisers' synthetic data package (40 merchants, 2,400 orders, 1 Se
 
 | Kind | What it means | Orders | Largest causes |
 |---|---|---:|---|
-| Loss or money at risk | The merchant is short | 189 | Carrier has not remitted COD (25 orders, 19.7M); provider holding a payment (15, 10.6M); payout overdue (25, 9.7M); payment linked to the wrong order (16 orders in 8 pairs, 7.4M); order marked paid with no money behind it (15, 6.4M); chargeback (15, 4.7M) |
+| Loss or money at risk | The merchant is short | 181 | Carrier has not remitted COD (25 orders, 19.7M); provider holding a payment (15, 10.6M); payout overdue (25, 9.7M); payment linked to the wrong order (8 orders, one of each of 8 pairs, 7.4M); order marked paid with no money behind it (15, 6.4M); chargeback (15, 4.7M) |
 | Excess | The merchant holds a customer's money | 30 | Customer charged twice (15, 9.1M); order cancelled but not refunded (15, 8.4M) |
-| Bookkeeping | Money is right, books or links are wrong | 148 | Fee, commission, withholding or platform subsidy not booked (88); customer transfers received but not matched to their order (25); refund not reversed in the books (20); books on an outdated fee rate (15) |
+| Bookkeeping | Money is right, books or links are wrong | 156 | Fee, commission, withholding or platform subsidy not booked (88); customer transfers received but not matched to their order (25); refund not reversed in the books (20); books on an outdated fee rate (15); the other order of each mis-linked pair (8) |
 
 Three parts of the VND 62.6 million owed are not plain facts, and the product labels them wherever they are shown: VND 7,419,000 is provisional (the 8 mis-linked pairs, awaiting a person's confirmation; see section 6), VND 10,560,034 is projected (held payments, dated by our own rule), and VND 85,128 rests on an assumed card rail.
 
@@ -429,9 +429,9 @@ The organisers' data is not in the repository, so the automated checks on GitHub
 
 ## 12. Business case and success metrics
 
-The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. This is a first pass for the product and marketing member to refine.
+The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. This first pass was settled on 17 December 2026; BRD §7.3 gives the reason for each input.
 
-**Fixed by the case (Appendix B):** 3-year horizon; 12% discount rate; 1,760 productive hours per FTE per year; adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3; 6 hours of reconciliation per merchant per week today.
+**Fixed by the case (Appendix B):** 3-year horizon; 12% discount rate; 1,760 productive hours per FTE per year; adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3; 6 hours of reconciliation per merchant per week today. The case gives no number of weeks; we count 44, the working year behind its 1,760 hours (44 weeks of 40 hours).
 
 **Our assumptions, to be labelled as such**
 
@@ -448,22 +448,22 @@ The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. T
 | Margin on balances | 3% | 3% | 3% | Assumption |
 | CapEx | VND 3.0bn | VND 3.0bn | VND 3.5bn | Assumption: a team of six for six months, plus security and integration |
 | OpEx per year | VND 2.4bn | VND 3.0bn | VND 4.0bn | Assumption: run team, cloud, support |
-| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 150,000 | Assumption: model usage, onboarding and support per merchant. Model usage is estimated at about VND 54,000 of it in the base case (research note 10) |
+| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 253,000 | Assumption: model usage, onboarding and support per merchant. Model usage is estimated at about VND 54,000 of it in the base case and VND 107,000 in the high case (research note 10); the high case keeps the base case's VND 146,000 for onboarding and support |
 
 **Result over three years**
 
 | | Low | Base | High |
 |---|---:|---:|---:|
 | Active merchants in year 3 | 4,000 | 16,000 | 40,000 |
-| Hours saved per merchant per year | 156 | 218 | 250 |
-| Hours saved in year 3, as FTEs | 355 | 1,985 | 5,673 |
-| Value to merchants over 3 years (time and recovered revenue) | VND 32bn | VND 221bn | VND 1,017bn |
+| Hours saved per merchant per year | 132 | 185 | 211 |
+| Hours saved in year 3, as FTEs | 300 | 1,680 | 4,800 |
+| Value to merchants over 3 years (time and recovered revenue, less the QR fee they pay) | VND 26bn | VND 174bn | VND 782bn |
 | Bank income over 3 years (QR fees and balances) | VND 1.8bn | VND 24.3bn | VND 148.5bn |
-| Cost over 3 years (CapEx, OpEx and variable cost) | VND 12.1bn | VND 18.0bn | VND 26.8bn |
-| ROI for the bank | −85% | +35% | +455% |
-| NPV at 12% | −VND 8.8bn | +VND 3.8bn | +VND 91.8bn |
+| Cost over 3 years (CapEx, OpEx and variable cost) | VND 12.1bn | VND 18.0bn | VND 34.5bn |
+| ROI for the bank | −85% | +35% | +331% |
+| NPV at 12% | −VND 8.8bn | +VND 3.8bn | +VND 85.9bn |
 
-**How to read it.** On fee and balance income alone, the product loses money in the low scenario and pays back in the base one. It does not count lower churn or lower cost to serve, which the case lists among the ways a bank measures value, or lending on verified revenue, which the case treats as a roadmap idea. The value to merchants is about nine times the bank's income in the base case, which is the argument for offering it as a free service that brings collections to the bank. Showing a negative low case is deliberate: a business case with no losing scenario is not believable.
+**How to read it.** On fee and balance income alone, the product loses money in the low scenario and pays back in the base one. It does not count lower churn or lower cost to serve, which the case lists among the ways a bank measures value, or lending on verified revenue, which the case treats as a roadmap idea. The value to merchants, after the QR fee they pay on moved collections, is about seven times the bank's income in the base case, which is the argument for offering it as a free service that brings collections to the bank. Showing a negative low case is deliberate: a business case with no losing scenario is not believable.
 
 ### Success metrics
 

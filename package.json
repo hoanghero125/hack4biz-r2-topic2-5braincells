@@ -4,7 +4,7 @@
   "scripts": {
     "setup": "uv sync --project backend --locked && npm --prefix frontend ci",
     "test": "uv run --project backend pytest backend/tests && npm --prefix frontend test",
-    "lint": "uv run --directory backend ruff check && uv run --directory backend ruff format --check && uv run --directory backend mypy && npm --prefix frontend run lint",
+    "lint": "uv run --directory backend ruff check --no-cache && uv run --directory backend ruff format --check --no-cache && uv run --directory backend mypy --no-incremental && npm --prefix frontend run lint",
     "check": "uv run --project backend mra check",
     "start": "uv run --project backend mra serve",
     "dev:api": "uv run --project backend mra serve --reload",
