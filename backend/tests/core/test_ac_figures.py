@@ -574,15 +574,61 @@ def _package_with(tmp_path: Path, name: str, column: str, value: str) -> Path:
 def test_ac13_a_key_with_a_line_break_or_a_character_outside_the_set_exits_2_and_writes_nothing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], file: str, column: str, value: str
 ) -> None:
+    from tests.core.test_loader_input_rules import NOT_PLAIN
+
     pkg = _package_with(tmp_path, file, column, value)
     out = tmp_path / "generated"
     code, stdout, stderr = run_command(["figures", "--out", str(out), "--data", str(pkg)], capsys)
     assert code == 2
-    assert stderr.startswith("error:")
-    assert re.search(r"\bkey\b", stderr.split("\n")[0], re.IGNORECASE), stderr  # names the column
+    # The loader refuses the cell first, for every command, and names the file, the row and the
+    # column; the value itself is not printed.
+    expected = f"error: data package invalid: data/{file}.csv row 1: column {column} {NOT_PLAIN}\n"
+    assert stderr == expected
+    assert stderr.count("\n") == 1 and stdout == ""  # one line
     for text in (stdout, stderr):
         assert "ZQX" not in text and "Injected" not in text  # the value is not printed
+        assert "\r" not in text and "\n" not in text.rstrip("\n")
     assert not out.exists()
+
+
+# A colon is a plain identifier for the loader but not a character the figures accept, so a key
+# with one passes the loader and is stopped by the figures command's own guard.
+@pytest.mark.parametrize(
+    ("file", "column"), [("sales_orders", "channel_code"), ("payments", "provider_code")]
+)
+def test_ac13_a_key_with_a_colon_passes_the_loader_and_is_refused_by_the_command_before_writing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], file: str, column: str
+) -> None:
+    pkg = _package_with(tmp_path, file, column, "ZQX:one")
+    out = tmp_path / "generated"
+    code, stdout, stderr = run_command(["figures", "--out", str(out), "--data", str(pkg)], capsys)
+    assert code == 2
+    assert stderr == "error: a key value has a character the figures refuse\n"
+    assert stdout == ""
+    assert "ZQX" not in stderr
+    assert not out.exists()
+
+
+def test_ac13_a_key_outside_the_set_is_refused_by_the_guard_called_below_the_loader() -> None:
+    import dataclasses
+
+    from mra.figures import unsafe_column
+
+    m = _mini_measures()
+    first, *rest = m.merchants
+    for value in BAD_KEYS:
+        by_channel = {**first.by_channel, value: next(iter(first.by_channel.values()))}
+        changed = dataclasses.replace(
+            m, merchants=(dataclasses.replace(first, by_channel=by_channel), *rest)
+        )
+        assert unsafe_column(changed) == "key", value
+        by_provider = {**first.by_provider, value: next(iter(first.by_provider.values()))}
+        changed = dataclasses.replace(
+            m, merchants=(dataclasses.replace(first, by_provider=by_provider), *rest)
+        )
+        assert unsafe_column(changed) == "key", value
+    by_channel = {**m.by_channel, BAD_KEYS[0]: next(iter(m.by_channel.values()))}
+    assert unsafe_column(dataclasses.replace(m, by_channel=by_channel)) == "key"
 
 
 def test_ac13_a_refused_key_leaves_an_existing_folder_as_it_was(
