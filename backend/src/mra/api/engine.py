@@ -16,6 +16,7 @@ from mra.api.schemas import (
 from mra.core.calendar import local_time
 from mra.core.forecast import Forecast
 from mra.core.loader import Dataset
+from mra.core.measures import MerchantMeasures, merchant_measures
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import MerchantRun, run_merchant
 from mra.core.queue import PolicyDecision, QueueEntry, queue_entries
@@ -46,6 +47,7 @@ class EngineMerchant:
     decisions: Mapping[OrderId, PolicyDecision]
     entries: tuple[QueueEntry, ...]
     view: EngineView
+    measures: MerchantMeasures
 
 
 def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
@@ -60,6 +62,7 @@ def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
         decisions=decisions,
         entries=queue_entries(run, decisions, DEFAULT_PARAMS),
         view=build_view(scope, run),
+        measures=merchant_measures(scope, run, DEFAULT_PARAMS),
     )
 
 

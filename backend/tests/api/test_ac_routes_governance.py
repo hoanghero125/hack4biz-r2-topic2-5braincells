@@ -255,7 +255,9 @@ def test_ac88_org_the_gate_is_real_too(org_app_factory: Callable[[], FastAPI]) -
     url = "/api/bank/merchants/MCH-018/summary"
     assert_error(bank_client(app).get(url), 403, "CONSENT_REQUIRED")
     grant(app, "MCH-018")
-    assert bank_client(app).get(url).status_code == 501
+    answered = bank_client(app).get(url)
+    assert answered.status_code == 200
+    assert answered.json()["merchant"]["merchantId"] == "MCH-018"
 
 
 def test_ac89_the_summary_of_an_unknown_merchant_and_a_merchant_users_try(
@@ -444,9 +446,9 @@ def test_ac93_every_other_refusal_leaves_no_event_either(mini_app: FastAPI, mini
     refused = [
         owner.get(f"{base}/orders/NO-SUCH"),  # 404
         owner.post(f"{base}/consents", json={**body(), "textVersion": ""}),  # 422
-        owner.get(f"{base}/overview"),  # 501
+        owner.get(f"{base}/measures", params={"groupBy": "NOPE"}),  # 422
         owner.post(f"{base}/recommendation/regenerate"),  # 501
         bank_client(mini_app).get(f"/api/bank/merchants/{MINI_B}/summary"),  # 403 consent
     ]
-    assert [r.status_code for r in refused] == [404, 422, 501, 501, 403]
+    assert [r.status_code for r in refused] == [404, 422, 422, 501, 403]
     assert db_state(mini_db) == before

@@ -1,7 +1,5 @@
 """Reference data: the root-cause catalogue and the rule parameters."""
 
-from dataclasses import fields
-
 from fastapi import APIRouter
 
 from mra.api.deps import StateDep, UserDep
@@ -14,15 +12,9 @@ from mra.api.schemas import (
     RuleParameter,
     RuleParameterList,
 )
-from mra.core.params import DEFAULT_PARAMS, Kind
+from mra.core.params import DEFAULT_PARAMS, Kind, parameter_rows
 
 router = APIRouter(prefix="/api/reference", tags=["reference"])
-
-
-def _text(value: object) -> str:
-    if isinstance(value, frozenset):
-        return ", ".join(sorted(str(item) for item in value))
-    return str(value)
 
 
 @router.get("/root-causes", response_model=RootCauseList, responses=error_responses(401))
@@ -48,17 +40,14 @@ def list_root_causes(user: UserDep, state: StateDep) -> RootCauseList:
 
 @router.get("/rules", response_model=RuleParameterList, responses=error_responses(401))
 def list_rules(user: UserDep) -> RuleParameterList:
-    parameters = [
-        (field.name, getattr(DEFAULT_PARAMS, field.name)) for field in fields(DEFAULT_PARAMS)
-    ]
     return RuleParameterList(
         data=[
             RuleParameter(
-                key=name,
-                value=_text(param.value),
-                kind=ParameterKind.BINDING if param.kind == Kind.BINDING else ParameterKind.OURS,
-                source=param.source,
+                key=key,
+                value=value,
+                kind=ParameterKind.BINDING if kind == Kind.BINDING else ParameterKind.OURS,
+                source=source,
             )
-            for name, param in parameters
+            for key, value, kind, source in parameter_rows(DEFAULT_PARAMS)
         ]
     )

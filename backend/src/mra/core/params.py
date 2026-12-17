@@ -3,7 +3,7 @@
 The SLA and the cut-off hour are not here: they come from the contract row.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import date
 from enum import StrEnum
 
@@ -310,6 +310,75 @@ class RuleParams:
             "late by a clock; 3 to 5 are money at risk; 6 and 7 are the books and money on its way",
         )
     )
+    # --- Analyze measures (architecture section 6; BRD R-23 to R-25) ---
+    measure_min_sample_orders: Param[int] = field(
+        default_factory=lambda: Param(
+            5,
+            Kind.OURS,
+            "Architecture 3.2 and 6, BRD R-25: every rate is shown with its counts, and a rate "
+            "whose sample holds fewer than 5 orders is marked low volume: settled orders for a "
+            "fee rate, due orders for a match rate, paid orders plus orders unpaid past grace "
+            "for the on-time rate. A channel or provider with fewer than 5 settled orders is "
+            "marked low volume and not used to recommend",
+        )
+    )
+    ageing_bucket_upper_days: Param[tuple[int, ...]] = field(
+        default_factory=lambda: Param(
+            (30, 60, 90),
+            Kind.OURS,
+            "Architecture 3.2 and 6, dataset study F.1: buckets 0 to 30, 31 to 60, 61 to 90 and "
+            "over 90 days, applied to money owed and to money held for customers apart",
+        )
+    )
+    ageing_anchors: Param[tuple[tuple[str, str], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("COD_NOT_REMITTED", "EXPECTED_PAYOUT_DATE"),
+                ("SETTLEMENT_LATE", "EXPECTED_PAYOUT_DATE"),
+                ("PROVIDER_HOLD", "EXPECTED_PAYOUT_DATE"),
+                ("FEE_OVERCHARGE", "PAYOUT_DATE"),
+                ("SHIPPING_OMITTED", "PAYOUT_DATE"),
+                ("PAYOUT_NETTING", "PAYOUT_DATE"),
+                ("DUPLICATE_CAPTURE", "PAYOUT_DATE"),
+                ("CHARGEBACK", "DEBIT_DATE"),
+                ("CANCEL_NOT_REFUNDED", "CANCELLATION"),
+                ("PARTIAL_PAYMENT", "PAYMENT_DATE"),
+                ("FALSE_PAYMENT_SUCCESS", "ORDER_DATE"),
+                ("CASH_DRAWER_SHORT", "COUNTED_DAY"),
+                ("ORDER_MAPPING_ERROR", "LINKED_PAYMENT_DATE"),
+            ),
+            Kind.OURS,
+            "BRD R-24 and the dataset study F.1: the date from which an open difference is aged, "
+            "by its primary cause, as a local calendar date; a hold from its projected expected "
+            "payout date; a duplicate capture from its latest payout, the one that created the "
+            "excess; a mis-linked pair from the earliest completion date (else initiation date) "
+            "of its conflicting payments",
+        )
+    )
+    ageing_fallback_anchor: Param[str] = field(
+        default_factory=lambda: Param(
+            "ORDER_DATE",
+            Kind.OURS,
+            "A difference whose primary cause has no anchor in R-24 (a book code, or no cause), "
+            "or whose anchor date is absent, is aged from the order date, the earliest date it "
+            "can have arisen",
+        )
+    )
 
 
 DEFAULT_PARAMS = RuleParams()
+
+
+def _text(value: object) -> str:
+    if isinstance(value, frozenset):
+        return ", ".join(sorted(str(item) for item in value))
+    return str(value)
+
+
+def parameter_rows(p: RuleParams) -> tuple[tuple[str, str, Kind, str], ...]:
+    """Every parameter as (key, value text, kind, source), in field order."""
+    rows: list[tuple[str, str, Kind, str]] = []
+    for item in fields(p):
+        param: Param[object] = getattr(p, item.name)
+        rows.append((item.name, _text(param.value), param.kind, param.source))
+    return tuple(rows)

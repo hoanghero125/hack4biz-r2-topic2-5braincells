@@ -4,7 +4,9 @@ and the workflow store: the operations, the values of every enum and the type of
 It is the baseline of one rule of the contract (architecture 8.1, "Changes are additive"): later
 versions only add values, fields, schemas and documented responses. The three removals the
 product's decisions name are listed in `REMOVED_OPERATIONS`, `REMOVED_ENUM_VALUES` and
-`REMOVED_SCHEMAS`; nothing else may leave or change type.
+`REMOVED_SCHEMAS`, and the one change of type, `BankMerchantSummary.recommendation` from
+`Recommendation` to `Recommendation|null`, in `CHANGED_FIELD_TYPES`; nothing else may leave or
+change type.
 
 A field is written `Schema.field=type`; a type is the schema's name, `list[...]`, `map[...]`,
 `type:format`, and alternatives joined with `|` in sorted order (`null` among them).
@@ -42,6 +44,11 @@ OPERATIONS = (
 REMOVED_OPERATIONS = ("POST /api/merchants/{merchantId}/orders/{orderId}/investigations",)
 REMOVED_ENUM_VALUES = ("ErrorCode.NOT_AN_APPROVER", "ErrorCode.INVESTIGATION_IN_PROGRESS")
 REMOVED_SCHEMAS = ("InvestigationRequest",)
+# The one field whose type changed: the baseline line stays as it was, and the contract test
+# compares against the baseline with this change applied.
+CHANGED_FIELD_TYPES = {
+    "BankMerchantSummary.recommendation": ("Recommendation", "Recommendation|null"),
+}
 
 ENUMS = {
     "ActionComponent": "WAIT,BOOK_CORRECTION,LINK_CORRECTION,APPLY_BANK_CREDIT,CLAIM,"
