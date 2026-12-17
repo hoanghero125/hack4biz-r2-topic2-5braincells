@@ -1,21 +1,22 @@
 # Agent contracts
 
-Status: Proposed. Becomes the project's design when the proposal is approved. 10 December 2026.
+Status: as built, 18 December 2026; parts not built are marked.
 
 Companion to section 4 of [`architecture.md`](architecture.md), the design behind the [solution proposal](proposal.md). This is what the agent code is built to, what the checker tests against, and the source of the prompt engineering document. Model ids, prices and parameter rules were taken from Anthropic's published reference on 10 December 2026.
 
 ## 1. Request shape
 
-One shape for every turn of an investigation, on either tier. Nothing in it changes between turns of a conversation except `messages`, which only grows. The tier is chosen by the routing rule before the conversation starts (section 4.1 of the design) and never changes inside one.
+One shape for every turn of an investigation, on either tier. Nothing in it changes between turns of a conversation except `messages`, which only grows. The tier is fixed before the conversation starts and never changes inside one: every case starts on the routine tier, and the upper tier runs only as the one re-run of design 4.6 (the routing rule of design 4.1 is not built).
 
 ```python
 TIERS = {
-    # routine exceptions, channel advice, questions
+    # every case starts here
     "routine": {"model": "claude-haiku-5-5"},
-    # hard exceptions, and routine ones that failed a check; a declined request is retried on another model by the API
+    # the one re-run of a routine case that failed a check or did not agree; a declined request is retried on another model by the API
     "upper": {"model": "claude-opus-5-5", "betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"},
 }
 
+# the beta endpoint only on the upper tier, which sets betas; the routine tier calls client.messages.create
 response = client.beta.messages.create(
     **TIERS[tier],
     max_tokens=16000,                                   # thinking counts toward this
@@ -44,11 +45,11 @@ response = client.beta.messages.create(
 | Read content blocks by `type`, never by position | A response can begin with thinking blocks whose text is empty |
 | Append `response.content` to `messages` unchanged, then all tool results in one user message | The model's reasoning blocks are valid only when the earlier conversation is byte-identical; splitting tool results across messages degrades parallel tool use |
 | Record the tier, `response.model`, the message id and `response.usage` on every turn | The serving model can differ after a fallback on the upper tier; cost and cache checks come from `usage` |
-| Client: `anthropic.Anthropic()` with no arguments; request timeout 180 seconds; default retries | Credentials resolve from `ANTHROPIC_API_KEY` or an `ant auth login` profile; the SDK retries rate limits and overloads itself |
+| Client: `anthropic.Anthropic()` with no arguments; no SDK retries (`max_retries=0`); request timeout 180 seconds | The command requires `ANTHROPIC_API_KEY`; a rate limit or overload fails the case, and the next `mra agent run` runs it again (design 4.8) |
 
-**To verify on the first smoke call, once per tier:** that structured output and strict tools are accepted by both models, and that on the upper tier the fallback parameter is accepted together with them on the beta endpoint with the installed SDK. If the API rejects the combination, drop `betas` and `fallbacks` and call `client.messages.create`; a refusal then goes straight to the "Rules only" path.
+**Verified by the pass of 17 December 2026:** structured output and strict tools are accepted by both models, and the upper tier's fallback parameters are accepted with them on the beta endpoint. All 367 routine runs and all 140 upper-tier runs were served by the model asked (`docs/generated/agent-eval.md`, "The model that served each tier").
 
-Other jobs:
+Other jobs (as designed; neither is built: the channel verdicts are the rules', and there is no questions route):
 
 | Job | Differences from the shape above |
 |---|---|
@@ -280,11 +281,11 @@ The list of causes is generated from `reference/root_causes.csv` at start-up, wi
 |---|---|---|
 | `primary_cause`, `additional_causes` | The agent's reading | Agreement |
 | `hypotheses` | Every explanation tested, with the references that support and contradict it. At least the chosen cause and one alternative | C2, C10 |
-| `conclusion_under_all_hypotheses` | What is true whichever unresolved hypothesis holds. Required when evidence conflicts | Shown on the pair view |
-| `human_determination` | The question a person must answer before anything is proposed | Routes the case |
+| `conclusion_under_all_hypotheses` | What is true whichever unresolved hypothesis holds. Required when evidence conflicts | Shown on the AI investigation tab |
+| `human_determination` | The question the agent would put to a person. Its text is checked; it routes nothing (only the rules' plan sends a finding to a person) | C2, C3, C8, C11 |
 | `explanation` | Two or three sentences the owner or finance manager can read when approving | C2, C3, C8, C11 |
-| `plain_summary` | The proposed action in one plain sentence, shown before any accounting detail | Same |
-| `draft` | The text for the recipient: a claim, a refund proposal, a journal correction in words | Same |
+| `plain_summary` | The proposed action in one plain sentence | Same; checked, not served by the API |
+| `draft` | The agent's text for the recipient: a claim, a refund proposal, a journal correction in words | Same; checked, not served: a proposal carries the rules' draft |
 | `components`, `recipient`, `owner_team` | The action in structured form | C4, C5, C6, C7 |
 
 References allowed that the model has not seen: `{{finding.exposure_vnd}}`, `{{finding.action_amount_vnd}}`, `{{finding.book_gap_vnd}}`, `{{finding.recheck_date}}`, `{{finding.reference_deadline}}`. They resolve from the core's finding when the text is rendered.
@@ -304,7 +305,7 @@ The file `agent/prompts/investigator.system.md` is the prompt, with part 4 rende
 | 7. Honesty | Use `UNDETERMINED` and low confidence when the evidence does not settle the cause. Never invent a record or a reference |
 | 8. Examples | Three worked investigations from the synthetic test fixture: one overdue carrier remittance, one book difference with the money right, one pair with conflicting identifiers |
 
-## 6. Output of a channel recommendation
+## 6. Output of a channel recommendation (as designed; not built)
 
 | Field | Content |
 |---|---|
@@ -313,8 +314,8 @@ The file `agent/prompts/investigator.system.md` is the prompt, with part 4 rende
 | `vpbank_alternatives[]` | Per non-VPBank verdict: `service` (from the mapping), `comparison` (text with references to the terms table and the merchant's figures), `what_would_make_it_better` (text using the core's break-even references) |
 | `priority_order` | Candidate ids in the order the merchant should act |
 
-The model never states a status. The badge on each figure (contract, published with its date and source, or assumption) is rendered from the registry entry the reference points to.
+The model never states a status. As designed, the badge on each figure (contract, published with its date and source, or assumption) was to be rendered from the registry entry the reference points to; as built, the badges come from the status the rules' recommendation carries.
 
 ## 7. Deterministic stand-in
 
-`agent/deterministic.py` produces the same investigation schema from the core's finding: the primary cause is the core's, the hypotheses are the cause and its documented near-misses, the texts are templates per cause in both languages with the same references. It is the oracle of the evaluation harness, the content of deterministic mode, and the replacement text when the checker rejects the agent's output. Its `source` is `DETERMINISTIC` and the screen says so.
+`agent/deterministic.py` produces the same investigation schema from the core's finding: the primary cause is the core's, the hypotheses are the cause and its documented near-misses, the texts are templates per cause in both languages with the same references. It is the content of the rules-only answer and the replacement text when the checker rejects or replaces the agent's text (the oracle of design 4.10 is not built). Its `source` is `DETERMINISTIC` and the screen says so.

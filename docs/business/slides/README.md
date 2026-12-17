@@ -1,6 +1,6 @@
-# REVIA overview deck (draft)
+# REVIA overview deck
 
-`REVIA-overview-draft.pptx` is the draft of the Project Overview slides, built by a script so that its figures stay in step with the business case.
+`REVIA-overview.pptx` is the Project Overview of the submission (deliverable 1): ten slides whose titles, figures and visuals follow [`docs/business/slide-storyline.md`](../slide-storyline.md). The speaker notes of each slide hold its supporting points and their sources. A script builds the deck, so that its figures stay in step with the business case.
 
 ## Rebuild
 
@@ -8,14 +8,9 @@
 uv run --with python-pptx python docs/business/slides/build_deck.py
 ```
 
-The script reads the diagrams from `docs/diagrams/` and writes `docs/business/slides/REVIA-overview-draft.pptx`. It also prints a text-fit check for every text box and flags any that overflow; it needs Liberation Sans or Arial installed for that check.
+The script writes `docs/business/slides/REVIA-overview.pptx`. It also prints a text-fit check for every text box and flags any that overflow; it needs Liberation Sans or Arial installed for that check.
 
-## What is still placeholder
+## What the slides show
 
-- Slides 3, 5 and 8 carry placeholders where a screen of the product will go; they await the screenshots.
-- The figures are frozen as of 18 December 2026 (`docs/business/slide-storyline.md`); the model figures on slides 9 and 10 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026, and the deck carries no freeze marks.
-- Colours, fonts and layout are a plain working style, not the final design.
-
-## Who finishes it
-
-The deck is a draft for the product role to restyle and complete. The words and figures follow `docs/business/slide-storyline.md`; the speaker notes of each slide hold the supporting points and their sources.
+- The diagrams come from `docs/diagrams/`. Slides 3, 5 and 8 show screens of the product from `docs/design/images/`: `shot-overview-en.png`, `shot-case-investigation-en.png` and `shot-channels-advice-en.png`, taken on the small invented data set.
+- The figures are those frozen on 18 December 2026 (`docs/business/slide-storyline.md`); the model figures on slides 9 and 10 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026. The deck carries no freeze marks.

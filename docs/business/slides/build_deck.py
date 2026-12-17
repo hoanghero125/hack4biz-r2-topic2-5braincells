@@ -13,7 +13,7 @@ from PIL import ImageFont
 
 REPO = Path(__file__).resolve().parents[3]
 DIAG = str(REPO / "docs" / "diagrams") + "/"
-OUT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent / "REVIA-overview-draft.pptx")
+OUT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent / "REVIA-overview.pptx")
 FONT = "Arial"
 INK = RGBColor(0x1A, 0x1A, 0x1A)
 GREY = RGBColor(0x5F, 0x66, 0x70)

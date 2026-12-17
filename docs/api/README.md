@@ -26,7 +26,7 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 
 | Route | Purpose | Inputs | Answer | Errors |
 |---|---|---|---|---|
-| `GET /api/meta` | What the API is running on: data source (`ENGINE` or `SAMPLE`), whether the AI is available, model, prompt and rules versions, run id, cut-off date, data checksum, commit, and the `availability` of each part | None | `Meta` | None |
+| `GET /api/meta` | What the API is running on: data source (`ENGINE` or `SAMPLE`), rules version, run id, cut-off date, data checksum and the `availability` of each part. The API calls no model, so `aiAvailable` is always `false`, `model` and `commit` are `null` and `promptVersion` is `"none"` | None | `Meta` | None |
 | `GET /api/demo-users` | The users one can sign in as | None | `DemoUserList` | None |
 | `GET /api/session` | The signed-in user | Cookie | `SessionUser` | 401 |
 | `POST /api/session` | Sign in | `userId` | `SessionUser` and the cookie | 404, 422 |
@@ -37,7 +37,7 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 | `GET {m}/orders/{orderId}` | One order: how its net and date were worked out, the evidence records, the finding, the proposal and the latest investigation | None | `OrderDetail` | 401, 403, 404, 422 |
 | `GET {m}/investigations/{investigationId}` | One stored investigation: steps, hypotheses, checks, agreement with the rule engine, source (agent or rules only) | None | `Investigation` | 401, 403, 404, 422 |
 | `GET {m}/findings` | The action queue, customer money first | Filters `state`, `differenceType`, `priority`; `sortBy` `priority` or `exposureVnd`; paging | `FindingPage` | 401, 403, 422 |
-| `POST {m}/findings/{findingId}/determinations` | Record a person's answer to a finding, and in the same transaction the proposal that follows | `answer` (`ACCEPT_RULES`, `ACCEPT_AGENT`, `ACCEPT_GATEWAY_LINK`, `ACCEPT_OMS_LINK`, `DEFER`); `note` | `201` `DeterminationResult` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/findings/{findingId}/determinations` | Record a person's answer to a finding, and in the same transaction the proposal that follows | `answer` (`ACCEPT_RULES`, `ACCEPT_GATEWAY_LINK`, `ACCEPT_OMS_LINK`, `DEFER`; `ACCEPT_AGENT` is in the enum, but in engine mode it is always refused with `422 VALIDATION_ERROR`, because the agent's reading cannot be the basis of an action); `note` | `201` `DeterminationResult` | 401, 403, 404, 409, 422, 501 |
 | `GET {m}/proposals` | The proposed actions | Filters `state`, `awaitingMe`; `sortBy` `createdAt` or `actionAmountVnd`; paging | `ProposalPage` | 401, 403, 422 |
 | `GET {m}/proposals/{proposalId}` | One proposal: components, amount, approvals required and given, journal lines, reference dates, draft | None | `Proposal` | 401, 403, 404, 422 |
 | `POST {m}/proposals/{proposalId}/approvals` | Approve, or reject with a reason. A proposal whose finding has changed since it was made is refused | `decision` (`APPROVE` or `REJECT`); `note`, required with something in it for a rejection | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |

@@ -73,8 +73,9 @@ class Rule(StrEnum):
     # that resolves to a field naming such a record. The answer is rejected.
     C9 = "C9"
     # Fewer than two hypotheses, or a supported hypothesis whose evidence_for holds fewer than two
-    # distinct references the registry resolves. The order goes to a person; the answer is
-    # accepted. Not applicable when the primary cause is NONE.
+    # distinct references the registry resolves. The disposition is ROUTE_TO_PERSON and the answer
+    # is accepted; nothing is sent to a person, which only the rules' plan does. Not applicable when
+    # the primary cause is NONE.
     C10 = "C10"
     # A listed phrase in a text that is not a rejected hypothesis's: loss wording inside the
     # settlement window, collection wording where contact with the customer is forbidden, or

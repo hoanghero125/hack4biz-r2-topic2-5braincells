@@ -1,6 +1,6 @@
 # Financial model
 
-`financial-model.xlsx` is the business case of Proposal §12 and BRD §7.3 as a workbook with live formulas. It reproduces every figure those sections state. Every input sits once on the Assumptions sheet; every other figure is a formula that leads back to it, so changing an input changes the results and the Checks sheet then shows which document figures no longer hold.
+`financial-model.xlsx` is the business case of Proposal §12 and BRD §7.3 as a workbook with live formulas. It reproduces every figure those sections state; the Checks sheet tests all of them except the inputs added on 17 December 2026 (S14, S15, S18), the net-benefit row, the break-even bounds and the sensitivities. Every input sits once on the Assumptions sheet; every other figure is a formula that leads back to it, so changing an input changes the results and the Checks sheet then shows which document figures no longer hold.
 
 ## Sheets
 
@@ -12,7 +12,7 @@
 | Benefits | Per year: active merchants, hours saved, FTEs, value of time, revenue recovered, value to merchants before the QR fee, and the QR fee merchants pay on moved collections; the bank's QR fee income, additional deposits, margin income and cost-to-serve saving |
 | Cash flow and metrics | The bank's cash flow from year 0 to year 3, discount factors, NPV (also recomputed with Excel's NPV function), ROI, value to merchants net of the QR fee they pay, and the ratio of that net value to bank income |
 | Summary | The case's metrics side by side for the low, base and high scenarios, and the Checks status |
-| Checks | 110 checks. Sections A to C: every figure of Proposal §12, BRD §5.3 and BRD §7.3 against the model, at the precision the documents write it. Section D: consistency checks inside the model. Section E: the main results, and the QR fee merchants pay, against their exact values. One cell reads OK only when every check does |
+| Checks | 110 checks. Sections A to C: the inputs and results of Proposal §12, BRD §5.3 and BRD §7.3 against the model, at the precision the documents write it. Four kinds of figure in BRD §7.3 have no check: the inputs added on 17 December 2026 (S14, S15, S18), the net-benefit row (−VND 10.3bn, +6.3bn, +114.0bn), the break-even bounds in the Basis column (about 14,600 merchants, 16%, 27%, 1.9%, 14.4 days, VND 4.6bn, VND 365,000 and VND 645,000) and the sensitivities (below, "Sensitivity"). Section D: consistency checks inside the model. Section E: the main results, and the QR fee merchants pay, against their exact values. One cell reads OK only when every check does |
 
 Blue text on a yellow fill is an input. Green is a link to another sheet. Black is a formula. The year index (T1) is a fixed convention in black, not an input, and so is the extra average balance (S8), which is a formula since 17 December 2026.
 

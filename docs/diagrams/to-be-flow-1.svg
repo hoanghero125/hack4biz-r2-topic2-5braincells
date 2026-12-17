@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1048" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb1-title tb1-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1048">
   <title id="tb1-title">To-Be, panel 1 of 3: steps 1 to 6</title>
-  <desc id="tb1-desc">Steps 1 to 6 of the journey with the solution: the system brings the data, forecasts, matches and classifies; waiting orders go to the Watching screen with nothing proposed; in a batch, before anyone opens a case, the AI investigates each exception, on the routine tier with at most one run on the upper tier; a checker checks the AI output, or a checked stand-in when no live answer can be shown; code compares the two readings and shows the result, which routes nothing; only the rules' plan sends a case to a named person, who records a determination: a mis-linked pair or unclear chargeback, a cause still pending, or a finding the action leaves out. Every case then goes on to a proposal made from the rules' plan and draft, whatever the agent answered.</desc>
+  <desc id="tb1-desc">Steps 1 to 6 of the journey with the solution: the system brings the data, forecasts, matches and classifies; waiting orders go to On the way with nothing proposed; in a batch, before anyone opens a case, the AI investigates each exception, on the routine tier with at most one run on the upper tier; a checker checks the AI output, or a checked stand-in when no live answer can be shown; code compares the two readings and shows the result, which routes nothing; only the rules' plan sends a case to a named person, who records a determination: a mis-linked pair or unclear chargeback, a cause still pending, or a finding the action leaves out. Every case then goes on to a proposal made from the rules' plan and draft, whatever the agent answered.</desc>
   <defs>
     
     
@@ -91,7 +91,7 @@
     <rect x="44" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Forecast</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Contractual net and</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">expected payout date for</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">every order, with the</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">reasons behind both</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Orders screen</text>
+    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Orders</text>
   </g>
   <!-- 3 Match and classify -->
   <g transform="translate(692,384)">

@@ -189,7 +189,7 @@
   <path id="p2-sq2-m7d" d="M 800 724 H 497" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="506.00,728.00 496.00,724.00 506.00,720.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="788" y="694" font-size="14" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="788" y="694" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Investigation: text only if accepted</tspan><tspan x="788" y="712" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">unchanged; LIVE or DETERMINISTIC</tspan></text>
   <path id="p2-sq2-m8" d="M 496 768 H 193" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="202.00,772.00 192.00,768.00 202.00,764.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="484" y="756" font-size="14" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Order detail panel</text>
+  <text x="484" y="756" font-size="14" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Case file</text>
 
   <path id="p2-sq2-m9" d="M 192 912 H 495" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="484.00,907.00 496.00,912.00 484.00,917.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/>
   <rect x="204" y="884" width="72" height="20" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="240" y="899" font-size="14" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Decides</text>

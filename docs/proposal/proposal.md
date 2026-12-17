@@ -1,20 +1,20 @@
 # Proposal: REVIA, an AI revenue assurance agent for multi-channel SME retailers
 
-Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Version 2, 14 December 2026 (version 1: 10 December 2026). Updated 15 December 2026: the deterministic engine moves to the fullstack engineer, the build goes situation by situation, the BRD starts from a full draft, and the market evidence for the agreed customer is in research note 11. Corrected in place on 15 December 2026: the team's name in this line, and the survey in section 4, which is of 435 Australian SME decision-makers.
+Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Status: as built, 18 December 2026 (version 1: 10 December 2026; version 2: 14 December 2026).
 
 REVIA: an AI-powered collection assurance service for multi-channel SME retailers.
 
-The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. How each part is built is still to be settled by the team. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
+The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
 
 Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17 December 2026.
 
 ## How to read this
 
 - This is the full proposal: what we build, for whom, why it should win, how it works, and the plan to 23 December.
-- Every choice is stated as a decision with its reason and the alternatives. The proposal is agreed (the product on 14 December). The Appendix A engine is built; the rest is being built.
+- Every choice is stated as a decision with its reason and the alternatives. The product is built as sections 6, 7, 10 and 11 state; what is not built is named there.
 - Facts come from four places and are kept apart: the case, the data package, dated market research, and our own assumptions. Each claim says which.
 - The detail behind each section is in the research notes under `docs/research/`.
-- This version is a dated record and is not otherwise rewritten. These points have since been corrected or added to in later documents, and the later document wins:
+- Where this proposal and a later document differ, the later document wins. These points have since been corrected or added to in later documents:
   - Sections 4 and 10, a QR code per order at the bank: VPBank NEOBiz creates dynamic QR, and what is not published is whether the order reference comes back with the credit (BRD market row M22, research note 11, architecture 7.2).
   - Section 7, the checker: the proposal lists six grounds for rejection; architecture 4.7 defines 11 checker rules.
   - Section 8, rule 12, the transfer-matching window: the proposal says 0 to 2 days; the window is 0 to 3 days after the payment was started, because the observed delay is 0 to 2 days and the measured result decides (BRD R-15; parameter `transfer_match_window_days` in `core/params.py`).
@@ -36,7 +36,6 @@ Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17
 - **Rail:** the route a payment takes, each with its own fee. For cards the rails are domestic and international.
 - **Seller basis:** the list price minus the merchant's own discount. Commission is charged on it.
 - **Root-cause catalogue:** the organisers' list of 22 cause codes (`reference/root_causes.csv`). Every exception must be mapped to one.
-- **Space:** the team's workspace on BuildToLaunch, the platform the organisers use to follow each team.
 
 ## 1. Summary
 
@@ -54,7 +53,7 @@ Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17
 4. **It is honest about the bank.** VPBank publishes its acceptance fees, so the VPBank alternative uses real, dated numbers, and VPBank is ranked first only where the evidence supports it.
 5. **The market timing is real for the secondary segment.** In 2026 household businesses lost the lump-sum tax regime and must declare actual revenue. Our reading, which is an inference: declaring actual revenue means being able to show where the money for each sale went, and the case itself describes household businesses as needing checks "without accounting staff". This supports the secondary segment, not the primary customer.
 
-**What we need from the team.** The focus (section 5) is agreed. What remains is the re-dated plan (section 13) and an owner for each deliverable (section 14).
+The focus (section 5) is agreed; sections 13 and 14 are kept as the plan of 15 December.
 
 ## 2. What we are asked to do
 
@@ -142,7 +141,7 @@ The source is the team's product proposal, [`revia-de-xuat-nhom.md`](revia-de-xu
 - The case lists merchant accountants as a user group whose need is to "reconcile channels, correct books and prepare claims" (research note 01). That is the team's primary user.
 - Household and company merchants in the data have near-equal match rates (82.7% and 83.5%, research note 08), which fits the team's view that the secondary segment's process is similar.
 
-**What it changes in the product.** These are design decisions that follow from the agreed user, to be confirmed by the team; the team's document does not state them. The case lists merchant accountants as preparing claims (research note 01).
+**What it changes in the product.** These are design decisions that follow from the agreed user. The case lists merchant accountants as preparing claims (research note 01).
 
 - Accounting detail is shown directly to the user, beside the plain finding, and not hidden behind a click.
 - The accountant prepares the action; the second approval normally comes from the owner or finance manager, who also gives the merchant's consent.
@@ -168,14 +167,14 @@ This round delivers the eleven items listed in section 14: a working MVP on the 
 
 | | What |
 |---|---|
-| **In scope** | The whole journey on the data package: Analyze, Forecast, Evaluate and Recommend, and act with approval. For every order: what the merchant should receive and when, with the reasons behind both (which contract row, which time the clock started from, and whether the date was moved past the cut-off hour or a non-business day), which also serve as the audit trail; whether a difference is a delay, a loss, an excess or a bookkeeping error, its cause and the money at stake. An AI agent that investigates each exception, explains it and drafts the action, with a checker on its output. The screens below, which the design builds as ten (architecture, section 8.3), with the bank view cut to one merchant page. One-person and two-person approval, the audit trail and the consent step. The channel recommendation with the VPBank alternative. The four demonstration situations and the edge case. The eleven deliverables |
+| **In scope** | The whole journey on the data package: Analyze, Forecast, Evaluate and Recommend, and act with approval. For every order: what the merchant should receive and when, with the reasons behind both (which contract row, which time the clock started from, and whether the date was moved past the cut-off hour or a non-business day), which also serve as the audit trail; whether a difference is a delay, a loss, an excess or a bookkeeping error, its cause and the money at stake. An AI agent that investigates each exception, explains it and drafts the action, with a checker on its output. The screens below, numbered 1 to 10 as in BRD section 4 and architecture section 8.3 (1 Sign in, 2 Overview, 3 Orders, 4 Case file, 5 To do and Proposals and approvals, 6 On the way, 7 to 9 the tabs of Channel analysis, 10 Businesses and Business summary for bank staff), with the bank's portfolio view cut. One-person and two-person approval, the audit trail and the consent step. The channel recommendation with the VPBank alternative. The four demonstration situations and the edge case. The eleven deliverables |
 | **Out of scope** | The bank's portfolio view and the live re-run of an investigation, cut on 14 December to recover lost time: one consent-gated merchant page and the stored result stay. Executing anything: the product moves no money, posts nothing to the books and sends nothing to a provider or a customer. Live connections to banks, payment providers, marketplaces, carriers or accounting software: the MVP reads the data package. Uploading a bank statement file: named in the team's product idea, but the MVP reads bank lines from the data package, and the upload is a roadmap item. Real merchants and real personal data. Lending on verified revenue, which is a roadmap idea. A mobile app. Grouping small claims into one claim per provider, which is a roadmap idea |
-| **Only if time is left** | The plain-language question box, and a screen that lists the rules and method |
+| **Not built** | The plain-language question box, and a screen that lists the rules and method |
 | **Focus, not a limit** | The product and the pitch are aimed at multi-channel SME retailers, with household businesses as the secondary segment. Orders from every channel in the data are still processed |
 
 What is cut first if time runs short, and what is never cut, is in section 13.
 
-**The team's names for the parts.** The team's proposal groups the product into features F01 to F16: data intake (F01–F03), forecast (F04–F05), matching (F06, F07, F13), cause investigation (F08–F09), proposal and approval (F10–F12) and channel analysis (F14–F16). The definitions of the individual features are still to be added (decision D-22).
+**The team's names for the parts.** The team's proposal groups the product into features F01 to F16: data intake (F01–F03), forecast (F04–F05), matching (F06, F07, F13), cause investigation (F08–F09), proposal and approval (F10–F12) and channel analysis (F14–F16). The definitions of the individual features are in Appendix D of the BRD.
 
 ### The merchant's journey
 
@@ -184,19 +183,19 @@ The user in this journey is the accountant or staff member who reconciles revenu
 1. **Connect.** The accountant brings orders, payment and payout reports, bank statement and books. In the MVP these come from the data package; real connections are simulated.
 2. **See.** One screen answers "has the money come in?": what was sold, what should have arrived by today, what did arrive, and three lists: **act now**, **wait**, **fix the books**.
 3. **Understand.** Each item opens to the finding with its evidence and its accounting entries side by side: what happened, how much, how we know (the records, linked), what we are unsure about, and the entries that would correct the books.
-4. **Act, with approval.** The agent drafts the action: a claim to the carrier or provider with its evidence, a refund proposal, or a book correction. The accountant prepares it and a named person approves it. A second named person, normally the owner or finance manager, approves anything above VND 1,000,000 or any change to the books. Nothing is sent or posted by the product.
+4. **Act, with approval.** The rules propose the action with their own draft: a claim to the carrier or provider with its evidence, a refund proposal, or a book correction. The accountant prepares it and a named person approves it. A second named person, normally the owner or finance manager, approves anything above VND 1,000,000 or any change to the books. Nothing is sent or posted by the product.
 5. **Decide on channels.** A per-merchant view of what each channel costs and how fast it pays, with a recommendation and the VPBank alternative.
 
 ### Screens
 
 | Screen | Shows | Case requirement |
 |---|---|---|
-| Merchant overview | Match rate, deductions and effective fee, settlement speed, unresolved differences, open exposure with ageing, by channel; sales apart from non-sales credits | Analyze |
-| Worklist | Exceptions in priority order, customer money first; a separate "waiting, no action" list | Evaluate, Recommend |
-| Order investigation | Expected against actual, the evidence trail, the agent's reasoning, the rule engine's view, and whether they agree | Forecast, Evaluate |
-| Action and approval | The drafted action, its evidence pack, the approvers, the audit record | Recommend, protections |
-| Channel recommendation | Keep, change provider, add or drop, with the VPBank alternative and what is an assumption | Recommend, section 6.3 |
-| Consent | The merchant's recorded consent before verified revenue is used for anything else | Protections |
+| Overview | What is due under the contract against what was received; money owed to the merchant and money held for customers; the head of the to-do list; orders by status; matching by sales channel; payouts due soon | Analyze |
+| Orders, To do, On the way | Every order with its expected net and date; the exceptions in priority order, customer money first; the orders still inside their payout window, with no action | Forecast, Evaluate, Recommend |
+| Case file | Tabs Summary, Evidence, AI investigation, Proposal and History: expected against actual, the evidence trail, the agent's reasoning beside the rule engine's view and whether they agree, the proposal and its record; a pair view for a mis-linked payment | Forecast, Evaluate, Recommend |
+| Proposals and approvals | Proposals by state, the approvers, approve or reject with a note, the second approver, the export | Recommend, protections |
+| Channel analysis | Tab Measures (match rate, fees, settlement speed, owed and held, by channel or by provider); tab Advice (keep, change provider, add or drop, with the VPBank comparison and what is an assumption); tab Sharing with the bank (the merchant's consent) | Analyze, Recommend, section 6.3, protections |
+| Businesses, Business summary | For bank staff: the businesses, and one consenting business's totals and the verdict for each channel | Bank staff |
 
 All screens are bilingual: Vietnamese first, with an English switch.
 
@@ -225,7 +224,7 @@ Together they cover all four kinds of difference the case names.
 | Layer | What it does | Why it is built this way |
 |---|---|---|
 | **Rule engine** (code, no AI) | For every order: contractual net, expected payout date, waiting or overdue, matching across payment, payout, bank and books, a candidate cause from the organisers' root-cause catalogue, and the money at stake | Contract arithmetic must be exact and repeatable. Wrong numbers lose marks directly |
-| **AI agent** (Claude) | For each exception, investigates with read-only tools without being told the engine's answer: pulls the records, tests competing explanations, names the cause with the records it rests on, states its confidence. Then drafts the action for its recipient and words the channel advice | This is the work a person does today by phone and message: weighing evidence, explaining, and writing the claim |
+| **AI agent** (Claude) | For each exception, investigates with read-only tools without being told the engine's answer: pulls the records, tests competing explanations, names the cause with the records it rests on, states its confidence. Then drafts the action for its recipient (as designed it also words the channel advice; not built, section 10) | This is the work a person does today by phone and message: weighing evidence, explaining, and writing the claim |
 | **Checker** (code, no AI) | Rejects agent output that contains a typed figure, cites a record it was not given or a record of another merchant, calls waiting money a loss, proposes an action not allowed for the cause, or contains buyer data | The case asks for handling of wrong or harmful outputs. When the checker rejects, the engine's finding stands and a rule-based draft replaces the agent's text, labelled "rules only" |
 
 ### Two readings, compared
@@ -245,12 +244,12 @@ In this dataset the rule engine can settle every cause on its own: each of the 2
 1. **A second reading of every exception,** reached without the engine's answer.
 2. **The explanation.** It sets out the competing explanations and the records that rule each one out. In situation 4, an open amount on a MoMo order could be a provider overcharge or books on an old rate; the agent shows why it is the second.
 3. **Conflicting evidence stated, not guessed away.** When the gateway reference and the OMS link point at different orders, the agent says so and the rules send the case to a person (the headline edge case).
-4. **The action in the recipient's terms.** A claim to a carrier with the waybill, delivery time and contract clause. A refund proposal with both captures. A book correction shown as entries, with a short explanation in words that the owner or finance manager can read when approving.
+4. **A draft in the recipient's terms, checked but not shown.** The agent drafts the action; the checker tests the draft, but the proposal always carries the rules' draft and the agent's draft is not served.
 5. **Channel advice in plain words,** from the cost and speed the engine measured for each channel. Not built: the channel verdicts are the rules' (section 10).
 
 Real merchant data is messier than this dataset: references go missing, formats differ, and one order can have several problems. That is where a second reading that weighs evidence earns its place.
 
-A plain-language question box ("Tiền tuần này về đủ chưa?") is designed but sits outside the planned days. It is built only if something finishes early.
+A plain-language question box ("Tiền tuần này về đủ chưa?") was designed and is not built.
 
 ### Which model does which job, and what it costs
 
@@ -339,7 +338,7 @@ Within a level: larger amount first, then older.
 | A named approver for every action | An action cannot leave "proposed" without a named person |
 | A second approver above VND 1,000,000 or for any change to the books | Enforced in the action's state machine, and the second approver must be a different person |
 | Audit trail | Every finding and action links to the ids of the records it rests on, the engine version, the agent's reasoning, the checker's result and the approvers with times |
-| Consent before verified revenue is used elsewhere | A consent record per merchant with purpose, scope and date. The "verified revenue" summary cannot be opened for a financing purpose without it. Lending itself is a roadmap item |
+| Consent before verified revenue is used elsewhere | A consent record per merchant with purpose, scope and date, given or withdrawn by the owner. The financing pre-check is only recorded: no verified revenue summary is built, and lending is a roadmap item |
 | Buyer data not loaded | Names, phone numbers, addresses and free-text fields are not loaded, so they are in no prompt, no log and no screen. There is no unmask switch, because there is nothing to unmask. The agent works with order, payment and payout ids |
 | One merchant never sees another's data | Every query is scoped to one merchant at the data layer, and the checker rejects any output citing another merchant's record |
 
@@ -389,10 +388,10 @@ On a VND 436,000 order the carrier's fee is VND 17,540, and the money is out of 
 | Data | The organisers' CSV files read into typed records and checked against their manifest. Findings are recomputed in memory on each start | Findings are a pure function of data and rules; a stored copy could go stale |
 | Stored state | One SQLite file for what people and the agent do: investigations, proposals, approvals, consents, the audit trail | No database server to install |
 | AI | Anthropic Python SDK, our own tool loop; as designed, `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones. As built, every case starts on `claude-haiku-5-5` and some are run again on `claude-opus-5-5` | Section 7; details below |
-| Front end | React and TypeScript, with a component library; two typed dictionaries, Vietnamese and English | UX is marked; a missing translation fails the build |
+| Front end | React and TypeScript, with the project's own components; two typed dictionaries, Vietnamese and English | UX is marked; a missing translation fails the build |
 | Tests and checks | pytest, ruff, mypy, Vitest; one CI job | |
 
-**Setup for a judge:** put the organisers' data package in place (it is not in the repository), then three commands and one address in the browser. No database server, no Docker, and no API key is needed to see the whole journey.
+**Setup for a judge:** put the organisers' data package in place (it is not in the repository), run `npm run setup`, start the API (`npm start`) and the web app (`npm run dev:web`), and open the web app's address. No database server, no Docker, and no API key is needed to see the whole journey; the AI investigation tab shows a run only where `mra agent run` has been run with a key.
 
 ### How the pieces fit
 
@@ -410,7 +409,7 @@ Load → Forecast → Match → Evaluate → Agent investigation → Checker →
 | Models | As designed: `claude-haiku-5-5` for routine exceptions and channel advice; `claude-opus-5-5` for the exceptions a rule marks as hard and for routine cases that fail a check. As built: every exception starts on `claude-haiku-5-5` and only the re-run reaches `claude-opus-5-5`; the hard-case rule and the AI channel advice are not built (section 7, "Measured"). One loop and one prompt, a model name per tier | `claude-opus-5-5` on every exception: about four times the running cost. `claude-haiku-5-5` on everything: cheapest, but hard cases are where a wrong reading costs most. The evaluation's comparison, on two models and on three only if time is left, confirms or changes the split |
 | Who runs the loop | Our own loop on the Messages API | The vendor-hosted agent service. Our tools are local and bound to one merchant, every call must be written to our audit trail, and the product must run offline |
 | Tools | Six read-only tools, each scoped to one merchant: the order's dossier, contract rows compared, the journal, unlinked bank lines, an order search, the cash-drawer day | Tools that write. The agent has no route that changes anything |
-| Figures | The agent writes references to record fields, never digits. The product fills in the values and links each to its source. The checker rejects any text containing a typed number | Letting the model write numbers and checking them afterwards, which is unreliable across Vietnamese and English number styles |
+| Figures | The agent writes references to record fields, never digits. The web app fills in the engine's values. The checker rejects any text containing a typed number | Letting the model write numbers and checking them afterwards, which is unreliable across Vietnamese and English number styles |
 | Blind investigation | The agent is not told the engine's cause or amount | Giving the model the engine's verdict to explain, which would make agreement meaningless |
 | When the model declines or fails | The case is labelled "rules only" and still gets a draft through the same checker | A separate demo path |
 
@@ -430,7 +429,7 @@ Load → Forecast → Match → Evaluate → Agent investigation → Checker →
 | Checker | Each rule rejects a hand-made bad output |
 | Agent evaluation | Agreement with the engine is reported per cause, stated as agreement and not as accuracy; the count of in-window orders given an action is zero |
 
-The organisers' data is not in the repository, so the automated checks on GitHub run on a small hand-written data set with one order per cause. The full checks run on a machine that has the data, so each engineer needs a local copy of the data package to run them before every pull request.
+The organisers' data is not in the repository, so the automated checks on GitHub run on a small invented data set with one order per cause. The full checks run on a machine that has the data, so each engineer needs a local copy of the data package to run them before every pull request.
 
 ## 12. Business case and success metrics
 
@@ -491,7 +490,7 @@ The BRD must state success metrics and expected benefits. Proposed:
 
 ## 13. The plan to 23 December
 
-Updated Tuesday 15 December. Four days were lost between 10 and 14 December: only the Appendix A engine was built. Building restarts on 15 December. The end dates do not move. There are 9 days from 15 to 23 December, two engineers, and no spare day between 15 and 20 December.
+This is the plan of 15 December 2026, kept as a record. Four days were lost between 10 and 14 December: only the Appendix A engine was built. Building restarts on 15 December. The end dates do not move. There are 9 days from 15 to 23 December, two engineers, and no spare day between 15 and 20 December.
 
 Since 14 December the fullstack engineer builds the API, the screens, the approval flow and the deterministic engine: matching, evidence, causes and sizing, the action policy and the drafts without AI, the measures and the figures export, and the mini data set for tests (D-23). After four lost days everything from matching to the agent sat with one person, so the whole journey depended on one queue. The AI and data engineer keeps the checker, the investigation agent, the evaluation, the channel recommendation and the prompt engineering document.
 
@@ -501,7 +500,7 @@ The build goes situation by situation (D-24). The four demonstration situations 
 
 | Day | Fullstack engineer | AI and data engineer | Documents | Milestone |
 |---|---|---|---|---|
-| Mon 14 | Plan re-dated; documents aligned with the agreed proposal; API contract with sample answers merged | | Workshop 19:00; Space set up | **Product idea agreed by the team; API contract fixed; API key ready** |
+| Mon 14 | Plan re-dated; documents aligned with the agreed proposal; API contract with sample answers merged | | Workshop 19:00 | **Product idea agreed by the team; API contract fixed; API key ready** |
 | Tue 15 | Screen shell and Orders screen on the real API; rules for the demonstration situations (match, evidence, five signatures, order-level sizing) | Reads the agent contract against the rule engine's output | BRD first full draft and the SME market note (merged); As-Is flow; requirements traceability table with the feature list; backlog for the four situations; team meeting 22:00 | **BRD draft ready for review** |
 | Wed 16 | Approvals store; action policy and non-AI drafts; real findings behind the API; Case, Actions and Watching screens start | Checker starts; agent starts | To-Be flow; wireframes; BRD section 2 reviewed; slides storyline starts | |
 | Thu 17 | Case, Actions and Watching screens; approvals, determination and consent on screen; the other 16 causes and bank lines start | Checker; agent | BRD sections 1, 4 and 5 reviewed; sequence diagram; slides storyline; financial case and VPBank terms table start | **Four situations and the edge case end to end, without AI** |
@@ -519,20 +518,18 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 1. The fullstack side now carries the deterministic engine and the screens. Each is one queue; they run side by side only because they touch different folders.
 2. 17 December rests on four items landing in two days: the approvals store, the action policy and drafts, real findings behind the API, and the three screens.
 3. The first full agent run on the evening of 19 December needs every exception classified by that afternoon. If the other 16 causes slip, the run covers the causes that exist, and the report says which.
-4. The figures were frozen once, on 18 December, from the generated files of the submission branch and the financial model. A cause or a rule changed after that means regenerating every document.
+4. The figures were frozen once, on 18 December, from the generated files and the financial model. A cause or a rule changed after that means regenerating every document.
 5. The order of cuts below does not change. One case is added there, for the other 16 causes.
 
 ### Who does what
 
 | Role | Owns |
 |---|---|
-| Project manager | The Space and the board, weekly goals, updates and retro, the As-Is and To-Be flows (matching the step tables of the BRD's section 3), the sequence diagram, questions to the organisers, the backlog for the four situations, the video, the final check and submission |
+| Project manager | Weekly goals, updates and retro, the As-Is and To-Be flows (matching the step tables of the BRD's section 3), the sequence diagram, questions to the organisers, the backlog for the four situations, the video, the final check and submission |
 | Fullstack engineer | API, screens, approvals and audit, the investigation view, the API specification. Since 14 December also the deterministic engine: matching, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini data set for tests. Wrote the first draft of the BRD and the SME market note for their owners to finish. Owns the repository |
 | AI and data engineer | The checker, the investigation agent, the evaluation, the channel recommendation, the prompt engineering document |
 | Product and marketing | The product proposal and its focus (agreed 14 December), wireframes (first and final), sections 1 and 7 of the BRD (reviewed and finished from the draft), the VPBank terms table, the financial case, the slides |
 | Business analyst | The requirements traceability table with the feature list F01 to F16, sections 2, 4, 5 and 6 of the BRD (reviewed and finished from the draft) and its assembly, use cases and user stories, the final check of every document against the generated figures |
-
-Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates, description and acceptance criteria. The same tasks are on the board, each assigned to its owner. The guide to how the team uses the board is `docs/team/README.md`. Both are in Vietnamese.
 
 ### What is outside the plan, and what to cut first
 
@@ -562,17 +559,7 @@ The order does not change. One case is added: if the other 16 causes are not don
 | The API key fails or runs out | The key has been in place since 14 December. The journey without AI is complete and is what anyone gets from a clone plus the data package. But a submission with no live AI loses most of the "meaningful AI" credit |
 | The agent disagrees with the engine often | Read the disagreements by cause and fix the tool, the prompt or the rule, capped at two days. If agreement is still low, report the measured number as it is; a disagreement is run once more on the stronger model and shown with the case |
 | A late clarification changes a rule | Every rule choice is one parameter with a test. Change it, re-run the checks, regenerate the figures |
-| The two engineers collide in the same file | Each item owns its files; the three shared files have one owner each |
-| Pull requests wait for a merge | The fullstack engineer, who reviews and merges every pull request into develop (D-31), merges as soon as the automated checks pass, and at an agreed time each day at the latest |
 | An engineer has no local copy of the data package | The full checks cannot run before a pull request. Each engineer places the package on the first day, as the README describes |
-
-### What the organisers expect on BuildToLaunch
-
-- **The tasks are on the board,** entered from the role sheets in `docs/team/tasks/` and assigned to their owners. Each member keeps the status of their own tasks up to date.
-- **Two updates a week** and **a retro every week**. We suggest updates on Tuesday and Friday.
-- **Every task is on the board before its work starts**, so its branch takes the board's name and the board can follow the pull request. This needs the Space connected to the repository first. The platform's help text says the branch on GitHub must match the task's branch name exactly, or nothing syncs (research note 07). Merged pull requests into `develop` do appear on the board, as separate items when the branch name matches no task; the automatic move of a task by its own branch will be checked with the first pull request made on a task's branch.
-- **Workshop on Monday 14 December**, listed at 19:00 with the time still to be confirmed. By then the Appendix A engine is working, which is what we can show.
-- **Ask early.** Replies to help questions send no notification, so someone has to check back.
 
 ## 14. Deliverables
 
@@ -599,7 +586,7 @@ To raise in the official Q&A channel. For each, we state our assumption now and 
 1. **Mis-linked payments.** On all 8, the payer's name matches the order the merchant's system chose, while the gateway reference names the other. Is the gateway reference still to be trusted, and should the unpaid sale carry exposure? Our assumption: rule 7 above.
 2. **Card orders with an undetermined rail.** Appendix A says to use the domestic rail; the practice set leaves the net blank. Our assumption: Appendix A, labelled.
 3. **Held and partly paid orders.** The practice set gives them no expected date. May teams use their own projected date? Our assumption: rule 5 above.
-4. **Submission.** The platform says the exact deadline and submission format are still to be confirmed. Where will they be published?
+4. **Submission.** Where are the exact deadline and submission format published?
 5. **The clarifications log.** Where is it published, and has anything been posted yet?
 
 Replies to help questions on the platform send no notification, so someone must check back.
@@ -612,7 +599,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | Focus | Small and medium multi-channel retail businesses (SME); household businesses with a similar process as the secondary segment; the reconciliation accountant as primary user (the team, 14 December) | Small merchants without accounting staff, household businesses first, own online store (the earlier focus) |
 | Fourth demo situation | ORD-02095, a bookkeeping case on a household business | The mis-linked pair, now the headline edge case |
 | AI role | Rule engine, blind AI investigator, checker | AI only words the engine's result |
-| Models | `claude-haiku-5-5` for routine cases, `claude-opus-5-5` for hard ones; about USD 150 to the deadline | `claude-opus-5-5` on everything (four times the running cost), or `claude-sonnet-5-5` on the hard cases if the comparison supports it |
+| Models | As designed: `claude-haiku-5-5` for routine cases, `claude-opus-5-5` for hard ones. As built: every case starts on `claude-haiku-5-5` and only the one re-run reaches `claude-opus-5-5`; about USD 150 to the deadline | `claude-opus-5-5` on everything (four times the running cost), or `claude-sonnet-5-5` on the hard cases if the comparison supports it |
 | Stack | Python and FastAPI, React front end | Python only with a simple UI framework |
 | Mis-linked payments | Follow the gateway reference, carry one order's amount as exposure, always human review | Exposure 0 |
 | Merchant's own refund target | 7 days, labelled as ours | No target |
@@ -629,17 +616,15 @@ Replies to help questions on the platform send no notification, so someone must 
 | D-30. Bank statement upload (15 December) | **Uploading a bank statement file is not built in this round.** The MVP reads bank statement lines from the organisers' data package, as it reads every other source; the upload named in the team's product idea moves to the roadmap | A file import for the package's own bank-line format |
 | D-31. Who reviews pull requests (15 December) | **Every pull request into `develop` is reviewed and merged by the fullstack engineer, who owns the repository.** A pull request is merged when the automated checks pass | The two engineers reviewing each other's pull requests |
 
-### What is needed to start, and from whom
+### What was needed to start (done; kept as a record)
 
 | No. | What | Who |
 |---|---|---|
-| 1 | **Review this proposal.** The team agreed the product idea on 14 December. How each part is built is still to be agreed; the repository owner confirms the plan and the design | The whole team; the repository owner |
+| 1 | **Review this proposal.** The team agreed the product idea on 14 December; the repository owner confirms the plan and the design | The whole team; the repository owner |
 | 2 | **Add the collaborators to the repository,** so every member can read these documents and open pull requests | Fullstack engineer, as repository owner |
-| 3 | **Connect the BuildToLaunch Space to the repository.** Done on 14 December | Fullstack engineer |
-| 4 | **An Anthropic API key with about USD 150 of credit.** In place since 14 December | Fullstack engineer |
-| 5 | **The focus in section 5 is agreed** (14 December). Keep it aligned with the team's product proposal | Product and marketing |
-| 6 | **Send the five questions in section 15** to the organisers, and ask in the same message whether the platform's help button is the official Q&A channel | Project manager |
-| 7 | **Check your own tasks on the board** against your sheet in `docs/team/tasks/`, and keep their status up to date | Everyone |
+| 3 | **An Anthropic API key with about USD 150 of credit.** In place since 14 December | Fullstack engineer |
+| 4 | **The focus in section 5 is agreed** (14 December). Keep it aligned with the team's product proposal | Product and marketing |
+| 5 | **Send the five questions in section 15** to the organisers, and ask in the same message whether the platform's help button is the official Q&A channel | Project manager |
 
 ## Where the evidence is
 
@@ -650,11 +635,9 @@ Replies to help questions on the platform send no notification, so someone must 
 | The payout rules, verified 50 of 50 | `docs/research/03-payout-rules.md` |
 | The demonstration situations | `docs/research/04-demo-situations.md` |
 | Decisions | `docs/research/06-decisions.md` |
-| The BuildToLaunch platform | `docs/research/07-buildtolaunch.md` |
 | The team's agreed product proposal (Vietnamese) | `docs/proposal/revia-de-xuat-nhom.md` |
 | The detailed design behind section 11 | `docs/proposal/architecture.md`, `docs/proposal/agent-contracts.md` |
-| The team's guide to the board and each role's tasks (Vietnamese) | `docs/team/README.md`, `docs/team/tasks/` |
 | The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |
 | Market research and its 65 sources | `docs/research/09-market-research.md` |
 | Market note on multi-channel SME retailers, 39 sources | `docs/research/11-market-sme-multichannel.md` |
-| The BRD, version 0.3 | `docs/brd/brd.md` |
+| The BRD | `docs/brd/brd.md` |
