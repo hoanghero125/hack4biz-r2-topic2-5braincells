@@ -12,7 +12,7 @@ from mra.api.schemas import (
     RuleParameter,
     RuleParameterList,
 )
-from mra.core.params import DEFAULT_PARAMS, Kind, parameter_rows
+from mra.core.params import DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS, Kind, parameter_rows
 
 router = APIRouter(prefix="/api/reference", tags=["reference"])
 
@@ -48,6 +48,9 @@ def list_rules(user: UserDep) -> RuleParameterList:
                 kind=ParameterKind.BINDING if kind == Kind.BINDING else ParameterKind.OURS,
                 source=source,
             )
-            for key, value, kind, source in parameter_rows(DEFAULT_PARAMS)
+            for key, value, kind, source in (
+                *parameter_rows(DEFAULT_PARAMS),
+                *parameter_rows(DEFAULT_RECOMMEND_PARAMS),
+            )
         ]
     )

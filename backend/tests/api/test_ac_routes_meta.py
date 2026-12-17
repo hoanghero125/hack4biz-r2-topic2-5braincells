@@ -43,6 +43,7 @@ REAL_IN_ENGINE = {
     "rootCauses",
     "overview",
     "measures",
+    "recommendation",
     "bankSummary",
 }
 ENGINE_AVAILABILITY = {

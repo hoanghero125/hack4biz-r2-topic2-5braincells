@@ -19,7 +19,7 @@ A Python core computes, with integer arithmetic and no model, what every order w
 | Research note | What it settles here |
 |---|---|
 | The [dataset study](../research/08-dataset-study.md), with its scripts in [`research/dataset-study/scripts/`](../../research/dataset-study/scripts/) | The dataset study was re-derived independently and agreed on all 2,400 orders (1,813 clean, 220 in transit, 367 exceptions), so the rule structure is safe to build on. (1) A mis-linked payment is an evidence conflict with a provisional exposure, not a zero (section 3.5). (2) Bank lines are classified by structured fields, never by description text (section 3.4). (3) An order can carry several findings with one primary, and money is sized at order level (section 3.6). (4) No positional reads of payments; gross receivable from the order's own fields; medians at their true value; assumed-rail exposure labelled wherever shown; the worked examples reproduce on the 20 that can be tested |
-| The [market research](../research/09-market-research.md), with its [source list](../research/09-market-research-sources.csv) | (1) The earlier focus on small merchants with no accounting staff, now the secondary segment. The team's agreed customer is the multi-channel SME retailer, with the reconciliation accountant as primary user, so the merchant screens show the plain finding with its accounting entries beside it (section 8.3). (2) VPBank's published fee schedule (Q8 of that note): VPBank terms live in a reference table where each row has a source, a date and a status of `published` or `assumption` (section 7.3). (3) The payment-complaint clock, and a refund target of our own for cancelled orders, appear as labelled reference dates, not as engine rules (section 5.5) |
+| The [market research](../research/09-market-research.md), with its [source list](../research/09-market-research-sources.csv) | (1) The earlier focus on small merchants with no accounting staff, now the secondary segment. The team's agreed customer is the multi-channel SME retailer, with the reconciliation accountant as primary user, so the merchant screens show the plain finding with its accounting entries beside it (section 8.3). (2) VPBank's published fee schedule (Q8 of that note): VPBank terms live in a reference table where each row has a source, a date and a status of `PUBLISHED` or `ASSUMPTION` (section 7.3). (3) The payment-complaint clock, and a refund target of our own for cancelled orders, appear as labelled reference dates, not as engine rules (section 5.5) |
 
 The demonstration situations are set in the proposal: the fourth is ORD-02095, and the mis-linked pair ORD-01482 / ORD-01483 is the headline edge case (section 8.4).
 
@@ -328,6 +328,7 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 | Basis points limit (`basis_points_max`) | 10,000 basis points | Ours | 100 percent: a rate in basis points cannot be more than the whole amount |
 | File size limit (`package_file_max_bytes`) | 67,108,864 bytes (64 MiB) | Ours | The largest file in the data package is 1,564,527 bytes; 64 MiB bounds the memory one file can take |
 | Ledger accounts (`ledger_accounts`) | 111 cash, 112 bank, 131 receivable, 138 other receivable, 3331 output VAT, 3387 unclassified excess, 511 revenue, 642 payment fee, 6422 commission, 811 withholding | Ours | The package's chart of accounts and the columns of the sub-ledger in the data dictionary: (name, account code) pairs; no account is checked against a scope's chart |
+| Recommendation thresholds and rule choices | `RecommendParams` (`core/params.py`), listed in `docs/generated/rules.md` | Ours | Apart from `RuleParams` so the run id is unchanged |
 
 ### 3.3 Match
 
@@ -705,7 +706,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Merchant owner | Seeded per merchant: the owner, director or finance manager | See everything of the merchant, approve, record determinations, grant and withdraw consent |
 | Merchant accountant | Seeded for companies | See everything of the merchant, approve, record determinations |
 | Designated second approver | Seeded for household businesses | See proposals and approve. A household business with no accountant names a second person (a co-owner or its bookkeeping service) |
-| Bank staff | Seeded for the bank | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
+| Bank staff | Seeded for the bank | See consenting merchants' summaries, channel verdicts and VPBank comparisons, not the merchant-level advice; no approval rights over a merchant's actions |
 | Agent | System actor | Create investigations and drafts. Has no route to approve, export or change anything |
 
 The owner, the accountant and the designated second approver may each reject a proposal with a reason and export an approved one; bank staff and the agent may do neither. Only the owner may grant or withdraw consent, and only the owner and the accountant may record determinations (the role sets of the workflow store in `backend/src/mra/workflow/store.py`: `DECIDERS` for approving, rejecting and exporting, `DETERMINERS` and `CONSENTERS`; decision D-27 for the refusal code and for rejection by any approver).
@@ -765,7 +766,7 @@ Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recompute
 
 | Purpose | Granted by | Gates |
 |---|---|---|
-| `BANK_ADVISORY` | Merchant owner | Bank staff opening this merchant at all: summary measures, recommendation, the VPBank comparison. Without it the route returns `403 CONSENT_REQUIRED` |
+| `BANK_ADVISORY` | Merchant owner | Bank staff opening this merchant at all: summary measures, the channel verdicts and the VPBank comparison; not the merchant-level advice (such as a separate business account, whose evidence is the owner's own top-ups), which the consent text does not name. Without it the route returns `403 CONSENT_REQUIRED` |
 | `FINANCING_PRECHECK` | Merchant owner | The "verified revenue statement" (period, sales credits verified against payouts, money on the way, open differences) being prepared for a financing conversation. Lending itself is outside the MVP; the gate and the record are in it |
 
 The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. In engine mode the gate is one function, `has_active_consent`, called by the bank dependency (`get_bank_merchant`) and the bank list, so there is one place to test (in sample mode the dependency reads the sample merchant's consent flag); `get_merchant` does not check consent. Where it appears in the journey: on the recommendation page, the button "Ask VPBank for a quote with my verified figures" opens the consent step.
@@ -822,80 +823,97 @@ Rates are integers in basis points; medians are exact and serialised as decimal 
 
 ### 7.1 Method
 
-The core builds a fact sheet per merchant and a set of candidate moves; the agent chooses among them, orders them and writes the reasons; the checker confirms that every verdict is one of the candidates.
+The core builds a fact sheet per merchant and the candidate verdicts of each listed channel, and chooses one verdict per channel by a fixed precedence, with a reason written from fixed phrases in both languages. The result is served with `source` `DETERMINISTIC`. The agent step, which would order the candidates and write a narrative, is not built, and neither is the checker that would confirm the agent's choice; the core's own completeness check (one verdict per listed channel and for nothing else) runs before the result is served.
+
+**Listed channels** are the channels of the merchant's record together with the channels of its orders, sorted by code. A listed channel with no orders has no settled order and is "not enough data". Share of gross sales is the channel's gross sales divided by the merchant's, in basis points; gross sales are the sum, over the assessed orders of the channel (cash orders included), of seller basis, platform subsidy and shipping paid by the buyer.
 
 1. **Per channel and provider:** share of sales, contract cost in basis points, total deduction rate, on-time rate, median days to cash, money exceptions attributable to the provider (overdue payout, COD not remitted, hold, overcharge, shipping left out, penalty on time, chargeback), open exposure, count. Two measures are added, so that each provider is judged on cost, speed, reliability, counterparty risk and reconciliation burden:
    - **Counterparty risk:** computed from the kind of provider. A carrier holding COD money is not a licensed payment intermediary, so that money is protected only by the contract (Appendix C of the case): the provider is flagged. The other kinds of provider are not flagged.
    - **Reconciliation burden:** computed as the number of orders divided by the number of payouts for the provider in the period, as an exact rational. A provider that pays one payout for many orders sends money as a lump that has to be split; one payout per order is paid per order.
    These two are shown beside the verdict and are available to the advice. The verdict rules below are unchanged.
-2. **Re-pricing.** `price_under_contract` can price any order under any contract row. For each pair of comparable rails the merchant already has a contract for, the core re-prices the period's orders on the alternative and reports the exact fee difference and the difference in contractual days to payout. Comparable groups: carriers for COD; QR and bank transfer; e-wallets; cards. The figure is exact arithmetic on the merchant's own contracts; that the buyer would accept the other method is an assumption and is labelled.
-3. **Candidate verdicts,** each with the rule that produced it:
+2. **Re-pricing.** `price_under_contract` can price any order under any contract row. For each pair of comparable rails the merchant already has a contract for, the core re-prices the period's orders on the alternative and reports the exact fee difference and the difference in contractual days to payout. Comparable groups (`comparable_rail_groups`): carriers for COD; QR gateway, VietQR and bank transfer; e-wallets; cards. A pair is compared only when both providers have exactly one contract row in force on the cut-off date, and a change of provider is recommended only when both have at least five settled orders across the merchant's channels. The figure is exact arithmetic on the merchant's own contracts; that the buyer would accept the other method is an assumption and is labelled (`BUYER_ACCEPTANCE`, status assumption, no value).
+3. **Candidate verdicts,** each with the rule that produced it. Thresholds are parameters of `RecommendParams`, listed with their sources in [`docs/generated/rules.md`](../generated/rules.md); `m` is the minimum sample of five.
 
-| Verdict | Rule (thresholds are parameters) |
-|---|---|
-| Keep | Enough volume, no provider-attributable money exception, on-time rate at or above the threshold, cost within the threshold of the cheapest comparable rail |
-| Change provider | A comparable contracted rail is cheaper by more than the threshold on re-pricing, or the current rail has provider-attributable exceptions and the comparable one has none |
-| Add | An observed problem that a collection method would remove: unapplied transfers or partial payments point to a payment reference per order (dynamic QR); a large COD share with overdue remittances points to prepaid online payment at checkout; non-sales credits mixed into the sales account point to a separate business account |
-| Drop | Share of sales below the threshold and a total deduction rate or exception rate above the threshold |
-| Not enough data | Fewer than five settled orders: no verdict, the figures are shown |
+| Rule | Verdict | Predicate |
+|---|---|---|
+| `NOT_ENOUGH_DATA_LOW_VOLUME` | Not enough data | The channel has fewer than `m` settled orders. No other rule is evaluated; the figures are shown |
+| `DROP_SMALL_AND_COSTLY` | Drop | Share of gross sales below `drop_share_max_bps`, and either the total deduction rate above `drop_deduction_min_bps` or the share of due orders whose money is not right above `drop_money_not_right_min_bps` |
+| `CHANGE_PROVIDER_COD_TO_PREPAID` | Change provider | The COD condition below holds and at least one prepaid provider qualifies; the move names that provider and every carrier of the channel |
+| `ADD_PREPAID_AT_CHECKOUT` | Add | The COD condition holds and no prepaid provider qualifies |
+| `CHANGE_PROVIDER_FEWER_EXCEPTIONS` | Change provider | A comparable pair p to q where p has at least `fewer_exceptions_min_orders` provider-attributable orders on the channel and q has none across the merchant |
+| `ADD_ORDER_REFERENCE_QR` | Add | Unapplied transfers plus part-paid orders on the channel (the causes in `reference_causes`) reach `reference_min_orders`: a payment reference per order (dynamic QR) |
+| `CHANGE_PROVIDER_CHEAPER_RAIL` | Change provider | A comparable pair p to q where re-pricing p's settled orders on q's row saves more than `change_saving_min_bps` of the amount paid |
+| `KEEP_SOUND` | Keep | No provider-attributable order on the channel, on-time rate at or above `keep_on_time_min_bps`, and no comparable pair, at any volume, saves more than `change_saving_min_bps` |
+| `KEEP_NO_SUPPORTED_ALTERNATIVE` | Keep | Whenever `KEEP_SOUND` does not hold; the reason says why (exceptions, late payouts, or a cheaper rail held back by too few settled orders) |
+| `ADD_SEPARATE_BUSINESS_ACCOUNT` | Add (merchant level) | Owner top-ups plus other unexplained credits reach `add_account_min_vnd`; bank interest is not counted. It is served beside the channel verdicts, not instead of one |
 
-4. **Every listed channel gets one verdict.** The checker rejects a recommendation that skips a channel or invents a verdict.
+   **Cash on delivery.** The carriers of a channel are judged together as one method. The COD condition holds when the carriers' paid and unpaid-past-grace COD orders together reach `m` (COD orders whose payout is known), COD is at least `cod_share_min_bps` of the channel's gross sales, and at least `cod_late_min_orders` COD orders were paid late or are unpaid past grace. A prepaid provider qualifies when its method is in `prepaid_methods`, the channel already has a settled order of it, it has at least `m` settled orders across the merchant, and it has a row that can price an order of unknown rail (one row in force, or a domestic and an international card row, in which case the domestic row is used and labelled `ASSUMED_CARD_RAIL`). Among those the cheapest on the priced COD orders is chosen, then the lower not-right rate, then the shorter payout term, then the code. The delivery cost stays in the order's own shipping fields, so the move avoids only the carrier's COD fee; a COD order whose carrier has no row or several rows in force is not priced and is counted in `COD_NOT_PRICED`. That COD buyers will pay before delivery is the labelled assumption. Where no prepaid provider qualifies, the verdict is to add payment at checkout, with a reason that says whether the channel has no prepaid method, too few settled orders, or none that can be compared.
+4. **Every listed channel gets one verdict.** When several rules hold, the verdict is that of the first in the precedence (`verdict_rule_precedence`): not enough data, drop, COD move, add payment at checkout, fewer exceptions, per-order QR, cheaper rail, keep sound, keep. Within one rule the candidate with the larger money at stake wins, then the lower not-right rate of the alternative (compared exactly), then the shorter payout term, and only then the codes; a test counts the verdicts the codes decided and the data has none. The other rules that hold are listed in the candidates and named in the last sentence of the reason. An add verdict names the method (`PREPAID_AT_CHECKOUT`, `DYNAMIC_QR_PER_ORDER`, `SEPARATE_BUSINESS_ACCOUNT`) and no provider; `CHANGE_PROVIDER_CHEAPER_RAIL` and `CHANGE_PROVIDER_FEWER_EXCEPTIONS` name the current provider in `provider` and the other in `alternativeProvider`; a COD move leaves `provider` empty, names the carriers in `movedProviders` (set only for a COD move) and the prepaid provider in `alternativeProvider`. The completeness check raises an error, and the engine does not serve a partial recommendation, when a listed channel has no verdict or a verdict has no channel.
 
 ### 7.2 The closest VPBank service
 
-A small mapping, loaded from a file written from the organisers' snapshot, gives the closest service for each sandbox transaction type and how close it is:
+A small mapping, the file `backend/src/mra/reference/vpbank_service_map.csv` written from the organisers' snapshot, gives the closest service for each channel, transaction type and, for a card, rail, and how close it is. The terms of each row are named by id in the terms file of section 7.3:
 
 | Merchant's current method | Closest VPBank service | Fit |
 |---|---|---|
-| VietQR, bank transfer | MerchantQR / QR Payment | Direct |
+| VietQR, bank transfer (counter and website) | MerchantQR / QR Payment | Direct |
+| QR gateway, at the counter and on the website | MerchantQR / QR Payment, because the gateway is in VietQR's comparable group and the standard used for moves between them is the same; the buyer changes how they pay | Direct, published |
 | Card at the counter | POS and SmartPOS; SoftPOS for micro and household merchants (no extra hardware) | Direct |
-| Card, e-wallet or QR gateway on the website | EcomPay Gateway | Direct |
-| COD through a carrier | MerchantQR with a QR per order paid at the door, or EcomPay at checkout | Substitute by process change; VPBank NEOBiz creates a dynamic QR, but VPBank does not publish whether the order reference comes back with the credit, so matching a payment to its order through it is an `assumption` |
+| Card on the website | EcomPay Gateway | Direct |
+| E-wallet on the website | EcomPay Gateway; VPBank publishes no e-wallet fee, so the orders are not priced | Direct |
+| E-wallet at the counter | MerchantQR, a bank-app QR instead of a wallet | Substitute |
+| COD through a carrier | MerchantQR with a QR per order paid at the door | Substitute by process change; VPBank NEOBiz creates a dynamic QR, but VPBank does not publish whether the order reference comes back with the credit, so matching a payment to its order through it is an `ASSUMPTION` |
+| Payment at checkout added in place of COD | EcomPay at checkout | Direct, assumption (card type unknown) |
+| A QR per order added for unapplied and part-paid transfers | MerchantQR | Direct |
 | Marketplace or food-delivery escrow | None replaces it; EcomPay for buyers moved to the own website | Adjacent |
+| Cash | No block | |
 
-The block is shown whenever a verdict names or keeps a non-VPBank service, which the checker enforces. It has three parts, as the case asks: the service, how it compares with the top choice, and what would make it the better choice.
+The blocks are built for every channel verdict that keeps, changes or adds (`vpbank_block_verdicts`); a drop, a not-enough-data verdict and a merchant-level verdict have none. A channel has one block for each pair of service, fit and covered transaction type, and each settled order of the channel is in exactly one block. Each has three parts, as the case asks: the service, how it compares with the top choice, and what would make it the better choice.
 
 ### 7.3 VPBank terms, and keeping the ranking honest
 
-The loader's file, `backend/src/mra/reference/vpbank_terms.csv`, holds one figure per row. Until it is built the same table is `docs/business/vpbank-terms.csv`, and where the loader's file will live is still to be settled (open point 1 of [`vpbank-terms.md`](../business/vpbank-terms.md)):
+The loader's file, `backend/src/mra/reference/vpbank_terms.csv`, holds one figure per row. It is a byte-identical copy of `docs/business/vpbank-terms.csv`, and a test fails when the two differ ([`vpbank-terms.md`](../business/vpbank-terms.md) settles the format points). Every code column holds the upper snake case value of the enum the loader reads; an empty value means the term is not published.
 
 | Column | Meaning |
 |---|---|
 | `term_id`, `service` | Which VPBank service |
-| `term_type` | Percentage fee, fee per transaction, monthly fee, settlement time, eligibility, reconciliation data |
-| `applies_to` | Channel, method, and card type and place of issue the figure applies to |
-| `value_min`, `value_max`, `unit` | Basis points, VND, business days, or text. A single figure has the same minimum and maximum; a published range keeps both ends |
+| `term_type` | `PERCENTAGE_FEE`, `FEE_PER_TRANSACTION`, `MONTHLY_FEE`, `SETTLEMENT_TIME`, `ELIGIBILITY`, `RECONCILIATION_DATA` |
+| `applies_to` | Channel, method, and card type and place of issue the figure applies to; product text that is shown and never read by a rule (the service map names the term ids) |
+| `value_min`, `value_max`, `unit` | `BASIS_POINTS`, `VND`, `BUSINESS_DAYS`, or `TEXT`. A single figure has the same minimum and maximum; a published range keeps both ends |
 | `waived_at_monthly_turnover_vnd` | For a monthly fee, the monthly turnover at which the schedule waives it; empty otherwise |
-| `status` | `published` or `assumption` |
-| `source_title`, `source_url`, `effective_date`, `retrieved_on` | Required when the status is `published` |
+| `status` | `PUBLISHED` or `ASSUMPTION` |
+| `source_title`, `source_url`, `effective_date`, `retrieved_on` | Required when the status is `PUBLISHED` |
 | `note` | For example "excludes VAT" |
 
-**Published rows.** The fee schedule is confirmed against the bank's own PDF and notice: notice dated 24 July 2026, effective 1 August 2026, fees exclude VAT. Source for every row: vpbank.com.vn, "BIỂU PHÍ DỊCH VỤ CHẤP NHẬN THANH TOÁN CỦA VPBANK", the title printed on the first page of the PDF (S27 in the sources file). The schedule is set out in Q8 of the [market research](../research/09-market-research.md). The exact address of the PDF and of the notice, and the retrieval date, are entered from that note and its [source list](../research/09-market-research-sources.csv) when the rows are created.
+**Published rows.** The fee schedule is confirmed against the bank's own PDF and notice: notice dated 24 July 2026, effective 1 August 2026, fees exclude VAT. Source for every row: vpbank.com.vn, "BIỂU PHÍ DỊCH VỤ CHẤP NHẬN THANH TOÁN CỦA VPBANK", the title printed on the first page of the PDF (S27 in the sources file). The schedule is set out in Q8 of the [market research](../research/09-market-research.md). The exact address of the PDF and of the notice, and the retrieval date, are held in the rows of the file below, taken from that note and its [source list](../research/09-market-research-sources.csv); the loader requires an `https://` address on every published row.
 
 The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank-terms.csv), explained in [`vpbank-terms.md`](../business/vpbank-terms.md); these rows are examples taken from it.
 
 | Service | Term type | Value | Unit | Status | `applies_to` |
 |---|---|---|---|---|---|
-| MerchantQR | percentage fee | 30 | basis points | `published` | QR payment; VietQR Pay |
-| MerchantQR | percentage fee | 60 | basis points | `published` | QR payment; VietQR Global |
-| POS and softPOS | percentage fee | 70 | basis points | `published` | Card at the counter; domestic debit card |
-| POS and softPOS | percentage fee | 120 to 220 | basis points | `published` | Card at the counter; international-scheme card issued in Vietnam |
-| POS | monthly fee | 160,000, waived at VND 60,000,000 monthly turnover | VND | `published` | Card at the counter; rental of a 3G POS |
-| EcomPay | fee per transaction | 1,500 | VND | `published` | Website gateway; domestic gateway |
-| EcomPay | monthly fee | 700,000 | VND | `published` | Website gateway; international gateway, per merchant ID |
-| Any service | settlement time | (empty) | business days | `assumption` | Every acceptance service |
-| Any service | reconciliation data | (empty) | text | `assumption` | Reconciliation files or data given to the merchant |
-| MerchantQR | eligibility | (empty) | text | `assumption` | A QR per order whose order reference returns in a statement or file |
+| MerchantQR | `PERCENTAGE_FEE` | 30 | `BASIS_POINTS` | `PUBLISHED` | QR payment; VietQR Pay |
+| MerchantQR | `PERCENTAGE_FEE` | 60 | `BASIS_POINTS` | `PUBLISHED` | QR payment; VietQR Global |
+| POS and softPOS | `PERCENTAGE_FEE` | 70 | `BASIS_POINTS` | `PUBLISHED` | Card at the counter; domestic debit card |
+| POS and softPOS | `PERCENTAGE_FEE` | 120 to 220 | `BASIS_POINTS` | `PUBLISHED` | Card at the counter; international-scheme card issued in Vietnam |
+| POS | `MONTHLY_FEE` | 160,000, waived at VND 60,000,000 monthly turnover | `VND` | `PUBLISHED` | Card at the counter; rental of a 3G POS |
+| EcomPay | `FEE_PER_TRANSACTION` | 1,500 | `VND` | `PUBLISHED` | Website gateway; domestic gateway |
+| EcomPay | `MONTHLY_FEE` | 700,000 | `VND` | `PUBLISHED` | Website gateway; international gateway, per merchant ID |
+| Any service | `SETTLEMENT_TIME` | (empty) | `BUSINESS_DAYS` | `ASSUMPTION` | Every acceptance service |
+| Any service | `RECONCILIATION_DATA` | (empty) | `TEXT` | `ASSUMPTION` | Reconciliation files or data given to the merchant |
+| MerchantQR | `ELIGIBILITY` | (empty) | `TEXT` | `ASSUMPTION` | A QR per order whose order reference returns in a statement or file |
 
-- The loader refuses a `published` row with a missing source, date or retrieval date.
+- The loader refuses a `PUBLISHED` row with a missing source, date or retrieval date, and an `ASSUMPTION` row with no retrieval date. It also refuses a minimum above a maximum, a duplicated id, a map row that names a term that does not exist or is of the wrong kind, and published terms named by the map that do not share one source (a figure carries one source). It refuses a `source_url` that does not start with `https://`, a field over the csv module's size limit, and an integer cell of more than 18 digits, each naming the row or the line. A computed figure of a published block (fees, monthly fees, difference, orders not priced) carries that one source; where a published block names no published fee or monthly term, it takes the source of the reference's first published term.
 - The module that reads this file has no access to the data package, and a test asserts that no value in the table was read from the contracts file. Sandbox fees cannot populate it.
 - **Fees exclude VAT**, and every figure computed from them says so on screen.
 - **Ranges stay ranges.** A comparison that uses a published range gives a low and a high result, never a midpoint.
-- **Monthly fees and waivers** are applied from the merchant's own monthly turnover on that method, computed by the core.
-- **Status propagates.** A figure computed from several inputs takes the weakest status among them: re-pricing a merchant's card orders at the published domestic-debit rate is an `assumption` if the card type of those orders is not known, because the data separates domestic from international rails but not debit from credit.
-- **Ranking rule.** Options are ordered using only figures whose status is contract (the merchant's own contract in the data) or `published`. A dimension that rests on an assumption is shown with its label and does not move an option up. A VPBank service ranked first therefore rests on the same kind of evidence as any other.
-- **"How it compares"** is now direct on fees: the core re-prices the period's orders at the published VPBank terms, with the same arithmetic it uses for the merchant's own contracts, and shows the difference with its status.
-- **"What would make it the better choice"** is stated on what is still assumed or uncertain: "better for these orders if it settles no later than T business days", where T comes from the merchant's current contract; and, where the fee is a range or the card type is unknown, "cheaper if the rate applied is below B basis points", where B is the merchant's current contract cost. Both are computed by the core and rest on no assumed VPBank figure.
+- **Blocks.** A channel's settled orders are grouped by the pair of service and fit that the service map gives their covered type (the key is service, fit and covered type), and each order is in exactly one block. A cash order has no block.
+- **The top choice of a block** is the cheapest supported contracted option for its orders: an order that the verdict moves is priced on the contract row of the provider it moves to; an order whose provider has a cheaper rail that the rules support (a comparable pair that saves more than the threshold with enough settled orders on both sides) is priced on that provider's row, whether or not the verdict chose that move; any other order, including one an added method would take, is priced on its own row in force on the cut-off date. A block that prices an order on another provider's row says so in its text and in `pricedOn`, and carries the cost of the same orders on today's rows as `CURRENT_CONTRACT_COST`. An order the verdict moves is priced on the alternative's row even when its own row is missing or ambiguous; it is then left out of `CURRENT_CONTRACT_COST`, whose `valueCount` shows the difference. An order is not priced, and is counted in `VPBANK_NOT_PRICED`, when its VPBank service publishes no fee, or when it is not moved and has no single own contract row.
+- **Date basis and period.** A transaction belongs to the month of its local order date, and the period runs from the merchant's first order date to the cut-off date.
+- **Monthly fees and waivers.** A monthly fee is charged for every calendar month the period touches, in full, and once per channel verdict, in the first block that lists it. It is waived for a month when the turnover of the channel's covered orders in that month reaches the waiver. Counting a part-month in full errs against VPBank by up to one month's fee and never in its favour. Where the merchant may choose among devices the fee is a range: low the cheapest device, high the dearest.
+- **Status propagates.** A figure computed from several inputs takes the weakest status among them, from strongest to weakest: contract, published, assumption. Re-pricing a merchant's card orders at the published domestic-debit rate is an `ASSUMPTION` because the data separates domestic from international rails but not debit from credit; the same holds for an order priced on an assumed card rail and for a mapping that is itself an assumption.
+- **Ranking rule.** A block is ranked only on figures whose status is contract (the merchant's own contract in the data) or `PUBLISHED`. The difference is VPBank's fees plus its monthly fees minus the top-choice cost, as a low and a high. The block is `NOT_RANKED` whenever any reason holds: `NOT_DIRECT` (the fit is not direct), `NOT_ALL_PRICED` (an order of the block could not be priced), `RESTS_ON_ASSUMPTION` (the block's status is an assumption), or `LOW_VOLUME` (the provider whose row gives the top choice has fewer than five settled orders across the merchant; COD carriers are judged together on the COD pool). Otherwise it is `VPBANK_CHEAPER` when even the high is below zero, `VPBANK_COSTLIER` when even the low is above zero, and `NOT_DECIDED` when the range spans zero. The API's list of reasons also holds `MONTHLY_FEES_NOT_COMPUTED`, which this build never sets because monthly fees are computed. A VPBank service ranked first therefore rests on the same kind of evidence as any other.
+- **"How it compares"** is direct on fees: the core re-prices the period's orders at the published VPBank terms, with the same arithmetic it uses for the merchant's own contracts, and shows the difference with its status.
+- **"What would make it the better choice"** is stated on what is still assumed or uncertain: "better for these orders only if it pays out within T business days", where T is the shortest payout term among the contract rows that price the block's orders, and, where the fit is direct or a substitute and orders were priced, "cheaper only if the total it charges stays below B of these orders", where B is the top-choice cost as a percentage of the amount the buyers paid. Where T is 0 the first reads "only if it pays out the same business day", and where the top-choice cost of these orders is VND 0 the second is replaced by "it cannot be cheaper for these orders". Both are computed by the core and rest on no assumed VPBank figure; where the top choice is another provider's row the phrases name that option instead of "your contract".
 - Every figure on screen carries a badge: "contract", "published, <date>, source", or "assumption".
 
 ## 8. Interfaces
@@ -906,7 +924,7 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 - One error shape everywhere: `{"error": {"code": "…", "message": "…", "details": …}}`.
 - Lists are paginated: `page`, `pageSize` (default 25, maximum 100), `sortBy`, `sortOrder`; the response has `data` and `pagination` (`page`, `pageSize`, `totalItems`, `totalPages`).
 - Validation happens once, at the route, with Pydantic. Inside, types are trusted.
-- Changes are additive: new fields, never a removed field or a changed type. One recorded exception: `BankMerchantSummary.recommendation` became nullable when the bank summary began to answer the merchant's totals from the engine before any recommendation is computed; no client read the field. There is one version.
+- Changes are additive: new fields, never a removed field or a changed type. One recorded exception: `BankMerchantSummary.recommendation` became nullable when the bank summary began to answer the merchant's totals from the engine before any recommendation is computed; no client read the field. The recommendation's figure, block, verdict and provider fields were added under this rule: every one has a default, and `Figure.caption` carries a figure's bilingual name (not `name`, which the personal-data guard forbids as a key). There is one version.
 - State-changing routes are safe to retry through natural keys and unique constraints, as stated per route.
 - The OpenAPI document is generated from the code into `docs/api/openapi.json`, and the front end's types are generated from it. A test fails when the committed file differs from the code.
 
@@ -941,15 +959,15 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | `POST /api/merchants/{merchantId}/proposals/{proposalId}/approvals` | `{decision, note?}` with `decision` either `APPROVE` or `REJECT`; the note is required on `REJECT` | `201` approval and the new state | 404, 409 `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED`, 422 `VALIDATION_ERROR` (a rejection without a note), 501 in sample mode |
 | `POST /api/merchants/{merchantId}/proposals/{proposalId}/export` | | The pack as a document: proposal id, state `EXPORTED`, title, draft and notice in both languages, components, action amount, finding ids, snapshot hash, approvals, journal lines, reference dates, evidence record ids, time of export and `head` (`<position>:<hash>` of the export event in the merchant's own trail). Repeating it returns the same pack | 404, 409 `INVALID_STATE`, 501 in sample mode |
 | `GET /api/merchants/{merchantId}/measures` | `groupBy=channel` or `provider` | `MeasureRow[]`, the merchant's own row and merchant-level credits | 422 |
-| `GET /api/merchants/{merchantId}/recommendation` | | Verdict per channel with evidence, VPBank blocks with statuses, source | 501 in engine mode |
-| `POST /api/merchants/{merchantId}/recommendation/regenerate` | | `Recommendation` (`200`); never reached, because the route answers 501 | 501 in both modes |
+| `GET /api/merchants/{merchantId}/recommendation` | | One verdict per listed channel and the merchant-level advice, each with its evidence, provider facts and VPBank blocks with their statuses; `source` is `DETERMINISTIC`. The answer is the same on every read. `501` stays among the documented responses and is no longer answered; in sample mode the route returns the invented sample | |
+| `POST /api/merchants/{merchantId}/recommendation/regenerate` | | `Recommendation` (`200`); never reached, because the route answers 501: the rules-only recommendation is computed once from the loaded data and not stored, so there is nothing to regenerate | 501 in both modes |
 | `GET /api/merchants/{merchantId}/consents`, `POST …/consents` | `{purpose, decision, textVersion}` with `decision` either `GRANT` or `WITHDRAW` | Consent records | 422; the `POST` 501 in sample mode |
 | `GET /api/merchants/{merchantId}/audit-events` | Filters: `subjectType`, `subjectId`; paging | `AuditEvent[]` of the merchant's own trail: its events only, `sequence` from 1, each with its `previousHash` and `hash` | |
-| `GET /api/bank/merchants/{merchantId}/summary` | | Bank staff only: one merchant's totals (as its overview, without the queue) and advice, once that merchant has consented; the advice is null while no recommendation is computed. The portfolio over many merchants is cut from the plan | 403 `CONSENT_REQUIRED`, 404 |
+| `GET /api/bank/merchants/{merchantId}/summary` | | Bank staff only: one merchant's totals (as its overview, without the queue) and its rules-only recommendation, once that merchant has consented; the recommendation is the merchant's own, with the channel verdicts and VPBank blocks but `merchantVerdicts` empty, because the merchant-level advice is not shared. The portfolio over many merchants is cut from the plan | 403 `CONSENT_REQUIRED`, 404 |
 | `GET /api/reference/root-causes`, `GET /api/reference/rules` | | The catalogue; the parameter table with sources | |
 | `POST /api/merchants/{merchantId}/questions` (outside the plan; not built) | `{question, locale}` | An answer with references resolved | 422 |
 
-The live re-run from the screen is cut; the investigation tab is to read the stored investigation, which is not stored yet (section 4.5). There is no route that starts an investigation. In engine mode `GET /api/meta` says in its `availability` part by part what is real: the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures and bank summary answer from the engine, the action policy and the store, and the recommendation and investigation read answer `501 NOT_AVAILABLE_YET`. In sample mode the routes read invented content, and the five writes (consent, determination, approval, export and regeneration) answer `501 NOT_AVAILABLE_YET` and change nothing, and `GET /api/meta` reports `writesStored` as false.
+The live re-run from the screen is cut; the investigation tab is to read the stored investigation, which is not stored yet (section 4.5). There is no route that starts an investigation. In engine mode `GET /api/meta` says in its `availability` part by part what is real: the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures, recommendation and bank summary answer from the engine, the action policy and the store, and only the investigation read answers `501 NOT_AVAILABLE_YET` (as does regeneration of the recommendation, in both modes). In sample mode the routes read invented content, and the five writes (consent, determination, approval, export and regeneration) answer `501 NOT_AVAILABLE_YET` and change nothing, and `GET /api/meta` reports `writesStored` as false.
 
 ### 8.3 Screens
 
@@ -1097,7 +1115,7 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 | 12 | Evaluation harness, with the model comparison (two models; the middle model only if time is left) and the routed pass | Standard | B | 11 | `eval/` | Oracle 100%, null fails; a full pass writes the report per tier and per model, with cost per case |
 | 13 | Analyze screens | Standard | A | 7, 5 | `frontend/src/screens/analyze` | Both merchant views show every measure with labels |
 | 14 | Investigation tab (stored result; the live re-run is cut) | Standard | A | 11, 9 | `routes_agent.py`, case screen tab | Trace, hypotheses, checks and agreement render from the stored result |
-| 15 | Recommendation engine and narrative | Standard | B | 7, 11 | `core/recommend.py`, `agent/recommender.py`, `reference/` | Every channel has a verdict; re-pricing equals hand computation; a `published` row without a source is refused |
+| 15 | Recommendation engine and narrative | Standard | B | 7, 11 | `core/recommend.py`, `agent/recommender.py`, `reference/` | Every channel has a verdict; re-pricing equals hand computation; a `PUBLISHED` row without a source is refused |
 | 16 | Channel advice and bank screens (the bank view is one consent-gated merchant page) | Standard | A | 15 (stub first), 10 | `frontend/src/screens/{advice,bank,consent}` | The VPBank block with status badges on both demo merchants; bank view locked without consent |
 | 17 | Generators (the figures and rules export is built with item 7 on 19 December; the rest follows the agent) | Light | A (figures and rules export), B (prompt document) | 4, 11 | `cli.py` commands, `docs/generated/` | `npm run gen` writes the rules table, figures pack, prompt document and README tables; drift test passes |
 | 18 | Polish, end-to-end smoke, release | Standard | A and B | all | README, Playwright spec | T18 passes on the release commit |
@@ -1162,7 +1180,7 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 | A beta parameter combination is rejected (fallback with structured output) | 400 on the smoke call | Drop the fallback parameter; a refusal then goes straight to "Rules only", which is already designed |
 | The two engineers collide | Conflicts in the same file | File ownership per item; the three shared files have one owner each; contract changes are their own small pull request, merged first |
 | Personal data in the video | A name on screen | Masked by construction with no unmask; T11; the recording uses a fresh `demo:reset` |
-| A VPBank term changes after the schedule effective 1 August 2026, or a row was entered wrongly | A new notice from the bank; a check against the PDF | It is one row in a table with a status and a source; correct it or set it to `assumption`, and the screen and ranking follow |
+| A VPBank term changes after the schedule effective 1 August 2026, or a row was entered wrongly | A new notice from the bank; a check against the PDF | It is one row in a table with a status and a source; correct it or set it to `ASSUMPTION`, and the screen and ranking follow |
 | The board does not follow pull requests into `develop` | The first tracked pull request | Tick the task by hand |
 
 ## 13. Left to the builders

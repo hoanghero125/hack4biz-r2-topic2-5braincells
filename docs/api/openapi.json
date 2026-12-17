@@ -1520,7 +1520,7 @@
           "measures"
         ],
         "summary": "Regenerate Recommendation",
-        "description": "No recommendation is computed or stored in this version.",
+        "description": "The rules-only recommendation is computed once from the loaded data and not stored, so there is nothing to regenerate.",
         "operationId": "regenerate_recommendation_api_merchants__merchantId__recommendation_regenerate_post",
         "security": [
           {
@@ -1897,7 +1897,7 @@
           "bank"
         ],
         "summary": "Get Merchant Summary",
-        "description": "The merchant's own figures; no recommendation is computed from the data in this version.",
+        "description": "The merchant's own figures and, in engine mode, its rules-only recommendation.",
         "operationId": "get_merchant_summary_api_bank_merchants__merchantId__summary_get",
         "security": [
           {
@@ -2069,6 +2069,15 @@
           "SYSTEM"
         ],
         "title": "ActorKind"
+      },
+      "AddMethod": {
+        "type": "string",
+        "enum": [
+          "PREPAID_AT_CHECKOUT",
+          "DYNAMIC_QR_PER_ORDER",
+          "SEPARATE_BUSINESS_ACCOUNT"
+        ],
+        "title": "AddMethod"
       },
       "AgeingBucket": {
         "properties": {
@@ -2537,6 +2546,61 @@
                 "type": "null"
               }
             ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternativeProvider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternativeprovider"
+          },
+          "movedProviders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Movedproviders",
+            "default": []
+          },
+          "addMethod": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderFacts"
+            },
+            "type": "array",
+            "title": "Providers",
+            "default": []
+          },
+          "vpbankBlocks": {
+            "items": {
+              "$ref": "#/components/schemas/VpbankBlock"
+            },
+            "type": "array",
+            "title": "Vpbankblocks",
+            "default": []
           }
         },
         "type": "object",
@@ -2756,6 +2820,21 @@
           "NOT_ASKED"
         ],
         "title": "ConsentStatus"
+      },
+      "CoveredType": {
+        "type": "string",
+        "enum": [
+          "VIETQR",
+          "TRANSFER",
+          "QR_GATEWAY",
+          "EWALLET",
+          "CARD",
+          "COD",
+          "ESCROW",
+          "PREPAID_AT_CHECKOUT",
+          "DYNAMIC_QR_PER_ORDER"
+        ],
+        "title": "CoveredType"
       },
       "CreditSummary": {
         "properties": {
@@ -3337,6 +3416,170 @@
               }
             ],
             "title": "Source"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FigureCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valueVndHigh": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuevndhigh"
+          },
+          "valueBpsHigh": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuebpshigh"
+          },
+          "valueCount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuecount"
+          },
+          "valueBusinessDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuebusinessdays"
+          },
+          "valueDays": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuedays"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels",
+            "default": []
+          },
+          "excludesVat": {
+            "type": "boolean",
+            "title": "Excludesvat",
+            "default": false
+          },
+          "termId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termid"
+          },
+          "productText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Producttext"
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceurl"
+          },
+          "effectiveDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effectivedate"
+          },
+          "retrievedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrievedon"
+          },
+          "pricedOn": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pricedon",
+            "description": "Providers whose contract rows priced this cost; set on a block's top-choice and current costs.",
+            "default": []
           }
         },
         "type": "object",
@@ -3350,6 +3593,54 @@
         "title": "Figure",
         "description": "A figure with the status that says what it rests on."
       },
+      "FigureCode": {
+        "type": "string",
+        "enum": [
+          "SETTLED_ORDERS",
+          "SHARE_OF_GROSS_SALES",
+          "TOTAL_DEDUCTION_RATE",
+          "CONTRACT_FEE_RATE",
+          "ON_TIME_RATE",
+          "MEDIAN_DAYS_TO_CASH",
+          "MONEY_NOT_RIGHT_RATE",
+          "ATTRIBUTABLE_EXCEPTIONS",
+          "OPEN_OWED",
+          "OPEN_HELD",
+          "COD_SHARE",
+          "COD_SAMPLE",
+          "COD_PAID_LATE",
+          "COD_UNREMITTED",
+          "COD_OWED",
+          "COD_PRICED",
+          "COD_NOT_PRICED",
+          "CURRENT_CONTRACT_COST",
+          "ALTERNATIVE_CONTRACT_COST",
+          "FEE_CHANGE",
+          "ALTERNATIVE_SETTLED_ORDERS",
+          "SLA_CURRENT",
+          "SLA_ALTERNATIVE",
+          "ALTERNATIVE_EXCEPTIONS",
+          "UNAPPLIED_ORDERS",
+          "SHORT_ORDERS",
+          "REFERENCE_AMOUNT",
+          "BUYER_ACCEPTANCE",
+          "OWNER_TOPUPS",
+          "OTHER_UNEXPLAINED_CREDITS",
+          "TOP_CHOICE_COST",
+          "VPBANK_RATE",
+          "VPBANK_PER_TRANSACTION_FEE",
+          "VPBANK_MONTHLY_FEE_TERM",
+          "VPBANK_FEES",
+          "VPBANK_MONTHLY_FEES",
+          "VPBANK_DIFFERENCE",
+          "VPBANK_NOT_PRICED",
+          "CONTRACT_SETTLEMENT_DAYS",
+          "VPBANK_SETTLEMENT_TIME",
+          "VPBANK_RECONCILIATION_DATA",
+          "VPBANK_ELIGIBILITY"
+        ],
+        "title": "FigureCode"
+      },
       "FigureStatus": {
         "type": "string",
         "enum": [
@@ -3357,7 +3648,8 @@
           "PUBLISHED",
           "ASSUMPTION"
         ],
-        "title": "FigureStatus"
+        "title": "FigureStatus",
+        "description": "What a figure rests on.\n\nCONTRACT: computed from the merchant's own records and contract rows in the data.\nPUBLISHED: a figure the bank publishes. ASSUMPTION: neither."
       },
       "Finding": {
         "properties": {
@@ -4279,6 +4571,17 @@
         "title": "NoRecheckReason",
         "description": "Why a wait has no date to look again."
       },
+      "NotRankedReason": {
+        "type": "string",
+        "enum": [
+          "NOT_DIRECT",
+          "NOT_ALL_PRICED",
+          "RESTS_ON_ASSUMPTION",
+          "LOW_VOLUME",
+          "MONTHLY_FEES_NOT_COMPUTED"
+        ],
+        "title": "NotRankedReason"
+      },
       "OrderDetail": {
         "properties": {
           "orderId": {
@@ -5145,6 +5448,79 @@
         ],
         "title": "ProposalState"
       },
+      "ProviderFacts": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "measures": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeasureRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providerSettledOrders": {
+            "type": "integer",
+            "title": "Providersettledorders"
+          },
+          "providerLowVolume": {
+            "type": "boolean",
+            "title": "Providerlowvolume"
+          },
+          "attributableExceptions": {
+            "type": "integer",
+            "title": "Attributableexceptions"
+          },
+          "attributableOwedVnd": {
+            "type": "integer",
+            "title": "Attributableowedvnd"
+          },
+          "counterpartyRisk": {
+            "type": "boolean",
+            "title": "Counterpartyrisk"
+          },
+          "ordersPerPayout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "method",
+          "measures",
+          "providerSettledOrders",
+          "providerLowVolume",
+          "attributableExceptions",
+          "attributableOwedVnd",
+          "counterpartyRisk",
+          "ordersPerPayout"
+        ],
+        "title": "ProviderFacts",
+        "description": "What the rules know of one provider on a channel."
+      },
       "Rate": {
         "properties": {
           "numerator": {
@@ -5186,6 +5562,25 @@
         "title": "Rate",
         "description": "A rate with the counts it rests on; `bps` is null when the denominator is 0."
       },
+      "Ratio": {
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "title": "Numerator"
+          },
+          "denominator": {
+            "type": "integer",
+            "title": "Denominator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "title": "Ratio",
+        "description": "A rate as two integers; it is compared by cross-multiplication, never by a float."
+      },
       "RecipientKind": {
         "type": "string",
         "enum": [
@@ -5222,6 +5617,14 @@
             },
             "type": "array",
             "title": "Verdicts"
+          },
+          "merchantVerdicts": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelVerdict"
+            },
+            "type": "array",
+            "title": "Merchantverdicts",
+            "default": []
           }
         },
         "type": "object",
@@ -5703,6 +6106,38 @@
               }
             ],
             "title": "Betterif"
+          },
+          "covers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoveredType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranking": {
+            "$ref": "#/components/schemas/VpbankRanking",
+            "default": "NOT_RANKED"
+          },
+          "notRankedReasons": {
+            "items": {
+              "$ref": "#/components/schemas/NotRankedReason"
+            },
+            "type": "array",
+            "title": "Notrankedreasons",
+            "default": []
+          },
+          "betterIfText": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5722,6 +6157,16 @@
           "ADJACENT"
         ],
         "title": "VpbankFit"
+      },
+      "VpbankRanking": {
+        "type": "string",
+        "enum": [
+          "VPBANK_CHEAPER",
+          "VPBANK_COSTLIER",
+          "NOT_DECIDED",
+          "NOT_RANKED"
+        ],
+        "title": "VpbankRanking"
       },
       "Waiting": {
         "properties": {

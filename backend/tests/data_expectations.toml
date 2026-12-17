@@ -298,3 +298,42 @@ NET_AFTER_REFUND = 20
 PROJECTED_NET = 16
 DRAWER_COUNT = 15
 ZERO_CANCELLED = 15
+
+# The channel recommendation on the package: one verdict per listed channel and the VPBank
+# blocks, counted on the package.
+[recommendation]
+listed_channels = 99
+decided_by_code = 0
+not_enough_data = 0
+blocks = 295
+option_form_blocks = 29
+option_form_blocks_with_priced_orders = 26
+cod_not_priced = 0
+cod_substitute_blocks = 8
+cod_substitute_blocks_low_volume = 6
+qr_gateway_costlier = 9
+separate_account_merchants = ["MCH-009", "MCH-018", "MCH-027", "MCH-036"]
+drop_channels = [["MCH-003", "GRAB"], ["MCH-030", "SHOPEE"]]
+cheaper_blocks = [["MCH-021", "POS"], ["MCH-021", "WEB"]]
+
+[recommendation.by_kind]
+KEEP = 66
+CHANGE_PROVIDER = 20
+ADD = 11
+DROP = 2
+
+[recommendation.by_rule]
+KEEP_SOUND = 21
+KEEP_NO_SUPPORTED_ALTERNATIVE = 45
+CHANGE_PROVIDER_COD_TO_PREPAID = 13
+CHANGE_PROVIDER_CHEAPER_RAIL = 6
+CHANGE_PROVIDER_FEWER_EXCEPTIONS = 1
+ADD_ORDER_REFERENCE_QR = 10
+ADD_PREPAID_AT_CHECKOUT = 1
+DROP_SMALL_AND_COSTLY = 2
+
+[recommendation.by_ranking]
+VPBANK_COSTLIER = 45
+VPBANK_CHEAPER = 2
+NOT_DECIDED = 0
+NOT_RANKED = 248

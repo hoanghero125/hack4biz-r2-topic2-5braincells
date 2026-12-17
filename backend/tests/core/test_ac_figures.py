@@ -35,6 +35,7 @@ TABLE_HEADINGS = (
     "## 6. Ageing",
     "## 7. Overview",
     "## 8. Credits (merchant level)",
+    "## 9. Channel recommendation (rules only)",
 )
 
 SCOPES = ("ALL", "MCH-A", "MCH-B", "MCH-C")
@@ -149,6 +150,10 @@ def test_ac13_the_header_table_holds_the_checksum_rules_version_run_id_cutoff_an
     rows = [split_row(line) for line in header.split("\n") if line.startswith("|")]
     rows = [row for row in rows if not set("".join(row)) <= set("-: ")]
     digest = hashlib.sha256((MINI / "data" / "_manifest.json").read_bytes()).hexdigest()
+    from mra.core.vpbank import packaged_reference
+
+    # sha256 of the terms file, a newline and the service map file
+    reference_digest = packaged_reference().digest
     # the run id that `mra assess` prints for the same package
     code, stdout, stderr = run_command(
         ["assess", "--out", str(tmp_path / "assess.csv"), "--data", str(MINI)], capsys
@@ -164,6 +169,8 @@ def test_ac13_the_header_table_holds_the_checksum_rules_version_run_id_cutoff_an
         ["Cut-off date", "2026-12-02"],
         ["Minimum sample", "5 orders in a rate's sample; 5 settled orders for a row's low volume"],
         ["Ageing buckets", "0-30, 31-60, 61-90, 91+ days"],
+        ["Recommendation version", "recommend-2"],
+        ["VPBank reference digest", reference_digest],
     ]
 
 
@@ -350,13 +357,19 @@ def test_ac13_the_rules_file_lists_every_parameter_in_field_order(
 ) -> None:
     import dataclasses
 
+    from mra.core.params import DEFAULT_RECOMMEND_PARAMS
+
     text = (mini_export / "rules.md").read_text(encoding="utf-8")
     lines = text.split("\n")
     assert lines[0] == "# REVIA rule parameters"
     assert f"Rules version: `{RULES_VERSION}`" in lines
+    assert "Recommendation version: `recommend-2`" in lines
     start = lines.index("| Key | Value | Kind | Source |")
     rows = [split_row(line) for line in lines[start + 2 :] if line.startswith("|")]
-    assert [row[0] for row in rows] == [f.name for f in dataclasses.fields(DEFAULT_PARAMS)]
+    assert [row[0] for row in rows] == [
+        *(f.name for f in dataclasses.fields(DEFAULT_PARAMS)),
+        *(f.name for f in dataclasses.fields(DEFAULT_RECOMMEND_PARAMS)),
+    ]
     assert {row[2] for row in rows} <= {"BINDING", "OURS"}
     assert "| cutoff_date | 2026-12-02 | BINDING | Appendix A |" in lines
 
@@ -760,13 +773,13 @@ def test_ac14_parameter_rows_are_the_fields_in_order() -> None:
 
 def test_ac14_the_rules_route_lists_exactly_the_parameter_rows() -> None:
     from mra.api.app import create_app
-    from mra.core.params import parameter_rows
+    from mra.core.params import DEFAULT_RECOMMEND_PARAMS, parameter_rows
 
     client = signed_in(create_app(None), "DEMO-USER-A-OWNER")
     response = client.get("/api/reference/rules")
     assert response.status_code == 200
     items = response.json()["data"]
-    rows = parameter_rows(DEFAULT_PARAMS)
+    rows = parameter_rows(DEFAULT_PARAMS) + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
     assert [item["key"] for item in items] == [row[0] for row in rows]
     for item, (key, value, kind, source) in zip(items, rows, strict=True):
         assert item["value"] == value, key

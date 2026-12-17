@@ -33,6 +33,7 @@ _ENGINE_REAL = frozenset(
         "root_causes",
         "overview",
         "measures",
+        "recommendation",
         "bank_summary",
     }
 )

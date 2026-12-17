@@ -70,7 +70,15 @@ ADDED_ENUM_VALUES = {
     "DifferenceType": {"NOT_ASSESSED"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
 }
-NEW_ENUMS = {"PartStatus", "NoRecheckReason"}
+NEW_ENUMS = {
+    "PartStatus",
+    "NoRecheckReason",
+    "AddMethod",
+    "VpbankRanking",
+    "NotRankedReason",
+    "CoveredType",
+    "FigureCode",
+}
 
 # The only new response fields that carry a default, with their type.
 DEFAULTED_FIELDS = {
@@ -81,6 +89,34 @@ DEFAULTED_FIELDS = {
     "Finding.waiting": "Waiting|null",
     "Finding.uncovered": "list[UncoveredFinding]",
     "Finding.needsPerson": "boolean",
+    # the channel recommendation (architecture sections 7 and 8.1)
+    "Figure.code": "FigureCode|null",
+    "Figure.caption": "BilingualText|null",
+    "Figure.valueVndHigh": "integer|null",
+    "Figure.valueBpsHigh": "integer|null",
+    "Figure.valueCount": "integer|null",
+    "Figure.valueBusinessDays": "integer|null",
+    "Figure.valueDays": "null|string",
+    "Figure.ratio": "Ratio|null",
+    "Figure.labels": "list[LabelCode]",
+    "Figure.excludesVat": "boolean",
+    "Figure.termId": "null|string",
+    "Figure.productText": "null|string",
+    "Figure.sourceUrl": "null|string",
+    "Figure.effectiveDate": "null|string:date",
+    "Figure.retrievedOn": "null|string:date",
+    "Figure.pricedOn": "list[string]",
+    "VpbankBlock.covers": "CoveredType|null",
+    "VpbankBlock.ranking": "VpbankRanking",
+    "VpbankBlock.notRankedReasons": "list[NotRankedReason]",
+    "VpbankBlock.betterIfText": "BilingualText|null",
+    "ChannelVerdict.reason": "BilingualText|null",
+    "ChannelVerdict.alternativeProvider": "null|string",
+    "ChannelVerdict.movedProviders": "list[string]",
+    "ChannelVerdict.addMethod": "AddMethod|null",
+    "ChannelVerdict.providers": "list[ProviderFacts]",
+    "ChannelVerdict.vpbankBlocks": "list[VpbankBlock]",
+    "Recommendation.merchantVerdicts": "list[ChannelVerdict]",
 }
 
 AVAILABILITY_PARTS = (
@@ -349,11 +385,43 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_two_named_ones() -> None:
+def test_ac141_the_new_enums_are_the_seven_named_ones_with_their_values() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
+    assert now["AddMethod"] == {
+        "PREPAID_AT_CHECKOUT",
+        "DYNAMIC_QR_PER_ORDER",
+        "SEPARATE_BUSINESS_ACCOUNT",
+    }
+    assert now["VpbankRanking"] == {
+        "VPBANK_CHEAPER",
+        "VPBANK_COSTLIER",
+        "NOT_DECIDED",
+        "NOT_RANKED",
+    }
+    assert now["NotRankedReason"] == {
+        "NOT_DIRECT",
+        "NOT_ALL_PRICED",
+        "RESTS_ON_ASSUMPTION",
+        "LOW_VOLUME",
+        "MONTHLY_FEES_NOT_COMPUTED",
+    }
+    assert now["CoveredType"] == {
+        "VIETQR",
+        "TRANSFER",
+        "QR_GATEWAY",
+        "EWALLET",
+        "CARD",
+        "COD",
+        "ESCROW",
+        "PREPAID_AT_CHECKOUT",
+        "DYNAMIC_QR_PER_ORDER",
+    }
+    from tests.core.recommend_support import FIGURE_CODES
+
+    assert now["FigureCode"] == set(FIGURE_CODES)
 
 
 def test_ac141_nothing_that_stays_is_dropped_or_invented() -> None:
@@ -363,7 +431,7 @@ def test_ac141_nothing_that_stays_is_dropped_or_invented() -> None:
     assert "NONE" not in now["RecipientKind"]
 
 
-def test_ac142_the_new_fields_with_a_default_are_exactly_the_seven_named() -> None:
+def test_ac142_the_new_fields_with_a_default_are_exactly_the_named_ones() -> None:
     now, before = fields_now(), baseline_fields()
     new_in_old_schemas = {
         k

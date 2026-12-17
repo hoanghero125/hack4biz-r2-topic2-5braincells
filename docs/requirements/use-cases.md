@@ -538,23 +538,23 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Trigger.** The user opens screen 8 Channel advice (from screen 7 Analyze or the navigation).
 
-**Preconditions.** The measures of architecture §6 are computed for the merchant; the VPBank terms table is loaded, each row with a source, a date and a status `published` or `assumption`.
+**Preconditions.** The measures of architecture §6 are computed for the merchant; the VPBank terms table is loaded, each row with a source, a date and a status `PUBLISHED` or `ASSUMPTION`.
 
 **Main flow** (MCH-018 and MCH-011):
 
-1. Screen 8 shows one verdict per channel (keep, change provider, add or drop) with its evidence: cost, speed, reliability, counterparty risk and reconciliation burden (proposal §10).
+1. Screen 8 shows one verdict per channel (keep, change provider, add or drop) with its evidence: share of gross sales, cost, speed, reliability, counterparty risk and reconciliation burden (proposal §10).
 2. Where a verdict names or keeps a non-VPBank service, a VPBank block shows the closest VPBank service (MerchantQR, POS and SmartPOS, SoftPOS or EcomPay), how it compares with the top choice, and what would make it the better choice.
-3. Every VPBank figure carries a status badge, `published` or `assumption`, with its source and date.
+3. Every VPBank figure carries a status badge, `PUBLISHED` or `ASSUMPTION`, with its source and date.
 4. The button "Ask VPBank for a quote with my verified figures" opens the consent step (UC-10).
 
 **Alternate flows.**
 
-- A1. A channel has fewer than 5 settled orders: its rates are shown with their count, marked low volume, and its verdict is "not enough data" (rule R-25).
+- A1. A channel has fewer than 5 settled orders: its rates are shown with their count, marked low volume, and its verdict is "not enough data" (rule R-25). A provider with fewer than 5: its rates are shown with their count and marked low volume, and no change is recommended from or to it. Cash-on-delivery carriers are judged together as one method, and COD advice needs at least 5 COD orders whose payout is known (paid, or unpaid past the grace period) across the channel's carriers.
 - A2. The model is unavailable: the advice is rule-based text, labelled (UC-11).
 
 **Exception flows.**
 
-- E1. A VPBank terms row marked `published` has no source: the loader refuses it.
+- E1. A VPBank terms row marked `PUBLISHED` has no source: the loader refuses it.
 
 **What the product never does.** It never uses the sandbox contracts' fees for VPBank, never ranks an option up on an assumed figure, never shows a VPBank block on an order-level action, and never treats a recommendation as an action needing approval.
 
@@ -562,25 +562,25 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **US-37.** As a merchant owner, I want one verdict for each of my channels, so that I know what to keep, change, add or drop.
 
-- AC-1. Given I am the owner of MCH-018 (channels POS and WEB), when I open screen 8, then each channel has exactly one verdict from: keep, change provider, add, drop, not enough data (verdicts to come from AI-07).
+- AC-1. Given I am the owner of MCH-018 (channels POS and WEB), when I open screen 8, then each channel has exactly one verdict from: keep, change provider, add, drop, not enough data (rules-only verdicts; the agent's ordering comes later).
 - AC-2. Given I am the owner of MCH-011 (channels WEB, SHOPEE and TIKTOK), when I open screen 8, then each of the three channels has exactly one verdict.
-- AC-3. Given a recommendation output that leaves a listed channel without a verdict, when it is checked before display, then it is rejected and not shown.
+- AC-3. Given a recommendation output that leaves a listed channel without a verdict, when the rules' completeness check runs before display (the agent's checker comes with the agent), then it is rejected and not shown.
 
 **US-38.** As a merchant owner, I want the closest VPBank service shown beside any non-VPBank choice, so that I can compare honestly.
 
-- AC-1. Given MCH-018 collects through VietQR outside VPBank (04-demo-situations), when I open screen 8 and the verdict for those collections keeps or names VietQR, then a VPBank block beside it names MerchantQR, VietQR Pay, with the fee 0.3%, status `published`, source VPBank's fee schedule effective 1 August 2026, excluding VAT; when the verdict is "drop" instead, then no block is required for VietQR (verdict to come from AI-07).
-- AC-2. Given the same block, when I read VPBank's settlement time, then it carries the status `assumption`.
+- AC-1. Given MCH-018 collects through VietQR outside VPBank (04-demo-situations), when I open screen 8 and the verdict for those collections keeps or names VietQR, then a VPBank block beside it names MerchantQR, VietQR Pay, with the fee 0.3%, status `PUBLISHED`, source VPBank's fee schedule effective 1 August 2026, excluding VAT; when the verdict is "drop" instead, then no block is required for VietQR.
+- AC-2. Given the same block, when I read VPBank's settlement time, then it carries the status `ASSUMPTION`.
 - AC-3. Given the same block, when I read it, then it states how VPBank compares with the current choice and what would make VPBank the better choice.
 
 **US-39.** As a merchant owner, I want VPBank ranked first only on the same evidence as any other service, so that I can trust the advice.
 
 - AC-1. Given MCH-018's VietQR collections cost 0% under the sandbox contract and VPBank's published VietQR Pay fee is 0.3%, when the recommendation ranks the options for those collections, then VPBank is not ranked first.
 - AC-2. Given the VPBank terms table, when the recommendation for MCH-018 or MCH-011 is generated, then no VPBank figure's value comes from `reference/merchant_provider_contracts.csv`.
-- AC-3. Given a VPBank figure with the status `assumption` (for example a settlement time), when the options are ranked, then it does not move any option up the ranking.
+- AC-3. Given a VPBank figure with the status `ASSUMPTION` (for example a settlement time), when the options are ranked, then it does not move any option up the ranking.
 
 **US-40.** As a merchant accountant, I want a channel with too few orders marked as such, so that no verdict rests on a handful of cases.
 
-- AC-1. Given a channel or provider of MCH-018 or MCH-011 with fewer than 5 settled orders (no channel of either; providers of MCH-018: BANK_TRANSFER, CASH, GHN, GHTK, VNPAY, ZALOPAY; of MCH-011: BANK_TRANSFER, GHN, JNT, ONEPAY, VNPAY, ZALOPAY), when I open screen 7 or screen 8, then its rates are shown with their count and marked low volume, and its verdict is "not enough data".
+- AC-1. Given a channel or provider of MCH-018 or MCH-011 with fewer than 5 settled orders (no channel of either; providers of MCH-018: BANK_TRANSFER, CASH, GHN, GHTK, VNPAY, ZALOPAY; of MCH-011: BANK_TRANSFER, GHN, JNT, ONEPAY, VNPAY, ZALOPAY), when I open screen 7 or screen 8, then its rates are shown with their count and marked low volume, and, for a channel, its verdict is "not enough data"; a payment provider is not used to recommend a change from or to it; cash-on-delivery carriers are judged together as one method, and COD advice needs at least 5 COD orders whose payout is known (paid, or unpaid past the grace period) across the channel's carriers.
 
 ---
 
@@ -599,7 +599,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 1. Screen 9 shows each purpose (`BANK_ADVISORY`, `FINANCING_PRECHECK`), exactly which figures are shared, and how to withdraw.
 2. The owner grants `BANK_ADVISORY`. The product stores the user, the time and the version of the text shown, and writes one `CONSENT_GRANTED` event.
 3. Bank staff sign in and land on `/bank`, a list of the merchants that have granted `BANK_ADVISORY`. This page is the entry to screen 10, one merchant at a time; it is not the portfolio view of all consenting merchants that was cut (BR-43), because it shows no figures.
-4. Bank staff open the merchant's summary and advice on screen 10.
+4. Bank staff open the merchant's summary and channel advice on screen 10: the channel verdicts and VPBank comparisons, not the merchant-level advice (such as a separate business account, whose evidence is the owner's own top-ups), which the consent text does not name.
 
 **Alternate flows.**
 
@@ -634,7 +634,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 - AC-1. Given I sign in as bank staff, when I land on `/bank`, then it lists by trade name exactly the merchants that `GET /api/merchants` returns to me, which are only the merchants that have granted `BANK_ADVISORY`; with the data package loaded and no consent recorded, the list is empty and the page says so; and no merchant's orders are requested.
 - AC-2. Given MCH-018 has not granted `BANK_ADVISORY`, when I call `GET /api/bank/merchants/MCH-018/summary`, then the answer is `403 CONSENT_REQUIRED`.
-- AC-3. Given MCH-018's owner then grants `BANK_ADVISORY`, when I call the same route, then I receive MCH-018's summary and advice, and MCH-018 appears on `/bank`.
+- AC-3. Given MCH-018's owner then grants `BANK_ADVISORY`, when I call the same route, then I receive MCH-018's summary with its channel verdicts and VPBank comparisons, without the merchant-level advice, and MCH-018 appears on `/bank`.
 - AC-4. Given the owner then withdraws, when I call the route again, then the answer is `403 CONSENT_REQUIRED` and MCH-018 leaves `/bank`.
 
 **US-44.** As a merchant owner, I want consent for a financing pre-check kept separate from bank advice, so that I can share one without the other.
@@ -732,13 +732,13 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-34 | BR-17, BR-23 | 5 Actions | RTM-17, RTM-26 | Built: AC-1 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac76_exporting_an_approved_proposal_answers_one_pack_and_moves_it_to_exported`, `test_ac76_the_pack_names_both_approvals_with_role_and_display_name`, `test_ac76_the_evidence_record_ids_are_those_of_the_stored_snapshot_in_order`, `test_ac76_a_one_approval_proposal_exports_with_one_approval_and_no_entry`; `backend/tests/api/test_ac_proposals_situations.py`: `test_ac109_and_ac114_money_at_risk_from_finding_to_verified_export`, whose package half, ORD-00047, needs the data package); AC-2 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac80_an_approver_who_did_not_approve_may_export_and_one_event_is_written`; `backend/tests/workflow/test_ac_state_machine.py`: `test_ac3_export_of_an_approved_proposal_returns_the_pack_and_sends_nothing`) |
 | US-35 | BR-26 | 5 Actions | RTM-29 | Built: AC-1, AC-3 and AC-5 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac77_the_head_is_the_export_event_of_the_merchants_list`, `test_ac78_exporting_again_by_any_approver_answers_the_same_pack_and_writes_nothing`; `backend/tests/workflow/test_ac_anchor.py`: `test_ac8_the_command_reports_a_cut_tail_and_leaves_the_file_alone` for AC-3's exact line); AC-2 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac77_the_head_is_found_by_audit_verify_in_the_merchants_own_trail`; the exact line: `backend/tests/api/test_us35_audit_verify_merchant_line.py`: `test_us35_ac2_the_merchants_head_is_confirmed_in_one_exact_line_and_the_exit_is_zero`); AC-4 (`backend/tests/workflow/test_us35_audit_verify_lines.py`: `test_us35_ac4_a_trail_of_seven_with_the_third_removed_is_reported_at_the_fourth`, `test_us35_ac4_the_gap_is_reported_at_the_event_after_it_wherever_it_is`) |
 | US-36 | BR-23, BR-24 | 5 Actions | RTM-26 | Built: AC-1 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac79_a_proposal_that_is_not_approved_cannot_be_exported`); AC-2 (`backend/tests/workflow/test_ac_audit.py`: `test_ac3_export_is_refused_when_one_of_two_approvals_is_missing`) |
-| US-37 | BR-19, BR-31 | 8 Channel advice | RTM-19, RTM-37 | Planned (AI-07, FS-10) |
-| US-38 | BR-20, BR-21 | 8 Channel advice | RTM-20 to RTM-23 | In part: the VPBank terms table the block reads exists (`docs/business/vpbank-terms.csv`, with a status on every row); the loader, the block and its comparison are planned (AI-07, FS-10) |
-| US-39 | BR-21, BR-22 | 8 Channel advice | RTM-23, RTM-25 | Planned (AI-07) |
-| US-40 | BR-19 | 7 Analyze; 8 Channel advice | RTM-19 | In part: rates carry their counts and the low-volume mark (`backend/tests/core/test_ac_measures.py`; the published low-volume lists of MCH-018 and MCH-011 in `backend/tests/core/test_ac_measures_data.py`, `test_ac8_low_volume_lists_of_mch_018` and `test_ac8_low_volume_lists_of_mch_011`); the verdict "not enough data" planned (AI-07) |
+| US-37 | BR-19, BR-31 | 8 Channel advice | RTM-19, RTM-37 | In part: the rules-only verdicts are built (`backend/tests/core/test_ac_recommend.py`, `backend/tests/api/test_ac_routes_recommendation.py`); the agent's ordering and the screen are planned (AI-07, FS-10) |
+| US-38 | BR-20, BR-21 | 8 Channel advice | RTM-20 to RTM-23 | In part: the loader, the blocks and their comparison are built (`backend/tests/core/test_ac_vpbank.py`, `backend/tests/core/test_ac_recommend.py`); the screen is planned (FS-10) |
+| US-39 | BR-21, BR-22 | 8 Channel advice | RTM-23, RTM-25 | Built for the rules (`backend/tests/core/test_ac_vpbank.py`, `backend/tests/core/test_ac_recommend.py`, `backend/tests/core/test_ac_recommend_data.py`); the screen is planned (FS-10) |
+| US-40 | BR-19 | 7 Analyze; 8 Channel advice | RTM-19 | In part: rates carry their counts and the low-volume mark (`backend/tests/core/test_ac_measures.py`; the published low-volume lists of MCH-018 and MCH-011 in `backend/tests/core/test_ac_measures_data.py`, `test_ac8_low_volume_lists_of_mch_018` and `test_ac8_low_volume_lists_of_mch_011`); the verdict "not enough data" is built in the rules (`backend/tests/core/test_ac_recommend.py`), and neither merchant has a channel with it |
 | US-41 | BR-27 | 9 Sharing and consent | RTM-30 | In part: AC-1 and AC-2 built in the workflow store; screen planned (FS-10) |
 | US-42 | BR-27 | 9 Sharing and consent | RTM-30 | Built: AC-1 and AC-2 (`backend/tests/api/test_ac_routes_governance.py`: `test_ac84_an_accountant_or_second_approver_is_refused_with_one_access_denied_event`); AC-3 (`test_ac85_a_body_the_model_refuses_is_422_and_nothing_changes`, `test_ac85_a_blank_text_version_names_its_field_and_message`) |
-| US-43 | BR-27 | `/bank`; 10 Bank view | RTM-30 | In part: AC-1's page is built (`apiBank.test.tsx`, on a fixture list), and its list is served by the API (`backend/tests/api/test_ac_routes_governance.py`: `test_ac87_mini_shared_with_bank_follows_the_latest_advisory_record`; `test_ac87_org_the_bank_list_is_empty_then_holds_the_granting_merchant`, needs the data package). AC-2 and the refusal of AC-4 built (`test_ac88_the_summary_gate_follows_the_stored_grant`; `test_ac88_org_the_gate_is_real_too`, needs the data package; `backend/tests/api/test_ac_errors.py`: `test_ac4_a_merchant_that_has_not_consented_is_403_consent_required` on sample data). AC-3 in part: the owner's grant is stored, the merchant appears on `/bank`, and the summary answers the merchant's totals once it has consented; the advice is null until the recommendation is built (`backend/tests/api/test_ac_not_available.py`: `test_ac148_only_after_the_owners_grant_does_the_bank_summary_answer`; AI-07, FS-10; rtm.md section 3, point 18) |
+| US-43 | BR-27 | `/bank`; 10 Bank view | RTM-30 | In part: AC-1's page is built (`apiBank.test.tsx`, on a fixture list), and its list is served by the API (`backend/tests/api/test_ac_routes_governance.py`: `test_ac87_mini_shared_with_bank_follows_the_latest_advisory_record`; `test_ac87_org_the_bank_list_is_empty_then_holds_the_granting_merchant`, needs the data package). AC-2 and the refusal of AC-4 built (`test_ac88_the_summary_gate_follows_the_stored_grant`; `test_ac88_org_the_gate_is_real_too`, needs the data package; `backend/tests/api/test_ac_errors.py`: `test_ac4_a_merchant_that_has_not_consented_is_403_consent_required` on sample data). AC-3 in part: the owner's grant is stored, the merchant appears on `/bank`, and the summary answers the merchant's totals once it has consented; the advice is the rules-only recommendation (`backend/tests/api/test_ac_not_available.py`: `test_ac148_only_after_the_owners_grant_does_the_bank_summary_answer`; AI-07, FS-10; rtm.md section 3, point 18) |
 | US-44 | BR-27 | 9 Sharing and consent | RTM-30 | In part: independent purposes built in the workflow store; the statement is planned |
 | US-45 | BR-37 | 1 Sign-in; every screen | RTM-61, RTM-C7 | Built (`shell.test.tsx`, "AC-2 the AI banner says the assistant is not available when GET /api/meta says so") |
 | US-46 | BR-37 | 4 Case | RTM-61, RTM-C4 | Planned (the rules-only stand-in of the agent package, architecture §11.1 item 8; FS-06) |

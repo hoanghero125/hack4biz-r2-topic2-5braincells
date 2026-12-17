@@ -29,8 +29,21 @@ from mra.core.measures import (
     merchant_measures,
     sum_credits,
 )
-from mra.core.params import RuleParams, parameter_rows
+from mra.core.params import (
+    DEFAULT_RECOMMEND_PARAMS,
+    RuleParams,
+    parameter_rows,
+)
 from mra.core.pipeline import RULES_VERSION, run_all
+from mra.core.recommend import (
+    RECOMMEND_VERSION,
+    RULE_KIND,
+    MerchantRecommendation,
+    Rule,
+    VerdictKind,
+    recommend,
+)
+from mra.core.vpbank import packaged_reference
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +55,7 @@ class DatasetMeasures:
     by_channel: Mapping[str, MeasureTotals]
     by_provider: Mapping[str, MeasureTotals]
     credits: Credits
+    recommendations: tuple[MerchantRecommendation, ...]  # ascending merchant id
 
 
 def _by_key(rows: list[Mapping[str, MeasureTotals]], p: RuleParams) -> Mapping[str, MeasureTotals]:
@@ -58,6 +72,19 @@ def dataset_measures(dataset: Dataset, p: RuleParams) -> DatasetMeasures:
         merchant_measures(dataset.scope(merchant_id), run.merchant_runs[merchant_id], p)
         for merchant_id in dataset.merchant_ids()
     )
+    reference = packaged_reference()
+    recommendations = tuple(
+        recommend(
+            dataset.scope(m.merchant_id),
+            run.merchant_runs[m.merchant_id],
+            m,
+            run.run_id,
+            reference,
+            p,
+            DEFAULT_RECOMMEND_PARAMS,
+        )
+        for m in merchants
+    )
     return DatasetMeasures(
         run_id=run.run_id,
         data_checksum=dataset.manifest_digest,
@@ -66,6 +93,7 @@ def dataset_measures(dataset: Dataset, p: RuleParams) -> DatasetMeasures:
         by_channel=_by_key([m.by_channel for m in merchants], p),
         by_provider=_by_key([m.by_provider for m in merchants], p),
         credits=sum_credits(m.credits for m in merchants),
+        recommendations=recommendations,
     )
 
 
@@ -378,6 +406,8 @@ def figures_markdown(m: DatasetMeasures, p: RuleParams) -> str:
                     "low volume",
                 ),
                 ("Ageing buckets", f"{', '.join(buckets)} days"),
+                ("Recommendation version", RECOMMEND_VERSION),
+                ("VPBank reference digest", packaged_reference().digest),
             ),
         ),
         "",
@@ -400,8 +430,63 @@ def figures_markdown(m: DatasetMeasures, p: RuleParams) -> str:
         "## 8. Credits (merchant level)",
         "",
         *_table((*scope_columns, *_CREDIT_COLUMNS), credit_rows),
+        "",
+        "## 9. Channel recommendation (rules only)",
+        "",
+        *_table((*scope_columns, *_RECOMMENDATION_COLUMNS), _recommendation_rows(m)),
     ]
     return "\n".join(lines) + "\n"
+
+
+_KINDS = tuple(VerdictKind)
+_RECOMMENDATION_COLUMNS = ("Verdict", "Rule", *(str(kind) for kind in _KINDS))
+
+
+def _kind_cells(kind: VerdictKind | None, count: int = 1) -> list[str]:
+    return [_n(count if kind is k else 0) for k in _KINDS]
+
+
+def _recommendation_rows(m: DatasetMeasures) -> list[list[str]]:
+    """One row per merchant, then its channels; then the totals and one row per rule. The
+    merchant's counts are its listed channels; its own verdict (a separate account) is shown in
+    the Verdict and Rule columns and counted in the rule's row only."""
+    rows: list[list[str]] = []
+    kind_totals = [0] * len(_KINDS)
+    rule_counts = dict.fromkeys(Rule, 0)
+    for rec in m.recommendations:
+        kinds = [RULE_KIND[v.chosen.rule] for v in rec.verdicts]
+        own = rec.merchant_verdicts[0].chosen.rule if rec.merchant_verdicts else None
+        rows.append(
+            [
+                str(rec.merchant_id),
+                "all",
+                "ALL",
+                "-" if own is None else str(RULE_KIND[own]),
+                "-" if own is None else str(own),
+                *[_n(kinds.count(k)) for k in _KINDS],
+            ]
+        )
+        for v in rec.verdicts:
+            kind = RULE_KIND[v.chosen.rule]
+            rows.append(
+                [
+                    str(rec.merchant_id),
+                    "channel",
+                    v.channel,
+                    str(kind),
+                    str(v.chosen.rule),
+                    *_kind_cells(kind),
+                ]
+            )
+            rule_counts[v.chosen.rule] += 1
+            kind_totals[_KINDS.index(kind)] += 1
+        if own is not None:
+            rule_counts[own] += 1
+    rows.append(["ALL", "all", "ALL", "-", "-", *[_n(n) for n in kind_totals]])
+    for rule, count in rule_counts.items():
+        kind = RULE_KIND[rule]
+        rows.append(["ALL", "rule", str(rule), str(kind), str(rule), *_kind_cells(kind, count)])
+    return rows
 
 
 def rules_markdown(p: RuleParams) -> str:
@@ -413,9 +498,17 @@ def rules_markdown(p: RuleParams) -> str:
         "",
         f"Rules version: `{RULES_VERSION}`",
         "",
+        f"Recommendation version: `{RECOMMEND_VERSION}`",
+        "",
         *_table(
             ("Key", "Value", "Kind", "Source"),
-            ((key, value, kind.name, source) for key, value, kind, source in parameter_rows(p)),
+            (
+                (key, value, kind.name, source)
+                for key, value, kind, source in (
+                    *parameter_rows(p),
+                    *parameter_rows(DEFAULT_RECOMMEND_PARAMS),
+                )
+            ),
         ),
     ]
     return "\n".join(lines) + "\n"

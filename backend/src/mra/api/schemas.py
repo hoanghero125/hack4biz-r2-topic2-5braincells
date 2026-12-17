@@ -246,6 +246,12 @@ class Verdict(StrEnum):
 
 
 class FigureStatus(StrEnum):
+    """What a figure rests on.
+
+    CONTRACT: computed from the merchant's own records and contract rows in the data.
+    PUBLISHED: a figure the bank publishes. ASSUMPTION: neither.
+    """
+
     CONTRACT = "CONTRACT"
     PUBLISHED = "PUBLISHED"
     ASSUMPTION = "ASSUMPTION"
@@ -255,6 +261,84 @@ class VpbankFit(StrEnum):
     DIRECT = "DIRECT"
     SUBSTITUTE = "SUBSTITUTE"
     ADJACENT = "ADJACENT"
+
+
+class AddMethod(StrEnum):
+    PREPAID_AT_CHECKOUT = "PREPAID_AT_CHECKOUT"
+    DYNAMIC_QR_PER_ORDER = "DYNAMIC_QR_PER_ORDER"
+    SEPARATE_BUSINESS_ACCOUNT = "SEPARATE_BUSINESS_ACCOUNT"
+
+
+class VpbankRanking(StrEnum):
+    VPBANK_CHEAPER = "VPBANK_CHEAPER"
+    VPBANK_COSTLIER = "VPBANK_COSTLIER"
+    NOT_DECIDED = "NOT_DECIDED"
+    NOT_RANKED = "NOT_RANKED"
+
+
+class NotRankedReason(StrEnum):
+    NOT_DIRECT = "NOT_DIRECT"
+    NOT_ALL_PRICED = "NOT_ALL_PRICED"
+    RESTS_ON_ASSUMPTION = "RESTS_ON_ASSUMPTION"
+    LOW_VOLUME = "LOW_VOLUME"
+    MONTHLY_FEES_NOT_COMPUTED = "MONTHLY_FEES_NOT_COMPUTED"
+
+
+class CoveredType(StrEnum):
+    VIETQR = "VIETQR"
+    TRANSFER = "TRANSFER"
+    QR_GATEWAY = "QR_GATEWAY"
+    EWALLET = "EWALLET"
+    CARD = "CARD"
+    COD = "COD"
+    ESCROW = "ESCROW"
+    PREPAID_AT_CHECKOUT = "PREPAID_AT_CHECKOUT"
+    DYNAMIC_QR_PER_ORDER = "DYNAMIC_QR_PER_ORDER"
+
+
+class FigureCode(StrEnum):
+    SETTLED_ORDERS = "SETTLED_ORDERS"
+    SHARE_OF_GROSS_SALES = "SHARE_OF_GROSS_SALES"
+    TOTAL_DEDUCTION_RATE = "TOTAL_DEDUCTION_RATE"
+    CONTRACT_FEE_RATE = "CONTRACT_FEE_RATE"
+    ON_TIME_RATE = "ON_TIME_RATE"
+    MEDIAN_DAYS_TO_CASH = "MEDIAN_DAYS_TO_CASH"
+    MONEY_NOT_RIGHT_RATE = "MONEY_NOT_RIGHT_RATE"
+    ATTRIBUTABLE_EXCEPTIONS = "ATTRIBUTABLE_EXCEPTIONS"
+    OPEN_OWED = "OPEN_OWED"
+    OPEN_HELD = "OPEN_HELD"
+    COD_SHARE = "COD_SHARE"
+    COD_SAMPLE = "COD_SAMPLE"
+    COD_PAID_LATE = "COD_PAID_LATE"
+    COD_UNREMITTED = "COD_UNREMITTED"
+    COD_OWED = "COD_OWED"
+    COD_PRICED = "COD_PRICED"
+    COD_NOT_PRICED = "COD_NOT_PRICED"
+    CURRENT_CONTRACT_COST = "CURRENT_CONTRACT_COST"
+    ALTERNATIVE_CONTRACT_COST = "ALTERNATIVE_CONTRACT_COST"
+    FEE_CHANGE = "FEE_CHANGE"
+    ALTERNATIVE_SETTLED_ORDERS = "ALTERNATIVE_SETTLED_ORDERS"
+    SLA_CURRENT = "SLA_CURRENT"
+    SLA_ALTERNATIVE = "SLA_ALTERNATIVE"
+    ALTERNATIVE_EXCEPTIONS = "ALTERNATIVE_EXCEPTIONS"
+    UNAPPLIED_ORDERS = "UNAPPLIED_ORDERS"
+    SHORT_ORDERS = "SHORT_ORDERS"
+    REFERENCE_AMOUNT = "REFERENCE_AMOUNT"
+    BUYER_ACCEPTANCE = "BUYER_ACCEPTANCE"
+    OWNER_TOPUPS = "OWNER_TOPUPS"
+    OTHER_UNEXPLAINED_CREDITS = "OTHER_UNEXPLAINED_CREDITS"
+    TOP_CHOICE_COST = "TOP_CHOICE_COST"
+    VPBANK_RATE = "VPBANK_RATE"
+    VPBANK_PER_TRANSACTION_FEE = "VPBANK_PER_TRANSACTION_FEE"
+    VPBANK_MONTHLY_FEE_TERM = "VPBANK_MONTHLY_FEE_TERM"
+    VPBANK_FEES = "VPBANK_FEES"
+    VPBANK_MONTHLY_FEES = "VPBANK_MONTHLY_FEES"
+    VPBANK_DIFFERENCE = "VPBANK_DIFFERENCE"
+    VPBANK_NOT_PRICED = "VPBANK_NOT_PRICED"
+    CONTRACT_SETTLEMENT_DAYS = "CONTRACT_SETTLEMENT_DAYS"
+    VPBANK_SETTLEMENT_TIME = "VPBANK_SETTLEMENT_TIME"
+    VPBANK_RECONCILIATION_DATA = "VPBANK_RECONCILIATION_DATA"
+    VPBANK_ELIGIBILITY = "VPBANK_ELIGIBILITY"
 
 
 class RecommendationSource(StrEnum):
@@ -866,6 +950,27 @@ class MeasureSheet(ApiModel):
     credits: CreditSummary
 
 
+class Ratio(ApiModel):
+    """A rate as two integers; it is compared by cross-multiplication, never by a float."""
+
+    numerator: int
+    denominator: int
+
+
+class ProviderFacts(ApiModel):
+    """What the rules know of one provider on a channel."""
+
+    provider: str
+    method: str | None
+    measures: MeasureRow | None
+    provider_settled_orders: int
+    provider_low_volume: bool
+    attributable_exceptions: int
+    attributable_owed_vnd: int
+    counterparty_risk: bool
+    orders_per_payout: Ratio | None
+
+
 class Figure(ApiModel):
     """A figure with the status that says what it rests on."""
 
@@ -874,6 +979,28 @@ class Figure(ApiModel):
     value_bps: int | None
     status: FigureStatus
     source: str | None
+    code: FigureCode | None = None
+    caption: BilingualText | None = None
+    value_vnd_high: int | None = None
+    value_bps_high: int | None = None
+    value_count: int | None = None
+    value_business_days: int | None = None
+    value_days: str | None = None
+    ratio: Ratio | None = None
+    labels: list[LabelCode] = []
+    excludes_vat: bool = False
+    term_id: str | None = None
+    product_text: str | None = None
+    source_url: str | None = None
+    effective_date: date | None = None
+    retrieved_on: date | None = None
+    priced_on: list[str] = Field(
+        default=[],
+        description=(
+            "Providers whose contract rows priced this cost; set on a block's top-choice and "
+            "current costs."
+        ),
+    )
 
 
 class VpbankBlock(ApiModel):
@@ -881,6 +1008,10 @@ class VpbankBlock(ApiModel):
     fit: VpbankFit
     comparison: list[Figure]
     better_if: str | None
+    covers: CoveredType | None = None
+    ranking: VpbankRanking = VpbankRanking.NOT_RANKED
+    not_ranked_reasons: list[NotRankedReason] = []
+    better_if_text: BilingualText | None = None
 
 
 class ChannelVerdict(ApiModel):
@@ -891,6 +1022,12 @@ class ChannelVerdict(ApiModel):
     summary: str
     evidence: list[Figure]
     vpbank: VpbankBlock | None
+    reason: BilingualText | None = None
+    alternative_provider: str | None = None
+    moved_providers: list[str] = []
+    add_method: AddMethod | None = None
+    providers: list[ProviderFacts] = []
+    vpbank_blocks: list[VpbankBlock] = []
 
 
 class Recommendation(ApiModel):
@@ -899,6 +1036,7 @@ class Recommendation(ApiModel):
     input_hash: str
     generated_at: AwareDatetime
     verdicts: list[ChannelVerdict]
+    merchant_verdicts: list[ChannelVerdict] = []
 
 
 # --- Consents and audit ------------------------------------------------------------------------
