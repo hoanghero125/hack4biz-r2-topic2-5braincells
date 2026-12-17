@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/bank", tags=["bank"])
     responses=error_responses(401, 403, 404, 422),
 )
 def get_merchant_summary(ctx: BankMerchantDep) -> BankMerchantSummary:
-    """The merchant's own figures; no recommendation is computed from the data in this version."""
+    """The merchant's own figures and, in engine mode, its rules-only recommendation."""
     engine = ctx.engine
     if engine is not None:
         assert ctx.consent is not None  # the access check read it, and it is a grant
@@ -27,7 +27,11 @@ def get_merchant_summary(ctx: BankMerchantDep) -> BankMerchantSummary:
             merchant=merchant_ref(engine.scope).model_copy(update={"shared_with_bank": True}),
             consent=assembly.consent_of(ctx.consent),
             totals=totals_of(ctx.merchant_id, engine.measures, PARAMS),
-            recommendation=None,
+            recommendation=(
+                engine.recommendation.model_copy(update={"merchant_verdicts": []})
+                if engine.recommendation is not None
+                else None
+            ),
         )
     assert ctx.sample is not None
     sample = ctx.sample

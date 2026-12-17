@@ -519,11 +519,60 @@ def test_ac15_no_secret_in_the_tracked_files() -> None:
     assert secret_hits(ROOT, tracked_files(ROOT)) == []
 
 
+# The product's own reference tables, the only csv files kept under `backend/` besides the invented
+# mini data set. They are not data of the organisers or of any merchant: `vpbank_terms.csv` is the
+# fees VPBank publishes, each row with its source, written by the team (the same table as
+# `docs/business/vpbank-terms.csv`; `test_ac_vpbank.py`:
+# `test_ac19_the_packaged_terms_file_is_byte_identical_to_the_documents_copy` requires the two
+# copies to be byte-identical), and `vpbank_service_map.csv` maps transaction types to services.
+ALLOWED_REFERENCE_FILES = frozenset(
+    {
+        "src/mra/reference/vpbank_terms.csv",
+        "src/mra/reference/vpbank_service_map.csv",
+    }
+)
+MINI_RELATIVE = ("tests", "fixtures", "mini")
+
+
+def data_files_under(backend: Path) -> list[str]:
+    """The csv files under `backend` that are neither the invented mini data set nor one of the two
+    reference tables, as paths relative to it. Only the parts relative to `backend` are judged, so
+    a folder such as `.venv` inside it is skipped and the place of the checkout does not matter."""
+    found = []
+    for path in sorted(backend.rglob("*.csv")):
+        relative = path.relative_to(backend)
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        if relative.parts[:3] == MINI_RELATIVE:
+            continue
+        if relative.as_posix() in ALLOWED_REFERENCE_FILES:
+            continue
+        found.append(relative.as_posix())
+    return found
+
+
 def test_ac15_no_data_file_is_kept_under_backend_except_the_invented_mini_data_set() -> None:
-    mini = BACKEND / "tests" / "fixtures" / "mini"
-    csvs = [
-        p
-        for p in BACKEND.rglob("*.csv")
-        if not any(x.startswith(".") for x in p.parts) and mini not in p.parents
-    ]
-    assert csvs == []
+    assert data_files_under(BACKEND) == []
+
+
+def test_ac15_the_two_reference_tables_are_where_the_allow_list_says() -> None:
+    for name in ALLOWED_REFERENCE_FILES:
+        assert (BACKEND / name).is_file(), name
+
+
+def test_ac15_a_checkout_under_a_dot_folder_does_not_hide_a_data_file(tmp_path: Path) -> None:
+    backend = tmp_path / ".claude" / "worktrees" / "x" / "backend"
+    plant(backend, "src/mra/reference/other.csv", "a,b\n1,2\n")
+    plant(backend, "src/mra/reference/vpbank_terms.csv", "a,b\n")
+    plant(backend, "tests/fixtures/mini/data/orders.csv", "a,b\n")
+    plant(backend, ".venv/lib/site/data.csv", "a,b\n")
+    plant(backend, "data/orders.csv", "a,b\n")
+    assert data_files_under(backend) == ["data/orders.csv", "src/mra/reference/other.csv"]
+
+
+def test_ac15_a_third_csv_beside_the_reference_tables_is_caught(tmp_path: Path) -> None:
+    for name in ALLOWED_REFERENCE_FILES:
+        plant(tmp_path, name, "a,b\n")
+    assert data_files_under(tmp_path) == []
+    plant(tmp_path, "src/mra/reference/merchants.csv", "a,b\n")
+    assert data_files_under(tmp_path) == ["src/mra/reference/merchants.csv"]

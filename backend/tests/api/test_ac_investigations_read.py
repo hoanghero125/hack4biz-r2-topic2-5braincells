@@ -628,6 +628,7 @@ REAL_WITH_DATA = {
     "investigations",
     "overview",
     "measures",
+    "recommendation",
     "bankSummary",
 }
 

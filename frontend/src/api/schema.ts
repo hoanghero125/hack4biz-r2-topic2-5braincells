@@ -313,7 +313,7 @@ export interface paths {
         put?: never;
         /**
          * Regenerate Recommendation
-         * @description No recommendation is computed or stored in this version.
+         * @description The rules-only recommendation is computed once from the loaded data and not stored, so there is nothing to regenerate.
          */
         post: operations["regenerate_recommendation_api_merchants__merchantId__recommendation_regenerate_post"];
         delete?: never;
@@ -372,7 +372,7 @@ export interface paths {
         };
         /**
          * Get Merchant Summary
-         * @description The merchant's own figures; no recommendation is computed from the data in this version.
+         * @description The merchant's own figures and, in engine mode, its rules-only recommendation.
          */
         get: operations["get_merchant_summary_api_bank_merchants__merchantId__summary_get"];
         put?: never;
@@ -434,6 +434,11 @@ export interface components {
          * @enum {string}
          */
         ActorKind: "USER" | "AGENT" | "SYSTEM";
+        /**
+         * AddMethod
+         * @enum {string}
+         */
+        AddMethod: "PREPAID_AT_CHECKOUT" | "DYNAMIC_QR_PER_ORDER" | "SEPARATE_BUSINESS_ACCOUNT";
         /** AgeingBucket */
         AgeingBucket: {
             /** Fromdays */
@@ -601,6 +606,25 @@ export interface components {
             /** Evidence */
             evidence: components["schemas"]["Figure"][];
             vpbank: components["schemas"]["VpbankBlock"] | null;
+            reason?: components["schemas"]["BilingualText"] | null;
+            /** Alternativeprovider */
+            alternativeProvider?: string | null;
+            /**
+             * Movedproviders
+             * @default []
+             */
+            movedProviders: string[];
+            addMethod?: components["schemas"]["AddMethod"] | null;
+            /**
+             * Providers
+             * @default []
+             */
+            providers: components["schemas"]["ProviderFacts"][];
+            /**
+             * Vpbankblocks
+             * @default []
+             */
+            vpbankBlocks: components["schemas"]["VpbankBlock"][];
         };
         /**
          * CheckResult
@@ -676,6 +700,11 @@ export interface components {
          * @enum {string}
          */
         ConsentStatus: "GRANTED" | "WITHDRAWN" | "NOT_ASKED";
+        /**
+         * CoveredType
+         * @enum {string}
+         */
+        CoveredType: "VIETQR" | "TRANSFER" | "QR_GATEWAY" | "EWALLET" | "CARD" | "COD" | "ESCROW" | "PREPAID_AT_CHECKOUT" | "DYNAMIC_QR_PER_ORDER";
         /**
          * CreditSummary
          * @description Credits at merchant level; they cannot be assigned to a channel.
@@ -889,9 +918,57 @@ export interface components {
             status: components["schemas"]["FigureStatus"];
             /** Source */
             source: string | null;
+            code?: components["schemas"]["FigureCode"] | null;
+            caption?: components["schemas"]["BilingualText"] | null;
+            /** Valuevndhigh */
+            valueVndHigh?: number | null;
+            /** Valuebpshigh */
+            valueBpsHigh?: number | null;
+            /** Valuecount */
+            valueCount?: number | null;
+            /** Valuebusinessdays */
+            valueBusinessDays?: number | null;
+            /** Valuedays */
+            valueDays?: string | null;
+            ratio?: components["schemas"]["Ratio"] | null;
+            /**
+             * Labels
+             * @default []
+             */
+            labels: components["schemas"]["LabelCode"][];
+            /**
+             * Excludesvat
+             * @default false
+             */
+            excludesVat: boolean;
+            /** Termid */
+            termId?: string | null;
+            /** Producttext */
+            productText?: string | null;
+            /** Sourceurl */
+            sourceUrl?: string | null;
+            /** Effectivedate */
+            effectiveDate?: string | null;
+            /** Retrievedon */
+            retrievedOn?: string | null;
+            /**
+             * Pricedon
+             * @description Providers whose contract rows priced this cost; set on a block's top-choice and current costs.
+             * @default []
+             */
+            pricedOn: string[];
         };
         /**
+         * FigureCode
+         * @enum {string}
+         */
+        FigureCode: "SETTLED_ORDERS" | "SHARE_OF_GROSS_SALES" | "TOTAL_DEDUCTION_RATE" | "CONTRACT_FEE_RATE" | "ON_TIME_RATE" | "MEDIAN_DAYS_TO_CASH" | "MONEY_NOT_RIGHT_RATE" | "ATTRIBUTABLE_EXCEPTIONS" | "OPEN_OWED" | "OPEN_HELD" | "COD_SHARE" | "COD_SAMPLE" | "COD_PAID_LATE" | "COD_UNREMITTED" | "COD_OWED" | "COD_PRICED" | "COD_NOT_PRICED" | "CURRENT_CONTRACT_COST" | "ALTERNATIVE_CONTRACT_COST" | "FEE_CHANGE" | "ALTERNATIVE_SETTLED_ORDERS" | "SLA_CURRENT" | "SLA_ALTERNATIVE" | "ALTERNATIVE_EXCEPTIONS" | "UNAPPLIED_ORDERS" | "SHORT_ORDERS" | "REFERENCE_AMOUNT" | "BUYER_ACCEPTANCE" | "OWNER_TOPUPS" | "OTHER_UNEXPLAINED_CREDITS" | "TOP_CHOICE_COST" | "VPBANK_RATE" | "VPBANK_PER_TRANSACTION_FEE" | "VPBANK_MONTHLY_FEE_TERM" | "VPBANK_FEES" | "VPBANK_MONTHLY_FEES" | "VPBANK_DIFFERENCE" | "VPBANK_NOT_PRICED" | "CONTRACT_SETTLEMENT_DAYS" | "VPBANK_SETTLEMENT_TIME" | "VPBANK_RECONCILIATION_DATA" | "VPBANK_ELIGIBILITY";
+        /**
          * FigureStatus
+         * @description What a figure rests on.
+         *
+         *     CONTRACT: computed from the merchant's own records and contract rows in the data.
+         *     PUBLISHED: a figure the bank publishes. ASSUMPTION: neither.
          * @enum {string}
          */
         FigureStatus: "CONTRACT" | "PUBLISHED" | "ASSUMPTION";
@@ -1243,6 +1320,11 @@ export interface components {
          * @enum {string}
          */
         NoRecheckReason: "AWAITING_DELIVERY";
+        /**
+         * NotRankedReason
+         * @enum {string}
+         */
+        NotRankedReason: "NOT_DIRECT" | "NOT_ALL_PRICED" | "RESTS_ON_ASSUMPTION" | "LOW_VOLUME" | "MONTHLY_FEES_NOT_COMPUTED";
         /** OrderDetail */
         OrderDetail: {
             /** Orderid */
@@ -1480,6 +1562,28 @@ export interface components {
          */
         ProposalState: "NEEDS_DETERMINATION" | "PROPOSED" | "AWAITING_SECOND" | "APPROVED" | "REJECTED" | "SUPERSEDED" | "DEFERRED" | "EXPORTED";
         /**
+         * ProviderFacts
+         * @description What the rules know of one provider on a channel.
+         */
+        ProviderFacts: {
+            /** Provider */
+            provider: string;
+            /** Method */
+            method: string | null;
+            measures: components["schemas"]["MeasureRow"] | null;
+            /** Providersettledorders */
+            providerSettledOrders: number;
+            /** Providerlowvolume */
+            providerLowVolume: boolean;
+            /** Attributableexceptions */
+            attributableExceptions: number;
+            /** Attributableowedvnd */
+            attributableOwedVnd: number;
+            /** Counterpartyrisk */
+            counterpartyRisk: boolean;
+            ordersPerPayout: components["schemas"]["Ratio"] | null;
+        };
+        /**
          * Rate
          * @description A rate with the counts it rests on; `bps` is null when the denominator is 0.
          */
@@ -1494,6 +1598,16 @@ export interface components {
             bps: number | null;
             /** Lowvolume */
             lowVolume: boolean;
+        };
+        /**
+         * Ratio
+         * @description A rate as two integers; it is compared by cross-multiplication, never by a float.
+         */
+        Ratio: {
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
         };
         /**
          * RecipientKind
@@ -1514,6 +1628,11 @@ export interface components {
             generatedAt: string;
             /** Verdicts */
             verdicts: components["schemas"]["ChannelVerdict"][];
+            /**
+             * Merchantverdicts
+             * @default []
+             */
+            merchantVerdicts: components["schemas"]["ChannelVerdict"][];
         };
         /**
          * RecommendationSource
@@ -1702,12 +1821,26 @@ export interface components {
             comparison: components["schemas"]["Figure"][];
             /** Betterif */
             betterIf: string | null;
+            covers?: components["schemas"]["CoveredType"] | null;
+            /** @default NOT_RANKED */
+            ranking: components["schemas"]["VpbankRanking"];
+            /**
+             * Notrankedreasons
+             * @default []
+             */
+            notRankedReasons: components["schemas"]["NotRankedReason"][];
+            betterIfText?: components["schemas"]["BilingualText"] | null;
         };
         /**
          * VpbankFit
          * @enum {string}
          */
         VpbankFit: "DIRECT" | "SUBSTITUTE" | "ADJACENT";
+        /**
+         * VpbankRanking
+         * @enum {string}
+         */
+        VpbankRanking: "VPBANK_CHEAPER" | "VPBANK_COSTLIER" | "NOT_DECIDED" | "NOT_RANKED";
         /**
          * Waiting
          * @description What a wait still owes: the amount due, the date to look again, or why there is none.
@@ -2619,15 +2752,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

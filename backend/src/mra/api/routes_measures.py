@@ -31,10 +31,13 @@ def get_measures(
 @router.get(
     "/recommendation",
     response_model=Recommendation,
-    responses=error_responses(401, 403, 422, 501),
+    responses=error_responses(401, 403, 422),
 )
 def get_recommendation(ctx: MerchantDep) -> Recommendation:
-    return ctx.sample_or_not_available().recommendation
+    if ctx.engine is not None:
+        return ctx.engine.recommendation
+    assert ctx.sample is not None
+    return ctx.sample.recommendation
 
 
 @router.post(
@@ -44,5 +47,5 @@ def get_recommendation(ctx: MerchantDep) -> Recommendation:
     responses=error_responses(401, 403, 422, 501),
 )
 def regenerate_recommendation(ctx: MerchantDep) -> Recommendation:
-    """No recommendation is computed or stored in this version."""
+    """The rules-only recommendation is computed once from the loaded data and not stored, so there is nothing to regenerate."""  # noqa: E501
     raise not_available()

@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from mra.api import assembly
+from mra.api.recommendation_assembly import recommendation_of
 from mra.api.schemas import (
     BusinessType,
     DemoUser,
@@ -11,18 +12,21 @@ from mra.api.schemas import (
     MerchantRef,
     OrderDetail,
     OrderSummary,
+    Recommendation,
     UserRole,
 )
 from mra.core.calendar import local_time
 from mra.core.forecast import Forecast
 from mra.core.loader import Dataset
 from mra.core.measures import MerchantMeasures, merchant_measures
-from mra.core.params import DEFAULT_PARAMS
+from mra.core.params import DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS
 from mra.core.pipeline import MerchantRun, run_merchant
 from mra.core.queue import PolicyDecision, QueueEntry, queue_entries
+from mra.core.recommend import fact_sheet, recommend
 from mra.core.records import OrderId
 from mra.core.scope import MerchantScope
 from mra.core.sizing import OrderAssessment
+from mra.core.vpbank import packaged_reference
 from mra.proposals import decisions_of
 
 PACKAGE_COMPANY = "company"  # business_type value of a company in the package
@@ -48,6 +52,7 @@ class EngineMerchant:
     entries: tuple[QueueEntry, ...]
     view: EngineView
     measures: MerchantMeasures
+    recommendation: Recommendation
 
 
 def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
@@ -55,6 +60,9 @@ def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
     package and rules the run belongs to; a proposal's snapshot carries it."""
     run = run_merchant(scope, DEFAULT_PARAMS)
     decisions = decisions_of(run, DEFAULT_PARAMS)
+    measures = merchant_measures(scope, run, DEFAULT_PARAMS)
+    reference = packaged_reference()
+    sheet = fact_sheet(scope, run, measures, DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS)
     return EngineMerchant(
         scope=scope,
         run=run,
@@ -62,7 +70,14 @@ def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
         decisions=decisions,
         entries=queue_entries(run, decisions, DEFAULT_PARAMS),
         view=build_view(scope, run),
-        measures=merchant_measures(scope, run, DEFAULT_PARAMS),
+        measures=measures,
+        recommendation=recommendation_of(
+            recommend(
+                scope, run, measures, run_id, reference, DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS
+            ),
+            sheet.channels,
+            DEFAULT_PARAMS,
+        ),
     )
 
 
