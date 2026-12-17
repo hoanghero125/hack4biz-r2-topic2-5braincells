@@ -20,7 +20,7 @@ from mra.guard.checker import Agreement, Disposition, Rule, RuleOutcome
 from mra.workflow import CaseShown, InvestigationStatus, ProposalSource
 
 TABLES = ("investigations", "investigation_cases", "investigation_case_runs")
-_ONE_MILLISECOND = timedelta(milliseconds=1)
+_ONE_MICROSECOND = timedelta(microseconds=1)
 
 
 class StoreUnreadable(Exception):
@@ -49,8 +49,8 @@ def _connect(path: Path) -> sqlite3.Connection:
     return connection
 
 
-def _duration_ms(started: str, completed: str) -> int:
-    return (datetime.fromisoformat(completed) - datetime.fromisoformat(started)) // _ONE_MILLISECOND
+def _duration_us(started: str, completed: str) -> int:
+    return (datetime.fromisoformat(completed) - datetime.fromisoformat(started)) // _ONE_MICROSECOND
 
 
 def _run(row: sqlite3.Row) -> RunFacts:
@@ -71,11 +71,12 @@ def _run(row: sqlite3.Row) -> RunFacts:
         cache_write_tokens=row["cache_write_tokens"],
         cache_read_tokens=row["cache_read_tokens"],
         cost_microcents=row["cost_microcents"],
-        duration_ms=_duration_ms(row["started_at"], row["completed_at"]),
+        duration_us=_duration_us(row["started_at"], row["completed_at"]),
         run_key=(row["merchant_id"], row["investigation_id"], row["attempt"]),
         disposition=Disposition(row["disposition"]),
         outcomes={Rule(rule): RuleOutcome(outcome) for rule, outcome in outcomes.items()},
         text_replaced=bool(row["text_replaced"]),
+        agreement=Agreement(row["run_agreement"]),
     )
 
 
@@ -99,7 +100,8 @@ def read_store(path: Path, run_id: str) -> StoreRead:
         )
         runs: dict[str, list[RunFacts]] = {}
         for row in connection.execute(
-            "SELECT r.case_id, r.disposition, r.outcomes, r.text_replaced, i.merchant_id,"
+            "SELECT r.case_id, r.disposition, r.outcomes, r.text_replaced,"
+            " r.agreement AS run_agreement, i.merchant_id,"
             " i.investigation_id, i.attempt, i.source, i.status, i.failure_class, i.tier,"
             " i.model_asked, i.model_served, i.effort, i.prompt_version, i.input_tokens,"
             " i.output_tokens, i.cache_write_tokens, i.cache_read_tokens, i.cost_microcents,"

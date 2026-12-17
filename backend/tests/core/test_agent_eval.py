@@ -55,7 +55,7 @@ from mra.agent_eval import (
     compute,
     format_cell,
     microcents_text,
-    millis_text,
+    micros_text,
     percent_text,
     rate_text,
     refusal,
@@ -275,14 +275,80 @@ def test_the_headline_agreement_names_its_denominator_and_carries_the_interval(
     # 6 agree of 6 answers (0043, 0046, 0048, 0049, 0050, 0051); 6 of the 8 stored cases (0052 and
     # 0053 have no answer). Wilson, z = 1.96, worked out apart from the code: 6 of 6 is
     # 6 / (6 + 3.8416) = 0.60966 to 1; 6 of 8 is 0.40927 to 0.92852; basis points, half up
-    assert rows[0] == {
-        "label": "Cases with an answer",
+    # The first row is the routine tier's first answer of each case, before any second run. The
+    # first runs of the stored cases agree in 0043, 0046 (rejected by the checker but agreeing),
+    # 0048, 0050 and 0051: 5 of 5, and 0049, 0052 and 0053 failed (no answer). Wilson for 5 of 5
+    # is 5 / (5 + 3.8416) = 0.56551 to 1, in basis points 5655.
+    assert rows[0]["label"].startswith("Routine tier, first answer")
+    assert (rows[0]["rate"], rows[0]["low"], rows[0]["high"]) == (rate(5, 5), 5655, 10_000)
+    assert rows[1] == {
+        "label": "Latest answer, cases with an answer",
         "rate": rate(6, 6),
         "low": 6097,
         "high": 10_000,
     }
-    assert rows[1]["label"].startswith("All stored cases")
-    assert (rows[1]["rate"], rows[1]["low"], rows[1]["high"]) == (rate(6, 8), 4093, 9285)
+    assert rows[2]["label"].startswith("Latest answer, all stored cases")
+    assert (rows[2]["rate"], rows[2]["low"], rows[2]["high"]) == (rate(6, 8), 4093, 9285)
+    # of the 6 agreeing latest answers, 0048 and 0050 are not shown live
+    assert rows[3]["rate"] == rate(2, 6) and rows[3]["low"] is None and rows[3]["high"] is None
+    assert "table of why a case is not shown live" in rows[3]["label"]
+    assert len(rows) == 4
+    assert "does not fit the schema" in table(scenario, "agreement_headline")["note"]
+
+
+def test_the_routine_first_answers_add_up_to_the_stored_cases(scenario: Scenario) -> None:
+    assert counts(scenario, "routine_first_answers", "label", "cases") == {
+        "AGREE": 5,  # 0043, 0046, 0048, 0050, 0051
+        "PARTIAL": 0,
+        "DISAGREE": 0,
+        "NO_OPINION": 0,
+        "No answer: BAD_SCHEMA": 2,  # 0049, 0053
+        "No answer: WRONG_ORDER": 1,  # 0052
+        "TOTAL": 8,
+    }
+    shares = {r["label"]: r["share"] for r in table(scenario, "routine_first_answers")["rows"]}
+    assert shares["AGREE"] == rate(5, 8)
+
+
+def test_the_first_answer_counts_disagreement_and_no_opinion_before_the_second_run() -> None:
+    exceptions = {("M", f"O{n}"): CoreView("A", "LOSS") for n in range(1, 7)}
+
+    def routine(agreement: Agreement) -> RunFacts:
+        return _run_facts(agreement=agreement)
+
+    def upper() -> RunFacts:
+        return _run_facts(tier=Tier.UPPER, agreement=Agreement.AGREE, run_key=("M", "i", 2))
+
+    latest = {
+        ("M", "O1"): _case("O1", Agreement.AGREE, CaseShown.LIVE, routine(Agreement.AGREE)),
+        ("M", "O2"): _case(
+            "O2", Agreement.AGREE, CaseShown.LIVE, routine(Agreement.DISAGREE), upper()
+        ),
+        ("M", "O3"): _case(
+            "O3", Agreement.AGREE, CaseShown.RULES_ONLY, routine(Agreement.NO_OPINION), upper()
+        ),
+        ("M", "O4"): _case(
+            "O4", Agreement.AGREE, CaseShown.LIVE, routine(Agreement.PARTIAL), upper()
+        ),
+        ("M", "O5"): _case("O5", Agreement.AGREE, CaseShown.LIVE, routine(Agreement.AGREE)),
+        ("M", "O6"): _case("O6", Agreement.NOT_RUN, CaseShown.NO_ACTION),
+    }
+    report = compute(EvalInput("r", exceptions, latest, (), REASONS), DEFAULT_PARAMS, AGENT)
+    tables = {t.id: t for t in report.tables}
+    first = {r["label"]: r["cases"] for r in tables["routine_first_answers"].rows}
+    assert first == {
+        "AGREE": 2,
+        "PARTIAL": 1,
+        "DISAGREE": 1,
+        "NO_OPINION": 1,
+        "No routine run": 1,
+    }
+    head = tables["agreement_headline"].rows
+    # first answers: 2 agree of 5 answered; Wilson 2 of 5 (z = 1.96): 0.11762 to 0.76927
+    assert head[0]["rate"] == Rate(2, 5) and (head[0]["low"], head[0]["high"]) == (1176, 7693)
+    # latest answers: all 5 stored answers agree; O3 is the one not shown live
+    assert head[1]["rate"] == Rate(5, 5)
+    assert head[3]["rate"] == Rate(1, 5)
 
 
 def test_the_answers_by_agreement_add_up_to_the_cases_with_an_answer(scenario: Scenario) -> None:
@@ -568,10 +634,16 @@ def test_time_per_run_and_per_case_from_the_stored_times(scenario: Scenario) -> 
     found = table(scenario, "time")
     stat = ("number", "total", "mean", "median", "max")
     assert [tuple(row[key] for key in stat) for row in found["rows"]] == [
-        (8, 8000, 1000, 1000, 1000),
-        (4, 4000, 1000, 1000, 1000),
+        (8, 8_000_000, 1_000_000, 1_000_000, 1_000_000),
+        (4, 4_000_000, 1_000_000, 1_000_000, 1_000_000),
     ]
-    assert tuple(found["total"][key] for key in stat) == (8, 12000, 1500, 1500, 2000)
+    assert tuple(found["total"][key] for key in stat) == (
+        8,
+        12_000_000,
+        1_500_000,
+        1_500_000,
+        2_000_000,
+    )
 
 
 # --- what the two files hold --------------------------------------------------------------------
@@ -803,8 +875,10 @@ def test_wilson_lower_bound_at_one_hundred_percent_is_n_over_n_plus_z_squared(n:
     assert high == 10_000
 
 
-def test_the_real_headline_lower_bound() -> None:
+def test_wilson_interval_of_larger_counts() -> None:
     assert wilson_bps(339, 339, 196) == (9888, 10_000)  # 339 / 342.8416 = 98.8795%
+    assert wilson_bps(367, 367, 196) == (9896, 10_000)  # 367 / 370.8416 = 98.9641%
+    assert wilson_bps(335, 360, 196) == (8995, 9525)  # 0.89950 to 0.95252
 
 
 def test_figures_are_formatted_by_integer_arithmetic() -> None:
@@ -816,8 +890,8 @@ def test_figures_are_formatted_by_integer_arithmetic() -> None:
     assert microcents_text(507_000, AGENT) == "0.005070"
     assert microcents_text(956_340_000_000, AGENT) == "9563.400000"
     assert microcents_text(49, AGENT) == "0.000000" and microcents_text(50, AGENT) == "0.000001"
-    assert millis_text(1500) == "1.50" and millis_text(1004) == "1.00"
-    assert millis_text(1005) == "1.01"
+    assert micros_text(1_500_000) == "1.50" and micros_text(1_004_999) == "1.00"
+    assert micros_text(1_005_000) == "1.01"
     assert format_cell(Column("c", "C", Kind.COUNT), 1234567, AGENT) == "1,234,567"
     assert format_cell(Column("c", "C", Kind.COUNT), None, AGENT) == "-"
 
@@ -849,7 +923,7 @@ def _run_facts(**changes: Any) -> RunFacts:
         "cache_write_tokens": 2,
         "cache_read_tokens": 1,
         "cost_microcents": 100,
-        "duration_ms": 2000,
+        "duration_us": 2_000_000,
         "run_key": ("M", "inv-1", 1),
         "disposition": Disposition.PASS,
         "outcomes": {rule: RuleOutcome.PASSED for rule in Rule},
@@ -1008,3 +1082,45 @@ def test_disagreeing_and_undecided_answers_and_a_failed_routine_run_with_an_uppe
         "NO_OPINION": 1,
         "BAD_SCHEMA": 1,
     }
+
+
+def test_times_keep_the_stored_precision_and_only_the_display_rounds() -> None:
+    exceptions = {("M", "O1"): CoreView("A", "LOSS"), ("M", "O2"): CoreView("A", "LOSS")}
+    latest = {
+        ("M", order): _case(
+            order,
+            Agreement.AGREE,
+            CaseShown.LIVE,
+            _run_facts(duration_us=1_000_400, run_key=("M", order, 1)),
+        )
+        for order in ("O1", "O2")
+    }
+    report = compute(EvalInput("r", exceptions, latest, (), REASONS), DEFAULT_PARAMS, AGENT)
+    found = {t.id: t for t in report.tables}["time"]
+    (routine, _upper) = found.rows
+    assert routine["total"] == 2_000_800  # not 2,000,000: no run is cut to whole milliseconds
+    column = next(c for c in found.columns if c.key == "total")
+    assert format_cell(column, routine["total"], AGENT) == "2.00"
+    assert format_cell(column, 3_001_200 + 4_000, AGENT) == "3.01"
+
+
+def test_the_opening_text_says_what_of_the_design_is_not_in_the_report(scenario: Scenario) -> None:
+    sentence = (
+        "Not in this report (architecture 4.10): the 100 control orders, the model comparison and"
+        " the routed result, repeated runs, the oracle and null-agent wiring checks, the"
+        " hand-verified cases, the separate metrics other than those below, and the commit in the"
+        " stamp."
+    )
+    assert re.sub(r"\s+", " ", scenario.markdown).count(sentence) == 1
+    assert scenario.document["about"].count(sentence) == 1
+
+
+def test_an_edited_total_of_any_summed_column_is_refused(scenario: Scenario) -> None:
+    good = json.dumps(scenario.document)
+    ids = [t["id"] for t in scenario.document["tables"]]
+    cause = ids.index("agreement_by_cause")
+    for column in ("exceptions", "not_stored", "no_answer", "answered", "agree", "no_opinion"):
+        tampered = json.loads(good)
+        tampered["tables"][cause]["total"][column] += 1
+        with pytest.raises(EvalError):
+            report_from_json(json.dumps(tampered))

@@ -32,10 +32,13 @@ JSON_NAME = "agent-eval.json"
 BPS_PER_UNIT = 10_000
 USD_DECIMALS = 6  # decimals shown for dollars: a routine run costs a few thousandths
 SECOND_DECIMALS = 2  # decimals shown for seconds
-MILLIS_PER_SECOND = 1_000
+MICROS_PER_SECOND = 1_000_000  # the stored times keep microseconds; only the display rounds
 WILSON_PRECISION = 60  # digits of the decimal context the interval is computed in
 SEPARATOR = " + "
 NOT_RECORDED = "not recorded"
+NO_ANSWER_PREFIX = "No answer: "
+NO_ROUTINE_RUN = "No routine run"
+NOT_SCORED = "Run not scored"
 
 MEANING = (
     "This report measures the investigating agent against the rule engine, from the runs stored by"
@@ -44,7 +47,11 @@ MEANING = (
     " agreement with the rule engine, not accuracy against an outside truth. Runs that failed (a"
     " timeout, a refusal, an answer that does not fit the schema) are reported apart in their own"
     " tables and are never counted as a wrong answer. Each exception order is counted once, by its"
-    " latest stored case; earlier attempts are counted separately. A rate is shown as a count over"
+    " latest stored case; earlier attempts are counted separately. Not in this report"
+    " (architecture 4.10): the 100 control orders, the model comparison and the routed result,"
+    " repeated runs, the oracle and null-agent wiring checks, the hand-verified cases, the"
+    " separate metrics other than those below, and the commit in the stamp. A rate is shown as a"
+    " count over"
     " a total and a percentage with two decimals. The interval is the Wilson score interval; where"
     " the rate is 100% its lower bound is the figure to read. A group of few cases is marked"
     " low volume or indicative."
@@ -84,11 +91,12 @@ class RunFacts:
     cache_write_tokens: int
     cache_read_tokens: int
     cost_microcents: int
-    duration_ms: int
+    duration_us: int  # microseconds, as stored
     run_key: tuple[str, str, int]  # merchant, investigation id, attempt: a stored run, once
     disposition: Disposition
     outcomes: Mapping[Rule, RuleOutcome]
     text_replaced: bool
+    agreement: Agreement = Agreement.NOT_RUN  # of this run's answer alone
 
     @property
     def is_live(self) -> bool:
@@ -134,7 +142,7 @@ class Kind(StrEnum):
     RATE = "rate"  # a Rate: count over total
     BPS = "bps"  # basis points
     MICROCENTS = "microcents"
-    MILLIS = "millis"
+    MICROS = "micros"  # a time, in whole microseconds, shown as seconds
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,10 +240,11 @@ def microcents_text(value: int, agent: AgentParams) -> str:
     return decimal_text((2 * value * scale + per_dollar) // (2 * per_dollar), USD_DECIMALS)
 
 
-def millis_text(value: int) -> str:
+def micros_text(value: int) -> str:
+    """Whole microseconds as seconds, half up, to `SECOND_DECIMALS` decimals."""
     scale = 10**SECOND_DECIMALS
     return decimal_text(
-        (2 * value * scale + MILLIS_PER_SECOND) // (2 * MILLIS_PER_SECOND), SECOND_DECIMALS
+        (2 * value * scale + MICROS_PER_SECOND) // (2 * MICROS_PER_SECOND), SECOND_DECIMALS
     )
 
 
@@ -255,7 +264,7 @@ def format_cell(column: Column, value: Cell, agent: AgentParams) -> str:
         return percent_text(value)
     if column.kind is Kind.MICROCENTS:
         return microcents_text(value, agent)
-    return millis_text(value)
+    return micros_text(value)
 
 
 def wilson_bps(successes: int, trials: int, z_hundredths: int) -> tuple[int, int] | None:
@@ -393,7 +402,16 @@ def _by_core_group(
         ),
         tuple(rows),
         total,
-        ("exceptions", "not_stored", "no_answer", "answered", "agree", "partial", "disagree"),
+        (
+            "exceptions",
+            "not_stored",
+            "no_answer",
+            "answered",
+            "agree",
+            "partial",
+            "disagree",
+            "no_opinion",
+        ),
     )
 
 
@@ -604,10 +622,33 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
     answered = [case for case in case_list if case.agreement in _ANSWERED]
     agree = sum(case.agreement is Agreement.AGREE for case in answered)
     z = agent.eval_interval_z_hundredths.value
+    # the routine tier's first answer of each case, before any second run
+    first_by_agreement: Counter[str] = Counter()
+    for case in case_list:
+        first = next((run for run in case.live if run.tier is Tier.ROUTINE), None)
+        if first is None:
+            first_by_agreement[NO_ROUTINE_RUN] += 1
+        elif first.agreement in _ANSWERED:
+            first_by_agreement[first.agreement.value] += 1
+        elif first.status is InvestigationStatus.FAILED:
+            failure = first.failure_class.value if first.failure_class else NOT_RECORDED
+            first_by_agreement[f"{NO_ANSWER_PREFIX}{failure}"] += 1
+        else:
+            first_by_agreement[NOT_SCORED] += 1
+    first_answered = sum(first_by_agreement[kind.value] for kind in _ANSWERED)
+    first_agree = first_by_agreement[Agreement.AGREE.value]
+    agree_not_live = sum(
+        case.agreement is Agreement.AGREE and case.shown is not CaseShown.LIVE for case in answered
+    )
     headline_rows: list[dict[str, Cell]] = []
     for label, successes, trials in (
-        ("Cases with an answer", agree, len(answered)),
-        ("All stored cases (a case with no answer does not agree)", agree, stored),
+        (
+            "Routine tier, first answer of each case (before any second run; failed runs apart)",
+            first_agree,
+            first_answered,
+        ),
+        ("Latest answer, cases with an answer", agree, len(answered)),
+        ("Latest answer, all stored cases (a case with no answer does not agree)", agree, stored),
     ):
         bounds = wilson_bps(successes, trials, z)
         headline_rows.append(
@@ -618,13 +659,26 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
                 "high": None if bounds is None else bounds[1],
             }
         )
+    headline_rows.append(
+        {
+            "label": "Agreeing latest answers not shown live (see the table of why a case is not"
+            " shown live)",
+            "rate": Rate(agree_not_live, agree),
+            "low": None,
+            "high": None,
+        }
+    )
     tables.append(
         Table(
             "agreement_headline",
             section,
             "Agreement of the answer's primary cause with the rule engine's",
             "The denominator is stated in each row. The interval is the 95% Wilson score interval"
-            f" (z = {z // 100}.{z % 100:02d}).",
+            f" (z = {z // 100}.{z % 100:02d}). The upper tier runs again when the routine answer"
+            " disagrees with the rule engine, has no opinion, is rejected by the checker or does"
+            " not fit the schema, so the latest answer includes that second run; the first row is"
+            " the routine tier's answer before it. The last row counts the agreeing latest answers"
+            " that are not shown live.",
             (
                 text("label", "Denominator"),
                 Column("rate", "Agreeing cases", Kind.RATE),
@@ -632,6 +686,35 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
                 Column("high", "Interval, upper bound", Kind.BPS),
             ),
             tuple(headline_rows),
+        )
+    )
+    first_keys = [
+        *(kind.value for kind in _ANSWERED),
+        *sorted(key for key in first_by_agreement if key.startswith(NO_ANSWER_PREFIX)),
+        *(key for key in (NO_ROUTINE_RUN, NOT_SCORED) if first_by_agreement[key]),
+    ]
+    tables.append(
+        Table(
+            "routine_first_answers",
+            section,
+            "The routine tier's first answer of each stored case, by agreement",
+            "Counted by case, before any second run. A run that failed has no answer; its failure"
+            " class is shown.",
+            (
+                text("label", "First answer"),
+                count("cases", "Cases"),
+                Column("share", "Share", Kind.RATE),
+            ),
+            tuple(
+                {
+                    "label": key,
+                    "cases": first_by_agreement[key],
+                    "share": Rate(first_by_agreement[key], stored),
+                }
+                for key in first_keys
+            ),
+            {"label": "Stored cases", "cases": stored, "share": Rate(stored, stored)},
+            ("cases",),
         )
     )
     by_agreement = Counter(case.agreement for case in answered)
@@ -1091,13 +1174,13 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
     time_stats = [
         {
             "label": f"{name} run",
-            **_stat_cells([run.duration_ms for run in runs]),
+            **_stat_cells([run.duration_us for run in runs]),
         }
         for name, runs in (("Routine", routine), ("Upper", upper))
     ]
-    case_times = [sum(run.duration_ms for run in case.live) for case in case_list if case.live]
-    millis_columns = tuple(
-        Column(column.key, column.header, Kind.MILLIS if column.key != "number" else Kind.COUNT)
+    case_times = [sum(run.duration_us for run in case.live) for case in case_list if case.live]
+    time_columns = tuple(
+        Column(column.key, column.header, Kind.MICROS if column.key != "number" else Kind.COUNT)
         for column in _STAT_COLUMNS
     )
     tables.append(
@@ -1107,7 +1190,7 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
             "Time per case, in seconds",
             "From the start and end times of each stored run; runs of the two tiers of a case"
             " follow each other. Several cases ran at once, so the total is not the wall time.",
-            (text("label", "Scope"), *millis_columns),
+            (text("label", "Scope"), *time_columns),
             tuple(time_stats),
             {"label": "Per case, both tiers", **_stat_cells(case_times)},
             ("total",),
