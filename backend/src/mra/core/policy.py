@@ -310,8 +310,11 @@ def _facts(
 # --- the policy of one order ----------------------------------------------------------------------
 
 
-def _row_policy(row: PolicyRow, cause_code: str, *, wait_only: bool) -> ActionPolicy:
-    """The policy of an order that is exactly its row: the wait row, or the not-assessed row."""
+def _row_policy(
+    row: PolicyRow, cause_code: str, *, wait_only: bool, in_window: bool
+) -> ActionPolicy:
+    """The policy of an order that is exactly its row: the wait row, or the not-assessed row.
+    Nothing is sent to anyone, so there are no recipients."""
     return ActionPolicy(
         cause_code=cause_code,
         allowed=row.allowed,
@@ -320,6 +323,8 @@ def _row_policy(row: PolicyRow, cause_code: str, *, wait_only: bool) -> ActionPo
         never=row.never,
         customer_contact_forbidden=row.customer_contact_forbidden,
         wait_only=wait_only,
+        in_window=in_window,
+        recipients=MappingProxyType({}),
     )
 
 
@@ -333,11 +338,18 @@ def _matched_policy() -> ActionPolicy:
         never=tuple(Action),
         customer_contact_forbidden=False,
         wait_only=False,
+        in_window=False,
+        recipients=MappingProxyType({}),
     )
 
 
 def _order_policy(
-    row: PolicyRow, *, in_window: bool, entry_has_lines: bool, confirmed_unpaid: bool | None
+    row: PolicyRow,
+    *,
+    in_window: bool,
+    entry_has_lines: bool,
+    confirmed_unpaid: bool | None,
+    holder: Recipient,
 ) -> ActionPolicy:
     """The row of the cause with this order's own changes: no chasing while money is still due
     inside the window; the book entry required exactly when its lines are not empty; and, on a
@@ -369,6 +381,14 @@ def _order_policy(
         never=tuple(never),
         customer_contact_forbidden=forbidden,
         wait_only=False,
+        in_window=in_window,
+        recipients=MappingProxyType(
+            {
+                a: holder if row.recipients[a] == HOLDER else Recipient(row.recipients[a])
+                for a in allowed
+                if a is not Action.WAIT
+            }
+        ),
     )
 
 
@@ -463,7 +483,13 @@ def _check_tokens(plan: ProposalPlan | Wait, limit: int) -> None:
             check_token(str(line.order_id), "an order id", limit)
 
 
-def _wait(a: OrderAssessment, ev: OrderEvidence, finding: Finding | None, p: RuleParams) -> Wait:
+def _wait(
+    a: OrderAssessment,
+    ev: OrderEvidence,
+    finding: Finding | None,
+    p: RuleParams,
+    in_window: bool,
+) -> Wait:
     row = policy_row(IN_TRANSIT)
     if row.owner_team is None:
         raise PolicyError("the wait row names no owner")
@@ -476,7 +502,7 @@ def _wait(a: OrderAssessment, ev: OrderEvidence, finding: Finding | None, p: Rul
     return Wait(
         order_id=a.order_id,
         cause_code=a.primary,
-        policy=_row_policy(row, a.primary, wait_only=True),
+        policy=_row_policy(row, a.primary, wait_only=True, in_window=in_window),
         waiting=waiting,
         owner_team=row.owner_team,
         uncovered=uncovered,
@@ -584,6 +610,7 @@ def _plan(
         in_window=in_window,
         entry_has_lines=bool(journal),
         confirmed_unpaid=confirmed_unpaid,
+        holder=holder,
     )
     planned_kinds = {c.kind for c in components}
     plan = ProposalPlan(
@@ -700,7 +727,7 @@ def decide(
             cause_code=code,
             policy=_matched_policy()
             if matched
-            else _row_policy(policy_row(code), code, wait_only=False),
+            else _row_policy(policy_row(code), code, wait_only=False, in_window=False),
             reason=NoActionReason.MATCHED if matched else NoActionReason.NOT_ASSESSED,
             answer_changes_plan=False,
         )
@@ -717,7 +744,9 @@ def decide(
     if not any(k is not Action.WAIT and not (in_window and k in CHASING) for k in row.default):
         if answer is not None:
             raise PolicyError("a wait takes no determination")
-        wait = _wait(assessment, ev, assessment.findings[0] if assessment.findings else None, p)
+        wait = _wait(
+            assessment, ev, assessment.findings[0] if assessment.findings else None, p, in_window
+        )
         _check_tokens(wait, limit)
         return wait
     plan = _plan(run, assessment, ev, p, answer, as_of or p.cutoff_date.value, in_window)

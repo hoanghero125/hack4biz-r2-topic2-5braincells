@@ -1,762 +1,440 @@
-"""Investigation Agent loop over the Anthropic Messages API.
+"""The investigation loop: one order, one tier (agent-contracts 1 and 2).
 
-Matches docs/proposal/agent-contracts.md sections 1, 2, 4, 6, and 7.
-Imports NOTHING from mra.guard, mra.workflow, mra.core.classify, mra.core.sizing,
-or mra.core.pipeline (D-37 isolation: gate and stand-in are injected by the caller).
+The loop knows nothing of the checker, the stand-in or the core's verdict, and never runs itself
+again on another tier. It builds the system text and the input hash before any request, enforces
+every limit of `AgentParams`, records every step, and turns each way a case can go wrong into a
+`FAILED` investigation: the client's typed `ModelCallError`, the model's
+answer, the limits, and an exception raised inside one tool call. Every other exception is a
+defect and propagates.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import re
 import time
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Literal, Protocol
+from collections.abc import Callable, Mapping, Sequence
 
-from pydantic import ValidationError
-
+from mra.agent.client import ModelCallError, ModelClient, ModelErrorKind, ModelResponse
+from mra.agent.prompt import SystemPrompt, system_prompt
+from mra.agent.schema import (
+    TOKEN,
+    InvestigationResult,
+    JsonValue,
+    investigation_schema,
+    validate_result,
+)
 from mra.agent.tools import TOOL_DEFINITIONS, MerchantToolbox, is_tool_error
 from mra.agent.types import (
-    RULES_ONLY_LABEL,
+    ZERO_USAGE,
     FactRegistry,
+    FailureClass,
     Investigation,
-    InvestigationResult,
     InvestigationSource,
     InvestigationStatus,
-    StandInFacts,
-    investigation_json_schema,
+    Step,
+    StepKind,
+    Tier,
+    Usage,
+    canonical_json,
+    investigation_id,
 )
-from mra.core.params import DEFAULT_PARAMS, RuleParams
+from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS, AgentParams, RuleParams
 from mra.core.records import OrderId
 from mra.core.scope import MerchantScope
 
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "investigator.system.md"
+logger = logging.getLogger(__name__)
 
-TierName = Literal["routine", "upper"]
-GateDisposition = Literal["PASS", "PASS_WITH_WARNINGS", "ROUTE_TO_PERSON", "REJECT", "FAILED"]
-
-TIERS: dict[TierName, dict[str, Any]] = {
-    "routine": {
-        "model": "claude-haiku-5-5",
-    },
-    "upper": {
+# agent-contracts 1: the routine tier is the small model; the upper tier adds the server-side
+# fallback beta.
+TIERS: Mapping[Tier, Mapping[str, JsonValue]] = {
+    Tier.ROUTINE: {"model": "claude-haiku-5-5"},
+    Tier.UPPER: {
         "model": "claude-opus-5-5",
         "betas": ["server-side-fallback-2026-07-01"],
         "fallbacks": "default",
     },
 }
 
-DEFAULT_MAX_TOKENS = 16_000
-CLIENT_TIMEOUT_SECONDS = 180.0
-MAX_TURNS = 8
-MAX_TOOL_CALLS = 12
-WALL_CLOCK_SECONDS = 300.0
-MAX_OUTPUT_TOKENS_PER_CASE = 32_000
-OUTPUT_EFFORT = "medium"
-
-NON_ESCALATING_FAILURES: frozenset[str] = frozenset({"TIMEOUT", "BUDGET", "OUT_OF_SCOPE"})
+_EPHEMERAL: dict[str, JsonValue] = {"type": "ephemeral"}
 
 
-def live_mode_enabled(api_key: str | None) -> bool:
-    """Explicit switch: an empty or missing key means rules-only mode (X-9)."""
-    return bool(api_key and api_key.strip())
-
-
-def load_system_prompt() -> str:
-    """Read the frozen system prompt from disk."""
-    return PROMPT_PATH.read_text(encoding="utf-8")
-
-
-def prompt_version() -> str:
-    """Short deterministic SHA-256 hash of the frozen system prompt."""
-    digest = hashlib.sha256(load_system_prompt().encode("utf-8")).hexdigest()
-    return digest[:12]
-
-
-@dataclass(frozen=True, slots=True)
-class GateDecision:
-    """Outcome returned by an injected `InvestigationGate`."""
-
-    disposition: GateDisposition
-    should_escalate: bool = False
-    failure_class: str | None = None
-    report: Any = None
-    corrected_result: InvestigationResult | None = None
-
-    @property
-    def accepted(self) -> bool:
-        """PASS, PASS_WITH_WARNINGS, and ROUTE_TO_PERSON are valid non-failed outcomes."""
-        return self.disposition in ("PASS", "PASS_WITH_WARNINGS", "ROUTE_TO_PERSON")
-
-
-InvestigationGate = Callable[[InvestigationResult, FactRegistry, str | None], GateDecision]
-
-
-StandInBuilder = Callable[[MerchantScope, OrderId, StandInFacts], Investigation]
-
-
-@dataclass(frozen=True, slots=True)
-class TokenUsage:
-    """Cumulative token usage across turns."""
-
-    input_tokens: int = 0
-    output_tokens: int = 0
-    cache_creation_input_tokens: int = 0
-    cache_read_input_tokens: int = 0
-
-
-@dataclass(frozen=True, slots=True)
-class TurnRecord:
-    """Audit record of one model turn (W-19: preserved across escalation)."""
-
-    tier: TierName
-    turn: int
-    model_asked: str
-    model_served: str | None
-    message_id: str | None
-    stop_reason: str | None
-    tool_calls_in_turn: int
-    usage: TokenUsage
-
-
-@dataclass(frozen=True, slots=True)
-class InvestigationOutcome:
-    """Full outcome returned by `investigate_order`."""
-
-    investigation: Investigation
-    check_result: Any
-    tier_used: TierName
-    escalated: bool
-    turns: int
-    tool_calls: int
-    usage: TokenUsage
-    gate_disposition: GateDisposition | None = None
-    transcript: tuple[TurnRecord, ...] = ()
-    not_found_count: int = 0
-
-
-class MessagesClient(Protocol):
-    """Transport protocol implemented by AnthropicMessagesClient and test doubles."""
-
-    def create_message(self, request: dict[str, Any]) -> dict[str, Any]:
-        """Send one Messages API request dict and return a normalized response dict."""
-        ...
-
-
-class AnthropicMessagesClient:
-    """Live Anthropic Messages API client (requires explicit non-empty api_key, X-9)."""
-
-    def __init__(self, api_key: str) -> None:
-        if not live_mode_enabled(api_key):
-            raise ValueError(
-                "AnthropicMessagesClient requires a non-empty api_key; "
-                "empty key selects rules-only mode."
-            )
-        try:
-            import anthropic  # type: ignore[import-not-found]
-        except ImportError as exc:
-            raise RuntimeError(
-                "The 'anthropic' package is not installed. Install it to run live investigations."
-            ) from exc
-        self._client: Any = anthropic.Anthropic(
-            api_key=api_key.strip(), timeout=CLIENT_TIMEOUT_SECONDS
-        )
-
-    def create_message(self, request: dict[str, Any]) -> dict[str, Any]:
-        req = dict(request)
-        betas = req.pop("betas", None)
-        if betas:
-            resp = self._client.beta.messages.create(betas=betas, **req)
-        else:
-            resp = self._client.messages.create(**req)
-        if hasattr(resp, "to_dict"):
-            return dict(resp.to_dict())
-        return dict(resp.model_dump(by_alias=True))
-
-
-def build_base_request(
+def build_request(
+    tier: Tier,
+    system: SystemPrompt,
+    schema: Mapping[str, JsonValue],
+    messages: Sequence[Mapping[str, JsonValue]],
     *,
-    tier: TierName,
-    messages: list[dict[str, Any]],
-    max_tokens: int = DEFAULT_MAX_TOKENS,
-    system_prompt: str | None = None,
-) -> dict[str, Any]:
-    """Assemble the Anthropic Messages API request per agent-contracts.md section 1."""
-    tier_cfg = TIERS[tier]
-    prompt_text = system_prompt if system_prompt is not None else load_system_prompt()
-    tools = [td.to_anthropic_dict() for td in sorted(TOOL_DEFINITIONS, key=lambda t: t.name)]
-
-    req: dict[str, Any] = {
-        "model": tier_cfg["model"],
-        "max_tokens": max_tokens,
-        "system": [
-            {
-                "type": "text",
-                "text": prompt_text,
-                "cache_control": {"type": "ephemeral"},
-            }
-        ],
-        "tools": tools,
-        "cache_control": {"type": "ephemeral"},
-        "thinking": {"type": "adaptive"},
-        "output_config": {
-            "effort": OUTPUT_EFFORT,
-            "format": {
-                "type": "json_schema",
-                "schema": investigation_json_schema(),
-            },
-        },
-        "messages": messages,
-    }
-    if "betas" in tier_cfg:
-        req["betas"] = list(tier_cfg["betas"])
-    if "fallbacks" in tier_cfg:
-        req["fallbacks"] = tier_cfg["fallbacks"]
-    return req
-
-
-def _extract_text_blocks(content: Sequence[dict[str, Any]]) -> str:
-    parts: list[str] = []
-    for block in content:
-        if block.get("type") == "text" and isinstance(block.get("text"), str):
-            parts.append(block["text"])
-    return "\n".join(parts).strip()
-
-
-def _extract_tool_uses(content: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [b for b in content if b.get("type") == "tool_use"]
-
-
-def _safe_int(value: Any) -> int:
-    return int(value or 0)
-
-
-def _turn_usage(raw: Any) -> TokenUsage:
-    if not isinstance(raw, dict):
-        return TokenUsage()
-    return TokenUsage(
-        input_tokens=_safe_int(raw.get("input_tokens")),
-        output_tokens=_safe_int(raw.get("output_tokens")),
-        cache_creation_input_tokens=_safe_int(raw.get("cache_creation_input_tokens")),
-        cache_read_input_tokens=_safe_int(raw.get("cache_read_input_tokens")),
-    )
-
-
-def _sum_usage(a: TokenUsage, b: TokenUsage) -> TokenUsage:
-    return TokenUsage(
-        input_tokens=a.input_tokens + b.input_tokens,
-        output_tokens=a.output_tokens + b.output_tokens,
-        cache_creation_input_tokens=a.cache_creation_input_tokens + b.cache_creation_input_tokens,
-        cache_read_input_tokens=a.cache_read_input_tokens + b.cache_read_input_tokens,
-    )
-
-
-def _failed_investigation(
-    *,
-    order_id: OrderId,
-    merchant_id: str,
-    stop_reason: str | None,
-    failure_class: str,
-    model_asked: str | None,
-    model_served: str | None,
-    prompt_ver: str,
-    registry: FactRegistry | None,
-) -> Investigation:
-    """Build a FAILED Investigation (never keeps rejected text in result, X-1)."""
-    return Investigation(
-        order_id=order_id,
-        merchant_id=merchant_id,
-        source=InvestigationSource.LIVE,
-        status=InvestigationStatus.FAILED,
-        result=None,
-        stop_reason=stop_reason,
-        failure_class=failure_class,
-        model_asked=model_asked,
-        model_served=model_served,
-        prompt_version=prompt_ver,
-        registry=registry,
-    )
-
-
-def _initial_user_message(scope: MerchantScope, order_id: OrderId) -> str:
-    """Case prompt including merchant business_type and channels (no PII/trade name, W-41)."""
-    channels = ", ".join(scope.merchant.channels) if scope.merchant.channels else "unknown"
-    return (
-        f"Investigate order {order_id} for this merchant "
-        f"(business_type={scope.merchant.business_type}, channels={channels}). "
-        "Start by calling get_order_dossier, gather any needed supporting records, "
-        "and return the structured InvestigationResult JSON."
-    )
-
-
-def _run_single_tier(
-    client: MessagesClient,
-    scope: MerchantScope,
-    order_id: OrderId,
-    *,
-    tier: TierName,
-    params: RuleParams,
-    gate: InvestigationGate,
-    deadline: float,
-    max_turns: int,
-    max_tool_calls: int,
-    max_output_tokens: int,
-    system_prompt: str,
-    p_version: str,
-) -> tuple[Investigation, GateDecision | None, int, int, TokenUsage, list[TurnRecord], int]:
-    toolbox = MerchantToolbox(scope, params=params)
-    messages: list[dict[str, Any]] = [
-        {"role": "user", "content": _initial_user_message(scope, order_id)}
+    max_tokens: int,
+    agent_params: AgentParams,
+) -> dict[str, JsonValue]:
+    """One Messages API request (agent-contracts 1). The system block is exactly the text whose
+    hash is the prompt version (agent-contracts 5); two cache breakpoints, one on it and one on
+    top."""
+    tools: list[JsonValue] = [
+        tool.to_anthropic_dict() for tool in sorted(TOOL_DEFINITIONS, key=lambda t: t.name)
     ]
+    conversation: list[JsonValue] = [dict(message) for message in messages]
+    request: dict[str, JsonValue] = dict(TIERS[tier])
+    request["max_tokens"] = max_tokens
+    request["system"] = [{"type": "text", "text": system.text, "cache_control": dict(_EPHEMERAL)}]
+    request["tools"] = tools
+    request["cache_control"] = dict(_EPHEMERAL)
+    request["thinking"] = {"type": "adaptive"}
+    request["output_config"] = {
+        "effort": agent_params.effort.value,
+        "format": {"type": "json_schema", "schema": dict(schema)},
+    }
+    request["messages"] = conversation
+    return request
 
-    turns = 0
-    tool_calls = 0
-    usage = TokenUsage()
-    transcript: list[TurnRecord] = []
-    max_tokens = DEFAULT_MAX_TOKENS
-    retried_max_tokens = False
-    reasked_no_tool = False
-    model_asked = str(TIERS[tier]["model"])
-    model_served: str | None = None
-    last_stop_reason: str | None = None
-    mid = scope.merchant.merchant_id
 
-    while turns < max_turns:
-        if time.monotonic() > deadline:
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="timeout",
-                failure_class="TIMEOUT",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
+def _digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
-        turns += 1
-        req = build_base_request(
-            tier=tier,
-            messages=messages,
-            max_tokens=max_tokens,
-            system_prompt=system_prompt,
-        )
-        try:
-            resp = client.create_message(req)
-        except Exception:
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="error",
-                failure_class="API_ERROR",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
 
-        t_usage = _turn_usage(resp.get("usage"))
-        usage = _sum_usage(usage, t_usage)
-        model_served = str(resp.get("model", model_asked))
-        msg_id = resp.get("id")
-        last_stop_reason = str(resp.get("stop_reason", ""))
-        content = resp.get("content", [])
-        if not isinstance(content, list):
-            content = []
+def _first_message(scope: MerchantScope, order_id: OrderId, rule_params: RuleParams) -> str:
+    """The case: the order through `json.dumps` and nothing built from the id otherwise, with the
+    merchant's business type and channels. A value that is not one plain token, as the tools
+    return one, is sent as `null`."""
+    token = re.compile(f"{TOKEN}{{1,{rule_params.identifier_max_length.value}}}")
 
-        tool_uses = _extract_tool_uses(content)
-        transcript.append(
-            TurnRecord(
-                tier=tier,
-                turn=turns,
-                model_asked=model_asked,
-                model_served=model_served,
-                message_id=str(msg_id) if msg_id is not None else None,
-                stop_reason=last_stop_reason,
-                tool_calls_in_turn=len(tool_uses),
-                usage=t_usage,
-            )
-        )
+    def plain(value: str) -> str:
+        return value if token.fullmatch(value) else "null"
 
-        # W-30 & X-18: check shared case deadline immediately after response too
-        if time.monotonic() > deadline:
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="timeout",
-                failure_class="TIMEOUT",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
-
-        # X-17: per-case output token ceiling
-        if usage.output_tokens > max_output_tokens:
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="token_budget",
-                failure_class="BUDGET",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
-
-        if last_stop_reason == "refusal":
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="refusal",
-                failure_class="REFUSAL",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
-
-        if last_stop_reason == "max_tokens":
-            if not retried_max_tokens:
-                retried_max_tokens = True
-                max_tokens *= 2
-                continue
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="max_tokens",
-                failure_class="TRUNCATED",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
-
-        # W-31: only enter tool execution when tool_use blocks actually exist
-        if tool_uses:
-            if tool_calls + len(tool_uses) > max_tool_calls:
-                inv = _failed_investigation(
-                    order_id=order_id,
-                    merchant_id=mid,
-                    stop_reason="tool_limit",
-                    failure_class="BUDGET",
-                    model_asked=model_asked,
-                    model_served=model_served,
-                    prompt_ver=p_version,
-                    registry=toolbox.registry,
-                )
-                return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
-
-            messages.append({"role": "assistant", "content": content})
-            tool_results: list[dict[str, Any]] = []
-            for tu in tool_uses:
-                tu_id = str(tu.get("id", ""))
-                tu_name = str(tu.get("name", ""))
-                tu_input = tu.get("input", {})
-                tool_calls += 1
-                result_payload = toolbox.call(
-                    tu_name, tu_input if isinstance(tu_input, dict) else {}
-                )
-                tool_results.append(
-                    {
-                        "type": "tool_result",
-                        "tool_use_id": tu_id,
-                        "content": json.dumps(result_payload, ensure_ascii=False, sort_keys=True),
-                        "is_error": is_tool_error(result_payload),
-                    }
-                )
-            messages.append({"role": "user", "content": tool_results})
-            continue
-
-        # Re-ask once if the model ended without calling any tool (§2)
-        if tool_calls == 0 and not reasked_no_tool:
-            reasked_no_tool = True
-            messages.append({"role": "assistant", "content": content})
-            messages.append(
-                {
-                    "role": "user",
-                    "content": (
-                        f"You have not called any tool yet. Call get_order_dossier for "
-                        f"{order_id} before returning your InvestigationResult JSON."
-                    ),
-                }
-            )
-            continue
-
-        raw_text = _extract_text_blocks(content)
-        try:
-            parsed_json = json.loads(raw_text)
-            result = InvestigationResult.model_validate(parsed_json)
-        except (json.JSONDecodeError, ValidationError, ValueError, RecursionError):
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason=last_stop_reason,
-                failure_class="BAD_SCHEMA",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
-
-        decision = gate(result, toolbox.registry, last_stop_reason)
-        if not decision.accepted:
-            inv = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason=last_stop_reason,
-                failure_class=decision.failure_class or "CHECKER_REJECTED",
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_ver=p_version,
-                registry=toolbox.registry,
-            )
-            return inv, decision, turns, tool_calls, usage, transcript, toolbox.not_found_count
-
-        final_result = (
-            decision.corrected_result if decision.corrected_result is not None else result
-        )
-        return (
-            Investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                source=InvestigationSource.LIVE,
-                status=InvestigationStatus.COMPLETED,
-                result=final_result,
-                stop_reason=last_stop_reason,
-                failure_class=None,
-                model_asked=model_asked,
-                model_served=model_served,
-                prompt_version=p_version,
-                registry=toolbox.registry,
-            ),
-            decision,
-            turns,
-            tool_calls,
-            usage,
-            transcript,
-            toolbox.not_found_count,
-        )
-
-    inv = _failed_investigation(
-        order_id=order_id,
-        merchant_id=mid,
-        stop_reason=last_stop_reason or "turn_limit",
-        failure_class="BUDGET",
-        model_asked=model_asked,
-        model_served=model_served,
-        prompt_ver=p_version,
-        registry=toolbox.registry,
+    business_type = plain(scope.merchant.business_type)
+    channels = ", ".join(map(plain, scope.merchant.channels)) or "unknown"
+    return (
+        f"Investigate the order {json.dumps(order_id)} for this merchant "
+        f"(business type: {business_type}; channels: {channels}). "
+        "Start by calling get_order_dossier, gather any supporting records you need, "
+        "and return the structured result."
     )
-    return inv, None, turns, tool_calls, usage, transcript, toolbox.not_found_count
 
 
-def investigate_order(
-    client: MessagesClient,
+def _re_ask(order_id: OrderId) -> str:
+    return (
+        "You have not called any tool yet. Call get_order_dossier for the order "
+        f"{json.dumps(order_id)} before you return your result."
+    )
+
+
+def _tool_uses(content: Sequence[Mapping[str, JsonValue]]) -> list[Mapping[str, JsonValue]]:
+    return [block for block in content if block.get("type") == "tool_use"]
+
+
+def _answer_text(content: Sequence[Mapping[str, JsonValue]]) -> str:
+    parts = [
+        block["text"]
+        for block in content
+        if block.get("type") == "text" and isinstance(block.get("text"), str)
+    ]
+    return "".join(part for part in parts if isinstance(part, str))
+
+
+class _Run:
+    """What one investigation has gathered so far, and how it ends."""
+
+    def __init__(
+        self,
+        scope: MerchantScope,
+        order_id: OrderId,
+        tier: Tier,
+        system: SystemPrompt,
+        input_hash: str,
+        registry: FactRegistry,
+        agent_params: AgentParams,
+    ) -> None:
+        self.scope = scope
+        self.order_id = order_id
+        self.tier = tier
+        self.system = system
+        self.input_hash = input_hash
+        self.registry = registry
+        self.agent_params = agent_params
+        self.model_asked = str(TIERS[tier]["model"])
+        self.model_served: str | None = None
+        self.usage = ZERO_USAGE
+        self.steps: list[Step] = []
+
+    def _step(
+        self,
+        kind: StepKind,
+        *,
+        model_served: str | None = None,
+        message_id: str | None = None,
+        stop_reason: str | None = None,
+        usage: Usage = ZERO_USAGE,
+        tool_name: str | None = None,
+        tool_input: str | None = None,
+        tool_output: str | None = None,
+        is_error: bool = False,
+        error: str | None = None,
+    ) -> None:
+        self.steps.append(
+            Step(
+                sequence=len(self.steps) + 1,
+                kind=kind,
+                model_served=model_served,
+                message_id=message_id,
+                stop_reason=stop_reason,
+                usage=usage,
+                tool_name=tool_name,
+                tool_input=tool_input,
+                tool_output=tool_output,
+                is_error=is_error,
+                error=error,
+            )
+        )
+
+    def model_turn(self, response: ModelResponse) -> None:
+        self.model_served = response.model
+        self.usage = self.usage.plus(response.usage)
+        self._step(
+            StepKind.MODEL_TURN,
+            model_served=response.model,
+            message_id=response.message_id,
+            stop_reason=response.stop_reason,
+            usage=response.usage,
+        )
+
+    def request_failed(self, error: ModelCallError) -> None:
+        """A failed request is a model step whose `error` holds the status as text, or the kind
+        when there is none."""
+        status = error.status_code
+        self._step(StepKind.MODEL_TURN, error=error.kind.value if status is None else str(status))
+
+    def tool_call(
+        self,
+        name: str,
+        tool_input: str,
+        tool_output: str | None,
+        *,
+        is_error: bool,
+        error: str | None = None,
+    ) -> None:
+        self._step(
+            StepKind.TOOL_CALL,
+            tool_name=name,
+            tool_input=tool_input,
+            tool_output=tool_output,
+            is_error=is_error,
+            error=error,
+        )
+
+    def failed(self, failure_class: FailureClass) -> Investigation:
+        """Every failed investigation keeps its trace, registry, usage and serving model."""
+        return self._build(None, failure_class)
+
+    def completed(self, result: InvestigationResult) -> Investigation:
+        return self._build(result, None)
+
+    def _build(
+        self, result: InvestigationResult | None, failure_class: FailureClass | None
+    ) -> Investigation:
+        effort = self.agent_params.effort.value
+        return Investigation(
+            investigation_id=investigation_id(
+                source=InvestigationSource.LIVE,
+                tier=self.tier,
+                model_asked=self.model_asked,
+                effort=effort,
+                prompt_version=self.system.version,
+                input_hash=self.input_hash,
+                order_id=self.order_id,
+                agent_params=self.agent_params,
+            ),
+            order_id=self.order_id,
+            merchant_id=self.scope.merchant.merchant_id,
+            source=InvestigationSource.LIVE,
+            status=InvestigationStatus.FAILED if result is None else InvestigationStatus.COMPLETED,
+            result=result,
+            failure_class=failure_class,
+            tier=self.tier,
+            model_asked=self.model_asked,
+            model_served=self.model_served,
+            effort=effort,
+            prompt_version=self.system.version,
+            input_hash=self.input_hash,
+            usage=self.usage,
+            trace=tuple(self.steps),
+            registry=self.registry,
+        )
+
+
+def investigate(
     scope: MerchantScope,
     order_id: OrderId,
+    tier: Tier,
     *,
-    gate: InvestigationGate,
-    tier: TierName = "routine",
-    params: RuleParams = DEFAULT_PARAMS,
-    retry_on_upper: bool = True,
-    stand_in_fn: StandInBuilder | None = None,
-    stand_in_facts: StandInFacts | None = None,
-    max_turns: int = MAX_TURNS,
-    max_tool_calls: int = MAX_TOOL_CALLS,
-    wall_clock_seconds: float = WALL_CLOCK_SECONDS,
-    max_output_tokens: int = MAX_OUTPUT_TOKENS_PER_CASE,
-) -> InvestigationOutcome:
-    """Run one order investigation with required gate, escalation, and gated fallback."""
-    mid = scope.merchant.merchant_id
-    p_version = prompt_version()
+    client: ModelClient,
+    rule_params: RuleParams = DEFAULT_PARAMS,
+    agent_params: AgentParams = DEFAULT_AGENT_PARAMS,
+    clock: Callable[[], float] = time.monotonic,
+) -> Investigation:
+    """Investigate one order on one tier."""
+    # Step 0.
+    system = system_prompt(scope.reference.root_causes, agent_params)
+    codes = [row.root_cause_code for row in scope.reference.root_causes]
+    schema = investigation_schema(codes)
 
-    # X-6: refuse out-of-scope orders before any model call or stand-in build
+    # Step 1: an order outside the scope ends before any request.
     if order_id not in scope.orders:
-        inv = _failed_investigation(
-            order_id=order_id,
-            merchant_id=mid,
-            stop_reason="out_of_scope",
-            failure_class="OUT_OF_SCOPE",
-            model_asked=None,
-            model_served=None,
-            prompt_ver=p_version,
-            registry=None,
-        )
-        return InvestigationOutcome(
-            investigation=inv,
-            check_result=None,
-            tier_used=tier,
-            escalated=False,
-            turns=0,
-            tool_calls=0,
-            usage=TokenUsage(),
-            gate_disposition=None,
-            transcript=(),
-            not_found_count=1,
-        )
-
-    system_prompt = load_system_prompt()
-    deadline = time.monotonic() + wall_clock_seconds
-
-    inv, decision, turns, tool_calls, usage, transcript, nf_count = _run_single_tier(
-        client,
-        scope,
-        order_id,
-        tier=tier,
-        params=params,
-        gate=gate,
-        deadline=deadline,
-        max_turns=max_turns,
-        max_tool_calls=max_tool_calls,
-        max_output_tokens=max_output_tokens,
-        system_prompt=system_prompt,
-        p_version=p_version,
-    )
-
-    # W-32: do not escalate TIMEOUT or BUDGET failures to upper tier
-    can_escalate = (
-        tier == "routine"
-        and retry_on_upper
-        and inv.failure_class not in NON_ESCALATING_FAILURES
-        and (
-            inv.status is InvestigationStatus.FAILED
-            or (decision is not None and decision.should_escalate)
-        )
-    )
-    escalated = False
-    tier_used: TierName = tier
-    if can_escalate:
-        escalated = True
-        tier_used = "upper"
-        inv2, dec2, turns2, tc2, usage2, tr2, nf2 = _run_single_tier(
-            client,
+        logger.warning("scope probe: merchant=%s tool=investigate", scope.merchant.merchant_id)
+        return _Run(
             scope,
             order_id,
-            tier="upper",
-            params=params,
-            gate=gate,
-            deadline=deadline,
-            max_turns=max_turns,
-            max_tool_calls=max_tool_calls,
-            max_output_tokens=max(max_output_tokens - usage.output_tokens, 0),
-            system_prompt=system_prompt,
-            p_version=p_version,
-        )
-        inv = inv2
-        decision = dec2
-        turns += turns2
-        tool_calls += tc2
-        usage = _sum_usage(usage, usage2)
-        transcript.extend(tr2)
-        nf_count += nf2
+            tier,
+            system,
+            _digest(system.text + json.dumps(order_id)),
+            FactRegistry(),
+            agent_params,
+        ).failed(FailureClass.OUT_OF_SCOPE)
 
-    # X-1: fallback stand-in MUST pass the gate; rejected stand-in returns FAILED with result=None
-    if (
-        inv.status is InvestigationStatus.FAILED
-        and stand_in_fn is not None
-        and stand_in_facts is not None
-    ):
-        fallback = stand_in_fn(scope, order_id, stand_in_facts)
-        if fallback.result is None or fallback.registry is None:
-            fb_failed = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="stand_in_empty",
-                failure_class="STAND_IN_INVALID",
-                model_asked=inv.model_asked,
-                model_served=inv.model_served,
-                prompt_ver=p_version,
-                registry=fallback.registry,
-            )
-            return InvestigationOutcome(
-                investigation=fb_failed,
-                check_result=None,
-                tier_used=tier_used,
-                escalated=escalated,
-                turns=turns,
-                tool_calls=tool_calls,
-                usage=usage,
-                gate_disposition=None,
-                transcript=tuple(transcript),
-                not_found_count=nf_count,
-            )
-
-        fb_decision = gate(fallback.result, fallback.registry, None)
-        if not fb_decision.accepted:
-            fb_failed = _failed_investigation(
-                order_id=order_id,
-                merchant_id=mid,
-                stop_reason="stand_in_rejected",
-                failure_class=fb_decision.failure_class or "CHECKER_REJECTED",
-                model_asked=inv.model_asked,
-                model_served=inv.model_served,
-                prompt_ver=p_version,
-                registry=fallback.registry,
-            )
-            return InvestigationOutcome(
-                investigation=fb_failed,
-                check_result=fb_decision.report,
-                tier_used=tier_used,
-                escalated=escalated,
-                turns=turns,
-                tool_calls=tool_calls,
-                usage=usage,
-                gate_disposition=fb_decision.disposition,
-                transcript=tuple(transcript),
-                not_found_count=nf_count,
-            )
-
-        fb_result = (
-            fb_decision.corrected_result
-            if fb_decision.corrected_result is not None
-            else fallback.result
+    # Step 2: the input hash comes from a throw-away toolbox and registry, before any request;
+    # the run's own toolbox starts empty, so the model's calls are registered as they happen. A
+    # failure here (a loaded record id that is not one plain token) ends the case before any
+    # request.
+    first_message = _first_message(scope, order_id, rule_params)
+    try:
+        dossier = MerchantToolbox(scope, FactRegistry(), rule_params, agent_params).call(
+            "get_order_dossier", {"order_id": order_id}
         )
-        accepted_fb = Investigation(
-            order_id=fallback.order_id,
-            merchant_id=fallback.merchant_id,
-            source=InvestigationSource.DETERMINISTIC,
-            status=InvestigationStatus.COMPLETED,
-            result=fb_result,
-            stop_reason=fallback.stop_reason,
-            failure_class=None,
-            model_asked=inv.model_asked,
-            model_served=inv.model_served,
-            prompt_version=p_version,
-            registry=fallback.registry,
-            rules_only_label=fallback.rules_only_label or RULES_ONLY_LABEL,
+    except Exception as exc:  # the dossier could not be built (design 4.8)
+        logger.warning(
+            "dossier failed: merchant=%s error=%s", scope.merchant.merchant_id, type(exc).__name__
         )
-        return InvestigationOutcome(
-            investigation=accepted_fb,
-            check_result=fb_decision.report,
-            tier_used=tier_used,
-            escalated=escalated,
-            turns=turns,
-            tool_calls=tool_calls,
-            usage=usage,
-            gate_disposition=fb_decision.disposition,
-            transcript=tuple(transcript),
-            not_found_count=nf_count,
-        )
-
-    return InvestigationOutcome(
-        investigation=inv,
-        check_result=None if decision is None else decision.report,
-        tier_used=tier_used,
-        escalated=escalated,
-        turns=turns,
-        tool_calls=tool_calls,
-        usage=usage,
-        gate_disposition=None if decision is None else decision.disposition,
-        transcript=tuple(transcript),
-        not_found_count=nf_count,
+        return _Run(
+            scope,
+            order_id,
+            tier,
+            system,
+            _digest(system.text + first_message),
+            FactRegistry(),
+            agent_params,
+        ).failed(FailureClass.TOOL_ERROR)
+    registry = FactRegistry()
+    toolbox = MerchantToolbox(scope, registry, rule_params, agent_params)
+    run = _Run(
+        scope,
+        order_id,
+        tier,
+        system,
+        _digest(system.text + first_message + canonical_json(dossier)),
+        registry,
+        agent_params,
     )
+    messages: list[dict[str, JsonValue]] = [{"role": "user", "content": first_message}]
+    deadline = clock() + agent_params.investigation_seconds.value
+    base_tokens = agent_params.max_tokens_per_request.value
+    ceiling = agent_params.max_output_tokens_per_investigation.value
+    max_turns = agent_params.max_model_turns.value
+    tool_calls = 0
+    retrying = False  # the next request repeats a truncated one with doubled `max_tokens`
+    truncated = False
+    re_asked = False
+    last_max_tokens = 0
+
+    # Step 3.
+    for turn in range(1, max_turns + 1):
+        remaining = deadline - clock()
+        if remaining <= 0:
+            return run.failed(FailureClass.TIMEOUT)
+        planned = 2 * base_tokens if retrying else base_tokens
+        max_tokens = min(planned, ceiling - run.usage.output_tokens)
+        if max_tokens <= 0 or (retrying and max_tokens < last_max_tokens):
+            return run.failed(FailureClass.BUDGET)
+        last_max_tokens = max_tokens
+        request = build_request(
+            tier,
+            system,
+            schema,
+            messages,
+            max_tokens=max_tokens,
+            agent_params=agent_params,
+        )
+        retrying = False
+        try:
+            response = client.create(
+                request, timeout=min(float(agent_params.request_timeout_seconds.value), remaining)
+            )
+        except ModelCallError as error:
+            run.request_failed(error)
+            timed_out = error.kind is ModelErrorKind.TIMEOUT
+            return run.failed(FailureClass.TIMEOUT if timed_out else FailureClass.API_ERROR)
+        run.model_turn(response)
+        if run.usage.output_tokens > ceiling:
+            return run.failed(FailureClass.BUDGET)
+
+        # Step 4: by stop reason, before any content is read.
+        content = response.content
+        stop_reason = response.stop_reason
+        if stop_reason == "refusal":
+            return run.failed(FailureClass.REFUSAL)
+        if stop_reason == "max_tokens":
+            if truncated:
+                return run.failed(FailureClass.TRUNCATED)
+            truncated = True
+            retrying = True
+            continue
+        if stop_reason == "pause_turn":
+            if not content:
+                return run.failed(FailureClass.BAD_SCHEMA)
+            messages.append({"role": "assistant", "content": list(content)})
+            continue
+        if stop_reason == "tool_use":
+            calls = _tool_uses(content)
+            if turn == max_turns or tool_calls + len(calls) > agent_params.max_tool_calls.value:
+                return run.failed(FailureClass.BUDGET)
+            if not calls:
+                return run.failed(FailureClass.BAD_SCHEMA)
+            messages.append({"role": "assistant", "content": list(content)})
+            results: list[JsonValue] = []
+            for block in calls:
+                tool_calls += 1
+                raw_name, raw_input, raw_id = block.get("name"), block.get("input"), block.get("id")
+                name = raw_name if isinstance(raw_name, str) else ""
+                arguments = raw_input if isinstance(raw_input, dict) else {}
+                tool_input = canonical_json(arguments)
+                try:
+                    payload = toolbox.call(name, arguments)
+                except Exception as exc:  # an exception inside one tool call (design 4.8)
+                    run.tool_call(name, tool_input, None, is_error=True, error=type(exc).__name__)
+                    return run.failed(FailureClass.TOOL_ERROR)
+                output = canonical_json(payload)
+                is_error = is_tool_error(payload)
+                run.tool_call(name, tool_input, output, is_error=is_error)
+                results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": raw_id if isinstance(raw_id, str) else "",
+                        "content": output,
+                        "is_error": is_error,
+                    }
+                )
+            messages.append({"role": "user", "content": results})
+            continue
+        if stop_reason != "end_turn" or not content:
+            return run.failed(FailureClass.BAD_SCHEMA)
+        if tool_calls == 0:
+            if re_asked:
+                return run.failed(FailureClass.NO_TOOL_CALL)
+            re_asked = True
+            messages.append({"role": "assistant", "content": list(content)})
+            messages.append({"role": "user", "content": _re_ask(order_id)})
+            continue
+        try:
+            parsed = json.loads(_answer_text(content))
+            if not isinstance(parsed, dict):
+                return run.failed(FailureClass.BAD_SCHEMA)
+            result = validate_result(parsed, codes)
+        except (ValueError, RecursionError):
+            return run.failed(FailureClass.BAD_SCHEMA)
+        if result.order_id != order_id:
+            return run.failed(FailureClass.WRONG_ORDER)
+        return run.completed(result)
+
+    # Step 5.
+    return run.failed(FailureClass.BUDGET)

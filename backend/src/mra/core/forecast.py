@@ -77,6 +77,22 @@ def price_under_contract(
     )
 
 
+def net_under_contract(order: Order, row: ContractRow) -> int:
+    """Contractual net of `order` under `row`: seller basis + platform discount + customer
+    shipping - processing fee - commission - payout deduction - merchant shipping (Appendix A).
+    The one place the net is written (design 3.1)."""
+    fees = price_under_contract(order, row)
+    return (
+        order.seller_basis_vnd
+        + order.discount_platform_vnd
+        + order.shipping_customer_vnd
+        - fees.processing_fee_vnd
+        - fees.commission_vnd
+        - fees.payout_deduction_vnd
+        - order.shipping_merchant_vnd
+    )
+
+
 def _fee(row: ContractRow, payable: int) -> int:
     return pct(payable, row.percent_bps) + pct(payable, row.payment_fee_bps) + row.fixed_fee_vnd
 
@@ -149,15 +165,7 @@ def _price_capture(
     else:
         return BlankReason.CONTRACT_OVERLAP
     fees = price_under_contract(order, row)
-    net = (
-        order.seller_basis_vnd
-        + order.discount_platform_vnd
-        + order.shipping_customer_vnd
-        - fees.processing_fee_vnd
-        - fees.commission_vnd
-        - fees.payout_deduction_vnd
-        - order.shipping_merchant_vnd
-    )
+    net = net_under_contract(order, row)
     expected = expected_payout_date(start, row.cutoff_hour, row.sla_business_days, cal)
     return _Priced(row, fees, net, expected, assumed, start)
 

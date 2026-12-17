@@ -27,6 +27,7 @@ from mra.core.match import LinkConflict, MatchSet
 from mra.core.params import LARGEST_PAYABLE_THEN_LARGEST_ORDER_ID, RuleParams
 from mra.core.records import (
     BankLineId,
+    CashDay,
     ContractId,
     MerchantId,
     Order,
@@ -404,6 +405,36 @@ def _conflict_facts(
     return tuple(facts)
 
 
+@dataclass(frozen=True, slots=True)
+class CashDayOrders:
+    """One cash day as the drawer and the payments see it (design 3.6)."""
+
+    business_date: date
+    drawer: CashDay | None  # the drawer row of that date
+    order_ids: tuple[OrderId, ...]  # orders of the day's captured cash payments, sorted, distinct
+    total_vnd: int  # sum of those payments' amounts
+
+
+def cash_day_orders(scope: MerchantScope, links: MatchSet, day: date) -> CashDayOrders:
+    """The day's captured cash payments that have a gateway link, completed on `day` in package
+    time: their orders and their total. The one selection of a cash day's payments (design 3.6)."""
+    drawer = next((c for c in scope.cash_days if c.business_date == day), None)
+    on_day = [
+        pay
+        for pay in scope.payments
+        if pay.method_code == CASH_METHOD
+        and pay.status == CAPTURE_STATUS
+        and local_time(pay.completed_at or pay.initiated_at).date() == day
+        and pay.payment_id in links.order_of_payment
+    ]
+    return CashDayOrders(
+        business_date=day,
+        drawer=drawer,
+        order_ids=tuple(sorted({links.order_of_payment[pay.payment_id] for pay in on_day})),
+        total_vnd=sum(pay.amount_vnd for pay in on_day),
+    )
+
+
 def _cash_day(
     scope: MerchantScope,
     order_id: OrderId,
@@ -431,22 +462,14 @@ def _cash_day(
     if not mine:
         return None
     day = local_time(mine[0].completed_at or mine[0].initiated_at).date()
-    row = next((c for c in scope.cash_days if c.business_date == day), None)
+    on_day = cash_day_orders(scope, links, day)
+    row = on_day.drawer
     if row is None:
         return None
-    on_day = [
-        pay
-        for pay in scope.payments
-        if pay.method_code == CASH_METHOD
-        and pay.status == CAPTURE_STATUS
-        and local_time(pay.completed_at or pay.initiated_at).date() == day
-        and pay.payment_id in links.order_of_payment
-    ]
     standing = {
-        links.order_of_payment[pay.payment_id]
-        for pay in on_day
-        if scope.orders[links.order_of_payment[pay.payment_id]].fulfillment_status
-        not in (CANCELLED_STATUS, RETURNED_STATUS)
+        o
+        for o in on_day.order_ids
+        if scope.orders[o].fulfillment_status not in (CANCELLED_STATUS, RETURNED_STATUS)
     }
     carrier = max(
         (standing - own_difference_orders) or standing,
@@ -458,7 +481,7 @@ def _cash_day(
         expected_cash_vnd=row.expected_cash_vnd,
         counted_cash_vnd=row.counted_cash_vnd,
         variance_vnd=row.variance_vnd,
-        day_cash_payments_vnd=sum(pay.amount_vnd for pay in on_day),
+        day_cash_payments_vnd=on_day.total_vnd,
         carries_day_shortage=row.variance_vnd < 0 and carrier == order_id,
     )
 

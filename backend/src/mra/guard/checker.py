@@ -1,101 +1,70 @@
-"""Deterministic output checker (C1–C11) and agreement scoring (architecture.md 4.6 & 4.7).
+"""The output checker: eleven rules over a model's result and one disposition (design 4.7).
 
-Reads the single authoritative action policy from `mra.core.policy` (`NoAction`, `Wait`,
-`ProposalPlan`, `POLICY_TABLE`) — never duplicates policy rules.
+`check` reads only its arguments: the result, the registry of the facts the investigation was
+given, the core's decision (whose policy C4 to C7 and C10 read) and the ids of the merchant's
+records. C1 runs first and, when it fires, stops the rest. The texts are read by C2 (references),
+C3 (digits), C8 (contact patterns and the characters a message needs) and C11 (wording); C9 reads
+the records a reference resolves to. Each rule has a severity in `RULE_SEVERITY` and the worst
+severity among the rules that fired decides the disposition.
 """
 
 from __future__ import annotations
 
 import logging
 import re
+import string
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
+from types import MappingProxyType
 
-from pydantic import ValidationError
-
-from mra.agent.types import (
-    ALLOWED_FINDING_REFS,
-    BilingualText,
-    FactRegistry,
+from mra.agent.schema import (
+    FINDING_REFERENCES,
+    OWNER_TEAMS,
+    REFERENCE_IN_TEXT,
     InvestigationResult,
-    OwnerTeam,
 )
-from mra.core.policy import (
-    CUSTOMER_ACTIONS,
-    POLICY_TABLE,
-    Action,
-    NoAction,
-    NoActionReason,
-    ProposalPlan,
-    Wait,
-    policy_row,
-)
+from mra.agent.types import FactRegistry
+from mra.core.params import DEFAULT_AGENT_PARAMS
+from mra.core.policy_table import CHASING, CUSTOMER_ACTIONS, Action
+from mra.core.policy_types import ActionPolicy, NoAction, ProposalPlan, Wait
 from mra.core.sizing import OrderAssessment
 
 logger = logging.getLogger(__name__)
 
 PolicyDecision = NoAction | Wait | ProposalPlan
 
-_REF_PATTERN = re.compile(r"\{\{([^{}]+)\}\}")
 
-# Whole-word patterns (W-17): avoid substring false positives like "purchase" -> "chase"
-# or negated phrases like "not a loss" / "not overdue" / "không mất tiền".
-_IN_WINDOW_LOSS_EN = re.compile(
-    r"(?<!\bnot\s)(?<!\bnot a\s)(?<!\bno\s)"
-    r"\b(revenue\s+loss|lost\s+money|overdue|file\s+a\s+claim|chase)\b",
-    re.IGNORECASE,
-)
-_IN_WINDOW_LOSS_VI = re.compile(
-    r"(?<!không\s)(?<!chưa\s)\b(mất\s+tiền|thất\s+thoát|quá\s+hạn|đòi\s+tiền|khiếu\s+nại)\b",
-    re.IGNORECASE,
-)
-_NO_CONTACT_EN = re.compile(
-    r"\b(collect\s+from\s+(the\s+)?customer|ask\s+(the\s+)?customer\s+to\s+pay"
-    r"|contact\s+(the\s+)?customer\s+to\s+pay)\b",
-    re.IGNORECASE,
-)
-_NO_CONTACT_VI = re.compile(
-    r"\b(thu\s+tiền\s+khách|liên\s+hệ\s+khách\s+hàng\s+để\s+thu"
-    r"|yêu\s+cầu\s+khách\s+thanh\s+toán)\b",
-    re.IGNORECASE,
-)
-
-_OWNER_LOOKUP: dict[str, OwnerTeam] = {
-    "merchant_finance": "merchant_finance",
-    "payment_ops": "payment_ops",
-    "marketplace_ops": "marketplace_ops",
-    "carrier_ops": "carrier_ops",
-    "bank_recon": "bank_recon",
-    "store_ops": "store_ops",
-}
-
-# Single source of truth for prompt-doc generation & auditing (architecture.md 4.7)
-CHECK_RULES: tuple[tuple[str, str, str], ...] = (
-    ("C1", "FAILED", "Valid JSON schema, allowed stop_reason, and order_id matches assessed order"),
-    ("C2", "REJECT", "Every {{ref}} token resolves in FactRegistry or ALLOWED_FINDING_REFS"),
-    ("C3", "REJECT", "No decimal digits or Unicode numeric characters outside {{ref}} tokens"),
-    ("C4", "REJECT", "In-window orders (Wait) permit only WAIT with recipient NONE"),
-    ("C5", "REJECT", "Components and recipient comply with core.policy.decide for this order"),
-    ("C6", "REJECT", "Customer contact blocked whenever any finding forbids customer contact"),
-    ("C7", "WARNING", "Wrong owner_team is replaced with core.policy's authoritative owner"),
-    ("C8", "REJECT", "No diacritic-folded sensitive/PII values appear in prose"),
-    ("C9", "REJECT", "No out-of-scope record IDs cited (logged with merchant, order, id)"),
-    ("C10", "PERSON", "Requires >=1 SUPPORTED hypothesis and >=2 evidence refs (else person)"),
-    ("C11", "REJECT", "No in-window loss/claim wording or forbidden customer-collection wording"),
-)
+class Rule(StrEnum):
+    C1 = "C1"
+    C2 = "C2"
+    C3 = "C3"
+    C4 = "C4"
+    C5 = "C5"
+    C6 = "C6"
+    C7 = "C7"
+    C8 = "C8"
+    C9 = "C9"
+    C10 = "C10"
+    C11 = "C11"
 
 
-class CheckSeverity(StrEnum):
+class Severity(StrEnum):
     FAILED = "FAILED"
     REJECT = "REJECT"
     PERSON = "PERSON"
     WARNING = "WARNING"
 
 
-class CheckDisposition(StrEnum):
+class RuleOutcome(StrEnum):
+    PASSED = "PASSED"
+    FIRED = "FIRED"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+    NOT_RUN = "NOT_RUN"  # C1 fired, so nothing else was evaluated
+
+
+class Disposition(StrEnum):
     PASS = "PASS"
     PASS_WITH_WARNINGS = "PASS_WITH_WARNINGS"
     ROUTE_TO_PERSON = "ROUTE_TO_PERSON"
@@ -112,482 +81,472 @@ class Agreement(StrEnum):
     FAILED = "FAILED"
 
 
+# The one table of severities (design 4.7); the disposition reads nothing else.
+RULE_SEVERITY: Mapping[Rule, Severity] = MappingProxyType(
+    {
+        Rule.C1: Severity.FAILED,
+        Rule.C2: Severity.REJECT,
+        Rule.C3: Severity.REJECT,
+        Rule.C4: Severity.REJECT,
+        Rule.C5: Severity.REJECT,
+        Rule.C6: Severity.REJECT,
+        Rule.C7: Severity.WARNING,
+        Rule.C8: Severity.REJECT,
+        Rule.C9: Severity.REJECT,
+        Rule.C10: Severity.PERSON,
+        Rule.C11: Severity.WARNING,
+    }
+)
+
+# The worst severity decides, in this order.
+_DISPOSITION_ORDER: tuple[tuple[Severity, Disposition], ...] = (
+    (Severity.FAILED, Disposition.FAILED),
+    (Severity.REJECT, Disposition.REJECT),
+    (Severity.PERSON, Disposition.ROUTE_TO_PERSON),
+    (Severity.WARNING, Disposition.PASS_WITH_WARNINGS),
+)
+
+
 @dataclass(frozen=True, slots=True)
 class CheckIssue:
-    rule: str
-    severity: CheckSeverity
-    message: str
-    field: str | None = None
+    rule: Rule
+    field: str  # where in the result; built from names and indexes, never from a text
+    code: str  # a fixed machine word per kind of breach; no model text, no reference text
 
 
 @dataclass(frozen=True, slots=True)
 class CheckReport:
-    disposition: CheckDisposition
+    disposition: Disposition
+    outcomes: Mapping[Rule, RuleOutcome]  # all eleven rules, always
     issues: tuple[CheckIssue, ...]
-    corrected_result: InvestigationResult | None = None
-    owner_replaced_with: OwnerTeam | None = None
-    scope_violation: bool = False
+    shown_result: InvestigationResult | None  # with C7's owner applied; None when REJECT or FAILED
+    owner_replaced_with: str | None
+    text_replaced: bool  # C11 fired: the caller shows the stand-in's texts instead
 
     @property
-    def passed(self) -> bool:
+    def accepted(self) -> bool:
         return self.disposition in (
-            CheckDisposition.PASS,
-            CheckDisposition.PASS_WITH_WARNINGS,
-            CheckDisposition.ROUTE_TO_PERSON,
+            Disposition.PASS,
+            Disposition.PASS_WITH_WARNINGS,
+            Disposition.ROUTE_TO_PERSON,
         )
+
+
+# --- the folding and the lists (the lists live in `AgentParams`) ------------------
 
 
 def _fold(text: str) -> str:
-    """Case-fold, strip Vietnamese diacritics, and collapse whitespace for C8 matching."""
-    nfkd = unicodedata.normalize("NFKD", text)
-    stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
-    stripped = stripped.replace("đ", "d").replace("Đ", "D")
-    return " ".join(stripped.casefold().split())
+    """Drop format characters, case-fold, decompose, drop the combining marks, write the d with a
+    stroke as d, collapse white space, in this order."""
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    text = unicodedata.normalize("NFKD", text.casefold())
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return " ".join(text.replace("đ", "d").split())
+
+
+_MARKS = frozenset(DEFAULT_AGENT_PARAMS.typographic_marks.value)
+_STROKED_D = frozenset("đĐ")
+# What C11 reads as a gap inside a phrase: ASCII punctuation (the underscore among it) and the
+# typographic marks.
+_PHRASE_GAPS = re.compile("[" + re.escape(string.punctuation + "".join(sorted(_MARKS))) + "]")
+# The Latin letters with diacritics: the only blocks a non-ASCII letter is allowed from. Inside
+# them a letter is allowed only when it is an ASCII letter with marks on it. The ligatures ij, the
+# long s and the digraphs dz, lj and nj are refused by that test alone: their canonical
+# decomposition is not ASCII letters with marks, so no separate compatibility check is needed. No
+# Vietnamese letter is one of them.
+_LATIN_RANGES = DEFAULT_AGENT_PARAMS.latin_letter_blocks.value
+_PRINTABLE_FIRST, _PRINTABLE_LAST = DEFAULT_AGENT_PARAMS.printable_ascii.value
+
+
+def _ascii_letters_underneath(ch: str) -> bool:
+    """Whether the letter is an ASCII letter with marks on it: it lies in a Latin block, and its
+    canonical decomposition with the combining marks dropped is made of ASCII letters."""
+    if not any(low <= ord(ch) <= high for low, high in _LATIN_RANGES):
+        return False
+    decomposed = unicodedata.normalize("NFD", ch)
+    base = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return bool(base) and base.isascii() and base.isalpha()
+
+
+def _allowed_character(ch: str) -> bool:
+    """A character a message needs: ASCII letters, digits, space, newline and punctuation, the
+    no-break space (U+00A0; no other space separator), a letter of the Latin blocks that is an
+    ASCII letter with marks on it (or the d with a stroke), and the typographic marks. A
+    character with a numeric value is left to C3, so that one fault fires one rule."""
+    code = ord(ch)
+    return (
+        ch in "\n\u00a0"
+        or _PRINTABLE_FIRST <= code <= _PRINTABLE_LAST
+        or ch in _MARKS
+        or ch in _STROKED_D
+        or _ascii_letters_underneath(ch)
+        or _has_numeric_char(ch)
+    )
+
+
+def _phrases(words: Sequence[str]) -> re.Pattern[str]:
+    """The listed phrases as whole phrases on word boundaries, longest first."""
+    ordered = sorted(words, key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(word) for word in ordered) + r")(?!\w)")
+
+
+_LOSS = _phrases(DEFAULT_AGENT_PARAMS.loss_words.value)
+_COLLECT = _phrases(DEFAULT_AGENT_PARAMS.collect_words.value)
+_PROVISION = _phrases(DEFAULT_AGENT_PARAMS.provision_words.value)
+_CONTACT = tuple(re.compile(p) for p in DEFAULT_AGENT_PARAMS.contact_patterns.value)
+# A pattern anchored at the start reads the whole text as written; the others read the text with
+# its references removed (design 4.7, C8).
+_CONTACT_WHOLE = tuple(p for p in _CONTACT if p.pattern.startswith("^"))
+_CONTACT_PROSE = tuple(p for p in _CONTACT if not p.pattern.startswith("^"))
+
+
+# --- the texts of a result --------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class _Text:
+    field: str
+    text: str
+    wording: bool  # C11 reads it: a rejected statement says what is not the case
+
+
+def _texts(result: InvestigationResult) -> list[_Text]:
+    found: list[_Text] = []
+
+    def add(name: str, pair: tuple[str, str], wording: bool = True) -> None:
+        found.append(_Text(f"{name}.vi", pair[0], wording))
+        found.append(_Text(f"{name}.en", pair[1], wording))
+
+    action = result.proposed_action
+    add("explanation", (result.explanation.vi, result.explanation.en))
+    add("proposed_action.plain_summary", (action.plain_summary.vi, action.plain_summary.en))
+    add("proposed_action.draft", (action.draft.vi, action.draft.en))
+    asked = result.human_determination.question
+    if asked is not None:
+        add("human_determination.question", (asked.vi, asked.en))
+    conclusion = result.conclusion_under_all_hypotheses
+    if conclusion is not None:
+        add("conclusion_under_all_hypotheses", (conclusion.vi, conclusion.en))
+    for index, hypothesis in enumerate(result.hypotheses):
+        statement = hypothesis.statement
+        add(
+            f"hypotheses[{index}].statement",
+            (statement.vi, statement.en),
+            hypothesis.status != "REJECTED",
+        )
+    return found
 
 
 def _has_numeric_char(text: str) -> bool:
-    """True if text contains any decimal digit or Unicode numeric character (X-13)."""
     return any(ch.isdigit() or unicodedata.numeric(ch, None) is not None for ch in text)
 
 
-def _iter_bilingual_fields(result: InvestigationResult) -> list[tuple[str, BilingualText]]:
-    fields: list[tuple[str, BilingualText]] = [
-        ("explanation", result.explanation),
-        ("proposed_action.plain_summary", result.proposed_action.plain_summary),
-        ("proposed_action.draft", result.proposed_action.draft),
-    ]
-    if result.conclusion_under_all_hypotheses is not None:
-        fields.append(("conclusion_under_all_hypotheses", result.conclusion_under_all_hypotheses))
-    if result.human_determination.question is not None:
-        fields.append(("human_determination.question", result.human_determination.question))
-    for idx, hyp in enumerate(result.hypotheses):
-        fields.append((f"hypotheses[{idx}].statement", hyp.statement))
-    return fields
-
-
-def _strip_refs(text: str) -> str:
-    return _REF_PATTERN.sub("", text)
-
-
-def _extract_refs(text: str) -> list[str]:
-    return [m.group(1).strip() for m in _REF_PATTERN.finditer(text)]
-
-
-def _expected_owner(decision: PolicyDecision) -> OwnerTeam | None:
-    if isinstance(decision, (ProposalPlan, Wait)):
-        return _OWNER_LOOKUP.get(decision.owner_team)
-    return None
-
-
-def _allowed_recipients(decision: PolicyDecision) -> frozenset[str]:
-    if isinstance(decision, Wait):
-        return frozenset({"NONE"})
+def _findings(decision: PolicyDecision) -> frozenset[str]:
+    """The finding references the decision has a fact for; a `NoAction` has none."""
     if isinstance(decision, NoAction):
-        if decision.reason is NoActionReason.MATCHED:
-            return frozenset({"NONE"})
-        return frozenset({"INTERNAL"})
-    # ProposalPlan
-    recipients: set[str] = {decision.recipient_kind.value}
-    for comp in decision.components:
-        recipients.add(comp.recipient_kind.value)
-    return frozenset(recipients)
+        return frozenset()
+    names = (*decision.facts.amounts, *decision.facts.dates)
+    return frozenset(f"finding.{name}" for name in names if name in FINDING_REFERENCES)
+
+
+# --- C1 ---------------------------------------------------------------------------------------
+
+
+def _fits_its_schema(result: InvestigationResult) -> bool:
+    """Whether the value survives a round trip through the strict schema (a value built without
+    validation does not). `ValidationError` is a `ValueError`."""
+    try:
+        InvestigationResult.model_validate_json(result.model_dump_json(warnings=False))
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+# --- C2 and C9 --------------------------------------------------------------------------------
+
+
+def _references(result: InvestigationResult, texts: Sequence[_Text]) -> list[tuple[str, str]]:
+    """Every reference cited, with where: in the texts and in the evidence lists."""
+    cited = [(t.field, ref) for t in texts for ref in REFERENCE_IN_TEXT.findall(t.text)]
+    for index, hypothesis in enumerate(result.hypotheses):
+        for name, items in (
+            ("evidence_for", hypothesis.evidence_for),
+            ("evidence_against", hypothesis.evidence_against),
+        ):
+            cited += [(f"hypotheses[{index}].{name}", item) for item in items]
+    return cited
+
+
+def unresolved_references(
+    result: InvestigationResult, registry: FactRegistry, decision: PolicyDecision
+) -> tuple[tuple[str, str], ...]:
+    """Each `(where, reference)` that C2 reports as `UNRESOLVED_REFERENCE`, in the order of the
+    check: a reference the registry does not resolve and the decision has no finding fact for."""
+    available = _findings(decision)
+    return tuple(
+        (where, reference)
+        for where, reference in _references(result, _texts(result))
+        if registry.resolve(reference) is None and reference not in available
+    )
+
+
+def _grounding(
+    result: InvestigationResult,
+    texts: Sequence[_Text],
+    registry: FactRegistry,
+    decision: PolicyDecision,
+    scope_record_ids: frozenset[str],
+) -> list[CheckIssue]:
+    """C2: a reference the registry does not resolve and the decision has no finding fact for, and
+    a brace left once the references are removed. C9: a resolved reference built from, or naming,
+    a record outside the merchant's."""
+    issues: list[CheckIssue] = []
+    for t in texts:
+        if re.search(r"[{}]", REFERENCE_IN_TEXT.sub("", t.text)):
+            issues.append(CheckIssue(Rule.C2, t.field, "STRAY_BRACE"))
+    issues.extend(
+        CheckIssue(Rule.C2, where, "UNRESOLVED_REFERENCE")
+        for where, _ in unresolved_references(result, registry, decision)
+    )
+    for where, reference in _references(result, texts):
+        resolved = registry.resolve(reference)
+        if resolved is None:
+            continue
+        outside = [s for s in resolved.record.sources if s not in scope_record_ids]
+        named = resolved.field
+        if named is not None and named.names_record and named.value not in scope_record_ids:
+            outside.append(str(named.value))
+        for record_id in outside:
+            logger.warning(
+                "C9: order %r cites a record outside the merchant's: %r",
+                decision.order_id,
+                record_id,
+            )
+        if outside:
+            issues.append(CheckIssue(Rule.C9, where, "OUT_OF_SCOPE_RECORD"))
+    return issues
+
+
+# --- C3, C8, C11 ------------------------------------------------------------------------------
+
+
+def _wording(
+    texts: Sequence[_Text], decision: PolicyDecision
+) -> tuple[list[CheckIssue], list[CheckIssue], list[CheckIssue]]:
+    """The issues of C3 (a digit outside a reference), C8 (a contact pattern, markup or formula)
+    and C11 (a listed phrase), in this order."""
+    digits: list[CheckIssue] = []
+    contact: list[CheckIssue] = []
+    words: list[CheckIssue] = []
+    policy = decision.policy
+    for t in texts:
+        prose = REFERENCE_IN_TEXT.sub("", t.text)
+        if _has_numeric_char(prose):
+            digits.append(CheckIssue(Rule.C3, t.field, "DIGIT"))
+        whole, folded = _fold(t.text), _fold(prose)
+        # C11 reads two forms: each gap mark as a space, and each gap mark removed
+        spoken = (" ".join(_PHRASE_GAPS.sub(" ", folded).split()), _PHRASE_GAPS.sub("", folded))
+        if not all(_allowed_character(ch) for ch in unicodedata.normalize("NFC", t.text)):
+            contact.append(CheckIssue(Rule.C8, t.field, "CHARACTER_NOT_ALLOWED"))
+        if any(p.search(whole) for p in _CONTACT_WHOLE) or any(
+            p.search(folded) for p in _CONTACT_PROSE
+        ):
+            contact.append(CheckIssue(Rule.C8, t.field, "CONTACT_PATTERN"))
+        if not t.wording:
+            continue
+        if policy.in_window and any(_LOSS.search(form) for form in spoken):
+            words.append(CheckIssue(Rule.C11, t.field, "LOSS_WORDING"))
+        if policy.customer_contact_forbidden and any(_COLLECT.search(form) for form in spoken):
+            words.append(CheckIssue(Rule.C11, t.field, "COLLECTION_WORDING"))
+        if any(_PROVISION.search(form) for form in spoken):
+            words.append(CheckIssue(Rule.C11, t.field, "PROVISION_WORDING"))
+    return digits, contact, words
+
+
+# --- C4 to C7 and C10 (design 4.7) -------------------------------------------------------------
+
+
+def _expected_owner(decision: PolicyDecision) -> str | None:
+    """C7: the owner of a wait or a plan; a `NoAction` has none. An owner the schema does not
+    know is a defect in the core or the schema and is never skipped."""
+    if isinstance(decision, NoAction):
+        return None
+    if decision.owner_team not in OWNER_TEAMS:
+        raise ValueError(f"the decision's owner {decision.owner_team!r} is not an owner team")
+    return decision.owner_team
+
+
+def _wait_and_window(result: InvestigationResult, policy: ActionPolicy) -> list[CheckIssue]:
+    """C4: a wait-only policy is answered with a wait and nothing else; inside the window nothing
+    chases the money."""
+    issues: list[CheckIssue] = []
+    action = result.proposed_action
+    kinds = [Action(c) for c in action.components]
+    if policy.wait_only and kinds != [Action.WAIT]:
+        issues.append(CheckIssue(Rule.C4, "proposed_action", "WAIT_ONLY"))
+    if policy.in_window and any(kind in CHASING for kind in kinds):
+        issues.append(CheckIssue(Rule.C4, "proposed_action.components", "CHASING_IN_WINDOW"))
+    return issues
+
+
+def _components(result: InvestigationResult, decision: PolicyDecision) -> list[CheckIssue]:
+    """C5: the components and the recipient against the order's own policy, nothing else read.
+    A component C4 already reported as chasing inside the window is not reported again."""
+    policy = decision.policy
+    issues: list[CheckIssue] = []
+    action = result.proposed_action
+    kinds = [
+        kind
+        for kind in map(Action, action.components)
+        if not (policy.in_window and kind in CHASING)
+    ]
+    where = "proposed_action.components"
+    if not action.components and not isinstance(decision, NoAction):
+        issues.append(CheckIssue(Rule.C5, where, "NO_COMPONENT"))
+    if any(kind in policy.never or kind not in policy.allowed for kind in kinds):
+        issues.append(CheckIssue(Rule.C5, where, "COMPONENT_NOT_ALLOWED"))
+    if any(kind not in kinds for kind in policy.required):
+        issues.append(CheckIssue(Rule.C5, where, "COMPONENT_MISSING"))
+    if policy.one_of and not any(kind in kinds for kind in policy.one_of):
+        issues.append(CheckIssue(Rule.C5, where, "CHOICE_MISSING"))
+    if kinds and policy.required and kinds[0] != policy.required[0]:
+        issues.append(CheckIssue(Rule.C5, where, "LEAD_NOT_REQUIRED_FIRST"))
+    if kinds and kinds[0] in policy.recipients and action.recipient != policy.recipients[kinds[0]]:
+        issues.append(CheckIssue(Rule.C5, "proposed_action.recipient", "RECIPIENT_NOT_ALLOWED"))
+    return issues
+
+
+def _customer_contact(result: InvestigationResult, policy: ActionPolicy) -> list[CheckIssue]:
+    """C6: contact with the customer where the policy forbids it."""
+    action = result.proposed_action
+    asks = {Action(c) for c in action.components} & set(CUSTOMER_ACTIONS)
+    if policy.customer_contact_forbidden and (action.recipient == "CUSTOMER" or asks):
+        return [CheckIssue(Rule.C6, "proposed_action", "CUSTOMER_CONTACT_FORBIDDEN")]
+    return []
+
+
+def _evidence(result: InvestigationResult, registry: FactRegistry) -> list[CheckIssue]:
+    """C10: fewer than two hypotheses, or a supported hypothesis with fewer than two distinct
+    references the registry resolves, sends the order to a person. A finding reference is not
+    registered, so it never counts."""
+    if result.primary_cause == "NONE":
+        return []
+    if len(result.hypotheses) < 2:
+        return [CheckIssue(Rule.C10, "hypotheses", "TOO_FEW_HYPOTHESES")]
+    return [
+        CheckIssue(Rule.C10, f"hypotheses[{index}].evidence_for", "TOO_FEW_REFERENCES")
+        for index, hypothesis in enumerate(result.hypotheses)
+        if hypothesis.status == "SUPPORTED"
+        and len({r for r in hypothesis.evidence_for if registry.resolve(r) is not None}) < 2
+    ]
+
+
+# --- the check --------------------------------------------------------------------------------
+
+
+def _report(
+    outcomes: Mapping[Rule, RuleOutcome],
+    issues: Sequence[CheckIssue],
+    result: InvestigationResult | None,
+    owner: str | None,
+) -> CheckReport:
+    """The disposition is the worst severity among the rules that fired, from `RULE_SEVERITY`."""
+    severities = {RULE_SEVERITY[rule] for rule, o in outcomes.items() if o is RuleOutcome.FIRED}
+    disposition = next(
+        (d for severity, d in _DISPOSITION_ORDER if severity in severities), Disposition.PASS
+    )
+    shown = result
+    if result is not None and owner is not None:
+        shown = result.model_copy(
+            update={
+                "proposed_action": result.proposed_action.model_copy(update={"owner_team": owner})
+            }
+        )
+    accepted = disposition in (
+        Disposition.PASS,
+        Disposition.PASS_WITH_WARNINGS,
+        Disposition.ROUTE_TO_PERSON,
+    )
+    return CheckReport(
+        disposition=disposition,
+        outcomes=outcomes,
+        issues=tuple(issues),
+        shown_result=shown if accepted else None,
+        owner_replaced_with=owner,
+        text_replaced=outcomes[Rule.C11] is RuleOutcome.FIRED,
+    )
 
 
 def check(
-    result: InvestigationResult | dict[str, Any] | None,
-    registry: FactRegistry,
-    assessment: OrderAssessment,
-    decision: PolicyDecision,
-    *,
-    stop_reason: str | None = None,
-    sensitive_values: Iterable[str] = (),
-    scope_record_ids: frozenset[str] | None = None,
-) -> CheckReport:
-    """Run all 11 deterministic guard rules C1–C11 using `core.policy.decide`'s decision."""
-    issues: list[CheckIssue] = []
-
-    # C1: stop_reason, schema shape, and order_id match (X-5, W-15)
-    if stop_reason in ("max_tokens", "refusal"):
-        issues.append(
-            CheckIssue(
-                rule="C1",
-                severity=CheckSeverity.FAILED,
-                message=f"Turn ended with disallowed stop_reason={stop_reason!r}",
-            )
-        )
-        return CheckReport(disposition=CheckDisposition.FAILED, issues=tuple(issues))
-
-    if result is None:
-        issues.append(
-            CheckIssue(rule="C1", severity=CheckSeverity.FAILED, message="Result is missing")
-        )
-        return CheckReport(disposition=CheckDisposition.FAILED, issues=tuple(issues))
-
-    if isinstance(result, dict):
-        try:
-            parsed = InvestigationResult.model_validate(result)
-        except ValidationError as exc:
-            issues.append(
-                CheckIssue(
-                    rule="C1",
-                    severity=CheckSeverity.FAILED,
-                    message=f"Schema validation failed: {exc.error_count()} error(s)",
-                )
-            )
-            return CheckReport(disposition=CheckDisposition.FAILED, issues=tuple(issues))
-    else:
-        parsed = result
-
-    if parsed.order_id != str(assessment.order_id) or str(decision.order_id) != str(
-        assessment.order_id
-    ):
-        issues.append(
-            CheckIssue(
-                rule="C1",
-                severity=CheckSeverity.REJECT,
-                message="Result order_id does not match the assessed order.",
-                field="order_id",
-            )
-        )
-
-    bilingual_fields = _iter_bilingual_fields(parsed)
-    scope_violation = False
-
-    # Collect all cited references (from prose {{...}} and hypothesis evidence lists)
-    all_refs: list[tuple[str, str]] = []
-    for field_name, bt in bilingual_fields:
-        for ref in _extract_refs(bt.vi):
-            all_refs.append((f"{field_name}.vi", ref))
-        for ref in _extract_refs(bt.en):
-            all_refs.append((f"{field_name}.en", ref))
-    for idx, hyp in enumerate(parsed.hypotheses):
-        for ref in hyp.evidence_for:
-            all_refs.append((f"hypotheses[{idx}].evidence_for", ref))
-        for ref in hyp.evidence_against:
-            all_refs.append((f"hypotheses[{idx}].evidence_against", ref))
-
-    # C2 (registry grounding) and C9 (merchant scope isolation + audit log, X-12)
-    for field_name, ref in all_refs:
-        if ref in ALLOWED_FINDING_REFS:
-            continue
-        rec_id = ref.split(".", 1)[0]
-        in_registry = registry.has_ref(ref)
-        if scope_record_ids is not None and in_registry and rec_id not in scope_record_ids:
-            scope_violation = True
-            logger.warning(
-                "C9 scope violation: merchant=%s order=%s cited_id=%s",
-                assessment.merchant_id,
-                assessment.order_id,
-                rec_id,
-            )
-            issues.append(
-                CheckIssue(
-                    rule="C9",
-                    severity=CheckSeverity.REJECT,
-                    message=f"Reference {ref!r} points outside merchant scope.",
-                    field=field_name,
-                )
-            )
-            continue
-        if not in_registry:
-            if scope_record_ids is not None and rec_id not in scope_record_ids and "-" in rec_id:
-                scope_violation = True
-                logger.warning(
-                    "C9 ungrounded out-of-scope id: merchant=%s order=%s cited_id=%s",
-                    assessment.merchant_id,
-                    assessment.order_id,
-                    rec_id,
-                )
-                issues.append(
-                    CheckIssue(
-                        rule="C9",
-                        severity=CheckSeverity.REJECT,
-                        message=f"Reference {ref!r} is outside merchant scope.",
-                        field=field_name,
-                    )
-                )
-            else:
-                issues.append(
-                    CheckIssue(
-                        rule="C2",
-                        severity=CheckSeverity.REJECT,
-                        message=f"Reference {ref!r} not found in FactRegistry.",
-                        field=field_name,
-                    )
-                )
-
-    # C3: No digits or Unicode numeric characters outside {{...}} tokens (X-13)
-    for field_name, bt in bilingual_fields:
-        for lang, text in (("vi", bt.vi), ("en", bt.en)):
-            stripped = _strip_refs(text)
-            if _has_numeric_char(stripped):
-                issues.append(
-                    CheckIssue(
-                        rule="C3",
-                        severity=CheckSeverity.REJECT,
-                        message="Prose contains raw digits or numeric characters outside {{ref}}.",
-                        field=f"{field_name}.{lang}",
-                    )
-                )
-
-    # C4 & C5: Action components and recipient against `core.policy.decide` (X-2, X-11, W-14)
-    comps = parsed.proposed_action.components
-    comp_set = set(comps)
-    recipient = parsed.proposed_action.recipient
-    pol = decision.policy
-
-    if pol.wait_only or isinstance(decision, Wait):
-        if comp_set != {"WAIT"} or recipient != "NONE":
-            issues.append(
-                CheckIssue(
-                    rule="C4",
-                    severity=CheckSeverity.REJECT,
-                    message="In-window order permits only WAIT with recipient NONE.",
-                    field="proposed_action",
-                )
-            )
-    elif isinstance(decision, NoAction):
-        if decision.reason is NoActionReason.MATCHED:
-            if comp_set != {"WAIT"} or recipient != "NONE":
-                issues.append(
-                    CheckIssue(
-                        rule="C5",
-                        severity=CheckSeverity.REJECT,
-                        message="Matched order permits only WAIT with recipient NONE.",
-                        field="proposed_action",
-                    )
-                )
-        else:
-            # NOT_ASSESSED or DEFERRED: internal review only (X-2)
-            if not comps or not comp_set.issubset({"INTERNAL_REVIEW"}) or recipient != "INTERNAL":
-                issues.append(
-                    CheckIssue(
-                        rule="C5",
-                        severity=CheckSeverity.REJECT,
-                        message=(
-                            f"Order with NoAction({decision.reason.value}) permits only "
-                            "INTERNAL_REVIEW to INTERNAL."
-                        ),
-                        field="proposed_action",
-                    )
-                )
-    else:
-        allowed_strs = {a.value for a in pol.allowed}
-        required_strs = {a.value for a in pol.required}
-        one_of_strs = {a.value for a in pol.one_of}
-        never_strs = {a.value for a in pol.never}
-
-        if not comps:
-            issues.append(
-                CheckIssue(
-                    rule="C5",
-                    severity=CheckSeverity.REJECT,
-                    message="proposed_action.components must not be empty.",
-                    field="proposed_action.components",
-                )
-            )
-        for c in comps:
-            if c in never_strs or (allowed_strs and c not in allowed_strs):
-                issues.append(
-                    CheckIssue(
-                        rule="C5",
-                        severity=CheckSeverity.REJECT,
-                        message=(
-                            f"Component {c!r} is disallowed by core policy for {pol.cause_code}."
-                        ),
-                        field="proposed_action.components",
-                    )
-                )
-        missing_req = required_strs - comp_set
-        if missing_req:
-            issues.append(
-                CheckIssue(
-                    rule="C5",
-                    severity=CheckSeverity.REJECT,
-                    message=f"Missing required component(s): {sorted(missing_req)}.",
-                    field="proposed_action.components",
-                )
-            )
-        if one_of_strs and not (comp_set & one_of_strs):
-            issues.append(
-                CheckIssue(
-                    rule="C5",
-                    severity=CheckSeverity.REJECT,
-                    message=f"Must include at least one of {sorted(one_of_strs)}.",
-                    field="proposed_action.components",
-                )
-            )
-        allowed_recips = _allowed_recipients(decision)
-        if recipient not in allowed_recips:
-            issues.append(
-                CheckIssue(
-                    rule="C5",
-                    severity=CheckSeverity.REJECT,
-                    message=f"Recipient {recipient!r} not in allowed {sorted(allowed_recips)}.",
-                    field="proposed_action.recipient",
-                )
-            )
-
-    # C6: Customer contact forbidden across decision policy AND all findings (W-14)
-    any_finding_forbids = pol.customer_contact_forbidden or any(
-        policy_row(f.code).customer_contact_forbidden
-        for f in assessment.findings
-        if f.code in POLICY_TABLE
-    )
-    customer_action_strs = {a.value for a in CUSTOMER_ACTIONS}
-    if any_finding_forbids and (recipient == "CUSTOMER" or bool(comp_set & customer_action_strs)):
-        issues.append(
-            CheckIssue(
-                rule="C6",
-                severity=CheckSeverity.REJECT,
-                message="Customer contact is forbidden for this order's findings.",
-                field="proposed_action",
-            )
-        )
-
-    # C7: Owner check — actually replace owner_team on corrected_result (X-3, W-17)
-    corrected_result: InvestigationResult = parsed
-    owner_replaced: OwnerTeam | None = None
-    expected_owner = _expected_owner(decision)
-    if expected_owner is not None and parsed.proposed_action.owner_team != expected_owner:
-        owner_replaced = expected_owner
-        corrected_action = parsed.proposed_action.model_copy(update={"owner_team": expected_owner})
-        corrected_result = parsed.model_copy(update={"proposed_action": corrected_action})
-        issues.append(
-            CheckIssue(
-                rule="C7",
-                severity=CheckSeverity.WARNING,
-                message=(
-                    f"Owner {parsed.proposed_action.owner_team!r} replaced with {expected_owner!r}."
-                ),
-                field="proposed_action.owner_team",
-            )
-        )
-
-    # C8: Diacritic-folded PII / sensitive values check
-    folded_sensitive = [_fold(v) for v in sensitive_values if v and len(v.strip()) >= 3]
-    if folded_sensitive:
-        for field_name, bt in bilingual_fields:
-            for lang, text in (("vi", bt.vi), ("en", bt.en)):
-                folded_txt = _fold(_strip_refs(text))
-                for needle in folded_sensitive:
-                    if needle and needle in folded_txt:
-                        issues.append(
-                            CheckIssue(
-                                rule="C8",
-                                severity=CheckSeverity.REJECT,
-                                message="Sensitive/PII value appeared in prose.",
-                                field=f"{field_name}.{lang}",
-                            )
-                        )
-
-    # C10: Require >=1 SUPPORTED hypothesis (unless UNDETERMINED) and >=2 evidence refs (X-14)
-    if parsed.primary_cause != "NONE":
-        supported = [h for h in parsed.hypotheses if h.status == "SUPPORTED"]
-        if parsed.primary_cause != "UNDETERMINED" and not supported:
-            issues.append(
-                CheckIssue(
-                    rule="C10",
-                    severity=CheckSeverity.PERSON,
-                    message="Non-UNDETERMINED result has no SUPPORTED hypothesis.",
-                    field="hypotheses",
-                )
-            )
-        elif supported:
-            distinct_refs = {ref for h in supported for ref in h.evidence_for}
-            if len(distinct_refs) < 2:
-                issues.append(
-                    CheckIssue(
-                        rule="C10",
-                        severity=CheckSeverity.PERSON,
-                        message="Supported hypothesis cites fewer than 2 distinct references.",
-                        field="hypotheses",
-                    )
-                )
-
-    # C11: Hard REJECT on in-window loss wording or no-contact collection wording (X-3, W-17)
-    is_in_window = pol.wait_only or isinstance(decision, Wait)
-    for field_name, bt in bilingual_fields:
-        vi_clean = _strip_refs(bt.vi)
-        en_clean = _strip_refs(bt.en)
-        if is_in_window:
-            if _IN_WINDOW_LOSS_VI.search(vi_clean):
-                issues.append(
-                    CheckIssue(
-                        rule="C11",
-                        severity=CheckSeverity.REJECT,
-                        message="In-window Vietnamese text frames money as lost/overdue/claimable.",
-                        field=f"{field_name}.vi",
-                    )
-                )
-            if _IN_WINDOW_LOSS_EN.search(en_clean):
-                issues.append(
-                    CheckIssue(
-                        rule="C11",
-                        severity=CheckSeverity.REJECT,
-                        message="In-window English text frames money as lost/overdue/claimable.",
-                        field=f"{field_name}.en",
-                    )
-                )
-        if any_finding_forbids:
-            if _NO_CONTACT_VI.search(vi_clean):
-                issues.append(
-                    CheckIssue(
-                        rule="C11",
-                        severity=CheckSeverity.REJECT,
-                        message="No-contact Vietnamese text suggests collecting from customer.",
-                        field=f"{field_name}.vi",
-                    )
-                )
-            if _NO_CONTACT_EN.search(en_clean):
-                issues.append(
-                    CheckIssue(
-                        rule="C11",
-                        severity=CheckSeverity.REJECT,
-                        message="No-contact English text suggests collecting from customer.",
-                        field=f"{field_name}.en",
-                    )
-                )
-
-    # Aggregate final disposition
-    severities = {i.severity for i in issues}
-    if CheckSeverity.FAILED in severities:
-        disp = CheckDisposition.FAILED
-    elif CheckSeverity.REJECT in severities:
-        disp = CheckDisposition.REJECT
-    elif CheckSeverity.PERSON in severities:
-        disp = CheckDisposition.ROUTE_TO_PERSON
-    elif CheckSeverity.WARNING in severities:
-        disp = CheckDisposition.PASS_WITH_WARNINGS
-    else:
-        disp = CheckDisposition.PASS
-
-    accepted = disp in (
-        CheckDisposition.PASS,
-        CheckDisposition.PASS_WITH_WARNINGS,
-        CheckDisposition.ROUTE_TO_PERSON,
-    )
-    return CheckReport(
-        disposition=disp,
-        issues=tuple(issues),
-        corrected_result=corrected_result if accepted else None,
-        owner_replaced_with=owner_replaced,
-        scope_violation=scope_violation,
-    )
-
-
-def agreement(
     result: InvestigationResult | None,
-    assessment: OrderAssessment,
+    registry: FactRegistry,
+    decision: NoAction | Wait | ProposalPlan,
     *,
-    failed: bool = False,
-    not_run: bool = False,
-) -> Agreement:
-    """Compute agreement between an agent result and the core's OrderAssessment (design 4.6)."""
-    if failed:
-        return Agreement.FAILED
-    if not_run or result is None:
-        return Agreement.NOT_RUN
+    scope_record_ids: frozenset[str],
+) -> CheckReport:
+    """Run the eleven rules on one result for one decision (design 4.7). Never raises on the
+    model's output and never logs a text of it."""
+    failure: CheckIssue | None = None
+    if result is None:
+        failure = CheckIssue(Rule.C1, "result", "NO_RESULT")
+    elif not _fits_its_schema(result):
+        failure = CheckIssue(Rule.C1, "result", "SCHEMA")
+    elif result.order_id != decision.order_id:
+        failure = CheckIssue(Rule.C1, "order_id", "WRONG_ORDER")
+    if failure is not None or result is None:
+        stopped = {rule: RuleOutcome.NOT_RUN for rule in Rule}
+        stopped[Rule.C1] = RuleOutcome.FIRED
+        return _report(stopped, [] if failure is None else [failure], None, None)
+
+    texts = _texts(result)
+    grounding = _grounding(result, texts, registry, decision, scope_record_ids)
+    digits, contact, words = _wording(texts, decision)
+    policy = decision.policy
+    waiting = _wait_and_window(result, policy)
+    action = [] if policy.wait_only else _components(result, decision)
+    contact_with_customer = _customer_contact(result, policy)
+    evidence = _evidence(result, registry)
+
+    owner = _expected_owner(decision)
+    replaced = owner if owner is not None and result.proposed_action.owner_team != owner else None
+    owner_issues = (
+        []
+        if replaced is None
+        else [CheckIssue(Rule.C7, "proposed_action.owner_team", "OWNER_REPLACED")]
+    )
+
+    found = [
+        *grounding,
+        *digits,
+        *waiting,
+        *action,
+        *contact_with_customer,
+        *owner_issues,
+        *contact,
+        *evidence,
+        *words,
+    ]
+    fired = {issue.rule for issue in found}
+    not_applicable = {
+        Rule.C4: not (policy.wait_only or policy.in_window),
+        Rule.C5: policy.wait_only,  # C4 owns the whole action of a wait
+        Rule.C7: owner is None,
+        Rule.C10: result.primary_cause == "NONE",
+    }
+    outcomes: dict[Rule, RuleOutcome] = {}
+    for rule in Rule:
+        if rule in fired:
+            outcomes[rule] = RuleOutcome.FIRED
+        elif not_applicable.get(rule, False):
+            outcomes[rule] = RuleOutcome.NOT_APPLICABLE
+        else:
+            outcomes[rule] = RuleOutcome.PASSED
+    return _report(outcomes, found, result, replaced)
+
+
+def agreement(result: InvestigationResult, assessment: OrderAssessment) -> Agreement:
+    """The agent's cause against the core's, from the causes alone (design 4.6). One of the
+    first four values; the caller sets `NOT_RUN` and `FAILED`."""
     if result.primary_cause == "UNDETERMINED" or result.confidence == "LOW":
         return Agreement.NO_OPINION
     if result.primary_cause == assessment.primary:
@@ -600,14 +559,16 @@ def agreement(
 
 
 __all__ = [
-    "CHECK_RULES",
-    "Action",
+    "RULE_SEVERITY",
     "Agreement",
-    "CheckDisposition",
     "CheckIssue",
     "CheckReport",
-    "CheckSeverity",
+    "Disposition",
     "PolicyDecision",
+    "Rule",
+    "RuleOutcome",
+    "Severity",
     "agreement",
     "check",
+    "unresolved_references",
 ]

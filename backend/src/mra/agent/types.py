@@ -1,121 +1,36 @@
-"""Typed contracts for AI investigations, fact registries, and deterministic stand-ins.
+"""Typed contracts for AI investigations and the fact registry.
 
-Matches docs/proposal/agent-contracts.md sections 3.1, 4, and 7, and
-docs/proposal/architecture.md sections 2.2 and 4.9.
+Matches docs/proposal/agent-contracts.md sections 3.1 and 7, and docs/proposal/architecture.md
+sections 2.2 and 4.9. The model's output types live in `mra.agent.schema` (agent-contracts 4); the
+stand-in's input lives in `mra.agent.deterministic` (agent-contracts 7).
 Imports nothing from mra.guard, mra.workflow, mra.core.classify, mra.core.sizing,
 or mra.core.pipeline.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass, field
-from datetime import date
+import hashlib
+import json
+import re
+from dataclasses import dataclass
+from datetime import date, datetime
 from enum import StrEnum
-from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from mra.agent.schema import RECORD_ID_MAX, TOKEN, BilingualText, InvestigationResult
+from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS, AgentParams
+from mra.core.records import MerchantId, OrderId
 
-MAX_ID_LENGTH = 128
-MAX_TEXT_LENGTH = 4_000
-MAX_LIST_ITEMS = 64
+_ID_MAX = DEFAULT_PARAMS.identifier_max_length.value
+_RECORD_ID = re.compile(f"{TOKEN}{{1,{RECORD_ID_MAX}}}")
+_VALUE_TOKEN = re.compile(f"{TOKEN}{{1,{_ID_MAX}}}")
+_FIELD_NAME = re.compile(f"[a-z0-9_]{{1,{_ID_MAX}}}")
 
-CATALOGUE_CAUSE_CODES: tuple[str, ...] = (
-    "NONE",
-    "IN_TRANSIT",
-    "FEE_NOT_ACCRUED",
-    "FEE_OVERCHARGE",
-    "STALE_FEE_SCHEDULE",
-    "SETTLEMENT_LATE",
-    "REFUND_NOT_SYNCED",
-    "COD_NOT_REMITTED",
-    "TRANSFER_UNMATCHED",
-    "DUPLICATE_CAPTURE",
-    "PARTIAL_PAYMENT",
-    "PLATFORM_SUBSIDY_MISSING",
-    "COMMISSION_NOT_ACCRUED",
-    "PROVIDER_HOLD",
-    "SHIPPING_OMITTED",
-    "CHARGEBACK",
-    "CANCEL_NOT_REFUNDED",
-    "ORDER_MAPPING_ERROR",
-    "FALSE_PAYMENT_SUCCESS",
-    "CASH_DRAWER_SHORT",
-    "WITHHOLDING_NOT_ACCRUED",
-    "PAYOUT_NETTING",
-)
 
-INVESTIGATION_CAUSE_CODES: tuple[str, ...] = (*CATALOGUE_CAUSE_CODES, "UNDETERMINED")
+class Tier(StrEnum):
+    """Which model runs a case (agent-contracts 1, design 4.1)."""
 
-ALLOWED_FINDING_REFS: frozenset[str] = frozenset(
-    {
-        "finding.exposure_vnd",
-        "finding.action_amount_vnd",
-        "finding.book_gap_vnd",
-        "finding.recheck_date",
-        "finding.reference_deadline",
-    }
-)
-
-CauseCode = Literal[
-    "NONE",
-    "IN_TRANSIT",
-    "FEE_NOT_ACCRUED",
-    "FEE_OVERCHARGE",
-    "STALE_FEE_SCHEDULE",
-    "SETTLEMENT_LATE",
-    "REFUND_NOT_SYNCED",
-    "COD_NOT_REMITTED",
-    "TRANSFER_UNMATCHED",
-    "DUPLICATE_CAPTURE",
-    "PARTIAL_PAYMENT",
-    "PLATFORM_SUBSIDY_MISSING",
-    "COMMISSION_NOT_ACCRUED",
-    "PROVIDER_HOLD",
-    "SHIPPING_OMITTED",
-    "CHARGEBACK",
-    "CANCEL_NOT_REFUNDED",
-    "ORDER_MAPPING_ERROR",
-    "FALSE_PAYMENT_SUCCESS",
-    "CASH_DRAWER_SHORT",
-    "WITHHOLDING_NOT_ACCRUED",
-    "PAYOUT_NETTING",
-    "UNDETERMINED",
-]
-
-ActionComponent = Literal[
-    "WAIT",
-    "CLAIM",
-    "PROVIDE_DOCUMENTS",
-    "DISPUTE_CHARGEBACK",
-    "REFUND_CUSTOMER",
-    "COLLECT_FROM_CUSTOMER",
-    "BOOK_CORRECTION",
-    "LINK_CORRECTION",
-    "APPLY_BANK_CREDIT",
-    "INTERNAL_REVIEW",
-]
-
-Recipient = Literal[
-    "CARRIER",
-    "PROVIDER",
-    "MARKETPLACE",
-    "CUSTOMER",
-    "INTERNAL",
-    "NONE",
-]
-
-OwnerTeam = Literal[
-    "merchant_finance",
-    "payment_ops",
-    "marketplace_ops",
-    "carrier_ops",
-    "bank_recon",
-    "store_ops",
-]
-
-Confidence = Literal["HIGH", "MEDIUM", "LOW"]
-HypothesisStatus = Literal["SUPPORTED", "REJECTED", "UNRESOLVED"]
+    ROUTINE = "routine"
+    UPPER = "upper"
 
 
 class InvestigationSource(StrEnum):
@@ -128,57 +43,89 @@ class InvestigationStatus(StrEnum):
     FAILED = "FAILED"
 
 
-class BilingualText(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+class FailureClass(StrEnum):
+    """The ways a case can fail (design 4.8, agent-contracts 2)."""
 
-    vi: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
-    en: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
-
-
-RULES_ONLY_LABEL = BilingualText(vi="Chỉ dùng quy tắc", en="Rules only")
-
-
-class Hypothesis(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    cause: CauseCode
-    status: HypothesisStatus
-    statement: BilingualText
-    evidence_for: tuple[str, ...] = Field(max_length=MAX_LIST_ITEMS)
-    evidence_against: tuple[str, ...] = Field(max_length=MAX_LIST_ITEMS)
+    OUT_OF_SCOPE = "OUT_OF_SCOPE"
+    TIMEOUT = "TIMEOUT"
+    API_ERROR = "API_ERROR"
+    BUDGET = "BUDGET"
+    REFUSAL = "REFUSAL"
+    TRUNCATED = "TRUNCATED"
+    BAD_SCHEMA = "BAD_SCHEMA"
+    WRONG_ORDER = "WRONG_ORDER"
+    NO_TOOL_CALL = "NO_TOOL_CALL"
+    TOOL_ERROR = "TOOL_ERROR"
 
 
-class HumanDetermination(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    required: bool
-    question: BilingualText | None
+class StepKind(StrEnum):
+    MODEL_TURN = "MODEL_TURN"
+    TOOL_CALL = "TOOL_CALL"
 
 
-class ProposedAction(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+class ValueType(StrEnum):
+    """The eight value types of agent-contracts 3.1."""
 
-    components: tuple[ActionComponent, ...] = Field(max_length=MAX_LIST_ITEMS)
-    recipient: Recipient
-    owner_team: OwnerTeam
-    plain_summary: BilingualText
-    draft: BilingualText
+    VND = "vnd"
+    DATE = "date"
+    DATETIME = "datetime"
+    INT = "int"
+    BPS = "bps"
+    CODE = "code"
+    BOOL = "bool"
+    ID = "id"
 
 
-class InvestigationResult(BaseModel):
-    """Structured output of one order investigation (agent-contracts.md section 4)."""
+RULES_ONLY_LABEL = BilingualText(vi="Chỉ theo quy tắc", en="Rules only")
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
 
-    order_id: str = Field(min_length=1, max_length=MAX_ID_LENGTH)
-    primary_cause: CauseCode
-    additional_causes: tuple[CauseCode, ...] = Field(max_length=MAX_LIST_ITEMS)
-    confidence: Confidence
-    hypotheses: tuple[Hypothesis, ...] = Field(max_length=MAX_LIST_ITEMS)
-    conclusion_under_all_hypotheses: BilingualText | None
-    human_determination: HumanDetermination
-    explanation: BilingualText
-    proposed_action: ProposedAction
+@dataclass(frozen=True, slots=True)
+class Usage:
+    """Token counts of one or more model turns."""
+
+    input_tokens: int
+    output_tokens: int
+    cache_creation_input_tokens: int
+    cache_read_input_tokens: int
+
+    def plus(self, other: Usage) -> Usage:
+        return Usage(
+            self.input_tokens + other.input_tokens,
+            self.output_tokens + other.output_tokens,
+            self.cache_creation_input_tokens + other.cache_creation_input_tokens,
+            self.cache_read_input_tokens + other.cache_read_input_tokens,
+        )
+
+
+ZERO_USAGE = Usage(0, 0, 0, 0)
+
+
+@dataclass(frozen=True, slots=True)
+class Step:
+    """One row of the trace (design 2.3, 4.10)."""
+
+    sequence: int  # 1, 2, ... within the investigation
+    kind: StepKind
+    model_served: str | None  # MODEL_TURN only
+    message_id: str | None  # MODEL_TURN only
+    stop_reason: str | None  # MODEL_TURN only
+    usage: Usage  # MODEL_TURN; ZERO_USAGE on a TOOL_CALL
+    tool_name: str | None  # TOOL_CALL only
+    tool_input: str | None  # TOOL_CALL: canonical JSON
+    tool_output: str | None  # TOOL_CALL: the exact JSON sent back to the model
+    is_error: bool  # TOOL_CALL: the result was an error envelope
+    error: str | None  # the exception's class name or the status; never a message
+
+
+class RegistryConflict(ValueError):
+    """A second registration of a record or field with different content."""
+
+
+@dataclass(frozen=True, slots=True)
+class RecordEntry:
+    record_id: str
+    table: str
+    sources: tuple[str, ...]  # the loaded records it was built from
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,129 +134,189 @@ class FactEntry:
 
     record_id: str
     field: str
-    value: Any
-    value_type: str  # vnd, date, datetime, int, bps, code, bool, id
-    table: str | None = None
-    labels: tuple[str, ...] = ()
-
-
-class FactRegistry:
-    """Per-investigation registry of every record and (record, field) exposed to the agent."""
-
-    def __init__(self) -> None:
-        self._records: set[str] = set()
-        self._entries: dict[tuple[str, str], FactEntry] = {}
-
-    def register_record(self, record_id: str, table: str | None = None) -> None:
-        self._records.add(record_id)
-        if table is not None:
-            self._entries.setdefault(
-                (record_id, "id"),
-                FactEntry(
-                    record_id=record_id,
-                    field="id",
-                    value=record_id,
-                    value_type="id",
-                    table=table,
-                ),
-            )
-
-    def register_field(
-        self,
-        record_id: str,
-        field_name: str,
-        value: Any,
-        value_type: str,
-        table: str | None = None,
-        labels: tuple[str, ...] = (),
-    ) -> None:
-        self._records.add(record_id)
-        self._entries[(record_id, field_name)] = FactEntry(
-            record_id=record_id,
-            field=field_name,
-            value=value,
-            value_type=value_type,
-            table=table,
-            labels=labels,
-        )
-
-    def has_ref(self, ref: str) -> bool:
-        """Return True if ref ('ID' or 'ID.field') exists in this registry."""
-        if "." in ref:
-            rec_id, field_name = ref.split(".", 1)
-            return (rec_id, field_name) in self._entries
-        return ref in self._records
-
-    def get(self, record_id: str, field_name: str) -> FactEntry | None:
-        return self._entries.get((record_id, field_name))
-
-    def labels_for(self, record_id: str, field_name: str) -> tuple[str, ...]:
-        entry = self._entries.get((record_id, field_name))
-        return () if entry is None else entry.labels
-
-    @property
-    def record_ids(self) -> frozenset[str]:
-        return frozenset(self._records)
-
-    @property
-    def entries(self) -> Mapping[tuple[str, str], FactEntry]:
-        return self._entries
+    value: int | str | bool
+    value_type: ValueType
+    names_record: bool  # the value is the id of a loaded record
+    labels: tuple[str, ...]  # e.g. ASSUMED_CARD_RAIL, PROJECTION
 
 
 @dataclass(frozen=True, slots=True)
-class StandInFacts:
-    """Plain six-field input handed to the deterministic stand-in (architecture.md 2.2).
+class Resolved:
+    record: RecordEntry
+    field: FactEntry | None
 
-    The caller populates `components` and `recipient` from `core.policy.decide`; the stand-in
-    never re-infers actions from `cause_code`.
-    """
 
-    cause_code: CauseCode
-    amounts: Mapping[str, int] = field(default_factory=dict)
-    dates: Mapping[str, date] = field(default_factory=dict)
-    references: tuple[str, ...] = ()
-    components: tuple[ActionComponent, ...] = ()
-    recipient: Recipient = "NONE"
+def _fits(value: object, value_type: ValueType) -> bool:
+    """Whether `value` is a value of `value_type`; no list is ever a value."""
+    if value_type in (ValueType.VND, ValueType.INT, ValueType.BPS):
+        return type(value) is int
+    if value_type is ValueType.BOOL:
+        return type(value) is bool
+    if not isinstance(value, str):
+        return False
+    try:
+        if value_type is ValueType.DATE:
+            return date.fromisoformat(value).isoformat() == value
+        if value_type is ValueType.DATETIME:
+            datetime.fromisoformat(value)
+            return True
+    except ValueError:
+        return False
+    return _VALUE_TOKEN.fullmatch(value) is not None
+
+
+class FactRegistry:
+    """Per-investigation registry of every record and (record, field) exposed to the agent.
+
+    A reference resolves from what was registered and never from the shape of an identifier."""
+
+    def __init__(self) -> None:
+        self._records: dict[str, RecordEntry] = {}
+        self._fields: dict[tuple[str, str], FactEntry] = {}
+
+    def add_record(self, record_id: str, table: str, sources: tuple[str, ...]) -> None:
+        if _RECORD_ID.fullmatch(record_id) is None:
+            raise ValueError("a record id is a run of identifier characters of bounded length")
+        entry = RecordEntry(record_id, table, tuple(sources))
+        known = self._records.get(record_id)
+        if known is None:
+            self._records[record_id] = entry
+        elif known != entry:
+            raise RegistryConflict(f"record {record_id!r} is already registered differently")
+
+    def add_field(
+        self,
+        record_id: str,
+        field: str,
+        value: int | str | bool,
+        value_type: ValueType,
+        *,
+        names_record: bool = False,
+        labels: tuple[str, ...] = (),
+    ) -> None:
+        if record_id not in self._records:
+            raise ValueError(f"record {record_id!r} was never added")
+        if _FIELD_NAME.fullmatch(field) is None:
+            raise ValueError("a field name is lower-case letters, digits and underscores")
+        kind = ValueType(value_type)
+        if not _fits(value, kind):
+            raise ValueError(f"the value of {record_id}.{field} does not fit the type {kind.value}")
+        entry = FactEntry(record_id, field, value, kind, names_record, tuple(labels))
+        known = self._fields.get((record_id, field))
+        if known is None:
+            self._fields[(record_id, field)] = entry
+        elif known != entry:
+            raise RegistryConflict(f"field {record_id}.{field} is already registered differently")
+
+    def resolve(self, reference: str) -> Resolved | None:
+        """The registered record, or the registered field of one, that `reference` names.
+
+        The whole text is tried as a record id first, then split at the last dot (a field name
+        has none). Nothing else is read from the text."""
+        whole = self._records.get(reference)
+        if whole is not None:
+            return Resolved(whole, None)
+        head, dot, name = reference.rpartition(".")
+        if not dot:
+            return None
+        record = self._records.get(head)
+        entry = self._fields.get((head, name))
+        if record is None or entry is None:
+            return None
+        return Resolved(record, entry)
+
+    def records(self) -> tuple[RecordEntry, ...]:
+        return tuple(self._records[key] for key in sorted(self._records))
+
+    def fields(self) -> tuple[FactEntry, ...]:
+        return tuple(self._fields[key] for key in sorted(self._fields))
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, FactRegistry):
+            return NotImplemented
+        return self._records == other._records and self._fields == other._fields
+
+    __hash__ = None  # type: ignore[assignment]
+
+
+def canonical_json(value: object) -> str:
+    """Canonical JSON: sorted keys, no spaces, characters as they are. The canonical form of the
+    input is what the input hashes are taken over; `investigation_id` keeps its own form."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def investigation_id(
+    *,
+    source: InvestigationSource,
+    tier: Tier | None,
+    model_asked: str | None,
+    effort: str | None,
+    prompt_version: str | None,
+    input_hash: str,
+    order_id: str,
+    agent_params: AgentParams = DEFAULT_AGENT_PARAMS,
+) -> str:
+    """The id of an investigation: equal inputs give the same id, the cache key of design 2.3."""
+    parts = [source.value, tier, model_asked, effort, prompt_version, input_hash, order_id]
+    digest = hashlib.sha256(json.dumps(parts).encode("utf-8")).hexdigest()
+    return "inv-" + digest[: agent_params.investigation_id_hex_length.value]
 
 
 @dataclass(frozen=True, slots=True)
 class Investigation:
-    """One completed or failed investigation record."""
+    """One completed or failed investigation.
 
-    order_id: str
-    merchant_id: str
+    No field has a default, and a state the design forbids is refused when the value is built."""
+
+    investigation_id: str
+    order_id: OrderId
+    merchant_id: MerchantId
     source: InvestigationSource
     status: InvestigationStatus
     result: InvestigationResult | None
-    stop_reason: str | None = None
-    failure_class: str | None = None
-    model_asked: str | None = None
-    model_served: str | None = None
-    prompt_version: str | None = None
-    registry: FactRegistry | None = None
-    rules_only_label: BilingualText | None = None
+    failure_class: FailureClass | None
+    tier: Tier | None
+    model_asked: str | None
+    model_served: str | None
+    effort: str | None
+    prompt_version: str | None
+    input_hash: str
+    usage: Usage
+    trace: tuple[Step, ...]
+    registry: FactRegistry
 
+    def __post_init__(self) -> None:
+        completed = self.status is InvestigationStatus.COMPLETED
+        if completed and self.result is None:
+            raise ValueError("a completed investigation has a result")
+        if not completed and self.result is not None:
+            raise ValueError("a failed investigation has no result")
+        if not completed and self.failure_class is None:
+            raise ValueError("a failed investigation names its failure class")
+        if completed and self.failure_class is not None:
+            raise ValueError("a completed investigation has no failure class")
+        if self.result is not None and self.result.order_id != self.order_id:
+            raise ValueError("the result is about another order")
+        if self.source is InvestigationSource.DETERMINISTIC:
+            if not completed:
+                raise ValueError("a rules-only investigation does not fail")
+            run_fields = (
+                self.tier,
+                self.model_asked,
+                self.model_served,
+                self.effort,
+                self.prompt_version,
+            )
+            if any(value is not None for value in run_fields):
+                raise ValueError("a rules-only investigation has no model fields")
+            if self.trace or self.usage != ZERO_USAGE:
+                raise ValueError("a rules-only investigation has no trace and no usage")
+        else:
+            required = (self.tier, self.model_asked, self.effort, self.prompt_version)
+            if any(value is None for value in required):
+                raise ValueError("a live investigation names its tier, model, effort and prompt")
 
-_UNSUPPORTED_SCHEMA_KEYS: frozenset[str] = frozenset(
-    {"minLength", "maxLength", "minItems", "maxItems"}
-)
-
-
-def _strip_unsupported_schema_keys(node: Any) -> Any:
-    """Strip JSON Schema constraints unsupported by Anthropic constrained outputs."""
-    if isinstance(node, dict):
-        return {
-            k: _strip_unsupported_schema_keys(v)
-            for k, v in node.items()
-            if k not in _UNSUPPORTED_SCHEMA_KEYS
-        }
-    if isinstance(node, list):
-        return [_strip_unsupported_schema_keys(item) for item in node]
-    return node
-
-
-def investigation_json_schema() -> dict[str, Any]:
-    """Return the JSON schema for Anthropic structured output."""
-    schema = _strip_unsupported_schema_keys(InvestigationResult.model_json_schema())
-    assert isinstance(schema, dict)
-    return schema
+    @property
+    def label(self) -> BilingualText | None:
+        """The rules-only label, derived from the source and never stored (agent-contracts 7)."""
+        return RULES_ONLY_LABEL if self.source is InvestigationSource.DETERMINISTIC else None

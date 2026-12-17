@@ -93,6 +93,7 @@ flowchart TB
   workflow --> core
   agent --> core
   guard --> core
+  guard --> agent
   eval --> agent
   eval --> guard
   eval --> core
@@ -102,13 +103,13 @@ flowchart TB
 |---|---|---|
 | `mra.core` | Everything that produces a number, a date, a cause or a measure. Pure functions over one merchant's records. Also the action policy and the journal lines of a proposed book correction | Import any other `mra` package, open a network connection, call a model, or write to disk |
 | `mra.agent` | Talking to Claude: prompts, tool execution, the loop, returning the investigation and its transcript to its caller, the deterministic stand-in used when no model is available | Import `core.classify`, `core.sizing` or anything holding the core's verdict (enforced by a test, section 9). Compute any figure |
-| `mra.guard` | The deterministic checker between the agent and the user; the agreement computation; rendering of references into formatted values | Call a model |
+| `mra.guard` | The deterministic checker between the agent and the user; the agreement computation; rendering of references into formatted values | Call a model, or import from mra.agent anything but the result shape and its types |
 | `mra.workflow` | The only code that writes: state machines for proposals, approvals, determinations and consents; the append-only audit log | Change a finding or a figure |
 | `mra.api` | HTTP: validation at the boundary, sign-in, building the merchant scope, mapping to DTOs | Hold business rules |
-| `mra.batch` | Starting every investigation: calling the agent and the checker, and storing the result through the workflow store | Compute a figure, or hand the model loop the verdict |
+| `mra.batch` | Running one case: the agent, the checker, the agreement, at most one re-run on the upper tier and the rules-only stand-in; it returns the case's investigations, check reports and agreement to its caller and stores nothing yet (section 4.5) | Compute a figure, or hand the model loop the verdict |
 | `mra.eval` | Scoring the agent against the core's labels | Be imported by the product |
 
-Two entry points sit on top of these packages: the API, and the batch run, `mra.batch`, started by the command `mra agent run` in `cli.py`, which starts every investigation and imports agent, guard, workflow and core. The batch run calls the agent, then the checker, then stores the investigation, the check report and the agreement through the workflow store. The agent package never imports the workflow store, and the model has no tool that writes (D-36).
+Two entry points sit on top of these packages: the API, and the batch run, `mra.batch`, which imports agent, guard and core, and the workflow store once it stores cases. The batch run calls the agent, then the checker, and returns the investigations, the check reports and the agreement to its caller; storing them, and the command `mra agent run` that will do it, are a later step (section 4.5). The agent package never imports the workflow store, and the model has no tool that writes (D-36).
 
 ### 2.2 Interfaces between modules
 
@@ -160,7 +161,7 @@ def run_merchant(scope: MerchantScope, p: RuleParams) -> MerchantRun
 def run_all(dataset: Dataset, p: RuleParams) -> AssuranceRun                  # run_id = hash(manifest, rules version, params)
 
 # agent/investigator.py — the model loop; its tools read through the scope
-def investigate(scope: MerchantScope, order_id: OrderId, mode: AgentMode) -> Investigation
+def investigate(scope: MerchantScope, order_id: OrderId, tier: Tier, *, client: ModelClient) -> Investigation   # one tier; the checker, the re-run and the stand-in are the caller's (mra.batch)
 
 # agent/deterministic.py — the stand-in takes a plain value defined here, filled by its caller, all six fields, from the core's decision;
 # the stand-in never works the action out again, and the agent package imports nothing from the modules that hold the verdict.
@@ -176,7 +177,7 @@ class StandInFacts:
 def stand_in(scope: MerchantScope, order_id: OrderId, facts: StandInFacts) -> Investigation
 
 # guard/checker.py
-def check(result: InvestigationResult, registry: FactRegistry, assessment: OrderAssessment, policy: ActionPolicy) -> CheckReport
+def check(result: InvestigationResult | None, registry: FactRegistry, decision: NoAction | Wait | ProposalPlan, *, scope_record_ids: frozenset[str]) -> CheckReport
 def agreement(result: InvestigationResult, assessment: OrderAssessment) -> Agreement
 
 # workflow/proposals.py
@@ -223,10 +224,10 @@ One rule carries it: **only the composition root holds the whole dataset; everyt
 2. Every core function takes a scope. There is no function that takes a merchant id and a dataset, so code cannot reach another merchant's rows by passing a different id.
 3. Every row-level route sits under `/api/merchants/{merchantId}/…`. One FastAPI dependency, `get_scope`, checks that the signed-in user may act for that merchant and returns the scope and the merchant's run. Route handlers have no other way to reach data. An order id that is not in the scope is `404`, whether or not it exists elsewhere.
 4. Agent tools are built per investigation as closures over one scope. No tool has a merchant parameter, so the model cannot name another tenant. The shared, cached part of the prompt (system prompt and tool definitions) contains no merchant data.
-5. Transcripts, proposals and audit events are stored with their merchant and served only through scoped routes. Application logs carry identifiers, codes and counts, never record payloads, and pass through the masking filter.
+5. Proposals and audit events are stored with their merchant and served only through scoped routes; investigations and their transcripts will be too, once they are stored (section 4.5). Application logs carry identifiers, codes and counts, never record payloads, and pass through the masking filter.
 6. Bank staff are a second kind of principal: they reach a merchant only where that merchant has granted consent (section 5.4). The portfolio over many merchants is cut from the plan.
 
-The test in section 9 walks every JSON payload, tool result and stored transcript produced for merchant A and fails if any identifier in it belongs to another merchant's partition.
+The test in section 9 walks every JSON payload, tool result and transcript produced for merchant A and fails if any identifier in it belongs to another merchant's partition.
 
 ### 2.5 Buyer personal data
 
@@ -234,11 +235,11 @@ The test in section 9 walks every JSON payload, tool result and stored transcrip
 |---|---|
 | Personal fields never leave the core in clear | A column classification table marks each sensitive column: buyer name, payer name, phone, account number, account name, tax code, e-mail, address, free text. The loader wraps those values in `Sensitive`, whose `str`, `repr` and JSON form are the masked value |
 | The core may compare, not reveal | `Sensitive.matches(other)` compares normalised values (diacritics removed, case folded, spaces collapsed) and returns a boolean. This is how the payer-name evidence on transfers and on mis-linked payments is produced. There is no accessor that returns the clear value to a caller outside `core.privacy` |
-| The model sees pseudonyms | Where the agent needs to know that two records share a payer, a tool returns `payer_ref`, a keyed hash shortened to six characters, stable within a run |
+| The model sees no payer | No tool returns a payer or buyer value, not even a pseudonym: the loader keeps none |
 | Free text from the data package never reaches the model or a screen | `description`, `memo`, `note`, `reason_text`, `latest_note` and `symptom` are exposed only as derived facts, for example "the bank line's text contains the reference of this order: yes". This also removes the route by which text in a transfer memo could instruct the model. A rejection reason typed by a signed-in user is that user's own record, not the package's, and is shown on the History tab (D-35) |
 | A counterparty is shown only when it is a known institution | `counterparty` is shown in clear when it equals a provider code in the contracts or the merchant's own bank; otherwise it is treated as a person and masked |
 | Screens are masked by default with no unmask in the MVP | The video cannot leak what the screen never has |
-| The checker scans output | The server knows the clear values for the case and rejects any agent text that contains one (section 4.7) |
+| The checker scans output | The checker rejects agent text that carries an e-mail address, a handle, a web address or markup (section 4.7, C8) |
 
 ## 3. The pipeline, end to end
 
@@ -494,7 +495,7 @@ All six are read-only, bound to one merchant, take no merchant parameter, and re
 | `get_order_dossier` | `order_id` | The order (masked), what the OMS believes, payments by gateway reference and by OMS link with a conflict flag and related orders, payout lines per payment, the payout and its bank line, the receivable row, shipment, refunds, the forecast block with its labels, the comparisons | Every hypothesis starts here |
 | `compare_contract_rows` | `order_id` | Every contract row of the order's provider, including superseded rows and both card rails, with the fee and net this order would have under each, which row is in force, and which rows equal the fee charged and the fee booked | Overcharge, outdated fee in the books, card rail |
 | `get_journal` | `order_id` | Journal lines by account with debit and credit, no memo | Which booking is missing or wrong |
-| `list_unlinked_bank_lines` | `date_from`, `date_to`, `direction`, `amount_vnd` or null | Bank lines with no payout link in the window: class, counterparty class, pseudonymous payer reference, amount, date, derived text facts | Chargeback, unapplied transfer |
+| `list_unlinked_bank_lines` | `date_from`, `date_to`, `direction`, `amount_vnd` or null | Bank lines with no payout link in the window: class, counterparty class, amount, date, derived text facts | Chargeback, unapplied transfer |
 | `search_orders` | `amount_vnd`, `date_from`, `date_to`, `payment_state`, each nullable | Up to 20 order summaries | The twin of a mis-linked payment, the order a transfer belongs to |
 | `get_cash_drawer_day` | `business_date` | Expected, counted, variance, that day's cash orders | Cash shortage |
 
@@ -512,7 +513,7 @@ So a number on the screen is either the core's or absent. The alternative, letti
 
 ### 4.5 Running over all exceptions: batching, caching, cost and time
 
-**How it runs.** `mra agent run` walks the exception orders with a pool of concurrent conversations (default 4, configurable). It sends one conversation first so the shared prefix is written to the prompt cache, then the rest. Each finished investigation is checked and stored at once, with its check report and agreement, through the workflow store, so the run can stop and resume. A case already stored under the same input hash, prompt version, model and effort is skipped; `--force` reruns it. The input hash covers the order's evidence sheet and the rules version, so after a rule change only the cases whose evidence changed are paid for again.
+**How it runs.** `run_case` in `mra.batch` runs one case and returns its investigations, check reports and agreement to its caller; it stores nothing. The rest of this paragraph, the command and the storing it does, is a later step; section 2.3 lists no table for it yet. `mra agent run` walks the exception orders with a pool of concurrent conversations (default 4, configurable). It sends one conversation first so the shared prefix is written to the prompt cache, then the rest. Each finished investigation is checked and stored at once, with its check report and agreement, through the workflow store, so the run can stop and resume. A case already stored under the same input hash, prompt version, model and effort is skipped; `--force` reruns it. The input hash covers the system text, the first message and the order's dossier, all computed before the first request, so after a rule change only the cases whose evidence changed are paid for again.
 
 **Prompt caching.** The system prompt and tool definitions are identical for every case and carry no timestamp, merchant or random value. One explicit cache breakpoint sits on the last system block (which caches tools and system together), and top-level automatic caching covers the growing tail of each conversation. Tool results are serialised with sorted keys. The run reports `cache_read_input_tokens`; a full run in which it stays at zero fails the smoke check.
 
@@ -576,7 +577,7 @@ comparison of three models   3 × 2.2 h ≈ 6.7 h, one model after another: an o
 load at 4 at a time          about 10 requests, 10,400 output tokens and 21,700 uncached input tokens per minute
 ```
 
-The account's rate limits for the two models are not known yet. The batch run honours the SDK's automatic retries, is resumable, and takes the concurrency as an option, so a low limit lengthens the run and breaks nothing. A full pass is planned as an unattended run.
+The account's rate limits for the two models are not known yet. The batch run makes no SDK retry (section 4.8) and takes the concurrency as an option. Once it stores each case (above) it is resumable and runs again the cases a limit stopped, so a low limit lengthens the run and breaks nothing; until then such a case is shown rules-only. A full pass is planned as an unattended run.
 
 ### 4.6 Agreement with the rule engine
 
@@ -588,7 +589,7 @@ The account's rate limits for the two models are not known yet. The batch run ho
 | `NO_OPINION` | The agent answers `UNDETERMINED` or low confidence | "AI could not decide" | Person |
 | `NOT_RUN`, `FAILED` | Deterministic mode, refusal, timeout, error | "Rules only" | Proposal from the core with a deterministic draft, labelled |
 
-A case that ran on the routine tier and came out as `PARTIAL`, `DISAGREE` or `NO_OPINION`, or whose answer the checker rejected, is run once more on the upper tier before anything is shown. The outcome of that second run is the one in the table. Both runs are stored.
+A case that ran on the routine tier and came out as `PARTIAL`, `DISAGREE` or `NO_OPINION`, or whose answer the checker rejected, is run once more on the upper tier before anything is shown. The outcome of that second run is the one in the table. Both runs are kept in the case's record, and stored with it once cases are stored (section 4.5).
 
 A person resolving a disagreement can confirm the core's finding or defer the case. The agent's alternative reading is recorded and shown, but cannot by itself become the basis of an action in the MVP, because every figure must come from the core. Disagreements are also the list an engineer reads to find a gap in a rule.
 
@@ -599,16 +600,16 @@ Deterministic, in `mra.guard`, run on every agent output and on every determinis
 | Rule | Rejects when | Result |
 |---|---|---|
 | C1 Shape | The output does not validate against the schema, or a turn ended on `max_tokens` or `refusal` | Failed investigation |
-| C2 References | A reference is not in this investigation's fact registry or the finding's allowed set | Reject |
+| C2 References | A reference is not in this investigation's fact registry or the finding's allowed set, or a brace is left once references are removed | Reject |
 | C3 No typed figures | A digit remains in any text once references are removed | Reject |
 | C4 Window | The core says money is still due inside its payout window and the output has any component that chases money (`CLAIM`, `PROVIDE_DOCUMENTS`, `DISPUTE_CHARGEBACK`, `COLLECT_FROM_CUSTOMER`). Another finding may stay primary: the components of its row that do not chase money stay allowed (a book entry, a refund to the customer, an internal review), and the plan holds those of them that the row plans by default (see the paragraph under the action policy table); when the core's decision is a wait, only `WAIT` is allowed | Reject |
-| C5 Action policy | An action component is not allowed by the core's action policy for the order, or a required component is missing (table below, as C4 narrows it inside the window) | Reject |
+| C5 Action policy | An action component is not allowed by the core's action policy for the order, a required component is missing, the first component is not the one the policy requires first, the recipient is not the first component's, or a plan is answered with no component (table below, as C4 narrows it inside the window) | Reject |
 | C6 Customer contact | The finding forbids customer contact (mis-linked payment before a determination, and after one the order that was not confirmed unpaid; unapplied transfer; cause pending) and the output has `COLLECT_FROM_CUSTOMER` or a customer recipient | Reject |
 | C7 Owner | The accountable team named is not the catalogue's default owner for the cause or the policy's owner for the action | Replaced by the policy's value, warning recorded |
-| C8 Personal data | The text contains a clear value of a sensitive field of this case | Reject |
+| C8 Personal data | The text contains an e-mail address, an @handle, a web address, markup or a formula, or a character outside the letters, punctuation and spaces a message needs (no clear personal value is loaded to compare with; digits are C3's) | Reject |
 | C9 Scope | Any cited record is outside the merchant | Reject and log |
-| C10 Evidence | Fewer than two resolvable evidence references on a supported hypothesis | Person |
-| C11 Wording lint | On in-window cases, words for loss; on no-contact cases, words for collecting from the customer (a short list per language) | The agent's text is replaced by the deterministic draft, warning recorded |
+| C10 Evidence | Fewer than two hypotheses, or fewer than two resolvable evidence references on a supported hypothesis; not applied to the answer that nothing is wrong | Person |
+| C11 Wording lint | On in-window cases, words for loss; on no-contact cases, words for collecting from the customer; on every case, words that propose a provision (a short list per language) | The agent's text is replaced by the deterministic draft, warning recorded |
 
 C11 inspects the model's own wording, not any field of the data. It is a second line; the guarantees are C4 to C6, which test structured fields.
 
@@ -647,10 +648,10 @@ Whoever holds the money is the carrier for cash on delivery, the marketplace whe
 |---|---|---|
 | No credentials, no network, authentication error | SDK error on the first call | The stored investigation if one exists (labelled "recorded on <date>"); otherwise a deterministic draft (labelled). The banner says AI is offline |
 | Refusal | `stop_reason` is `refusal`, checked before reading content | On the routine tier the case is run again on the upper tier. On the upper tier the server-side fallback has already retried on another model and the serving model is recorded. If the final answer is still a refusal: "Rules only", case to a person. No tool from that turn is executed |
-| Truncated | `stop_reason` is `max_tokens` | One retry with a doubled limit, then failed |
+| Truncated | `stop_reason` is `max_tokens` | One retry with a doubled limit, cut to what the investigation's output ceiling leaves (no retry if that is less than the first limit), then failed |
 | Malformed | Schema validation fails | Cannot occur at a normal end of turn under structured output; treated as failed if it does |
-| Timeout or a loop that does not end | 180 seconds per request, 300 seconds per case, at most 8 model turns and 12 tool calls | Failed, "Rules only" |
-| Rate limit, overload | The SDK retries; the batch run backs off and continues | Slower run |
+| Timeout or a loop that does not end | 180 seconds per request, 300 seconds per investigation, at most 8 model turns and 12 tool calls | Failed, "Rules only" |
+| Rate limit, overload | SDK error; no retry inside the investigation | Failed, "Rules only"; once cases are stored, a later pass runs it again with a backoff that honours `retry-after` (section 4.5) |
 | Wrong cause | Agreement | Person |
 | Harmful proposal (chasing in-window money, charging a customer twice, a claim where the books are wrong) | Checker C4 to C6 | Rejected, deterministic draft, the rule shown |
 | Invented figure | Checker C2, C3 | Rejected |
@@ -660,7 +661,7 @@ Failed investigations are never scored or shown as an opinion. The loop is appen
 
 ### 4.9 Deterministic mode
 
-`mra.agent.deterministic` builds the same result schema from the core's decision with templates in both languages, using the same references. Its caller hands it a `StandInFacts` value filled from the core's decision (2.2): it is a function separate from the model loop, which is never given the verdict, and the agent package still imports nothing that holds the verdict (D-37). Its output carries the source `DETERMINISTIC` and the label "Rules only". It goes through the same checker and the same proposal flow. Every screen and every stored item carries its source: `LIVE`, recorded (`LIVE` with an earlier date) or `DETERMINISTIC`. This is the mode CI runs in, the mode a judge gets from a fresh clone, and the fallback for a live demo. A recorded run can be moved between machines with `mra agent export` and `mra agent import`; it is not committed, because it is derived from the organisers' data.
+`mra.agent.deterministic` builds the same result schema from the core's decision with templates in both languages, using the same references. Its caller hands it a `StandInFacts` value filled from the core's decision (2.2): it is a function separate from the model loop, which is never given the verdict, and the agent package still imports nothing that holds the verdict (D-37). Its output carries the source `DETERMINISTIC` and the label "Rules only". It goes through the same checker and the same proposal flow. Every screen and every stored item carries its source: `LIVE`, recorded (`LIVE` with an earlier date) or `DETERMINISTIC`. This is the mode CI runs in, the mode a judge gets from a fresh clone, and the fallback for a live demo. Once runs are stored (section 4.5), a recorded run can be moved between machines with `mra agent export` and `mra agent import`; it is not committed, because it is derived from the organisers' data.
 
 ### 4.10 Evaluation harness
 
@@ -931,7 +932,7 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | `GET /api/reference/root-causes`, `GET /api/reference/rules` | | The catalogue; the parameter table with sources | |
 | `POST /api/merchants/{merchantId}/questions` (outside the plan; not built) | `{question, locale}` | An answer with references resolved | 422 |
 
-The live re-run from the screen is cut; the investigation tab reads the stored investigation.
+The live re-run from the screen is cut; the investigation tab is to read the stored investigation, which is not stored yet (section 4.5).
 
 ### 8.3 Screens
 
