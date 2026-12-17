@@ -47,6 +47,9 @@ class EscalationReason(StrEnum):
     """Why a case got a second run; the declaration order is the order of the reasons."""
 
     REFUSAL = "REFUSAL"  # the routine run ended in a refusal
+    # the routine run's answer did not fit the result schema, or the model stopped in a way that
+    # gives none
+    BAD_SCHEMA = "BAD_SCHEMA"
     CHECK_REJECTED = "CHECK_REJECTED"  # the checker rejected the routine run's answer
     PARTIAL = "PARTIAL"  # the routine answer's agreement with the core is PARTIAL
     DISAGREE = "DISAGREE"  # the routine answer's agreement with the core is DISAGREE
@@ -91,15 +94,17 @@ _ESCALATING_AGREEMENTS = {
 
 
 def escalation_reasons(run: RunRecord) -> tuple[EscalationReason, ...]:
-    """The allow-list of design 4.6: only a routine live run, and only a refusal, a rejected
-    check, or an agreement that is PARTIAL, DISAGREE or NO_OPINION. Every other failure, and a
-    check that failed, give nothing."""
+    """The allow-list of design 4.6: only a routine live run, and only a refusal, an answer that
+    did not fit the result schema, a rejected check, or an agreement that is PARTIAL, DISAGREE or
+    NO_OPINION. Every other failure, and a check that failed, give nothing."""
     investigation = run.investigation
     if investigation.tier is not Tier.ROUTINE:
         return ()
     found: set[EscalationReason] = set()
     if investigation.failure_class is FailureClass.REFUSAL:
         found.add(EscalationReason.REFUSAL)
+    elif investigation.failure_class is FailureClass.BAD_SCHEMA:
+        found.add(EscalationReason.BAD_SCHEMA)
     elif investigation.status is InvestigationStatus.COMPLETED:
         if run.check.disposition is Disposition.FAILED:
             return ()

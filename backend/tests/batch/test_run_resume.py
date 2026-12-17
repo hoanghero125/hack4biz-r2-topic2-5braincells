@@ -9,10 +9,13 @@ from pathlib import Path
 from mra.agent.types import Tier
 from mra.core.records import OrderId
 from mra.workflow import AuditEventType, SubjectType, WorkflowStore
+from tests.agent.loop_support import ROUTINE_MODEL
 from tests.batch.run_support import (
+    GOOD_ORDERS,
     OTHER_RUN_ID,
     RUN_ID,
     OrderClient,
+    bad_on_routine,
     batch,
     investigation_rows,
     merchant_id,
@@ -99,6 +102,31 @@ def test_ac113_the_accepted_neighbour_is_not_asked_again(tmp_path: Path) -> None
     client = OrderClient()
     batch(store, ["ORD-0043", "ORD-0046"], client)
     assert client.orders_asked == ["ORD-0046"]
+
+
+def test_ac113_a_later_run_asks_the_failed_routine_tier_again_and_reuses_the_upper_run(
+    tmp_path: Path,
+) -> None:
+    store = open_store(tmp_path)
+    order = GOOD_ORDERS[0]
+    first = batch(store, [order], OrderClient(hook=bad_on_routine))
+    again = OrderClient(hook=bad_on_routine)
+    second = batch(store, [order], again)
+    # a failed run is never reused: the routine tier is asked again, the upper tier is not
+    assert again.models_for(order) == [ROUTINE_MODEL] * 2
+    (case,) = (o.case for o in second.outcomes)
+    assert [r.reused for r in case.live_runs] == [False, True]
+    assert tuple(e.value for e in case.escalation) == ("BAD_SCHEMA",)
+    assert case.shown.value == "LIVE"
+    kept = first.outcomes[0].case.live_runs[1]
+    reused = case.live_runs[1]
+    assert reused.investigation.investigation_id == kept.investigation.investigation_id
+    assert reused.investigation.tier is kept.investigation.tier is Tier.UPPER
+    assert reused.investigation.model_asked == kept.investigation.model_asked
+    assert reused.investigation.status is kept.investigation.status
+    assert reused.investigation.result == kept.investigation.result
+    assert reused.check.disposition is kept.check.disposition
+    assert reused.agreement is kept.agreement
 
 
 # --- AC-114: force -------------------------------------------------------------------------------

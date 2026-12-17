@@ -132,13 +132,15 @@ def test_ac121_the_only_store_methods_the_batch_calls_are_the_two_of_the_investi
 
 def test_ac122_the_cost_and_the_tokens_are_the_sums_over_the_new_live_runs(tmp_path: Path) -> None:
     store = open_store(tmp_path)
-    broken = dict(good_answer("ORD-0046"))
-    broken["confidence"] = "NOT-A-LEVEL"  # fails validation after a whole conversation: it costs
+    # an answer about another order fails (WRONG_ORDER) after a whole conversation, so it costs,
+    # and a failure of that kind is not run again
+    broken = good_answer("ORD-0043")
     client = OrderClient(answers={"ORD-0046": broken})
     report = batch(store, ["ORD-0043", "ORD-0046"], client)
     path = tmp_path / "workflow.sqlite3"
     live = investigation_rows(path, "source = 'LIVE'")
     assert len(live) == 2 and sorted(r["status"] for r in live) == ["COMPLETED", "FAILED"]
+    assert [r["failure_class"] for r in live if r["status"] == "FAILED"] == ["WRONG_ORDER"]
     assert [o.cost_microcents for o in report.outcomes] == [case_cost(), case_cost()]
     assert report.cost_microcents == sum(r["cost_microcents"] for r in live) == 2 * case_cost()
     assert report.usage.input_tokens == sum(r["input_tokens"] for r in live) == 400
@@ -150,10 +152,11 @@ def test_ac122_the_cost_and_the_tokens_are_the_sums_over_the_new_live_runs(tmp_p
 
 def test_ac122_a_reused_run_costs_nothing_and_adds_no_tokens(tmp_path: Path) -> None:
     store = open_store(tmp_path)
-    broken = dict(good_answer("ORD-0046"))
-    broken["confidence"] = "NOT-A-LEVEL"
-    answers = {"ORD-0046": broken}
+    # an answer about another order: WRONG_ORDER, not run again
+    answers = {"ORD-0046": good_answer("ORD-0043")}
     batch(store, ["ORD-0043", "ORD-0046"], OrderClient(answers=answers))
+    failed = investigation_rows(tmp_path / "workflow.sqlite3", "status = 'FAILED'")
+    assert [r["failure_class"] for r in failed] == ["WRONG_ORDER"]
     client = OrderClient(answers=answers)
     report = batch(store, ["ORD-0043", "ORD-0046"], client, run_id=OTHER_RUN_ID)
     assert client.orders_asked == ["ORD-0046"]
