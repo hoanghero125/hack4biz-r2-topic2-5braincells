@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 
+from mra.batch.run import service_failed
 from tests.batch.run_support import (
     EXCEPTIONS,
     GOOD_ORDERS,
@@ -19,6 +20,8 @@ from tests.batch.run_support import (
     OTHER_RUN_ID,
     RUN_ID,
     OrderClient,
+    bad_on_routine,
+    bad_then_down,
     batch,
     case_cost,
     investigation_rows,
@@ -180,6 +183,32 @@ def test_ac119_a_case_that_gets_an_answer_resets_the_count(tmp_path: Path) -> No
     report = batch(store, GOOD_ORDERS, OrderClient(fail_orders=failing), pool=1, stop_after=3)
     assert report.stopped is None
     assert len(report.outcomes) == len(GOOD_ORDERS) and report.not_started == 0
+
+
+def test_ac119_a_bad_schema_followed_by_a_good_upper_run_is_not_a_failed_case(
+    tmp_path: Path,
+) -> None:
+    store = open_store(tmp_path)
+    client = OrderClient(hook=bad_on_routine)
+    report = batch(store, GOOD_ORDERS[:3], client, pool=1, stop_after=1)
+    assert report.stopped is None and report.not_started == 0
+    assert len(report.outcomes) == 3
+    for outcome in report.outcomes:
+        assert [str(r.investigation.tier) for r in outcome.case.live_runs] == ["routine", "upper"]
+        assert not service_failed(outcome.case)
+
+
+def test_ac119_a_bad_schema_followed_by_a_service_failure_is_a_failed_case(
+    tmp_path: Path,
+) -> None:
+    store = open_store(tmp_path)
+    client = OrderClient(hook=bad_then_down)
+    report = batch(store, GOOD_ORDERS[:3], client, pool=1, stop_after=1)
+    assert report.stopped is StopReason.FAILURES
+    assert len(report.outcomes) == 1 and report.not_started == 2
+    (outcome,) = report.outcomes
+    assert tuple(e.value for e in outcome.case.escalation) == ("BAD_SCHEMA",)
+    assert service_failed(outcome.case)
 
 
 # --- AC-120: the pool ---------------------------------------------------------------

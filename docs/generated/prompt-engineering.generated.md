@@ -67,9 +67,10 @@ A request also carries the system prompt, the tools and the messages, and the re
 
 Run one case. The first live run is on `tier`, which is the routine tier unless the caller says otherwise; a batch run never does. Raises `ValueError`, before the model is asked, when the run and the scope are not one merchant's or the order is not in the run. `reuse` maps an investigation id to a stored investigation or None. A stored one is checked against today's decision and the model is not asked for it (design 4.5).
 
-The allow-list of design 4.6: only a routine live run, and only a refusal, a rejected check, or an agreement that is PARTIAL, DISAGREE or NO_OPINION. Every other failure, and a check that failed, give nothing.
+The allow-list of design 4.6: only a routine live run, and only a refusal, an answer that did not fit the result schema, a rejected check, or an agreement that is PARTIAL, DISAGREE or NO_OPINION. Every other failure, and a check that failed, give nothing.
 
 - `REFUSAL`: the routine run ended in a refusal
+- `BAD_SCHEMA`: the routine run's answer did not fit the result schema, or the model stopped in a way that gives none
 - `CHECK_REJECTED`: the checker rejected the routine run's answer
 - `PARTIAL`: the routine answer's agreement with the core is PARTIAL
 - `DISAGREE`: the routine answer's agreement with the core is DISAGREE

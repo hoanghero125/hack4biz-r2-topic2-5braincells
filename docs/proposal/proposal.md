@@ -262,7 +262,7 @@ A product sold to SME merchants has to be cheap to run. We costed every place th
 | Hard exceptions, and routine ones that fail a check | 13% by rule, plus an assumed 10% of routine cases run again: about 22% of exceptions in all | `claude-opus-5-5` | USD 0.090 each |
 | Channel advice | Once a month per merchant | `claude-haiku-5-5` | USD 0.002 each |
 
-A rule marks a case as hard before any model is called: two identifiers point at different orders, the card rail had to be assumed, the amount rests on a projected date, or the amount is above VND 1,000,000. A routine case is run again on the stronger model when the checker rejects its result, it disagrees with the rule engine, it reports low confidence, or the model declines. This automatic re-run is the last item on the cut list (section 13).
+A rule marks a case as hard before any model is called: two identifiers point at different orders, the card rail had to be assumed, the amount rests on a projected date, or the amount is above VND 1,000,000. A routine case is run again on the stronger model when the checker rejects its result, it disagrees with the rule engine, it reports low confidence, the model declines, or its answer does not fit the result schema. This automatic re-run is the last item on the cut list (section 13).
 
 - **Per exception:** about USD 0.022, against USD 0.090 if the strongest model handled everything.
 - **Per merchant a year, base case** (VND 1.2 billion of revenue, 5% of orders in exception): about USD 2, or VND 54,000. Running the strongest model on everything would cost about VND 244,000, more than the business case allows per merchant for model usage, onboarding and support together.

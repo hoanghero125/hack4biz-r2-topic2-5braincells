@@ -189,6 +189,7 @@ def test_the_record_and_its_parts_have_the_fields_of_the_design() -> None:
 def test_the_reasons_and_the_choices_of_what_to_show_are_the_ones_of_the_design() -> None:
     assert {r.name for r in EscalationReason} == {
         "REFUSAL",
+        "BAD_SCHEMA",
         "CHECK_REJECTED",
         "PARTIAL",
         "DISAGREE",
@@ -241,11 +242,6 @@ FAILURES: list[tuple[str, Callable[[], Script], FailureClass]] = [
         FailureClass.TRUNCATED,
     ),
     (
-        "bad schema",
-        lambda: [tools_turn(dossier_call(ORDER)), reply("end_turn", [text_block("not json")])],
-        FailureClass.BAD_SCHEMA,
-    ),
-    (
         "wrong order",
         lambda: routine(body("ORD-0044", cause="COD_NOT_REMITTED")),
         FailureClass.WRONG_ORDER,
@@ -269,6 +265,87 @@ def test_ac80_a_failure_that_is_not_a_refusal_is_never_run_again(
     assert len(record.live_runs) == 1
     assert record.escalation == ()
     assert escalation_reasons(run) == ()
+
+
+def not_in_the_schema(model: str = ROUTINE_MODEL) -> Script:
+    """A run that looks the order up and then answers with text that is not a result."""
+    return [
+        tools_turn(dossier_call(ORDER), model=model),
+        reply("end_turn", [text_block("not json")], model=model),
+    ]
+
+
+def a_failed_run(failure_class: FailureClass, tier: Tier = Tier.ROUTINE) -> RunRecord:
+    """A live run of `tier` that failed for `failure_class`, as run_case keeps it."""
+    record, _ = go([ModelCallError(ModelErrorKind.TIMEOUT, None)], tier=tier)
+    run = record.live_runs[0]
+    assert run.investigation.tier is tier
+    return replace(run, investigation=replace(run.investigation, failure_class=failure_class))
+
+
+def test_ac80_a_routine_run_that_failed_on_the_schema_is_sent_up_for_that_reason() -> None:
+    run = a_failed_run(FailureClass.BAD_SCHEMA)
+    assert run.investigation.status is InvestigationStatus.FAILED
+    assert escalation_reasons(run) == (EscalationReason.BAD_SCHEMA,)
+
+
+@pytest.mark.parametrize(
+    "failure_class",
+    [f for f in FailureClass if f not in (FailureClass.REFUSAL, FailureClass.BAD_SCHEMA)],
+    ids=lambda f: f.name,
+)
+def test_ac80_every_other_failure_of_a_routine_run_gives_no_reason(
+    failure_class: FailureClass,
+) -> None:
+    assert escalation_reasons(a_failed_run(failure_class)) == ()
+
+
+def test_ac80_a_run_on_the_upper_tier_that_failed_on_the_schema_gives_no_reason() -> None:
+    assert escalation_reasons(a_failed_run(FailureClass.BAD_SCHEMA, Tier.UPPER)) == ()
+
+
+def test_ac80_the_reasons_are_declared_in_this_order() -> None:
+    assert [r.name for r in EscalationReason] == [
+        "REFUSAL",
+        "BAD_SCHEMA",
+        "CHECK_REJECTED",
+        "PARTIAL",
+        "DISAGREE",
+        "NO_OPINION",
+    ]
+
+
+def test_ac80_a_schema_failure_on_the_routine_tier_gets_one_good_upper_run_shown_live() -> None:
+    record, client = go([*not_in_the_schema(), *upper(GOOD)])
+    first, second = record.live_runs
+    assert (first.investigation.tier, second.investigation.tier) == (Tier.ROUTINE, Tier.UPPER)
+    assert first.investigation.status is InvestigationStatus.FAILED
+    assert first.investigation.failure_class is FailureClass.BAD_SCHEMA
+    assert second.investigation.status is InvestigationStatus.COMPLETED
+    assert record.escalation == (EscalationReason.BAD_SCHEMA,)
+    assert record.shown is Shown.LIVE and record.rules_only is None
+    assert record.agreement is second.agreement is Agreement.AGREE
+    assert first.agreement is Agreement.FAILED
+    assert [r["model"] for r in client.requests] == [ROUTINE_MODEL] * 2 + [UPPER_MODEL] * 2
+
+
+def test_ac80_a_schema_failure_on_both_tiers_shows_the_stand_in_and_asks_no_third_time() -> None:
+    record, client = go([*not_in_the_schema(), *not_in_the_schema(UPPER_MODEL)])
+    assert [failure(record, i) for i in (0, 1)] == [FailureClass.BAD_SCHEMA] * 2
+    assert [r.investigation.tier for r in record.live_runs] == [Tier.ROUTINE, Tier.UPPER]
+    assert all(r.investigation.status is InvestigationStatus.FAILED for r in record.live_runs)
+    assert record.escalation == (EscalationReason.BAD_SCHEMA,)
+    assert record.shown is Shown.RULES_ONLY and record.rules_only is not None
+    assert record.agreement is Agreement.FAILED
+    assert len(client.requests) == 4
+
+
+def test_ac80_a_timeout_on_the_routine_tier_is_still_not_run_again() -> None:
+    record, client = go([ModelCallError(ModelErrorKind.TIMEOUT, None)])
+    assert failure(record) is FailureClass.TIMEOUT
+    assert len(record.live_runs) == 1 and record.escalation == ()
+    assert record.shown is Shown.RULES_ONLY and record.agreement is Agreement.FAILED
+    assert len(client.requests) == 1
 
 
 def test_ac80_a_tool_that_raises_is_never_run_again(monkeypatch: pytest.MonkeyPatch) -> None:
