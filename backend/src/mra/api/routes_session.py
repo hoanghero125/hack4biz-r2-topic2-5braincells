@@ -24,7 +24,18 @@ RULES_VERSION = "1"
 # What the engine's parts answer from. A part moves to REAL when its reads answer from the run
 # or the store; until then every route of the part answers 501 NOT_AVAILABLE_YET.
 _ENGINE_REAL = frozenset(
-    {"orders", "findings", "proposals", "consents", "audit_events", "root_causes", "investigations"}
+    {
+        "orders",
+        "findings",
+        "proposals",
+        "consents",
+        "audit_events",
+        "root_causes",
+        "investigations",
+        "overview",
+        "measures",
+        "bank_summary",
+    }
 )
 
 

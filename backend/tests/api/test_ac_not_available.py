@@ -1,10 +1,11 @@
 """501 NOT_AVAILABLE_YET: what this version does not compute from real data, and the writes that
 sample mode refuses (it stores nothing). One test per route family proves the order of the
 checks: not signed in 401, then the wrong merchant or bank staff 403 FORBIDDEN_MERCHANT, then a
-body or query the request model refuses 422, and only then 501.
+body or query the request model refuses 422, and only then the answer: 501 for the
+recommendation and the investigation read, the figures for the overview and the measures.
 
-The sample half covers the five write routes of sample mode; the engine half covers the routes
-that answer 501 over the loaded data, on the mini data set.
+The sample half covers the five write routes of sample mode; the engine half covers the merchant
+reads that are not stored over the loaded data, on the mini data set.
 """
 
 from typing import Any
@@ -47,6 +48,11 @@ ENGINE_ROUTES: list[tuple[str, str, str, dict[str, Any] | None, dict[str, str]]]
     ("recommendation", "get", "/recommendation", None, {}),
     ("regenerate", "post", "/recommendation/regenerate", None, {}),
 ]
+# the merchant reads that still answer 501 in engine mode: the others answer the figures
+ENGINE_NOT_AVAILABLE = [
+    r for r in ENGINE_ROUTES if r[0] not in {"overview", "measures-channel", "measures-provider"}
+]
+ENGINE_FIGURES = [r for r in ENGINE_ROUTES if r not in ENGINE_NOT_AVAILABLE]
 
 # a body or query the request model refuses, by route: 422 before the 501
 SAMPLE_BAD: list[tuple[str, str, dict[str, Any]]] = [
@@ -180,23 +186,32 @@ def test_ac147_the_export_and_regenerate_routes_take_no_body_so_have_no_422_step
 # --- the bank summary: gate, then 501 -----------------------------------------------------------
 
 
-def test_ac148_the_bank_summary_gate_comes_before_501(mini_app: FastAPI) -> None:
+def test_ac148_the_bank_summary_gate_comes_first(mini_app: FastAPI) -> None:
     bank = bank_client(mini_app)
     assert_error(bank.get("/api/bank/merchants/NO-SUCH-MERCHANT/summary"), 404, "NOT_FOUND")
     no_grant = bank.get(f"/api/bank/merchants/{MINI_A}/summary")
     assert_error(no_grant, 403, "CONSENT_REQUIRED")
 
 
-def test_ac148_only_after_the_owners_grant_does_the_bank_summary_answer_501(
+def test_ac148_only_after_the_owners_grant_does_the_bank_summary_answer(
     mini_app: FastAPI, mini_db: Any
 ) -> None:
     # the grant is a stored consent
     owner = client_of(mini_app, "MERCHANT_OWNER", MINI_A)
     assert owner.post(f"/api/merchants/{MINI_A}/consents", json=GRANT).status_code == 201
+    overview = owner.get(f"/api/merchants/{MINI_A}/overview")
+    assert overview.status_code == 200
     bank = bank_client(mini_app)
-    before = db_state(mini_db)
-    assert_not_available(bank.get(f"/api/bank/merchants/{MINI_A}/summary"))
-    assert db_state(mini_db) == before
+    before = (db_state(mini_db), db_rows(mini_db))
+    response = bank.get(f"/api/bank/merchants/{MINI_A}/summary")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["merchant"]["merchantId"] == MINI_A
+    assert body["merchant"]["sharedWithBank"] is True
+    assert body["consent"]["status"] == "GRANTED"
+    assert body["totals"] == {k: v for k, v in overview.json().items() if k != "priorities"}
+    assert body["recommendation"] is None
+    assert (db_state(mini_db), db_rows(mini_db)) == before
     assert_error(
         bank.get(f"/api/bank/merchants/{MINI_B}/summary"), 403, "CONSENT_REQUIRED"
     )  # another merchant's grant is not this one's
@@ -229,13 +244,25 @@ def test_ac146_sample_regenerate_by_any_user_of_the_merchant_is_501(
     assert_not_available(client.post(f"/api/merchants/{SA}/recommendation/regenerate"))
 
 
-@pytest.mark.parametrize("route", ENGINE_ROUTES, ids=lambda r: r[0])
+@pytest.mark.parametrize("route", ENGINE_NOT_AVAILABLE, ids=lambda r: r[0])
 def test_ac145_engine_the_own_merchants_owner_gets_501_and_nothing_is_written(
     mini_app: FastAPI, mini_db: Any, route: Any
 ) -> None:
     owner = client_of(mini_app, "MERCHANT_OWNER", MINI_A)
     before = (db_state(mini_db), db_rows(mini_db))
     assert_not_available(call(owner, route, f"/api/merchants/{MINI_A}"))
+    assert (db_state(mini_db), db_rows(mini_db)) == before
+
+
+@pytest.mark.parametrize("route", ENGINE_FIGURES, ids=lambda r: r[0])
+def test_ac145_engine_the_own_merchants_owner_gets_the_figures_and_nothing_is_written(
+    mini_app: FastAPI, mini_db: Any, route: Any
+) -> None:
+    owner = client_of(mini_app, "MERCHANT_OWNER", MINI_A)
+    before = (db_state(mini_db), db_rows(mini_db))
+    response = call(owner, route, f"/api/merchants/{MINI_A}")
+    assert response.status_code == 200
+    assert response.json()["merchantId"] == MINI_A
     assert (db_state(mini_db), db_rows(mini_db)) == before
 
 
@@ -252,7 +279,7 @@ def test_ac10_the_investigation_read_is_404_for_every_id_while_nothing_is_stored
 
 
 @pytest.mark.parametrize("role", ["MERCHANT_OWNER", "MERCHANT_ACCOUNTANT", "SECOND_APPROVER"])
-def test_ac13_the_overview_is_501_for_every_user_of_every_merchant(
+def test_ac13_the_overview_answers_every_user_of_the_merchant_with_its_own_figures(
     mini_app: FastAPI, role: str
 ) -> None:
     for merchant in (MINI_A, MINI_B):
@@ -261,11 +288,18 @@ def test_ac13_the_overview_is_501_for_every_user_of_every_merchant(
             for u in anonymous(mini_app).get("/api/demo-users").json()["data"]
             if u["role"] == role and u["merchantId"] == merchant
         ]
+        owner_body = (
+            client_of(mini_app, "MERCHANT_OWNER", merchant)
+            .get(f"/api/merchants/{merchant}/overview")
+            .json()
+        )
         for user in users:
             response = signed_in(mini_app, user["userId"]).get(
                 f"/api/merchants/{merchant}/overview"
             )
-            assert_not_available(response)
+            assert response.status_code == 200
+            assert response.json()["merchantId"] == merchant
+            assert response.json() == owner_body  # the same body for every user of one merchant
 
 
 @pytest.mark.parametrize("route", ENGINE_ROUTES, ids=lambda r: r[0])

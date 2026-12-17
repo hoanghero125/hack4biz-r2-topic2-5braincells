@@ -22,14 +22,14 @@ Not tested here, with the reason:
 | 3 | `DifferenceType` gains `NOT_ASSESSED`; `LabelCode` gains `CONFLICTING_EVIDENCE`, `NOT_YET_ASSESSED`, `CAUSE_PENDING` | contract | `test_ac_routes_contract.py` (`test_ac3_*`) |
 | 4 | The investigation start is not in the contract (25 operations on 22 paths) and its path answers 404 in both modes, storing nothing | contract, sample, mini | `test_ac_routes_contract.py` (`test_ac4_*`), `test_ac_openapi.py`, `test_imports.py`, `test_ac_errors.py` (unknown route) |
 | 5 | The export pack keeps its fields and gains seven required ones; `ComponentDetail` has its six fields | contract | `test_ac_routes_contract.py` (`test_ac5_*`) |
-| 6 | Against the contract before, only `NOT_AN_APPROVER`, `INVESTIGATION_IN_PROGRESS`, the investigation start and its request schema are removed; no field is dropped or changes type | contract | `test_ac_routes_contract.py` (`test_ac6_*`) |
+| 6 | Against the contract before, only `NOT_AN_APPROVER`, `INVESTIGATION_IN_PROGRESS`, the investigation start and its request schema are removed; no field is dropped, and one field changes type: `BankMerchantSummary.recommendation`, from `Recommendation` to `Recommendation\|null` (`CHANGED_FIELD_TYPES`) | contract | `test_ac_routes_contract.py` (`test_ac6_*`) |
 | 7 | No path outside the documented ones; the portfolio and questions routes answer 404 | contract, sample | `test_ac_routes_contract.py` (`test_ac7_*`) |
 | 8 | In engine mode no answer carries the sample module's ids or content | mini, org | `test_ac_routes_meta.py` (`test_ac8_*`), `test_ac_not_available.py` (`test_ac8_*`) |
-| 9 | Measures (both groupings), recommendation and regenerate answer 501 `NOT_AVAILABLE_YET` to a valid request of the merchant's owner | mini | `test_ac_not_available.py` (`test_ac145_*`) |
+| 9 | The recommendation and regenerate answer 501 `NOT_AVAILABLE_YET` to a valid request of the merchant's owner; the measures (both groupings) answer the merchant's figures | mini | `test_ac_not_available.py` (`test_ac145_*`), `test_ac_routes_measures.py` (its `test_acN_` numbers are the criteria AC-1 to AC-22 of the table in `backend/tests/core/ACCEPTANCE_MEASURES.md`, not this file's ids) |
 | 10 | While nothing is stored the investigation read answers 404 for every id and writes no file; no order names an investigation | mini | `test_ac_not_available.py` (`test_ac10_*`), `test_ac_routes_orders.py` (`test_ac50_*`) |
-| 11 | `/api/meta` says which parts are real (engine) or sample (sample mode) and whether writes are stored, and agrees with the routes | sample, mini, org | `test_ac_routes_meta.py` (`test_ac11_*`), `test_ac_routes.py` (`test_ac2_meta`), `test_ac_engine.py` |
+| 11 | `/api/meta` says which parts are real (engine) or sample (sample mode) and whether writes are stored, and agrees with the routes | sample, mini, org | `test_ac_routes_meta.py` (`test_ac11_*`, with `REAL_IN_ENGINE` holding overview, measures, bank summary and investigations), `test_ac_routes.py` (`test_ac2_meta`), `test_ac_engine.py` |
 | 12 | In engine mode `/api/meta` carries the run id `mra assess` prints, the rules version, the SHA-256 of the manifest, the cut-off and the empty model fields | mini, org | `test_ac_routes_meta.py` (`test_ac12_*`) |
-| 13 | The overview answers 501 for every user of every merchant | mini | `test_ac_not_available.py` (`test_ac13_*`) |
+| 13 | The overview answers every user of a merchant with that merchant's own figures | mini | `test_ac_not_available.py` (`test_ac13_*`) |
 | 14 | The catalogue is the package's 22 rows, field for field; every cause served is in it, or `CAUSE_PENDING`, or a merchant-level kind; sample mode keeps its 10 | mini, org, sample | `test_ac_routes_reference.py` (`test_ac14_*`) |
 | 15 | The rules list holds every parameter, the two new ones with kind and source, in both modes | sample, mini | `test_ac_routes_reference.py` (`test_ac15_*`) |
 | 16 | Demo users carry no trade name and no other value of the merchants table, in every mode | sample, mini, org | `test_ac_routes_users.py` (`test_ac16_*`) |
@@ -70,7 +70,7 @@ Not tested here, with the reason:
 | 87 | The merchant list's `sharedWithBank` and the bank's list follow the latest advisory record | mini, org | `test_ac_routes_governance.py` (`test_ac87_*`) |
 | 88 | The bank summary is refused with `CONSENT_REQUIRED` until the grant and again after the withdrawal | mini, org | `test_ac_routes_governance.py` (`test_ac88_*`) |
 | 89 | The bank summary of an unknown merchant is 404; a merchant user is refused | mini | `test_ac_routes_governance.py` (`test_ac89_*`) |
-| 90 | After the grant the bank summary answers 501, never a figure | mini, org | `test_ac_not_available.py` (`test_ac148_*`), `test_ac_routes_governance.py` (`test_ac88_org_*`) |
+| 90 | After the grant the bank summary answers the merchant's totals and a null recommendation, and writes nothing | mini, org | `test_ac_not_available.py` (`test_ac148_*`), `test_ac_routes_governance.py` (`test_ac88_org_*`) |
 | 91 | A merchant's list is its own trail: its events in order, numbered from 1, each entry's `previousHash` the `hash` of the one before it (none for the first), the same whatever other merchants wrote in between; no number or hash of the database's own chain is shown; empty on an empty database | mini, org, sample | `test_ac_routes_governance.py` (`test_ac91_*`), `test_ac_merchant_trail.py` |
 | 93 | A refused request leaves no event (except the one `ACCESS_DENIED` of a refused user kind) | mini | `test_ac_routes_governance.py` (`test_ac93_*`) |
 | 94 | The trail's filters and paging work on stored events | mini | `test_ac_routes_governance.py` (`test_ac94_*`) |
@@ -89,12 +89,12 @@ Not tested here, with the reason:
 | 122 | The decisions hold in sample mode too: no `NOT_AN_APPROVER`, no investigation start, demo names without a trade name, a reason-less rejection 422 | sample | `test_ac_routes_users.py`, `test_ac_errors.py`, `test_ac_routes_contract.py` |
 | 141 | Each enum gains exactly the values named (tie `NONE`, five evidence kinds, two error codes, the difference, the labels and the agreement) and four new enums | contract | `test_ac_routes_contract.py` (`test_ac141_*`) |
 | 142 | The new fields with a default are exactly the fourteen named, each with its type | contract | `test_ac_routes_contract.py` (`test_ac142_*`) |
-| 143 | `NOT_AVAILABLE_YET` (501) is documented on exactly nine operations | contract | `test_ac_routes_contract.py` (`test_ac143_*`) |
+| 143 | `NOT_AVAILABLE_YET` (501) is documented on exactly six operations (recommendation, regenerate, consent, determination, approval, export) | contract | `test_ac_routes_contract.py` (`test_ac143_*`) |
 | 144 | `Meta.availability` has twelve required properties | contract | `test_ac_routes_contract.py` (`test_ac144_*`) |
-| 145 | On the engine's 501 routes: 401, then 403 for another merchant's user and for bank staff (with or without consent), then 422 for a bad `groupBy`, then 501 with nothing written | mini | `test_ac_not_available.py` (`test_ac145_*`) |
+| 145 | On the engine's merchant reads that are not stored (overview, measures, recommendation, regenerate, investigation): 401, then 403 for another merchant's user and for bank staff (with or without consent), then 422 for a bad `groupBy`, then the figures (overview, measures) or 501 (the rest), with nothing written | mini | `test_ac_not_available.py` (`test_ac145_*`) |
 | 146 | The same order on regenerate, in both modes | sample, mini | `test_ac_not_available.py` (`test_ac146_*`, `test_ac145_*`) |
 | 147 | The same order on the sample's four other write routes, with every kind of body the request models refuse | sample | `test_ac_not_available.py` (`test_ac147_*`) |
-| 148 | The bank summary's order: 401, 403 for a merchant user, 404 for an unknown merchant, 403 `CONSENT_REQUIRED`, then 501 | mini | `test_ac_not_available.py` (`test_ac148_*`) |
+| 148 | The bank summary's order: 401, 403 for a merchant user, 404 for an unknown merchant, 403 `CONSENT_REQUIRED`, then the summary | mini | `test_ac_not_available.py` (`test_ac148_*`) |
 | 150 | A finding's priority follows its queue level (levels 1 and 2 high, 3 to 5 medium, 6 and 7 low) | mini, org | `test_ac_routes_findings.py` (`test_ac150_*`) |
 | 153 | A finding the action does not cover is named under `uncovered` and sends the order to a person | mini | `test_ac_routes_findings.py` (`test_ac153_*`) |
 | 154 | A file that is not a workflow database, an altered event or a dropped trigger stops the start, with the fixed message, and the file is not written | mini | `test_ac_routes_seam.py` (`test_ac154_*`) |
@@ -115,5 +115,5 @@ The front end's checks of the same decisions are in `frontend/src/acceptance/api
 | `test_ac_errors.py` | The first-approval test and the investigation start tests are gone; the sample's write tests now expect 501 and no change; a reason-less rejection keeps its 422 |
 | `test_ac_routes.py` | The sample's write routes expect 501 and no change; the investigation start test is gone; the meta test checks `availability` |
 | `test_ac_openapi.py`, `test_imports.py` | The path list and count lose the investigation start (22 paths) |
-| `test_ac_engine.py` | Meta carries the run, the rules and the data; the orders carry the assessment; the overview and recommendation answer 501; the consent check reads an empty store; the invalid-folder test passes a database path |
+| `test_ac_engine.py` | Meta carries the run, the rules and the data; the orders carry the assessment; the overview answers the merchant's figures and the recommendation 501; the consent check reads an empty store; the invalid-folder test passes a database path |
 | `support.py` | `sample_responses` no longer posts to regenerate or export |

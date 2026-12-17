@@ -10,6 +10,7 @@ defect and propagates.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import logging
@@ -21,9 +22,13 @@ from dataclasses import dataclass
 from mra.agent.client import ModelCallError, ModelClient, ModelErrorKind, ModelResponse
 from mra.agent.prompt import SystemPrompt, system_prompt
 from mra.agent.schema import (
+    RESULT_PATH,
     TOKEN,
     InvestigationResult,
     JsonValue,
+    SchemaError,
+    SchemaFailure,
+    SchemaKind,
     investigation_schema,
     validate_result,
 )
@@ -356,6 +361,23 @@ def investigation_key(
     return _prepare(scope, order_id, tier, rule_params, agent_params).run.key()
 
 
+def _report(
+    on_schema_failure: Callable[[tuple[SchemaFailure, ...]], None] | None, kind: SchemaKind
+) -> None:
+    _notify(on_schema_failure, (SchemaFailure(kind, RESULT_PATH),))
+
+
+def _notify(
+    on_schema_failure: Callable[[tuple[SchemaFailure, ...]], None] | None,
+    failures: tuple[SchemaFailure, ...],
+) -> None:
+    """Tell the observer once; what it raises never changes the outcome."""
+    if on_schema_failure is None:
+        return
+    with contextlib.suppress(Exception):
+        on_schema_failure(failures)
+
+
 def investigate(
     scope: MerchantScope,
     order_id: OrderId,
@@ -367,6 +389,30 @@ def investigate(
     clock: Callable[[], float] = time.monotonic,
 ) -> Investigation:
     """Investigate one order on one tier."""
+    return investigate_observed(
+        scope,
+        order_id,
+        tier,
+        client=client,
+        rule_params=rule_params,
+        agent_params=agent_params,
+        clock=clock,
+    )
+
+
+def investigate_observed(
+    scope: MerchantScope,
+    order_id: OrderId,
+    tier: Tier,
+    *,
+    client: ModelClient,
+    rule_params: RuleParams = DEFAULT_PARAMS,
+    agent_params: AgentParams = DEFAULT_AGENT_PARAMS,
+    clock: Callable[[], float] = time.monotonic,
+    on_schema_failure: Callable[[tuple[SchemaFailure, ...]], None] | None = None,
+) -> Investigation:
+    """`investigate`, and when the answer fails the result schema `on_schema_failure` is given what
+    it broke by kind and path only; it never changes the outcome."""
     prepared = _prepare(scope, order_id, tier, rule_params, agent_params)
     run, codes, schema = prepared.run, prepared.codes, prepared.schema
     first_message = prepared.first_message
@@ -475,10 +521,18 @@ def investigate(
             continue
         try:
             parsed = json.loads(_answer_text(content))
-            if not isinstance(parsed, dict):
-                return run.failed(FailureClass.BAD_SCHEMA)
-            result = validate_result(parsed, codes)
-        except (ValueError, RecursionError):
+            result = validate_result(parsed, codes) if isinstance(parsed, dict) else None
+        except SchemaError as error:
+            _notify(on_schema_failure, error.failures)
+            return run.failed(FailureClass.BAD_SCHEMA)
+        except RecursionError:
+            _report(on_schema_failure, SchemaKind.TOO_DEEP)
+            return run.failed(FailureClass.BAD_SCHEMA)
+        except ValueError:
+            _report(on_schema_failure, SchemaKind.NOT_JSON)
+            return run.failed(FailureClass.BAD_SCHEMA)
+        if result is None:
+            _report(on_schema_failure, SchemaKind.NOT_OBJECT)
             return run.failed(FailureClass.BAD_SCHEMA)
         if result.order_id != order_id:
             return run.failed(FailureClass.WRONG_ORDER)

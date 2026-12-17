@@ -7,7 +7,17 @@ import pytest
 
 from mra.core.params import DEFAULT_PARAMS, Kind, Param
 
-NAMES = ["cutoff_date", "holidays", "grace_business_days", "rounding", "card_rail_fallback"]
+NAMES = [
+    "cutoff_date",
+    "holidays",
+    "grace_business_days",
+    "rounding",
+    "card_rail_fallback",
+    "measure_min_sample_orders",
+    "ageing_bucket_upper_days",
+    "ageing_anchors",
+    "ageing_fallback_anchor",
+]
 
 
 def test_ac12_cutoff_date() -> None:

@@ -181,17 +181,138 @@ def test_ac1_the_price_capture_step_calls_the_function() -> None:
     assert "net_under_contract" in called
 
 
-def test_ac1_the_merchants_shipping_is_read_once_in_the_core_inside_the_function() -> None:
-    """The net expression exists once: no other function of the core subtracts the merchant's
-    shipping."""
-    reads: list[tuple[str, int]] = []
-    for path in sorted(CORE.glob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Attribute) and node.attr == "shipping_merchant_vnd":
-                reads.append((path.name, node.lineno))
-    assert [name for name, _ in reads] == ["forecast.py"]
-    tree = ast.parse((CORE / "forecast.py").read_text(encoding="utf-8"))
-    (function,) = functions_named(tree, "net_under_contract")
-    inside = {n.lineno for n in ast.walk(function) if isinstance(n, ast.Attribute)}
-    assert reads[0][1] in inside
+SHIPPING = "shipping_merchant_vnd"
+# The order's amounts a net is built from; a statement that reads the shipping next to one of them
+# could be a second net expression.
+NET_FIELDS = frozenset(
+    {
+        "gmv_vnd",
+        "seller_basis_vnd",
+        "discount_platform_vnd",
+        "discount_merchant_vnd",
+        "shipping_customer_vnd",
+        "customer_payable_vnd",
+        "oms_paid_amount_vnd",
+        "contractual_net_vnd",
+    }
+)
+
+
+def _reads(tree: ast.AST) -> list[ast.Attribute]:
+    return [n for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr == SHIPPING]
+
+
+def _holds_read(node: ast.AST) -> bool:
+    return bool(_reads(node))
+
+
+def shipping_reads(source: str) -> list[int]:
+    """The line of every read of the merchant's shipping in the source."""
+    return [n.lineno for n in _reads(ast.parse(source))]
+
+
+def shipping_misuse(source: str) -> list[str]:
+    """What a file that only shows the merchant's shipping as a component must not do: use it as
+    an operand of a subtraction or a negation, or read it in a statement that also reads the
+    order's gross or net amounts."""
+    tree = ast.parse(source)
+    found: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Sub):
+            if _holds_read(node.left) or _holds_read(node.right):
+                found.append(f"line {node.lineno}: subtracted")
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            if _holds_read(node.operand):
+                found.append(f"line {node.lineno}: negated")
+        elif isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Sub):
+            if _holds_read(node.value) or _holds_read(node.target):
+                found.append(f"line {node.lineno}: subtracted")
+        elif isinstance(node, ast.stmt) and _holds_read(node):
+            mixed = {n.attr for n in ast.walk(node) if isinstance(n, ast.Attribute)} & NET_FIELDS
+            # a compound statement holds its body; only a simple statement is one expression
+            if mixed and not hasattr(node, "body"):
+                found.append(f"line {node.lineno}: read with {sorted(mixed)}")
+    return found
+
+
+def core_shipping_problems(sources: dict[str, str]) -> list[str]:
+    """The rule over a set of core files (name to source): `forecast.py` reads it once, inside
+    `net_under_contract`; `measures.py` may show it as a component; no other file reads it."""
+    problems: list[str] = []
+    for name, source in sorted(sources.items()):
+        lines = shipping_reads(source)
+        if name == "forecast.py":
+            (function,) = functions_named(ast.parse(source), "net_under_contract")
+            inside = {n.lineno for n in ast.walk(function) if isinstance(n, ast.Attribute)}
+            if len(lines) != 1 or lines[0] not in inside:
+                problems.append(f"{name}: reads at {lines}, not once inside net_under_contract")
+        elif name == "measures.py":
+            problems += [f"{name}: {why}" for why in shipping_misuse(source)]
+        elif lines:
+            problems.append(f"{name}: reads the merchant's shipping at {lines}")
+    return problems
+
+
+def core_sources() -> dict[str, str]:
+    return {p.name: p.read_text(encoding="utf-8") for p in sorted(CORE.glob("*.py"))}
+
+
+def test_ac1_the_merchants_shipping_is_netted_once_in_the_core_inside_the_function() -> None:
+    """The net expression exists once: `forecast.py` reads the merchant's shipping once, inside
+    `net_under_contract`. `measures.py` shows it as one component of the deductions and never
+    subtracts it; no other core file reads it."""
+    sources = core_sources()
+    assert "measures.py" in sources and "forecast.py" in sources
+    assert core_shipping_problems(sources) == []
+    assert shipping_reads(sources["measures.py"])  # the component is still shown there
+
+
+FORECAST_SRC = """
+def net_under_contract(order, row):
+    return order.seller_basis_vnd - order.shipping_merchant_vnd
+"""
+MEASURES_SRC = """
+def parts(order, fees):
+    total = fees.commission_vnd + order.shipping_merchant_vnd
+    return Deductions(fees.commission_vnd, order.shipping_merchant_vnd, total)
+"""
+
+
+def test_ac1_the_checker_accepts_the_shape_of_the_core() -> None:
+    assert core_shipping_problems({"forecast.py": FORECAST_SRC, "measures.py": MEASURES_SRC}) == []
+
+
+def test_ac1_the_checker_refuses_a_measures_file_that_subtracts_the_shipping() -> None:
+    for expression in (
+        "order.seller_basis_vnd - order.shipping_merchant_vnd",
+        "fees.total - (order.shipping_merchant_vnd + 1)",
+        "-order.shipping_merchant_vnd",
+        "order.shipping_merchant_vnd - fees.commission_vnd",
+    ):
+        measures = f"def f(order, fees):\n    return {expression}\n"
+        problems = core_shipping_problems({"forecast.py": FORECAST_SRC, "measures.py": measures})
+        assert problems, expression
+    augmented = "def f(order):\n    total = 0\n    total -= order.shipping_merchant_vnd\n"
+    assert core_shipping_problems({"forecast.py": FORECAST_SRC, "measures.py": augmented})
+
+
+def test_ac1_the_checker_refuses_a_measures_file_that_reads_it_with_the_gross_amount() -> None:
+    measures = "def f(order):\n    return order.seller_basis_vnd + order.shipping_merchant_vnd\n"
+    problems = core_shipping_problems({"forecast.py": FORECAST_SRC, "measures.py": measures})
+    assert problems and "seller_basis_vnd" in problems[0]
+
+
+def test_ac1_the_checker_refuses_a_third_core_file_that_reads_it() -> None:
+    third = "def f(order):\n    return order.shipping_merchant_vnd\n"
+    sources = {"forecast.py": FORECAST_SRC, "measures.py": MEASURES_SRC, "other.py": third}
+    assert core_shipping_problems(sources) == ["other.py: reads the merchant's shipping at [2]"]
+
+
+def test_ac1_the_checker_refuses_a_forecast_that_reads_it_outside_the_function_or_twice() -> None:
+    outside = FORECAST_SRC + "\ndef other(order):\n    return order.shipping_merchant_vnd\n"
+    twice = FORECAST_SRC.replace(
+        "return order.seller_basis_vnd - order.shipping_merchant_vnd",
+        "return order.seller_basis_vnd - order.shipping_merchant_vnd - order.shipping_merchant_vnd",
+    )
+    for forecast in (outside, twice):
+        assert core_shipping_problems({"forecast.py": forecast, "measures.py": MEASURES_SRC})

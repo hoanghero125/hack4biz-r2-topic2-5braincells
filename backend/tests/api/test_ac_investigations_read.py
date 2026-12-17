@@ -626,6 +626,9 @@ REAL_WITH_DATA = {
     "auditEvents",
     "rootCauses",
     "investigations",
+    "overview",
+    "measures",
+    "bankSummary",
 }
 
 

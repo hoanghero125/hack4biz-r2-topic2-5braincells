@@ -87,7 +87,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Overview */
+        /**
+         * Get Overview
+         * @description The merchant's figures; in engine mode the next things to do are the head of the findings
+         *     route's own list.
+         */
         get: operations["get_overview_api_merchants__merchantId__overview_get"];
         put?: never;
         post?: never;
@@ -366,7 +370,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Merchant Summary */
+        /**
+         * Get Merchant Summary
+         * @description The merchant's own figures; no recommendation is computed from the data in this version.
+         */
         get: operations["get_merchant_summary_api_bank_merchants__merchantId__summary_get"];
         put?: never;
         post?: never;
@@ -561,7 +568,7 @@ export interface components {
             merchant: components["schemas"]["MerchantRef"];
             consent: components["schemas"]["Consent"];
             totals: components["schemas"]["OverviewTotals"];
-            recommendation: components["schemas"]["Recommendation"];
+            recommendation: components["schemas"]["Recommendation"] | null;
         };
         /** BilingualText */
         BilingualText: {
@@ -705,6 +712,10 @@ export interface components {
             shippingMerchantVnd: number;
             /** Penaltiesvnd */
             penaltiesVnd: number;
+            /** Totalvnd */
+            totalVnd: number;
+            /** Assumedcardrailvnd */
+            assumedCardRailVnd: number;
         };
         /** DemoUser */
         DemoUser: {
@@ -852,6 +863,8 @@ export interface components {
             assumedCardRailVnd: number;
             /** Conflictingevidencevnd */
             conflictingEvidenceVnd: number;
+            /** Reportingconventionvnd */
+            reportingConventionVnd: number;
         };
         /** FeeBreakdown */
         FeeBreakdown: {
@@ -1090,14 +1103,30 @@ export interface components {
         MeasureRow: {
             /** Key */
             key: string;
+            /** Orders */
+            orders: number;
+            /** Intransitorders */
+            inTransitOrders: number;
+            /** Notassessedorders */
+            notAssessedOrders: number;
             /** Dueorders */
             dueOrders: number;
             /** Moneymatchedbps */
             moneyMatchedBps: number | null;
             /** Fullymatchedbps */
             fullyMatchedBps: number | null;
+            moneyMatched: components["schemas"]["Rate"];
+            fullyMatched: components["schemas"]["Rate"];
             deductionsAsTaken: components["schemas"]["DeductionBreakdown"];
             deductionsByContract: components["schemas"]["DeductionBreakdown"];
+            /** Secondcapturefeesvnd */
+            secondCaptureFeesVnd: number;
+            /** Otherdeductionsvnd */
+            otherDeductionsVnd: number;
+            /** Periodcostsvnd */
+            periodCostsVnd: number | null;
+            /** Settledorders */
+            settledOrders: number;
             /** Grossreceivablevnd */
             grossReceivableVnd: number;
             /** Effectivefeebps */
@@ -1106,6 +1135,11 @@ export interface components {
             contractFeeBps: number | null;
             /** Totaldeductionratebps */
             totalDeductionRateBps: number | null;
+            effectiveFee: components["schemas"]["Rate"];
+            contractFee: components["schemas"]["Rate"];
+            /** Contractfeelabels */
+            contractFeeLabels: components["schemas"]["LabelCode"][];
+            totalDeductionRate: components["schemas"]["Rate"];
             settlement: components["schemas"]["SettlementSpeed"];
             /** Unresolved */
             unresolved: components["schemas"]["DifferenceCount"][];
@@ -1113,6 +1147,10 @@ export interface components {
             openHeld: components["schemas"]["ExposureBreakdown"];
             /** Ageing */
             ageing: components["schemas"]["AgeingBucket"][];
+            /** Oldestoweddays */
+            oldestOwedDays: number | null;
+            /** Oldesthelddays */
+            oldestHeldDays: number | null;
             /** Lowvolume */
             lowVolume: boolean;
         };
@@ -1123,6 +1161,7 @@ export interface components {
             groupBy: components["schemas"]["MeasureGroupBy"];
             /** Rows */
             rows: components["schemas"]["MeasureRow"][];
+            total: components["schemas"]["MeasureRow"];
             credits: components["schemas"]["CreditSummary"];
         };
         /** MerchantList */
@@ -1141,6 +1180,7 @@ export interface components {
             cutoffDate: string;
             /** Earnedvnd */
             earnedVnd: number;
+            earnedParts: components["schemas"]["ExposureBreakdown"];
             /** Receivedvnd */
             receivedVnd: number;
             piles: components["schemas"]["Piles"];
@@ -1310,6 +1350,7 @@ export interface components {
             cutoffDate: string;
             /** Earnedvnd */
             earnedVnd: number;
+            earnedParts: components["schemas"]["ExposureBreakdown"];
             /** Receivedvnd */
             receivedVnd: number;
             piles: components["schemas"]["Piles"];
@@ -1346,19 +1387,21 @@ export interface components {
         PartStatus: "REAL" | "SAMPLE" | "NOT_AVAILABLE";
         /**
          * Pile
-         * @description Orders in one pile and their amount.
+         * @description Orders in one pile, their amount and what the amount rests on.
          */
         Pile: {
             /** Ordercount */
             orderCount: number;
             /** Amountvnd */
             amountVnd: number;
+            parts: components["schemas"]["ExposureBreakdown"];
         };
         /** Piles */
         Piles: {
             matched: components["schemas"]["Pile"];
             onTheWay: components["schemas"]["Pile"];
             needsAction: components["schemas"]["Pile"];
+            notAssessed: components["schemas"]["Pile"];
         };
         /**
          * Priority
@@ -1376,6 +1419,8 @@ export interface components {
             priority: components["schemas"]["Priority"];
             /** Exposurevnd */
             exposureVnd: number;
+            /** Labels */
+            labels: components["schemas"]["LabelCode"][];
         };
         /** Proposal */
         Proposal: {
@@ -1434,6 +1479,22 @@ export interface components {
          * @enum {string}
          */
         ProposalState: "NEEDS_DETERMINATION" | "PROPOSED" | "AWAITING_SECOND" | "APPROVED" | "REJECTED" | "SUPERSEDED" | "DEFERRED" | "EXPORTED";
+        /**
+         * Rate
+         * @description A rate with the counts it rests on; `bps` is null when the denominator is 0.
+         */
+        Rate: {
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
+            /** Sampleorders */
+            sampleOrders: number;
+            /** Bps */
+            bps: number | null;
+            /** Lowvolume */
+            lowVolume: boolean;
+        };
         /**
          * RecipientKind
          * @enum {string}
@@ -1552,6 +1613,9 @@ export interface components {
             maxDays: number | null;
             /** Ontimeratebps */
             onTimeRateBps: number | null;
+            onTime: components["schemas"]["Rate"];
+            /** Unpaidpastgrace */
+            unpaidPastGrace: number;
         };
         /**
          * SortOrder
@@ -1867,15 +1931,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2517,15 +2572,6 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     get_recommendation_api_merchants__merchantId__recommendation_get: {
@@ -2865,15 +2911,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

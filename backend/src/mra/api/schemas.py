@@ -438,19 +438,6 @@ class MerchantList(Listed[MerchantRef]):
     pass
 
 
-class Pile(ApiModel):
-    """Orders in one pile and their amount."""
-
-    order_count: int
-    amount_vnd: int
-
-
-class Piles(ApiModel):
-    matched: Pile
-    on_the_way: Pile
-    needs_action: Pile
-
-
 class ExposureBreakdown(ApiModel):
     """A total and its labelled parts; the parts add up to the total."""
 
@@ -459,12 +446,29 @@ class ExposureBreakdown(ApiModel):
     projected_vnd: int
     assumed_card_rail_vnd: int
     conflicting_evidence_vnd: int
+    reporting_convention_vnd: int
+
+
+class Pile(ApiModel):
+    """Orders in one pile, their amount and what the amount rests on."""
+
+    order_count: int
+    amount_vnd: int
+    parts: ExposureBreakdown
+
+
+class Piles(ApiModel):
+    matched: Pile
+    on_the_way: Pile
+    needs_action: Pile
+    not_assessed: Pile
 
 
 class OverviewTotals(ApiModel):
     merchant_id: str
     cutoff_date: date
     earned_vnd: int
+    earned_parts: ExposureBreakdown
     received_vnd: int
     piles: Piles
     owed: ExposureBreakdown
@@ -477,6 +481,7 @@ class PriorityItem(ApiModel):
     root_cause: str
     priority: Priority
     exposure_vnd: int
+    labels: list[LabelCode]
 
 
 class MerchantOverview(OverviewTotals):
@@ -810,12 +815,24 @@ class ExportPack(ApiModel):
 # --- Measures and recommendation ---------------------------------------------------------------
 
 
+class Rate(ApiModel):
+    """A rate with the counts it rests on; `bps` is null when the denominator is 0."""
+
+    numerator: int
+    denominator: int
+    sample_orders: int
+    bps: int | None
+    low_volume: bool
+
+
 class DeductionBreakdown(ApiModel):
     payment_fee_vnd: int
     commission_vnd: int
     withholding_vnd: int
     shipping_merchant_vnd: int
     penalties_vnd: int
+    total_vnd: int
+    assumed_card_rail_vnd: int
 
 
 class SettlementSpeed(ApiModel):
@@ -825,6 +842,8 @@ class SettlementSpeed(ApiModel):
     paid_count: int
     max_days: int | None
     on_time_rate_bps: int | None
+    on_time: Rate
+    unpaid_past_grace: int
 
 
 class DifferenceCount(ApiModel):
@@ -841,20 +860,35 @@ class AgeingBucket(ApiModel):
 
 class MeasureRow(ApiModel):
     key: str
+    orders: int
+    in_transit_orders: int
+    not_assessed_orders: int
     due_orders: int
     money_matched_bps: int | None
     fully_matched_bps: int | None
+    money_matched: Rate
+    fully_matched: Rate
     deductions_as_taken: DeductionBreakdown
     deductions_by_contract: DeductionBreakdown
+    second_capture_fees_vnd: int
+    other_deductions_vnd: int
+    period_costs_vnd: int | None
+    settled_orders: int
     gross_receivable_vnd: int
     effective_fee_bps: int | None
     contract_fee_bps: int | None
     total_deduction_rate_bps: int | None
+    effective_fee: Rate
+    contract_fee: Rate
+    contract_fee_labels: list[LabelCode]
+    total_deduction_rate: Rate
     settlement: SettlementSpeed
     unresolved: list[DifferenceCount]
     open_owed: ExposureBreakdown
     open_held: ExposureBreakdown
     ageing: list[AgeingBucket]
+    oldest_owed_days: int | None
+    oldest_held_days: int | None
     low_volume: bool
 
 
@@ -873,6 +907,7 @@ class MeasureSheet(ApiModel):
     merchant_id: str
     group_by: MeasureGroupBy
     rows: list[MeasureRow]
+    total: MeasureRow
     credits: CreditSummary
 
 
@@ -980,7 +1015,7 @@ class BankMerchantSummary(ApiModel):
     merchant: MerchantRef
     consent: Consent
     totals: OverviewTotals
-    recommendation: Recommendation
+    recommendation: Recommendation | None
 
 
 # --- Reference ---------------------------------------------------------------------------------

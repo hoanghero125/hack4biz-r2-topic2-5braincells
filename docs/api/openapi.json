@@ -188,6 +188,7 @@
           "merchants"
         ],
         "summary": "Get Overview",
+        "description": "The merchant's figures; in engine mode the next things to do are the head of the findings\nroute's own list.",
         "operationId": "get_overview_api_merchants__merchantId__overview_get",
         "security": [
           {
@@ -245,16 +246,6 @@
               }
             },
             "description": "Unprocessable Entity"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -1432,16 +1423,6 @@
               }
             },
             "description": "Unprocessable Entity"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -1906,6 +1887,7 @@
           "bank"
         ],
         "summary": "Get Merchant Summary",
+        "description": "The merchant's own figures; no recommendation is computed from the data in this version.",
         "operationId": "get_merchant_summary_api_bank_merchants__merchantId__summary_get",
         "security": [
           {
@@ -1973,16 +1955,6 @@
               }
             },
             "description": "Unprocessable Entity"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -2455,7 +2427,14 @@
             "$ref": "#/components/schemas/OverviewTotals"
           },
           "recommendation": {
-            "$ref": "#/components/schemas/Recommendation"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2849,6 +2828,14 @@
           "penaltiesVnd": {
             "type": "integer",
             "title": "Penaltiesvnd"
+          },
+          "totalVnd": {
+            "type": "integer",
+            "title": "Totalvnd"
+          },
+          "assumedCardRailVnd": {
+            "type": "integer",
+            "title": "Assumedcardrailvnd"
           }
         },
         "type": "object",
@@ -2857,7 +2844,9 @@
           "commissionVnd",
           "withholdingVnd",
           "shippingMerchantVnd",
-          "penaltiesVnd"
+          "penaltiesVnd",
+          "totalVnd",
+          "assumedCardRailVnd"
         ],
         "title": "DeductionBreakdown"
       },
@@ -3268,6 +3257,10 @@
           "conflictingEvidenceVnd": {
             "type": "integer",
             "title": "Conflictingevidencevnd"
+          },
+          "reportingConventionVnd": {
+            "type": "integer",
+            "title": "Reportingconventionvnd"
           }
         },
         "type": "object",
@@ -3276,7 +3269,8 @@
           "contractualVnd",
           "projectedVnd",
           "assumedCardRailVnd",
-          "conflictingEvidenceVnd"
+          "conflictingEvidenceVnd",
+          "reportingConventionVnd"
         ],
         "title": "ExposureBreakdown",
         "description": "A total and its labelled parts; the parts add up to the total."
@@ -4000,6 +3994,18 @@
             "type": "string",
             "title": "Key"
           },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "inTransitOrders": {
+            "type": "integer",
+            "title": "Intransitorders"
+          },
+          "notAssessedOrders": {
+            "type": "integer",
+            "title": "Notassessedorders"
+          },
           "dueOrders": {
             "type": "integer",
             "title": "Dueorders"
@@ -4026,11 +4032,40 @@
             ],
             "title": "Fullymatchedbps"
           },
+          "moneyMatched": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "fullyMatched": {
+            "$ref": "#/components/schemas/Rate"
+          },
           "deductionsAsTaken": {
             "$ref": "#/components/schemas/DeductionBreakdown"
           },
           "deductionsByContract": {
             "$ref": "#/components/schemas/DeductionBreakdown"
+          },
+          "secondCaptureFeesVnd": {
+            "type": "integer",
+            "title": "Secondcapturefeesvnd"
+          },
+          "otherDeductionsVnd": {
+            "type": "integer",
+            "title": "Otherdeductionsvnd"
+          },
+          "periodCostsVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodcostsvnd"
+          },
+          "settledOrders": {
+            "type": "integer",
+            "title": "Settledorders"
           },
           "grossReceivableVnd": {
             "type": "integer",
@@ -4069,6 +4104,22 @@
             ],
             "title": "Totaldeductionratebps"
           },
+          "effectiveFee": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "contractFee": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "contractFeeLabels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Contractfeelabels"
+          },
+          "totalDeductionRate": {
+            "$ref": "#/components/schemas/Rate"
+          },
           "settlement": {
             "$ref": "#/components/schemas/SettlementSpeed"
           },
@@ -4092,6 +4143,28 @@
             "type": "array",
             "title": "Ageing"
           },
+          "oldestOwedDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldestoweddays"
+          },
+          "oldestHeldDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldesthelddays"
+          },
           "lowVolume": {
             "type": "boolean",
             "title": "Lowvolume"
@@ -4100,20 +4173,35 @@
         "type": "object",
         "required": [
           "key",
+          "orders",
+          "inTransitOrders",
+          "notAssessedOrders",
           "dueOrders",
           "moneyMatchedBps",
           "fullyMatchedBps",
+          "moneyMatched",
+          "fullyMatched",
           "deductionsAsTaken",
           "deductionsByContract",
+          "secondCaptureFeesVnd",
+          "otherDeductionsVnd",
+          "periodCostsVnd",
+          "settledOrders",
           "grossReceivableVnd",
           "effectiveFeeBps",
           "contractFeeBps",
           "totalDeductionRateBps",
+          "effectiveFee",
+          "contractFee",
+          "contractFeeLabels",
+          "totalDeductionRate",
           "settlement",
           "unresolved",
           "openOwed",
           "openHeld",
           "ageing",
+          "oldestOwedDays",
+          "oldestHeldDays",
           "lowVolume"
         ],
         "title": "MeasureRow"
@@ -4134,6 +4222,9 @@
             "type": "array",
             "title": "Rows"
           },
+          "total": {
+            "$ref": "#/components/schemas/MeasureRow"
+          },
           "credits": {
             "$ref": "#/components/schemas/CreditSummary"
           }
@@ -4143,6 +4234,7 @@
           "merchantId",
           "groupBy",
           "rows",
+          "total",
           "credits"
         ],
         "title": "MeasureSheet"
@@ -4178,6 +4270,9 @@
             "type": "integer",
             "title": "Earnedvnd"
           },
+          "earnedParts": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          },
           "receivedVnd": {
             "type": "integer",
             "title": "Receivedvnd"
@@ -4204,6 +4299,7 @@
           "merchantId",
           "cutoffDate",
           "earnedVnd",
+          "earnedParts",
           "receivedVnd",
           "piles",
           "owed",
@@ -4873,6 +4969,9 @@
             "type": "integer",
             "title": "Earnedvnd"
           },
+          "earnedParts": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
+          },
           "receivedVnd": {
             "type": "integer",
             "title": "Receivedvnd"
@@ -4892,6 +4991,7 @@
           "merchantId",
           "cutoffDate",
           "earnedVnd",
+          "earnedParts",
           "receivedVnd",
           "piles",
           "owed",
@@ -4954,15 +5054,19 @@
           "amountVnd": {
             "type": "integer",
             "title": "Amountvnd"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/ExposureBreakdown"
           }
         },
         "type": "object",
         "required": [
           "orderCount",
-          "amountVnd"
+          "amountVnd",
+          "parts"
         ],
         "title": "Pile",
-        "description": "Orders in one pile and their amount."
+        "description": "Orders in one pile, their amount and what the amount rests on."
       },
       "Piles": {
         "properties": {
@@ -4974,13 +5078,17 @@
           },
           "needsAction": {
             "$ref": "#/components/schemas/Pile"
+          },
+          "notAssessed": {
+            "$ref": "#/components/schemas/Pile"
           }
         },
         "type": "object",
         "required": [
           "matched",
           "onTheWay",
-          "needsAction"
+          "needsAction",
+          "notAssessed"
         ],
         "title": "Piles"
       },
@@ -5020,6 +5128,13 @@
           "exposureVnd": {
             "type": "integer",
             "title": "Exposurevnd"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels"
           }
         },
         "type": "object",
@@ -5028,7 +5143,8 @@
           "orderId",
           "rootCause",
           "priority",
-          "exposureVnd"
+          "exposureVnd",
+          "labels"
         ],
         "title": "PriorityItem"
       },
@@ -5213,6 +5329,47 @@
           "EXPORTED"
         ],
         "title": "ProposalState"
+      },
+      "Rate": {
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "title": "Numerator"
+          },
+          "denominator": {
+            "type": "integer",
+            "title": "Denominator"
+          },
+          "sampleOrders": {
+            "type": "integer",
+            "title": "Sampleorders"
+          },
+          "bps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bps"
+          },
+          "lowVolume": {
+            "type": "boolean",
+            "title": "Lowvolume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator",
+          "sampleOrders",
+          "bps",
+          "lowVolume"
+        ],
+        "title": "Rate",
+        "description": "A rate with the counts it rests on; `bps` is null when the denominator is 0."
       },
       "RecipientKind": {
         "type": "string",
@@ -5531,6 +5688,13 @@
               }
             ],
             "title": "Ontimeratebps"
+          },
+          "onTime": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "unpaidPastGrace": {
+            "type": "integer",
+            "title": "Unpaidpastgrace"
           }
         },
         "type": "object",
@@ -5538,7 +5702,9 @@
           "medianDays",
           "paidCount",
           "maxDays",
-          "onTimeRateBps"
+          "onTimeRateBps",
+          "onTime",
+          "unpaidPastGrace"
         ],
         "title": "SettlementSpeed",
         "description": "The median is an exact decimal string, for example \"2.5\"."

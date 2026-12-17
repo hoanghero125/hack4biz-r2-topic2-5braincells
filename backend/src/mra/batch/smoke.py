@@ -16,8 +16,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from mra.agent.client import ModelClient
-from mra.agent.investigator import investigate
-from mra.agent.schema import COMPUTED_PREFIXES, FINDING_REFERENCES
+from mra.agent.investigator import investigate_observed
+from mra.agent.schema import COMPUTED_PREFIXES, FINDING_REFERENCES, SchemaFailure
 from mra.agent.types import FactRegistry, Investigation, StepKind, Tier, Usage
 from mra.batch.case import check_live_run
 from mra.core.params import (
@@ -53,6 +53,7 @@ class TierReport:
     fired: tuple[str, ...]  # the rules that fired, empty for a run that gave no answer
     issues: tuple[tuple[str, str, str], ...]  # (rule, where, code) of each issue of the check
     unresolved: tuple[tuple[str, str, str, str], ...]  # (where, cause, kind, field) per reference
+    schema: tuple[tuple[str, str], ...]  # (kind, path) per failure of the result schema
     agreement: str
     failure_class: str  # `none` when the run gave an answer
 
@@ -153,7 +154,8 @@ def run_smoke(
 
     reports: list[TierReport] = []
     for tier in tiers:
-        investigation = investigate(
+        broken: list[SchemaFailure] = []
+        investigation = investigate_observed(
             scope,
             order_id,
             tier,
@@ -161,6 +163,7 @@ def run_smoke(
             rule_params=rule_params,
             agent_params=agent_params,
             clock=clock,
+            on_schema_failure=broken.extend,
         )
         record = check_live_run(investigation, decision, run, ids)
         turns = [s for s in investigation.trace if s.kind is StepKind.MODEL_TURN]
@@ -198,6 +201,7 @@ def run_smoke(
                     )
                 )
             ),
+            schema=tuple((f.kind.value, f.path) for f in broken),
             agreement=record.agreement.value,
             failure_class=_NONE if failure is None else failure.value,
         )
@@ -235,6 +239,7 @@ def render_tier(t: TierReport) -> str:
         f"fired: {', '.join(t.fired) or _NONE}",
         *(f"issue: {' '.join(i)}" for i in t.issues or [(_NONE,)]),
         *(f"unresolved: {' '.join(u)}" for u in t.unresolved or [(_NONE,)]),
+        *(f"schema: {' '.join(s)}" for s in t.schema or [(_NONE,)]),
         f"agreement: {t.agreement}",
         f"failure: {t.failure_class}",
     ]

@@ -12,6 +12,7 @@ import pytest
 
 from mra.api.app import create_app
 from tests.api.contract_baseline import (
+    CHANGED_FIELD_TYPES,
     ENUMS,
     FIELDS,
     OPERATIONS,
@@ -50,13 +51,10 @@ FINAL_PATHS = {
     "/api/reference/rules",
 }
 
-# The nine operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
+# The six operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
 NOT_AVAILABLE_OPERATIONS = {
-    f"GET {BASE}/overview",
-    f"GET {BASE}/measures",
     f"GET {BASE}/recommendation",
     f"POST {BASE}/recommendation/regenerate",
-    "GET /api/bank/merchants/{merchantId}/summary",
     f"POST {BASE}/findings/{{findingId}}/determinations",
     f"POST {BASE}/proposals/{{proposalId}}/approvals",
     f"POST {BASE}/proposals/{{proposalId}}/export",
@@ -328,7 +326,7 @@ def test_ac6_no_field_is_removed_or_changes_its_type() -> None:
     changed = {
         k: (old, now[k]) for k, old in baseline_fields().items() if k in now and now[k] != old
     }
-    assert changed == {}, "a field changed its type"
+    assert changed == CHANGED_FIELD_TYPES, "a field changed its type, other than the one listed"
 
 
 def test_ac7_the_contract_has_no_path_outside_the_documented_ones() -> None:
@@ -405,7 +403,7 @@ def test_ac142_a_wait_and_an_uncovered_finding_have_their_fields() -> None:
 # --- the 501 and the availability of the parts -------------------------------------------------
 
 
-def test_ac143_not_available_is_documented_on_exactly_nine_operations() -> None:
+def test_ac143_not_available_is_documented_on_exactly_six_operations() -> None:
     found = set()
     for path, ops in contract()["paths"].items():
         for method, operation in ops.items():
@@ -415,6 +413,64 @@ def test_ac143_not_available_is_documented_on_exactly_nine_operations() -> None:
                 assert str(schema["$ref"]).endswith("/ErrorResponse")
     assert found == NOT_AVAILABLE_OPERATIONS
     assert "NOT_AVAILABLE_YET" in enums_now()["ErrorCode"]
+
+
+# AC-17 (the two `test_ac17_*` tests below): the number is the measures criterion AC-17 of
+# `backend/tests/core/ACCEPTANCE_MEASURES.md` (the contract of the measures), not the id 17 of
+# `ACCEPTANCE_ROUTES.md` (a user's name).
+# The fields the Analyze measures add, by schema, with their type; all are required.
+MEASURE_FIELDS = {
+    "MeasureRow": {
+        "orders": "integer",
+        "inTransitOrders": "integer",
+        "notAssessedOrders": "integer",
+        "moneyMatched": "Rate",
+        "fullyMatched": "Rate",
+        "effectiveFee": "Rate",
+        "contractFee": "Rate",
+        "totalDeductionRate": "Rate",
+        "contractFeeLabels": "list[LabelCode]",
+        "settledOrders": "integer",
+        "secondCaptureFeesVnd": "integer",
+        "otherDeductionsVnd": "integer",
+        "periodCostsVnd": "integer|null",
+        "oldestOwedDays": "integer|null",
+        "oldestHeldDays": "integer|null",
+    },
+    "DeductionBreakdown": {"totalVnd": "integer", "assumedCardRailVnd": "integer"},
+    "SettlementSpeed": {"onTime": "Rate", "unpaidPastGrace": "integer"},
+    "ExposureBreakdown": {"reportingConventionVnd": "integer"},
+    "MeasureSheet": {"total": "MeasureRow"},
+    "Pile": {"parts": "ExposureBreakdown"},
+    "Piles": {"notAssessed": "Pile"},
+    "OverviewTotals": {"earnedParts": "ExposureBreakdown"},
+    "MerchantOverview": {"earnedParts": "ExposureBreakdown"},
+    "PriorityItem": {"labels": "list[LabelCode]"},
+}
+
+
+def test_ac17_the_measure_fields_are_exactly_the_listed_ones() -> None:
+    now, before = fields_now(), baseline_fields()
+    for schema, wanted in MEASURE_FIELDS.items():
+        added = {k.split(".", 1)[1]: v for k, v in now.items() if k.startswith(f"{schema}.")}
+        added = {name: kind for name, kind in added.items() if f"{schema}.{name}" not in before}
+        assert added == wanted, schema
+        assert set(wanted) <= required(schema), f"a new field of {schema} has a default"
+    rate = {k.split(".", 1)[1]: v for k, v in now.items() if k.startswith("Rate.")}
+    assert rate == {
+        "numerator": "integer",
+        "denominator": "integer",
+        "sampleOrders": "integer",
+        "bps": "integer|null",
+        "lowVolume": "boolean",
+    }
+    assert required("Rate") == set(rate)
+    assert "Rate" not in {line.split(".", 1)[0] for line in before}
+
+
+def test_ac17_the_bank_summarys_recommendation_is_nullable_and_required() -> None:
+    assert fields_now()["BankMerchantSummary.recommendation"] == "Recommendation|null"
+    assert "recommendation" in required("BankMerchantSummary")
 
 
 def test_ac144_meta_gains_the_required_availability() -> None:

@@ -19,6 +19,13 @@ from mra.core.pipeline import MerchantFindingKind, run_all, run_identity, run_me
 from mra.core.records import MerchantId, OrderId
 from mra.core.sizing import MoneyLabel
 from mra.env import load_env_file
+from mra.figures import (
+    dataset_measures,
+    figures_markdown,
+    rules_markdown,
+    unsafe_column,
+    write_figures,
+)
 from mra.proposals import CreationReport, DecisionRefused, create_proposals, decisions_of
 from mra.workflow import (
     ChainHead,
@@ -83,6 +90,9 @@ def build_parser() -> argparse.ArgumentParser:
     assess = sub.add_parser("assess", help="write one assessment row per order and print a summary")
     assess.add_argument("--out", required=True, type=Path, help="CSV file to write")
     assess.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    figures = sub.add_parser("figures", help="write the figures and the rule parameters as text")
+    figures.add_argument("--out", required=True, type=Path, help="folder to write into")
+    figures.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
     openapi = sub.add_parser("openapi", help="write the OpenAPI document")
     openapi.add_argument("--out", required=True, type=Path, help="JSON file to write")
     proposals = sub.add_parser("proposals", help="work with the proposed actions")
@@ -314,6 +324,25 @@ def _assess(dataset: Dataset, out: Path) -> int:
     for item, level in summary.merchant_level.items():
         print(f"  {MERCHANT_LEVEL_NAMES[item]}: {level.items} lines, amount {level.amount_vnd:,}")
     print(f"All {len(run.implemented_codes)} catalogue codes are implemented.")
+    return EXIT_OK
+
+
+def _figures(dataset: Dataset, out: Path) -> int:
+    """Write `figures.md` and `rules.md` into the folder; nothing is touched before both texts
+    are built."""
+    measures = dataset_measures(dataset, DEFAULT_PARAMS)
+    figures = figures_markdown(measures, DEFAULT_PARAMS)
+    rules = rules_markdown(DEFAULT_PARAMS)
+    column = unsafe_column(measures)
+    if column is not None:
+        print(f"error: a {column} value has a character the figures refuse", file=sys.stderr)
+        return EXIT_NO_DATA
+    try:
+        write_figures(out, figures, rules)
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    print(f"FIGURES WRITTEN: {len(measures.merchants)} merchants, run {measures.run_id}")
     return EXIT_OK
 
 
@@ -724,6 +753,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _write_forecast(dataset, args.out)
         if args.command == "assess":
             return _assess(dataset, args.out)
+        if args.command == "figures":
+            return _figures(dataset, args.out)
         return _check(dataset, root)
     except DatasetError as exc:
         print(f"error: {exc}", file=sys.stderr)

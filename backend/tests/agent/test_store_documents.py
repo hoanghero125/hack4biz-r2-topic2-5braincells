@@ -154,7 +154,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "A17",
         "A",
         "the orders, findings, proposals, consents, audit events and cause catalogue answer from the engine, the action policy and the store, and the overview, measures, recommendation, investigation read and bank summary answer `501 NOT_AVAILABLE_YET`.",
-        "the orders, findings, proposals, consents, audit events, investigation read and cause catalogue answer from the engine, the action policy and the store, and the overview, measures, recommendation and bank summary answer `501 NOT_AVAILABLE_YET`.",
+        "the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures, bank summary and investigation read answer from the engine, the action policy and the store, and the recommendation answers `501 NOT_AVAILABLE_YET`.",
     ),
     (
         "A18",
@@ -172,7 +172,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R1",
         "R",
         "the overview, measures, recommendation and investigation read answer `501 NOT_AVAILABLE_YET` rather than invented content",
-        "the investigation read serves what `mra agent run` stored, and the overview, measures and recommendation answer `501 NOT_AVAILABLE_YET` rather than invented content",
+        "the investigation read serves what `mra agent run` stored, and the recommendation answers `501 NOT_AVAILABLE_YET` rather than invented content",
     ),
     (
         "R2",
@@ -184,7 +184,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R3",
         "R",
         "The overview, measures, recommendation, investigation read and the bank summary answer `501 NOT_AVAILABLE_YET`, and every write route answers `501` in sample mode.",
-        "The investigation read serves stored investigations. The overview, measures, recommendation and the bank summary answer `501 NOT_AVAILABLE_YET`, and every write route answers `501` in sample mode.",
+        "The investigation read serves stored investigations. The recommendation answers `501 NOT_AVAILABLE_YET`, and every write route answers `501` in sample mode.",
     ),
     (
         "R4",
@@ -208,25 +208,25 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R7",
         "R",
         "Every other merchant route (the overview, measures, the recommendation and the investigation read) answers `501 NOT_AVAILABLE_YET`, so no figure of the sample is ever shown under a real merchant id.",
-        "The investigation read and an order's latest investigation serve what `mra agent run` stored for the current rule run, and a run's text only when the checker accepted it unchanged. Every other merchant route (the overview, measures and the recommendation) answers `501 NOT_AVAILABLE_YET`, so no figure of the sample is ever shown under a real merchant id.",
+        "The investigation read and an order's latest investigation serve what `mra agent run` stored for the current rule run, and a run's text only when the checker accepted it unchanged. The overview and the measures answer from the engine's figures for the signed-in merchant.",
     ),
     (
         "T1",
         "T",
         "the overview, measures, recommendation, investigation read and bank summary answer `501 NOT_AVAILABLE_YET`; without the package",
-        "the investigation read serves what `mra agent run` stored; the overview, measures, recommendation and bank summary answer `501 NOT_AVAILABLE_YET`; without the package",
+        "the investigation read serves what `mra agent run` stored; the recommendation answers `501 NOT_AVAILABLE_YET`; without the package",
     ),
     (
         "T2",
         "T",
         "while the overview, measures, recommendation, investigation read and bank summary answer `501` there (section 3)",
-        "while the overview, measures, recommendation and bank summary answer `501` there (section 3)",
+        "while the recommendation answers `501` there (section 3)",
     ),
     (
         "T3",
         "T",
         "With the data package set, the overview, measures, recommendation and investigation read answer `501 NOT_AVAILABLE_YET`",
-        "With the data package set, the overview, measures and recommendation answer `501 NOT_AVAILABLE_YET`, and the investigation read serves stored investigations",
+        "With the data package set, the recommendation answers `501 NOT_AVAILABLE_YET`, the investigation read serves stored investigations",
     ),
     (
         "T4",
@@ -255,6 +255,19 @@ def test_ac103_the_new_text_is_found_once(row: str, file: str, old: str | None, 
 def test_ac103_the_old_text_is_gone(row: str, file: str, old: str | None, new: str) -> None:
     del row, new
     assert old is not None
+    assert normal(old) not in text_of(file)
+
+
+# Sentences that were true before the agent was built and are false for good.
+GONE_FOR_GOOD = [
+    ("R", "No AI runs today."),
+    ("R", "the agent, which is still to build"),
+    ("T", "Not built: the agent, the checker,"),
+]
+
+
+@pytest.mark.parametrize(("file", "old"), GONE_FOR_GOOD)
+def test_ac103_the_sentences_that_the_agent_made_false_are_gone(file: str, old: str) -> None:
     assert normal(old) not in text_of(file)
 
 

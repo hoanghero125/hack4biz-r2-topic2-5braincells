@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 
-from tests.api.contract_baseline import ENUMS
+from tests.api.contract_baseline import CHANGED_FIELD_TYPES, ENUMS
 from tests.api.investigation_support import live_case, run_id_of, store_cases
 from tests.api.route_support import MINI_A, MINI_B, MINI_C, MINI_ROOT, client_of
 from tests.api.test_ac_openapi import SPEC, rendered
@@ -126,7 +126,7 @@ def test_ac203_the_only_new_fields_are_the_named_ones_and_none_is_required() -> 
 def test_ac203_no_field_that_stays_changes_its_type() -> None:
     now = fields_now()
     changed = {k: (v, now[k]) for k, v in baseline_fields().items() if k in now and now[k] != v}
-    assert changed == {}
+    assert changed == CHANGED_FIELD_TYPES, "a field changed its type, other than the one listed"
 
 
 def test_ac203_the_investigation_route_documents_401_403_404_422_and_no_501() -> None:
