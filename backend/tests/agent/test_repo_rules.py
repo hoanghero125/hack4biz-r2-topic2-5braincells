@@ -383,8 +383,8 @@ CHANGES: list[Change] = [
             "to be started by the command `mra agent run` in `cli.py` (a later step, section 4.5)"
             " and imports agent, guard, workflow and core.",
         ),
-        "Two entry points sit on top of these packages: the API, and the batch run, `mra.batch`,"
-        " which imports agent, guard and core, and the workflow store once it stores cases.",
+        "Three entry points sit on top of these packages: the API; the batch run, `mra.batch`,"
+        " which imports agent, guard and core, and the workflow store once it stores cases;",
     ),
     (
         "D29",

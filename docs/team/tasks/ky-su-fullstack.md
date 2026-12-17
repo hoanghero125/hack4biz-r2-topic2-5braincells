@@ -136,7 +136,7 @@ Tiêu chí nghiệm thu:
 - Ba loại thông tin được tách rõ: nghiên cứu thị trường có nguồn và ngày; quan sát từ dữ liệu của BTC; giả định.
 - Mỗi yêu cầu bắt buộc ở mục 6, 6.3, 6.4 và 7 của đề có một dòng trong bảng yêu cầu, kèm mức ưu tiên.
 - Mọi con số trong bản nháp đã được một người khác đối chiếu với tài liệu nguồn.
-Tài liệu tham khảo: Đề, mục 8.1; docs/proposal/tien-ve-de-xuat-nhom.md; docs/proposal/proposal.md; docs/proposal/architecture.md mục 14; docs/research/08-dataset-study.md; docs/research/09-market-research.md.
+Tài liệu tham khảo: Đề, mục 8.1; docs/proposal/revia-de-xuat-nhom.md; docs/proposal/proposal.md; docs/proposal/architecture.md mục 14; docs/research/08-dataset-study.md; docs/research/09-market-research.md.
 ```
 
 ## FS-05 · [ENG-FS] Chuẩn bị API key Anthropic và hạn mức khoảng 150 USD
@@ -186,7 +186,7 @@ Tiêu chí nghiệm thu:
 - Mỗi dữ kiện có nguồn, ngày công bố và ngày truy cập; nguồn đã được mở và đọc, không dựa vào phần tóm tắt của công cụ tìm kiếm.
 - Câu hỏi nào không tìm được nguồn thì được ghi rõ là khoảng trống.
 - Có mục riêng cho các phát hiện đi ngược với lựa chọn của nhóm.
-Tài liệu tham khảo: docs/proposal/tien-ve-de-xuat-nhom.md; docs/research/09-market-research.md và tệp nguồn đi kèm.
+Tài liệu tham khảo: docs/proposal/revia-de-xuat-nhom.md; docs/research/09-market-research.md và tệp nguồn đi kèm.
 ```
 
 ## FS-04 · [ENG-FS] Kho luồng duyệt: đề xuất, phê duyệt, chấp thuận, nhật ký kiểm toán

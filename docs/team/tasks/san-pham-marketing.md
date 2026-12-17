@@ -30,7 +30,7 @@ Kết quả bàn giao: Một trang tiếng Anh: khách hàng mục tiêu, nhóm 
 Tiêu chí nghiệm thu:
 - Cả nhóm đồng ý trong nhóm chat.
 - Nội dung đáp ứng mục "target segment" của BRD.
-- Đề xuất sản phẩm của nhóm (docs/proposal/tien-ve-de-xuat-nhom.md) được thống nhất ngày 14/12; mục 5 của đề xuất giải pháp khớp với nó; hai kỹ sư được báo trong ngày 14/12.
+- Đề xuất sản phẩm của nhóm (docs/proposal/revia-de-xuat-nhom.md) được thống nhất ngày 14/12; mục 5 của đề xuất giải pháp khớp với nó; hai kỹ sư được báo trong ngày 14/12.
 Tài liệu tham khảo: docs/proposal/proposal.md mục 5; docs/research/09-market-research.md mục Q4 và Q7.
 ```
 

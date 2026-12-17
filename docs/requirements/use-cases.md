@@ -3,12 +3,11 @@
 | Item | Detail |
 |---|---|
 | Version | 1, draft for review |
-| Date | 16 December 2026 |
+| Date | 17 December 2026 |
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
-| State checked against | Commit `5fc8418` of `develop` |
-| Action policy as of | 16 December 2026, commit `17b99b3` of `develop`: the status of US-16, US-18, US-19, US-22, US-25, US-31 and US-46, and the totals under the status table, describe that tree, which is later than commit `5fc8418` |
-| BRD as corrected | The statements about BRD §2.5 and §3.2 step 9 (the actor table and the export use case) describe the BRD as corrected on 15 December 2026, which is later than that commit |
+| State checked against | Commit `4a6b283` of `develop` |
+| BRD as corrected | The statements about BRD §2.5 and §3.2 step 9 (the actor table and the export use case) describe the BRD as corrected on 15 December 2026 |
 
 ## Conventions
 
@@ -26,7 +25,7 @@ Sign-in is simulated: the user picks a seeded demo user (BRD §2.5). With the da
 
 **Names.** States, error codes and labels are written as the product writes them, with the plain meaning in brackets where it helps: proposal states `PROPOSED`, `AWAITING_SECOND`, `APPROVED`, `REJECTED`, `NEEDS_DETERMINATION`, `DEFERRED`, `SUPERSEDED`, `EXPORTED`; difference types `DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE` (matched), `NOT_ASSESSED`; determination answers `ACCEPT_GATEWAY_LINK` (the gateway reference holds), `ACCEPT_OMS_LINK` (the merchant system's link holds), `ACCEPT_RULES` (the rule engine's finding holds), `DEFER` (cannot tell); error codes as in architecture §8.1. A refusal by the workflow store maps to the API as its code says: `INVALID_STATE` to `409`, `VALIDATION_ERROR` to `422`, `ROLE_NOT_ALLOWED` to `403`. Screens are numbered as in architecture §8.3: 1 Sign-in, 2 Merchant home, 3 Orders, 4 Case, 5 Actions, 6 Watching, 7 Analyze, 8 Channel advice, 9 Sharing and consent, 10 Bank view. `…` in a route stands for `/api/merchants/{merchantId}`.
 
-**Figures.** Figures for the demonstration orders come from [`docs/research/04-demo-situations.md`](../research/04-demo-situations.md), the tests of the rule engine, and `mra assess` on commit `5fc8418` with the organisers' data. Where a figure does not exist yet, a criterion says "values to come from the figures pack" and names the task that produces it. Money is in whole VND. Dates on screen are shown as `dd/MM/yyyy`; this document writes them in full. The reference cut-off is the end of 2 December 2026.
+**Figures.** Figures for the demonstration orders come from [`docs/research/04-demo-situations.md`](../research/04-demo-situations.md), the tests of the rule engine, and `mra assess` on commit `4a6b283` with the organisers' data. Where a figure does not exist yet, a criterion says "values to come from the figures pack" and names the task that produces it. Money is in whole VND. Dates on screen are shown as `dd/MM/yyyy`; this document writes them in full. The reference cut-off is the end of 2 December 2026.
 
 **Acceptance criteria.** Each criterion is written as given (the state), when (the action that triggers the check), then (what must be observed). A criterion that names a route can be run against the API; one that names a screen is checked on that screen; one that names a command is run from the repository root.
 
@@ -97,7 +96,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **US-03.** As a merchant accountant, I want an order the rules have not assessed to say so, so that I never take it as matched.
 
-- AC-1. Given the API returns an order whose `isException` is null (every order in engine mode today), when I open screen 3, then its status reads "not assessed yet" and never "matched".
+- AC-1. Given the API returns an order whose `isException` is null (an order that no row of the entitlement table covers: `NOT_ASSESSED`), when I open screen 3, then its status reads "not assessed yet" and never "matched".
 - AC-2. Given no order of the merchant is assessed, when I turn on the "exceptions only" filter, then the screen shows its normal empty state, not an error.
 
 **US-04.** As a merchant accountant, I want an amount that rests on an assumed card rail to carry its label, so that I know which figures are assumptions.
@@ -194,9 +193,9 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Actor.** Merchant owner or merchant accountant (the roles that may record a determination).
 
-**Trigger.** A finding awaits a determination: a mis-linked payment (always), or an agent reading that differs from the rule engine's or is undecided.
+**Trigger.** A finding awaits a determination: a mis-linked payment (always), an order sent to a person whose plan the answer does not change (such as an order whose cause is pending), or an agent reading that differs from the rule engine's or is undecided.
 
-**Preconditions.** The finding's proposal is in `NEEDS_DETERMINATION`.
+**Preconditions.** The finding reads `AWAITING_DETERMINATION`. For a mis-linked pair nothing is stored before a person answers: there is no proposal yet.
 
 **Main flow** (the edge case, ORD-01482 and ORD-01483 at MCH-031):
 
@@ -204,17 +203,17 @@ Each line is the union of the references of the use case's stories (closing tabl
 2. The pair view shows one MoMo payment of VND 1,918,000 (PAY-001484) and two hypotheses: the merchant's system links it to ORD-01482, and the payer's name matches the customer of ORD-01482; the gateway's order reference and the payout line name ORD-01483. Both orders are delivered, for the same amount, to different customers.
 3. It states the conclusion that holds under both: the bank received one payment, and one delivered sale of VND 1,918,000 is unpaid.
 4. The user records a determination, `ACCEPT_GATEWAY_LINK` (the gateway reference holds) or `ACCEPT_OMS_LINK` (the merchant system's link holds), with a note.
-5. The waiting proposal (a link correction and a book correction) moves to `PROPOSED` and follows UC-05: two approvers, because the books change.
+5. The product stores the determination and then, in the same transaction, the system's proposal (a link correction and a book correction). The proposal is `PROPOSED` and follows UC-05: two approvers, because the books change.
 
 **Alternate flows.**
 
-- A1. The user cannot tell: the user records `DEFER` (cannot tell); the proposal moves to `DEFERRED` and nothing is proposed.
+- A1. The user cannot tell: the user records `DEFER` (cannot tell); the determination is stored, no proposal is created and the finding is closed.
 - A2. The agent's reading differs from the rule engine's (architecture §4.6): both readings are shown side by side with their evidence; the user records `ACCEPT_RULES` (the rule engine's finding holds) or `DEFER`. The agent's alternative reading is recorded and shown but cannot by itself become the basis of an action.
 
 **Exception flows.**
 
 - E1. A designated second approver tries to record a determination: `403 ROLE_NOT_ALLOWED` (decision D-27), and the refusal is written to the audit trail as `ACCESS_DENIED` (architecture §5.3).
-- E2. Someone tries to approve the waiting proposal: `409 DETERMINATION_REQUIRED`.
+- E2. Someone tries to approve a proposal held for a determination (a plan sent to a person that the answer does not change and that has no component addressed to a customer, such as an order whose cause is pending): `409 DETERMINATION_REQUIRED`. A pair, and a plan with a component addressed to a customer, has no proposal to approve before the answer.
 - E3. A second determination on the same finding is refused with `409 INVALID_STATE`, and the first stands.
 
 **What the product never does.** It never contacts or proposes to contact either customer before a determination: no `COLLECT_FROM_CUSTOMER` component, no customer recipient (rule R-08; checker rule C6). It never decides by itself which order is unpaid.
@@ -229,7 +228,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 **US-14.** As a merchant owner, I want no customer contacted before someone has decided which order is unpaid, so that we never chase a customer who has already paid.
 
 - AC-1. Given the pair has no determination, when a proposal with a component addressed to a customer is created for it, then the workflow store refuses it with `DETERMINATION_REQUIRED` and nothing is stored.
-- AC-2. Given the same pair, when a proposal with only internal components is created, then it starts in `NEEDS_DETERMINATION`.
+- AC-2. Given a subject with no determination, when a proposal with only internal components is given to the workflow store, then the store keeps it in `NEEDS_DETERMINATION`. The product creates no proposal for the pair before an answer (US-16 AC-1).
 - AC-3. Given an agent output for the pair that contains `COLLECT_FROM_CUSTOMER` or a customer recipient, when the checker runs, then it rejects the output under rule C6.
 
 **US-15.** As a merchant owner, I want only the owner or the accountant to record a determination, so that the decision sits with people who know the books.
@@ -240,9 +239,9 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **US-16.** As a merchant accountant, I want the proposal to move only once a determination is recorded, so that nothing is approved on an open question.
 
-- AC-1. Given the waiting proposal of the pair, when someone tries to approve it, then the answer is `409 DETERMINATION_REQUIRED` and nothing changes.
-- AC-2. Given the waiting proposal, when `ACCEPT_GATEWAY_LINK` or `ACCEPT_OMS_LINK` is recorded, then the proposal moves to `PROPOSED` with two approvals required, because the link and book correction changes the books.
-- AC-3. Given the waiting proposal, when `DEFER` is recorded instead, then the proposal moves to `DEFERRED`, and a later attempt to approve or export it is refused with `409 INVALID_STATE`.
+- AC-1. Given the pair awaits a determination, when I read the merchant's proposals and the pair's finding, then no proposal exists for the pair and the finding reads `AWAITING_DETERMINATION`. A proposal held for a determination that is not a pair (an order whose cause is pending, with no component addressed to a customer) answers an approval with `409 DETERMINATION_REQUIRED` and nothing changes.
+- AC-2. Given the pair awaits a determination, when `ACCEPT_GATEWAY_LINK` or `ACCEPT_OMS_LINK` is recorded, then the system's proposal is created in the same request, `PROPOSED` with two approvals required, because the link and book correction changes the books.
+- AC-3. Given the pair awaits a determination, when `DEFER` is recorded instead, then the determination is stored, no proposal is created and the finding reads `CLOSED`.
 - AC-4. Given a determination is already recorded on the pair, when a second one is recorded on the same finding, then it is refused with `409 INVALID_STATE` and the first stands.
 
 **US-17.** As a merchant accountant, I want a disagreement between the agent and the rule engine shown with both readings, so that I decide which holds.
@@ -289,7 +288,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 - AC-1. Given the proposal for ORD-00047 is `PROPOSED`, when I open it on screen 5, then it shows a claim to the carrier of VND 418,460 and one approval required, with the reason: below VND 1,000,000 and no change to the books.
 - AC-2. Given I am the accountant of MCH-018, when I approve it, then its state becomes `APPROVED` and the audit trail holds one `APPROVAL_GRANTED` event with my name, my role, the amount and the rule `SINGLE_APPROVAL`.
-- AC-3. Given the same proposal, when I read its reference dates, then it shows the contract's expected remittance date (14 September 2026) and no statutory payment-complaint clock, because a carrier is not a payment intermediary (architecture §5.5).
+- AC-3. Given the same proposal, when I read its draft, then it states the contract's expected remittance date (14 September 2026); the proposal carries no reference date and no statutory payment-complaint clock, because a carrier is not a payment intermediary (architecture §5.5).
 
 **US-19.** As a merchant owner, I want the number of approvals set by a fixed rule, so that nobody can lower the control.
 
@@ -361,7 +360,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **US-24.** As the designated second approver of a household business, I want to give my approval first when the owner is away, so that a proposal is not blocked by the order of signatures.
 
-- AC-1. Given the ORD-02095 proposal at MCH-030 is `PROPOSED` with two approvals required, when the designated second approver approves, then the state becomes `AWAITING_SECOND`, not `403 NOT_AN_APPROVER`.
+- AC-1. Given the ORD-02095 proposal at MCH-030 is `PROPOSED` with two approvals required, when the designated second approver approves, then the state becomes `AWAITING_SECOND`.
 - AC-2. Given that state, when the owner of MCH-030 approves, then the state becomes `APPROVED`.
 
 **US-25.** As a merchant owner approving a book correction, I want the correction explained in words with the journal lines beside it, so that I understand what changes before I sign.
@@ -492,14 +491,14 @@ Each line is the union of the references of the use case's stories (closing tabl
 **Main flow.**
 
 1. The approver chooses "Export" on screen 5.
-2. The product returns the pack as a document: the draft in Vietnamese and English, the components and recipient, the amount, the approvals with names, the journal lines, the evidence record ids, the reference dates, the notice "Nothing was sent." and the head of the audit trail as it stood just after the export event (decision D-34).
+2. The product returns the pack as a document: the draft in Vietnamese and English, the components and recipient, the amount, the approvals with names, the journal lines, the evidence record ids, the reference dates, the notice "Nothing was sent." and the head, written `<position>:<hash>`, of the export event in the merchant's own audit trail (decision D-34).
 3. The proposal moves to `EXPORTED`; one `PROPOSAL_EXPORTED` event is written.
 4. The person sends the claim or posts the entry outside the product.
 
 **Alternate flows.**
 
 - A1. The approver exports again: the same pack is returned, head included, and no new event is written.
-- A2. An auditor checks the trail against the head printed in a pack with `mra audit verify --expect <sequence>:<hash>`.
+- A2. An auditor checks the trail against the head printed in a pack with `mra audit verify --merchant <merchantId> --expect <position>:<hash>`.
 
 **Exception flows.**
 
@@ -518,9 +517,9 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **US-35.** As a merchant owner, I want each pack to carry the head of the audit trail, so that anyone holding the pack can later prove the trail was not cut or rewritten.
 
-- AC-1. Given the ORD-00047 proposal is `APPROVED`, when I export it, then the pack carries a head written `<sequence>:<hash>`, and it is the head of the trail just after the export event.
-- AC-2. Given that head and no change to the file, when `uv run --project backend mra audit verify --expect <head>` is run, then it prints `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>, expected <sequence>:<hash> found` and exits 0.
-- AC-3. Given a head recorded at sequence 7 and the events from sequence 6 onward then removed from the file, when the same command is run with `--expect` and that head, then it names the head's own sequence, not the first removed one: it prints `AUDIT CHAIN BROKEN at sequence 7: expected event is missing; the trail was cut` and exits 1.
+- AC-1. Given the ORD-00047 proposal is `APPROVED`, when I export it, then the pack carries a head written `<position>:<hash>`, the position and hash of the export event in the merchant's own trail, as the merchant's audit list shows them.
+- AC-2. Given that head and no change to the file, when `uv run --project backend mra audit verify --merchant <merchantId> --expect <head>` is run, then it prints `AUDIT CHAIN OK: <n> events, head <sequence>:<hash>, expected <position>:<hash> found in the trail of merchant <merchantId>` and exits 0.
+- AC-3. Given a head of the whole database recorded at sequence 7 and the events from sequence 6 onward then removed from the file, when `uv run --project backend mra audit verify --expect <head>` is run without `--merchant`, then it names the head's own sequence, not the first removed one: it prints `AUDIT CHAIN BROKEN at sequence 7: expected event is missing; the trail was cut` and exits 1.
 - AC-4. Given a trail of seven events from which event 3 has been removed, when `uv run --project backend mra audit verify` is run on it, then it reports the event after the gap: it prints `AUDIT CHAIN BROKEN at sequence 4: sequence gap: expected 3, found 4` and exits 1.
 - AC-5. Given the proposal was exported once, when I export it a second time, then the pack returned is equal to the first, head included, and no event is written.
 
@@ -697,53 +696,53 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 | Story | BRD | Screen | Matrix row | State today |
 |---|---|---|---|---|
-| US-01 | BR-09 | 3 Orders | RTM-09 | Built: `test_ac7_the_known_orders` (net and date of all four demonstration orders); `test_ac7_data_the_moved_flags_agree_with_the_clock_start` and `test_ac7_data_base_day_plus_sla_is_the_expected_date_for_every_priced_forecast` (`backend/tests/api/test_ac_forecast_derivation.py`, the derivation of every order); `orders.test.tsx` (the panel). All three backend tests need the data package. The panel's values for ORD-00047 and ORD-02186 at the API: behaviour present, no test (`test_ac7_the_detail_carries_the_engines_derivation` covers only the first three merchants by id) |
-| US-02 | BR-09 | 3 Orders | RTM-09 | Built: `test_ac7_blank_orders_carry_a_reason_in_every_merchant` (needs the data package) |
+| US-01 | BR-09 | 3 Orders | RTM-09 | Built: `backend/tests/api/test_ac_engine.py`: `test_ac7_the_known_orders` (net and date of all four demonstration orders); `backend/tests/api/test_ac_forecast_derivation.py`: `test_ac7_data_the_moved_flags_agree_with_the_clock_start` and `test_ac7_data_base_day_plus_sla_is_the_expected_date_for_every_priced_forecast` (the derivation of every order); `orders.test.tsx` (the panel). All three backend tests need the data package. The panel's values for ORD-00047 and ORD-02186 at the API: behaviour present, no test (`backend/tests/api/test_ac_engine.py`: `test_ac7_the_detail_carries_the_engines_derivation` covers only the first three merchants by id) |
+| US-02 | BR-09 | 3 Orders | RTM-09 | Built: `backend/tests/api/test_ac_engine.py`: `test_ac7_blank_orders_carry_a_reason_in_every_merchant` (needs the data package) |
 | US-03 | BR-11 | 3 Orders | RTM-11 | Built: `frontend/src/acceptance/apiOrders.test.tsx`, "API AC-3 an order whose isException is null says it is not assessed yet, and is not shown as matched" and "API AC-2 the exceptions-only filter shows the normal empty state, not an error" |
 | US-04 | BR-09 | 3 Orders | RTM-09 | Built: `orders.test.tsx`, "AC-4 shows the label of an order that carries one"; `robustness.test.tsx`, "AC-4 the label shows in the fee breakdown section of the panel as well as next to the net"; `backend/tests/core/test_ac_forecast.py`: `test_ac5_only_those_four_orders_carry_the_label` (needs the data package) |
-| US-05 | BR-01, BR-06, BR-18 | 2 Merchant home | RTM-01, RTM-06, RTM-18 | Planned: architecture §11.1 item 9; no board task names screen 2; `GET …/overview` answers sample figures today (rtm.md section 3, point 17) |
-| US-06 | BR-07 | 2 Merchant home | RTM-07 | In part: the rule engine keeps owed and held apart with their labelled parts for the whole package (`test_exceptions_owed_to_merchants_and_held_for_customers_equal_the_study`, `test_each_labelled_part_equals_the_study`, both need the data package); per merchant and on screen 2 planned (FS-16; screen as US-05) |
-| US-07 | BR-28, BR-29 | Every screen | RTM-31, RTM-32 | In part: AC-1 and AC-2 built (`test_ac4_another_merchant_is_403_forbidden_merchant`, `test_ac4_another_merchants_order_through_the_own_path_is_404`, run on sample data); AC-3 built for the routes that exist (`test_ac10_no_model_has_a_personal_field`), not yet for findings, evidence and drafts |
+| US-05 | BR-01, BR-06, BR-18 | 2 Merchant home | RTM-01, RTM-06, RTM-18 | Planned: architecture §11.1 item 9; no board task names screen 2; `GET …/overview` answers `501 NOT_AVAILABLE_YET` in engine mode and sample figures in sample mode (rtm.md section 3, point 17) |
+| US-06 | BR-07 | 2 Merchant home | RTM-07 | In part: the rule engine keeps owed and held apart with their labelled parts for the whole package (`backend/tests/core/test_ac_causes_totals.py`: `test_exceptions_owed_to_merchants_and_held_for_customers_equal_the_study`, `test_each_labelled_part_equals_the_study`, both need the data package); per merchant and on screen 2 planned (FS-16; screen as US-05) |
+| US-07 | BR-28, BR-29 | Every screen | RTM-31, RTM-32 | Built: AC-1 and AC-2 (`backend/tests/api/test_ac_routes_seam.py`: `test_ac97_mini_a_user_of_another_merchant_gets_403_and_nothing_changes`; `backend/tests/api/test_ac_routes_orders.py`: `test_ac98_mini_another_merchants_order_through_the_own_path_is_404`; and on sample data `backend/tests/api/test_ac_errors.py`: `test_ac4_another_merchant_is_403_forbidden_merchant`, `test_ac4_another_merchants_order_through_the_own_path_is_404`); AC-3 (`backend/tests/api/test_ac_personal_data.py`: `test_ac10_no_model_has_a_personal_field`; `backend/tests/api/test_ac_personal_data_package.py`: `test_ac107_no_answer_before_or_after_the_writes_holds_a_value_of_a_personal_column`, which walks every merchant route and the writes on the mini data set) |
 | US-08 | BR-12, BR-13, BR-15 | 4 Case, Summary | RTM-12, RTM-15, RTM-33 | In part: finding built and tested; Case screen planned (FS-06) |
 | US-09 | BR-09, BR-32 | 4 Case, What you were owed | RTM-09, RTM-38 | In part: the derivation is built on the Orders panel; the tab is planned (FS-06) |
-| US-10 | BR-17, BR-28 | 4 Case, Evidence | RTM-17, RTM-31 | Planned (FS-06; the API returns no evidence in engine mode yet) |
+| US-10 | BR-17, BR-28 | 4 Case, Evidence | RTM-17, RTM-31 | In part: the API lists each cited record once with its mapped kind and no personal field (`backend/tests/api/test_ac_routes_orders.py`: `test_ac30_mini_every_order_detail_answers_with_mapped_evidence`; `test_ac30_org_the_evidence_of_a_claim_names_a_payment_and_a_shipment` needs the data package); the Evidence tab is planned (FS-06) |
 | US-11 | BR-35 | 4 Case, Investigation | RTM-36, RTM-C4 | In part: the ORD-02095 finding is built and tested; investigation and tab planned (AI-05, FS-09) |
 | US-12 | BR-35 | 4 Case | RTM-C4 | Planned (AI-04) |
 | US-13 | BR-36 | 4 Case, pair view | RTM-39 | In part: finding built and tested; pair view planned (FS-06) |
 | US-14 | BR-36 | 4 Case | RTM-39 | In part: AC-1 and AC-2 built in the workflow store; AC-3 planned (AI-04) |
-| US-15 | BR-36 | 4 Case | RTM-39 | In part: AC-1 and AC-2 built in the workflow store; the API route answers sample state and its contract lacks `ROLE_NOT_ALLOWED` (FS-07); AC-3: behaviour present, no test (a test sending this request as bank staff belongs to FS-07) |
-| US-16 | BR-36, BR-25 | 4 Case | RTM-39, RTM-28 | In part: AC-1, AC-3 and AC-4 built in the workflow store; the two-approval count of AC-2 is computed in the rule engine's action policy and no route uses it yet (FS-07) |
-| US-17 | BR-35 | 4 Case, Summary | RTM-C4 | Planned (AI-05, AI-06, FS-07) |
-| US-18 | BR-14, BR-24 | 5 Actions | RTM-14, RTM-27, RTM-33 | In part: one-approval path built in the workflow store; the rule engine decides the claim, its one approval and the missing statutory clock (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_1_a_claim_to_the_carrier_with_one_approver`, needs the data package); proposal, screen and route planned (FS-06, FS-07) |
-| US-19 | BR-16, BR-25 | 5 Actions | RTM-16, RTM-28 | In part: AC-4 built in the workflow store; AC-1 to AC-3 built in the rule engine (`backend/tests/core/test_ac_policy_approval.py`: `test_ac5_the_number_of_approvals_and_the_rule`); the route that creates the proposal from it (FS-07) and test T13 are planned |
-| US-20 | BR-24 | 5 Actions | RTM-27 | In part: built in the workflow store; route planned (FS-07) |
-| US-21 | BR-23, BR-24 | 5 Actions | RTM-26, RTM-27 | In part: AC-2 built in the workflow store; AC-1: behaviour present, no test (a test sending this request as bank staff belongs to FS-07) |
-| US-22 | BR-18, BR-25, BR-38 | 5 Actions; 4 Case | RTM-18, RTM-28, RTM-34 | In part: AC-1 built and tested; the refund, book entry, two approvals and clock date of AC-3 and AC-4 are decided in the rule engine (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_2_a_refund_and_a_book_entry_with_two_approvers`, needs the data package), with no route or screen yet (FS-07, FS-06); the queue order of AC-2 is planned (FS-06) |
-| US-23 | BR-25 | 5 Actions | RTM-28 | In part: built in the workflow store; route and screen planned (FS-07) |
-| US-24 | BR-25 | 5 Actions | RTM-28, RTM-36 | In part: built in the workflow store; the API stub still answers `403 NOT_AN_APPROVER` (FS-07) |
-| US-25 | BR-17, BR-25 | 4 Case; 5 Actions | RTM-17, RTM-36 | In part: the rule engine decides the book correction with its journal lines (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_4_a_book_correction_and_no_claim_to_the_provider`, needs the data package); the screen and route are planned (FS-06, FS-07) |
+| US-15 | BR-36 | 4 Case | RTM-39 | Built: AC-1 (`backend/tests/api/test_ac_proposals_determinations.py`: `test_ac69_the_owner_or_the_accountant_records_a_link_answer_on_a_finding_that_awaits_one`, `test_ac69_a_note_is_recorded_and_not_answered_back`); AC-2 (`test_ac70_a_designated_second_approver_is_refused_and_one_access_denied_event_is_kept`); AC-3 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac103_bank_staff_are_forbidden_on_every_write_route_with_or_without_consent`, which includes the determination route) |
+| US-16 | BR-36, BR-25 | 4 Case | RTM-39, RTM-28 | Built: AC-1 (`backend/tests/api/test_ac_proposals_command.py`: `test_ac46_nothing_is_stored_for_the_pair_before_an_answer_from_either_order`; `backend/tests/api/test_ac_routes_findings.py`: `test_ac41_mini_the_pair_awaits_a_determination_and_nothing_is_stored_for_it`; `backend/tests/api/test_ac_proposals_approvals.py`: `test_ac63_a_proposal_that_needs_a_determination_is_determination_required`, on a held order that is not a pair); AC-2 (`backend/tests/api/test_ac_proposals_determinations.py`: `test_ac75_a_link_answer_creates_the_link_correction_proposal`); AC-3 (`backend/tests/api/test_us16_deferred_pair.py`: `test_us16_ac3_deferring_the_pair_answers_201_closes_the_finding_and_creates_no_proposal`, `test_us16_ac3_the_deferral_is_stored_as_the_answer_for_the_pair`, `test_us16_ac3_creating_proposals_again_afterwards_creates_nothing_for_the_pair`); AC-4 (`backend/tests/api/test_ac_proposals_situations.py`: `test_ac113_and_ac118_two_identifiers_disagree_a_person_answers_and_the_proposal_follows`, whose package half needs the data package) |
+| US-17 | BR-35 | 4 Case, Summary | RTM-C4 | In part: AC-2: behaviour present on a held order that is not an agent disagreement, no test (`backend/tests/api/test_ac_proposals_determinations.py`: `test_ac74_accept_rules_releases_the_held_proposal_with_the_same_id_and_contents` runs on held orders); the case waits for the agent (AI-05); AC-3 built as the refusal of `ACCEPT_AGENT` on every product path (`test_ac165_accept_agent_is_refused_on_the_route_whoever_sends_it`); AC-1 planned (AI-05, AI-06) |
+| US-18 | BR-14, BR-24 | 5 Actions | RTM-14, RTM-27, RTM-33 | In part: AC-2 and AC-3 built (`backend/tests/api/test_ac_proposals_situations.py`: `test_ac109_and_ac114_money_at_risk_from_finding_to_verified_export`, whose package half (ORD-00047) needs the data package; `backend/tests/api/test_ac_proposals_approvals.py`: `test_ac57_the_granted_event_carries_the_amount_the_number_and_the_rule`); the rule engine decides the claim, its one approval and the missing statutory clock (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_1_a_claim_to_the_carrier_with_one_approver`, needs the data package); AC-1 is read on screen 5, planned (FS-06) |
+| US-19 | BR-16, BR-25 | 5 Actions | RTM-16, RTM-28 | In part: AC-4 built in the workflow store; AC-1 to AC-3 built in the rule engine (`backend/tests/core/test_ac_policy_approval.py`: `test_ac5_the_number_of_approvals_and_the_rule`); on stored proposals only AC-3 is checked (`backend/tests/api/test_ac_proposals_content.py`: `test_ac52_two_approvals_exactly_when_the_books_change_or_the_amount_is_above_a_million`, whose amounts are all below VND 1,000,000); test T13 is planned |
+| US-20 | BR-24 | 5 Actions | RTM-27 | Built: AC-1 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac62_the_same_person_repeating_the_same_decision_is_already_decided`); AC-2 (`test_ac64_after_a_restart_on_a_changed_copy_the_proposal_reads_changed_and_cannot_be_decided`); AC-3 (`test_ac66_two_approvers_at_once_on_a_one_approval_proposal_record_exactly_one`) |
+| US-21 | BR-23, BR-24 | 5 Actions | RTM-26, RTM-27 | Built: AC-1 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac103_bank_staff_are_forbidden_on_every_write_route_with_or_without_consent`); AC-2 (`backend/tests/workflow/test_ac_roles.py`: `test_ac5_role_table`, whose rows include the agent and the system) |
+| US-22 | BR-18, BR-25, BR-38 | 5 Actions; 4 Case | RTM-18, RTM-28, RTM-34 | In part: AC-1 built and tested; the refund, book entry, two approvals and clock date of AC-3 and AC-4 are decided in the rule engine (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_2_a_refund_and_a_book_entry_with_two_approvers`, needs the data package) and served with the proposal (`backend/tests/api/test_ac_proposals_situations.py`: `test_ac110_customer_money_with_two_different_approvers_on_the_organisers_package`, needs the data package; `test_ac115_the_double_capture_on_mini_is_approved_by_two_people_in_either_order`); the queue order of AC-2 is served by the API (`backend/tests/api/test_ac_routes_findings.py`: `test_ac39_org_the_held_customer_money_is_first_the_larger_first`, needs the data package); screens 5 and 4 are planned (FS-06) |
+| US-23 | BR-25 | 5 Actions | RTM-28 | Built: AC-1 and AC-4 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac58_two_approvals_by_two_different_approvers_in_either_order`; `backend/tests/api/test_ac_proposals_situations.py`: `test_ac110_customer_money_with_two_different_approvers_on_the_organisers_package`, which also covers AC-2 and needs the data package); AC-2 and AC-3 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac59_the_person_who_gave_the_first_approval_cannot_decide_again`) |
+| US-24 | BR-25 | 5 Actions | RTM-28, RTM-36 | Built: AC-1 and AC-2 (`backend/tests/api/test_ac_proposals_situations.py`: `test_ac112_and_ac117_books_wrong_money_right_second_approver_first_then_the_owner`, whose package half (ORD-02095) needs the data package; `backend/tests/api/test_ac_proposals_approvals.py`: `test_ac58_two_approvals_by_two_different_approvers_in_either_order`) |
+| US-25 | BR-17, BR-25 | 4 Case; 5 Actions | RTM-17, RTM-36 | In part: the rule engine decides the book correction with its journal lines (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_4_a_book_correction_and_no_claim_to_the_provider`, needs the data package) and the API serves them with the proposal (`backend/tests/api/test_ac_proposals_situations.py`: `test_ac112_and_ac117_books_wrong_money_right_second_approver_first_then_the_owner`, whose package half needs the data package); the screen is planned (FS-06) |
 | US-26 | BR-25 | 5 Actions | RTM-28 | Planned (FS-07) |
-| US-27 | BR-24, BR-26 | 5 Actions | RTM-27 | In part: the workflow store refuses a missing reason; the API stub accepts one (FS-07) |
-| US-28 | BR-26 | 5 Actions; 4 Case, History | RTM-29 | In part: stored as typed in the workflow store; History tab and form planned (FS-07) |
-| US-29 | BR-24 | 5 Actions | RTM-27 | In part: built in the workflow store; the API stub answers `ALREADY_DECIDED` to anyone on a decided proposal (FS-07) |
+| US-27 | BR-24, BR-26 | 5 Actions | RTM-27 | Built: AC-1 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac61_a_rejection_with_no_reason_is_422_and_changes_nothing`); AC-2 (`test_ac60_a_rejection_with_a_reason_from_proposed`) |
+| US-28 | BR-26 | 5 Actions; 4 Case, History | RTM-29 | In part: AC-1 built (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac108_a_rejection_reason_is_stored_and_answered_exactly_as_typed`); History tab and form planned (FS-07) |
+| US-29 | BR-24 | 5 Actions | RTM-27 | Built: AC-1 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac79_a_proposal_that_is_not_approved_cannot_be_exported`); AC-2 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac62_the_same_person_repeating_the_same_decision_is_already_decided`, `test_ac62_anyone_else_and_the_opposite_decision_are_invalid_state`) |
 | US-30 | BR-11, BR-33 | 6 Watching | RTM-35, RTM-44 | In part: AC-1 and AC-3 built and tested; Watching screen planned (FS-06) |
 | US-31 | BR-03, BR-14, BR-33 | 6 Watching; 7 Analyze | RTM-03, RTM-14, RTM-35, RTM-44 | In part: AC-1 built in the rule engine (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_3_no_action_wait_and_look_again_on_4_december`, needs the data package); AC-2 planned (FS-06); AC-3 planned (FS-16) |
 | US-32 | BR-33, BR-35 | 4 Case | RTM-35, RTM-C1 | Planned (AI-04) |
 | US-33 | BR-11 | 6 Watching; 4 Case | RTM-11, RTM-44 | In part: built and tested in the rule engine (`backend/tests/core/test_ac_causes_window.py`: `test_money_above_what_is_owed_inside_the_window_is_excess_at_once`, `test_a_short_payout_inside_the_window_is_in_transit_for_the_part_still_due`, `test_a_short_payout_inside_the_window_with_another_finding_keeps_both`, `test_an_order_paid_in_full_inside_its_window_is_matched`, `test_money_above_what_is_owed_outside_the_window_is_excess`, `test_a_short_payout_outside_the_window_is_a_loss`); screens 6 and 4 planned (FS-06) |
-| US-34 | BR-17, BR-23 | 5 Actions | RTM-17, RTM-26 | In part: built in the workflow store, whose pack lacks journal lines, reference dates and evidence ids; route and screen planned (FS-07) |
-| US-35 | BR-26 | 5 Actions | RTM-29 | In part: built in the workflow store and the `mra audit verify` command (`test_ac8_the_command_reports_a_cut_tail_and_leaves_the_file_alone` for AC-3's exact line; `test_ac8_a_cut_tail_is_caught_only_with_the_recorded_head`; `test_ac8_a_deleted_middle_event_is_caught`, which checks that the break is caught at sequence 3 or 4 but not AC-4's exact line: that line is behaviour present, no test); the API's pack lacks the head (FS-07) |
-| US-36 | BR-23, BR-24 | 5 Actions | RTM-26 | In part: built in the workflow store; the API stub refuses AC-1 on sample data |
+| US-34 | BR-17, BR-23 | 5 Actions | RTM-17, RTM-26 | Built: AC-1 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac76_exporting_an_approved_proposal_answers_one_pack_and_moves_it_to_exported`, `test_ac76_the_pack_names_both_approvals_with_role_and_display_name`, `test_ac76_the_evidence_record_ids_are_those_of_the_stored_snapshot_in_order`, `test_ac76_a_one_approval_proposal_exports_with_one_approval_and_no_entry`; `backend/tests/api/test_ac_proposals_situations.py`: `test_ac109_and_ac114_money_at_risk_from_finding_to_verified_export`, whose package half, ORD-00047, needs the data package); AC-2 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac80_an_approver_who_did_not_approve_may_export_and_one_event_is_written`; `backend/tests/workflow/test_ac_state_machine.py`: `test_ac3_export_of_an_approved_proposal_returns_the_pack_and_sends_nothing`) |
+| US-35 | BR-26 | 5 Actions | RTM-29 | Built: AC-1, AC-3 and AC-5 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac77_the_head_is_the_export_event_of_the_merchants_list`, `test_ac78_exporting_again_by_any_approver_answers_the_same_pack_and_writes_nothing`; `backend/tests/workflow/test_ac_anchor.py`: `test_ac8_the_command_reports_a_cut_tail_and_leaves_the_file_alone` for AC-3's exact line); AC-2 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac77_the_head_is_found_by_audit_verify_in_the_merchants_own_trail`; the exact line: `backend/tests/api/test_us35_audit_verify_merchant_line.py`: `test_us35_ac2_the_merchants_head_is_confirmed_in_one_exact_line_and_the_exit_is_zero`); AC-4 (`backend/tests/workflow/test_us35_audit_verify_lines.py`: `test_us35_ac4_a_trail_of_seven_with_the_third_removed_is_reported_at_the_fourth`, `test_us35_ac4_the_gap_is_reported_at_the_event_after_it_wherever_it_is`) |
+| US-36 | BR-23, BR-24 | 5 Actions | RTM-26 | Built: AC-1 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac79_a_proposal_that_is_not_approved_cannot_be_exported`); AC-2 (`backend/tests/workflow/test_ac_audit.py`: `test_ac3_export_is_refused_when_one_of_two_approvals_is_missing`) |
 | US-37 | BR-19, BR-31 | 8 Channel advice | RTM-19, RTM-37 | Planned (AI-07, FS-10) |
 | US-38 | BR-20, BR-21 | 8 Channel advice | RTM-20 to RTM-23 | In part: the VPBank terms table the block reads exists (`docs/business/vpbank-terms.csv`, with a status on every row); the loader, the block and its comparison are planned (AI-07, FS-10) |
 | US-39 | BR-21, BR-22 | 8 Channel advice | RTM-23, RTM-25 | Planned (AI-07) |
 | US-40 | BR-19 | 7 Analyze; 8 Channel advice | RTM-19 | Planned (FS-16, AI-07) |
 | US-41 | BR-27 | 9 Sharing and consent | RTM-30 | In part: AC-1 and AC-2 built in the workflow store; screen planned (FS-10) |
-| US-42 | BR-27 | 9 Sharing and consent | RTM-30 | In part: built in the workflow store; the API contract lacks `ROLE_NOT_ALLOWED` (FS-07) |
-| US-43 | BR-27 | `/bank`; 10 Bank view | RTM-30 | In part: AC-1's page is built (`apiBank.test.tsx`, on a fixture list); its engine-mode half (the empty list for bank staff with the data package loaded) is behaviour present, no test (`get_visible_merchants` is code, not a test; FS-07). AC-2 built (`test_ac4_a_merchant_that_has_not_consented_is_403_consent_required` on sample data; `test_ac7_no_merchant_has_granted_consent`, which needs the data package). AC-3 and AC-4 planned: with the data package set, the owner's `POST …/consents` answers `201` with `GRANTED` but stores nothing (sample state), so the bank summary stays `403 CONSENT_REQUIRED` (FS-07, FS-10; rtm.md section 3, point 18) |
+| US-42 | BR-27 | 9 Sharing and consent | RTM-30 | Built: AC-1 and AC-2 (`backend/tests/api/test_ac_routes_governance.py`: `test_ac84_an_accountant_or_second_approver_is_refused_with_one_access_denied_event`); AC-3 (`test_ac85_a_body_the_model_refuses_is_422_and_nothing_changes`, `test_ac85_a_blank_text_version_names_its_field_and_message`) |
+| US-43 | BR-27 | `/bank`; 10 Bank view | RTM-30 | In part: AC-1's page is built (`apiBank.test.tsx`, on a fixture list), and its list is served by the API (`backend/tests/api/test_ac_routes_governance.py`: `test_ac87_mini_shared_with_bank_follows_the_latest_advisory_record`; `test_ac87_org_the_bank_list_is_empty_then_holds_the_granting_merchant`, needs the data package). AC-2 and the refusal of AC-4 built (`test_ac88_the_summary_gate_follows_the_stored_grant`; `test_ac88_org_the_gate_is_real_too`, needs the data package; `backend/tests/api/test_ac_errors.py`: `test_ac4_a_merchant_that_has_not_consented_is_403_consent_required` on sample data). AC-3: the owner's grant is stored and the merchant appears on `/bank`, but the summary answers `501 NOT_AVAILABLE_YET` once the merchant has consented, because its figures are not computed (`backend/tests/api/test_ac_not_available.py`: `test_ac148_only_after_the_owners_grant_does_the_bank_summary_answer_501`; FS-16, FS-10; rtm.md section 3, point 18) |
 | US-44 | BR-27 | 9 Sharing and consent | RTM-30 | In part: independent purposes built in the workflow store; the statement is planned |
 | US-45 | BR-37 | 1 Sign-in; every screen | RTM-61, RTM-C7 | Built (`shell.test.tsx`, "AC-2 the AI banner says the assistant is not available when GET /api/meta says so") |
 | US-46 | BR-37 | 4 Case | RTM-61, RTM-C4 | Planned (the rules-only stand-in of the agent package, architecture §11.1 item 8; FS-06) |
 | US-47 | BR-37 | Every screen | RTM-61, RTM-C7 | Planned (ENG-02, test T18) |
 | US-48 | BR-37 | 4 Case | RTM-C4 | Planned (AI-05, AI-06) |
 
-Totals: 48 stories in 11 use cases. Built: 5 (US-01 to US-04, US-45); in part: 31; planned: 12.
+Totals: 48 stories in 11 use cases. Built: 18 (US-01 to US-04, US-07, US-15, US-16, US-20, US-21, US-23, US-24, US-27, US-29, US-34, US-35, US-36, US-42, US-45); in part: 20; planned: 10.

@@ -28,6 +28,90 @@ describe('API AC-3 the contract lists are read from the contract', () => {
   })
 })
 
+const APPROVED_ERRORS = {
+  vi: {
+    ROLE_NOT_ALLOWED: 'Vai trò của bạn không được thực hiện thao tác này. Vui lòng nhờ chủ doanh nghiệp.',
+    NOT_AVAILABLE_YET: 'Phần này chưa có trong phiên bản hiện tại. Các phần khác vẫn dùng được bình thường.',
+  },
+  en: {
+    ROLE_NOT_ALLOWED: 'Your role does not allow this action. Please ask the business owner.',
+    NOT_AVAILABLE_YET: 'This part is not available in this version yet. The other parts work as usual.',
+  },
+} as const
+const APPROVED_LABELS = {
+  vi: {
+    CONFLICTING_EVIDENCE: {
+      label: 'Chứng từ mâu thuẫn',
+      explanation:
+        'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi có người xác nhận khoản tiền thuộc đơn nào.',
+    },
+    NOT_YET_ASSESSED: {
+      label: 'Chưa đánh giá',
+      explanation: 'Quy tắc của phiên bản này chưa áp dụng cho tình huống của đơn hàng này, nên chưa có số chênh lệch.',
+    },
+    CAUSE_PENDING: {
+      label: 'Chưa rõ nguyên nhân',
+      explanation:
+        'Số tiền của đơn hàng khác với số được hưởng nhưng chưa có nguyên nhân nào khớp với chứng từ. Cần một người xem xét trước khi xử lý.',
+    },
+  },
+  en: {
+    CONFLICTING_EVIDENCE: {
+      label: 'Conflicting records',
+      explanation:
+        'Two records link this payment to different orders, so the amount is provisional until a person confirms which order it belongs to.',
+    },
+    NOT_YET_ASSESSED: {
+      label: 'Not assessed yet',
+      explanation: "The rules of this version do not cover this order's situation yet, so no difference is shown.",
+    },
+    CAUSE_PENDING: {
+      label: 'Cause not found yet',
+      explanation:
+        'The money on this order differs from what it is owed, and no known cause fits the records yet. A person needs to look at it before any action.',
+    },
+  },
+} as const
+const clientSource = readFileSync(resolve(__dirname, '..', 'api', 'client.ts'), 'utf8')
+
+describe('API AC-3 the codes and labels this version adds and removes', () => {
+  it('API AC-3 the contract lists ROLE_NOT_ALLOWED and NOT_AVAILABLE_YET and neither removed code', () => {
+    const codes = values('ErrorCode')
+    expect(codes).toEqual(expect.arrayContaining(['ROLE_NOT_ALLOWED', 'NOT_AVAILABLE_YET']))
+    expect(codes).not.toContain('NOT_AN_APPROVER')
+    expect(codes).not.toContain('INVESTIGATION_IN_PROGRESS')
+  })
+
+  it('API AC-3 the contract lists the three new labels', () => {
+    expect(values('LabelCode')).toEqual(expect.arrayContaining(['CONFLICTING_EVIDENCE', 'NOT_YET_ASSESSED', 'CAUSE_PENDING']))
+  })
+
+  it('API AC-3 the client knows the two new codes and not the two removed ones', () => {
+    const start = clientSource.indexOf('KNOWN_ERROR_CODES')
+    const known = clientSource.slice(start, clientSource.indexOf('}', start))
+    expect(known).toContain('ROLE_NOT_ALLOWED: true')
+    expect(known).toContain('NOT_AVAILABLE_YET: true')
+    expect(known).not.toContain('NOT_AN_APPROVER')
+    expect(known).not.toContain('INVESTIGATION_IN_PROGRESS')
+  })
+
+  for (const lang of ['vi', 'en'] as const) {
+    it(`API AC-3 the two new error texts read as approved, and the removed codes have none (${lang})`, () => {
+      const map = errors(lang)
+      expect(map.ROLE_NOT_ALLOWED).toBe(APPROVED_ERRORS[lang].ROLE_NOT_ALLOWED)
+      expect(map.NOT_AVAILABLE_YET).toBe(APPROVED_ERRORS[lang].NOT_AVAILABLE_YET)
+      expect(map).not.toHaveProperty('NOT_AN_APPROVER')
+      expect(map).not.toHaveProperty('INVESTIGATION_IN_PROGRESS')
+    })
+
+    it(`API AC-3 the three new labels read as approved (${lang})`, () => {
+      for (const [code, text] of Object.entries(APPROVED_LABELS[lang])) {
+        expect(table(lang, 'labels')[code], code).toEqual(text)
+      }
+    })
+  }
+})
+
 for (const lang of ['vi', 'en'] as const) {
   describe(`API AC-3 dictionary exhaustiveness (${lang})`, () => {
     it(`API AC-3 every label code has its own label and explanation, different from the generic one (${lang})`, () => {

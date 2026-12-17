@@ -15,3 +15,41 @@ The store is the library `mra.workflow`. It keeps proposals, approvals, determin
 - **AC-9 Tenant isolation.** Every read and write is scoped to one merchant. A proposal, determination, consent or event of another merchant is never returned; asking for another merchant's proposal by id is `NOT_FOUND` and changes nothing. A merchant id that is missing, empty or has surrounding spaces, and an empty proposal or subject id, is a validation error before anything else, with no event.
 - **AC-10 Tests.** The tests need neither the data package nor a key. They cover each transition and each refusal, one approval required and two required, the unique-constraint refusal, the two-connection race, the role table, the determination gate, consent, the triggers, and a broken chain being detected. No buyer name, phone number, address or account number appears in any test or stored example; a test scans this folder for phone-like and account-like numbers.
 - **AC-11 Checks.** `npm run lint` is clean; `npm test` is green with and without the data package; `npm run check` still prints `PRACTICE SET GATE: net 50 of 50, date 50 of 50` first.
+
+## A merchant's trail
+
+`mra.workflow.merchant_trail(events)` takes one merchant's stored events in the database's order and gives each a `TrailEvent`: its `position` (1 for the first, then 2, 3 and so on), its `previous_hash` (the hash this function gave the merchant's previous event, none for the first) and its `hash`, computed from the event's own fields plus that position and previous hash. It reads nothing about any other merchant, and no number or hash of the database's chain goes into it. `mra audit verify --merchant <id> --expect <position>:<hash>` verifies the whole chain, then checks that the merchant's trail has that position (else it was cut) and holds that hash (else it was changed); it reads the file without writing to it, and `--merchant` needs `--expect`.
+
+| Criterion | Tests |
+|---|---|
+| **Positions and links**: an empty list gives an empty trail; positions run from 1; each `previous_hash` is the previous entry's `hash`, none for the first; the hashes differ | `test_ac_merchant_trail.py::test_ac91_an_empty_trail_is_empty`, `test_ac91_positions_run_from_1_*` |
+| **Only the merchant's own events**: the same events with other database numbers, previous hashes and other merchants' events between them give the same trail; the trail's hash is not the stored hash | `test_ac91_the_trail_does_not_depend_*`, `test_ac91_the_hash_is_not_the_stored_hash_of_the_event` |
+| **A change shows**: a changed event changes its own hash and every later one, never an earlier one | `test_ac91_a_changed_event_changes_*` |
+| **`audit verify --merchant`**: a head found exits 0; a position beyond the trail exits 1 as cut; a wrong hash exits 1; the whole database's `--expect` is unchanged; the file is byte for byte the same afterwards, a missing table is not restored, a file that cannot be written is read; no `--expect` is a usage error (exit 2) | `test_ac_audit_command.py::test_ac8_verify_a_*`, `test_ac8_verifying_a_merchants_head_*`, `test_ac8_a_merchant_without_an_expected_head_is_a_usage_error` |
+
+## Creating a proposal unless one is live
+
+`WorkflowStore.create_proposal_unless_live(merchant_id, new, actor, *, answer_seen)` is `create_proposal` that first checks, inside the one write transaction, that no proposal other than a superseded one stands for the same findings or the same determination subject, and that the answer stored for the subject is the one the caller decided with (`answer_seen`, none for no answer). It answers `None` and writes nothing when a check fails, so two writers cannot leave two live proposals for one key. Otherwise it stores exactly what `create_proposal` stores, and the role check comes first: an actor of another merchant is refused with `RoleNotAllowed` and one `ACCESS_DENIED` event, a live proposal or not.
+
+| Criterion | Tests |
+|---|---|
+| **A live proposal for the same findings, or for the same subject, gives `None`** and writes no event; a superseded one does not count; an approved one does | `test_ac_create_unless_live.py::test_ac43_a_live_proposal_*`, `test_ac43_a_superseded_proposal_is_not_live`, `test_ac43_a_deferred_or_decided_proposal_is_live_too` |
+| **A stored answer the caller did not see** (none, or another) gives `None` and writes nothing; the answer it saw gives a `PROPOSED` proposal | `test_ac43_a_stored_answer_*`, `test_ac43_the_answer_the_caller_saw_*` |
+| **Otherwise it is `create_proposal`**: an unrelated finding is created; with nothing live the state, snapshot hash and events are the same | `test_ac43_a_different_finding_*`, `test_ac43_with_nothing_live_*` |
+| **The same gate**: another merchant's actor gets `RoleNotAllowed` and one `ACCESS_DENIED` event though a proposal is live | `test_ac43_another_merchants_actor_*` |
+
+## Recording a determination and creating the proposal that follows
+
+`WorkflowStore.record_determination_and_propose(merchant_id, subject_id, question, answer, note, actor, new, system)` records the one determination of a subject and, in the same transaction, releases the proposals waiting on it or creates `new`; the person's `DETERMINATION_RECORDED` event is written first, then the system's `PROPOSAL_CREATED`. If any step fails nothing of either is kept, except the one `ACCESS_DENIED` event of a refused role. `record_determination` and `create_proposal` keep their signatures and their behaviour for every other caller, `ACCEPT_AGENT` included. The tests are in `test_ac_determine_and_propose.py`; their criteria, AC-162 to AC-172, are written out in [`../api/ACCEPTANCE_PROPOSALS.md`](../api/ACCEPTANCE_PROPOSALS.md) (section "The store function") and carried there by number.
+
+| Criterion | Tests |
+|---|---|
+| **Success** (AC-162): a subject with no proposal and a `new` addressed to a customer gives the determination and a `PROPOSED` proposal; exactly two events with consecutive sequence numbers, the person's then the system's; the chain verifies | `test_ac162_success_returns_the_determination_and_a_proposed_proposal` |
+| **A proposal refused after the determination is written keeps nothing** (AC-163): `InvalidInput`, no determination, no proposal, the same event count and head; the same subject can be answered afterwards | `test_ac163_a_proposal_refused_after_the_determination_is_written_keeps_nothing` |
+| **The chain still verifies** (AC-164): after a refusal, a success, an approval and a consent on another merchant, `verify_chain` and `verify_file` are ok and the head is the last event | `test_ac164_the_chain_still_verifies_after_both` |
+| **`ACCEPT_AGENT` is refused first** (AC-165): before the transaction and before the role check, for a determiner and a non-determiner alike; nothing kept, not even `ACCESS_DENIED`; the old functions still take it from direct callers (AC-172) | `test_ac165_*`, `test_ac172_the_old_functions_still_take_accept_agent_from_direct_callers` |
+| **`DEFER`** (AC-166, AC-167): refused with a `new`; without one it defers the held proposal and creates none | `test_ac166_*`, `test_ac167_*` |
+| **A held proposal** (AC-168): released to `PROPOSED`, `new` not created, the released proposal returned | `test_ac168_*` |
+| **Roles and the system actor** (AC-169, AC-170): a second approver gets `RoleNotAllowed` and one `ACCESS_DENIED`; a `system` that is not a `SYSTEM` actor or is bound to another merchant, and a `new` for another subject, are refused before anything is written | `test_ac169_*`, `test_ac170_*` |
+| **A second call** (AC-171): `InvalidState`, nothing added | `test_ac171_*` |
+| **The old functions stay** (AC-172): their signatures and behaviour | `test_ac172_*` |

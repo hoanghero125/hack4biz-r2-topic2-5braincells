@@ -17,7 +17,7 @@ def list_merchants(merchants: VisibleMerchantsDep) -> MerchantList:
 @router.get(
     "/merchants/{merchantId}/overview",
     response_model=MerchantOverview,
-    responses=error_responses(401, 403, 422),
+    responses=error_responses(401, 403, 422, 501),
 )
 def get_overview(ctx: MerchantDep) -> MerchantOverview:
-    return ctx.sample.overview
+    return ctx.sample_or_not_available().overview

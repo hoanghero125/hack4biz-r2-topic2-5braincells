@@ -99,7 +99,7 @@ FINDING_REFERENCES: tuple[str, ...] = (
     "reference_deadline",
 )
 
-_TEXT_MAX = DEFAULT_AGENT_PARAMS.text_max_length.value
+_TEXT_MAX = DEFAULT_AGENT_PARAMS.agent_text_max_length.value
 _LIST_MAX = DEFAULT_AGENT_PARAMS.list_max_items.value
 _ID_MAX = DEFAULT_PARAMS.identifier_max_length.value
 # The first part of the id of each computed block the tools build from other records

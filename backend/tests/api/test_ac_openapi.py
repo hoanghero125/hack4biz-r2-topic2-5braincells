@@ -23,12 +23,7 @@ ROUTES = [
     ("get", "/api/merchants/{merchantId}/orders", "200", "OrderSummaryPage"),
     ("get", "/api/merchants/{merchantId}/orders/{orderId}", "200", "OrderDetail"),
     ("get", "/api/merchants/{merchantId}/findings", "200", "FindingPage"),
-    (
-        "post",
-        "/api/merchants/{merchantId}/orders/{orderId}/investigations",
-        "202",
-        "InvestigationRef",
-    ),
+    # no investigation start: nothing stores an investigation, so there is no route to start one
     ("get", "/api/merchants/{merchantId}/investigations/{investigationId}", "200", "Investigation"),
     (
         "post",

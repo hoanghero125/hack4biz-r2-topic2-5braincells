@@ -4,6 +4,7 @@
 import argparse
 import csv
 import os
+import sqlite3
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -12,17 +13,22 @@ from mra.core.forecast import Forecast, Label, forecast_scope
 from mra.core.loader import Dataset, DatasetError, load_dataset, load_practice_set
 from mra.core.match import match_scope
 from mra.core.params import DEFAULT_PARAMS
-from mra.core.pipeline import MerchantFindingKind, run_all
+from mra.core.pipeline import MerchantFindingKind, run_all, run_identity, run_merchant
 from mra.core.records import MerchantId, OrderId
 from mra.core.sizing import MoneyLabel
 from mra.env import load_env_file
+from mra.proposals import CreationReport, DecisionRefused, create_proposals, decisions_of
 from mra.workflow import (
     ChainHead,
     DatabaseUnavailable,
     InvalidInput,
     NotAWorkflowDatabase,
+    TrailEvent,
+    WorkflowError,
+    WorkflowStore,
     default_db_path,
     verify_file,
+    verify_file_with_trail,
 )
 
 EXIT_OK = 0
@@ -72,6 +78,15 @@ def build_parser() -> argparse.ArgumentParser:
     assess.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
     openapi = sub.add_parser("openapi", help="write the OpenAPI document")
     openapi.add_argument("--out", required=True, type=Path, help="JSON file to write")
+    proposals = sub.add_parser("proposals", help="work with the proposed actions")
+    proposals_sub = proposals.add_subparsers(dest="proposals_command", required=True)
+    create = proposals_sub.add_parser(
+        "create", help="store the actions the policy proposes for every merchant"
+    )
+    create.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    create.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
     audit = sub.add_parser("audit", help="work with the audit trail")
     audit_sub = audit.add_subparsers(dest="audit_command", required=True)
     verify = audit_sub.add_parser("verify", help="check the audit chain of the workflow database")
@@ -82,7 +97,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--expect",
         type=_chain_head,
         metavar="SEQUENCE:HASH",
-        help="a head printed or exported earlier; the trail must still hold it",
+        help="a head printed or exported earlier; the trail must still hold it"
+        " (with --merchant: a position and hash from that merchant's own trail)",
+    )
+    verify.add_argument(
+        "--merchant",
+        metavar="MERCHANT_ID",
+        help="check --expect against this merchant's own trail instead of the whole database",
     )
     agent = sub.add_parser("agent", help="work with the investigating agent")
     agent_sub = agent.add_subparsers(dest="agent_command", required=True)
@@ -295,22 +316,47 @@ def _write_openapi(out: Path) -> int:
     return EXIT_OK
 
 
-def _audit_verify(db: Path | None, expect: ChainHead | None) -> int:
+def _merchant_problem(trail: Sequence[TrailEvent], merchant: str, expect: ChainHead) -> str | None:
+    """Whether the merchant's own trail still holds the head (`<position>:<hash>`): None when it
+    does, otherwise what is wrong with it."""
+    if expect.sequence > len(trail):
+        return f"expected event is missing from the trail of merchant {merchant}; it was cut"
+    if trail[expect.sequence - 1].hash != expect.hash:
+        return (
+            f"hash differs from the expected head in the trail of merchant {merchant};"
+            " it was changed"
+        )
+    return None
+
+
+def _audit_verify(db: Path | None, expect: ChainHead | None, merchant: str | None = None) -> int:
     path = db if db is not None else default_db_path()
     if not path.is_file():
         print(f"no workflow database at {path}")
         return EXIT_NO_DATA
+    trail: list[TrailEvent] = []
     try:
-        report = verify_file(path, expect)
+        if merchant is None:
+            report = verify_file(path, expect)
+        else:
+            report, trail = verify_file_with_trail(path, merchant)
     except DatabaseUnavailable:
         print(f"workflow database cannot be read now: {path}")
         return EXIT_NO_DATA
     except NotAWorkflowDatabase:
         print(f"not a workflow database: {path}")
         return EXIT_NO_DATA
+    if report.ok and merchant is not None and expect is not None:
+        problem = _merchant_problem(trail, merchant, expect)
+        if problem is not None:
+            print(f"AUDIT CHAIN BROKEN: {problem}")
+            return EXIT_GATE_FAILED
     if report.ok:
         head = "no head" if report.head is None else f"head {report.head}"
-        found = "" if expect is None else f", expected {expect} found"
+        found = ""
+        if expect is not None:
+            owner = "" if merchant is None else f" in the trail of merchant {merchant}"
+            found = f", expected {expect} found{owner}"
         print(f"AUDIT CHAIN OK: {report.events_checked} events, {head}{found}")
         return EXIT_OK
     where = "" if report.first_bad_sequence is None else f" at sequence {report.first_bad_sequence}"
@@ -371,9 +417,75 @@ def _agent_smoke(data: Path, merchant: str, order: str, tier: str) -> int:
     return EXIT_OK
 
 
+def _proposals_create(dataset: Dataset, db: Path | None) -> int:
+    """Store the proposals the policy plans, merchant by merchant, and print what was done: ids
+    and counts only. Running it again on the same data stores nothing."""
+    path = db if db is not None else default_db_path()
+    if path.is_file():
+        try:
+            checked = verify_file(path)
+        except (DatabaseUnavailable, NotAWorkflowDatabase):
+            print(
+                f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr
+            )
+            return EXIT_NO_DATA
+        if not checked.ok:
+            where = (
+                ""
+                if checked.first_bad_sequence is None
+                else f" at sequence {checked.first_bad_sequence}"
+            )
+            print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
+            return EXIT_GATE_FAILED
+    run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
+    reports: list[CreationReport] = []
+    refusals: list[tuple[str, str, str]] = []
+    merchants = sorted(dataset.merchant_ids())
+    try:
+        opened = WorkflowStore(path)
+    except (sqlite3.Error, OSError, WorkflowError):
+        print(f"error: the workflow database cannot be opened: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    with opened as store:
+        for merchant_id in merchants:
+            run = run_merchant(dataset.scope(merchant_id), DEFAULT_PARAMS)
+            try:
+                decisions = decisions_of(run, DEFAULT_PARAMS)
+            except DecisionRefused as exc:
+                print(
+                    f"error: policy refused order {exc.order_id} of merchant {merchant_id}",
+                    file=sys.stderr,
+                )
+                return EXIT_GATE_FAILED
+            report = create_proposals(store, run, decisions, run_id, DEFAULT_PARAMS)
+            reports.append(report)
+            refusals += [(merchant_id, subject, error) for subject, error in report.refused]
+    held = sum(len(r.held) for r in reports)
+    print(f"Run {run_id}: {len(merchants)} merchants")
+    created = sum(len(r.created) for r in reports)
+    print(f"Created {created} proposals, {held} of them held for a determination")
+    print(
+        f"Superseded {sum(len(r.superseded) for r in reports)} proposals whose finding changed or"
+        f" is no longer found ({sum(r.replaced for r in reports)} of them replaced)"
+    )
+    print(f"Already stored and unchanged: {sum(r.unchanged for r in reports)}")
+    print(
+        f"Not stored: {sum(r.waits for r in reports)} waits,"
+        f" {sum(r.awaiting_answer for r in reports)} awaiting a person's answer,"
+        f" {sum(r.deferred for r in reports)} deferred"
+    )
+    print(f"Refused: {len(refusals)}")
+    for owner, subject, error in refusals:
+        print(f"  {owner} {subject}: {error}")
+    return EXIT_GATE_FAILED if refusals else EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     load_env_file()
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "audit" and args.merchant is not None and args.expect is None:
+        parser.error("--merchant needs --expect <position>:<hash>")
     if args.command == "agent":
         return _agent_smoke(args.data, args.merchant, args.order, args.tier)
     if args.command == "serve":
@@ -381,10 +493,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "openapi":
         return _write_openapi(args.out)
     if args.command == "audit":
-        return _audit_verify(args.db, args.expect)
+        return _audit_verify(args.db, args.expect, args.merchant)
     try:
         root = _data_root(args.data)
         dataset = load_dataset(root)
+        if args.command == "proposals":
+            return _proposals_create(dataset, args.db)
         if args.command == "forecast":
             return _write_forecast(dataset, args.out)
         if args.command == "assess":

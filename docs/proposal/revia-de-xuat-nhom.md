@@ -1,8 +1,8 @@
-# Tiền Về: đề xuất sản phẩm của nhóm
+# REVIA: đề xuất sản phẩm của nhóm
 
-Ý tưởng sản phẩm trong bản này được cả nhóm thống nhất ngày 14/12/2026. Tên "Tiền Về" là tên tạm, chưa chốt; cách triển khai từng phần cũng chưa chốt. Đây là nguồn quyết định về khách hàng mục tiêu, người dùng, vấn đề và giải pháp. Phần thiết kế và kế hoạch thực hiện nằm ở [đề xuất giải pháp](proposal.md) và [tài liệu kiến trúc](architecture.md); khi hai bên khác nhau về sản phẩm, tài liệu này được ưu tiên.
+Ý tưởng sản phẩm trong bản này được cả nhóm thống nhất ngày 14/12/2026. Tên sản phẩm là REVIA (Revenue Intelligence Assistant), chốt ngày 17/12/2026; cách triển khai từng phần chưa chốt. Đây là nguồn quyết định về khách hàng mục tiêu, người dùng, vấn đề và giải pháp. Phần thiết kế và kế hoạch thực hiện nằm ở [đề xuất giải pháp](proposal.md) và [tài liệu kiến trúc](architecture.md); khi hai bên khác nhau về sản phẩm, tài liệu này được ưu tiên.
 
-## Tiền Về - AI-powered Collection Assurance Service
+## REVIA - AI-powered Collection Assurance Service
 
 **Dịch vụ kiểm soát tiền thu hộ và đối soát doanh thu đa kênh ứng dụng AI dành cho SME.**
 
@@ -75,16 +75,16 @@ Khoảng trống đề xuất tập trung khai thác nằm ở khả năng:
 
 ### **How Might We?** Làm thế nào để giúp các doanh nghiệp SME bán hàng đa kênh kiểm soát chính xác doanh thu thực nhận, phát hiện và giải thích các khoản chênh lệch, đồng thời đưa ra quyết định xử lý kịp thời, an toàn và có căn cứ?
 
-### **Solution Proposal: Tiền Về - AI-powered Revenue Assurance Service**
+### **Solution Proposal: REVIA - AI-powered Revenue Assurance Service**
 
-Tiền về là gì?
+REVIA là gì?
 
-- Tiền về là dịch vụ đối soát và đảm bảo doanh thu ứng dụng AI dành cho doanh nghiệp bán lẻ đa kênh.
-- Tiền Về kết nối và đối chiếu dữ liệu từ các hệ thống bán hàng, thanh toán, vận chuyển, ngân hàng và kế toán để xác định số tiền doanh nghiệp đáng lẽ được nhận, phát hiện các khoản chênh lệch và hỗ trợ điều tra nguyên nhân.
-- Tiền về đề xuất hành động xử lý phù hợp kèm bằng chứng, trách nhiệm và cơ chế phê duyệt của con người. Đồng thời, dữ liệu đối soát được sử dụng để đánh giá hiệu quả các kênh thu tiền và hỗ trợ merchant lựa chọn giải pháp thanh toán phù hợp, bao gồm các dịch vụ của VPBank.
+- REVIA là dịch vụ đối soát và đảm bảo doanh thu ứng dụng AI dành cho doanh nghiệp bán lẻ đa kênh.
+- REVIA kết nối và đối chiếu dữ liệu từ các hệ thống bán hàng, thanh toán, vận chuyển, ngân hàng và kế toán để xác định số tiền doanh nghiệp đáng lẽ được nhận, phát hiện các khoản chênh lệch và hỗ trợ điều tra nguyên nhân.
+- REVIA đề xuất hành động xử lý phù hợp kèm bằng chứng, trách nhiệm và cơ chế phê duyệt của con người. Đồng thời, dữ liệu đối soát được sử dụng để đánh giá hiệu quả các kênh thu tiền và hỗ trợ merchant lựa chọn giải pháp thanh toán phù hợp, bao gồm các dịch vụ của VPBank.
 1. Mô tả chi tiết
 
-![Luồng giải pháp: nạp dữ liệu, dự báo, đối chiếu, điều tra nguyên nhân, đề xuất và phê duyệt, phân tích kênh](images/tien-ve-luong-giai-phap.png)
+![Luồng giải pháp: nạp dữ liệu, dự báo, đối chiếu, điều tra nguyên nhân, đề xuất và phê duyệt, phân tích kênh](images/revia-luong-giai-phap.png)
 
 1. Dữ liệu
 - Connector giả lập: phần mềm bán hàng, sàn, cổng thanh toán, ví, đơn vị vận chuyển, phần mềm kế toán

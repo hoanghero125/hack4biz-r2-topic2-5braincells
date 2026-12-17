@@ -39,7 +39,7 @@ from tests.agent.tool_support import REFERENCE_MAX
 from tests.core.causes_support import mini_dataset
 
 DOC = document_schema()
-TEXT_MAX = DEFAULT_AGENT_PARAMS.text_max_length.value
+TEXT_MAX = DEFAULT_AGENT_PARAMS.agent_text_max_length.value
 LIST_MAX = DEFAULT_AGENT_PARAMS.list_max_items.value
 ID_MAX = DEFAULT_PARAMS.identifier_max_length.value
 # agent-contracts 3.1: a computed block's prefix, two identifiers and a field name, joined by dots

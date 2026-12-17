@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from mra.api import sample_data as sd
+from tests.api.route_support import assert_not_available
 from tests.api.support import (
     Case,
     anonymous,
@@ -27,6 +28,7 @@ REJECT = {"decision": "REJECT", "note": "not agreed"}
 FIRST_APPROVER_ROLES = ("MERCHANT_OWNER", "MERCHANT_ACCOUNTANT")
 
 # method, url, json body: every route that needs a signed-in user, with ids that need not exist
+# (the investigation start is not a route: nothing stores an investigation in this version)
 GUARDED: list[tuple[str, str, dict[str, Any] | None]] = [
     ("get", "/api/session", None),
     ("get", "/api/merchants", None),
@@ -44,7 +46,6 @@ GUARDED: list[tuple[str, str, dict[str, Any] | None]] = [
     ("get", f"/api/bank/merchants/{A}/summary", None),
     ("get", "/api/reference/root-causes", None),
     ("get", "/api/reference/rules", None),
-    ("post", f"{BASE_A}/orders/X/investigations", {}),
     ("post", f"{BASE_A}/findings/X/determinations", {"answer": "DEFER", "note": "n"}),
     ("post", f"{BASE_A}/proposals/X/approvals", APPROVE),
     ("post", f"{BASE_A}/proposals/X/export", None),
@@ -63,10 +64,6 @@ def decided_by_first_approvers(case: Case) -> bool:
 
 def approval_url(case: Case) -> str:
     return f"{case.base}/proposals/{case.item['proposalId']}/approvals"
-
-
-def given_ids(case: Case) -> list[str]:
-    return [a["userId"] for a in case.item["approvalsGiven"]]
 
 
 def post_as(app: FastAPI, case: Case, url: str, body: dict[str, Any] | None = None) -> Any:
@@ -174,19 +171,8 @@ def test_ac4_the_consent_state_the_summary_depends_on_is_visible_to_the_merchant
     assert advisory_status(sd.USER_HOUSEHOLD_OWNER, B) != "GRANTED"
 
 
-def test_ac4_a_second_approver_cannot_give_the_first_approval(sample_app: FastAPI) -> None:
-    cases = proposal_cases(
-        sample_app,
-        lambda c: (
-            c.user["role"] == "SECOND_APPROVER"
-            and c.item["state"] == "PROPOSED"
-            and not c.item["approvalsGiven"]
-            and not c.item["findingChangedSinceSnapshot"]
-        ),
-    )
-    assert cases, "the sample has no fresh PROPOSED proposal for a second approver"
-    for case in cases:
-        assert_error(post_as(sample_app, case, approval_url(case), APPROVE), 403, "NOT_AN_APPROVER")
+# The first-approval rule of the old stub (a designated second approver cannot give the first
+# approval) is gone: any approver of the merchant may give either approval.
 
 
 # --- 404 --------------------------------------------------------------------------------------
@@ -194,15 +180,12 @@ def test_ac4_a_second_approver_cannot_give_the_first_approval(sample_app: FastAP
 
 def test_ac4_unknown_ids_in_the_own_merchant_are_404(sample_app: FastAPI) -> None:
     client = signed_in(sample_app, sd.USER_COMPANY_OWNER)
-    determination = {"answer": "DEFER", "note": "n"}
     for response in (
         client.get(f"{BASE_A}/orders/NO-SUCH-ORDER"),
         client.get(f"{BASE_A}/proposals/NO-SUCH-PROPOSAL"),
         client.get(f"{BASE_A}/investigations/NO-SUCH-INVESTIGATION"),
+        # the path of the removed investigation start answers 404 like any unknown path
         client.post(f"{BASE_A}/orders/NO-SUCH-ORDER/investigations", json={}),
-        client.post(f"{BASE_A}/findings/NO-SUCH-FINDING/determinations", json=determination),
-        client.post(f"{BASE_A}/proposals/NO-SUCH-PROPOSAL/approvals", json=APPROVE),
-        client.post(f"{BASE_A}/proposals/NO-SUCH-PROPOSAL/export"),
     ):
         assert_error(response, 404, "NOT_FOUND")
 
@@ -215,6 +198,7 @@ def test_ac4_another_merchants_order_through_the_own_path_is_404(sample_app: Fas
     client = signed_in(sample_app, sd.USER_COMPANY_OWNER)
     for order_id in foreign:
         assert_error(client.get(f"{BASE_A}/orders/{order_id}"), 404, "NOT_FOUND")
+        # the path of the removed investigation start answers 404 like any unknown path
         assert_error(
             client.post(f"{BASE_A}/orders/{order_id}/investigations", json={}), 404, "NOT_FOUND"
         )
@@ -245,6 +229,7 @@ def test_ac4_an_unknown_merchant_is_404_for_bank_staff(sample_app: FastAPI) -> N
         ("get", "/api/bank/portfolio"),
         ("post", f"{BASE_A}/questions"),
         ("get", f"{BASE_A}/questions"),
+        ("post", f"{BASE_A}/orders/X/investigations"),
     ],
 )
 def test_ac4_an_unknown_route_is_404(
@@ -260,260 +245,93 @@ def test_ac4_a_wrong_method_is_405_in_the_same_shape(sample_app: FastAPI) -> Non
     assert_error(client.put(f"{BASE_A}/orders"), 405, "METHOD_NOT_ALLOWED")
 
 
-# --- 409: approvals ---------------------------------------------------------------------------
+# --- 501: sample mode stores nothing, so its writes are refused -------------------------------
+# Each of these was a sample-mode write that answered "what the change would produce"; now it
+# answers 501 NOT_AVAILABLE_YET and the next read is what it was. The behaviour they described
+# (409 states, the two approvals, the export pack) is tested on stored proposals.
 
 
-def approval_cases(app: FastAPI, states: set[str]) -> list[Case]:
-    cases = proposal_cases(
-        app, lambda c: c.item["state"] in states and decided_by_first_approvers(c)
+def unchanged(app: FastAPI, case: Case) -> None:
+    after = signed_in(app, case.user["userId"]).get(
+        f"{case.base}/proposals/{case.item['proposalId']}"
     )
-    assert cases, f"the sample holds no proposal in {sorted(states)} for a merchant user"
-    return cases
+    assert after.json() == case.item
 
 
-def test_ac4_a_decided_proposal_is_409_already_decided(sample_app: FastAPI) -> None:
-    for case in approval_cases(sample_app, {"APPROVED", "REJECTED", "EXPORTED"}):
-        response = post_as(sample_app, case, approval_url(case), APPROVE)
-        assert_error(response, 409, "ALREADY_DECIDED")
-
-
-def test_ac4_a_superseded_or_deferred_proposal_is_409_invalid_state(sample_app: FastAPI) -> None:
-    for case in approval_cases(sample_app, {"SUPERSEDED", "DEFERRED"}):
-        assert_error(post_as(sample_app, case, approval_url(case), APPROVE), 409, "INVALID_STATE")
-
-
-def test_ac4_a_proposal_that_needs_a_determination_is_409(sample_app: FastAPI) -> None:
-    for case in approval_cases(sample_app, {"NEEDS_DETERMINATION"}):
-        response = post_as(sample_app, case, approval_url(case), APPROVE)
-        assert_error(response, 409, "DETERMINATION_REQUIRED")
-
-
-def test_ac4_a_proposal_whose_finding_changed_is_409_stale_finding(sample_app: FastAPI) -> None:
-    cases = proposal_cases(
-        sample_app,
-        lambda c: (
-            c.item["findingChangedSinceSnapshot"]
-            and c.item["state"] in ("PROPOSED", "AWAITING_SECOND")
-            and decided_by_first_approvers(c)
-            and c.user["userId"] not in given_ids(c)
-        ),
-    )
-    assert cases, "the sample holds no open proposal whose finding changed"
-    for case in cases:
-        assert_error(post_as(sample_app, case, approval_url(case), APPROVE), 409, "STALE_FINDING")
-
-
-def test_ac4_the_same_person_cannot_give_both_approvals(sample_app: FastAPI) -> None:
-    cases = proposal_cases(
-        sample_app,
-        lambda c: (
-            c.item["state"] == "AWAITING_SECOND"
-            and not c.item["findingChangedSinceSnapshot"]
-            and c.user["userId"] in given_ids(c)
-        ),
-    )
-    assert cases, (
-        "the sample holds no AWAITING_SECOND proposal with a first approver who can sign in"
-    )
-    for case in cases:
-        response = post_as(sample_app, case, approval_url(case), APPROVE)
-        assert_error(response, 409, "SECOND_APPROVER_MUST_DIFFER")
-
-
-# --- the approvals that succeed ---------------------------------------------------------------
-
-
-def fresh_proposals(app: FastAPI) -> list[Case]:
-    return proposal_cases(
-        app,
-        lambda c: (
-            c.item["state"] == "PROPOSED"
-            and not c.item["approvalsGiven"]
-            and not c.item["findingChangedSinceSnapshot"]
-            and decided_by_first_approvers(c)
-        ),
-    )
-
-
-def test_ac4_a_first_approval_gives_approved_or_awaiting_second_by_approvals_required(
+def test_ac4_a_decision_on_a_proposal_in_any_state_is_501_and_nothing_changes(
     sample_app: FastAPI,
 ) -> None:
-    cases = fresh_proposals(sample_app)
-    assert cases, "the sample holds no fresh PROPOSED proposal"
+    cases = proposal_cases(sample_app, decided_by_first_approvers)
+    states = {c.item["state"] for c in cases}
+    assert states >= {"PROPOSED", "AWAITING_SECOND", "APPROVED", "REJECTED", "EXPORTED"}
+    assert states >= {"SUPERSEDED", "DEFERRED", "NEEDS_DETERMINATION"}
     for case in cases:
-        response = post_as(sample_app, case, approval_url(case), APPROVE)
-        assert response.status_code == 201
-        body = response.json()
-        assert body["proposalId"] == case.item["proposalId"]
-        assert body["approval"]["userId"] == case.user["userId"]
-        assert body["approval"]["decision"] == "APPROVE"
-        wanted = "APPROVED" if case.item["approvalsRequired"] == 1 else "AWAITING_SECOND"
-        assert body["state"] == wanted
+        assert_not_available(post_as(sample_app, case, approval_url(case), APPROVE))
+        assert_not_available(post_as(sample_app, case, approval_url(case), REJECT))
+        unchanged(sample_app, case)
 
 
-def test_ac4_the_two_approval_outcomes_both_exist_in_the_sample(sample_app: FastAPI) -> None:
-    required = {c.item["approvalsRequired"] for c in fresh_proposals(sample_app)}
-    assert required == {1, 2}
-
-
-def test_ac4_a_rejection_gives_rejected(sample_app: FastAPI) -> None:
-    cases = fresh_proposals(sample_app)
-    assert cases
-    for case in cases:
-        response = post_as(sample_app, case, approval_url(case), REJECT)
-        assert response.status_code == 201
-        assert response.json()["state"] == "REJECTED"
-        assert response.json()["approval"]["decision"] == "REJECT"
-
-
-def test_ac4_a_second_approval_gives_approved(sample_app: FastAPI) -> None:
-    waiting = proposal_cases(
-        sample_app,
-        lambda c: (
-            c.item["state"] == "AWAITING_SECOND"
-            and not c.item["findingChangedSinceSnapshot"]
-            and c.user["userId"] not in given_ids(c)
-            and c.user["role"] == "SECOND_APPROVER"
-        ),
-    )
-    assert waiting, "the sample holds no AWAITING_SECOND proposal a second approver can sign"
-    for case in waiting:
-        response = post_as(sample_app, case, approval_url(case), APPROVE)
-        assert response.status_code == 201
-        assert response.json()["state"] == "APPROVED"
-        assert response.json()["approval"]["userId"] == case.user["userId"]
-
-
-def test_ac4_repeating_an_approval_gives_the_same_answer_and_stores_nothing(
-    sample_app: FastAPI,
-) -> None:
-    cases = fresh_proposals(sample_app)
-    assert cases
-    case = cases[0]
+def test_ac4_approving_twice_is_501_twice_and_stores_nothing(sample_app: FastAPI) -> None:
+    case = proposal_cases(
+        sample_app, lambda c: c.item["state"] == "PROPOSED" and decided_by_first_approvers(c)
+    )[0]
     client = signed_in(sample_app, case.user["userId"])
-    first = client.post(approval_url(case), json=APPROVE)
-    second = client.post(approval_url(case), json=APPROVE)
-    assert first.status_code == second.status_code == 201
-    assert first.json()["state"] == second.json()["state"]
-    assert first.json()["approval"]["userId"] == second.json()["approval"]["userId"]
-    after = client.get(f"{case.base}/proposals/{case.item['proposalId']}").json()
-    assert after["state"] == "PROPOSED"
-    assert after["approvalsGiven"] == []
+    for _ in range(2):
+        assert_not_available(client.post(approval_url(case), json=APPROVE))
+    unchanged(sample_app, case)
 
 
-# --- 409: export, determinations, investigations -----------------------------------------------
+def test_ac4_a_rejection_without_a_reason_is_still_422_not_501(sample_app: FastAPI) -> None:
+    case = proposal_cases(
+        sample_app, lambda c: c.item["state"] == "PROPOSED" and decided_by_first_approvers(c)
+    )[0]
+    bodies = [
+        {"decision": "REJECT"},
+        {"decision": "REJECT", "note": ""},
+        {"decision": "REJECT", "note": "  "},
+    ]
+    for body in bodies:
+        response = post_as(sample_app, case, approval_url(case), body)
+        assert_error(response, 422, "VALIDATION_ERROR")
+        details = response.json()["error"]["details"]
+        assert {"field": "note", "message": "A rejection needs a reason."} in details
 
 
-def test_ac4_exporting_a_proposal_that_is_not_approved_is_409_invalid_state(
+def test_ac4_exporting_a_proposal_in_any_state_is_501_and_nothing_changes(
     sample_app: FastAPI,
 ) -> None:
-    states = {
-        "PROPOSED",
-        "AWAITING_SECOND",
-        "NEEDS_DETERMINATION",
-        "REJECTED",
-        "SUPERSEDED",
-        "DEFERRED",
-    }
-    cases = proposal_cases(sample_app, lambda c: c.item["state"] in states)
-    assert cases
+    cases = proposal_cases(sample_app)
+    assert {c.item["state"] for c in cases} >= {"APPROVED", "EXPORTED", "PROPOSED", "REJECTED"}
     for case in cases:
         url = f"{case.base}/proposals/{case.item['proposalId']}/export"
-        assert_error(post_as(sample_app, case, url), 409, "INVALID_STATE")
+        assert_not_available(post_as(sample_app, case, url))
+        unchanged(sample_app, case)
 
 
-def test_ac4_exporting_an_approved_or_exported_proposal_gives_the_same_pack_each_time(
+def test_ac4_a_determination_on_any_finding_is_501_and_nothing_changes(
     sample_app: FastAPI,
 ) -> None:
-    cases = proposal_cases(sample_app, lambda c: c.item["state"] in ("APPROVED", "EXPORTED"))
-    assert {c.item["state"] for c in cases} >= {"APPROVED"}
-    for case in cases:
-        client = signed_in(sample_app, case.user["userId"])
-        url = f"{case.base}/proposals/{case.item['proposalId']}/export"
-        first, second = client.post(url), client.post(url)
-        assert first.status_code == second.status_code == 200
-        assert first.json() == second.json()
-        assert first.json()["proposalId"] == case.item["proposalId"]
-
-
-def test_ac4_a_determination_on_a_finding_that_is_not_awaiting_one_is_409(
-    sample_app: FastAPI,
-) -> None:
-    cases = finding_cases(sample_app, lambda c: c.item["state"] != "AWAITING_DETERMINATION")
-    assert cases
+    cases = finding_cases(sample_app)
+    assert {c.item["state"] for c in cases} >= {"AWAITING_DETERMINATION", "WATCHING", "OPEN"}
     body = {"answer": "ACCEPT_RULES", "note": "agreed"}
     for case in cases:
         url = f"{case.base}/findings/{case.item['findingId']}/determinations"
-        assert_error(post_as(sample_app, case, url, body), 409, "INVALID_STATE")
+        assert_not_available(post_as(sample_app, case, url, body))
+    after = {c.item["findingId"]: c.item for c in finding_cases(sample_app)}
+    assert after == {c.item["findingId"]: c.item for c in cases}
 
 
-def test_ac4_a_determination_on_a_waiting_finding_is_201(sample_app: FastAPI) -> None:
-    cases = finding_cases(sample_app, lambda c: c.item["state"] == "AWAITING_DETERMINATION")
-    assert cases, "the sample holds no finding awaiting a determination"
-    body = {"answer": "ACCEPT_RULES", "note": "agreed"}
-    for case in cases:
-        url = f"{case.base}/findings/{case.item['findingId']}/determinations"
-        response = post_as(sample_app, case, url, body)
-        assert response.status_code == 201
-        result = response.json()
-        assert result["findingId"] == case.item["findingId"]
-        assert result["answer"] == "ACCEPT_RULES"
-        assert result["recordedByUserId"] == case.user["userId"]
-        assert "agreed" not in response.text, "the note is not echoed"
-
-
-def investigation_url(case: Case) -> str:
-    return f"{case.base}/orders/{case.item['orderId']}/investigations"
-
-
-def with_investigation(app: FastAPI, status: str) -> list[Case]:
-    return order_cases(
-        app,
-        lambda c: (
-            c.item["latestInvestigation"] is not None
-            and c.item["latestInvestigation"]["status"] == status
-        ),
-    )
-
-
-def test_ac4_an_order_whose_investigation_is_running_is_409(sample_app: FastAPI) -> None:
-    cases = with_investigation(sample_app, "RUNNING")
-    assert cases, "the sample holds no order with a running investigation"
-    for case in cases:
-        response = post_as(sample_app, case, investigation_url(case), {})
-        assert_error(response, 409, "INVESTIGATION_IN_PROGRESS")
-
-
-def test_ac4_a_stored_investigation_without_force_is_200_with_that_one(sample_app: FastAPI) -> None:
-    cases = with_investigation(sample_app, "COMPLETED")
-    assert cases, "the sample holds no order with a completed investigation"
-    for case in cases:
-        response = post_as(sample_app, case, investigation_url(case), {})
-        assert response.status_code == 200
-        body = response.json()
-        stored = case.item["latestInvestigation"]
-        assert body["investigationId"] == stored["investigationId"]
-        assert body["reused"] is True
-
-
-def test_ac4_force_starts_a_new_investigation_with_202(sample_app: FastAPI) -> None:
-    for case in with_investigation(sample_app, "COMPLETED"):
-        response = post_as(sample_app, case, investigation_url(case), {"force": True})
-        assert response.status_code == 202
-        assert response.json()["reused"] is False
-
-
-def test_ac4_an_order_with_no_investigation_gets_202(sample_app: FastAPI) -> None:
-    cases = order_cases(sample_app, lambda c: c.item["latestInvestigation"] is None)
-    assert cases, "the sample holds no order without an investigation"
-    for case in cases:
-        client = signed_in(sample_app, case.user["userId"])
-        for response in (
-            client.post(investigation_url(case)),
-            client.post(investigation_url(case), json={}),
-        ):
-            assert response.status_code == 202
-            assert response.json()["orderId"] == case.item["orderId"]
+def test_ac4_a_write_on_an_unknown_id_is_501_in_sample_mode_after_the_body_is_checked(
+    sample_app: FastAPI,
+) -> None:
+    client = signed_in(sample_app, sd.USER_COMPANY_OWNER)
+    determination = {"answer": "DEFER", "note": "n"}
+    for response in (
+        client.post(f"{BASE_A}/findings/NO-SUCH-FINDING/determinations", json=determination),
+        client.post(f"{BASE_A}/proposals/NO-SUCH-PROPOSAL/approvals", json=APPROVE),
+        client.post(f"{BASE_A}/proposals/NO-SUCH-PROPOSAL/export"),
+    ):
+        assert_not_available(response)
 
 
 # --- 422 --------------------------------------------------------------------------------------

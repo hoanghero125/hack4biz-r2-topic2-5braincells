@@ -5,25 +5,73 @@ from fastapi import APIRouter, Response
 from mra.api import session
 from mra.api.deps import SESSION_COOKIE, StateDep, UserDep
 from mra.api.errors import ApiError, ErrorCode, error_responses
-from mra.api.schemas import DataSource, DemoUserList, Meta, SessionRequest, SessionUser
+from mra.api.schemas import (
+    Availability,
+    DataSource,
+    DemoUserList,
+    Meta,
+    PartStatus,
+    SessionRequest,
+    SessionUser,
+)
+from mra.core import pipeline
 from mra.core.params import DEFAULT_PARAMS
 
 router = APIRouter(prefix="/api", tags=["session"])
 
 RULES_VERSION = "1"
 
+# What the engine's parts answer from. A part moves to REAL when its reads answer from the run
+# or the store; until then every route of the part answers 501 NOT_AVAILABLE_YET.
+_ENGINE_REAL = frozenset(
+    {"orders", "findings", "proposals", "consents", "audit_events", "root_causes"}
+)
+
+
+def availability(source: DataSource) -> Availability:
+    """Which parts are real, sample or not computed, and whether a write is stored."""
+    if source == DataSource.SAMPLE:
+        return Availability.model_validate(
+            {**{part: PartStatus.SAMPLE for part in _PARTS}, "writes_stored": False}
+        )
+    parts = {
+        part: PartStatus.REAL if part in _ENGINE_REAL else PartStatus.NOT_AVAILABLE
+        for part in _PARTS
+    }
+    return Availability.model_validate({**parts, "writes_stored": True})
+
+
+_PARTS = (
+    "orders",
+    "findings",
+    "proposals",
+    "consents",
+    "audit_events",
+    "overview",
+    "measures",
+    "recommendation",
+    "investigations",
+    "bank_summary",
+    "root_causes",
+)
+
 
 @router.get("/meta", response_model=Meta)
 def get_meta(state: StateDep) -> Meta:
     return Meta(
+        availability=availability(state.source),
         data_source=state.source,
         ai_available=False,
         model=None,
         prompt_version="none",
-        rules_version=RULES_VERSION,
-        run_id="engine" if state.source == DataSource.ENGINE else "sample",
+        rules_version=RULES_VERSION if state.dataset is None else pipeline.RULES_VERSION,
+        run_id=(
+            "sample"
+            if state.dataset is None
+            else pipeline.run_identity(state.dataset.manifest_digest, DEFAULT_PARAMS)
+        ),
         cutoff_date=DEFAULT_PARAMS.cutoff_date.value,
-        data_checksum=None,
+        data_checksum=None if state.dataset is None else state.dataset.manifest_digest,
         commit=None,
     )
 

@@ -12,6 +12,7 @@ from types import TracebackType
 from typing import Self
 
 from mra.workflow.audit import Row, check_chain, query_rows
+from mra.workflow.audit import event_of_row as _event
 from mra.workflow.db import (
     MAX_JSON_DEPTH,
     MAX_JSON_INT,
@@ -210,24 +211,6 @@ def _consent(row: Row) -> Consent:
         display_name=str(row["display_name"]),
         text_version=str(row["text_version"]),
         recorded_at=datetime.fromisoformat(row["recorded_at"]),
-    )
-
-
-def _event(row: Row) -> AuditEvent:
-    return AuditEvent(
-        sequence=int(row["sequence"]),
-        occurred_at=datetime.fromisoformat(row["occurred_at"]),
-        actor_kind=ActorKind(row["actor_kind"]),
-        actor_id=str(row["actor_id"]),
-        actor_display_name=str(row["actor_display_name"]),
-        actor_role=None if row["actor_role"] is None else Role(row["actor_role"]),
-        merchant_id=row["merchant_id"],
-        event_type=AuditEventType(row["event_type"]),
-        subject_type=SubjectType(row["subject_type"]),
-        subject_id=str(row["subject_id"]),
-        payload=json.loads(row["payload"]),
-        previous_hash=row["previous_hash"],
-        hash=str(row["hash"]),
     )
 
 
@@ -508,7 +491,26 @@ class WorkflowStore:
     def create_proposal(self, merchant_id: str, new: NewProposal, actor: Actor) -> Proposal:
         """Validate and store a proposal, applying the determination gate."""
         _merchant(merchant_id)
-        proposal_id = uuid.uuid4().hex
+        with self._tx():
+            proposal_id = self._create_in_tx(self._now(), merchant_id, new, actor)
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def create_proposal_unless_live(
+        self,
+        merchant_id: str,
+        new: NewProposal,
+        actor: Actor,
+        *,
+        answer_seen: DeterminationAnswer | None,
+    ) -> Proposal | None:
+        """`create_proposal`, but in the one write transaction it checks first that nothing makes it
+        redundant, and answers None, writing nothing, when something does: the merchant has a
+        proposal that is not superseded for the same findings (or for the same determination
+        subject), or a determination is stored for the subject that is not the one the caller
+        decided with (`answer_seen`, None for none), so a person answered in the meantime."""
+        _merchant(merchant_id)
+        if answer_seen is not None:
+            answer_seen = as_enum(DeterminationAnswer, answer_seen, "answer_seen")
         with self._tx():
             now = self._now()
             self._require_role(
@@ -521,67 +523,94 @@ class WorkflowStore:
                 new.finding_ids[0],
                 (ActorKind.AGENT, ActorKind.SYSTEM),
             )
-            _validate_new(new)
-            snapshot_hash = sha256_hex(canonical_json(new.finding_snapshot))
-            state = ProposalState.PROPOSED
+            for found in self._proposals(merchant_id, finding_id=new.finding_ids[0]):
+                if found.finding_ids == new.finding_ids and found.state is not (
+                    ProposalState.SUPERSEDED
+                ):
+                    return None
             if new.determination_subject is not None:
-                found = self._determination_row(merchant_id, new.determination_subject)
-                if found is None:
-                    if any(_addressed_to_customer(c) for c in new.components):
-                        raise DeterminationRequired("a determination is required first")
-                    state = ProposalState.NEEDS_DETERMINATION
-                elif found["answer"] == DeterminationAnswer.DEFER.value:
-                    raise InvalidState("the matter was deferred")
-            self._conn.execute(
-                "INSERT INTO proposals (proposal_id, merchant_id, state, components,"
-                " action_amount_vnd, changes_books, approvals_required, approval_rule,"
-                " approval_rule_text, finding_snapshot, finding_snapshot_hash, draft_vi, draft_en,"
-                " source, investigation_id, determination_subject, created_at, created_by_id)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    proposal_id,
-                    merchant_id,
-                    state.value,
-                    _components_json(new.components),
-                    new.action_amount_vnd,
-                    int(any(c.changes_books for c in new.components)),
-                    new.approvals_required,
-                    new.approval_rule.value,
-                    new.approval_rule_text,
-                    canonical_json(new.finding_snapshot),
-                    snapshot_hash,
-                    new.draft_vi,
-                    new.draft_en,
-                    new.source.value,
-                    new.investigation_id,
-                    new.determination_subject,
-                    _iso(now),
-                    actor.actor_id,
-                ),
-            )
-            self._conn.executemany(
-                "INSERT INTO proposal_findings (proposal_id, finding_id, position)"
-                " VALUES (?, ?, ?)",
-                [(proposal_id, finding, n) for n, finding in enumerate(new.finding_ids)],
-            )
-            self._insert_event(
-                now,
-                merchant_id,
-                actor,
-                AuditEventType.PROPOSAL_CREATED,
-                SubjectType.PROPOSAL,
-                proposal_id,
-                {
-                    "state": state.value,
-                    "finding_ids": list(new.finding_ids),
-                    "action_amount_vnd": new.action_amount_vnd,
-                    "approvals_required": new.approvals_required,
-                    "finding_snapshot": new.finding_snapshot,
-                    "finding_snapshot_hash": snapshot_hash,
-                    "source": new.source.value,
-                },
-            )
+                if self._has_live_proposal(merchant_id, new.determination_subject):
+                    return None
+                stored = self._determination_row(merchant_id, new.determination_subject)
+                stored_answer = None if stored is None else str(stored["answer"])
+                if stored_answer != (None if answer_seen is None else answer_seen.value):
+                    return None
+            proposal_id = self._create_in_tx(now, merchant_id, new, actor)
         return self.get_proposal(merchant_id, proposal_id)
+
+    def _create_in_tx(self, now: datetime, merchant_id: str, new: NewProposal, actor: Actor) -> str:
+        """The body of `create_proposal`, inside a transaction the caller opened; returns the id."""
+        proposal_id = uuid.uuid4().hex
+        self._require_role(
+            now,
+            merchant_id,
+            actor,
+            DECIDERS,
+            "CREATE",
+            SubjectType.FINDING,
+            new.finding_ids[0],
+            (ActorKind.AGENT, ActorKind.SYSTEM),
+        )
+        _validate_new(new)
+        snapshot_hash = sha256_hex(canonical_json(new.finding_snapshot))
+        state = ProposalState.PROPOSED
+        if new.determination_subject is not None:
+            found = self._determination_row(merchant_id, new.determination_subject)
+            if found is None:
+                if any(_addressed_to_customer(c) for c in new.components):
+                    raise DeterminationRequired("a determination is required first")
+                state = ProposalState.NEEDS_DETERMINATION
+            elif found["answer"] == DeterminationAnswer.DEFER.value:
+                raise InvalidState("the matter was deferred")
+        self._conn.execute(
+            "INSERT INTO proposals (proposal_id, merchant_id, state, components,"
+            " action_amount_vnd, changes_books, approvals_required, approval_rule,"
+            " approval_rule_text, finding_snapshot, finding_snapshot_hash, draft_vi, draft_en,"
+            " source, investigation_id, determination_subject, created_at, created_by_id)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                proposal_id,
+                merchant_id,
+                state.value,
+                _components_json(new.components),
+                new.action_amount_vnd,
+                int(any(c.changes_books for c in new.components)),
+                new.approvals_required,
+                new.approval_rule.value,
+                new.approval_rule_text,
+                canonical_json(new.finding_snapshot),
+                snapshot_hash,
+                new.draft_vi,
+                new.draft_en,
+                new.source.value,
+                new.investigation_id,
+                new.determination_subject,
+                _iso(now),
+                actor.actor_id,
+            ),
+        )
+        self._conn.executemany(
+            "INSERT INTO proposal_findings (proposal_id, finding_id, position) VALUES (?, ?, ?)",
+            [(proposal_id, finding, n) for n, finding in enumerate(new.finding_ids)],
+        )
+        self._insert_event(
+            now,
+            merchant_id,
+            actor,
+            AuditEventType.PROPOSAL_CREATED,
+            SubjectType.PROPOSAL,
+            proposal_id,
+            {
+                "state": state.value,
+                "finding_ids": list(new.finding_ids),
+                "action_amount_vnd": new.action_amount_vnd,
+                "approvals_required": new.approvals_required,
+                "finding_snapshot": new.finding_snapshot,
+                "finding_snapshot_hash": snapshot_hash,
+                "source": new.source.value,
+            },
+        )
+        return proposal_id
 
     def get_proposal(self, merchant_id: str, proposal_id: str) -> Proposal:
         """Return one proposal of this merchant, or raise NotFound."""
@@ -828,62 +857,132 @@ class WorkflowStore:
         answer = as_enum(DeterminationAnswer, answer, "answer")
         check_text("question", question)
         check_text("note", note)
-        determination_id = uuid.uuid4().hex
         with self._tx():
-            now = self._now()
-            self._require_role(
-                now, merchant_id, actor, DETERMINERS, "DETERMINE", SubjectType.FINDING, subject_id
-            )
-            if self._determination_row(merchant_id, subject_id) is not None:
-                raise InvalidState("a determination is already recorded for this subject")
-            assert actor.role is not None  # the role check above admits only roles
-            self._conn.execute(
-                "INSERT INTO determinations (determination_id, merchant_id, subject_id, question,"
-                " answer, note, user_id, display_name, role, recorded_at)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    determination_id,
-                    merchant_id,
-                    subject_id,
-                    question,
-                    answer.value,
-                    note,
-                    actor.actor_id,
-                    actor.display_name,
-                    actor.role.value,
-                    _iso(now),
-                ),
-            )
-            target = (
-                ProposalState.DEFERRED
-                if answer is DeterminationAnswer.DEFER
-                else ProposalState.PROPOSED
-            )
-            waiting = [
-                str(r["proposal_id"])
-                for r in self._all(
-                    "SELECT proposal_id FROM proposals WHERE merchant_id = ?"
-                    " AND determination_subject = ? AND state = ? ORDER BY rowid",
-                    (merchant_id, subject_id, ProposalState.NEEDS_DETERMINATION.value),
-                )
-            ]
-            for waiting_id in waiting:
-                self._set_state(waiting_id, target)
-            self._insert_event(
-                now,
-                merchant_id,
-                actor,
-                AuditEventType.DETERMINATION_RECORDED,
-                SubjectType.FINDING,
-                subject_id,
-                {
-                    "answer": answer.value,
-                    "proposals": [{"proposal_id": p, "new_state": target.value} for p in waiting],
-                },
+            self._determine_in_tx(
+                self._now(), merchant_id, subject_id, question, answer, note, actor
             )
         recorded = self.get_determination(merchant_id, subject_id)
         assert recorded is not None
         return recorded
+
+    def _determine_in_tx(
+        self,
+        now: datetime,
+        merchant_id: str,
+        subject_id: str,
+        question: str,
+        answer: DeterminationAnswer,
+        note: str,
+        actor: Actor,
+    ) -> tuple[str, list[str]]:
+        """The body of `record_determination`, inside a transaction the caller opened; returns the
+        determination id and the ids of the proposals it moved."""
+        determination_id = uuid.uuid4().hex
+        self._require_role(
+            now, merchant_id, actor, DETERMINERS, "DETERMINE", SubjectType.FINDING, subject_id
+        )
+        if self._determination_row(merchant_id, subject_id) is not None:
+            raise InvalidState("a determination is already recorded for this subject")
+        assert actor.role is not None  # the role check above admits only roles
+        self._conn.execute(
+            "INSERT INTO determinations (determination_id, merchant_id, subject_id, question,"
+            " answer, note, user_id, display_name, role, recorded_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                determination_id,
+                merchant_id,
+                subject_id,
+                question,
+                answer.value,
+                note,
+                actor.actor_id,
+                actor.display_name,
+                actor.role.value,
+                _iso(now),
+            ),
+        )
+        target = (
+            ProposalState.DEFERRED
+            if answer is DeterminationAnswer.DEFER
+            else ProposalState.PROPOSED
+        )
+        waiting = [
+            str(r["proposal_id"])
+            for r in self._all(
+                "SELECT proposal_id FROM proposals WHERE merchant_id = ?"
+                " AND determination_subject = ? AND state = ? ORDER BY rowid",
+                (merchant_id, subject_id, ProposalState.NEEDS_DETERMINATION.value),
+            )
+        ]
+        for waiting_id in waiting:
+            self._set_state(waiting_id, target)
+        self._insert_event(
+            now,
+            merchant_id,
+            actor,
+            AuditEventType.DETERMINATION_RECORDED,
+            SubjectType.FINDING,
+            subject_id,
+            {
+                "answer": answer.value,
+                "proposals": [{"proposal_id": p, "new_state": target.value} for p in waiting],
+            },
+        )
+        return determination_id, waiting
+
+    def record_determination_and_propose(
+        self,
+        merchant_id: str,
+        subject_id: str,
+        question: str,
+        answer: DeterminationAnswer,
+        note: str,
+        actor: Actor,
+        new: NewProposal | None,
+        system: Actor,
+    ) -> tuple[Determination, Proposal | None]:
+        """Record the one determination of a subject and, in the same transaction, release the
+        proposals waiting on it or create `new`. Both audit events are written in order: the
+        person's DETERMINATION_RECORDED, then the system's PROPOSAL_CREATED. If any step fails,
+        nothing of either is kept (an ACCESS_DENIED event for a refused role excepted)."""
+        _merchant(merchant_id)
+        check_id("subject_id", subject_id)
+        answer = as_enum(DeterminationAnswer, answer, "answer")
+        check_text("question", question)
+        check_text("note", note)
+        if answer is DeterminationAnswer.ACCEPT_AGENT:
+            raise InvalidInput("ACCEPT_AGENT cannot be the basis of an action")
+        if system.kind is not ActorKind.SYSTEM or system.merchant_id not in (None, merchant_id):
+            raise InvalidInput("the proposal's actor must be a system actor of this merchant")
+        if new is not None and new.determination_subject != subject_id:
+            raise InvalidInput("the proposal is not about the subject answered")
+        if new is not None and answer is DeterminationAnswer.DEFER:
+            raise InvalidInput("a deferral creates no proposal")
+        created_id: str | None = None
+        with self._tx():
+            now = self._now()
+            _, moved = self._determine_in_tx(
+                now, merchant_id, subject_id, question, answer, note, actor
+            )
+            if (
+                new is not None
+                and not moved
+                and not self._has_live_proposal(merchant_id, subject_id)
+            ):
+                created_id = self._create_in_tx(now, merchant_id, new, system)
+        determination = self.get_determination(merchant_id, subject_id)
+        assert determination is not None
+        shown = created_id if created_id is not None else (moved[0] if moved else None)
+        return determination, None if shown is None else self.get_proposal(merchant_id, shown)
+
+    def _has_live_proposal(self, merchant_id: str, subject_id: str) -> bool:
+        """Whether the merchant has a proposal about the subject that is not superseded."""
+        found = self._conn.execute(
+            "SELECT 1 FROM proposals WHERE merchant_id = ? AND determination_subject = ?"
+            " AND state != ? LIMIT 1",
+            (merchant_id, subject_id, ProposalState.SUPERSEDED.value),
+        ).fetchone()
+        return found is not None
 
     def get_determination(self, merchant_id: str, subject_id: str) -> Determination | None:
         """Return the determination recorded for a subject, if any."""

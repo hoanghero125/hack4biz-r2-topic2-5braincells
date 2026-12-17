@@ -1,10 +1,10 @@
 # Tóm tắt đề xuất giải pháp
 
-Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Cập nhật ngày 15/12/2026: kỹ sư fullstack nhận thêm bộ quy tắc tính toán, việc xây dựng đi theo từng tình huống demo, BRD bắt đầu từ một bản nháp đầy đủ và nhóm khách hàng đã thống nhất có ghi chú nghiên cứu thị trường riêng (ghi chú 11). Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](tien-ve-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm). Engine Phụ lục A đã xây xong; phần còn lại đang được xây dựng.
+Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Cập nhật ngày 15/12/2026: kỹ sư fullstack nhận thêm bộ quy tắc tính toán, việc xây dựng đi theo từng tình huống demo, BRD bắt đầu từ một bản nháp đầy đủ và nhóm khách hàng đã thống nhất có ghi chú nghiên cứu thị trường riêng (ghi chú 11). Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](revia-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm). Engine Phụ lục A đã xây xong; phần còn lại đang được xây dựng.
 
 ## Chúng ta xây dựng gì
 
-Tên tạm của sản phẩm: **Tiền Về** (chưa chốt), dịch vụ đối soát và đảm bảo doanh thu ứng dụng AI dành cho doanh nghiệp bán lẻ đa kênh quy mô nhỏ và vừa (SME). Một sản phẩm web có AI agent. Với từng đơn hàng, sản phẩm tính số tiền người bán lẽ ra phải nhận và ngày tiền phải về, so với số thực nhận, rồi xếp mỗi chênh lệch vào một trong bốn loại:
+Tên sản phẩm: **REVIA** (Revenue Intelligence Assistant, chốt ngày 17/12/2026), dịch vụ đối soát và đảm bảo doanh thu ứng dụng AI dành cho doanh nghiệp bán lẻ đa kênh quy mô nhỏ và vừa (SME). Một sản phẩm web có AI agent. Với từng đơn hàng, sản phẩm tính số tiền người bán lẽ ra phải nhận và ngày tiền phải về, so với số thực nhận, rồi xếp mỗi chênh lệch vào một trong bốn loại:
 
 | Loại | Nghĩa là | Việc cần làm |
 |---|---|---|
@@ -132,7 +132,7 @@ Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở 
 
 | # | Việc | Ai |
 |---|---|---|
-| 1 | Đọc đề xuất này; ý tưởng sản phẩm đã được nhóm thống nhất ngày 14/12; tên sản phẩm và cách triển khai từng phần chưa chốt | Cả nhóm |
+| 1 | Đọc đề xuất này; ý tưởng sản phẩm đã được nhóm thống nhất ngày 14/12; cách triển khai từng phần chưa chốt | Cả nhóm |
 | 2 | Merge hai pull request và thêm thành viên vào repo | Kỹ sư fullstack (chủ repo) |
 | 3 | Kết nối Space với repo GitHub (đã xong ngày 14/12) | Kỹ sư fullstack |
 | 4 | API key Anthropic với khoảng 150 USD (đã có từ 14/12) | Kỹ sư fullstack |

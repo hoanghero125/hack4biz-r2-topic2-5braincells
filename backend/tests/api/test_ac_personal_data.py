@@ -42,10 +42,31 @@ def is_personal_key(key: str) -> bool:
     return lowered in FORBIDDEN_KEYS or any(part in lowered for part in FORBIDDEN_PARTS)
 
 
+# The reason a signed-in person typed when deciding is shown with that decision (and only there).
+APPROVAL_NOTE = "ApprovalRecord.note"
+
+
+def personal_keys_of(node: Json) -> set[str]:
+    """The personal keys of a response, the note of an approval record excepted."""
+    found: set[str] = set()
+    if isinstance(node, dict):
+        is_approval = {"userId", "decision", "decidedAt"} <= set(node)
+        for key, value in node.items():
+            if is_personal_key(key) and not (is_approval and key == "note"):
+                found.add(key)
+            if key != "payload":
+                found |= personal_keys_of(value)
+    elif isinstance(node, list):
+        for element in node:
+            found |= personal_keys_of(element)
+    return found
+
+
 def test_ac10_no_response_key_names_personal_data(sample_app: FastAPI) -> None:
     keys = {key for _, body in sample_responses(sample_app) for key, _ in items(body)}
     assert len(keys) > 100
-    assert sorted(k for k in keys if is_personal_key(k)) == []
+    found = {k for _, body in sample_responses(sample_app) for k in personal_keys_of(body)}
+    assert sorted(found) == []
 
 
 def test_ac10_no_model_has_a_personal_field() -> None:
@@ -57,13 +78,16 @@ def test_ac10_no_model_has_a_personal_field() -> None:
         for prop in schema.get("properties", {})
     }
     assert len(properties) > 100
-    assert sorted(p for p in properties if is_personal_key(p.split(".", 1)[1])) == []
+    personal = {p for p in properties if is_personal_key(p.split(".", 1)[1])}
+    assert sorted(personal - {APPROVAL_NOTE}) == []
 
 
 def test_ac10_response_models_do_not_echo_a_submitted_note() -> None:
     schemas = create_app(None).openapi()["components"]["schemas"]
-    for name in ("DeterminationResult", "ApprovalResult", "ApprovalRecord"):
+    for name in ("DeterminationResult", "ApprovalResult"):
         assert "note" not in schemas[name].get("properties", {}), name
+    # the one place a note is shown: the reason given with an approval decision
+    assert "note" in schemas["ApprovalRecord"].get("properties", {})
 
 
 def test_ac10_no_response_value_looks_like_an_email_or_a_phone_number(

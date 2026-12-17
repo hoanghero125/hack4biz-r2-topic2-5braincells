@@ -5,10 +5,11 @@ comes from the data package. Nothing is stored; the routes read this content and
 """
 
 import hashlib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
+from mra.api.engine import name_users
 from mra.api.schemas import (
     ActionComponent,
     ActorKind,
@@ -115,37 +116,14 @@ def digest(*parts: str) -> str:
 
 # --- Users -------------------------------------------------------------------------------------
 
-SAMPLE_USERS: tuple[DemoUser, ...] = (
-    DemoUser(
-        user_id=USER_COMPANY_OWNER,
-        display_name="Owner, Demo Shop A",
-        role=UserRole.MERCHANT_OWNER,
-        merchant_id=MERCHANT_COMPANY,
-    ),
-    DemoUser(
-        user_id=USER_COMPANY_ACCOUNTANT,
-        display_name="Accountant, Demo Shop A",
-        role=UserRole.MERCHANT_ACCOUNTANT,
-        merchant_id=MERCHANT_COMPANY,
-    ),
-    DemoUser(
-        user_id=USER_HOUSEHOLD_OWNER,
-        display_name="Owner, Demo Shop B",
-        role=UserRole.MERCHANT_OWNER,
-        merchant_id=MERCHANT_HOUSEHOLD,
-    ),
-    DemoUser(
-        user_id=USER_HOUSEHOLD_SECOND_APPROVER,
-        display_name="Second approver, Demo Shop B",
-        role=UserRole.SECOND_APPROVER,
-        merchant_id=MERCHANT_HOUSEHOLD,
-    ),
-    DemoUser(
-        user_id=USER_BANK_STAFF,
-        display_name="Bank advisor, Demo Bank",
-        role=UserRole.BANK_STAFF,
-        merchant_id=None,
-    ),
+SAMPLE_USERS: tuple[DemoUser, ...] = name_users(
+    [
+        (USER_COMPANY_OWNER, UserRole.MERCHANT_OWNER, MERCHANT_COMPANY),
+        (USER_COMPANY_ACCOUNTANT, UserRole.MERCHANT_ACCOUNTANT, MERCHANT_COMPANY),
+        (USER_HOUSEHOLD_OWNER, UserRole.MERCHANT_OWNER, MERCHANT_HOUSEHOLD),
+        (USER_HOUSEHOLD_SECOND_APPROVER, UserRole.SECOND_APPROVER, MERCHANT_HOUSEHOLD),
+        (USER_BANK_STAFF, UserRole.BANK_STAFF, None),
+    ]
 )
 _NAMES = {u.user_id: u.display_name for u in SAMPLE_USERS}
 
@@ -186,32 +164,6 @@ class SampleMerchant:
 
     def totals(self) -> OverviewTotals:
         return OverviewTotals.model_validate(self.overview, from_attributes=True)
-
-    def with_merchant(self, merchant_id: str) -> "SampleMerchant":
-        """The same content under another merchant id."""
-        return replace(
-            self,
-            ref=self.ref.model_copy(update={"merchant_id": merchant_id}),
-            overview=self.overview.model_copy(update={"merchant_id": merchant_id}),
-            audit_events=tuple(
-                e.model_copy(update={"merchant_id": merchant_id}) for e in self.audit_events
-            ),
-            consents=tuple(
-                c.model_copy(update={"merchant_id": merchant_id}) for c in self.consents
-            ),
-            measures=tuple(
-                s.model_copy(update={"merchant_id": merchant_id}) for s in self.measures
-            ),
-            recommendation=self.recommendation.model_copy(update={"merchant_id": merchant_id}),
-        )
-
-    def without_consent(self) -> "SampleMerchant":
-        """The same content for a merchant that has not granted anything."""
-        return replace(
-            self,
-            ref=self.ref.model_copy(update={"shared_with_bank": False}),
-            consents=tuple(_not_asked(c.merchant_id, c.purpose) for c in self.consents),
-        )
 
 
 def _not_asked(merchant_id: str, purpose: ConsentPurpose) -> Consent:
@@ -407,6 +359,7 @@ def _finding(
         proposal_id=None
         if proposal_number is None
         else f"DEMO-PROPOSAL-{merchant}-{proposal_number:02d}",
+        needs_person=state == FindingState.AWAITING_DETERMINATION,
     )
 
 
@@ -1383,10 +1336,6 @@ SAMPLE_MERCHANTS: dict[str, SampleMerchant] = {
     MERCHANT_COMPANY: _company(),
     MERCHANT_HOUSEHOLD: _household(),
 }
-
-# What the routes beyond the orders answer for a merchant of the data package: the first sample
-# merchant's content, with no consent given.
-ENGINE_TEMPLATE: SampleMerchant = SAMPLE_MERCHANTS[MERCHANT_COMPANY].without_consent()
 
 
 # --- Reference -----------------------------------------------------------------------------------

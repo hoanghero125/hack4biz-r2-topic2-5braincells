@@ -1,7 +1,7 @@
 import type { ErrorCode, Role } from '../../api/types'
 
 export const common = {
-  appName: 'Tiền Về',
+  appName: 'REVIA',
   retry: 'Thử lại',
   emptyValue: '–',
   language: {
@@ -23,7 +23,7 @@ export const common = {
     NOT_SIGNED_IN: 'Bạn chưa đăng nhập. Vui lòng chọn một người dùng để tiếp tục.',
     FORBIDDEN_MERCHANT: 'Bạn không có quyền mở dữ liệu của doanh nghiệp này.',
     CONSENT_REQUIRED: 'Doanh nghiệp chưa đồng ý chia sẻ dữ liệu này.',
-    NOT_AN_APPROVER: 'Bạn không có quyền phê duyệt.',
+    ROLE_NOT_ALLOWED: 'Vai trò của bạn không được thực hiện thao tác này. Vui lòng nhờ chủ doanh nghiệp.',
     NOT_FOUND: 'Không tìm thấy dữ liệu được yêu cầu.',
     METHOD_NOT_ALLOWED: 'Thao tác này không được hỗ trợ.',
     INVALID_STATE: 'Thao tác này không còn phù hợp với trạng thái hiện tại.',
@@ -31,8 +31,8 @@ export const common = {
     ALREADY_DECIDED: 'Đề xuất này đã được quyết định.',
     STALE_FINDING: 'Kết quả đã thay đổi. Vui lòng tải lại.',
     DETERMINATION_REQUIRED: 'Cần ghi nhận kết luận trước khi tiếp tục.',
-    INVESTIGATION_IN_PROGRESS: 'Cuộc điều tra đang chạy. Vui lòng chờ.',
     VALIDATION_ERROR: 'Yêu cầu không hợp lệ. Vui lòng kiểm tra lại các lựa chọn.',
     INTERNAL: 'Hệ thống gặp lỗi. Vui lòng thử lại sau.',
+    NOT_AVAILABLE_YET: 'Phần này chưa có trong phiên bản hiện tại. Các phần khác vẫn dùng được bình thường.',
   } satisfies Record<ErrorCode, string>,
 }

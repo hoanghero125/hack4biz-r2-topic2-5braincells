@@ -50,6 +50,7 @@ describe('API AC-1 generated types: the tool and the scripts', () => {
 })
 
 describe('API AC-1 the committed types are what the contract generates', () => {
+  // Slow because it starts the generator as a child process: 0.6 s alone, over 2 s when the machine is busy.
   it('API AC-1 running the generator on docs/api/openapi.json gives exactly the committed src/api/schema.ts', () => {
     const committedPath = join(FRONTEND, 'src', 'api', 'schema.ts')
     expect(existsSync(committedPath), 'frontend/src/api/schema.ts is committed').toBe(true)
@@ -71,7 +72,7 @@ describe('API AC-1 the committed types are what the contract generates', () => {
       rmSync(join(dir, 'schema.ts'), { force: true })
       rmSync(dir, { recursive: true, force: true })
     }
-  })
+  }, 65_000)
 
   it('API AC-1 the committed types describe the orders route with the contract\'s sort values', () => {
     const text = read(join(FRONTEND, 'src', 'api', 'schema.ts'))

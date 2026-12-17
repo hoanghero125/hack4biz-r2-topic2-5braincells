@@ -192,7 +192,7 @@ def sample_responses(app: FastAPI) -> list[tuple[str, Json]]:
         for group in ("CHANNEL", "PROVIDER"):
             take("measures", client.get(f"{base}/measures", params={"groupBy": group}))
         take("recommendation", client.get(f"{base}/recommendation"))
-        take("regenerate", client.post(f"{base}/recommendation/regenerate"))
+        # sample mode stores nothing, so its writes are refused and carry no data to walk
         take("consents", client.get(f"{base}/consents"))
         take("audit-events", client.get(f"{base}/audit-events", params={"pageSize": 100}))
         take("root-causes", client.get("/api/reference/root-causes"))
@@ -209,9 +209,6 @@ def sample_responses(app: FastAPI) -> list[tuple[str, Json]]:
         take("findings", client.get(f"{base}/findings", params={"pageSize": 100}))
         for proposal in all_pages(client, f"{base}/proposals"):
             take("proposal", client.get(f"{base}/proposals/{proposal['proposalId']}"))
-            exported = client.post(f"{base}/proposals/{proposal['proposalId']}/export")
-            if exported.status_code == 200:
-                found.append(("export", exported.json()))
     bank = signed_in(app, bank_user["userId"])
     for merchant_id in {u["merchantId"] for u in users if u["merchantId"] is not None}:
         response = bank.get(f"/api/bank/merchants/{merchant_id}/summary")

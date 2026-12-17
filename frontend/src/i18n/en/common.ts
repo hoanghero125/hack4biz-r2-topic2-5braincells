@@ -1,7 +1,7 @@
 import type { common as vi } from '../vi/common'
 
 export const common: typeof vi = {
-  appName: 'Tiền Về',
+  appName: 'REVIA',
   retry: 'Try again',
   emptyValue: '–',
   language: {
@@ -23,7 +23,7 @@ export const common: typeof vi = {
     NOT_SIGNED_IN: 'You are not signed in. Choose a user to continue.',
     FORBIDDEN_MERCHANT: 'You do not have access to this business.',
     CONSENT_REQUIRED: 'The business has not agreed to share this data.',
-    NOT_AN_APPROVER: 'You are not allowed to approve.',
+    ROLE_NOT_ALLOWED: 'Your role does not allow this action. Please ask the business owner.',
     NOT_FOUND: 'The requested data was not found.',
     METHOD_NOT_ALLOWED: 'This action is not supported.',
     INVALID_STATE: 'This action no longer fits the current state.',
@@ -31,8 +31,8 @@ export const common: typeof vi = {
     ALREADY_DECIDED: 'This proposal has already been decided.',
     STALE_FINDING: 'The result has changed. Please reload.',
     DETERMINATION_REQUIRED: 'A determination must be recorded before continuing.',
-    INVESTIGATION_IN_PROGRESS: 'The investigation is running. Please wait.',
     VALIDATION_ERROR: 'The request is not valid. Please check your selections.',
     INTERNAL: 'Something went wrong on our side. Please try again later.',
+    NOT_AVAILABLE_YET: 'This part is not available in this version yet. The other parts work as usual.',
   },
 }

@@ -1370,7 +1370,7 @@ def six_texts_judged(shapes: list[str]) -> tuple[float, CheckReport]:
 
 
 def test_ac100_six_longest_texts_of_the_worst_allowed_shapes_take_under_two_seconds() -> None:
-    n = DEFAULT_AGENT_PARAMS.text_max_length.value
+    n = DEFAULT_AGENT_PARAMS.agent_text_max_length.value
     shapes = [
         "a" * n,
         "a@" * (n // 2),
@@ -1386,7 +1386,7 @@ def test_ac100_six_longest_texts_of_the_worst_allowed_shapes_take_under_two_seco
 
 
 def test_ac100_six_longest_texts_of_a_character_that_folds_into_many_are_refused_in_time() -> None:
-    n = DEFAULT_AGENT_PARAMS.text_max_length.value
+    n = DEFAULT_AGENT_PARAMS.agent_text_max_length.value
     elapsed, report = six_texts_judged(["\u321d" * n] * 6)
     assert report.outcomes[Rule.C8] is FIRED
     assert report.disposition is Disposition.REJECT

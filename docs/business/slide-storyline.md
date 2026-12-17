@@ -15,7 +15,7 @@ Every figure has its source. "Proposal" is `docs/proposal/proposal.md`, "BRD" is
 7. The architecture keeps each merchant's data apart, masks buyer data before any model sees it, and still runs when the model does not.
 8. For VPBank, the product is a way to win merchants: it shows what each channel really costs and recommends VPBank only where its published fees support it.
 9. In the base case the bank earns VND 24.3bn over three years against VND 18.0bn of cost, an NPV of VND 3.8bn, and the low case loses money.
-10. In the base case, merchants gain about nine times what the bank earns, so the product makes sense as a free service that brings collections to the bank.
+10. In the base case, merchants gain about seven times what the bank earns, after the QR fee they pay, so the product makes sense as a free service that brings collections to the bank.
 
 ## Slide 1
 
@@ -148,10 +148,10 @@ Title: In the base case the bank earns VND 24.3bn over three years against VND 1
 | Supporting point | Figure | Source |
 |---|---|---|
 | The case's defaults are used unchanged: 3 years after go-live, 12% a year, 1,760 hours per FTE, adoption of 20%, 50% and 80%, 6 hours a week today | no default changed | Case Appendix B; BRD §5.3; Model, Assumptions |
-| What it costs, low, base and high: CapEx once, fixed OpEx a year, variable cost over three years, and the total over three years | CapEx VND 3.0bn, 3.0bn, 3.5bn; fixed OpEx VND 2.4bn, 3.0bn, 4.0bn a year; variable cost VND 1.875bn, 6.0bn, 11.25bn; total VND 12.075bn, 18.0bn, 26.75bn | Proposal §12; Model, Summary |
-| The base variable cost of VND 200,000 per merchant a year is split, not increased: AI model usage and the rest for onboarding and support. Every other input is labelled an assumption; the reasons for most values are still to be given by the team | VND 54,000 and VND 146,000 | Proposal §12; Model, OpEx and Assumptions |
+| What it costs, low, base and high: CapEx once, fixed OpEx a year, variable cost over three years, and the total over three years | CapEx VND 3.0bn, 3.0bn, 3.5bn; fixed OpEx VND 2.4bn, 3.0bn, 4.0bn a year; variable cost VND 1.875bn, 6.0bn, 18.975bn; total VND 12.075bn, 18.0bn, 34.475bn | Proposal §12; Model, Summary |
+| The base variable cost of VND 200,000 per merchant a year is split, not increased: AI model usage and the rest for onboarding and support. Every other input is labelled an assumption, with its reason on the Assumptions sheet; the high case keeps the base support rather than claim an economy of scale | VND 54,000 and VND 146,000; high VND 107,000 and VND 146,000 of VND 253,000 | Proposal §12; Model, OpEx and Assumptions |
 | Bank income over three years from QR fees and balances, and the additional deposits behind it. QR fees are 44% of the base income, and the model leaves out VPBank's 2026 "Zero Fee" programme for merchants registering for QR Payment | income VND 1.8bn, 24.3bn, 148.5bn; deposits in year 3 VND 20bn, 240bn, 1,200bn; QR fees VND 10.8bn of the base 24.3bn | Proposal §12; Model, Summary; BRD §7.3, M21 (N31) |
-| Return for the bank, low, base and high | ROI −85%, +35%, +455%; NPV −VND 8.8bn, +3.8bn, +91.8bn | Proposal §12; Model, Summary |
+| Return for the bank, low, base and high | ROI −85%, +35%, +331%; NPV −VND 8.8bn, +3.8bn, +85.9bn | Proposal §12; Model, Summary |
 
 Visual: no chart exists yet; make it from the Summary sheet of `financial-model.xlsx`. It must show cost and bank income over three years for the low, base and high scenarios side by side, with the NPV of each scenario written on it.
 
@@ -159,13 +159,13 @@ What a judge should remember: the case uses the organisers' defaults, and it sho
 
 ## Slide 10
 
-Title: In the base case, merchants gain about nine times what the bank earns, so the product makes sense as a free service that brings collections to the bank.
+Title: In the base case, merchants gain about seven times what the bank earns, after the QR fee they pay, so the product makes sense as a free service that brings collections to the bank.
 
 | Supporting point | Figure | Source |
 |---|---|---|
-| Value to merchants over three years, from hours saved and revenue recovered, low, base and high | VND 32bn; 221bn; 1,017bn | Proposal §12; Model, Summary |
-| Hours saved per merchant a year, and in year 3 as full-time staff | 156, 218, 250 hours; 355, 1,985, 5,673 FTEs | Proposal §12; Model, Summary |
-| In the base case the value to merchants is about nine times the bank's income, before the QR fee merchants pay on moved collections, and the fees they stop paying elsewhere; neither is in the model | 9.1 times in the base case; 17.8 in the low, 6.9 in the high | Proposal §12; Model, Cash flow and metrics |
+| Value to merchants over three years, from hours saved and revenue recovered, less the QR fee they pay on moved collections, low, base and high | VND 26bn; 174bn; 782bn (QR fee paid VND 1.35bn; 21.6bn; 162bn) | Proposal §12; Model, Summary |
+| Hours saved per merchant a year, over 44 working weeks (the year behind the case's 1,760 hours per FTE), and in year 3 as full-time staff | 132, 185, 211 hours; 300, 1,680, 4,800 FTEs | Proposal §12; Model, Summary |
+| In the base case the value to merchants is about seven times the bank's income, after the whole QR fee (0.3%, excl. VAT) they pay on moved collections; the fees they would stop paying on their current channels are not added back | 7.15 times in the base case; 14.5 in the low, 5.3 in the high | Proposal §12; Model, Cash flow and metrics |
 | The bank's income counts only QR fees and balances; lower churn, lower cost to serve and lending on verified revenue are not counted | 3 sources of value left out | Proposal §12 |
 | The inputs rest on assumptions, and the BRD says so: the target base is "an assumption about reach, not a measured segment", and the research found no public count of merchants using VPBank's acceptance services; no Vietnamese leakage figure exists; an hour is valued at the minimum wage, a floor | 20,000 merchants in the base case; VND 25,500 an hour | BRD §7.3; BRD §1.8, M24 |
 

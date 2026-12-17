@@ -35,7 +35,7 @@ SCALARS: list[tuple[str, int | str | tuple[tuple[int, int], ...] | tuple[int, in
     ("investigation_id_hex_length", 16, Kind.OURS),
     ("prompt_version_hex_length", 12, Kind.OURS),
     ("result_record_limit", 20, Kind.OURS),
-    ("text_max_length", 4_000, Kind.OURS),
+    ("agent_text_max_length", 4_000, Kind.OURS),
     ("list_max_items", 64, Kind.OURS),
     ("effort", "medium", Kind.OURS),
     # the letters a message may hold beyond ASCII: Latin-1 Supplement from U+00C0, Latin Extended-A,

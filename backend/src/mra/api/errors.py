@@ -11,6 +11,16 @@ from pydantic import JsonValue
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from mra.api.schemas import ApiModel
+from mra.workflow import (
+    AlreadyDecided,
+    DeterminationRequired,
+    InvalidState,
+    NotFound,
+    RoleNotAllowed,
+    SecondApproverMustDiffer,
+    StaleFinding,
+    WorkflowError,
+)
 
 log = logging.getLogger(__name__)
 
@@ -19,7 +29,7 @@ class ErrorCode(StrEnum):
     NOT_SIGNED_IN = "NOT_SIGNED_IN"
     FORBIDDEN_MERCHANT = "FORBIDDEN_MERCHANT"
     CONSENT_REQUIRED = "CONSENT_REQUIRED"
-    NOT_AN_APPROVER = "NOT_AN_APPROVER"
+    ROLE_NOT_ALLOWED = "ROLE_NOT_ALLOWED"
     NOT_FOUND = "NOT_FOUND"
     METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
     INVALID_STATE = "INVALID_STATE"
@@ -27,9 +37,9 @@ class ErrorCode(StrEnum):
     ALREADY_DECIDED = "ALREADY_DECIDED"
     STALE_FINDING = "STALE_FINDING"
     DETERMINATION_REQUIRED = "DETERMINATION_REQUIRED"
-    INVESTIGATION_IN_PROGRESS = "INVESTIGATION_IN_PROGRESS"
     VALIDATION_ERROR = "VALIDATION_ERROR"
     INTERNAL = "INTERNAL"
+    NOT_AVAILABLE_YET = "NOT_AVAILABLE_YET"
 
 
 class ErrorBody(ApiModel):
@@ -78,6 +88,25 @@ def not_found() -> ApiError:
     return ApiError(404, ErrorCode.NOT_FOUND, "Not found.")
 
 
+def invalid_field(field: str, message: str) -> ApiError:
+    """A value that is well formed but does not apply; the value itself is never echoed."""
+    return ApiError(
+        422,
+        ErrorCode.VALIDATION_ERROR,
+        "The request is not valid.",
+        [{"field": field, "message": message}],
+    )
+
+
+def not_available() -> ApiError:
+    """The version does not compute this from the merchant's data (or store this write) yet."""
+    return ApiError(
+        501,
+        ErrorCode.NOT_AVAILABLE_YET,
+        "This version does not compute this from the merchant's data yet.",
+    )
+
+
 def error_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
     """The `responses=` entry of a route: each listed status answers with `ErrorResponse`."""
     return {
@@ -99,6 +128,31 @@ def _body(code: ErrorCode, message: str, details: JsonValue | None = None) -> di
     return ErrorResponse(error=ErrorBody(code=code, message=message, details=details)).model_dump(
         mode="json", by_alias=True
     )
+
+
+# What the store refuses, as the API answers it: one fixed sentence per error, never the store's
+# own text, which can name fields and internal states.
+_STORE_ERRORS: dict[type[WorkflowError], tuple[int, ErrorCode, str]] = {
+    NotFound: (404, ErrorCode.NOT_FOUND, "Not found."),
+    RoleNotAllowed: (403, ErrorCode.ROLE_NOT_ALLOWED, "Your role does not allow this action."),
+    InvalidState: (409, ErrorCode.INVALID_STATE, "The request does not fit the current state."),
+    SecondApproverMustDiffer: (
+        409,
+        ErrorCode.SECOND_APPROVER_MUST_DIFFER,
+        "The second approval must come from someone else.",
+    ),
+    AlreadyDecided: (409, ErrorCode.ALREADY_DECIDED, "This has already been decided."),
+    DeterminationRequired: (
+        409,
+        ErrorCode.DETERMINATION_REQUIRED,
+        "A determination must be recorded first.",
+    ),
+    StaleFinding: (
+        409,
+        ErrorCode.STALE_FINDING,
+        "The finding changed after the proposal was made.",
+    ),
+}
 
 
 def _field(error: Any) -> str:
@@ -148,7 +202,16 @@ def install_handlers(application: FastAPI) -> None:
             status_code=500, content=_body(ErrorCode.INTERNAL, "Something went wrong.")
         )
 
+    async def workflow_error(request: Request, exc: Exception) -> JSONResponse:
+        assert isinstance(exc, WorkflowError)
+        mapped = _STORE_ERRORS.get(type(exc))
+        if mapped is None:
+            return await internal(request, exc)
+        status, code, message = mapped
+        return JSONResponse(status_code=status, content=_body(code, message))
+
     application.add_exception_handler(ApiError, api_error)
+    application.add_exception_handler(WorkflowError, workflow_error)
     application.add_exception_handler(RequestValidationError, validation)
     application.add_exception_handler(StarletteHTTPException, http_error)
     application.add_exception_handler(Exception, internal)

@@ -131,26 +131,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/merchants/{merchantId}/orders/{orderId}/investigations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start Investigation
-         * @description 202 for a new investigation; 200 with the stored one for the same inputs.
-         */
-        post: operations["start_investigation_api_merchants__merchantId__orders__orderId__investigations_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/merchants/{merchantId}/investigations/{investigationId}": {
         parameters: {
             query?: never;
@@ -197,7 +177,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Record Determination */
+        /**
+         * Record Determination
+         * @description Record a person's answer and, in the same transaction, the proposal that results.
+         */
         post: operations["record_determination_api_merchants__merchantId__findings__findingId__determinations_post"];
         delete?: never;
         options?: never;
@@ -250,7 +233,8 @@ export interface paths {
         put?: never;
         /**
          * Decide Proposal
-         * @description 403 NOT_AN_APPROVER for a second approver on a proposal with no first approval.
+         * @description Record one approval or rejection. The finding is compared with what the run says now, so a
+         *     proposal whose finding changed is refused.
          */
         post: operations["decide_proposal_api_merchants__merchantId__proposals__proposalId__approvals_post"];
         delete?: never;
@@ -270,7 +254,8 @@ export interface paths {
         put?: never;
         /**
          * Export Proposal
-         * @description The same pack each time.
+         * @description Hand over an approved proposal as one pack. Nothing is sent; asking again answers the same
+         *     pack.
          */
         post: operations["export_proposal_api_merchants__merchantId__proposals__proposalId__export_post"];
         delete?: never;
@@ -324,7 +309,7 @@ export interface paths {
         put?: never;
         /**
          * Regenerate Recommendation
-         * @description The stored recommendation for the same inputs.
+         * @description No recommendation is computed or stored in this version.
          */
         post: operations["regenerate_recommendation_api_merchants__merchantId__recommendation_regenerate_post"];
         delete?: never;
@@ -340,12 +325,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Consents */
+        /**
+         * List Consents
+         * @description One consent per purpose; in engine mode what the store holds, NOT_ASKED where nothing is.
+         */
         get: operations["list_consents_api_merchants__merchantId__consents_get"];
         put?: never;
         /**
          * Record Consent
-         * @description What the change would produce; nothing is stored.
+         * @description Store the grant or withdrawal; sample mode stores nothing, so it refuses.
          */
         post: operations["record_consent_api_merchants__merchantId__consents_post"];
         delete?: never;
@@ -395,7 +383,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Root Causes */
+        /**
+         * List Root Causes
+         * @description The loaded package's catalogue in ENGINE mode; the sample's own codes otherwise.
+         */
         get: operations["list_root_causes_api_reference_root_causes_get"];
         put?: never;
         post?: never;
@@ -470,10 +461,13 @@ export interface components {
              * Format: date-time
              */
             decidedAt: string;
+            role?: components["schemas"]["UserRole"] | null;
+            /** Note */
+            note?: string | null;
         };
         /**
          * ApprovalRequest
-         * @description A decision and an optional note.
+         * @description A decision and a note; a rejection needs a note with something in it.
          */
         ApprovalRequest: {
             decision: components["schemas"]["ApprovalDecision"];
@@ -495,7 +489,10 @@ export interface components {
         ApprovalRule: "AMOUNT_ABOVE_THRESHOLD" | "CHANGES_BOOKS" | "SINGLE_APPROVAL";
         /** AuditEvent */
         AuditEvent: {
-            /** Sequence */
+            /**
+             * Sequence
+             * @description The event's position in this merchant's own trail, numbered from 1.
+             */
             sequence: number;
             /**
              * Occurredat
@@ -518,9 +515,15 @@ export interface components {
             payload: {
                 [key: string]: components["schemas"]["JsonValue"];
             };
-            /** Previoushash */
+            /**
+             * Previoushash
+             * @description The hash of the previous event in this merchant's own trail; null for the first.
+             */
             previousHash: string | null;
-            /** Hash */
+            /**
+             * Hash
+             * @description The event's hash in this merchant's own trail: made from its own fields, its position and the previous hash.
+             */
             hash: string;
         };
         /** AuditEventPage */
@@ -534,6 +537,25 @@ export interface components {
          * @enum {string}
          */
         AuditEventType: "INVESTIGATION_COMPLETED" | "CHECK_REPORTED" | "AGREEMENT_COMPUTED" | "DETERMINATION_RECORDED" | "PROPOSAL_CREATED" | "APPROVAL_GRANTED" | "APPROVAL_REJECTED" | "PROPOSAL_SUPERSEDED" | "PROPOSAL_EXPORTED" | "CONSENT_GRANTED" | "CONSENT_WITHDRAWN" | "RECOMMENDATION_GENERATED" | "ACCESS_DENIED";
+        /**
+         * Availability
+         * @description What each part of the product answers from, and whether a write is stored.
+         */
+        Availability: {
+            orders: components["schemas"]["PartStatus"];
+            findings: components["schemas"]["PartStatus"];
+            proposals: components["schemas"]["PartStatus"];
+            consents: components["schemas"]["PartStatus"];
+            auditEvents: components["schemas"]["PartStatus"];
+            overview: components["schemas"]["PartStatus"];
+            measures: components["schemas"]["PartStatus"];
+            recommendation: components["schemas"]["PartStatus"];
+            investigations: components["schemas"]["PartStatus"];
+            bankSummary: components["schemas"]["PartStatus"];
+            rootCauses: components["schemas"]["PartStatus"];
+            /** Writesstored */
+            writesStored: boolean;
+        };
         /** BankMerchantSummary */
         BankMerchantSummary: {
             merchant: components["schemas"]["MerchantRef"];
@@ -584,6 +606,22 @@ export interface components {
             passed: boolean;
             /** Message */
             message: string | null;
+        };
+        /**
+         * ComponentDetail
+         * @description One part of an action: what, for whom, how much, and whether it changes the books.
+         */
+        ComponentDetail: {
+            kind: components["schemas"]["ActionComponent"];
+            recipientKind: components["schemas"]["RecipientKind"];
+            /** Recipientref */
+            recipientRef: string | null;
+            /** Ownerteam */
+            ownerTeam: string;
+            /** Amountvnd */
+            amountVnd: number;
+            /** Changesbooks */
+            changesBooks: boolean;
         };
         /**
          * Confidence
@@ -716,10 +754,10 @@ export interface components {
         };
         /**
          * DifferenceType
-         * @description Follows from the order's money position.
+         * @description Follows from the order's money position; NOT_ASSESSED when no rule covers the order.
          * @enum {string}
          */
-        DifferenceType: "DELAY" | "LOSS" | "EXCESS" | "BOOKKEEPING" | "NONE";
+        DifferenceType: "DELAY" | "LOSS" | "EXCESS" | "BOOKKEEPING" | "NONE" | "NOT_ASSESSED";
         /**
          * EntitlementBasis
          * @enum {string}
@@ -736,7 +774,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "NOT_SIGNED_IN" | "FORBIDDEN_MERCHANT" | "CONSENT_REQUIRED" | "NOT_AN_APPROVER" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INVALID_STATE" | "SECOND_APPROVER_MUST_DIFFER" | "ALREADY_DECIDED" | "STALE_FINDING" | "DETERMINATION_REQUIRED" | "INVESTIGATION_IN_PROGRESS" | "VALIDATION_ERROR" | "INTERNAL";
+        ErrorCode: "NOT_SIGNED_IN" | "FORBIDDEN_MERCHANT" | "CONSENT_REQUIRED" | "ROLE_NOT_ALLOWED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INVALID_STATE" | "SECOND_APPROVER_MUST_DIFFER" | "ALREADY_DECIDED" | "STALE_FINDING" | "DETERMINATION_REQUIRED" | "VALIDATION_ERROR" | "INTERNAL" | "NOT_AVAILABLE_YET";
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
@@ -745,7 +783,7 @@ export interface components {
          * EvidenceKind
          * @enum {string}
          */
-        EvidenceKind: "ORDER" | "PAYMENT" | "PAYOUT_LINE" | "PAYOUT" | "BANK_LINE" | "JOURNAL_LINE";
+        EvidenceKind: "ORDER" | "PAYMENT" | "PAYOUT_LINE" | "PAYOUT" | "BANK_LINE" | "JOURNAL_LINE" | "SHIPMENT" | "CONTRACT_ROW" | "BOOK_ROW" | "REFUND" | "CASH_DAY";
         /**
          * EvidenceRecord
          * @description One record of the evidence trail: its kind and id, never its personal fields.
@@ -777,6 +815,26 @@ export interface components {
             /** Evidencerecordids */
             evidenceRecordIds: string[];
             notice: components["schemas"]["BilingualText"];
+            /**
+             * Head
+             * @description `<position>:<hash>` of the export event in this merchant's own trail, as the audit list shows it.
+             */
+            head: string;
+            /** Approvals */
+            approvals: components["schemas"]["ApprovalRecord"][];
+            /** Components */
+            components: components["schemas"]["ComponentDetail"][];
+            /** Actionamountvnd */
+            actionAmountVnd: number;
+            /** Findingids */
+            findingIds: string[];
+            /** Findingsnapshothash */
+            findingSnapshotHash: string;
+            /**
+             * Exportedat
+             * Format: date-time
+             */
+            exportedAt: string;
         };
         /**
          * ExposureBreakdown
@@ -851,6 +909,18 @@ export interface components {
             referenceDates: components["schemas"]["ReferenceDate"][];
             /** Proposalid */
             proposalId: string | null;
+            /** @description The wait's figures when the source gives them; the sample never does. */
+            waiting?: components["schemas"]["Waiting"] | null;
+            /**
+             * Uncovered
+             * @default []
+             */
+            uncovered: components["schemas"]["UncoveredFinding"][];
+            /**
+             * Needsperson
+             * @default false
+             */
+            needsPerson: boolean;
         };
         /** FindingPage */
         FindingPage: {
@@ -905,14 +975,6 @@ export interface components {
             /** Reused */
             reused: boolean;
         };
-        /** InvestigationRequest */
-        InvestigationRequest: {
-            /**
-             * Force
-             * @default false
-             */
-            force: boolean;
-        };
         /** InvestigationResult */
         InvestigationResult: {
             /** Rootcause */
@@ -949,6 +1011,8 @@ export interface components {
             debitVnd: number;
             /** Creditvnd */
             creditVnd: number;
+            /** Orderid */
+            orderId?: string | null;
         };
         JsonValue: unknown;
         /**
@@ -956,7 +1020,7 @@ export interface components {
          * @description A label that must travel with a figure.
          * @enum {string}
          */
-        LabelCode: "ASSUMED_CARD_RAIL" | "PROJECTION" | "REPORTING_CONVENTION";
+        LabelCode: "ASSUMED_CARD_RAIL" | "PROJECTION" | "REPORTING_CONVENTION" | "CONFLICTING_EVIDENCE" | "NOT_YET_ASSESSED" | "CAUSE_PENDING";
         /**
          * MeasureGroupBy
          * @enum {string}
@@ -1059,6 +1123,7 @@ export interface components {
             dataChecksum: string | null;
             /** Commit */
             commit: string | null;
+            availability: components["schemas"]["Availability"];
         };
         /** MoneyPosition */
         MoneyPosition: {
@@ -1072,6 +1137,12 @@ export interface components {
             /** Labels */
             labels: components["schemas"]["LabelCode"][];
         };
+        /**
+         * NoRecheckReason
+         * @description Why a wait has no date to look again.
+         * @enum {string}
+         */
+        NoRecheckReason: "AWAITING_DELIVERY";
         /** OrderDetail */
         OrderDetail: {
             /** Orderid */
@@ -1202,6 +1273,18 @@ export interface components {
          */
         ParameterKind: "BINDING" | "OURS";
         /**
+         * PartStatus
+         * @description What a part of the product answers from.
+         *
+         *     REAL: the part's reads answer from the loaded data package, the run, the action policy or the
+         *     store; each of its write routes stores what it accepts, or answers 501 while it is not built.
+         *     SAMPLE: the reads answer invented sample content and the writes answer 501.
+         *     NOT_AVAILABLE: the content is not computed in this version; its routes answer 501
+         *     NOT_AVAILABLE_YET to a user who passes the access checks.
+         * @enum {string}
+         */
+        PartStatus: "REAL" | "SAMPLE" | "NOT_AVAILABLE";
+        /**
          * Pile
          * @description Orders in one pile and their amount.
          */
@@ -1272,6 +1355,7 @@ export interface components {
              * Format: date-time
              */
             createdAt: string;
+            approvalRuleText?: components["schemas"]["BilingualText"] | null;
         };
         /** ProposalPage */
         ProposalPage: {
@@ -1422,7 +1506,7 @@ export interface components {
          * TieStrength
          * @enum {string}
          */
-        TieStrength: "STRUCTURAL" | "STRUCTURAL_AND_TEXT" | "CONFLICTING";
+        TieStrength: "STRUCTURAL" | "STRUCTURAL_AND_TEXT" | "CONFLICTING" | "NONE";
         /** TokenUsage */
         TokenUsage: {
             /** Inputtokens */
@@ -1433,6 +1517,16 @@ export interface components {
             cacheReadTokens: number;
             /** Cachewritetokens */
             cacheWriteTokens: number;
+        };
+        /**
+         * UncoveredFinding
+         * @description A finding on the order that the order's action does not cover.
+         */
+        UncoveredFinding: {
+            /** Findingid */
+            findingId: string;
+            /** Code */
+            code: string;
         };
         /**
          * UserRole
@@ -1484,6 +1578,17 @@ export interface components {
          * @enum {string}
          */
         VpbankFit: "DIRECT" | "SUBSTITUTE" | "ADJACENT";
+        /**
+         * Waiting
+         * @description What a wait still owes: the amount due, the date to look again, or why there is none.
+         */
+        Waiting: {
+            /** Stillduevnd */
+            stillDueVnd: number;
+            /** Recheckdate */
+            recheckDate: string | null;
+            noRecheckReason: components["schemas"]["NoRecheckReason"] | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -1698,6 +1803,15 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     list_orders_api_merchants__merchantId__orders_get: {
@@ -1818,87 +1932,6 @@ export interface operations {
             };
         };
     };
-    start_investigation_api_merchants__merchantId__orders__orderId__investigations_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orderId: string;
-                merchantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["InvestigationRequest"] | null;
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvestigationRef"];
-                };
-            };
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvestigationRef"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-        };
-    };
     get_investigation_api_merchants__merchantId__investigations__investigationId__get: {
         parameters: {
             query?: never;
@@ -1954,6 +1987,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2083,6 +2125,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2272,6 +2323,15 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     export_proposal_api_merchants__merchantId__proposals__proposalId__export_post: {
@@ -2340,6 +2400,15 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_measures_api_merchants__merchantId__measures_get: {
@@ -2391,6 +2460,15 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_recommendation_api_merchants__merchantId__recommendation_get: {
@@ -2440,6 +2518,15 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     regenerate_recommendation_api_merchants__merchantId__recommendation_regenerate_post: {
@@ -2487,6 +2574,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2589,6 +2685,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2703,6 +2808,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

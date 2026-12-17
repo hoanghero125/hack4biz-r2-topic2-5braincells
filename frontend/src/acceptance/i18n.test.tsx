@@ -228,7 +228,7 @@ describe('AC-5 no hard-coded strings', () => {
     expect(hardCodedStrings('const A = () => <p>{"Hello"}</p>')).toHaveLength(1)
     expect(hardCodedStrings('const A = () => <p>{ok ? "Open" : "Shut"}</p>')).toHaveLength(2)
     expect(hardCodedStrings('const A = () => <button aria-label="Close" />')).toHaveLength(1)
-    expect(hardCodedStrings('const A = () => <img alt={"Logo"} title="Tiền Về" placeholder={`Tìm`} />')).toHaveLength(3)
+    expect(hardCodedStrings('const A = () => <img alt={"Logo"} title="REVIA" placeholder={`Tìm`} />')).toHaveLength(3)
     expect(hardCodedStrings('const A = () => <input placeholder={ok ? "a b" : t.x} />')).toHaveLength(1)
   })
 

@@ -83,6 +83,18 @@ export const orders = {
       label: 'Quy ước báo cáo',
       explanation: 'Khoản chênh lệch của cả ngày được ghi vào một đơn hàng theo quy ước báo cáo của gói dữ liệu, không phải do riêng đơn này gây ra.',
     },
+    CONFLICTING_EVIDENCE: {
+      label: 'Chứng từ mâu thuẫn',
+      explanation: 'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi có người xác nhận khoản tiền thuộc đơn nào.',
+    },
+    NOT_YET_ASSESSED: {
+      label: 'Chưa đánh giá',
+      explanation: 'Quy tắc của phiên bản này chưa áp dụng cho tình huống của đơn hàng này, nên chưa có số chênh lệch.',
+    },
+    CAUSE_PENDING: {
+      label: 'Chưa rõ nguyên nhân',
+      explanation: 'Số tiền của đơn hàng khác với số được hưởng nhưng chưa có nguyên nhân nào khớp với chứng từ. Cần một người xem xét trước khi xử lý.',
+    },
   } satisfies Record<Label, { label: string; explanation: string }>,
   filters: {
     legend: 'Bộ lọc',

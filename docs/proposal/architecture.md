@@ -1,6 +1,6 @@
 # Architecture: AI Merchant Revenue Assurance Agent (MVP)
 
-Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product name is a working name). Updated 15 December 2026: the deterministic engine moves to engineer A, the build goes situation by situation, a refusal code for a role that may not act is added, and a rejection carries a reason. The customer, the user and the plan's dates follow the team's product proposal ([`tien-ve-de-xuat-nhom.md`](tien-ve-de-xuat-nhom.md)).
+Status: the design behind the agreed product idea (idea agreed 14 December 2026; the product is named REVIA, short for Revenue Intelligence Assistant, decided 17 December 2026). Updated 15 December 2026: the deterministic engine moves to engineer A, the build goes situation by situation, a refusal code for a role that may not act is added, and a rejection carries a reason. The customer, the user and the plan's dates follow the team's product proposal ([`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md)).
 Submission deadline: 23:59, 23 December 2026 (Vietnam time).
 
 This is the full design that section 11 of the [solution proposal](proposal.md) summarises. The product decisions (the focus, the role of the AI, the protections, the demonstration situations) are made in the proposal. This document says how the product is put together.
@@ -34,9 +34,9 @@ Counts quoted in this document are the dataset study's figures. Nothing in the s
 | Language (core, agent, API) | Python 3.12 |
 | Money | Python `int`, whole VND, everywhere. Rates are integer basis points. Day statistics are exact rationals. No `float` in the core |
 | API | FastAPI with Pydantic v2 models; OpenAPI generated from the code |
-| Data package | Read from the CSV files with the standard `csv` module into frozen, typed records; checked against `data/_manifest.json` (row counts and MD5) |
+| Data package | Read from the CSV files with the standard `csv` module into frozen, typed records; checked against `data/_manifest.json` (row counts and MD5); the loader also holds every kept cell to a rule by its kind and keeps file names inside the package folder without following links, and refuses the whole package otherwise |
 | Derived results | Recomputed in memory at start-up by pure functions. The dataset study's scripts ([`research/dataset-study/scripts/`](../../research/dataset-study/scripts/)) load the 36,705 rows and classify every order in under a second on the build machine |
-| Stored state | SQLite through the standard `sqlite3` module, one file, for what people and the agent do: investigations, proposals, approvals, determinations, consents, audit events, users |
+| Stored state | SQLite through the standard `sqlite3` module, one file, for what people do: proposals (the system's included), approvals, determinations, consents, audit events, and the agent's investigation, check and agreement events |
 | AI | Anthropic Python SDK, Messages API, a hand-written tool loop; `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones |
 | Front end | React with TypeScript, built by Vite; Tailwind CSS with shadcn/ui components; TanStack Query; React Router; Recharts |
 | Languages on screen | Two typed dictionaries (`vi`, `en`) with the same keys, checked by the compiler; numbers and dates through `Intl` |
@@ -63,7 +63,7 @@ Counts quoted in this document are the dataset study's figures. Nothing in the s
 | pandas or polars for loading | Short join code | A nullable integer column becomes floating point in pandas, which is the one failure this product cannot have. 36,705 rows do not need a dataframe |
 | Reading the package's SQLite copy | SQL joins | Logic would live in SQL strings that are harder to unit-test, and the core needs typed Python records anyway |
 | PostgreSQL | Concurrent writers, richer SQL | Needs a server; Docker is not reliable on the build machine; one demo process writes a few hundred rows |
-| An ORM (SQLAlchemy) | Models and migrations | Eleven small tables with fixed shapes; plain SQL is less code and one less dependency |
+| An ORM (SQLAlchemy) | Models and migrations | Six small tables with fixed shapes; plain SQL is less code and one less dependency |
 | Persisting findings in the database | Queries over findings | Findings are a pure function of the data and the rules. Storing them creates a second copy that can go stale; the audit trail stores a snapshot at the moment a proposal is made instead |
 | i18n library (i18next) | Plural rules, lazy loading | Two languages and a few hundred strings; typed dictionaries give compile-time completeness with no dependency |
 | Makefile or `just` as task runner | Familiar to many | `make` is not present on Windows by default and `just` is an extra install. Node is already required, and npm scripts run the same on every teammate's machine |
@@ -75,10 +75,11 @@ Counts quoted in this document are the dataset study's figures. Nothing in the s
 ```mermaid
 flowchart TB
   api["mra.api<br/>FastAPI routes, DTOs, sign-in, scope dependency"]
-  workflow["mra.workflow<br/>SQLite: proposals, approvals, determinations,<br/>consents, audit, users, stored investigations"]
+  proposals["mra.proposals<br/>from the action policy's decisions to stored proposals"]
+  workflow["mra.workflow<br/>SQLite: proposals, approvals, determinations,<br/>consents, audit"]
   agent["mra.agent<br/>Claude client, prompts, tools, fact registry, investigator,<br/>recommender, deterministic stand-in"]
   guard["mra.guard<br/>checker, agreement, reference renderer"]
-  core["mra.core<br/>records, loader, scope, privacy, calendar, money, params, forecast, match,<br/>bank lines, evidence, classify, sizing, measures, recommend, policy, pipeline"]
+  core["mra.core<br/>records, loader, scope, privacy, calendar, money, params, forecast, match,<br/>bank lines, evidence, classify, sizing, measures, recommend, policy, queue, pipeline"]
   eval["mra.eval<br/>evaluation harness and report"]
   batch["mra.batch<br/>batch run, started by the command mra agent run;<br/>an entry point beside the API"]
   batch --> agent
@@ -86,6 +87,9 @@ flowchart TB
   batch --> workflow
   batch --> core
   api --> workflow
+  api --> proposals
+  proposals --> workflow
+  proposals --> core
   api --> agent
   api --> guard
   api --> core
@@ -101,15 +105,16 @@ flowchart TB
 
 | Package | Responsible for | Must not |
 |---|---|---|
-| `mra.core` | Everything that produces a number, a date, a cause or a measure. Pure functions over one merchant's records. Also the action policy and the journal lines of a proposed book correction | Import any other `mra` package, open a network connection, call a model, or write to disk |
+| `mra.core` | Everything that produces a number, a date, a cause or a measure. Pure functions over one merchant's records. Also the action policy, the journal lines of a proposed book correction and the action queue (`core/queue.py`: the entries, their state, level and rank, BRD R-26) | Import any other `mra` package, open a network connection, call a model, or write to disk |
 | `mra.agent` | Talking to Claude: prompts, tool execution, the loop, returning the investigation and its transcript to its caller, the deterministic stand-in used when no model is available | Import `core.classify`, `core.sizing` or anything holding the core's verdict (enforced by a test, section 9). Compute any figure |
 | `mra.guard` | The deterministic checker between the agent and the user; the agreement computation; rendering of references into formatted values | Call a model, or import from mra.agent anything but the result shape and its types |
 | `mra.workflow` | The only code that writes: state machines for proposals, approvals, determinations and consents; the append-only audit log | Change a finding or a figure |
+| `mra.proposals` | From the action policy's decisions to stored proposals: the plan behind a stored proposal, what a proposal rests on (its snapshot and the snapshot's current hash), and the creation and superseding of a merchant's proposals. Used by the API and by the command `mra proposals create` | Import any `mra` package but `mra.core` and `mra.workflow`; take the data set or a merchant id |
 | `mra.api` | HTTP: validation at the boundary, sign-in, building the merchant scope, mapping to DTOs | Hold business rules |
 | `mra.batch` | Running one case: the agent, the checker, the agreement, at most one re-run on the upper tier and the rules-only stand-in; it returns the case's investigations, check reports and agreement to its caller and stores nothing yet (section 4.5) | Compute a figure, or hand the model loop the verdict |
 | `mra.eval` | Scoring the agent against the core's labels | Be imported by the product |
 
-Two entry points sit on top of these packages: the API, and the batch run, `mra.batch`, which imports agent, guard and core, and the workflow store once it stores cases. The batch run calls the agent, then the checker, and returns the investigations, the check reports and the agreement to its caller; storing them, and the command `mra agent run` that will do it, are a later step (section 4.5). The agent package never imports the workflow store, and the model has no tool that writes (D-36).
+Three entry points sit on top of these packages: the API; the batch run, `mra.batch`, which imports agent, guard and core, and the workflow store once it stores cases; and the command `mra proposals create` in `cli.py`, which runs each merchant and stores its proposals through `mra.proposals` (the loop over merchants is in `cli.py`, not in `mra.proposals`). The batch run calls the agent, then the checker, and returns the investigations, the check reports and the agreement to its caller; storing them, and the command `mra agent run` that will do it, are a later step (section 4.5). The agent package never imports the workflow store, and the model has no tool that writes (D-36).
 
 ### 2.2 Interfaces between modules
 
@@ -180,9 +185,11 @@ def stand_in(scope: MerchantScope, order_id: OrderId, facts: StandInFacts) -> In
 def check(result: InvestigationResult | None, registry: FactRegistry, decision: NoAction | Wait | ProposalPlan, *, scope_record_ids: frozenset[str]) -> CheckReport
 def agreement(result: InvestigationResult, assessment: OrderAssessment) -> Agreement
 
-# workflow/proposals.py
-def create_proposal(finding_ids, investigation_id, actor) -> Proposal
-def decide(proposal_id, user: User, decision: Decision, note: str | None) -> Proposal   # raises InvalidState, SameApprover, NotAnApprover
+# workflow/store.py — methods of WorkflowStore; every call names the merchant and the actor
+def create_proposal(merchant_id: str, new: NewProposal, actor: Actor) -> Proposal
+def decide(merchant_id: str, proposal_id: str, actor: Actor, decision: Decision, note: str | None = None, *, current_snapshot_hash: str | None = None) -> Proposal
+    # raises RoleNotAllowed, InvalidInput, NotFound, InvalidState, SecondApproverMustDiffer, AlreadyDecided, DeterminationRequired, StaleFinding
+def record_determination_and_propose(merchant_id: str, subject_id: str, question: str, answer: DeterminationAnswer, note: str, actor: Actor, new: NewProposal | None, system: Actor) -> tuple[Determination, Proposal | None]
 ```
 
 ### 2.3 Data model: loaded, derived, stored
@@ -206,15 +213,14 @@ def decide(proposal_id, user: User, decision: Decision, note: str | None) -> Pro
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `users`, `user_roles` | user id, display name; (user, merchant or bank, role) | Seeded demo users with invented names |
-| `investigations` | id, merchant, order, input hash, prompt version, model asked, model served, effort, source (`LIVE`, `DETERMINISTIC`), status, result JSON, check report JSON, agreement, token usage | Unique on (order, input hash, prompt version, model, effort): the result cache |
-| `investigation_steps` | investigation, sequence, kind, tool name, input JSON, output JSON | The trace shown on screen; tool output is already masked |
-| `proposals` | id, merchant, state, action components, recipient, owner team, action amount, changes-books flag, required approvals, finding snapshot and its hash, draft (vi, en), source | Linked to one or more findings through `proposal_findings` |
-| `approvals` | proposal, user, decision, note, time | Unique on (proposal, user) |
-| `determinations` | merchant, subject, question, answer, user, note, time | A person's recorded answer where the evidence conflicts or the agent disagrees |
-| `consents` | merchant, purpose, status, user, text version, time | Section 5.4 |
-| `recommendations` | merchant, input hash, result JSON, check report, source | |
+| `proposals` | id, merchant, state, action components (kind, recipient, owner team, amount, changes-books flag), action amount, changes-books flag, required approvals with the rule and its text, finding snapshot and its hash, draft (vi, en), source, investigation id, determination subject, created by and at, exported at | The findings it covers are in `proposal_findings` |
+| `proposal_findings` | proposal, finding id, position | The findings of a proposal in the order given; a row cannot be changed or deleted |
+| `approvals` | proposal, user, display name, role, decision, note, time | Unique on (proposal, user); a row cannot be changed or deleted |
+| `determinations` | merchant, subject, question, answer, user, display name, role, note, time | A person's recorded answer where the evidence conflicts or the agent disagrees; unique on (merchant, subject); a row cannot be changed or deleted |
+| `consents` | merchant, purpose, status, user, display name, role, text version, time | Section 5.4; a row cannot be changed or deleted |
 | `audit_events` | sequence, time, actor, merchant, event type, subject, payload JSON, previous hash, hash | Append-only, section 5.3 |
+
+The store has no table of users. With the data package set, the demo users are generated from it when the API starts (without it they are the sample users): an owner for every merchant, an accountant for a company or a designated second approver for a household business, and one bank staff user. Each merchant user is named by its role and the merchant code (for example `Owner MCH-001`) and the bank user is `Bank staff`, with no trade name and no invented person; where two users would share a name, the user id is added to both.
 
 ### 2.4 Tenant isolation, by construction
 
@@ -222,7 +228,7 @@ One rule carries it: **only the composition root holds the whole dataset; everyt
 
 1. The loader partitions every table by `merchant_id` once. Order lines, which carry no merchant, are partitioned through their order. Reference tables without a merchant (SLA policies, root causes, chart of accounts) are shared; contracts are per merchant.
 2. Every core function takes a scope. There is no function that takes a merchant id and a dataset, so code cannot reach another merchant's rows by passing a different id.
-3. Every row-level route sits under `/api/merchants/{merchantId}/…`. One FastAPI dependency, `get_scope`, checks that the signed-in user may act for that merchant and returns the scope and the merchant's run. Route handlers have no other way to reach data. An order id that is not in the scope is `404`, whether or not it exists elsewhere.
+3. Every row-level route sits under `/api/merchants/{merchantId}/…`. One FastAPI dependency, `get_merchant`, checks that the signed-in user may act for that merchant (any other user, bank staff included, gets `403 FORBIDDEN_MERCHANT`) and returns the merchant's context: the user, the actor the workflow store takes, and the merchant's run. Route handlers have no other way to reach data. An order id that is not in the scope is `404`, whether or not it exists elsewhere.
 4. Agent tools are built per investigation as closures over one scope. No tool has a merchant parameter, so the model cannot name another tenant. The shared, cached part of the prompt (system prompt and tool definitions) contains no merchant data.
 5. Proposals and audit events are stored with their merchant and served only through scoped routes; investigations and their transcripts will be too, once they are stored (section 4.5). Application logs carry identifiers, codes and counts, never record payloads, and pass through the masking filter.
 6. Bank staff are a second kind of principal: they reach a merchant only where that merchant has granted consent (section 5.4). The portfolio over many merchants is cut from the plan.
@@ -254,7 +260,7 @@ flowchart LR
 
 | Stage | Input | Output | What makes it testable |
 |---|---|---|---|
-| 1. Load | Path to the package | `Dataset` | Row counts and MD5 against the manifest; a mini fixture in the same schema runs in CI |
+| 1. Load | Path to the package | `Dataset` | Row counts and MD5 against the manifest; every kept cell held to a rule by its kind (identifiers and codes, references, kept text, integers with a sign only where the meaning allows, flags, ranges); manifest names kept inside the package without following links; the whole package refused otherwise; a mini fixture in the same schema runs in CI |
 | 2. Forecast | Scope, links, parameters | `Forecast` per order | Practice-set gate, 50 of 50 on both columns; calendar edge cases on synthetic timestamps |
 | 3. Match | Scope | `MatchSet` | Counts of joins on the real data (all payouts reach a bank line; payout lines reach a payment); the whitespace and wrong-link cases in the fixture |
 | 4. Classify bank lines | Scope, links | `BankLineClass` per line | Every line gets exactly one class; one credit matches at most one order |
@@ -314,6 +320,11 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 | Payment provider methods (`payment_provider_methods`) | `CARD`, `EWALLET`, `QR_GATEWAY`, `VIETQR`, `TRANSFER` | Ours | Data dictionary method codes paid through a payment provider, the only holder to which section 5.5 ties the legal complaint clock; a method outside the three groups is not known to be a payment provider |
 | Legal clock citation (`legal_clock_citation`) | "Circular 15/2024/TT-NHNN, Article 6", with a Vietnamese text | Binding | Section 5.5: the citation of the legal complaint clock, as a text per language |
 | Identifier length limit (`identifier_max_length`) | 64 characters | Ours | An identifier or code that reaches a text is one short token; the longest identifier of the data package is far below this, so a longer one is refused |
+| Text length limit (`text_max_length`) | 256 characters | Ours | The longest text the loader keeps in the data package is 156 characters; one value stays short in a response or a prompt, so a longer one is refused |
+| Integer digits limit (`integer_max_digits`) | 15 digits | Ours | The largest value in the data package has 9 digits; below 10^15 every amount is exact as a JSON number in a browser, so a longer one is refused |
+| Business days limit (`business_days_max`) | 30 business days | Ours | The longest SLA in the data package is 7 business days; 30 is six weeks, past any payout term, and bounds the walk over the calendar |
+| Basis points limit (`basis_points_max`) | 10,000 basis points | Ours | 100 percent: a rate in basis points cannot be more than the whole amount |
+| File size limit (`package_file_max_bytes`) | 67,108,864 bytes (64 MiB) | Ours | The largest file in the data package is 1,564,527 bytes; 64 MiB bounds the memory one file can take |
 | Ledger accounts (`ledger_accounts`) | 111 cash, 112 bank, 131 receivable, 138 other receivable, 3331 output VAT, 3387 unclassified excess, 511 revenue, 642 payment fee, 6422 commission, 811 withholding | Ours | The package's chart of accounts and the columns of the sub-ledger in the data dictionary: (name, account code) pairs; no account is checked against a scope's chart |
 
 ### 3.3 Match
@@ -705,7 +716,7 @@ Sign-in is simulated: the user picks a seeded demo user, and the README says so.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> NEEDS_DETERMINATION: disagreement or conflicting evidence
+  [*] --> NEEDS_DETERMINATION: a plan sent to a person that the answer does not change, with no component addressed to a customer
   [*] --> PROPOSED: checker passed and rules and AI agree, or rules only
   NEEDS_DETERMINATION --> PROPOSED: a named person records the answer
   NEEDS_DETERMINATION --> DEFERRED: person defers
@@ -722,14 +733,15 @@ stateDiagram-v2
   EXPORTED --> [*]
 ```
 
-- **Any approver may reject, and a rejection carries a reason.** The note is required on reject; the workflow store enforces both. A signed-in user whose role may not perform an action (for example granting consent or recording a determination) is refused with `ROLE_NOT_ALLOWED`, not `NOT_AN_APPROVER`.
+- **Any approver may reject, and a rejection carries a reason.** The note is required on reject; the workflow store enforces both. A signed-in user whose role may not perform an action (for example granting consent or recording a determination) is refused with `ROLE_NOT_ALLOWED`.
+- **A mis-linked pair has no proposal until a person answers.** Nothing is stored for the pair before the answer, and its finding reads `AWAITING_DETERMINATION`. A link answer (`ACCEPT_GATEWAY_LINK` or `ACCEPT_OMS_LINK`) stores the person's determination and then the system's proposal in one transaction; the proposal is created `PROPOSED`. A deferral stores the determination, creates no proposal and closes the finding. A proposal held in `NEEDS_DETERMINATION` (a plan sent to a person that the answer does not change and that has no component addressed to a customer, such as an order whose cause is pending) is released by `ACCEPT_RULES`, or deferred by `DEFER`; until then an approval answers `409 DETERMINATION_REQUIRED`. A plan sent to a person that has a component addressed to a customer (a refund to the customer or a collection from the customer) is stored nowhere until the person answers; `ACCEPT_RULES` then creates it `PROPOSED`.
 - **Number of approvals** is computed by the core, never by the model: two when the action amount is above VND 1,000,000 or any component changes the books, otherwise one. The action amount is the order's exposure as a positive figure for a claim, `PROVIDE_DOCUMENTS`, `DISPUTE_CHARGEBACK`, `COLLECT_FROM_CUSTOMER` and `INTERNAL_REVIEW` (for a mis-linked pair, the pair's one payable, the same from either order), the amount returned for a refund, the sum of the debits for a book entry or an applied bank credit, the payable for a link correction. Within one finding the amounts of its components are not added: the largest counts, because a refund and the entry that records it are the same money.
 - **Two different named people.** The database refuses a second approval by the same user. A merchant with one user cannot complete a two-approval action; the proposal waits and the screen says a second approver must be named.
 - **One proposal can cover several orders**: the two orders of a mis-linked payment, which are one finding. The approval count is computed on the whole. Gathering many small claims to one provider into one pack is left to the roadmap: the 45 small cases in this data would form 44 groups, so each small claim is shown on its own line.
 - **Every decision says whether a person's answer changes the plan** (`answer_changes_plan`): true for a mis-linked pair that has not been answered, whose plan holds only until then. A decision that needs an answer but is not sent to a person is refused.
 - **A waiting item is not a proposal.** An order whose only open matter is money still due inside its window sits in a watch list and needs no approval. Its re-check date is the day after grace ends; a wait with no end of grace (cash on delivery not yet delivered) has no date, and its note says why. An order inside its window whose primary finding is something else gets a plan for those of its row's default components that do not chase money (as the paragraph under the action policy table in 4.7 states them), with their approvals; when none of its default components is left, it is a wait that names the finding it does not cover and goes to a person.
 - **`EXPORTED` is the end.** The product produces the claim, refund request or journal proposal as a document for a person to act on outside it. No module calls an outside system: the export route returns the pack and records the event, and the screen says "nothing was sent". The simulated connectors are the organisers' data package, read at load.
-- **Retries are safe.** A repeated approval by the same user changes nothing and returns `409`; the unique constraint decides, not a prior read.
+- **Retries are safe.** A repeated approval by the same user changes nothing and returns `409`: on an open proposal the unique constraint decides, and on a decided proposal `ALREADY_DECIDED` comes from a read of the approvals.
 
 ### 5.3 Audit trail
 
@@ -745,7 +757,7 @@ Every event is one row, written in the same transaction as the change it records
 | Payload | The finding snapshot and its hash; the source record ids (table, record, fields) that the finding and the proposal rest on; run id, rules version; for agent events the prompt version, model asked, model served, API message ids, check report; for approvals the amount and the rule that set the number of approvals |
 | Chain | Hash of the previous event and hash of this one |
 
-Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recomputes the chain and prints its head (`<sequence>:<hash>` of the last event); every exported pack carries the head as it stood after its export. Given a head recorded outside the database, `mra audit verify --expect <sequence>:<hash>` detects a change or removal of any event up to that head. Events written after the last recorded head are protected by the triggers only: the chain has no key, so a person with write access to the file can rewrite them undetected. The case page shows the trail for one finding: source records, investigation, checks, determination, proposal, each approval with the person's name.
+Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recomputes the chain and prints its head (`<sequence>:<hash>` of the last event). A merchant's audit list is that merchant's own trail: its events only, numbered from 1 (`sequence`), each with the hash of the one before it (`previousHash`) and a hash of its own, none of which depends on what other merchants wrote; the database's own numbers and hashes are shown to no merchant. Every exported pack carries a head written `<position>:<hash>`: the position and hash of its export event in the merchant's own trail, the two values the merchant's audit list shows for that event. `mra audit verify --merchant <id> --expect <position>:<hash>` checks it against that merchant's trail. Given a head of the whole database recorded outside it, `mra audit verify --expect <sequence>:<hash>` (without `--merchant`) detects a change or removal of any event up to that head. Events written after the last recorded head are protected by the triggers only: the chain has no key, so a person with write access to the file can rewrite them undetected. The case page shows the trail for one finding: source records, investigation, checks, determination, proposal, each approval with the person's name.
 
 ### 5.4 Consent
 
@@ -754,7 +766,7 @@ Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recompute
 | `BANK_ADVISORY` | Merchant owner | Bank staff opening this merchant at all: summary measures, recommendation, the VPBank comparison. Without it the route returns `403 CONSENT_REQUIRED` |
 | `FINANCING_PRECHECK` | Merchant owner | The "verified revenue statement" (period, sales credits verified against payouts, money on the way, open differences) being prepared for a financing conversation. Lending itself is outside the MVP; the gate and the record are in it |
 
-The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. The gate is one function called by the scope dependency, so there is one place to test. Where it appears in the journey: on the recommendation page, the button "Ask VPBank for a quote with my verified figures" opens the consent step.
+The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. In engine mode the gate is one function, `has_active_consent`, called by the bank dependency (`get_bank_merchant`) and the bank list, so there is one place to test (in sample mode the dependency reads the sample merchant's consent flag); `get_merchant` does not check consent. Where it appears in the journey: on the recommendation page, the button "Ask VPBank for a quote with my verified figures" opens the consent step.
 
 ### 5.5 Reference dates
 
@@ -899,41 +911,43 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | Status | Codes |
 |---|---|
 | 401 | `NOT_SIGNED_IN` |
-| 403 | `FORBIDDEN_MERCHANT`, `CONSENT_REQUIRED`, `NOT_AN_APPROVER`, `ROLE_NOT_ALLOWED` |
+| 403 | `FORBIDDEN_MERCHANT`, `CONSENT_REQUIRED`, `ROLE_NOT_ALLOWED` |
 | 404 | `NOT_FOUND` (also for an order of another merchant) |
-| 409 | `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED`, `INVESTIGATION_IN_PROGRESS` |
+| 405 | `METHOD_NOT_ALLOWED` |
+| 409 | `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED` |
 | 422 | `VALIDATION_ERROR` |
 | 500 | `INTERNAL` (no internal detail) |
+| 501 | `NOT_AVAILABLE_YET` |
+
+`ROLE_NOT_ALLOWED` is answered in engine mode when the signed-in user belongs to the merchant but the role may not do what is asked: only the owner and the accountant may record a determination, only the owner may grant or withdraw consent, and only the owner, the accountant and the designated second approver may approve, reject or export. It writes one `ACCESS_DENIED` event. `NOT_AVAILABLE_YET` is answered to a user who has passed the access checks, by a route whose content this version does not compute or whose write it does not store. It is checked after 401, 403 `FORBIDDEN_MERCHANT` or `CONSENT_REQUIRED`, and 422, so a request that is not signed in, not allowed to reach the merchant or not valid is refused with its own code first, and nothing is written. In sample mode every write answers 501 to a user who has passed those checks, whatever the user's role, so `ROLE_NOT_ALLOWED` and its event arise only in engine mode.
 
 ### 8.2 Endpoints
 
 | Method and path | Input | Output | Errors beyond 401 and 403 |
 |---|---|---|---|
-| `GET /api/meta` | | AI availability, model, prompt version, rules version, run id, cut-off date, data checksum, commit | |
+| `GET /api/meta` | | Data source (`SAMPLE` or `ENGINE`), AI availability, model, prompt version, rules version, run id, cut-off date, data checksum, commit, and `availability`: for each part of the product `REAL`, `SAMPLE` or `NOT_AVAILABLE`, with the field `writesStored` inside it, whether a write is stored | |
 | `GET /api/demo-users` | | Seeded users with their roles | |
 | `GET /api/session`, `POST /api/session`, `DELETE /api/session` | `{userId}` | The signed-in user | 404 |
 | `GET /api/merchants` | | Merchants the user may open | |
-| `GET /api/merchants/{merchantId}/overview` | | Earned against received; three piles (matched, on the way, needs action) with counts and amounts; owed and held with their labelled parts; priorities | |
+| `GET /api/merchants/{merchantId}/overview` | | Earned against received; three piles (matched, on the way, needs action) with counts and amounts; owed and held with their labelled parts; priorities | 501 in engine mode |
 | `GET /api/merchants/{merchantId}/orders` | Filters: `differenceType`, `rootCause`, `channel`, `provider`, `isException`; paging | `OrderSummary[]`: contractual net, expected payout date, labels, primary cause, difference type, exposure | 422 |
 | `GET /api/merchants/{merchantId}/orders/{orderId}` | | `OrderDetail`: entitlement breakdown, date steps, records in the evidence trail (masked), all findings, money position, related orders, latest investigation, proposal | 404 |
 | `GET /api/merchants/{merchantId}/findings` | Filters: `state`, `differenceType`, `priority`; paging | The action queue, customer money first, including merchant-level findings | 422 |
-| `POST /api/merchants/{merchantId}/orders/{orderId}/investigations` (leaves the contract when the routes are wired; no screen calls it, D-38) |  | `202` with the investigation id; or `200` with the stored one for the same inputs | 404, 409 `INVESTIGATION_IN_PROGRESS` |
-| `GET /api/merchants/{merchantId}/investigations/{investigationId}` | | Status, steps so far, result, check report, agreement, source, model served, usage | 404 |
-| `POST /api/merchants/{merchantId}/findings/{findingId}/determinations` | `{answer, note}` | The determination; the proposal that results | 404, 409 `INVALID_STATE` |
+| `GET /api/merchants/{merchantId}/investigations/{investigationId}` | | Status, steps so far, result, check report, agreement, source, model served, usage | 404, 501 in engine mode |
+| `POST /api/merchants/{merchantId}/findings/{findingId}/determinations` | `{answer, note}` | The determination, the finding's state after it, and the proposal it creates or releases, if any | 404, 409 `INVALID_STATE`, 422 `VALIDATION_ERROR` (an answer that does not apply to the finding), 501 in sample mode |
 | `GET /api/merchants/{merchantId}/proposals`, `GET …/proposals/{proposalId}` | Filters: `state`, `awaitingMe`; paging | `Proposal`: components, recipient, owner team, amount, approvals required and given, plain explanation, journal lines, draft in both languages with references resolved, reference dates | 404 |
-| `POST /api/merchants/{merchantId}/proposals/{proposalId}/approvals` | `{decision, note?}` with `decision` either `APPROVE` or `REJECT`; the note is required on `REJECT` | `201` approval and the new state | 404, 409 `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED`, 422 `VALIDATION_ERROR` (a rejection without a note) |
-| `POST /api/merchants/{merchantId}/proposals/{proposalId}/export` | | The pack as a document; state `EXPORTED`. Repeating it returns the same pack | 404, 409 `INVALID_STATE` |
-| `GET /api/merchants/{merchantId}/measures` | `groupBy=channel` or `provider` | `MeasureRow[]` and merchant-level credits | 422 |
-| `GET /api/merchants/{merchantId}/recommendation` | | Verdict per channel with evidence, VPBank blocks with statuses, source | |
-| `POST /api/merchants/{merchantId}/recommendation/regenerate` | | `202`; the stored one for the same inputs if present | 409 |
-| `GET /api/merchants/{merchantId}/consents`, `POST …/consents` | `{purpose, decision, textVersion}` with `decision` either `GRANT` or `WITHDRAW` | Consent records | 422 |
-| `GET /api/merchants/{merchantId}/audit-events` | Filters: `subjectType`, `subjectId`; paging | `AuditEvent[]` | |
-| `GET /api/bank/merchants/{merchantId}/summary` | | Bank staff only: one merchant's summary and advice, once that merchant has consented. The portfolio over many merchants is cut from the plan | 403 `CONSENT_REQUIRED`, 404 |
+| `POST /api/merchants/{merchantId}/proposals/{proposalId}/approvals` | `{decision, note?}` with `decision` either `APPROVE` or `REJECT`; the note is required on `REJECT` | `201` approval and the new state | 404, 409 `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED`, 422 `VALIDATION_ERROR` (a rejection without a note), 501 in sample mode |
+| `POST /api/merchants/{merchantId}/proposals/{proposalId}/export` | | The pack as a document: proposal id, state `EXPORTED`, title, draft and notice in both languages, components, action amount, finding ids, snapshot hash, approvals, journal lines, reference dates, evidence record ids, time of export and `head` (`<position>:<hash>` of the export event in the merchant's own trail). Repeating it returns the same pack | 404, 409 `INVALID_STATE`, 501 in sample mode |
+| `GET /api/merchants/{merchantId}/measures` | `groupBy=channel` or `provider` | `MeasureRow[]` and merchant-level credits | 422, 501 in engine mode |
+| `GET /api/merchants/{merchantId}/recommendation` | | Verdict per channel with evidence, VPBank blocks with statuses, source | 501 in engine mode |
+| `POST /api/merchants/{merchantId}/recommendation/regenerate` | | `Recommendation` (`200`); never reached, because the route answers 501 | 501 in both modes |
+| `GET /api/merchants/{merchantId}/consents`, `POST …/consents` | `{purpose, decision, textVersion}` with `decision` either `GRANT` or `WITHDRAW` | Consent records | 422; the `POST` 501 in sample mode |
+| `GET /api/merchants/{merchantId}/audit-events` | Filters: `subjectType`, `subjectId`; paging | `AuditEvent[]` of the merchant's own trail: its events only, `sequence` from 1, each with its `previousHash` and `hash` | |
+| `GET /api/bank/merchants/{merchantId}/summary` | | Bank staff only: one merchant's summary and advice, once that merchant has consented. The portfolio over many merchants is cut from the plan | 403 `CONSENT_REQUIRED`, 404, 501 in engine mode once the merchant has consented |
 | `GET /api/reference/root-causes`, `GET /api/reference/rules` | | The catalogue; the parameter table with sources | |
 | `POST /api/merchants/{merchantId}/questions` (outside the plan; not built) | `{question, locale}` | An answer with references resolved | 422 |
 
-The live re-run from the screen is cut; the investigation tab is to read the stored investigation, which is not stored yet (section 4.5).
-
+The live re-run from the screen is cut; the investigation tab is to read the stored investigation, which is not stored yet (section 4.5). There is no route that starts an investigation. In engine mode `GET /api/meta` says in its `availability` part by part what is real: the orders, findings, proposals, consents, audit events and cause catalogue answer from the engine, the action policy and the store, and the overview, measures, recommendation, investigation read and bank summary answer `501 NOT_AVAILABLE_YET`. In sample mode the routes read invented content, and the five writes (consent, determination, approval, export and regeneration) answer `501 NOT_AVAILABLE_YET` and change nothing, and `GET /api/meta` reports `writesStored` as false.
 ### 8.3 Screens
 
 Principle for every merchant screen: **the plain finding, with its evidence and its accounting entries side by side.** The user is the accountant who reconciles revenue, so accounts, debits and credits, contract rows and record ids are shown directly beside the sentence that states the finding, not behind a click. This is a design decision that follows from the agreed user, to be confirmed by the team (the case lists merchant accountants as preparing claims, research note 01). A journal correction is explained in words and shown as lines together.
@@ -1011,15 +1025,16 @@ The screen with links to these cases is the only place in the product source whe
 │   ├── src/mra/
 │   │   ├── core/                records, loader, scope, privacy, calendar, money, params, forecast, match,
 │   │   │                        bank_lines, tie, evidence, entitlement, clean, classify, sizing, measures, recommend,
-│   │   │                        policy, policy_table, policy_types, policy_draft, policy_journal, pipeline
+│   │   │                        policy, policy_table, policy_types, policy_draft, policy_journal, queue, pipeline
 │   │   ├── agent/               client, tools, registry, investigator, recommender, qa, deterministic
 │   │   │   └── prompts/         investigator.system.md, recommender.system.md, examples/
 │   │   ├── batch/               the batch run, started by `mra agent run`
 │   │   ├── guard/               checker, agreement, render
-│   │   ├── workflow/            store, schema.sql, proposals, approvals, determinations, consents, audit, seed
-│   │   ├── api/                 app, deps, errors, schemas, routes_*.py
+│   │   ├── workflow/            store, db (the schema), types, errors, audit
+│   │   ├── api/                 app, assembly, deps, engine, errors, paging, sample_data, schemas, session, routes_*.py
 │   │   ├── eval/                harness, report
 │   │   ├── reference/           vpbank_terms.csv, vpbank_services.csv
+│   │   ├── proposals.py         the action policy's decisions as stored proposals
 │   │   └── cli.py
 │   └── tests/                   core/, agent/, guard/, workflow/, api/, fixtures/mini/, data_expectations.toml
 ├── frontend/
@@ -1074,7 +1089,7 @@ Sizes: Light is about half a day, Standard one to one and a half days, Full two 
 | 7 | Measures and merchant-level findings | Standard | A | 4 | `core/measures.py` | Section 6 definitions reproduce hand-computed fixture answers |
 | 8 | Policy, deterministic drafts, checker | Standard | A (policy, deterministic drafts), B (checker) | 4 | `core/policy.py`, `agent/deterministic.py`, `guard/` | T12 passes; every exception has a deterministic draft that passes the checker |
 | 9 | Case, Actions and Watching screens | Standard | A | 4, 5, 6 | `frontend/src/screens/{case,actions,watching,home}` | The four situations and the pair can be walked in deterministic mode, plain view first |
-| 10 | Approval, determination, consent and history on screen | Standard | A | 6, 9 | Same screens, `routes_workflow.py` | Two-approver flow with two users; determination gate; consent gate; history shows sources and names |
+| 10 | Approval, determination, consent and history on screen | Standard | A | 6, 9 | Same screens, `routes_findings.py`, `routes_proposals.py`, `routes_governance.py` | Two-approver flow with two users; determination gate; consent gate; history shows sources and names |
 | 11 | Agent: tools, registry, loop, prompts, the batch run (`batch/`), the routing rule with one re-run on the upper tier, and the list of the 467 evaluation cases (the exceptions and the 100 chosen controls) that the first full run walks | Full | B | 4, 8 | `agent/`, `batch/` | T14 passes; the five-case live smoke passes on each tier with cache reads above zero; a routine case that fails a check is run again on the upper tier |
 | 12 | Evaluation harness, with the model comparison (two models; the middle model only if time is left) and the routed pass | Standard | B | 11 | `eval/` | Oracle 100%, null fails; a full pass writes the report per tier and per model, with cost per case |
 | 13 | Analyze screens | Standard | A | 7, 5 | `frontend/src/screens/analyze` | Both merchant views show every measure with labels |

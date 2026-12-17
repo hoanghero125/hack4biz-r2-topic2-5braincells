@@ -29,6 +29,20 @@ export const fixtureMeta: Meta = {
   dataChecksum: null,
   commit: null,
   dataSource: 'SAMPLE',
+  availability: {
+    orders: 'SAMPLE',
+    findings: 'SAMPLE',
+    proposals: 'SAMPLE',
+    consents: 'SAMPLE',
+    auditEvents: 'SAMPLE',
+    overview: 'SAMPLE',
+    measures: 'SAMPLE',
+    recommendation: 'SAMPLE',
+    investigations: 'SAMPLE',
+    bankSummary: 'SAMPLE',
+    rootCauses: 'SAMPLE',
+    writesStored: false,
+  },
 }
 
 /** A few causes of the API's own catalogue; every cause an order below carries is in this list. */
