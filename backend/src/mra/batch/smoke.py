@@ -20,7 +20,13 @@ from mra.agent.investigator import investigate
 from mra.agent.schema import COMPUTED_PREFIXES, FINDING_REFERENCES
 from mra.agent.types import FactRegistry, Investigation, StepKind, Tier, Usage
 from mra.batch.case import check_live_run
-from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS, AgentParams, RuleParams
+from mra.core.params import (
+    DEFAULT_AGENT_PARAMS,
+    DEFAULT_PARAMS,
+    MICROCENTS_PER_CENT,
+    AgentParams,
+    RuleParams,
+)
 from mra.core.pipeline import MerchantRun
 from mra.core.policy import decide
 from mra.core.records import MerchantId, OrderId
@@ -59,22 +65,41 @@ class SmokeReport:
     total_cost_usd: Decimal
 
 
-def cost_usd(usage: Usage, model: str, agent_params: AgentParams = DEFAULT_AGENT_PARAMS) -> Decimal:
-    """The cost of `usage` at the prices of `model` in the parameter block. The source gives no
-    cache-write price, so a cache write is priced as input."""
+def _token_cents(usage: Usage, model: str, agent_params: AgentParams) -> int:
+    """`usage` priced at `model`, in cents per `tokens_per_price_unit` tokens (a whole number).
+    The source gives no cache-write price, so a cache write is priced as input."""
     for name, price_in, price_out, price_cache_read in agent_params.model_prices.value:
         if name == model:
-            cents = (
+            return (
                 (usage.input_tokens + usage.cache_creation_input_tokens) * price_in
                 + usage.output_tokens * price_out
                 + usage.cache_read_input_tokens * price_cache_read
             )
-            unit = agent_params.tokens_per_price_unit.value * agent_params.cents_per_dollar.value
-            return Decimal(cents) / Decimal(unit)
     raise ValueError(f"no price is set for the model {model!r}")
 
 
-def _priced_model(investigation: Investigation, agent_params: AgentParams) -> str:
+def cost_usd(usage: Usage, model: str, agent_params: AgentParams = DEFAULT_AGENT_PARAMS) -> Decimal:
+    """The cost of `usage` at the prices of `model` in the parameter block."""
+    cents = _token_cents(usage, model, agent_params)
+    unit = agent_params.tokens_per_price_unit.value * agent_params.cents_per_dollar.value
+    return Decimal(cents) / Decimal(unit)
+
+
+def cost_microcents(
+    usage: Usage, model: str, agent_params: AgentParams = DEFAULT_AGENT_PARAMS
+) -> int:
+    """The same cost in whole micro-cents (a millionth of a US cent), as an int (design 4.5):
+    tokens times cents times micro-cents per cent, over the tokens of a price unit. Whole
+    micro-cents hold the cost exactly while the unit is a divisor of that product, as it is at the
+    million tokens the prices are written for."""
+    return (
+        _token_cents(usage, model, agent_params)
+        * MICROCENTS_PER_CENT
+        // agent_params.tokens_per_price_unit.value
+    )
+
+
+def priced_model(investigation: Investigation, agent_params: AgentParams) -> str:
     """The model that served the run when it has a price, else the one asked for."""
     priced = {row[0] for row in agent_params.model_prices.value}
     served = investigation.model_served
@@ -148,7 +173,7 @@ def run_smoke(
             tool_calls=sum(1 for s in investigation.trace if s.kind is StepKind.TOOL_CALL),
             usage=investigation.usage,
             cost_usd=cost_usd(
-                investigation.usage, _priced_model(investigation, agent_params), agent_params
+                investigation.usage, priced_model(investigation, agent_params), agent_params
             ),
             validated=investigation.result is not None
             and record.check.outcomes[Rule.C1] is not RuleOutcome.FIRED,
@@ -243,7 +268,9 @@ __all__ = [
     "BOTH_TIERS",
     "SmokeReport",
     "TierReport",
+    "cost_microcents",
     "cost_usd",
+    "priced_model",
     "render_header",
     "render_report",
     "render_tier",

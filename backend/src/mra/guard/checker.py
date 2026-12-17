@@ -277,6 +277,11 @@ def _references(result: InvestigationResult, texts: Sequence[_Text]) -> list[tup
     return cited
 
 
+def cited_references(result: InvestigationResult) -> tuple[tuple[str, str], ...]:
+    """Each `(where, reference)` the answer cites, in the order C2 reads them."""
+    return tuple(_references(result, _texts(result)))
+
+
 def unresolved_references(
     result: InvestigationResult, registry: FactRegistry, decision: PolicyDecision
 ) -> tuple[tuple[str, str], ...]:
@@ -570,5 +575,6 @@ __all__ = [
     "Severity",
     "agreement",
     "check",
+    "cited_references",
     "unresolved_references",
 ]

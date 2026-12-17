@@ -291,7 +291,7 @@ References allowed that the model has not seen: `{{finding.exposure_vnd}}`, `{{f
 
 ## 5. System prompt, outline
 
-The file `agent/prompts/investigator.system.md` is the prompt, with part 4 rendered from the loaded catalogue and part 5 from the policy table. Its version is the first twelve characters of the SHA-256 of the text sent and is carried by every investigation. The prompt engineering document is generated from this file, the tool definitions, the output schema and the request parameters, and a test fails when the committed document differs.
+The file `agent/prompts/investigator.system.md` is the prompt, with part 4 rendered from the loaded catalogue and part 5 from the policy table. Its version is the first twelve characters of the SHA-256 of the text sent and is carried by every investigation and stored with every live one. The prompt engineering document is generated from this file, the tool definitions, the output schema and the request parameters, and a test fails when the committed document differs.
 
 | Part | Content |
 |---|---|

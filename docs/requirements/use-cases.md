@@ -706,7 +706,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-08 | BR-12, BR-13, BR-15 | 4 Case, Summary | RTM-12, RTM-15, RTM-33 | In part: finding built and tested; Case screen planned (FS-06) |
 | US-09 | BR-09, BR-32 | 4 Case, What you were owed | RTM-09, RTM-38 | In part: the derivation is built on the Orders panel; the tab is planned (FS-06) |
 | US-10 | BR-17, BR-28 | 4 Case, Evidence | RTM-17, RTM-31 | In part: the API lists each cited record once with its mapped kind and no personal field (`backend/tests/api/test_ac_routes_orders.py`: `test_ac30_mini_every_order_detail_answers_with_mapped_evidence`; `test_ac30_org_the_evidence_of_a_claim_names_a_payment_and_a_shipment` needs the data package); the Evidence tab is planned (FS-06) |
-| US-11 | BR-35 | 4 Case, Investigation | RTM-36, RTM-C4 | In part: the ORD-02095 finding is built and tested; investigation and tab planned (AI-05, FS-09) |
+| US-11 | BR-35 | 4 Case, Investigation | RTM-36, RTM-C4 | In part: the ORD-02095 finding is built and tested; investigations are stored and served by `GET …/investigations/{investigationId}`; the tab (FS-09) and a stored run on the data package are missing |
 | US-12 | BR-35 | 4 Case | RTM-C4 | Planned (AI-04) |
 | US-13 | BR-36 | 4 Case, pair view | RTM-39 | In part: finding built and tested; pair view planned (FS-06) |
 | US-14 | BR-36 | 4 Case | RTM-39 | In part: AC-1 and AC-2 built in the workflow store; AC-3 planned (AI-04) |

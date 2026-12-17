@@ -23,7 +23,7 @@ ROUTES = [
     ("get", "/api/merchants/{merchantId}/orders", "200", "OrderSummaryPage"),
     ("get", "/api/merchants/{merchantId}/orders/{orderId}", "200", "OrderDetail"),
     ("get", "/api/merchants/{merchantId}/findings", "200", "FindingPage"),
-    # no investigation start: nothing stores an investigation, so there is no route to start one
+    # no investigation start: the command `mra agent run` starts them, so there is no route
     ("get", "/api/merchants/{merchantId}/investigations/{investigationId}", "200", "Investigation"),
     (
         "post",

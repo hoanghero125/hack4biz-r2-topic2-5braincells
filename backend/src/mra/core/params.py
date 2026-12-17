@@ -579,6 +579,50 @@ class AgentParams:
             "the unit the cost note chose",
         )
     )
+    run_budget_cents: Param[int] = field(
+        default_factory=lambda: Param(
+            1_500,
+            Kind.OURS,
+            "Hard cap of one `mra agent run`, in whole US cents. Design 4.5 estimates a routed "
+            "pass of the 367 exceptions at USD 8.01 and of 467 cases at USD 10.19; the first real "
+            "call cost 21% above the per-case estimate on the upper tier with a cold cache (USD "
+            "0.1083 against 0.0898), so USD 15 covers one routed pass of the exceptions with "
+            "room; a larger run is a deliberate change of this value",
+        )
+    )
+    case_cost_reserve_cents: Param[int] = field(
+        default_factory=lambda: Param(
+            150,
+            Kind.OURS,
+            "Set aside per case that may call before it starts: the upper tier's output ceiling "
+            "of 48,000 tokens at USD 20 per million is USD 0.96, plus up to eight requests that "
+            "write and read a prefix of about 10,000 tokens (USD 0.34), plus a routine run under "
+            "USD 0.05; rounded up",
+        )
+    )
+    run_pool_default: Param[int] = field(
+        default_factory=lambda: Param(4, Kind.OURS, "Design 4.5: a pool of four conversations")
+    )
+    run_pool_max: Param[int] = field(
+        default_factory=lambda: Param(
+            8,
+            Kind.OURS,
+            "Design 4.5's time table goes to eight at a time; the account's rate limits are not "
+            "known",
+        )
+    )
+    stop_after_failed_cases: Param[int] = field(
+        default_factory=lambda: Param(
+            3,
+            Kind.OURS,
+            "An authentication error, an exhausted rate limit or an outage fails every later "
+            "case at no token cost; three in a row stops the run so the next run resumes them",
+        )
+    )
 
 
 DEFAULT_AGENT_PARAMS = AgentParams()
+
+MICROCENTS_PER_CENT = 1_000_000
+"""A micro-cent is a millionth of a US cent, the unit stored investigation costs are kept in
+(design 4.5)."""

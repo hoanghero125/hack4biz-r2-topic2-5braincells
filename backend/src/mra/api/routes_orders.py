@@ -8,6 +8,7 @@ from fastapi import APIRouter, Path, Query
 from mra.api import assembly
 from mra.api.deps import MerchantContext, MerchantDep, PageDep
 from mra.api.errors import error_responses, not_found
+from mra.api.investigations import investigation_of, investigation_ref
 from mra.api.paging import paginate
 from mra.api.schemas import (
     DifferenceType,
@@ -88,7 +89,7 @@ def get_order(ctx: MerchantDep, order_id: OrderIdPath) -> OrderDetail:
     if ctx.engine is None:
         return order
     with ctx.store() as store:
-        return assembly.with_stored_findings(
+        detail = assembly.with_stored_findings(
             order,
             ctx.engine.run,
             ctx.engine.entries,
@@ -97,18 +98,33 @@ def get_order(ctx: MerchantDep, order_id: OrderIdPath) -> OrderDetail:
             ctx,
             PARAMS,
         )
+        case = store.latest_case(ctx.merchant_id, order_id, ctx.engine.run_id)
+    if case is None:
+        return detail
+    return detail.model_copy(update={"latest_investigation": investigation_ref(case)})
 
 
 @router.get(
     "/investigations/{investigationId}",
     response_model=Investigation,
-    responses=error_responses(401, 403, 404, 422, 501),
+    responses=error_responses(401, 403, 404, 422),
 )
 def get_investigation(
     ctx: MerchantDep, investigation_id: Annotated[str, Path(alias="investigationId")]
 ) -> Investigation:
-    sample = ctx.sample_or_not_available()
-    found = next((i for i in sample.investigations if i.investigation_id == investigation_id), None)
-    if found is None:
+    if ctx.engine is None:
+        assert ctx.sample is not None
+        found = next(
+            (i for i in ctx.sample.investigations if i.investigation_id == investigation_id),
+            None,
+        )
+        if found is None:
+            raise not_found()
+        return found
+    if not ctx.has_database():
         raise not_found()
-    return found
+    with ctx.store() as store:
+        view = store.get_investigation(ctx.merchant_id, investigation_id)
+    if view is None:
+        raise not_found()
+    return investigation_of(view)

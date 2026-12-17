@@ -6,7 +6,8 @@ Datetimes are timezone-aware UTC. Money is an `int` number of VND.
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 
@@ -391,3 +392,131 @@ class ChainReport:
     first_bad_sequence: int | None
     reason: str | None
     head: ChainHead | None = None
+
+
+class InvestigationStatus(StrEnum):
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class CaseShown(StrEnum):
+    LIVE = "LIVE"
+    RULES_ONLY = "RULES_ONLY"
+    NO_ACTION = "NO_ACTION"
+    NOTHING = "NOTHING"
+
+
+class DecisionKind(StrEnum):
+    NO_ACTION = "NO_ACTION"
+    WAIT = "WAIT"
+    PROPOSAL_PLAN = "PROPOSAL_PLAN"
+
+
+@dataclass(frozen=True)
+class NewInvestigation:
+    """One run's work as the batch hands it over (design 4.5)."""
+
+    investigation_id: str
+    order_id: str
+    source: ProposalSource
+    status: InvestigationStatus
+    failure_class: str | None
+    tier: str | None
+    model_asked: str | None
+    model_served: str | None
+    effort: str | None
+    prompt_version: str | None
+    input_hash: str
+    input_tokens: int
+    output_tokens: int
+    cache_write_tokens: int
+    cache_read_tokens: int
+    cost_microcents: int
+    result: dict[str, object] | None
+    facts: tuple[dict[str, object], ...] | None
+    steps: tuple[dict[str, object], ...]
+    started_at: datetime
+    completed_at: datetime
+    # the owner code the model wrote when the checker replaced it; with a result only
+    answered_owner: str | None = field(default=None, kw_only=True)
+
+
+@dataclass(frozen=True)
+class StoredRef:
+    investigation_id: str
+    attempt: int
+
+
+@dataclass(frozen=True)
+class NewCaseRun:
+    """The check and agreement one run got in a case; exactly one of `new` and `reused`."""
+
+    new: NewInvestigation | None
+    reused: StoredRef | None
+    servable: bool
+    disposition: str
+    outcomes: Mapping[str, str]
+    issues: tuple[tuple[str, str, str], ...]
+    owner_replaced_with: str | None
+    text_replaced: bool
+    agreement: str
+
+
+@dataclass(frozen=True)
+class NewCase:
+    order_id: str
+    run_id: str
+    decision_kind: DecisionKind
+    shown: CaseShown
+    agreement: str
+    escalation: tuple[str, ...]
+    finding_facts: Mapping[str, int | str]
+    runs: tuple[NewCaseRun, ...]
+    shown_position: int | None
+
+
+@dataclass(frozen=True)
+class RecordedCase:
+    case_id: str
+    stored: bool
+
+
+@dataclass(frozen=True)
+class StoredInvestigation(NewInvestigation):
+    attempt: int
+    recorded_at: datetime
+    recorded_by_id: str
+
+
+@dataclass(frozen=True)
+class StoredCheck:
+    case_id: str
+    position: int
+    reused: bool
+    servable: bool
+    disposition: str
+    outcomes: Mapping[str, str]
+    issues: tuple[tuple[str, str, str], ...]
+    owner_replaced_with: str | None
+    text_replaced: bool
+    agreement: str
+
+
+@dataclass(frozen=True)
+class InvestigationView:
+    investigation: StoredInvestigation
+    check: StoredCheck
+    finding_facts: Mapping[str, int | str]
+
+
+@dataclass(frozen=True)
+class CaseView:
+    case_id: str
+    order_id: str
+    run_id: str
+    decision_kind: DecisionKind
+    shown: CaseShown
+    agreement: str
+    escalation: tuple[str, ...]
+    recorded_at: datetime
+    shown_run: InvestigationView | None

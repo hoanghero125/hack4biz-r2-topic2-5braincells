@@ -26,7 +26,7 @@ Not tested here, with the reason:
 | 7 | No path outside the documented ones; the portfolio and questions routes answer 404 | contract, sample | `test_ac_routes_contract.py` (`test_ac7_*`) |
 | 8 | In engine mode no answer carries the sample module's ids or content | mini, org | `test_ac_routes_meta.py` (`test_ac8_*`), `test_ac_not_available.py` (`test_ac8_*`) |
 | 9 | Measures (both groupings), recommendation and regenerate answer 501 `NOT_AVAILABLE_YET` to a valid request of the merchant's owner | mini | `test_ac_not_available.py` (`test_ac145_*`) |
-| 10 | The investigation read answers 501 for every id; no order names an investigation | mini | `test_ac_not_available.py` (`test_ac10_*`), `test_ac_routes_orders.py` (`test_ac50_*`) |
+| 10 | While nothing is stored the investigation read answers 404 for every id and writes no file; no order names an investigation | mini | `test_ac_not_available.py` (`test_ac10_*`), `test_ac_routes_orders.py` (`test_ac50_*`) |
 | 11 | `/api/meta` says which parts are real (engine) or sample (sample mode) and whether writes are stored, and agrees with the routes | sample, mini, org | `test_ac_routes_meta.py` (`test_ac11_*`), `test_ac_routes.py` (`test_ac2_meta`), `test_ac_engine.py` |
 | 12 | In engine mode `/api/meta` carries the run id `mra assess` prints, the rules version, the SHA-256 of the manifest, the cut-off and the empty model fields | mini, org | `test_ac_routes_meta.py` (`test_ac12_*`) |
 | 13 | The overview answers 501 for every user of every merchant | mini | `test_ac_not_available.py` (`test_ac13_*`) |
@@ -87,9 +87,9 @@ Not tested here, with the reason:
 | 120 | Sample mode keeps every read | sample | `test_ac_routes.py`, `test_ac_routes_meta.py` (`test_ac191_*`) |
 | 121 | The sample's five write routes answer 501 to a valid request and the next read is as before | sample | `test_ac_not_available.py` (`test_ac121_*`), `test_ac_routes.py`, `test_ac_errors.py` |
 | 122 | The decisions hold in sample mode too: no `NOT_AN_APPROVER`, no investigation start, demo names without a trade name, a reason-less rejection 422 | sample | `test_ac_routes_users.py`, `test_ac_errors.py`, `test_ac_routes_contract.py` |
-| 141 | Each enum gains exactly the values named (tie `NONE`, five evidence kinds, two error codes, the difference and the labels) and two new enums | contract | `test_ac_routes_contract.py` (`test_ac141_*`) |
-| 142 | The new fields with a default are exactly seven, each with its type | contract | `test_ac_routes_contract.py` (`test_ac142_*`) |
-| 143 | `NOT_AVAILABLE_YET` (501) is documented on exactly ten operations | contract | `test_ac_routes_contract.py` (`test_ac143_*`) |
+| 141 | Each enum gains exactly the values named (tie `NONE`, five evidence kinds, two error codes, the difference, the labels and the agreement) and four new enums | contract | `test_ac_routes_contract.py` (`test_ac141_*`) |
+| 142 | The new fields with a default are exactly the fourteen named, each with its type | contract | `test_ac_routes_contract.py` (`test_ac142_*`) |
+| 143 | `NOT_AVAILABLE_YET` (501) is documented on exactly nine operations | contract | `test_ac_routes_contract.py` (`test_ac143_*`) |
 | 144 | `Meta.availability` has twelve required properties | contract | `test_ac_routes_contract.py` (`test_ac144_*`) |
 | 145 | On the engine's 501 routes: 401, then 403 for another merchant's user and for bank staff (with or without consent), then 422 for a bad `groupBy`, then 501 with nothing written | mini | `test_ac_not_available.py` (`test_ac145_*`) |
 | 146 | The same order on regenerate, in both modes | sample, mini | `test_ac_not_available.py` (`test_ac146_*`, `test_ac145_*`) |

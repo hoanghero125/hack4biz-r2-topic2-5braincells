@@ -46,7 +46,6 @@ ENGINE_ROUTES: list[tuple[str, str, str, dict[str, Any] | None, dict[str, str]]]
     ("measures-provider", "get", "/measures", None, {"groupBy": "PROVIDER"}),
     ("recommendation", "get", "/recommendation", None, {}),
     ("regenerate", "post", "/recommendation/regenerate", None, {}),
-    ("investigation", "get", "/investigations/ANY-ID", None, {}),
 ]
 
 # a body or query the request model refuses, by route: 422 before the 501
@@ -243,12 +242,13 @@ def test_ac145_engine_the_own_merchants_owner_gets_501_and_nothing_is_written(
 @pytest.mark.parametrize(
     "investigation_id", ["DEMO-INVESTIGATION-A-01", "NO-SUCH-INVESTIGATION", "a b", "0", "ä" * 40]
 )
-def test_ac10_the_investigation_read_is_501_for_every_id(
-    mini_app: FastAPI, investigation_id: str
+def test_ac10_the_investigation_read_is_404_for_every_id_while_nothing_is_stored(
+    mini_app: FastAPI, mini_db: Any, investigation_id: str
 ) -> None:
     owner = client_of(mini_app, "MERCHANT_OWNER", MINI_A)
     response = owner.get(f"/api/merchants/{MINI_A}/investigations/{investigation_id}")
-    assert_not_available(response)
+    assert_error(response, 404, "NOT_FOUND")
+    assert not mini_db.exists()
 
 
 @pytest.mark.parametrize("role", ["MERCHANT_OWNER", "MERCHANT_ACCOUNTANT", "SECOND_APPROVER"])

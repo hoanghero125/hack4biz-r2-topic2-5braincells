@@ -221,7 +221,7 @@ def test_ac2_the_household_merchant_answers_too(sample_app: FastAPI) -> None:
 # --- POST routes ------------------------------------------------------------------------------
 
 
-# Nothing stores an investigation in this version, so there is no route to start one.
+# An investigation is started by the command `mra agent run`, not by a route.
 
 
 def test_ac2_record_a_determination(sample_app: FastAPI) -> None:

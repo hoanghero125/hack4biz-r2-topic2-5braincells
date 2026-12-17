@@ -34,7 +34,15 @@ PARTS = (
     "bankSummary",
     "rootCauses",
 )
-REAL_IN_ENGINE = {"orders", "findings", "proposals", "consents", "auditEvents", "rootCauses"}
+REAL_IN_ENGINE = {
+    "orders",
+    "findings",
+    "proposals",
+    "consents",
+    "auditEvents",
+    "rootCauses",
+    "investigations",
+}
 ENGINE_AVAILABILITY = {
     **{p: "REAL" if p in REAL_IN_ENGINE else "NOT_AVAILABLE" for p in PARTS},
     "writesStored": True,
@@ -67,6 +75,7 @@ def test_ac11_the_real_parts_of_the_engine_answer_no_501(mini_app: FastAPI) -> N
     for tail in ("orders", "findings", "proposals", "consents", "audit-events"):
         assert owner.get(f"{base}/{tail}").status_code == 200, tail
     assert owner.get("/api/reference/root-causes").status_code == 200
+    assert owner.get(f"{base}/investigations/NO-SUCH-INVESTIGATION").status_code == 404
 
 
 # --- the run, the rules and the data ---------------------------------------------------------
