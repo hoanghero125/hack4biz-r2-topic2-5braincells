@@ -18,13 +18,23 @@ import pytest
 
 import mra.agent
 from mra.agent.prompt import render_catalogue, render_policy, system_prompt
-from mra.agent.schema import FINDING_REFERENCES, OWNER_TEAMS, CauseCode, validate_result
+from mra.agent.schema import (
+    COMPUTED_PREFIXES,
+    FINDING_REFERENCES,
+    OWNER_TEAMS,
+    CauseCode,
+    Hypothesis,
+    SchemaError,
+    SchemaKind,
+    validate_result,
+)
 from mra.agent.tools import MerchantToolbox
 from mra.core.params import DEFAULT_AGENT_PARAMS
 from mra.core.policy_table import CHASING, HOLDER, POLICY_TABLE, Recipient
 from mra.core.records import RootCause
 from mra.core.scope import scope_record_ids
-from tests.agent.tool_support import call, mini_scopes
+from tests.agent.tool_support import ORDER_TOOLS, blocks, call, mini_scopes, scope_holding
+from tests.core.causes_support import EXPECTS
 
 SOURCE = Path(mra.agent.__file__).resolve().parent
 PROMPT_FILE = SOURCE / "prompts" / "investigator.system.md"
@@ -676,3 +686,262 @@ def test_ac91_a_supported_hypothesis_of_an_example_rests_on_two_distinct_referen
             if hypothesis["status"] == "SUPPORTED":
                 refs = {r for r in hypothesis["evidence_for"] if not r.startswith("finding.")}
                 assert len(refs) >= 2
+
+
+# --- citations: the block that returned a field, and the fields that cannot be cited ----------
+
+
+def rule_paragraphs() -> list[str]:
+    """The paragraphs of parts 1 to 7 of the prompt file (part 8 holds JSON with null in it), each
+    normalised."""
+    parts = sections(static_text())
+    found: list[str] = []
+    for number in range(1, 8):
+        found += [normal(p) for p in re.split(r"\n\s*\n", parts[number]) if p.strip()]
+    return found
+
+
+RULE_ONE_PHRASES = (
+    "calc.",
+    "comparisons.",
+    "only on the id of the block that holds it",
+    "never on another block",
+)
+RULE_TWO_PHRASES = ("null", "list", "are not evidence and cannot be cited")
+RULE_TWO_B_PHRASES = ("say in words that its value is not there", "instead of citing it")
+RULE_LISTS_PHRASES = (
+    "hold references only, never words",
+    "without braces",
+    "when there is nothing to cite for or against a hypothesis, leave the list empty",
+    "is not supported",
+)
+ORDER_ID_PHRASES = ("order_id", "exactly as", "without braces")
+ORDER_ID_SCOPE_PHRASES = ("apply to the texts only", "for the texts only")
+
+
+def holding(paragraphs: Sequence[str], phrases: Sequence[str]) -> list[str]:
+    """The normalised paragraphs that hold every phrase."""
+    return [p for p in map(normal, paragraphs) if all(x in p for x in phrases)]
+
+
+def test_ac102_a_reference_cites_only_the_id_of_the_block_that_holds_the_field() -> None:
+    """One paragraph of parts 1 to 7 holds `calc.` and `comparisons.` (the two ids that are mixed
+    up), "only on the id of the block that holds it" and "never on another block"."""
+    assert holding(rule_paragraphs(), RULE_ONE_PHRASES), (
+        "no paragraph of parts 1 to 7 holds " + ", ".join(RULE_ONE_PHRASES)
+    )
+
+
+def test_ac102_a_null_field_and_a_list_field_are_not_evidence_and_cannot_be_cited() -> None:
+    """One paragraph holds `null`, `list` and "are not evidence and cannot be cited"."""
+    assert holding(rule_paragraphs(), RULE_TWO_PHRASES), (
+        "no paragraph of parts 1 to 7 holds " + ", ".join(RULE_TWO_PHRASES)
+    )
+
+
+def test_ac102_a_missing_value_is_said_in_words_instead_of_being_cited() -> None:
+    """One paragraph holds "say in words that its value is not there" and "instead of citing it"."""
+    assert holding(rule_paragraphs(), RULE_TWO_B_PHRASES), (
+        "no paragraph of parts 1 to 7 holds " + ", ".join(RULE_TWO_B_PHRASES)
+    )
+
+
+def test_ac102_the_evidence_lists_hold_references_only_without_braces_or_stay_empty() -> None:
+    """One paragraph holds "hold references only, never words", "without braces", the whole clause
+    "when there is nothing to cite for or against a hypothesis, leave the list empty" and "is not
+    supported" (a hypothesis with fewer than two references is not `SUPPORTED`)."""
+    assert holding(rule_paragraphs(), RULE_LISTS_PHRASES), (
+        "no paragraph of parts 1 to 7 holds " + ", ".join(RULE_LISTS_PHRASES)
+    )
+
+
+def sentences_of(paragraphs: Sequence[str]) -> list[str]:
+    return [
+        normal(s)
+        for paragraph in paragraphs
+        for s in re.split(r"(?<=[.!?])\s+", paragraph.strip())
+        if s.strip()
+    ]
+
+
+def order_id_rule_is_stated(paragraphs: Sequence[str]) -> bool:
+    """One sentence holds `order_id`, "exactly as" and "without braces", and its paragraph says the
+    brace form is for the texts only."""
+    return any(
+        all(x in normal(s) for x in ORDER_ID_PHRASES)
+        and any(x in normal(paragraph) for x in ORDER_ID_SCOPE_PHRASES)
+        for paragraph in paragraphs
+        for s in sentences_of([paragraph])
+    )
+
+
+def test_ac102_the_order_id_field_is_written_exactly_as_given_without_braces() -> None:
+    """One sentence of parts 1 to 7 holds "order_id", "exactly as" and "without braces", and the
+    same paragraph holds "apply to the texts only" or "for the texts only"."""
+    assert order_id_rule_is_stated(rule_paragraphs())
+
+
+def test_ac102_an_order_id_wrapped_in_braces_is_refused_as_a_bad_pattern_at_order_id() -> None:
+    good = by_kind()["COD_NOT_REMITTED"]
+    codes = [r.root_cause_code for r in catalogue()]
+    assert validate_result(good, codes).order_id == good["order_id"]
+    wrapped = {**good, "order_id": "{{" + str(good["order_id"]) + "}}"}
+    with pytest.raises(SchemaError) as caught:
+        validate_result(wrapped, codes)
+    assert [(f.kind, f.path) for f in caught.value.failures] == [
+        (SchemaKind.BAD_PATTERN, "order_id")
+    ]
+
+
+def entry_is_accepted(hypothesis: dict[str, Any], key: str, entry: str) -> bool:
+    """Whether the schema's own `Hypothesis` accepts `entry` as the one entry of the list."""
+    candidate = {**hypothesis, "evidence_for": [], "evidence_against": [], key: [entry]}
+    try:
+        Hypothesis.model_validate_json(json.dumps(candidate))
+    except ValueError:
+        return False
+    return True
+
+
+def test_ac102_each_evidence_entry_of_the_examples_is_bare_and_a_braced_one_is_refused() -> None:
+    checked = 0
+    for result in example_results():
+        for hypothesis in result["hypotheses"]:
+            for key in ("evidence_for", "evidence_against"):
+                for entry in hypothesis[key]:
+                    assert entry_is_accepted(hypothesis, key, entry), entry
+                    assert not entry_is_accepted(hypothesis, key, "{{" + entry + "}}"), entry
+                    checked += 1
+    assert checked >= 10
+
+
+OPPOSITE_LISTS = (
+    "The evidence lists may hold words as well as references, with braces; never leave the list "
+    "empty."
+)
+LISTS_RULE_ASIT_IS = (
+    "The evidence lists hold references only, never words, and each entry is written as "
+    "`id.field` or `id` without braces: when there is nothing to cite for or against a "
+    "hypothesis, leave the list empty; a hypothesis with fewer than two references for it is not "
+    "`SUPPORTED`."
+)
+LISTS_RULE_NEGATED = LISTS_RULE_ASIT_IS.replace(
+    "leave the list empty", "never leave the list empty"
+)
+ORDER_ID_RULE_ASIT_IS = (
+    "The field `order_id` is the order id exactly as the first message gives it, without braces; "
+    "the brace form is for the texts only."
+)
+ORDER_ID_OPPOSITE = (
+    "The field `order_id` may be written in braces, not exactly as the first message gives it; "
+    "the brace form is for every text and for the field."
+)
+OPPOSITE_ONE = (
+    "The id in a reference may be any block of the order, for example `calc.{order}` or "
+    "`comparisons.{order}`: cite a field on a block, not only the block that returned the field."
+)
+OPPOSITE_TWO = (
+    "A field a tool returned as null, or a list, is good evidence and can be cited; never say in "
+    "words that a value is missing, and use `null` and list fields like any other."
+)
+
+
+def test_ac102_the_wording_pins_are_not_met_by_a_paragraph_that_says_the_opposite() -> None:
+    both = [OPPOSITE_ONE, OPPOSITE_TWO, OPPOSITE_LISTS]
+    assert holding(both, RULE_LISTS_PHRASES) == []
+    assert holding([LISTS_RULE_ASIT_IS], RULE_LISTS_PHRASES) != []
+    assert holding([LISTS_RULE_NEGATED], RULE_LISTS_PHRASES) == []
+    assert order_id_rule_is_stated([ORDER_ID_RULE_ASIT_IS])
+    assert not order_id_rule_is_stated([ORDER_ID_OPPOSITE])
+    assert not order_id_rule_is_stated([ORDER_ID_RULE_ASIT_IS.replace("exactly as", "roughly as")])
+    assert not order_id_rule_is_stated(
+        [ORDER_ID_RULE_ASIT_IS.replace("the texts only", "every text and the field")]
+    )
+    assert holding(both, RULE_ONE_PHRASES) == []
+    assert holding(both, RULE_TWO_PHRASES) == []
+    assert holding(both, RULE_TWO_B_PHRASES) == []
+
+
+# The examples are checked against what the tools register for an order of the kind described.
+# The ids in the examples are placeholders, so a citation is mapped by the kind of block it names:
+# a computed block or the sub-ledger row by the first part of its id, a loaded record by the
+# letters that start its id.
+RECORD_WITH_DOTTED_ID = "receivable"  # a record of the dossier whose id is `receivable.{order}`
+TABLE_OF_LETTERS = {
+    "ORD": "orders",
+    "PAY": "payments",
+    "SHP": "shipments",
+    "STL": "settlements",
+    "BNK": "bank_lines",
+    "REF": "refunds",
+    "CTR": "contracts",
+}
+FIELD_NAME = re.compile(r"[a-z][a-z0-9_]*")
+
+
+def tool_blocks_of(order_id: str) -> tuple[MerchantToolbox, list[dict[str, Any]]]:
+    """A fresh toolbox for the order's merchant and every block the order's tools return."""
+    box = MerchantToolbox(scope_holding(order_id))
+    found: list[dict[str, Any]] = []
+    for tool in ORDER_TOOLS:
+        found += blocks(call(box, tool, order_id=order_id))
+    return box, found
+
+
+def blocks_named_like(found: list[dict[str, Any]], record: str) -> list[dict[str, Any]]:
+    head = record.split(".")[0]
+    if head in COMPUTED_PREFIXES or head == RECORD_WITH_DOTTED_ID:
+        return [b for b in found if str(b["id"]).split(".")[0] == head]
+    table = TABLE_OF_LETTERS.get(record.split("-")[0])
+    assert table is not None, f"the block kind of {record} is not mapped in this test"
+    return [b for b in found if b.get("table") == table]
+
+
+def uncitable(result: dict[str, Any], order_ids: Sequence[str]) -> list[str]:
+    """Each citation of the result that the tools would not have registered on one of the orders,
+    with the reason: no block of that kind, or the field is null, a list or not returned there."""
+    problems: list[str] = []
+    for ref in sorted(set(references_of(result))):
+        record, dot, name = ref.rpartition(".")
+        if ref.startswith("finding.") or not dot or FIELD_NAME.fullmatch(name) is None:
+            continue  # a core reference, or a record cited whole
+        for order_id in order_ids:
+            box, found = tool_blocks_of(order_id)
+            candidates = blocks_named_like(found, record)
+            if not candidates:
+                problems.append(f"{ref}: no block of that kind for the order of the kind")
+            for candidate in candidates:
+                resolved = box.registry.resolve(f"{candidate['id']}.{name}")
+                if resolved is None or resolved.field is None:
+                    problems.append(f"{ref}: {name} is not registered at {candidate['id']}")
+    return problems
+
+
+def orders_of_cause(cause: str) -> list[str]:
+    found = sorted(e.order for e in EXPECTS.values() if e.primary == cause)
+    assert found, cause
+    return found
+
+
+@pytest.mark.parametrize("kind", ["COD_NOT_REMITTED", "book_gap", "ORDER_MAPPING_ERROR"])
+def test_ac102_every_field_an_example_cites_is_registered_at_the_block_it_cites(
+    kind: str,
+) -> None:
+    result = by_kind()[kind]
+    assert uncitable(result, orders_of_cause(result["primary_cause"])) == []
+
+
+def test_ac102_the_checker_of_the_examples_finds_a_wrong_block_and_a_null_field() -> None:
+    cod = orders_of_cause("COD_NOT_REMITTED")
+    fine = {
+        "hypotheses": [{"evidence_for": ["calc.ORD-X.expected_fee_vnd"], "evidence_against": []}]
+    }
+    assert uncitable(fine, cod) == []
+    for wrong in (
+        "comparisons.ORD-X.expected_fee_vnd",  # belongs to the entitlement block
+        "comparisons.ORD-X.charged_fee_vnd",  # null for cash on delivery
+        "calc.ORD-X.charged_fee_vnd",  # belongs to the comparisons block
+        "links.ORD-X.by_gateway_reference",  # a list field
+    ):
+        result = {"hypotheses": [{"evidence_for": [wrong], "evidence_against": []}]}
+        assert len(uncitable(result, cod)) == 1, wrong
