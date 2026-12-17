@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" font-family="system-ui, sans-serif" font-size="14">
+<title>Wireframe: Case file, AI investigation tab</title>
+<style>rect,circle{stroke:#555555;stroke-width:1.5}.w{fill:#FFFFFF}.g{fill:#F2F2F2}.d{stroke-dasharray:6 4}text{fill:#222222;font-size:14px}.t{font-weight:700}line{stroke:#555555;stroke-width:1.5}.n{fill:none}</style>
+<rect class="w" x="0" y="0" width="1440" height="900"/>
+<rect class="g" x="0" y="0" width="248" height="900"/>
+<rect class="w" x="24" y="24" width="32" height="32"/><text x="35" y="45" class="t">R</text><text x="68" y="45" class="t">REVIA</text>
+<text x="28" y="93">Overview</text><rect class="w" x="16" y="110" width="216" height="32"/><text x="28" y="131" class="t">Orders</text><text x="28" y="169">To do</text><text x="28" y="207">On the way</text><text x="28" y="245">Proposals and approvals</text><text x="28" y="283">Channel analysis</text>
+<line x1="16" y1="772" x2="232" y2="772"/><text x="24" y="800" class="t">Business name</text><text x="24" y="820">User name · role</text><rect class="w" x="16" y="840" width="100" height="32"/><text x="28" y="861">Sign out</text>
+<text x="276" y="34">Link: Orders / order code</text>
+<text x="276" y="70" class="t">Heading: Case file for order (code)</text>
+<rect class="w" x="830" y="50" width="270" height="28"/><text x="842" y="69">Pill: AI only proposes</text>
+<rect class="w d" x="1110" y="50" width="190" height="28"/><text x="1120" y="69">Pill: AI off (if off)</text>
+<rect class="w" x="1312" y="88" width="100" height="30"/><text x="1324" y="108">VI | EN</text>
+<text x="276" y="108">Business name · Data as of dd/mm/yyyy</text>
+<rect class="g" x="276" y="158" width="100" height="26"/><text x="284" y="176">Chip: kind</text><rect class="w" x="386" y="158" width="100" height="26"/><text x="394" y="176">Chip: state</text><text x="500" y="176">Channel · Paid through (provider) · Ordered (time)</text>
+<rect class="w" x="276" y="198" width="784" height="688"/>
+<text x="296" y="228">Summary</text><text x="392" y="228">Evidence</text><text x="476" y="228" class="t">Tab: AI investigation</text><text x="656" y="228">Proposal</text><text x="736" y="228">History</text><line x1="277" y1="242" x2="1059" y2="242"/>
+<rect class="g" x="296" y="258" width="272" height="26"/><text x="304" y="276">Chip: AI investigation or Rules only</text><text x="584" y="276">Agreement · Confidence · Model · Finished at</text>
+<text x="296" y="320" class="t">Explanation</text><text x="296" y="346">Paragraph in the screen's language; every figure reference resolved</text><text x="296" y="368">to a value from a stored record</text>
+<text x="296" y="410" class="t">Hypotheses</text>
+<line x1="296" y1="424" x2="1040" y2="424"/>
+<text x="306" y="448">Statement of the hypothesis</text><text x="920" y="448">Outcome</text>
+<text x="306" y="472">Evidence for: record · field: value</text><text x="306" y="494">Evidence against: record · field: value</text><line x1="296" y1="508" x2="1040" y2="508"/>
+<text x="306" y="532">Statement of the hypothesis</text><text x="920" y="532">Outcome</text>
+<text x="306" y="556">Evidence for: record · field: value</text><line x1="296" y1="570" x2="1040" y2="570"/>
+<text x="306" y="594">One row per hypothesis; the outcome always sits at the right</text>
+<text x="296" y="636" class="t">Overall conclusion (when there is one)</text><text x="296" y="660">Paragraph in the screen's language</text>
+<text x="296" y="702" class="t">Checks by the rules</text><text x="306" y="728">C1</text><text x="920" y="728">Outcome</text><line x1="296" y1="740" x2="1040" y2="740"/><text x="306" y="764">One line each, C1 to C11</text>
+<rect class="w d" x="296" y="784" width="744" height="84"/><text x="312" y="810" class="t">Other states of this tab</text><text x="312" y="834">No investigation stored: text that the conclusion on the page comes from the rules.</text><text x="312" y="856">Not finished or failed: its own text and no result.</text>
+<rect class="w" x="1076" y="198" width="336" height="360"/><text x="1096" y="228" class="t">Rail: Proposal</text>
+<text x="1096" y="262" class="t">Action in one line</text><text x="1096" y="284">Recipient</text><text x="1096" y="316">Proposed amount</text><text x="1096" y="342">Figure</text>
+<text x="1096" y="378">Approval rule text</text><text x="1096" y="412" class="t">Approval state</text><text x="1096" y="434">Who approved, or nobody yet</text>
+<rect class="w" x="1096" y="456" width="140" height="40"/><text x="1108" y="481">Button: Reject</text><rect class="g" x="1248" y="456" width="148" height="40"/><text x="1260" y="481">Button: Approve</text>
+<text x="1096" y="524">Text: the product sends nothing</text><text x="1096" y="546">Link: View the draft</text>
+</svg>

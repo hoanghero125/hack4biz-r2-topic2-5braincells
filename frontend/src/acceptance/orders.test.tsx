@@ -55,14 +55,22 @@ describe('AC-4 orders table', () => {
     expect(idsOf(bodyRows(table))).toEqual(await expectedIds(lastList(h)!.url))
   })
 
-  it('AC-4 status shows inside window, past window or unknown for every row', async () => {
+  // Changed (AC-4): the status is one chip from the kind of difference; the window and exception chips are gone.
+  it('AC-4 status shows the kind of difference for every assessed row, and no window or exception chip in any row', async () => {
     const { table } = await openOrders()
+    const kindText: Record<string, RegExp> = {
+      LOSS: /Còn được nhận/,
+      EXCESS: /Tiền của khách/,
+      BOOKKEEPING: /Sổ sai/,
+      DELAY: /Đang về · hạn chót \d{2}\/\d{2}/,
+    }
     for (const row of bodyRows(table)) {
       const id = /FXT-ORD-\d{4}/.exec(row.textContent ?? '')![0]
       const o = all.find((x) => x.orderId === id)!
-      const expected =
-        o.insideWindow === true ? t.orders.status.insideWindow : o.insideWindow === false ? t.orders.status.pastWindow : t.orders.status.unknown
-      expect(row.textContent, id).toContain(expected)
+      const text = row.textContent ?? ''
+      if (o.differenceType !== null && kindText[o.differenceType]) expect(text, id).toMatch(kindText[o.differenceType]!)
+      expect(text, id).not.toContain(t.orders.status.pastWindow)
+      expect(text, id).not.toContain(t.orders.status.exception)
     }
   })
 
@@ -341,11 +349,13 @@ describe('AC-6 formats', () => {
     expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}/)
   })
 
-  it('AC-6 the money column heading names the unit, rows carry no currency sign', async () => {
+  // Changed (UI AC-5): every amount on every built screen reads `d.ddd ₫`, so the row carries the sign.
+  it('AC-6 the money column has a heading and the amount in a row reads d.ddd ₫', async () => {
     const { table } = await openOrders()
-    expect(columnHeader(table, t.orders.table.columns.contractualNet).textContent).toContain(t.common.currencyUnit)
+    expect(columnHeader(table, t.orders.table.columns.contractualNet).textContent?.trim()).not.toBe('')
     const o = order(M1, FIXTURE_IDS.largeAmountLongCodesOrderId)
-    expect(rowOf(table, o.orderId).textContent).not.toContain('₫')
+    const text = (rowOf(table, o.orderId).textContent ?? '').replace(/\s+/g, ' ')
+    expect(text).toContain(`${vnd(o.contractualNetVnd!)} ₫`)
   })
 
   const reasons = Object.entries(FIXTURE_IDS.blankReasonOrderIds) as [keyof typeof t.orders.blankReasons, string][]

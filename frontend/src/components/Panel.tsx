@@ -4,7 +4,7 @@ import { Button } from './Button'
 import { CloseIcon } from './Icons'
 
 const frameClass =
-  'fixed inset-0 z-30 flex flex-col bg-sheet lg:static lg:z-auto lg:w-[24rem] lg:shrink-0 lg:rounded lg:border lg:border-rule'
+  'fixed inset-0 z-30 flex flex-col bg-sheet lg:static lg:z-auto lg:w-[24rem] lg:shrink-0 lg:rounded-card lg:border lg:border-rule'
 
 /**
  * The frame of the detail panel: a side panel next to the table on wide screens, a modal dialog over the
@@ -70,7 +70,7 @@ export function Panel({
 
   return (
     <PanelFrame labelledBy={headingId} onClose={onClose} focusTarget="none">
-      <div className="flex items-start justify-between gap-2 border-b-[3px] border-double border-rule-strong bg-[#e8edf1] px-4 py-2.5">
+      <div className="flex items-start justify-between gap-2 border-b border-rule bg-band px-4 py-2.5 lg:rounded-t-card">
         <h2
           id={headingId}
           ref={headingRef}

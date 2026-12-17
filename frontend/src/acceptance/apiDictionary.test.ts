@@ -41,7 +41,7 @@ const APPROVED_ERRORS = {
 const APPROVED_LABELS = {
   vi: {
     CONFLICTING_EVIDENCE: {
-      label: 'Chứng từ mâu thuẫn',
+      label: 'bằng chứng mâu thuẫn',
       explanation:
         'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi có người xác nhận khoản tiền thuộc đơn nào.',
     },
@@ -57,7 +57,7 @@ const APPROVED_LABELS = {
   },
   en: {
     CONFLICTING_EVIDENCE: {
-      label: 'Conflicting records',
+      label: 'conflicting evidence',
       explanation:
         'Two records link this payment to different orders, so the amount is provisional until a person confirms which order it belongs to.',
     },

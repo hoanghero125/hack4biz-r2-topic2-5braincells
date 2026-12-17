@@ -1,13 +1,34 @@
 import type {
+  BankMerchantSummary,
+  Consent,
+  ConsentList,
+  ConsentRequest,
+  Recommendation,
+  ApprovalRequest,
+  ApprovalResult,
+  AuditEventPage,
+  AuditEventsQuery,
   DemoUser,
   DemoUserList,
+  DeterminationRequest,
+  DeterminationResult,
   ErrorCode,
   ErrorResponse,
+  ExportPack,
+  FindingPage,
+  FindingsQuery,
+  Investigation,
+  Proposal,
+  MeasureGroupBy,
+  MeasureSheet,
   MerchantList,
+  MerchantOverview,
   Meta,
   OrderDetail,
   OrdersQuery,
   OrderSummaryPage,
+  ProposalPage,
+  ProposalsQuery,
   RootCauseList,
 } from './types'
 
@@ -53,6 +74,20 @@ export interface ApiClient {
   getMerchants(): Promise<MerchantList>
   getOrders(merchantId: string, query: OrdersQuery): Promise<OrderSummaryPage>
   getOrder(merchantId: string, orderId: string): Promise<OrderDetail>
+  getOverview(merchantId: string): Promise<MerchantOverview>
+  getFindings(merchantId: string, query: FindingsQuery): Promise<FindingPage>
+  getProposals(merchantId: string, query: ProposalsQuery): Promise<ProposalPage>
+  getMeasures(merchantId: string, groupBy: MeasureGroupBy): Promise<MeasureSheet>
+  getInvestigation(merchantId: string, investigationId: string): Promise<Investigation>
+  getProposal(merchantId: string, proposalId: string): Promise<Proposal>
+  getAuditEvents(merchantId: string, query: AuditEventsQuery): Promise<AuditEventPage>
+  postApproval(merchantId: string, proposalId: string, body: ApprovalRequest): Promise<ApprovalResult>
+  postExport(merchantId: string, proposalId: string): Promise<ExportPack>
+  postDetermination(merchantId: string, findingId: string, body: DeterminationRequest): Promise<DeterminationResult>
+  getRecommendation(merchantId: string): Promise<Recommendation>
+  getConsents(merchantId: string): Promise<ConsentList>
+  postConsent(merchantId: string, body: ConsentRequest): Promise<Consent>
+  getBankSummary(merchantId: string): Promise<BankMerchantSummary>
   /** The catalogue of causes; asked once, and asked again only after a failure. */
   getRootCauses(): Promise<RootCauseList>
 }
@@ -69,6 +104,16 @@ function isErrorBody(value: unknown): value is ErrorResponse {
 }
 
 const seg = encodeURIComponent
+
+/** `?a=1&b=2` from the defined values of a query object, or an empty string. */
+function queryString(query: object): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) params.set(key, String(value))
+  }
+  const qs = params.toString()
+  return qs ? `?${qs}` : ''
+}
 
 /** The only module that calls `fetch`. */
 export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
@@ -117,18 +162,46 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
       }),
     signOut: () => request<void>('/session', { method: 'DELETE' }),
     getMerchants: () => request<MerchantList>('/merchants'),
-    getOrders: (merchantId, query) => {
-      const params = new URLSearchParams()
-      for (const [key, value] of Object.entries(query)) {
-        if (value !== undefined) params.set(key, String(value))
-      }
-      const qs = params.toString()
-      return request<OrderSummaryPage>(
-        `/merchants/${seg(merchantId)}/orders${qs ? `?${qs}` : ''}`,
-      )
-    },
+    getOrders: (merchantId, query) =>
+      request<OrderSummaryPage>(`/merchants/${seg(merchantId)}/orders${queryString(query)}`),
     getOrder: (merchantId, orderId) =>
       request<OrderDetail>(`/merchants/${seg(merchantId)}/orders/${seg(orderId)}`),
+    getOverview: (merchantId) => request<MerchantOverview>(`/merchants/${seg(merchantId)}/overview`),
+    getFindings: (merchantId, query) =>
+      request<FindingPage>(`/merchants/${seg(merchantId)}/findings${queryString(query)}`),
+    getProposals: (merchantId, query) =>
+      request<ProposalPage>(`/merchants/${seg(merchantId)}/proposals${queryString(query)}`),
+    getMeasures: (merchantId, groupBy) =>
+      request<MeasureSheet>(`/merchants/${seg(merchantId)}/measures${queryString({ groupBy })}`),
+    getInvestigation: (merchantId, investigationId) =>
+      request<Investigation>(`/merchants/${seg(merchantId)}/investigations/${seg(investigationId)}`),
+    getProposal: (merchantId, proposalId) =>
+      request<Proposal>(`/merchants/${seg(merchantId)}/proposals/${seg(proposalId)}`),
+    getAuditEvents: (merchantId, query) =>
+      request<AuditEventPage>(`/merchants/${seg(merchantId)}/audit-events${queryString(query)}`),
+    postApproval: (merchantId, proposalId, body) =>
+      request<ApprovalResult>(`/merchants/${seg(merchantId)}/proposals/${seg(proposalId)}/approvals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    postExport: (merchantId, proposalId) =>
+      request<ExportPack>(`/merchants/${seg(merchantId)}/proposals/${seg(proposalId)}/export`, { method: 'POST' }),
+    postDetermination: (merchantId, findingId, body) =>
+      request<DeterminationResult>(`/merchants/${seg(merchantId)}/findings/${seg(findingId)}/determinations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    getRecommendation: (merchantId) => request<Recommendation>(`/merchants/${seg(merchantId)}/recommendation`),
+    getConsents: (merchantId) => request<ConsentList>(`/merchants/${seg(merchantId)}/consents`),
+    postConsent: (merchantId, body) =>
+      request<Consent>(`/merchants/${seg(merchantId)}/consents`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    getBankSummary: (merchantId) => request<BankMerchantSummary>(`/bank/merchants/${seg(merchantId)}/summary`),
     getRootCauses: () => {
       rootCauses ??= request<RootCauseList>('/reference/root-causes').catch((e: unknown) => {
         rootCauses = null

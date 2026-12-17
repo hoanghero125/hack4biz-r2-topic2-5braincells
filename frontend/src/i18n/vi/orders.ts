@@ -2,7 +2,6 @@ import type { BlankReason, Label } from '../../api/types'
 
 export const orders = {
   title: 'Đơn hàng',
-  subtitle: 'Số tiền thực nhận dự kiến theo hợp đồng và ngày tiền về của từng đơn hàng.',
   table: {
     caption: 'Danh sách đơn hàng, số tiền thực nhận theo hợp đồng và ngày tiền về dự kiến',
     columns: {
@@ -10,16 +9,18 @@ export const orders = {
       orderTime: 'Ngày đặt hàng',
       channel: 'Kênh bán',
       provider: 'Nhà cung cấp thanh toán',
-      contractualNet: 'Thực nhận theo hợp đồng (VND)',
+      contractualNet: 'Thực nhận theo hợp đồng',
       expectedPayoutDate: 'Ngày tiền về dự kiến',
-      exposure: 'Số tiền chênh lệch (VND)',
+      exposure: 'Số tiền chênh lệch',
       status: 'Trạng thái',
       blankReason: 'Lý do để trống',
       labels: 'Nhãn',
+      actions: 'Thao tác',
     },
     heldForCustomer: 'giữ hộ khách hàng',
     emptyValueReason: 'Để trống: {reason}',
     openDetail: 'Xem chi tiết đơn hàng {orderId}',
+    detailShort: 'Chi tiết',
   },
   status: {
     insideWindow: 'Trong thời hạn',
@@ -29,6 +30,8 @@ export const orders = {
     unknown: 'Chưa xác định',
     unknownHint: 'Chưa tính được hạn thanh toán cho đơn hàng này.',
     exception: 'Ngoại lệ',
+    matched: 'Đã khớp',
+    onTheWayUntil: 'Đang về · hạn chót {date}',
     notAssessed: 'Chưa đánh giá',
     notAssessedHint: 'Chưa kiểm tra xem đơn hàng này có cần xử lý hay không.',
   },
@@ -72,19 +75,19 @@ export const orders = {
   },
   labels: {
     ASSUMED_CARD_RAIL: {
-      label: 'Giả định kênh thẻ',
+      label: 'giả định',
       explanation: 'Số tiền và ngày tiền về dự kiến đều dựa trên giả định thanh toán qua kênh thẻ, chưa có xác nhận từ dữ liệu.',
     },
     PROJECTION: {
-      label: 'Số liệu ước tính',
+      label: 'tạm tính',
       explanation: 'Khoản tiền đang được giữ lại nên số tiền và ngày này là ước tính theo cùng quy tắc, chưa phải số đã chốt.',
     },
     REPORTING_CONVENTION: {
-      label: 'Quy ước báo cáo',
+      label: 'quy ước báo cáo',
       explanation: 'Khoản chênh lệch của cả ngày được ghi vào một đơn hàng theo quy ước báo cáo của gói dữ liệu, không phải do riêng đơn này gây ra.',
     },
     CONFLICTING_EVIDENCE: {
-      label: 'Chứng từ mâu thuẫn',
+      label: 'bằng chứng mâu thuẫn',
       explanation: 'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi có người xác nhận khoản tiền thuộc đơn nào.',
     },
     NOT_YET_ASSESSED: {

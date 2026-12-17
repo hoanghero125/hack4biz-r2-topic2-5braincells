@@ -19,6 +19,7 @@ import {
   switchTo,
   type Detail,
 } from './test/contractApi'
+import { VI, norm, statusTexts } from './test/ui'
 
 const ORDERS = `/merchants/${MERCHANT_A}/orders`
 const LANGS = ['vi', 'en'] as const
@@ -37,20 +38,21 @@ describe('API AC-3 merchant name and meta', () => {
     expect(document.body.textContent).toContain(TRADE_NAME_A)
   })
 
+  // Changed (UI AC-3): the banner became pills, and the cut-off date moved to the context line under the title.
   it('API AC-3 the sample-data note appears when dataSource is SAMPLE', async () => {
     await openWith([makeOrder(1)], 'vi', { dataSource: 'SAMPLE' })
-    expect(document.body.textContent).toContain(dict.vi.shell.aiBanner.sample)
+    expect(statusTexts()).toContain(VI.sample)
   })
 
   it('API AC-3 the sample-data note is absent when dataSource is ENGINE', async () => {
     await openWith([makeOrder(1)], 'vi', { dataSource: 'ENGINE', dataChecksum: 'abc', commit: 'def' })
-    expect(document.body.textContent).not.toContain(dict.vi.shell.aiBanner.sample)
-    expect(screen.getAllByRole('status').some((s) => (s.textContent ?? '').includes(dict.vi.shell.aiBanner.dataCutoff))).toBe(true)
+    expect(statusTexts()).not.toContain(VI.sample)
+    expect(norm(document.body.textContent)).toContain(`${TRADE_NAME_A} · Dữ liệu đến 10/12/2026`)
   })
 
   it('API AC-3 the note follows dataSource only: an old-style source field does not show it', async () => {
     await openWith([makeOrder(1)], 'vi', { dataSource: 'ENGINE', source: 'SAMPLE' })
-    expect(document.body.textContent).not.toContain(dict.vi.shell.aiBanner.sample)
+    expect(statusTexts()).not.toContain(VI.sample)
   })
 
   it('API AC-3 a null dataChecksum and a null commit do not break the screen', async () => {
@@ -62,7 +64,7 @@ describe('API AC-3 merchant name and meta', () => {
   it('API AC-3 the sign-in page shows the sample note and survives null checksum and commit', async () => {
     await openApp({ path: '/sign-in', world: makeWorld({}, { dataSource: 'SAMPLE' }) })
     expect(await screen.findByRole('heading', { name: dict.vi.signIn.title })).toBeInTheDocument()
-    await waitFor(() => expect(document.body.textContent).toContain(dict.vi.shell.aiBanner.sample))
+    await waitFor(() => expect(statusTexts()).toContain(VI.sample))
   })
 
   it('API AC-3 a signed-in user whose merchantId is null does not break the app', async () => {

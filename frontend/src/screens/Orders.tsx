@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
-import { Badge } from '../components/Badge'
 import { Code } from '../components/Code'
 import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
+import { LabelChip, Money } from '../components/Money'
 import { Select, TextField } from '../components/Select'
-import { TableScroll, Th } from '../components/Table'
-import { formatDate, formatTimestampDate, formatVnd } from '../format'
+import { TableScroll, Td, Th } from '../components/Table'
+import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { useSession } from '../session'
@@ -134,11 +134,6 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   return (
     <div className="flex min-h-0 flex-1 gap-3">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">{o.title}</h1>
-          <p className="text-[13px] text-muted">{o.subtitle}</p>
-        </div>
-
         <fieldset className="m-0 flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2 border-0 p-0">
           <legend className="sr-only">{o.filters.legend}</legend>
           <TextField
@@ -178,7 +173,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           </p>
         )}
         {showError && (
-          <div role="alert" className="flex flex-wrap items-center gap-3 rounded bg-alert-bg px-3 py-2 text-alert-text">
+          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control bg-danger-bg px-3 py-2 text-danger">
             <div>
               <p className="font-semibold">{o.states.error}</p>
               <p>{t.common.errors[loaded.code]}</p>
@@ -190,7 +185,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
         )}
 
         {loaded && 'rows' in loaded && loaded.rows.length === 0 && (
-          <p className="rounded border border-rule bg-sheet px-4 py-6 text-center text-muted">
+          <p className="rounded-card border border-rule bg-sheet px-4 py-6 text-center text-muted">
             {filtersActive ? o.states.empty : o.states.emptyNoFilter}
           </p>
         )}
@@ -221,6 +216,9 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                       <Th className="w-64">{o.table.columns.provider}</Th>
                       <Th className="w-56">{o.table.columns.blankReason}</Th>
                       <Th>{o.table.columns.labels}</Th>
+                      <Th align="right" className="right-0">
+                        {o.table.columns.actions}
+                      </Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -228,6 +226,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                       <OrderRow
                         key={row.orderId}
                         row={row}
+                        merchantId={merchantId}
                         selected={row.orderId === selected}
                         onOpen={(el) => {
                           opener.current = el
@@ -275,7 +274,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                   id="orders-page-size"
                   value={query.pageSize}
                   onChange={(e) => setQuery((q) => ({ ...q, pageSize: Number(e.target.value), page: 1 }))}
-                  className="min-h-8 rounded border border-rule-strong bg-sheet px-2"
+                  className="min-h-8 rounded-control border border-rule-strong bg-sheet px-2"
                 >
                   {PAGE_SIZES.map((n) => (
                     <option key={n} value={n}>
@@ -307,75 +306,67 @@ function Dash({ reason }: { reason?: { label: string; explanation: string } }) {
 
 function OrderRow({
   row,
+  merchantId,
   selected,
   onOpen,
 }: {
   row: OrderSummary
+  merchantId: string
   selected: boolean
   onOpen: (el: HTMLElement) => void
 }) {
   const { t } = useT()
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
-  const labelBadges = row.labels.map((label, i) => {
-    const entry = pick(t.orders.labels, label, t.orders.unknownLabel)
-    return (
-      <Badge key={`${label}-${i}`} tone="assume" title={entry.explanation}>
-        {entry.label}
-      </Badge>
-    )
-  })
-  const cell = 'border-b border-rule px-3 py-1 align-middle'
+  const labels = row.labels
+  const nowrap = 'whitespace-nowrap'
   return (
-    <tr className={selected ? 'bg-accent-soft' : 'even:bg-band hover:bg-[#edf3f8]'}>
-      <td className={`${cell} whitespace-nowrap`}>
-        <button
-          type="button"
-          aria-label={interpolate(t.orders.table.openDetail, { orderId: row.orderId })}
-          aria-current={selected ? 'true' : undefined}
-          onClick={(e) => onOpen(e.currentTarget)}
-          className="tnum min-h-6 rounded-sm font-semibold text-accent-strong underline-offset-2 hover:underline"
+    <tr className={selected ? 'bg-accent-soft' : 'hover:bg-tint'}>
+      <Td className={nowrap}>
+        <Link
+          to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(row.orderId)}`}
+          className="min-h-6 rounded-sm font-semibold text-brand underline-offset-2 hover:underline"
         >
           {row.orderId}
-        </button>
-      </td>
-      <td className={`${cell} tnum whitespace-nowrap`}>{formatTimestampDate(row.orderTime)}</td>
-      <td className={`${cell} tnum whitespace-nowrap text-right font-medium`}>
-        {row.contractualNetVnd === null ? <Dash reason={reason} /> : formatVnd(row.contractualNetVnd)}
-        {/* The label travels with the amount, so it is seen even when the Labels column is scrolled away. */}
-        {row.contractualNetVnd !== null && labelBadges.length > 0 && (
-          <span className="mt-0.5 flex flex-wrap justify-end gap-1">{labelBadges}</span>
-        )}
-      </td>
-      <td className={`${cell} tnum whitespace-nowrap`}>
-        {row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}
-      </td>
-      <td className={`${cell} tnum whitespace-nowrap text-right`}>
+        </Link>
+      </Td>
+      <Td className={`tnum ${nowrap}`}>{formatTimestampDate(row.orderTime)}</Td>
+      {/* The label travels with the amount, so it is seen even when the Labels column is scrolled away. */}
+      <Td num className={`${nowrap} font-medium`}>
+        {row.contractualNetVnd === null ? <Dash reason={reason} /> : <Money vnd={row.contractualNetVnd} labels={labels} />}
+      </Td>
+      <Td className={`tnum ${nowrap}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
+      {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
+      <Td num className={nowrap}>
         {row.exposureVnd === null ? (
           <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />
         ) : (
-          formatVnd(row.exposureVnd)
+          <span className="inline-flex items-center justify-end gap-2">
+            {row.exposureVnd < 0 && <span className="text-xs text-muted">{t.orders.table.heldForCustomer}</span>}
+            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} />
+          </span>
         )}
-        {row.exposureVnd !== null && row.exposureVnd < 0 && (
-          <span className="mt-0.5 block text-xs font-normal text-muted">{t.orders.table.heldForCustomer}</span>
-        )}
-        {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
-        {row.exposureVnd !== null && labelBadges.length > 0 && (
-          <span className="mt-0.5 flex flex-wrap justify-end gap-1">{labelBadges}</span>
-        )}
-      </td>
-      <td className={cell}>
+      </Td>
+      <Td>
         <span className="flex gap-1">
           <StatusBadge order={row} />
         </span>
-      </td>
-      <td className={`${cell} w-64 max-w-64`}>
+      </Td>
+      <Td className="w-64 max-w-64">
         <Code value={row.channel} />
-      </td>
-      <td className={`${cell} w-64 max-w-64`}>{row.provider ? <Code value={row.provider} /> : <Dash />}</td>
-      <td className={`${cell} w-56`}>{reason ? reason.label : <Dash />}</td>
-      <td className={cell}>
-        {labelBadges.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labelBadges}</span>}
-      </td>
+      </Td>
+      <Td className="w-64 max-w-64">{row.provider ? <Code value={row.provider} /> : <Dash />}</Td>
+      <Td className="w-56">{reason ? reason.label : <Dash />}</Td>
+      <Td>{labels.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}</span>}</Td>
+      <Td num className={`${nowrap} sticky right-0 bg-sheet`}>
+        <Button
+          variant="outline"
+          aria-label={interpolate(t.orders.table.openDetail, { orderId: row.orderId })}
+          aria-current={selected ? 'true' : undefined}
+          onClick={(e) => onOpen(e.currentTarget)}
+        >
+          {t.orders.table.detailShort}
+        </Button>
+      </Td>
     </tr>
   )
 }

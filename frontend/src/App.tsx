@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { matchPath, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError, type ApiClient } from './api/client'
 import { guardSession } from './api/guard'
 import type { DemoUser, ErrorCode, Merchant, Meta } from './api/types'
@@ -11,7 +11,14 @@ import { Shell } from './layout/Shell'
 import { BankScreen } from './screens/Bank'
 import { NotAvailable } from './screens/NotAvailable'
 import { OrdersScreen } from './screens/Orders'
+import { BankSummary } from './screens/bank/BankSummary'
+import { CaseScreen } from './screens/case/CaseScreen'
+import { ChannelsScreen } from './screens/channels/ChannelsScreen'
+import { OverviewScreen } from './screens/overview/OverviewScreen'
+import { ProposalsScreen } from './screens/proposals/ProposalsScreen'
 import { SignIn } from './screens/SignIn'
+import { WatchingScreen } from './screens/watching/WatchingScreen'
+import { WorkScreen } from './screens/work/WorkScreen'
 import { SessionContext } from './session'
 
 const BANK_PATH = '/bank'
@@ -73,7 +80,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
       }
       const first = data[0]
       if (!first) return false
-      navigate(`/merchants/${encodeURIComponent(first.merchantId)}/orders`, { replace: true })
+      navigate(`/merchants/${encodeURIComponent(first.merchantId)}/overview`, { replace: true })
       return true
     },
     [client, navigate],
@@ -113,8 +120,8 @@ export function AppRoot({ client }: { client: ApiClient }) {
   if (state.status === 'loading' && !matchPath('/merchants/:merchantId/*', pathname)) {
     return (
       <div className="flex h-dvh flex-col">
-        <header className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-rule bg-sheet px-4 py-1.5">
-          <span className="text-[17px] font-semibold tracking-tight">{t.common.appName}</span>
+        <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-rule bg-sheet px-4 py-1.5">
+          <span className="text-lg font-semibold tracking-wide">{t.common.appName}</span>
           <LanguageSwitch />
         </header>
         <p role="status" className="p-6 text-muted">
@@ -129,7 +136,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
   const home = isBank
     ? BANK_PATH
     : firstMerchant
-      ? `/merchants/${encodeURIComponent(firstMerchant.merchantId)}/orders`
+      ? `/merchants/${encodeURIComponent(firstMerchant.merchantId)}/overview`
       : '/sign-in'
 
   return (
@@ -152,8 +159,14 @@ export function AppRoot({ client }: { client: ApiClient }) {
           )
         }
       >
-        <Route index element={<Navigate to="orders" replace />} />
+        <Route index element={<Navigate to="overview" replace />} />
+        <Route path="overview" element={<OverviewScreen />} />
         <Route path="orders" element={<OrdersScreen />} />
+        <Route path="orders/:orderId" element={<CaseScreen />} />
+        <Route path="work" element={<WorkScreen />} />
+        <Route path="watching" element={<WatchingScreen />} />
+        <Route path="proposals" element={<ProposalsScreen />} />
+        <Route path="channels" element={<ChannelsScreen />} />
         <Route path=":module" element={<NotAvailable />} />
       </Route>
       <Route
@@ -163,7 +176,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
             isBank ? (
               <SessionContext.Provider value={session}>
                 <BankShell>
-                  <BankScreen />
+                  <Outlet />
                 </BankShell>
               </SessionContext.Provider>
             ) : (
@@ -173,7 +186,10 @@ export function AppRoot({ client }: { client: ApiClient }) {
             <Navigate to="/sign-in" replace />
           )
         }
-      />
+      >
+        <Route index element={<BankScreen />} />
+        <Route path="merchants/:merchantId" element={<BankSummary />} />
+      </Route>
       <Route path="*" element={<Navigate to={home} replace />} />
     </Routes>
     </ErrorBoundary>

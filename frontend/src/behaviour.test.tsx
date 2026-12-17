@@ -91,8 +91,9 @@ describe('a screen that fails to render', () => {
     try {
       const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT, intercept: breakList })
       expect(await screen.findByText(t.common.errors.INTERNAL)).toBeInTheDocument()
-      await h.user.click(screen.getByRole('link', { name: t.shell.nav.matching }))
-      expect(await screen.findByRole('heading', { name: t.notAvailable.title })).toBeInTheDocument()
+      // Changed (UI AC-2): the entry of another screen is now the Overview; the "Đối chiếu" group is gone.
+      await h.user.click(screen.getByRole('link', { name: /^Tổng quan/ }))
+      expect(await screen.findByRole('heading', { level: 1, name: 'Tổng quan đối soát' })).toBeInTheDocument()
       expect(screen.queryByText(t.common.errors.INTERNAL)).not.toBeInTheDocument()
     } finally {
       quiet.mockRestore()
@@ -120,10 +121,11 @@ describe('retry', () => {
   })
 })
 
-describe('top bar', () => {
+// Changed (UI AC-3): the cut-off date sits in the context line under the title, not in the top bar.
+describe('page header', () => {
   it('shows the data cut-off date', async () => {
     await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
-    expect(await screen.findByText(t.shell.aiBanner.dataCutoff, { exact: false })).toHaveTextContent('10/12/2026')
+    expect(await screen.findByText('Dữ liệu đến', { exact: false })).toHaveTextContent('10/12/2026')
   })
 })
 
@@ -166,8 +168,10 @@ describe('focus', () => {
   it('goes to the main area after signing in', async () => {
     const h = await setup({ path: '/sign-in' })
     await signInViaChooser(h, ACCOUNTANT)
-    await ordersTable()
-    expect(screen.getByRole('main')).toHaveFocus()
+    // Changed (UI AC-9): sign-in lands on the Overview, which has no single orders table.
+    await waitFor(() => expect(h.pathname()).toMatch(/\/overview$/))
+    await screen.findByRole('heading', { level: 1 })
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
   })
 
   it('goes to the chooser heading after signing out', async () => {
@@ -217,7 +221,7 @@ describe('focus', () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
     await h.user.click(screen.getByRole('button', { name: t.shell.openMenu }))
-    await h.user.click(screen.getByRole('link', { name: t.shell.navItems.orders }))
+    await h.user.click(screen.getByRole('link', { name: /^Đơn hàng/ }))
     expect(h.pathname()).toBe(ORDERS_PATH)
     expect(screen.getByRole('main')).toHaveFocus()
   })

@@ -1,4 +1,4 @@
-import type { ErrorCode, Role } from '../../api/types'
+import type { ActionComponent, DifferenceType, ErrorCode, Role } from '../../api/types'
 
 export const common = {
   appName: 'REVIA',
@@ -11,7 +11,6 @@ export const common = {
     switchToVi: 'Chuyển sang tiếng Việt',
     switchToEn: 'Switch to English',
   },
-  currencyUnit: 'VND',
   unknownRole: 'Vai trò khác',
   roles: {
     MERCHANT_OWNER: 'Chủ doanh nghiệp',
@@ -19,6 +18,39 @@ export const common = {
     SECOND_APPROVER: 'Người phê duyệt thứ hai',
     BANK_STAFF: 'Nhân viên ngân hàng',
   } satisfies Record<Role, string>,
+  kinds: {
+    EXCESS: 'Tiền của khách',
+    LOSS: 'Còn được nhận',
+    BOOKKEEPING: 'Sổ sai',
+    DELAY: 'Đang trên đường về',
+    NONE: 'Khớp',
+    NOT_ASSESSED: 'Chưa đánh giá',
+  } satisfies Record<DifferenceType, string>,
+  actions: {
+    CLAIM: 'Khiếu nại',
+    REFUND_CUSTOMER: 'Hoàn tiền',
+    BOOK_CORRECTION: 'Sửa sổ',
+    LINK_CORRECTION: 'Sửa liên kết',
+    INTERNAL_REVIEW: 'Kiểm tra',
+    COLLECT_FROM_CUSTOMER: 'Đòi khách',
+    PROVIDE_DOCUMENTS: 'Gửi chứng từ',
+    DISPUTE_CHARGEBACK: 'Phản hồi tranh chấp',
+    APPLY_BANK_CREDIT: 'Ghi nhận tiền',
+    WAIT: 'Theo dõi',
+  } satisfies Record<ActionComponent, string>,
+  // An action with the party it goes to ({to}).
+  actionsTo: {
+    CLAIM: 'Khiếu nại {to}',
+    REFUND_CUSTOMER: 'Hoàn tiền {to}',
+    BOOK_CORRECTION: 'Sửa sổ {to}',
+    LINK_CORRECTION: 'Sửa liên kết {to}',
+    INTERNAL_REVIEW: 'Kiểm tra {to}',
+    COLLECT_FROM_CUSTOMER: 'Đòi khách {to}',
+    PROVIDE_DOCUMENTS: 'Gửi chứng từ {to}',
+    DISPUTE_CHARGEBACK: 'Phản hồi tranh chấp {to}',
+    APPLY_BANK_CREDIT: 'Ghi nhận tiền {to}',
+    WAIT: 'Theo dõi {to}',
+  } satisfies Record<ActionComponent, string>,
   errors: {
     NOT_SIGNED_IN: 'Bạn chưa đăng nhập. Vui lòng chọn một người dùng để tiếp tục.',
     FORBIDDEN_MERCHANT: 'Bạn không có quyền mở dữ liệu của doanh nghiệp này.',

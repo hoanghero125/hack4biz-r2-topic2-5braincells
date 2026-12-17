@@ -1,0 +1,123 @@
+import type { Figure } from '../../api/types'
+import { Badge } from '../../components/Badge'
+import { LabelChip, moneyText } from '../../components/Money'
+import { TableScroll, Td, Th } from '../../components/Table'
+import { formatDate } from '../../format'
+import { counted, interpolate, useT, type Dictionary, type Language } from '../../i18n'
+import { formatBps, formatDecimal } from './formatRate'
+
+const isWebAddress = (url: string) => /^https?:\/\//i.test(url)
+
+/** The value of a figure by the kind the API filled in, or null when it carries none. */
+function valueText(figure: Figure, lang: Language, f: Dictionary['channels']['figure']): string | null {
+  if (figure.valueVnd != null) {
+    const high = figure.valueVndHigh
+    return high != null && high !== figure.valueVnd ? `${moneyText(figure.valueVnd)} – ${moneyText(high)}` : moneyText(figure.valueVnd)
+  }
+  if (figure.valueBps != null) {
+    const high = figure.valueBpsHigh
+    return high != null && high !== figure.valueBps
+      ? `${formatBps(figure.valueBps, lang)} – ${formatBps(high, lang)}`
+      : formatBps(figure.valueBps, lang)
+  }
+  if (figure.valueBusinessDays != null) return counted(figure.valueBusinessDays, f.businessDaysOne, f.businessDays)
+  if (figure.valueDays != null) return interpolate(Number(figure.valueDays) === 1 ? f.daysOne : f.days, { n: formatDecimal(figure.valueDays, lang) })
+  if (figure.valueCount != null) return String(figure.valueCount)
+  if (figure.ratio != null) return `${figure.ratio.numerator}/${figure.ratio.denominator}`
+  return null
+}
+
+/**
+ * Where a figure comes from, as quiet text: the contract and the merchant's own records, or a dated publication
+ * (a link to it when the API gives a web address). Only an assumption gets a chip, because it is the unusual case.
+ */
+function Source({ figure }: { figure: Figure }) {
+  const { t } = useT()
+  const f = t.channels.figure
+  const facts = [
+    figure.source ? interpolate(f.sourceName, { source: figure.source }) : null,
+    figure.retrievedOn ? interpolate(f.retrievedHint, { date: formatDate(figure.retrievedOn) }) : null,
+  ].filter((fact): fact is string => fact !== null)
+
+  if (figure.status === 'ASSUMPTION') {
+    return (
+      <Badge tone="label" title={facts.join(', ') || undefined}>
+        {f.status.ASSUMPTION}
+      </Badge>
+    )
+  }
+  if (figure.status === 'PUBLISHED') {
+    const text = figure.effectiveDate ? interpolate(f.publishedOn, { date: formatDate(figure.effectiveDate) }) : f.status.PUBLISHED
+    if (figure.sourceUrl && isWebAddress(figure.sourceUrl)) {
+      const name = [text, ...facts].join(', ')
+      return (
+        <a
+          href={figure.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={interpolate(f.newTab, { name })}
+          title={name}
+          className="text-accent underline"
+        >
+          {text}
+        </a>
+      )
+    }
+    return (
+      <span>
+        {text}
+        {facts.length > 0 && <span className="sr-only">{`, ${facts.join(', ')}`}</span>}
+      </span>
+    )
+  }
+  return <span>{f.status[figure.status]}</span>
+}
+
+/** One figure per row: its caption in the screen language, its value with the chips it needs, and its source. */
+export function FigureTable({ figures, label }: { figures: Figure[]; label: string }) {
+  const { t, lang } = useT()
+  const e = t.channels.advice.evidenceHead
+  return (
+    <TableScroll plain label={label}>
+      <table aria-label={label} className="w-full border-collapse text-sm">
+        <thead>
+          <tr>
+            <Th>{e.figure}</Th>
+            <Th align="right">{e.value}</Th>
+            <Th>{e.source}</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {figures.map((figure, index) => {
+            const value = valueText(figure, lang, t.channels.figure)
+            return (
+              <tr key={`${figure.code ?? figure.label}-${figure.termId ?? index}`}>
+                <Td className="min-w-[9rem] py-2">
+                  <span>{figure.caption?.[lang] ?? figure.label}</span>
+                  {/* The API gives the product name in English only. */}
+                  {figure.productText && (
+                    <span lang="en" className="block text-[13px] text-muted">
+                      {figure.productText}
+                    </span>
+                  )}
+                </Td>
+                <Td className="py-2 text-right">
+                  <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                    <span className="tnum whitespace-nowrap font-medium">{value ?? t.common.emptyValue}</span>
+                    {value !== null && figure.excludesVat && <Badge tone="neutral">{t.channels.figure.excludesVat}</Badge>}
+                    {value !== null && [...new Set(figure.labels)].map((l) => <LabelChip key={l} label={l} />)}
+                  </span>
+                </Td>
+                <Td className="py-2 text-[13px] text-muted">
+                  {/* A space of its own keeps the source from running into the value when the row is read as one string. */}
+                  {' '}
+                  {value !== null && <Source figure={figure} />}
+                </Td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </TableScroll>
+  )
+}

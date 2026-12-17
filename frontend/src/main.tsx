@@ -17,7 +17,8 @@ async function start() {
   createRoot(document.getElementById('root') as HTMLElement).render(
     <StrictMode>
       <LanguageProvider>
-        <BrowserRouter>
+        {/* A screen leaves the page as soon as the address changes, not a moment after. */}
+        <BrowserRouter useTransitions={false}>
           <AppRoot client={client} />
         </BrowserRouter>
       </LanguageProvider>

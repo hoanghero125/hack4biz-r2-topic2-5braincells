@@ -10,7 +10,7 @@ export function SkipLink() {
         e.preventDefault()
         document.getElementById('main')?.focus()
       }}
-      className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-sheet focus:px-3 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-accent-strong focus:shadow-lg"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:border focus:border-accent focus:bg-sheet focus:px-3 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-accent"
     >
       {t.shell.skipToContent}
     </a>

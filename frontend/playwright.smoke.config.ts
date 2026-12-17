@@ -12,11 +12,15 @@ import { defineConfig, devices } from '@playwright/test'
 // That folder is therefore inside a private one (random name, mode 0700) under the temp directory, outside the
 // repository, and the private folder is removed when the run ends. Playwright clears and recreates the output
 // folder itself with the default mode, so the privacy comes from the folder around it. The variable hands the
-// same folder to the workers, which load this file again.
-const privateRoot = (process.env.MRA_SMOKE_OUTPUT_DIR ??= mkdtempSync(join(tmpdir(), 'mra-smoke-')))
+// same folder to the workers, which load this file again. The main process always makes its own folder and never
+// trusts one it was handed in the environment; only a worker (which has a worker index) takes the main's folder.
+const isMain = process.env.TEST_WORKER_INDEX === undefined
+const privateRoot = isMain ? mkdtempSync(join(tmpdir(), 'mra-smoke-')) : (process.env.MRA_SMOKE_OUTPUT_DIR ?? '')
+if (!privateRoot) throw new Error('the smoke worker was started without the private folder of its main process')
+process.env.MRA_SMOKE_OUTPUT_DIR = privateRoot
 const outputDir = join(privateRoot, 'results')
-// Workers must not remove the folder under the main process: they have a worker index.
-if (process.env.TEST_WORKER_INDEX === undefined) {
+// Workers must not remove the folder under the main process.
+if (isMain) {
   process.on('exit', () => rmSync(privateRoot, { recursive: true, force: true }))
 }
 

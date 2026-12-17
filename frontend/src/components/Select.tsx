@@ -14,7 +14,7 @@ export function Select({
       </label>
       <select
         id={id}
-        className={`min-h-8 min-w-0 rounded border border-rule-strong bg-sheet px-2 text-[13px] text-text ${className}`}
+        className={`min-h-8 min-w-0 rounded-control border border-rule-strong bg-sheet px-2 text-[13px] text-text ${className}`}
         {...props}
       >
         {children}
@@ -38,7 +38,7 @@ export function TextField({
         id={id}
         type="text"
         autoComplete="off"
-        className={`min-h-8 min-w-0 rounded border border-rule-strong bg-sheet px-2 text-[13px] text-text placeholder:text-muted ${className}`}
+        className={`min-h-8 min-w-0 rounded-control border border-rule-strong bg-sheet px-2 text-[13px] text-text placeholder:text-muted ${className}`}
         {...props}
       />
     </div>

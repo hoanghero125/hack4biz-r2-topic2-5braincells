@@ -23,18 +23,22 @@ export function trapTab(event: ReactKeyboardEvent, root: HTMLElement) {
   }
 }
 
-const QUERY = '(max-width: 1023.98px)'
+const LG_QUERY = '(max-width: 1023.98px)'
+const NARROW_QUERY = '(max-width: 559.98px)'
 
-function subscribe(onChange: () => void) {
-  if (typeof window.matchMedia !== 'function') return () => undefined
-  const list = window.matchMedia(QUERY)
-  list.addEventListener('change', onChange)
-  return () => list.removeEventListener('change', onChange)
+function watch(query: string) {
+  const subscribe = (onChange: () => void) => {
+    if (typeof window.matchMedia !== 'function') return () => undefined
+    const list = window.matchMedia(query)
+    list.addEventListener('change', onChange)
+    return () => list.removeEventListener('change', onChange)
+  }
+  const snapshot = () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches
+  return () => useSyncExternalStore(subscribe, snapshot, () => false)
 }
-
-const snapshot = () => typeof window.matchMedia === 'function' && window.matchMedia(QUERY).matches
 
 /** True below the `lg` breakpoint, where the panel and the menu cover the screen and so behave as dialogs. */
-export function useBelowLg(): boolean {
-  return useSyncExternalStore(subscribe, snapshot, () => false)
-}
+export const useBelowLg = watch(LG_QUERY)
+
+/** True below 560 px, where a table of rows is shown as stacked rows. */
+export const useNarrow = watch(NARROW_QUERY)

@@ -1,0 +1,300 @@
+// Retakes the pictures of docs/design/images: one screenshot per built screen, and one per step of the four journeys and
+// the edge case, on the small invented data set (backend/tests/fixtures/mini) in engine mode, at 1440 x 900, scale 1.
+// Every picture is English unless its name says `vi`. Only the demo users of the three invented businesses (MCH-A, MCH-B
+// and MCH-C) sign in, so no picture comes from the organisers' data.
+//
+// Run it with `npm --prefix frontend run shots:docs`. The config gives the API a new store, so the approvals and
+// exports of the journeys are made on it and a retake gives the same pictures. The proposals do not exist in a new
+// store, so the run first creates them with `mra proposals create`, as the README says. It then stores the
+// rules-only stand-in investigation of every exception order (see STAND_IN), so that the AI investigation tab shows
+// what the product shows when no live answer can be given.
+import { execFileSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { expect, test, type Page } from '@playwright/test'
+
+const IMAGES = resolve(import.meta.dirname, '..', '..', 'docs', 'design', 'images')
+const BACKEND = resolve(import.meta.dirname, '..', '..', 'backend')
+const dataDir = process.env.MRA_DATA_DIR ?? ''
+const dbPath = process.env.MRA_DB_PATH ?? ''
+
+// The backend's own case runner with no model client: `run_case(..., client=None)` makes no live run and writes the
+// rules-only stand-in from the rules' facts; the checker checks it and the store keeps it, as a batch run would. No
+// model is asked. It refuses any data set but the invented one.
+const STAND_IN = `
+import sys
+from pathlib import Path
+from mra.batch.case import run_case
+from mra.batch.run import AGENT_ACTOR, select_orders
+from mra.batch.stored import new_case
+from mra.core.loader import load_dataset
+from mra.core.params import DEFAULT_PARAMS
+from mra.core.pipeline import run_identity, run_merchant
+from mra.core.policy import decide
+from mra.workflow import WorkflowStore
+
+dataset = load_dataset(Path(sys.argv[1]))
+if set(dataset.merchant_ids()) != {"MCH-A", "MCH-B", "MCH-C"}:
+    sys.exit("not the invented data set")
+run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
+with WorkflowStore(Path(sys.argv[2])) as store:
+    for merchant_id in sorted(dataset.merchant_ids()):
+        scope = dataset.scope(merchant_id)
+        run = run_merchant(scope, DEFAULT_PARAMS)
+        for order_id in select_orders(run, None):
+            case = run_case(run, scope, order_id, client=None)
+            store.record_case(merchant_id, new_case(case, decide(run, order_id, DEFAULT_PARAMS), run_id, {}), AGENT_ACTOR)
+`
+
+test.describe.configure({ mode: 'serial' })
+
+test.beforeAll(() => {
+  mkdirSync(IMAGES, { recursive: true })
+  // No step of the retake may reach a model: the key is not passed on.
+  const env = { ...process.env }
+  delete env.ANTHROPIC_API_KEY
+  execFileSync('uv', ['run', '--project', BACKEND, 'mra', 'proposals', 'create', '--data', dataDir, '--db', dbPath], { stdio: 'pipe', env })
+  execFileSync('uv', ['run', '--project', BACKEND, 'python', '-c', STAND_IN, dataDir, dbPath], { stdio: 'pipe', env })
+})
+
+test.beforeEach(async ({ request }) => {
+  const meta = (await (await request.get('/api/meta')).json()) as { dataSource: string }
+  expect(meta.dataSource, 'the API must be in engine mode over the invented data set').toBe('ENGINE')
+  const users = (await (await request.get('/api/demo-users')).json()) as { data: { userId: string }[] }
+  const ids = new Set(users.data.map((u) => u.userId))
+  expect(ids.has('DEMO-OWNER-MCH-A') && ids.has('DEMO-OWNER-MCH-B') && ids.has('DEMO-ACCOUNTANT-MCH-C'), 'the invented data set is behind the API').toBe(true)
+})
+
+/** Waits for the screen to settle, then writes `docs/design/images/<name>.png`. */
+async function shot(page: Page, name: string): Promise<void> {
+  await page.waitForLoadState('networkidle')
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: resolve(IMAGES, `${name}.png`) })
+}
+
+const main = (page: Page) => page.getByRole('main')
+
+async function english(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await expect(page.getByRole('button', { name: 'Switch to English' })).toHaveAttribute('aria-current', 'true')
+}
+
+async function vietnamese(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Chuyển sang tiếng Việt' }).click()
+}
+
+/** The chooser, switched to English, then signed in as the named invented user. */
+async function signIn(page: Page, displayName: string): Promise<void> {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await english(page)
+  await page.getByRole('button', { name: `Sign in as ${displayName}`, exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+}
+
+async function signOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^Sign in as / }).first()).toBeVisible()
+}
+
+async function goTo(page: Page, entry: string): Promise<void> {
+  await page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${entry}`) }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+}
+
+async function tab(page: Page, name: string | RegExp): Promise<void> {
+  const t = page.getByRole('tab', { name })
+  await t.first().click()
+  await expect(t.first()).toHaveAttribute('aria-selected', 'true')
+}
+
+/** Opens a case from the work list, by the order code, which is a link. */
+async function openCase(page: Page, orderId: string): Promise<void> {
+  await goTo(page, 'To do')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await main(page).getByRole('link', { name: orderId, exact: true }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: new RegExp(orderId) })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Summary' })).toBeVisible()
+}
+
+/** Approve in the rail of the open case, and confirm in the dialog. */
+async function approve(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Approve', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^Confirm approval/ }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
+/** Approve from the Proposals list as the second approver or the other person. */
+async function approveFromProposals(page: Page, orderId: string): Promise<void> {
+  await goTo(page, 'Proposals and approvals')
+  const row = main(page).getByRole('row').filter({ hasText: orderId }).first()
+  await expect(row).toBeVisible()
+  await row.getByRole('button', { name: /^Review and approve/ }).click()
+  await page.getByRole('button', { name: 'Approve', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^Confirm approval/ }).click()
+  await expect(main(page).getByRole('row').filter({ hasText: orderId })).toHaveCount(0)
+}
+
+test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await english(page)
+  await expect(page.getByRole('button', { name: /^Sign in as / }).first()).toBeVisible()
+  await shot(page, 'shot-sign-in-en')
+  await page.getByRole('button', { name: 'Sign in as Owner MCH-A', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+
+  await expect(main(page).getByRole('link', { name: 'ORD-0008', exact: true }).first()).toBeVisible()
+  await shot(page, 'shot-overview-en')
+  await vietnamese(page)
+  await page.waitForLoadState('networkidle')
+  await shot(page, 'shot-overview-vi')
+  await english(page)
+
+  await goTo(page, 'Orders')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-orders-en')
+
+  await openCase(page, 'ORD-0008')
+  await shot(page, 'shot-case-summary-en')
+  await vietnamese(page)
+  await page.waitForLoadState('networkidle')
+  await shot(page, 'shot-case-summary-vi')
+  await english(page)
+  await tab(page, 'Evidence')
+  await shot(page, 'shot-case-evidence-en')
+  await tab(page, 'AI investigation')
+  await expect(main(page).getByText('Rules only', { exact: true })).toBeVisible()
+  await shot(page, 'shot-case-investigation-en')
+  await tab(page, 'Proposal')
+  await shot(page, 'shot-case-proposal-en')
+  await tab(page, 'History')
+  await shot(page, 'shot-case-history-en')
+
+  await goTo(page, 'To do')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-work-en')
+  await goTo(page, 'On the way')
+  await shot(page, 'shot-watching-en')
+  await goTo(page, 'Proposals and approvals')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-proposals-en')
+
+  // Channel analysis: three line tabs (Measures, Advice, Sharing with the bank). The advice is shown as built, with
+  // its sections closed.
+  await goTo(page, 'Channel analysis')
+  await tab(page, 'Measures')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-channels-measures-en')
+  await tab(page, 'Advice')
+  await expect(main(page).getByRole('group', { name: 'Verdicts by channel' })).toBeVisible()
+  await shot(page, 'shot-channels-advice-en')
+
+  // The owner agrees to share the channel advice, so that the Sharing tab shows the status, who set it and when, and
+  // the bank user has a business to open. One button per row; the dialog confirms.
+  await tab(page, 'Sharing with the bank')
+  await main(page).getByRole('button', { name: 'Agree to share: Payment channel advice', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Agree to share', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(main(page).getByRole('button', { name: 'Withdraw: Payment channel advice', exact: true })).toBeVisible()
+  await shot(page, 'shot-channels-sharing-en')
+})
+
+test('the bank screen, as Bank staff', async ({ page }) => {
+  await signIn(page, 'Bank staff')
+  const businesses = main(page).getByRole('list', { name: 'List of businesses' })
+  await expect(businesses.getByRole('link').first()).toBeVisible()
+  await shot(page, 'shot-businesses-en')
+  await businesses.getByRole('link').first().click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(main(page).getByRole('heading', { level: 2, name: 'Verdict for each channel' })).toBeVisible()
+  await shot(page, 'shot-bank-en')
+})
+
+test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) => {
+  await signIn(page, 'Accountant MCH-C')
+  await shot(page, 'journey-1-overview')
+  await openCase(page, 'ORD-0043')
+  await shot(page, 'journey-1-summary')
+  await tab(page, 'Proposal')
+  await shot(page, 'journey-1-proposal')
+  await approve(page)
+  await expect(page.getByRole('button', { name: 'Export case file' })).toBeVisible()
+  await shot(page, 'journey-1-approved')
+  await page.getByRole('button', { name: 'Export case file' }).click()
+  await expect(page.getByText(/Nothing .*sent/i).first()).toBeVisible()
+  await shot(page, 'journey-1-exported')
+})
+
+test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH-A)', async ({ page }) => {
+  await signIn(page, 'Owner MCH-A')
+  await openCase(page, 'ORD-0008')
+  await shot(page, 'journey-2-summary')
+  await tab(page, 'Proposal')
+  await shot(page, 'journey-2-proposal')
+  await approve(page)
+  await expect(page.getByText('You approved. Another person has to approve.')).toBeVisible()
+  await shot(page, 'journey-2-first-approval')
+  await signOut(page)
+  await signIn(page, 'Second approver MCH-A')
+  await goTo(page, 'Proposals and approvals')
+  await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0008' }).first()).toBeVisible()
+  await shot(page, 'journey-2-second-approver')
+  await approveFromProposals(page, 'ORD-0008')
+})
+
+test('journey 3, nothing to chase: ORD-0028 as Owner MCH-B', async ({ page }) => {
+  await signIn(page, 'Owner MCH-B')
+  await expect(main(page).getByRole('link', { name: 'ORD-0028', exact: true }).first()).toBeVisible()
+  await shot(page, 'journey-3-overview')
+  await main(page).getByRole('link', { name: 'ORD-0028', exact: true }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: /ORD-0028/ })).toBeVisible()
+  await shot(page, 'journey-3-case')
+  await goTo(page, 'On the way')
+  await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0028' }).first()).toBeVisible()
+  await shot(page, 'journey-3-watching')
+})
+
+test('journey 4, books wrong, money right: ORD-0009 by two people (MCH-A)', async ({ page }) => {
+  await signIn(page, 'Owner MCH-A')
+  await openCase(page, 'ORD-0009')
+  await shot(page, 'journey-4-summary')
+  await tab(page, 'Proposal')
+  await shot(page, 'journey-4-proposal')
+  await approve(page)
+  await signOut(page)
+  await signIn(page, 'Second approver MCH-A')
+  await approveFromProposals(page, 'ORD-0009')
+  await goTo(page, 'Proposals and approvals')
+  await tab(page, /^All/)
+  await page.getByRole('combobox').selectOption('APPROVED')
+  await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0009' }).first()).toBeVisible()
+  await shot(page, 'journey-4-approved')
+})
+
+test('the edge case: the pair ORD-0036 and ORD-0037 as Owner MCH-B, then Accountant MCH-B', async ({ page }) => {
+  await signIn(page, 'Owner MCH-B')
+  await openCase(page, 'ORD-0036')
+  await expect(page.locator('input[value="ACCEPT_GATEWAY_LINK"]').first()).toBeAttached()
+  await shot(page, 'journey-edge-pair')
+  await page.locator('input[value="ACCEPT_GATEWAY_LINK"]').check({ force: true })
+  await main(page).getByRole('textbox').fill('The payment gateway reference was checked.')
+  await page.getByRole('button', { name: /^Record the decision/ }).click()
+  await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeVisible()
+  await shot(page, 'journey-edge-decided')
+  await approve(page)
+  await signOut(page)
+  await signIn(page, 'Accountant MCH-B')
+  await approveFromProposals(page, 'ORD-0036')
+  await tab(page, /^All/)
+  await page.getByRole('combobox').selectOption('APPROVED')
+  await main(page).getByRole('row').filter({ hasText: 'ORD-0036' }).first().getByRole('button', { name: /^Review and approve/ }).click()
+  await page.getByRole('link', { name: /^Open the case file/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /ORD-0036/ })).toBeVisible()
+  await tab(page, 'Proposal')
+  await page.getByRole('button', { name: 'Export case file' }).click()
+  await expect(page.getByText(/Nothing .*sent/i).first()).toBeVisible()
+  await shot(page, 'journey-edge-exported')
+})

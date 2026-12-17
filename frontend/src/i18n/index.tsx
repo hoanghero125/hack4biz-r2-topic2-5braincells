@@ -30,6 +30,11 @@ export function LanguageProvider({
 }
 
 /** The dictionary of the current language, and the switch. */
+/** The singular text for exactly one, the other text for any other count (English plurals; Vietnamese gives both the same). */
+export function counted(n: number, one: string, many: string, values: Record<string, string | number> = {}): string {
+  return interpolate(n === 1 ? one : many, { n, ...values })
+}
+
 export function useT(): { t: Dictionary; lang: Language; setLang: (lang: Language) => void } {
   const state = useContext(LanguageContext)
   if (!state) throw new Error('useT must be used inside LanguageProvider')

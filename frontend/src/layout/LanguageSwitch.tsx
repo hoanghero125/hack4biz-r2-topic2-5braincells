@@ -7,15 +7,15 @@ export function LanguageSwitch() {
     { code: 'en', text: t.common.language.en, name: t.common.language.switchToEn },
   ]
   return (
-    <div role="group" aria-label={t.common.language.label} className="inline-flex overflow-hidden rounded border border-rule-strong bg-sheet">
+    <div role="group" aria-label={t.common.language.label} className="inline-flex h-8 overflow-hidden rounded-control border border-rule-strong bg-sheet">
       {options.map((o) => (
         <button
           key={o.code}
           type="button"
-          aria-pressed={lang === o.code}
+          aria-current={lang === o.code ? 'true' : undefined}
           aria-label={o.name}
           onClick={() => setLang(o.code)}
-          className={`min-h-7 px-2.5 text-[13px] font-medium ${lang === o.code ? 'bg-accent text-white' : 'bg-sheet text-text hover:bg-band'}`}
+          className={`min-w-7 px-2.5 text-xs transition-colors duration-150 ${lang === o.code ? 'bg-brand font-semibold text-white' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
         >
           {o.text}
         </button>

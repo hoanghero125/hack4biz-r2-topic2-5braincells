@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
-import { LANGS, SIZES, SURFACES, dict, openSurface, type Lang } from './helpers'
+import { LANGS, NAV_ENTRIES, SIZES, SURFACES, dict, openSurface, type Lang } from './helpers'
 
 // ---- measurements, run inside the page --------------------------------------------------------
 
@@ -203,13 +203,13 @@ for (const size of SIZES) {
 
 // ---- navigation at each size -----------------------------------------------------------------
 
-const GROUP_KEYS = ['dataIntake', 'forecastAndOrders', 'matching', 'causeInvestigation', 'proposalsAndApprovals', 'channelAnalysis'] as const
+// Changed (UI AC-2): the six product groups became the entries of the screens that exist.
 
 for (const lang of LANGS) {
   for (const size of SIZES.filter((s) => s.width > 390)) {
     test.describe(`AC-2 AC-8 ${size.name} ${lang} fixed navigation`, () => {
       test.use({ viewport: { width: size.width, height: size.height } })
-      test('AC-2 the left navigation is visible without a menu button, on the left, with its six groups unclipped', async ({ page }) => {
+      test('AC-2 the left navigation is visible without a menu button, on the left, with its entries unclipped', async ({ page }) => {
         await openSurface(page, 'orders', lang)
         const t = dict[lang]
         const nav = page.getByRole('navigation', { name: t.shell.navigationLabel })
@@ -219,11 +219,11 @@ for (const lang of LANGS) {
         const mb = (await page.getByRole('main').boundingBox())!
         expect(nb.x).toBeLessThanOrEqual(1)
         expect(nb.x + nb.width, 'navigation is left of main').toBeLessThanOrEqual(mb.x + 1)
-        for (const key of GROUP_KEYS) {
-          const item = nav.getByText(t.shell.nav[key], { exact: true })
+        for (const entry of NAV_ENTRIES[lang]) {
+          const item = nav.getByText(entry, { exact: true })
           await expect(item).toBeVisible()
           const fits = await item.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')
-          expect(fits, `${t.shell.nav[key]} is not clipped`).toBe(true)
+          expect(fits, `${entry} is not clipped`).toBe(true)
         }
       })
     })
@@ -231,7 +231,7 @@ for (const lang of LANGS) {
 
   test.describe(`AC-2 AC-8 390x844 ${lang} menu button`, () => {
     test.use({ viewport: { width: 390, height: 844 } })
-    test('AC-2 the navigation sits behind a menu button that opens it with all six groups visible and unclipped', async ({ page }) => {
+    test('AC-2 the navigation sits behind a menu button that opens it with all entries visible and unclipped', async ({ page }) => {
       await openSurface(page, 'orders', lang)
       const t = dict[lang]
       const open = page.getByRole('button', { name: t.shell.openMenu })
@@ -240,14 +240,14 @@ for (const lang of LANGS) {
       const nav = page.getByRole('navigation', { name: t.shell.navigationLabel })
       await expect(nav).toBeVisible()
       await expect.poll(async () => (await nav.boundingBox())?.x ?? -9999).toBeGreaterThanOrEqual(-1)
-      for (const key of GROUP_KEYS) {
-        const item = nav.getByText(t.shell.nav[key], { exact: true })
+      for (const entry of NAV_ENTRIES[lang]) {
+        const item = nav.getByText(entry, { exact: true })
         await expect(item).toBeVisible()
         const box = (await item.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)
-        expect(box.x + box.width, `${t.shell.nav[key]} fits in the screen`).toBeLessThanOrEqual(390)
+        expect(box.x + box.width, `${entry} fits in the screen`).toBeLessThanOrEqual(390)
         const fits = await item.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')
-        expect(fits, `${t.shell.nav[key]} is not clipped`).toBe(true)
+        expect(fits, `${entry} is not clipped`).toBe(true)
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
     })
