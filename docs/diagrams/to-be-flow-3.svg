@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1048" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb3-title tb3-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1048">
   <title id="tb3-title">To-Be, panel 3 of 3: steps 11 to 13</title>
-  <desc id="tb3-desc">Steps 11 to 13: code computes the measures and candidate verdicts, the AI chooses and explains them, the owner and accountant decide on channels; the merchant owner records consent; without consent the bank's access is refused, with it bank staff see one merchant's summary and advice.</desc>
+  <desc id="tb3-desc">Steps 11 to 13: code computes the measures and the channel recommendation by rules, with no AI step; the recommendation is not stored and writes no event; the owner and accountant decide on channels; the merchant owner records consent, which is an event; without consent a bank request answers 403 and writes no event, with it bank staff see one merchant's summary and the rules' recommendation.</desc>
   <defs>
     
     
@@ -42,8 +42,6 @@
   <text x="52" y="846" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Code</text>
 
   <!-- connectors -->
-  <path id="tb3-g1" d="M 244 580 V 611" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="248.00,602.00 244.00,612.00 240.00,602.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tb3-g2" d="M 324 612 V 581" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="320.00,590.00 324.00,580.00 328.00,590.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
   <path id="tb3-g3" d="M 284 404 V 373" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="280.00,382.00 284.00,372.00 288.00,382.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tb3-g4" d="M 404 236 H 427" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="418.00,232.00 428.00,236.00 418.00,240.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tb3-g5" d="M 548 372 V 484 Q 548 492 556 492 H 691" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="682.00,488.00 692.00,492.00 682.00,496.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
@@ -57,7 +55,6 @@
     <rect x="48" y="12" width="68" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Decide on channels</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Owner, accountant: keep,</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">change provider, add or</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">drop a channel. Not an</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">action, nothing to approve</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Channel advice screen</text>
   </g>
   <!-- 12 Record consent -->
   <g transform="translate(428,196)">
@@ -67,7 +64,6 @@
     <rect x="48" y="12" width="144" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Person consents</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record consent</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Merchant owner grants or</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">withdraws consent for bank</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">advice and a financing</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">pre-check</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Sharing and consent screen</text>
     <line x1="200" y1="176" x2="200" y2="183" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="183" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
   <!-- 13 Bank view -->
@@ -76,8 +72,7 @@
     <rect x="12" y="12" width="28" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="26" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">13</text>
     <rect x="48" y="12" width="68" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank view</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff see one</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">consenting merchant's</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">summary and advice; no</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">approval rights</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Bank view screen</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff see one</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">consenting merchant's</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">summary and the rules'</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">recommendation; no</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">approval rights</tspan></text>
   </g>
   <!-- 11 Compute the measures -->
   <g transform="translate(164,404)">
@@ -85,8 +80,7 @@
     <rect x="12" y="12" width="28" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="26" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">11</text>
     <rect x="48" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Compute the measures</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Re-price orders; produce</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">candidate verdicts; check</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">one verdict per channel</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Analyze screen</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Re-price orders; produce</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the verdicts by rule; check</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">one verdict per channel.</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Computed when asked: not</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">stored, no event</tspan></text>
   </g>
   <!-- 13 Check consent -->
   <g transform="translate(692,404)">
@@ -94,20 +88,14 @@
     <rect x="12" y="12" width="28" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="26" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">13</text>
     <rect x="48" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Check consent</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Without consent, bank</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">access and the verified</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">revenue statement are</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">refused</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Bank view screen</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Without consent a bank</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">request is refused: it</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">answers 403 and writes</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">no event</tspan></text>
     <line x1="200" y1="176" x2="200" y2="183" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="183" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
-  <!-- 11 Choose the verdicts (AI) -->
+  <!-- No AI step in the channel recommendation -->
   <g transform="translate(164,612)">
-    <rect id="tb3-step11a" width="240" height="152" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/>
-    <rect x="4" y="12" width="4" height="128" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
-    <rect x="12" y="12" width="28" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="26" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">11</text>
-    <rect x="48" y="12" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
-    <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Choose the verdicts</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Orders the candidate</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">verdicts and writes the</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">reasons, once a month</tspan></text>
-    <text x="12" y="144" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Channel advice screen</text>
-    <line x1="200" y1="152" x2="200" y2="159" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="159" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
+    <rect width="768" height="152" rx="6" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="20" y="36" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No AI step here</text>
+    <text x="20" y="64" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="20" y="64" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The channel recommendation is computed by the rules. A recommendation written by the agent is not built.</tspan><tspan x="20" y="86" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">It is not stored and writes no event, so it is not in the audit trail.</tspan></text>
   </g>
 
   <!-- 10 Audit trail -->
@@ -116,8 +104,7 @@
     <rect x="12" y="12" width="28" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="26" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">10</text>
     <rect x="48" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="112" y="30" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Keep the audit trail</text>
-    <text x="290" y="30" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: History tab</text>
-    <text x="12" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every investigation, check, determination, proposal, approval, export,</tspan><tspan x="12" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">consent, recommendation and refused access is one event, chained to the</tspan><tspan x="12" y="94" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">previous one; events cannot be changed or deleted. AI events carry the</tspan><tspan x="12" y="113" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">prompt version and the model.</tspan></text>
+    <text x="12" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every investigation, check, agreement, determination, proposal, approval,</tspan><tspan x="12" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">export and consent is one event, chained to the previous one; events cannot</tspan><tspan x="12" y="94" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">be changed or deleted. A role refused a write leaves an event; a refused bank</tspan><tspan x="12" y="113" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">request (403) writes none; the recommendation is not stored.</tspan></text>
   </g>
 
   <!-- What no step does -->
@@ -126,8 +113,8 @@
     <text x="20" y="36" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">What no step does</text>
     <text x="20" y="68" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="20" y="68" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The product never sends anything, never moves money</tspan><tspan x="20" y="90" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">and never posts to the books.</tspan></text>
     <text x="20" y="130" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="20" y="130" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Export (step 9) is a document. A person sends or posts</tspan><tspan x="20" y="152" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">it outside the product.</tspan></text>
-    <text x="20" y="192" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="20" y="192" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The agent has no route to approve, export or change</tspan><tspan x="20" y="214" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">anything: it creates investigations and drafts only.</tspan></text>
-    <text x="20" y="254" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="20" y="254" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Money still due inside its payout window is shown on</tspan><tspan x="20" y="276" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the Watching screen and is never proposed (step 4).</tspan></text>
+    <text x="20" y="192" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="20" y="192" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The agent has no route to approve, export or change</tspan><tspan x="20" y="214" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">anything: it creates investigations only.</tspan></text>
+    <text x="20" y="254" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="20" y="254" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Money still due inside its payout window is only</tspan><tspan x="20" y="276" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">watched and is never proposed (step 4).</tspan></text>
     <text x="20" y="316" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Sources: BRD §2.5 and §3.2; Architecture §5.2</text>
   </g>
 

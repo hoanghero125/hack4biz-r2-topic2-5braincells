@@ -67,7 +67,7 @@
 <div class="diagram-container">
 <svg data-file="to-be-flow-1" viewBox="0 0 1600 1048" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb1-title tb1-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="tb1-title">To-Be, panel 1 of 3: steps 1 to 6</title>
-  <desc id="tb1-desc">Steps 1 to 6 of the journey with the solution: the system brings the data, forecasts, matches and classifies; waiting orders go to the Watching screen with nothing proposed; the AI investigates each exception; a checker checks the AI output; code compares the two readings, and a named person records a determination when they disagree.</desc>
+  <desc id="tb1-desc">Steps 1 to 6 of the journey with the solution: the system brings the data, forecasts, matches and classifies; waiting orders go to the Watching screen with nothing proposed; in a batch, before anyone opens a case, the AI investigates each exception, on the routine tier with at most one run on the upper tier; a checker checks the AI output, or a checked stand-in when no live answer can be shown; code compares the two readings and shows the result, which routes nothing; only the rules' plan sends a case to a named person, who records a determination: a mis-linked pair or unclear chargeback, a cause still pending, or a finding the action leaves out. Every case then goes on to a proposal made from the rules' plan and draft, whatever the agent answered.</desc>
   <defs>
     <marker id="tb1-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
     <marker id="tb1-arrow-ai" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 10 4, 0 8"/></marker>
@@ -117,10 +117,9 @@
   <path id="tb1-e5" class="conn conn-ai" d="M 1076 628 V 597" marker-end="url(#tb1-arrow-ai)"/>
   <path id="tb1-e6" class="conn" d="M 1196 424 H 1219" marker-end="url(#tb1-arrow)"/>
   <path id="tb1-e7" class="conn" d="M 1300 384 V 282 Q 1300 274 1292 274 H 1197" marker-end="url(#tb1-arrow)"/>
-  <text x="1210" y="244" font-size="14"><tspan x="1210" y="244">Disagree, undecided or</tspan><tspan x="1210" y="262">conflicting evidence</tspan></text>
+  <text x="1210" y="244" font-size="14"><tspan x="1210" y="244">The rules' plan needs</tspan><tspan x="1210" y="262">a person</tspan></text>
   <path id="tb1-e8" class="conn" d="M 1196 212 H 1528 Q 1536 212 1536 220 V 409" marker-end="url(#tb1-arrow)"/>
   <path id="tb1-e9" class="conn" d="M 1460 424 H 1521" marker-end="url(#tb1-arrow)"/>
-  <text x="1466" y="414" font-size="14">Agree</text>
   <circle class="chip node" id="tb1-to7" cx="1536" cy="424" r="14"/>
   <text x="1536" y="429" font-size="15" font-weight="700" text-anchor="middle">7</text>
 
@@ -131,7 +130,6 @@
     <rect class="tag-wait" x="44" y="12" width="144" height="24" rx="3"/><text x="52" y="29" font-size="14" font-weight="700">Wait, no action</text>
     <text x="12" y="58" font-size="16" font-weight="700">Watch waiting orders</text>
     <text x="12" y="82" font-size="14"><tspan x="12" y="82">Accountant reads the date</tspan><tspan x="12" y="101">to look again. Nothing is</tspan><tspan x="12" y="120">proposed or chased</tspan></text>
-    <text class="label" x="12" y="144" font-size="14">Watching screen</text>
   </g>
   <!-- 6 Record a determination (person decides) -->
   <g transform="translate(956,196)">
@@ -140,8 +138,7 @@
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">6</text>
     <rect class="tag-approve" x="44" y="12" width="136" height="24" rx="3"/><text class="on-dark" x="52" y="29" font-size="14" font-weight="700">Person decides</text>
     <text x="12" y="58" font-size="16" font-weight="700">Record a determination</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Disagree, undecided or</tspan><tspan x="12" y="101">conflicting evidence: a</tspan><tspan x="12" y="120">named person decides</tspan></text>
-    <text class="label" x="12" y="144" font-size="14">Case: Summary tab</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">A mis-linked pair, an</tspan><tspan x="12" y="101">unclear chargeback, a cause</tspan><tspan x="12" y="120">still pending, or a finding</tspan><tspan x="12" y="139">the action leaves out</tspan></text>
     <line class="stub" x1="200" y1="156" x2="200" y2="163"/><rect class="stub-end" x="197" y="163" width="6" height="6"/>
   </g>
 
@@ -151,7 +148,7 @@
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">1</text>
     <rect class="tag-code" x="44" y="12" width="52" height="24" rx="3"/><text x="52" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700">Bring the data</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Simulated connectors, at</tspan><tspan x="12" y="101">start-up. Every source, the</tspan><tspan x="12" y="120">bank statement included;</tspan><tspan x="12" y="139">file upload is on the</tspan><tspan x="12" y="158">roadmap. Files checked,</tspan><tspan x="12" y="177">buyer data masked, records</tspan><tspan x="12" y="196">scoped to one merchant</tspan></text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Loaded from the data</tspan><tspan x="12" y="101">package at start-up, the</tspan><tspan x="12" y="120">bank statement included;</tspan><tspan x="12" y="139">file upload is on the</tspan><tspan x="12" y="158">roadmap. Files checked; no</tspan><tspan x="12" y="177">personal or free-text field</tspan><tspan x="12" y="196">is loaded; scoped per merchant</tspan></text>
   </g>
   <!-- 2 Forecast -->
   <g transform="translate(428,384)">
@@ -169,7 +166,6 @@
     <rect class="tag-code" x="44" y="12" width="52" height="24" rx="3"/><text x="52" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700">Match and classify</text>
     <text x="12" y="82" font-size="14"><tspan x="12" y="82">Matched, waiting or</tspan><tspan x="12" y="101">exception, with the kind of</tspan><tspan x="12" y="120">difference, a candidate</tspan><tspan x="12" y="139">cause and the exposure</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Merchant home screen</text>
   </g>
   <!-- 5 Checker -->
   <g transform="translate(956,384)">
@@ -177,8 +173,7 @@
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">5</text>
     <rect class="tag-code" x="44" y="12" width="52" height="24" rx="3"/><text x="52" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700">Checker</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Checks every AI output</tspan><tspan x="12" y="101">against the rule engine.</tspan><tspan x="12" y="120">If rejected: the finding</tspan><tspan x="12" y="139">stands and a "Rules only"</tspan><tspan x="12" y="158">draft replaces the AI text</tspan></text>
-    <text class="label" x="12" y="182" font-size="14">Case: Investigation tab</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Checks every AI output</tspan><tspan x="12" y="101">against the rule engine.</tspan><tspan x="12" y="120">If rejected, or no live</tspan><tspan x="12" y="139">answer can be shown, a</tspan><tspan x="12" y="158">checked "Rules only"</tspan><tspan x="12" y="177">stand-in is shown instead</tspan></text>
     <line class="stub" x1="200" y1="212" x2="200" y2="219"/><rect class="stub-end" x="197" y="219" width="6" height="6"/>
   </g>
   <!-- 6 Compare the two readings -->
@@ -187,8 +182,7 @@
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">6</text>
     <rect class="tag-code" x="44" y="12" width="52" height="24" rx="3"/><text x="52" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700"><tspan x="12" y="58">Compare the two</tspan><tspan x="12" y="78">readings</tspan></text>
-    <text x="12" y="102" font-size="14"><tspan x="12" y="102">The AI's cause against the</tspan><tspan x="12" y="121">rule engine's. Agree: shown</tspan><tspan x="12" y="140">as "read twice"</tspan></text>
-    <text class="label" x="12" y="164" font-size="14">Case: Summary tab</text>
+    <text x="12" y="102" font-size="14"><tspan x="12" y="102">The AI's cause against the</tspan><tspan x="12" y="121">rule engine's: agree, differ</tspan><tspan x="12" y="140">or no opinion, shown as</tspan><tspan x="12" y="159">such. It routes nothing</tspan></text>
   </g>
 
   <!-- 5 Investigate each exception (AI) -->
@@ -197,9 +191,8 @@
     <rect class="ai-stripe" x="4" y="12" width="4" height="152" rx="2"/>
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">5</text>
     <rect class="tag-ai" x="44" y="12" width="36" height="24" rx="3"/><text class="on-dark" x="52" y="29" font-size="14" font-weight="700">AI</text>
-    <text x="12" y="58" font-size="16" font-weight="700"><tspan x="12" y="58">Investigate each</tspan><tspan x="12" y="78">exception</tspan></text>
-    <text x="12" y="102" font-size="14"><tspan x="12" y="102">Six read-only tools, one</tspan><tspan x="12" y="121">merchant; not told the rule</tspan><tspan x="12" y="140">engine's answer</tspan></text>
-    <text class="label" x="12" y="164" font-size="14">Case: Investigation tab</text>
+    <text x="12" y="58" font-size="16" font-weight="700">Investigate</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">In a batch, before a case is</tspan><tspan x="12" y="101">opened. Six read-only tools,</tspan><tspan x="12" y="120">one merchant; not told the</tspan><tspan x="12" y="139">rule engine's answer. Routine</tspan><tspan x="12" y="158">tier, one upper-tier run at most</tspan></text>
     <line class="stub" x1="200" y1="176" x2="200" y2="183"/><rect class="stub-end" x="197" y="183" width="6" height="6"/>
   </g>
 
@@ -209,8 +202,7 @@
     <rect class="num" x="12" y="12" width="28" height="24" rx="3"/><text class="on-dark" x="26" y="29" font-size="15" font-weight="700" text-anchor="middle">10</text>
     <rect class="tag-code" x="48" y="12" width="52" height="24" rx="3"/><text x="56" y="29" font-size="14" font-weight="700">Code</text>
     <text x="112" y="30" font-size="16" font-weight="700">Keep the audit trail</text>
-    <text class="label" x="290" y="30" font-size="14">Case: History tab</text>
-    <text x="12" y="56" font-size="14"><tspan x="12" y="56">Every investigation, check, determination, proposal, approval, export, consent, recommendation and refused access is one event, chained to the</tspan><tspan x="12" y="75">previous one; events cannot be changed or deleted. AI events carry the prompt version and the model.</tspan></text>
+    <text x="12" y="56" font-size="14"><tspan x="12" y="56">Every investigation, check, agreement, determination, proposal, approval, export and consent is one event, chained to the previous one; events cannot be</tspan><tspan x="12" y="75">changed or deleted. A role refused a write leaves an event; a refused bank request (403) writes none; the recommendation is not stored.</tspan></text>
   </g>
 
   <!-- legend -->
@@ -240,7 +232,7 @@
 <div class="diagram-container">
 <svg data-file="to-be-flow-2" viewBox="0 0 1600 1092" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb2-title tb2-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="tb2-title">To-Be, panel 2 of 3: steps 7 to 10</title>
-  <desc id="tb2-desc">Steps 7 to 10: the AI drafts the action, code checks it and fills every figure, the accountant prepares it; one named person approves, the state machine counts the approvals and sends the proposal to a second, different person above VND 1,000,000 or for any change to the books; the accountant exports a document that a person sends outside the product; every event lands in the audit trail.</desc>
+  <desc id="tb2-desc">Steps 7 to 10: code makes the proposal from the rules' plan and draft, whatever the agent answered, either from the command that stores the plans or after a person's determination; the accountant prepares it; one named person approves, the state machine counts the approvals and sends the proposal to a second, different person above VND 1,000,000 or for any change to the books, and refuses a stale finding or a held proposal; the accountant exports a document that a person sends outside the product, and the product sends nothing; every event lands in the audit trail. The AI's wording belongs to the investigation; the proposal is not made from it.</desc>
   <defs>
     <marker id="tb2-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
     <marker id="tb2-arrow-ai" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 10 4, 0 8"/></marker>
@@ -289,7 +281,6 @@
   <circle class="chip node" id="tb2-from6" cx="172" cy="528" r="14"/>
   <text x="172" y="533" font-size="15" font-weight="700" text-anchor="middle">6</text>
   <path id="tb2-f0" class="conn" d="M 186 528 H 207" marker-end="url(#tb2-arrow)"/>
-  <path id="tb2-f1" class="conn conn-ai" d="M 328 696 V 665" marker-end="url(#tb2-arrow-ai)"/>
   <path id="tb2-f2" class="conn" d="M 328 488 V 457" marker-end="url(#tb2-arrow)"/>
   <path id="tb2-f3" class="conn" d="M 448 320 H 471" marker-end="url(#tb2-arrow)"/>
   <path id="tb2-f4" class="conn" d="M 592 456 V 487" marker-end="url(#tb2-arrow)"/>
@@ -309,7 +300,6 @@
     <rect class="tag-person" x="44" y="12" width="68" height="24" rx="3"/><text class="label" x="52" y="29" font-size="14" font-weight="700">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700">Prepare the action</text>
     <text x="12" y="82" font-size="14"><tspan x="12" y="82">Reconciliation accountant:</tspan><tspan x="12" y="101">a claim, a refund or a book</tspan><tspan x="12" y="120">correction, with owner,</tspan><tspan x="12" y="139">evidence and dates</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Actions screen</text>
   </g>
   <!-- 8 Approve -->
   <g transform="translate(472,280)">
@@ -319,7 +309,6 @@
     <rect class="tag-approve" x="44" y="12" width="144" height="24" rx="3"/><text class="on-dark" x="52" y="29" font-size="14" font-weight="700">Person approves</text>
     <text x="12" y="58" font-size="16" font-weight="700">Approve</text>
     <text x="12" y="82" font-size="14"><tspan x="12" y="82">One named approver for</tspan><tspan x="12" y="101">every action. Any approver</tspan><tspan x="12" y="120">may reject, with a reason</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Actions screen</text>
   </g>
   <!-- 8 Second approver -->
   <g transform="translate(736,280)">
@@ -329,7 +318,6 @@
     <rect class="tag-approve" x="44" y="12" width="144" height="24" rx="3"/><text class="on-dark" x="52" y="29" font-size="14" font-weight="700">Person approves</text>
     <text x="12" y="58" font-size="16" font-weight="700">Second approver</text>
     <text x="12" y="82" font-size="14"><tspan x="12" y="82">A different named person,</tspan><tspan x="12" y="101">above VND 1,000,000 or</tspan><tspan x="12" y="120">for any change to the</tspan><tspan x="12" y="139">books</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Actions screen</text>
   </g>
   <!-- 9 Export and act outside the product -->
   <g transform="translate(1000,280)">
@@ -338,7 +326,6 @@
     <rect class="tag-person" x="44" y="12" width="68" height="24" rx="3"/><text class="label" x="52" y="29" font-size="14" font-weight="700">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700"><tspan x="12" y="58">Export and act</tspan><tspan x="12" y="78">outside the product</tspan></text>
     <text x="12" y="102" font-size="14"><tspan x="12" y="102">Reconciliation accountant</tspan><tspan x="12" y="121">exports a document; the</tspan><tspan x="12" y="140">product sends nothing</tspan></text>
-    <text class="label" x="12" y="164" font-size="14">Actions screen</text>
     <line class="stub" x1="200" y1="176" x2="200" y2="183"/><rect class="stub-end" x="197" y="183" width="6" height="6"/>
   </g>
 
@@ -348,8 +335,7 @@
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">7</text>
     <rect class="tag-code" x="44" y="12" width="52" height="24" rx="3"/><text x="52" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700">Propose the action</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Draft checked; every figure</tspan><tspan x="12" y="101">filled by the rules; only</tspan><tspan x="12" y="120">permitted actions; customer</tspan><tspan x="12" y="139">money first</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Actions screen</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Made from the rules' plan</tspan><tspan x="12" y="101">and draft, whatever the</tspan><tspan x="12" y="120">agent answered; every figure</tspan><tspan x="12" y="139">from the rules; only permitted</tspan><tspan x="12" y="158">actions; customer money first</tspan></text>
     <line class="stub" x1="200" y1="176" x2="200" y2="183"/><rect class="stub-end" x="197" y="183" width="6" height="6"/>
   </g>
   <!-- 8 State machine (code) -->
@@ -358,8 +344,7 @@
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">8</text>
     <rect class="tag-code" x="44" y="12" width="52" height="24" rx="3"/><text x="52" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700">State machine</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Counts one or two</tspan><tspan x="12" y="101">approvals; refuses a</tspan><tspan x="12" y="120">second approval by the</tspan><tspan x="12" y="139">same person</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Actions screen</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Counts one or two</tspan><tspan x="12" y="101">approvals; refuses a second</tspan><tspan x="12" y="120">approval by the same person,</tspan><tspan x="12" y="139">a stale finding or a held</tspan><tspan x="12" y="158">proposal</tspan></text>
     <line class="stub" x1="200" y1="176" x2="200" y2="183"/><rect class="stub-end" x="197" y="183" width="6" height="6"/>
   </g>
 
@@ -369,9 +354,8 @@
     <rect class="ai-stripe" x="4" y="12" width="4" height="128" rx="2"/>
     <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29" font-size="15" font-weight="700" text-anchor="middle">7</text>
     <rect class="tag-ai" x="44" y="12" width="36" height="24" rx="3"/><text class="on-dark" x="52" y="29" font-size="14" font-weight="700">AI</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Draft the action</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">In the recipient's terms,</tspan><tspan x="12" y="101">with record references, not</tspan><tspan x="12" y="120">typed figures</tspan></text>
-    <text class="label" x="12" y="144" font-size="14">Case: Proposed action tab</text>
+    <text x="12" y="58" font-size="16" font-weight="700">Word the action</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Part of the investigation:</tspan><tspan x="12" y="101">references, not typed</tspan><tspan x="12" y="120">figures; checked. The</tspan><tspan x="12" y="139">proposal is not made from it</tspan></text>
   </g>
 
   <!-- 10 Audit trail -->
@@ -380,8 +364,7 @@
     <rect class="num" x="12" y="12" width="28" height="24" rx="3"/><text class="on-dark" x="26" y="29" font-size="15" font-weight="700" text-anchor="middle">10</text>
     <rect class="tag-code" x="48" y="12" width="52" height="24" rx="3"/><text x="56" y="29" font-size="14" font-weight="700">Code</text>
     <text x="112" y="30" font-size="16" font-weight="700">Keep the audit trail</text>
-    <text class="label" x="290" y="30" font-size="14">Case: History tab</text>
-    <text x="12" y="56" font-size="14"><tspan x="12" y="56">Every investigation, check, determination, proposal, approval, export, consent, recommendation and refused access is one event, chained to the</tspan><tspan x="12" y="75">previous one; events cannot be changed or deleted. AI events carry the prompt version and the model.</tspan></text>
+    <text x="12" y="56" font-size="14"><tspan x="12" y="56">Every investigation, check, agreement, determination, proposal, approval, export and consent is one event, chained to the previous one; events cannot be</tspan><tspan x="12" y="75">changed or deleted. A role refused a write leaves an event; a refused bank request (403) writes none; the recommendation is not stored.</tspan></text>
   </g>
 
   <!-- legend -->
@@ -411,7 +394,7 @@
 <div class="diagram-container">
 <svg data-file="to-be-flow-3" viewBox="0 0 1600 1048" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb3-title tb3-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="tb3-title">To-Be, panel 3 of 3: steps 11 to 13</title>
-  <desc id="tb3-desc">Steps 11 to 13: code computes the measures and candidate verdicts, the AI chooses and explains them, the owner and accountant decide on channels; the merchant owner records consent; without consent the bank's access is refused, with it bank staff see one merchant's summary and advice.</desc>
+  <desc id="tb3-desc">Steps 11 to 13: code computes the measures and the channel recommendation by rules, with no AI step; the recommendation is not stored and writes no event; the owner and accountant decide on channels; the merchant owner records consent, which is an event; without consent a bank request answers 403 and writes no event, with it bank staff see one merchant's summary and the rules' recommendation.</desc>
   <defs>
     <marker id="tb3-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
     <marker id="tb3-arrow-ai" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 10 4, 0 8"/></marker>
@@ -452,8 +435,6 @@
   <text class="label" x="52" y="846" font-size="14">Code</text>
 
   <!-- connectors -->
-  <path id="tb3-g1" class="conn" d="M 244 580 V 611" marker-end="url(#tb3-arrow)"/>
-  <path id="tb3-g2" class="conn conn-ai" d="M 324 612 V 581" marker-end="url(#tb3-arrow-ai)"/>
   <path id="tb3-g3" class="conn" d="M 284 404 V 373" marker-end="url(#tb3-arrow)"/>
   <path id="tb3-g4" class="conn" d="M 404 236 H 427" marker-end="url(#tb3-arrow)"/>
   <path id="tb3-g5" class="conn" d="M 548 372 V 484 Q 548 492 556 492 H 691" marker-end="url(#tb3-arrow)"/>
@@ -467,7 +448,6 @@
     <rect class="tag-person" x="48" y="12" width="68" height="24" rx="3"/><text class="label" x="56" y="29" font-size="14" font-weight="700">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700">Decide on channels</text>
     <text x="12" y="82" font-size="14"><tspan x="12" y="82">Owner, accountant: keep,</tspan><tspan x="12" y="101">change provider, add or</tspan><tspan x="12" y="120">drop a channel. Not an</tspan><tspan x="12" y="139">action, nothing to approve</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Channel advice screen</text>
   </g>
   <!-- 12 Record consent -->
   <g transform="translate(428,196)">
@@ -477,7 +457,6 @@
     <rect class="tag-approve" x="48" y="12" width="144" height="24" rx="3"/><text class="on-dark" x="56" y="29" font-size="14" font-weight="700">Person consents</text>
     <text x="12" y="58" font-size="16" font-weight="700">Record consent</text>
     <text x="12" y="82" font-size="14"><tspan x="12" y="82">Merchant owner grants or</tspan><tspan x="12" y="101">withdraws consent for bank</tspan><tspan x="12" y="120">advice and a financing</tspan><tspan x="12" y="139">pre-check</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Sharing and consent screen</text>
     <line class="stub" x1="200" y1="176" x2="200" y2="183"/><rect class="stub-end" x="197" y="183" width="6" height="6"/>
   </g>
   <!-- 13 Bank view -->
@@ -486,8 +465,7 @@
     <rect class="num" x="12" y="12" width="28" height="24" rx="3"/><text class="on-dark" x="26" y="29" font-size="15" font-weight="700" text-anchor="middle">13</text>
     <rect class="tag-person" x="48" y="12" width="68" height="24" rx="3"/><text class="label" x="56" y="29" font-size="14" font-weight="700">Person</text>
     <text x="12" y="58" font-size="16" font-weight="700">Bank view</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Bank staff see one</tspan><tspan x="12" y="101">consenting merchant's</tspan><tspan x="12" y="120">summary and advice; no</tspan><tspan x="12" y="139">approval rights</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Bank view screen</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Bank staff see one</tspan><tspan x="12" y="101">consenting merchant's</tspan><tspan x="12" y="120">summary and the rules'</tspan><tspan x="12" y="139">recommendation; no</tspan><tspan x="12" y="158">approval rights</tspan></text>
   </g>
   <!-- 11 Compute the measures -->
   <g transform="translate(164,404)">
@@ -495,8 +473,7 @@
     <rect class="num" x="12" y="12" width="28" height="24" rx="3"/><text class="on-dark" x="26" y="29" font-size="15" font-weight="700" text-anchor="middle">11</text>
     <rect class="tag-code" x="48" y="12" width="52" height="24" rx="3"/><text x="56" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700">Compute the measures</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Re-price orders; produce</tspan><tspan x="12" y="101">candidate verdicts; check</tspan><tspan x="12" y="120">one verdict per channel</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Analyze screen</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Re-price orders; produce</tspan><tspan x="12" y="101">the verdicts by rule; check</tspan><tspan x="12" y="120">one verdict per channel.</tspan><tspan x="12" y="139">Computed when asked: not</tspan><tspan x="12" y="158">stored, no event</tspan></text>
   </g>
   <!-- 13 Check consent -->
   <g transform="translate(692,404)">
@@ -504,20 +481,14 @@
     <rect class="num" x="12" y="12" width="28" height="24" rx="3"/><text class="on-dark" x="26" y="29" font-size="15" font-weight="700" text-anchor="middle">13</text>
     <rect class="tag-code" x="48" y="12" width="52" height="24" rx="3"/><text x="56" y="29" font-size="14" font-weight="700">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700">Check consent</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Without consent, bank</tspan><tspan x="12" y="101">access and the verified</tspan><tspan x="12" y="120">revenue statement are</tspan><tspan x="12" y="139">refused</tspan></text>
-    <text class="label" x="12" y="163" font-size="14">Bank view screen</text>
+    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Without consent a bank</tspan><tspan x="12" y="101">request is refused: it</tspan><tspan x="12" y="120">answers 403 and writes</tspan><tspan x="12" y="139">no event</tspan></text>
     <line class="stub" x1="200" y1="176" x2="200" y2="183"/><rect class="stub-end" x="197" y="183" width="6" height="6"/>
   </g>
-  <!-- 11 Choose the verdicts (AI) -->
+  <!-- No AI step in the channel recommendation -->
   <g transform="translate(164,612)">
-    <rect class="node box-ai" id="tb3-step11a" width="240" height="152" rx="10"/>
-    <rect class="ai-stripe" x="4" y="12" width="4" height="128" rx="2"/>
-    <rect class="num" x="12" y="12" width="28" height="24" rx="3"/><text class="on-dark" x="26" y="29" font-size="15" font-weight="700" text-anchor="middle">11</text>
-    <rect class="tag-ai" x="48" y="12" width="36" height="24" rx="3"/><text class="on-dark" x="56" y="29" font-size="14" font-weight="700">AI</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Choose the verdicts</text>
-    <text x="12" y="82" font-size="14"><tspan x="12" y="82">Orders the candidate</tspan><tspan x="12" y="101">verdicts and writes the</tspan><tspan x="12" y="120">reasons, once a month</tspan></text>
-    <text class="label" x="12" y="144" font-size="14">Channel advice screen</text>
-    <line class="stub" x1="200" y1="152" x2="200" y2="159"/><rect class="stub-end" x="197" y="159" width="6" height="6"/>
+    <rect class="note" width="768" height="152" rx="6"/>
+    <text x="20" y="36" font-size="16" font-weight="700">No AI step here</text>
+    <text x="20" y="64" font-size="15"><tspan x="20" y="64">The channel recommendation is computed by the rules. A recommendation written by the agent is not built.</tspan><tspan x="20" y="86">It is not stored and writes no event, so it is not in the audit trail.</tspan></text>
   </g>
 
   <!-- 10 Audit trail -->
@@ -526,8 +497,7 @@
     <rect class="num" x="12" y="12" width="28" height="24" rx="3"/><text class="on-dark" x="26" y="29" font-size="15" font-weight="700" text-anchor="middle">10</text>
     <rect class="tag-code" x="48" y="12" width="52" height="24" rx="3"/><text x="56" y="29" font-size="14" font-weight="700">Code</text>
     <text x="112" y="30" font-size="16" font-weight="700">Keep the audit trail</text>
-    <text class="label" x="290" y="30" font-size="14">Case: History tab</text>
-    <text x="12" y="56" font-size="14"><tspan x="12" y="56">Every investigation, check, determination, proposal, approval, export,</tspan><tspan x="12" y="75">consent, recommendation and refused access is one event, chained to the</tspan><tspan x="12" y="94">previous one; events cannot be changed or deleted. AI events carry the</tspan><tspan x="12" y="113">prompt version and the model.</tspan></text>
+    <text x="12" y="56" font-size="14"><tspan x="12" y="56">Every investigation, check, agreement, determination, proposal, approval,</tspan><tspan x="12" y="75">export and consent is one event, chained to the previous one; events cannot</tspan><tspan x="12" y="94">be changed or deleted. A role refused a write leaves an event; a refused bank</tspan><tspan x="12" y="113">request (403) writes none; the recommendation is not stored.</tspan></text>
   </g>
 
   <!-- What no step does -->
@@ -536,8 +506,8 @@
     <text x="20" y="36" font-size="16" font-weight="700">What no step does</text>
     <text x="20" y="68" font-size="15"><tspan x="20" y="68">The product never sends anything, never moves money</tspan><tspan x="20" y="90">and never posts to the books.</tspan></text>
     <text x="20" y="130" font-size="15"><tspan x="20" y="130">Export (step 9) is a document. A person sends or posts</tspan><tspan x="20" y="152">it outside the product.</tspan></text>
-    <text x="20" y="192" font-size="15"><tspan x="20" y="192">The agent has no route to approve, export or change</tspan><tspan x="20" y="214">anything: it creates investigations and drafts only.</tspan></text>
-    <text x="20" y="254" font-size="15"><tspan x="20" y="254">Money still due inside its payout window is shown on</tspan><tspan x="20" y="276">the Watching screen and is never proposed (step 4).</tspan></text>
+    <text x="20" y="192" font-size="15"><tspan x="20" y="192">The agent has no route to approve, export or change</tspan><tspan x="20" y="214">anything: it creates investigations only.</tspan></text>
+    <text x="20" y="254" font-size="15"><tspan x="20" y="254">Money still due inside its payout window is only</tspan><tspan x="20" y="276">watched and is never proposed (step 4).</tspan></text>
     <text class="label" x="20" y="316" font-size="14">Sources: BRD §2.5 and §3.2; Architecture §5.2</text>
   </g>
 
@@ -568,7 +538,7 @@
 <div class="diagram-container" style="margin-top: 48px">
 <svg data-file="to-be-flow-slide" viewBox="0 0 1600 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tbs-title tbs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="tbs-title">To-Be: where the AI acts and where people approve (slide cut)</title>
-  <desc id="tbs-desc">Slide version of the To-Be flow in one row: code loads, forecasts, matches and classifies; waiting money is only watched; the AI investigates; a checker and a comparison follow; a person decides when the readings disagree; code proposes with an AI draft; named people approve; a person exports a document and nothing is sent; the owner consents before the bank sees anything; every step is recorded.</desc>
+  <desc id="tbs-desc">Slide version of the To-Be flow in one row: code loads (no personal field), forecasts, matches and classifies; waiting money is only watched; in a batch the AI investigates each exception; a checker and a comparison follow, and the comparison routes nothing; a person decides only what the rules' plan sends: a mis-linked pair, an unclear chargeback, a cause still pending or a finding the action leaves out; code proposes from the rules' plan and draft, whatever the agent answered; named people approve; a person exports a document and nothing is sent; the owner consents before the bank sees anything; every step is recorded.</desc>
   <defs>
     <marker id="tbs-arrow" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 12 5, 0 10"/></marker>
     <marker id="tbs-arrow-ai" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 12 5, 0 10"/></marker>
@@ -592,19 +562,18 @@
   <path id="tbs-a5" class="conn" d="M 842 332 V 301" marker-end="url(#tbs-arrow)"/>
   <path id="tbs-a6" class="conn" d="M 932 396 H 971" marker-end="url(#tbs-arrow)"/>
   <path id="tbs-a7" class="conn" d="M 932 180 H 936 Q 944 180 944 188 V 338 Q 944 346 952 346 H 971" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-a8" class="conn conn-ai" d="M 1062 468 V 437" marker-end="url(#tbs-arrow-ai)"/>
   <path id="tbs-a9" class="conn" d="M 1062 332 V 301" marker-end="url(#tbs-arrow)"/>
   <path id="tbs-a10" class="conn" d="M 1152 140 H 1171" marker-end="url(#tbs-arrow)"/>
 
   <!-- person row -->
   <g transform="translate(352,80)">
     <rect class="node box-wait" id="tbs-wait" width="180" height="220" rx="10"/>
-    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Waiting:</tspan><tspan x="16" y="50">Watching</tspan><tspan x="16" y="72">screen; nothing</tspan><tspan x="16" y="94">proposed for</tspan><tspan x="16" y="116">money still due</tspan></text>
+    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Waiting:</tspan><tspan x="16" y="50">only watched;</tspan><tspan x="16" y="72">nothing is</tspan><tspan x="16" y="94">proposed for</tspan><tspan x="16" y="116">money still due</tspan></text>
   </g>
   <g transform="translate(752,80)">
     <rect class="node box-approve" id="tbs-decides" width="180" height="220" rx="10"/>
     <rect class="approve-inner" x="4" y="4" width="172" height="212" rx="7"/>
-    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Decides when</tspan><tspan x="16" y="50">the readings</tspan><tspan x="16" y="72">differ or the</tspan><tspan x="16" y="94">evidence</tspan><tspan x="16" y="116">conflicts</tspan></text>
+    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Decides what</tspan><tspan x="16" y="50">the rules' plan</tspan><tspan x="16" y="72">sends: a mis-</tspan><tspan x="16" y="94">linked pair, an</tspan><tspan x="16" y="116">unclear charge-</tspan><tspan x="16" y="138">back, a cause</tspan><tspan x="16" y="160">still pending</tspan></text>
   </g>
   <g transform="translate(972,80)">
     <rect class="node box-approve" id="tbs-approves" width="180" height="220" rx="10"/>
@@ -624,38 +593,33 @@
   <!-- code row -->
   <g transform="translate(152,332)">
     <rect class="node box-code" id="tbs-data" width="180" height="104" rx="2"/>
-    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Data loaded at</tspan><tspan x="16" y="50">start-up,</tspan><tspan x="16" y="72">checked, masked</tspan></text>
+    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Data loaded at</tspan><tspan x="16" y="50">start-up, checked;</tspan><tspan x="16" y="72">no personal field</tspan></text>
   </g>
   <g transform="translate(352,332)">
     <rect class="node box-code" id="tbs-forecast" width="180" height="104" rx="2"/>
     <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Forecast,</tspan><tspan x="16" y="50" font-weight="700">match, classify</tspan></text>
   </g>
   <g transform="translate(752,332)">
-    <rect class="node box-code" id="tbs-checker" width="180" height="104" rx="2"/>
-    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Checker and</tspan><tspan x="16" y="50" font-weight="700">comparison</tspan></text>
+    <rect class="node box-code" id="tbs-checker" width="180" height="112" rx="2"/>
+    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Checker and</tspan><tspan x="16" y="50" font-weight="700">comparison</tspan><tspan x="16" y="72">Stand-in if no</tspan><tspan x="16" y="94">live answer</tspan></text>
   </g>
   <g transform="translate(972,332)">
-    <rect class="node box-code" id="tbs-proposal" width="180" height="104" rx="2"/>
-    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Proposal:</tspan><tspan x="16" y="50">every figure</tspan><tspan x="16" y="72">from the rules</tspan></text>
+    <rect class="node box-code" id="tbs-proposal" width="180" height="112" rx="2"/>
+    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Proposal:</tspan><tspan x="16" y="50">the rules' plan</tspan><tspan x="16" y="72">and draft, every</tspan><tspan x="16" y="94">figure from them</tspan></text>
   </g>
 
   <!-- AI row -->
   <g transform="translate(552,468)">
     <rect class="node box-ai" id="tbs-invest" width="180" height="104" rx="10"/>
     <rect class="ai-stripe" x="4" y="12" width="4" height="80" rx="2"/>
-    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Investigates:</tspan><tspan x="16" y="50">read-only</tspan><tspan x="16" y="72">tools; not told</tspan><tspan x="16" y="94">the answer</tspan></text>
-  </g>
-  <g transform="translate(972,468)">
-    <rect class="node box-ai" id="tbs-draft" width="180" height="104" rx="10"/>
-    <rect class="ai-stripe" x="4" y="12" width="4" height="80" rx="2"/>
-    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Drafts the</tspan><tspan x="16" y="50" font-weight="700">action</tspan></text>
+    <text x="16" y="28" font-size="18"><tspan x="16" y="28" font-weight="700">Investigates:</tspan><tspan x="16" y="50">batch, read-only</tspan><tspan x="16" y="72">tools; not told</tspan><tspan x="16" y="94">the answer</tspan></text>
   </g>
 
   <g transform="translate(152,600)">
     <rect class="node box-code" id="tbs-audit" width="1400" height="44" rx="2"/>
     <text x="16" y="29" font-size="18"><tspan font-weight="700">Audit trail:</tspan><tspan> every investigation, check, determination, proposal, approval, export and consent is a chained event</tspan></text>
   </g>
-  <text class="label" x="40" y="676" font-size="18">Channel advice and the bank's view (steps 11 and 13) are in the full To-Be, panel 3. Nothing is sent, paid or posted by the product.</text>
+  <text class="label" x="40" y="676" font-size="18">Channel advice and the bank's view (steps 11 and 13): see panel 3. Routine tier first, one upper-tier run at most. The product sends, pays and posts nothing.</text>
 
   <line class="hair" x1="40" y1="692" x2="1560" y2="692"/>
   <text class="label" x="40" y="722" font-size="18" font-weight="700">Legend</text>

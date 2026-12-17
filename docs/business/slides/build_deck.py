@@ -320,18 +320,18 @@ column(s, 8.0, TOP, 4.73, 4.7, [
 ], status="Measured on the data package, built to contain exceptions: one pass of 367 cases cost USD 10.75. The comparison of models was not run.")
 
 # ---------------------------------------------------------------- slide 7
-s = base("The architecture keeps each merchant's data apart, masks buyer data before any model sees it, and still runs when the model does not.",
+s = base("The architecture keeps each merchant's data apart, loads no buyer personal data, and still runs when the model does not.",
  "Sources: Proposal §3, §4, §7, §9, §11; Architecture §8.1; BRD A-12. Law 91/2025/QH15 as read by the team; real use also needs a data agreement.",
  "Message: the safeguards the case requires are part of how the product is put together, and the product works without the model.\n\n"
  "Every stage, tool and API route receives a scope for exactly one merchant; a tool asked for something outside it answers \"not found\", the same as something that does not exist; the API answers 403 for another merchant's data and 404 for another merchant's order. There are 40 merchants in the data package, each seen only through its own scope.\n\n"
- "Names, phone numbers, addresses and free-text fields are masked in every prompt, log and screen, with no unmask switch. This is our answer to the Personal Data Protection Law (Law 91/2025/QH15, in force 1 January 2026) on our reading; real use also needs a data agreement (BRD A-12).\n\n"
+ "Names, phone numbers, addresses and free-text fields are not loaded, so they are in no prompt, log or screen, and there is nothing to unmask. This is our answer to the Personal Data Protection Law (Law 91/2025/QH15, in force 1 January 2026) on our reading; real use also needs a data agreement (BRD A-12).\n\n"
  "The agent writes references to record fields, never digits; the product fills in the engine's values, and the checker rejects any text with a typed number. This is a design rule.\n\n"
  "Without the model the whole journey runs in a labelled rules-only mode, and a judge needs no database server, no Docker and no API key to see it: 3 commands to set up (Proposal §7, §11).\n\n"
  "Diagram: the modules and the direction of their dependencies, the agent reaching the model only through read-only tools scoped to one merchant, what the model sees and never sees, and the workflow module as the only writer.")
 picture(s, "system-overview-slide.png", MX, TOP + 0.1, 8.6, "System overview: modules, the read-only scoped tools between the agent and the model, and the workflow module as the only writer")
 column(s, 9.5, TOP, 3.23, 4.7, [
  ("40 merchants,", "each seen only through its own scope: 403 for another's data, 404 for another's order"),
- ("Law 91/2025/QH15", "in force 1 Jan 2026: buyer data masked before any model"),
+ ("Law 91/2025/QH15", "in force 1 Jan 2026: buyer personal data never loaded, so no model sees it"),
  ("No typed numbers:", "the agent cites fields, the engine supplies values"),
  ("3 commands", "to run it, with no Docker or API key; works without the model"),
 ])

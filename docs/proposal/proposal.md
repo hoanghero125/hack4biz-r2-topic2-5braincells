@@ -50,7 +50,7 @@ Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17
 
 1. **The numbers are right, and we can show it.** Our reading of the binding payout rules reproduces all 50 practice orders, counting one card order whose rail cannot be determined as blank, as the practice set does. The classification of all 2,400 orders was worked out twice, with separately written logic, and the two agree order by order (research note 08).
 2. **It does not cry wolf.** 220 orders in the data are only waiting: 219 are inside their payout window and one is a COD order not yet delivered. Dropping the one-day grace rule alone would wrongly flag 75 of them, worth VND 35.9 million. Showing money in transit as a loss is one of the three errors the case says materially reduce marks.
-3. **The AI is used where judgement is needed, rules check it, and it is designed to be cheap to run.** The agent investigates each exception on its own and is compared with the rule engine. Agreement means the evidence has been read twice; disagreement goes to a person. A checker blocks any agent text that contains a typed figure or calls waiting money a loss, and the rule engine's finding then stands. Rules settle 85% of orders with no model at all, routine exceptions run on the smallest model and only the hard ones on the strongest. That is an estimated USD 2 per merchant a year in the base case.
+3. **The AI is used where judgement is needed, rules check it, and it is designed to be cheap to run.** The agent investigates each exception on its own and is compared with the rule engine. Agreement means the evidence has been read twice; a disagreement is run once more on the stronger model and shown with the case, and only the rule engine's plan sends a finding to a person. A checker blocks any agent text that contains a typed figure or calls waiting money a loss, and the rule engine's finding then stands. Rules settle 85% of orders with no model at all, every exception starts on the smallest model and goes to the strongest only through that one re-run. That is an estimated USD 2 per merchant a year in the base case.
 4. **It is honest about the bank.** VPBank publishes its acceptance fees, so the VPBank alternative uses real, dated numbers, and VPBank is ranked first only where the evidence supports it.
 5. **The market timing is real for the secondary segment.** In 2026 household businesses lost the lump-sum tax regime and must declare actual revenue. Our reading, which is an inference: declaring actual revenue means being able to show where the money for each sale went, and the case itself describes household businesses as needing checks "without accounting staff". This supports the secondary segment, not the primary customer.
 
@@ -61,7 +61,7 @@ Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17
 The case asks: how might we use AI to help Vietnamese merchants know what they should have received, find and explain revenue leakage across channels, and act on it responsibly, while creating sustainable value for both merchants and their bank?
 
 - **The product must run four steps end to end:** Analyze (measures per merchant and channel), Forecast (contractual net amount and expected payout date per order), Evaluate (exceptions, a root cause from the organisers' catalogue, money at stake, audit trail) and Recommend (an action, owner, approval path and evidence per exception, and a channel recommendation per merchant with a VPBank alternative).
-- **Protections are required:** the agent only proposes; every action has a named approver, and a second one above VND 1,000,000 or for any change to the books; every finding traces to source records; consent is recorded before verified revenue is used for anything else; buyer data is masked; one merchant never sees another's data.
+- **Protections are required:** the agent only proposes; every action has a named approver, and a second one above VND 1,000,000 or for any change to the books; every finding traces to source records; consent is recorded before verified revenue is used for anything else; buyer personal data is never loaded; one merchant never sees another's data.
 - **Four situations must be shown** in the video and the README: three fixed orders and one of our choice.
 - **Eleven deliverables are due at 23:59 on 23 December 2026.** There is no live demo this round. Judges see the video, the repository, the slides and the documents.
 
@@ -233,7 +233,8 @@ Together they cover all four kinds of difference the case names.
 The engine and the agent reach their conclusions separately and are then compared.
 
 - **They agree:** the finding is shown as read twice.
-- **They disagree, the agent cannot decide, or the evidence conflicts:** a person sees both readings side by side and decides.
+- **They disagree or the agent cannot decide:** the case is run once more on the stronger model; if the last answer still does not agree, the agent's answer is not shown and the rules' finding stands with a checked rules-only draft. A disagreement does not send the case to a person.
+- **The evidence conflicts, or the rules' plan leaves a finding open:** the rules send the case to a person, who sees the readings side by side and decides. This is the rules' decision, not the agreement's.
 
 The evaluation run of 17 December 2026 measured it on the 367 exceptions (`docs/generated/agent-eval.md`). The first answer, on the small model, agrees with the engine on 335 of 360 cases (93.06%, 95% interval 89.95% to 95.25%). The latest answer, after at most one more run on the stronger model when the model refuses, the first answer does not fit the schema or is rejected by the checker, or it agrees only in part, disagrees or gives no opinion, agrees on 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. The 100 control orders, the comparison of models and repeated runs were not run. Two limits are stated wherever these numbers appear. It measures agreement with the rule engine, not accuracy against an outside truth. And both read the same loaded records and the same payout arithmetic, which the practice set and the tests cover separately.
 
@@ -243,7 +244,7 @@ In this dataset the rule engine can settle every cause on its own: each of the 2
 
 1. **A second reading of every exception,** reached without the engine's answer.
 2. **The explanation.** It sets out the competing explanations and the records that rule each one out. In situation 4, an open amount on a MoMo order could be a provider overcharge or books on an old rate; the agent shows why it is the second.
-3. **Conflicting evidence stated, not guessed away.** When the gateway reference and the payer's name point at different orders, the agent says so and the case goes to a person (the headline edge case).
+3. **Conflicting evidence stated, not guessed away.** When the gateway reference and the OMS link point at different orders, the agent says so and the rules send the case to a person (the headline edge case).
 4. **The action in the recipient's terms.** A claim to a carrier with the waybill, delivery time and contract clause. A refund proposal with both captures. A book correction shown as entries, with a short explanation in words that the owner or finance manager can read when approving.
 5. **Channel advice in plain words,** from the cost and speed the engine measured for each channel. Not built: the channel verdicts are the rules' (section 10).
 
@@ -275,7 +276,7 @@ Three limits. The comparison of models planned for the evaluation (every case on
 
 - Compute or alter a figure. It writes references to record fields, and the product fills in the engine's values.
 - Execute anything. It proposes; people approve; the product sends and posts nothing.
-- See another merchant's data, or a buyer's name or phone number. Records are scoped to one merchant and masked before they reach the model.
+- See another merchant's data, or a buyer's name or phone number. Records are scoped to one merchant, and no personal or free-text field is loaded, so none can reach the model.
 - Treat text inside the data as an instruction. Descriptions and notes never reach it.
 
 ### If the model is unavailable
@@ -339,7 +340,7 @@ Within a level: larger amount first, then older.
 | A second approver above VND 1,000,000 or for any change to the books | Enforced in the action's state machine, and the second approver must be a different person |
 | Audit trail | Every finding and action links to the ids of the records it rests on, the engine version, the agent's reasoning, the checker's result and the approvers with times |
 | Consent before verified revenue is used elsewhere | A consent record per merchant with purpose, scope and date. The "verified revenue" summary cannot be opened for a financing purpose without it. Lending itself is a roadmap item |
-| Buyer data masked | Names, phone numbers, addresses and free-text fields are masked everywhere: in every prompt, every log and every screen. There is no unmask switch. The agent works with order, payment and payout ids |
+| Buyer data not loaded | Names, phone numbers, addresses and free-text fields are not loaded, so they are in no prompt, no log and no screen. There is no unmask switch, because there is nothing to unmask. The agent works with order, payment and payout ids |
 | One merchant never sees another's data | Every query is scoped to one merchant at the data layer, and the checker rejects any output citing another merchant's record |
 
 Two points go into the BRD's risks. On our reading of the personal-data rules (section 4), sending buyer data to a model provider needs an agreement with the recipient. And a payment complaint, once raised, has a 30-working-day resolution deadline. We found no general legal deadline for a merchant's own refund, so the product uses a target of our own (7 days, a parameter) and labels it as ours.
@@ -398,7 +399,7 @@ On a VND 436,000 order the carrier's fee is VND 17,540, and the money is out of 
 Load → Forecast → Match → Evaluate → Agent investigation → Checker → Recommendation → Approval → Audit.
 
 - **Isolation by construction.** Every stage, tool and API route receives a scope object for exactly one merchant. A request for anything outside it gets "not found", the same as something that does not exist.
-- **Personal data is wrapped at load.** Names, phone numbers and free-text fields are masked everywhere and are never sent to the model or shown on a screen. This also keeps any instruction-like text hidden in the data away from the agent.
+- **Personal data is not loaded.** Names, phone numbers and free-text fields are never loaded, so they are never sent to the model or shown on a screen. This also keeps any instruction-like text hidden in the data away from the agent.
 - **Several findings per order, one primary.** Every rule is tested on every order, so one problem cannot hide another. Money is sized at order level: what the contract provides, minus what arrived.
 - **No rule reads a description.** Bank lines are classified by counterparty and link fields. A chargeback is tied to its order by structure (the acquirer, the timing, the amount); the text only corroborates.
 
@@ -407,7 +408,7 @@ Load → Forecast → Match → Evaluate → Agent investigation → Checker →
 | Decision | What | Alternative rejected |
 |---|---|---|
 | Models | As designed: `claude-haiku-5-5` for routine exceptions and channel advice; `claude-opus-5-5` for the exceptions a rule marks as hard and for routine cases that fail a check. As built: every exception starts on `claude-haiku-5-5` and only the re-run reaches `claude-opus-5-5`; the hard-case rule and the AI channel advice are not built (section 7, "Measured"). One loop and one prompt, a model name per tier | `claude-opus-5-5` on every exception: about four times the running cost. `claude-haiku-5-5` on everything: cheapest, but hard cases are where a wrong reading costs most. The evaluation's comparison, on two models and on three only if time is left, confirms or changes the split |
-| Who runs the loop | Our own loop on the Messages API | The vendor-hosted agent service. Our tools are local and bound to one merchant, every call must be masked and written to our audit trail, and the product must run offline |
+| Who runs the loop | Our own loop on the Messages API | The vendor-hosted agent service. Our tools are local and bound to one merchant, every call must be written to our audit trail, and the product must run offline |
 | Tools | Six read-only tools, each scoped to one merchant: the order's dossier, contract rows compared, the journal, unlinked bank lines, an order search, the cash-drawer day | Tools that write. The agent has no route that changes anything |
 | Figures | The agent writes references to record fields, never digits. The product fills in the values and links each to its source. The checker rejects any text containing a typed number | Letting the model write numbers and checking them afterwards, which is unreliable across Vietnamese and English number styles |
 | Blind investigation | The agent is not told the engine's cause or amount | Giving the model the engine's verdict to explain, which would make agreement meaningless |
@@ -415,7 +416,7 @@ Load → Forecast → Match → Evaluate → Agent investigation → Checker →
 
 **Cost and time, estimated with the arithmetic in the design.** About USD 0.022 per exception; about USD 8 for the 367 exceptions; about USD 10 for a full evaluation pass that adds 100 control orders (50 in transit and 50 clean); about USD 64 once to run every case on all three models (less on the two the plan expects to use); a ceiling of **USD 150** to the deadline. A full pass takes about two hours at four conversations at a time. These are the estimates made before the build. The pass of 17 December 2026 over the 367 exceptions measured USD 10.75, USD 0.0293 per exception, and 31.5 seconds per case on average (section 7, "Measured"; `docs/generated/agent-eval.md`); the control orders and the comparison of models were not run.
 
-**What is sent to the model provider.** Masked order, payment and book figures of synthetic merchants. This is stated in the README, and listed in the BRD as a point that needs a data agreement before any real use.
+**What is sent to the model provider.** Order, payment and book figures of synthetic merchants, with no personal or free-text field. This is stated in the README, and listed in the BRD as a point that needs a data agreement before any real use.
 
 ### How we know it works
 
@@ -548,18 +549,18 @@ Each role has a task sheet in `docs/team/tasks/`, with every task's title, dates
 
 1. Charts (tables stay).
 2. AI wording of channel advice for merchants other than the demonstration ones (rule-based text stays).
-3. The automatic re-run of a routine case on the stronger model (a failed case then goes to a person with a rule-based draft).
+3. The automatic re-run of a routine case on the stronger model (a case that fails then shows a checked rules-only draft).
 
 The order does not change. One case is added: if the other 16 causes are not done by the evening of 19 December, the channel screens are built on the measures that exist and the agent's evaluation is reported for the implemented causes only.
 
-**Never cut:** the four situations and the edge case, both merchant views with the VPBank alternative, two-person approval, the audit trail, the consent step, masking, merchant isolation, the rules-only mode, and the README's Testing section.
+**Never cut:** the four situations and the edge case, both merchant views with the VPBank alternative, two-person approval, the audit trail, the consent step, no personal data loaded, merchant isolation, the rules-only mode, and the README's Testing section.
 
 ### Risks
 
 | Risk | What we do |
 |---|---|
 | The API key fails or runs out | The key has been in place since 14 December. The journey without AI is complete and is what anyone gets from a clone plus the data package. But a submission with no live AI loses most of the "meaningful AI" credit |
-| The agent disagrees with the engine often | Read the disagreements by cause and fix the tool, the prompt or the rule, capped at two days. If agreement is still low, report the measured number as it is; disagreements go to a person by design |
+| The agent disagrees with the engine often | Read the disagreements by cause and fix the tool, the prompt or the rule, capped at two days. If agreement is still low, report the measured number as it is; a disagreement is run once more on the stronger model and shown with the case |
 | A late clarification changes a rule | Every rule choice is one parameter with a test. Change it, re-run the checks, regenerate the figures |
 | The two engineers collide in the same file | Each item owns its files; the three shared files have one owner each |
 | Pull requests wait for a merge | The fullstack engineer, who reviews and merges every pull request into develop (D-31), merges as soon as the automated checks pass, and at an agreed time each day at the latest |
@@ -616,7 +617,7 @@ Replies to help questions on the platform send no notification, so someone must 
 | Mis-linked payments | Follow the gateway reference, carry one order's amount as exposure, always human review | Exposure 0 |
 | Merchant's own refund target | 7 days, labelled as ours | No target |
 | Second approver for a household business | A second person the owner names | The bank; or one approver |
-| Buyer names on screen | Always masked | An unmask switch |
+| Buyer names on screen | None loaded, so none shown | An unmask switch |
 | Product name | REVIA, short for Revenue Intelligence Assistant (decided 17 December 2026) | Any other |
 | D-23. Who builds the deterministic engine (14 December) | The fullstack engineer: matching, evidence, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini data set. The AI and data engineer keeps the checker, the agent, the evaluation, the channel recommendation and the prompt document | Keep the split and accept the risk; pair on every item |
 | D-24. Order of building (14 December) | Situation by situation: the four situations and the edge case without AI by the end of 17 December, with AI by the end of 18 December; every order and cause on 18 and 19 December | Finish each layer for every order before joining them |

@@ -1,6 +1,6 @@
 # Diagrams
 
-The diagrams for the submission: the business analyst's BPMN diagrams of the As-Is and To-Be processes, which are the ones in BRD §3 (deliverable 3); the earlier As-Is and To-Be flows, kept for the slides; the sequence diagram (deliverable 6); and the system overview for the slides.
+The diagrams for the submission: the business analyst's BPMN diagrams of the As-Is and To-Be processes, which are the ones in BRD §3 (deliverable 3); the As-Is and To-Be flows, whose slide cuts the deck uses (the BRD uses the BPMN diagrams); the sequence diagram (deliverable 6); and the system overview for the slides.
 
 ## BPMN diagrams in the BRD
 
@@ -32,11 +32,11 @@ The table gives the smallest text on the page, in points, when the image is fitt
 | Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |
 | Slide, sequence | `sequence-exception-slide.png` | 10.0 pt |
 | Slide, system overview | `system-overview-slide.png` | 10.1 pt |
-| Slide, a full panel, one per slide (for detail only) | `to-be-flow-1.png`, `-2`, `-3`; `sequence-exception-1.png`, `-2`, `-3` | To-Be 5.9, 5.6 and 5.9 pt; sequence 3.6, 5.7 and 5.6 pt |
+| Slide, a full panel, one per slide (for detail only) | `to-be-flow-1.png`, `-2`, `-3`; `sequence-exception-1.png`, `-2`, `-3` | To-Be 5.9, 5.6 and 5.9 pt; sequence 3.1, 4.3 and 5.6 pt |
 | A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow-1` to `-3`, `sequence-exception-1` to `-3`, `system-overview` | 4.2 pt (the width decides) |
 | A4 portrait, a slide cut | any `-slide` file | 5.4 pt |
-| A4 landscape | `as-is-flow` 5.0 pt; `to-be-flow-1` 6.4, `-2` 6.2, `-3` 6.4 pt; `sequence-exception-1` 3.9, `-2` 6.2, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
-| A stacked whole on one page | `to-be-flow`, `sequence-exception` | 3.1 and 2.6 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
+| A4 landscape | `as-is-flow` 5.0 pt; `to-be-flow-1` 6.4, `-2` 6.2, `-3` 6.4 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
+| A stacked whole on one page | `to-be-flow`, `sequence-exception` | 3.1 and 2.2 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
 | Editing | the `.html` source, then export again | |
 
 On slides, use the four slide cuts. They keep the documents' wording, shortened where needed, and drop secondary rows: the As-Is drops "System"; the To-Be merges the steps into one row and leaves steps 11 and 13 to the full panel 3; the sequence shows one path through six lifelines. Each full panel carries its own title, legend and source line; each To-Be panel also carries the Appendix C stage strip.
@@ -82,10 +82,10 @@ The journey with the solution: the thirteen steps of BRD §3.2 in order, in lane
 Where the BRD names two actors for one step, the step appears in each actor's lane with the same number:
 
 - 5: the agent investigates; the checker checks.
-- 6: code compares; a person decides when the readings disagree.
-- 7: the agent drafts; code proposes; the accountant prepares.
+- 6: code compares and shows the result, which routes nothing; a person decides only what the rules' plan sends to a person.
+- 7: code proposes from the rules' plan and draft; the accountant prepares; the agent's wording belongs to the investigation, and the proposal is not made from it.
 - 8: people approve; the state machine counts the approvals.
-- 11: code computes; the agent chooses verdicts; people decide.
+- 11: code computes the recommendation by rules, with no AI step; people decide.
 - 13: code checks consent; bank staff view.
 
 The audit trail (step 10) is a band at the foot of each panel, in its own lane, so that no arrow between the Code and AI lanes has to cross it. A small square under a step marks that the step writes an event to the trail.
@@ -95,68 +95,72 @@ The audit trail (step 10) is a band at the foot of each panel, in its own lane, 
 | Steps 1 to 13: name, who, what happens, screen | BRD §3.2 table; screen names from Architecture §8.3 |
 | Lanes and role names | BRD §3.2, column "Who"; BRD §2.5 |
 | Stage strip: stages 1 and 2 provide the data, 3 to 7 are covered by the MVP, 8 is roadmap | BRD §3.2, opening paragraph |
-| Step 1 in the Code lane: connectors at start-up, every source, the bank statement included, file upload on the roadmap; files checked, buyer data masked, records scoped to one merchant | BRD §3.2 step 1 |
+| Step 1 in the Code lane: loaded from the data package at start-up, the bank statement included, file upload on the roadmap; files checked, no personal or free-text field loaded, records scoped to one merchant | The product as built: Architecture §2.5; BRD §3.2 step 1 |
 | The wait path: step 3 to step 4, nothing proposed | BRD §3.2 steps 4 and 7; Architecture §5.2 |
-| The checker between the AI and people; a rejected output leaves the finding standing and a "Rules only" draft replaces the AI text | BRD §3.2 step 5; Architecture §4.7 |
-| Step 6: "Agree" goes on; "Disagree, undecided or conflicting evidence" goes to a named person | BRD §3.2 step 6; Architecture §4.6 |
-| Step 7: the draft is checked, the figures come from the rules, only permitted actions, customer money first | BRD §3.2 step 7; Architecture §4.4, §4.7 |
+| Step 5: the agent runs in a batch before anyone opens a case, on the routine tier with at most one run on the upper tier; the checker checks every output, and when no live answer can be shown a checked "Rules only" stand-in is shown | The product as built: Architecture §4.6, §4.7; the sequence diagram |
+| Step 6: the comparison is shown and routes nothing; only the rules' plan sends a case to a named person (a mis-linked pair or unclear chargeback, a cause still pending, or a finding the action leaves out) | The product as built: Architecture §4.6, §5.2 |
+| Step 7: the proposal is the rules' plan and draft, made by `mra proposals create` or after a determination, whatever the agent answered; the figures come from the rules, only permitted actions, customer money first | The product as built: Architecture §4.4, §5.2 |
 | Step 8: one named approver; a second, different named person above VND 1,000,000 or for any change to the books; the state machine counts the approvals and refuses the same person twice, before export | BRD §3.2 step 8; Architecture §5.2; decisions log |
 | Step 9: export is a document; a person sends or posts it outside the product | BRD §3.2 step 9; Architecture §5.2 |
-| Step 10: the events, the chain, the prompt version and model on AI events | BRD §3.2 step 10 |
-| Steps 11 to 13: channels, consent, bank view | BRD §3.2 steps 11 to 13; Architecture §5.4 |
+| Step 10: the events and the chain; a role refused a write leaves an event, a refused bank request answers 403 and writes none | The product as built: Architecture §5.2 |
+| Steps 11 to 13: channels, consent, bank view; the recommendation is computed by rules, not stored, no event; without consent a bank request answers 403 | The product as built: Architecture §5.4 |
 | "What no step does" | BRD §2.5 (the agent's row); BRD §3.2 steps 4 and 9; Architecture §5.2 |
+
+The BRD uses the BPMN diagrams; the deck uses the slide cuts of this flow and of the As-Is flow. This flow, the sequence diagram and the system overview show the product as built. Screen names are not drawn where the screen is not built yet; the Orders screen and the Bank view screen are the only ones named.
 
 Left out on purpose:
 
 - The rule numbers behind each step.
-- The model tiers and the routing between them.
+- The model names.
 - Matched orders, which need nothing after step 3.
 - The detail of the channel advice (the VPBank alternative) and of the consent text.
-- In the slide cut: step numbers, screen names and the audit markers; channel advice and the bank's view (steps 11 and 13), which a footnote points to.
+- In the slide cut: step numbers, screen names and the audit markers; channel advice and the bank's view (steps 11 and 13), which a footnote points to. The slide cut says "routine tier first, one upper-tier run at most" in its footnote.
 
 ## Sequence: one exception from start to finish
 
 Three panels:
 
-1. **The batch run, before anyone opens the case.** At start-up the rule engine reads the data package and masks personal fields. For each exception, the batch run has the agent investigate through read-only tools, or, with no model, gets the rule engine's finding and hands it to the stand-in. The checker checks the output against the rule engine's figures. The workflow store saves the investigation and its audit events and, on agreement or in rules-only mode, creates the proposal.
-2. **Viewing a case and deciding.** The case reads the stored investigation; no model is called. When the readings disagree, a person records a determination and the proposal is created.
-3. **Approving and exporting.** From the stored proposal: one approval, or two from different people. Then the export, which sends nothing.
+1. **The batch run, before anyone opens the case.** At start-up the batch run loads the package (the rule engine reads the files and checks the manifest; no personal or free-text field is loaded) and runs one merchant's rules. For each exception it gets the rules' decision and finding from the rule engine, keeps them from the agent, and has the agent investigate on the routine tier through read-only tools. The checker checks the answer against the rules' decision. An `opt` frame runs the agent once more on the upper tier, never a third time, when the routine answer was refused, off-schema, rejected, partial, disagreeing or without an opinion, and the checker checks the second answer. A second `opt` frame, "no live answer can be shown", hands the rules' finding to the stand-in and checks its draft too: accepted, it is shown as "Rules only"; rejected, nothing is shown. The workflow store saves the investigation, the check report, the agreement and the audit events. No proposal is made here: a note says that `mra proposals create` stores each plan of the rules, with the rules' draft, whatever the agent answered.
+2. **Viewing a case and deciding.** The web app asks the API for the order detail (the rule engine's forecast and findings, and from the workflow store the findings' state, the proposal and a reference to the latest investigation), and then, in a second call, for the stored investigation with its check report and agreement; no model is called. Where the rules send a finding to a person, the person records a determination; the API asks the rule engine for the plan with that answer, and the workflow store records the determination and, in one transaction, creates the proposal or releases the held one. A note says that a deferral creates no proposal.
+3. **Approving and exporting.** From the stored proposal: one approval, or two from different people; the API compares the finding with the rules now and refuses a changed one (`409 STALE_FINDING`) or a held one (`409 DETERMINATION_REQUIRED`). Then the export, which sends nothing.
 
-The agent's messages only read through tools or reply to the batch run: no arrow leaves the agent toward a write. Each panel shows only the lifelines it uses.
+The agent's messages only read through tools or reply to the batch run: no arrow leaves the agent toward a write. Each panel shows only the lifelines it uses. In panels 2 and 3 the web app is drawn as "The screens": the messages are the API's calls, and no tab or screen is named, because the Case, approval and export screens are on another branch.
 
 | Message or fragment | Source |
 |---|---|
 | The batch run as the starter of every investigation; the agent never imports the workflow store | Architecture §2.1 and its note on entry points |
-| Load at start-up, the manifest check, masking at load | Architecture §1.1, §2.4, §2.5 |
+| Load the package, the manifest check, no personal or free-text field loaded | Architecture §1.1, §2.4, §2.5 |
 | `loop` over exceptions; storing each finished investigation | Architecture §4.5 |
-| `alt` [model available]: the agent is not told the rule engine's answer; six read-only tools on one merchant; masked records and pseudonyms; a cause, references and a draft with no digits | Architecture §4.2, §4.3, §4.4 |
-| `alt` [no model]: the batch run hands the rule engine's finding to the stand-in; "Rules only" | Architecture §2.2, §4.6, §4.9 |
-| The checker reads the rule engine's figures and finding; check report and agreement; a rejected output | Architecture §2.2, §4.6, §4.7 |
+| The batch run gets the rules' decision and finding first and keeps them from the agent; six read-only tools on one merchant; records with no personal field; a cause, references and a draft with no digits | Architecture §4.2, §4.3, §4.4 |
+| The checker is handed the rules' decision and the assessment by the batch run; it calls nothing; check report and agreement | Architecture §2.2, §4.6, §4.7 |
+| `opt` [routine answer refused, off-schema, rejected, partial, disagreeing or no opinion]: one run on the upper tier, never a third, and a second check | Architecture §4.1, §4.5, §4.6 |
+| `opt` [no live answer can be shown]: the batch run hands the rules' finding to the stand-in; its draft is checked; "Rules only", or nothing shown if the check rejects it | Architecture §2.2, §4.6, §4.9 |
 | Audit events `INVESTIGATION_COMPLETED`, `CHECK_REPORTED`, `AGREEMENT_COMPUTED`, `DETERMINATION_RECORDED`, `PROPOSAL_CREATED`, `APPROVAL_GRANTED`, `APPROVAL_REJECTED`, `PROPOSAL_EXPORTED` | Architecture §5.3 |
-| `opt` [agree, or rules only]: the rule engine gives the figures and the number of approvals, then the proposal is created in the batch run | Architecture §4.7 (action policy), §5.2 |
-| Viewing: `GET` order detail; the stored investigation, agreement and proposal; no model call | Architecture §8.2, §8.3 |
-| `opt` [disagree, undecided or conflicting evidence]: a determination, then the proposal | Architecture §4.6, §5.2, §8.2 |
-| Approval: one decision per person; either approver may come first; the same person is refused | Architecture §5.2, §8.2; decisions log |
+| Note: no proposal is made in the batch run; `mra proposals create` stores each plan of the rules with the rules' draft as the system actor | Architecture §2.1 (entry points), §5.2 |
+| Viewing: `GET` order detail (findings' state, proposal, reference to the latest investigation), then `GET` investigation (stored run, check report, agreement; text only if accepted unchanged; `LIVE` or `DETERMINISTIC`); no model call | Architecture §8.2, §8.3 |
+| `opt` [the rules send the finding to a person]: a determination; the API decides with the answer; one store call records it and creates the proposal or releases the held one; `DEFER` creates none | Architecture §5.2, §8.2 |
+| Approval: one decision per person; either approver may come first; the same person is refused; a changed finding is refused (`409 STALE_FINDING`) | Architecture §5.2, §8.2; decisions log |
 | Export: the pack is returned, the export recorded, nothing sent | Architecture §5.2, §8.2 |
 
 Left out on purpose:
 
-- The routing between the two model tiers and the re-run on the upper tier (§4.1, §4.6).
-- Refusals, timeouts and error codes (§4.8, §8.1).
+- Which failures send a case up (the routing between the tiers is drawn: one re-run on the upper tier; §4.1, §4.6, §4.8 hold the full list); refusals, timeouts and error codes (§4.8, §8.1).
 - The rejected, deferred and superseded states.
 - Consent and the channel recommendation, which the To-Be flow shows.
-- In the slide cut: the web app, the API and the batch run are one lifeline, "Application"; the data package is a note on the rule engine; the no-model path and the person's determination are two notes; the `loop`, `alt` and `opt` frames are not drawn.
+- The language model as a lifeline: the agent lifeline stands for both tiers.
+- In the slide cut: the web app, the API and the batch run are one lifeline, "Application"; the data package is a note on the rule engine; the upper-tier run and the stand-in are one note, and the person's determination is another; the `loop` and `opt` frames are not drawn.
 
 ## System overview
 
 One picture of the product, in a full version and a slide cut:
 
-- The modules of Architecture §2.1 and the direction of their dependencies.
-- The two entry points, the API and the batch run, each using the workflow module, the checker, the agent and the rule engine.
-- The rule engine reading the data package once, at start-up.
-- The agent reaching the language model through read-only tools scoped to one merchant, and what the model sees and never sees.
-- The workflow module as the only writer, into the stored state.
-- The roles with their rights, and the screens.
+- The modules of Architecture §2.1 and the direction of their dependencies, as built: the checker depends on the agent's result shape; the workflow module uses no other module.
+- The entry points: the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command `mra proposals create` use only the workflow module and the rule engine (one arrow from the entry-point group to the rule engine stands for the API's and the command's use).
+- The rule engine reading the data package once, at start-up, and keeping no personal or free-text field.
+- The agent reaching the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; the checked stand-in when no live answer can be shown; and what the model sees and never sees.
+- The workflow module as the only writer, into the stored state; its box lists proposals, investigations, approvals, determinations, consents and the audit trail.
+- The evaluation harness, outside the product: it reads the stored runs through the workflow store and calls no model.
+- The roles with their rights, and the screens built on this branch (Sign-in, Orders with its detail panel, Bank view); the list is updated when the other screens merge.
 
 | Element | Source |
 |---|---|
@@ -165,18 +169,20 @@ One picture of the product, in a full version and a slide cut:
 | Web app to API, JSON over HTTP | Architecture §0, §8.1 |
 | Stored state, SQLite | Architecture §1.1, §2.3 |
 | Data package read once at start-up, checked against its manifest | Architecture §1.1, §2.4, §5.2 |
-| Language model: Claude, two tiers chosen by a rule (as designed; the product starts every case on the routine tier and re-runs some on the upper tier, Architecture §4.5) | Architecture §1.1, §4.1 |
-| The agent's stand-in, handed the finding, labelled "Rules only" | Architecture §2.2, §4.9 |
+| Language model: Claude, every case on the routine tier, one re-run on the upper tier when the first answer fails or does not agree, never a third. The rule that chooses a tier (as designed) is not built and is not drawn; Architecture §4.1, §4.5 | Architecture §1.1, §4.1, §4.5 |
+| The agent's stand-in, handed the finding, checked, labelled "Rules only", used when no live answer can be shown | Architecture §2.2, §4.9 |
 | What the model sees and never sees | Architecture §2.4 (point 4), §2.5, §4.2, §4.3; BRD §2.5 |
 | Roles and their rights | Architecture §5.1 |
-| Screens; the Bank view as bank staff's only screen | Architecture §8.3, §2.4 (point 6), §5.4 |
+| Screens built on this branch; the Bank view as bank staff's only screen | Architecture §8.3, §2.4 (point 6), §5.4; the built navigation |
+| Evaluation harness: reads the stored runs through the workflow store, calls no model | Architecture §4.10 |
 
 Left out on purpose:
 
 - The front-end and API frameworks.
 - The internal files of each module.
 - The Ask screen (the first to be cut, §8.3).
-- In the slide cut: the roles' rights, the screen list and the evaluation harness.
+- The language model's two tiers as separate boxes; one box stands for both.
+- In the slide cut: the roles' rights, the screen list and the evaluation harness; the API's use of the rule engine is in the entry-points label, not an arrow.
 
 ## Exporting
 

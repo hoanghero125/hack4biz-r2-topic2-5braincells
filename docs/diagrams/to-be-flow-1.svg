@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1048" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb1-title tb1-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1048">
   <title id="tb1-title">To-Be, panel 1 of 3: steps 1 to 6</title>
-  <desc id="tb1-desc">Steps 1 to 6 of the journey with the solution: the system brings the data, forecasts, matches and classifies; waiting orders go to the Watching screen with nothing proposed; the AI investigates each exception; a checker checks the AI output; code compares the two readings, and a named person records a determination when they disagree.</desc>
+  <desc id="tb1-desc">Steps 1 to 6 of the journey with the solution: the system brings the data, forecasts, matches and classifies; waiting orders go to the Watching screen with nothing proposed; in a batch, before anyone opens a case, the AI investigates each exception, on the routine tier with at most one run on the upper tier; a checker checks the AI output, or a checked stand-in when no live answer can be shown; code compares the two readings and shows the result, which routes nothing; only the rules' plan sends a case to a named person, who records a determination: a mis-linked pair or unclear chargeback, a cause still pending, or a finding the action leaves out. Every case then goes on to a proposal made from the rules' plan and draft, whatever the agent answered.</desc>
   <defs>
     
     
@@ -51,10 +51,9 @@
   <path id="tb1-e5" d="M 1076 628 V 597" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="1072.00,606.00 1076.00,596.00 1080.00,606.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
   <path id="tb1-e6" d="M 1196 424 H 1219" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1210.00,420.00 1220.00,424.00 1210.00,428.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tb1-e7" d="M 1300 384 V 282 Q 1300 274 1292 274 H 1197" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1206.00,278.00 1196.00,274.00 1206.00,270.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="1210" y="244" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1210" y="244" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Disagree, undecided or</tspan><tspan x="1210" y="262" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">conflicting evidence</tspan></text>
+  <text x="1210" y="244" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1210" y="244" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The rules' plan needs</tspan><tspan x="1210" y="262" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a person</tspan></text>
   <path id="tb1-e8" d="M 1196 212 H 1528 Q 1536 212 1536 220 V 409" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1540.00,400.00 1536.00,410.00 1532.00,400.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tb1-e9" d="M 1460 424 H 1521" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1512.00,420.00 1522.00,424.00 1512.00,428.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="1466" y="414" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Agree</text>
   <circle id="tb1-to7" cx="1536" cy="424" r="14" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="2"/>
   <text x="1536" y="429" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">7</text>
 
@@ -65,7 +64,6 @@
     <rect x="44" y="12" width="144" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2" stroke-dasharray="4, 3"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Wait, no action</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Watch waiting orders</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Accountant reads the date</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">to look again. Nothing is</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">proposed or chased</tspan></text>
-    <text x="12" y="144" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Watching screen</text>
   </g>
   <!-- 6 Record a determination (person decides) -->
   <g transform="translate(956,196)">
@@ -74,8 +72,7 @@
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">6</text>
     <rect x="44" y="12" width="136" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Person decides</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record a determination</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Disagree, undecided or</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">conflicting evidence: a</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">named person decides</tspan></text>
-    <text x="12" y="144" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: Summary tab</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A mis-linked pair, an</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">unclear chargeback, a cause</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">still pending, or a finding</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the action leaves out</tspan></text>
     <line x1="200" y1="156" x2="200" y2="163" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="163" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
 
@@ -85,7 +82,7 @@
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">1</text>
     <rect x="44" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bring the data</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Simulated connectors, at</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">start-up. Every source, the</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">bank statement included;</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">file upload is on the</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">roadmap. Files checked,</tspan><tspan x="12" y="177" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">buyer data masked, records</tspan><tspan x="12" y="196" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">scoped to one merchant</tspan></text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Loaded from the data</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">package at start-up, the</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">bank statement included;</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">file upload is on the</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">roadmap. Files checked; no</tspan><tspan x="12" y="177" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">personal or free-text field</tspan><tspan x="12" y="196" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">is loaded; scoped per merchant</tspan></text>
   </g>
   <!-- 2 Forecast -->
   <g transform="translate(428,384)">
@@ -103,7 +100,6 @@
     <rect x="44" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Match and classify</text>
     <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Matched, waiting or</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">exception, with the kind of</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">difference, a candidate</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">cause and the exposure</tspan></text>
-    <text x="12" y="163" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Merchant home screen</text>
   </g>
   <!-- 5 Checker -->
   <g transform="translate(956,384)">
@@ -111,8 +107,7 @@
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">5</text>
     <rect x="44" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Checker</text>
-    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Checks every AI output</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">against the rule engine.</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">If rejected: the finding</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">stands and a "Rules only"</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">draft replaces the AI text</tspan></text>
-    <text x="12" y="182" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: Investigation tab</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Checks every AI output</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">against the rule engine.</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">If rejected, or no live</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">answer can be shown, a</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">checked "Rules only"</tspan><tspan x="12" y="177" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">stand-in is shown instead</tspan></text>
     <line x1="200" y1="212" x2="200" y2="219" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="219" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
   <!-- 6 Compare the two readings -->
@@ -121,8 +116,7 @@
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">6</text>
     <rect x="44" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="58" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Compare the two</tspan><tspan x="12" y="78" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">readings</tspan></text>
-    <text x="12" y="102" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="102" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The AI's cause against the</tspan><tspan x="12" y="121" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">rule engine's. Agree: shown</tspan><tspan x="12" y="140" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">as "read twice"</tspan></text>
-    <text x="12" y="164" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: Summary tab</text>
+    <text x="12" y="102" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="102" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The AI's cause against the</tspan><tspan x="12" y="121" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">rule engine's: agree, differ</tspan><tspan x="12" y="140" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or no opinion, shown as</tspan><tspan x="12" y="159" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">such. It routes nothing</tspan></text>
   </g>
 
   <!-- 5 Investigate each exception (AI) -->
@@ -131,9 +125,8 @@
     <rect x="4" y="12" width="4" height="152" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
     <rect x="12" y="12" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="24" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">5</text>
     <rect x="44" y="12" width="36" height="24" rx="3" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="52" y="29" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">AI</text>
-    <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="58" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Investigate each</tspan><tspan x="12" y="78" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">exception</tspan></text>
-    <text x="12" y="102" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="102" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Six read-only tools, one</tspan><tspan x="12" y="121" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">merchant; not told the rule</tspan><tspan x="12" y="140" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">engine's answer</tspan></text>
-    <text x="12" y="164" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: Investigation tab</text>
+    <text x="12" y="58" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Investigate</text>
+    <text x="12" y="82" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="82" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">In a batch, before a case is</tspan><tspan x="12" y="101" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opened. Six read-only tools,</tspan><tspan x="12" y="120" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">one merchant; not told the</tspan><tspan x="12" y="139" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">rule engine's answer. Routine</tspan><tspan x="12" y="158" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">tier, one upper-tier run at most</tspan></text>
     <line x1="200" y1="176" x2="200" y2="183" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><rect x="197" y="183" width="6" height="6" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/>
   </g>
 
@@ -143,8 +136,7 @@
     <rect x="12" y="12" width="28" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="26" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">10</text>
     <rect x="48" y="12" width="52" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="56" y="29" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
     <text x="112" y="30" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Keep the audit trail</text>
-    <text x="290" y="30" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Case: History tab</text>
-    <text x="12" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every investigation, check, determination, proposal, approval, export, consent, recommendation and refused access is one event, chained to the</tspan><tspan x="12" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">previous one; events cannot be changed or deleted. AI events carry the prompt version and the model.</tspan></text>
+    <text x="12" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="12" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Every investigation, check, agreement, determination, proposal, approval, export and consent is one event, chained to the previous one; events cannot be</tspan><tspan x="12" y="75" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">changed or deleted. A role refused a write leaves an event; a refused bank request (403) writes none; the recommendation is not stored.</tspan></text>
   </g>
 
   <!-- legend -->
