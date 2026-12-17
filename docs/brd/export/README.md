@@ -29,7 +29,7 @@ It writes `out/REVIA-BRD.docx` (A4 portrait; `out/` is git-ignored). An optional
 3. The tables fit the page and nothing is clipped; the header row repeats on the second page of a long table.
 4. Vietnamese words display correctly.
 5. The title, version and date are at the top of page 1, followed directly by the table of contents.
-6. The four diagrams in sections 3.1 and 3.2 show at the full text width and are readable.
+6. The five diagrams in sections 3.1 and 3.2 (the As-Is and the four To-Be processes BP-01 to BP-04) show at the full text width. The As-Is and BP-01 are readable only by zooming in; their full-size sources are `docs/diagrams/as-is-bpmn.pdf` and `to-be-bpmn.pdf`.
 7. Relative links to other repository files (the use cases and the matrix in section 4) are not live in Word; the plain file path is printed beside each.
 
 Very long unbreakable strings, such as file paths in Appendices B and C, may break in the middle of a word in a narrow column.

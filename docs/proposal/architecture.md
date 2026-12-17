@@ -473,7 +473,7 @@ Common settings: adaptive thinking (`thinking: {"type": "adaptive"}`; always on 
 
 **Why two models, routed by a rule.** The first design ran `claude-opus-5-5` on every exception. That costs about USD 0.090 per exception and, at a real merchant's volume, more per merchant than the business case allows for model usage, onboarding and support together. The costing in research note 10 showed where the money goes: `claude-opus-5-5` costs 38 times as much as `claude-haiku-5-5` per investigation, and most exceptions are routine, because the core already holds the cause and the amount. So the routine cases run on the small model and only the hard ones on the strongest.
 
-**The routing rule.** It is computed by the core from the records, before any model is called, and it is configuration.
+**The routing rule.** As designed, it is computed by the core from the records, before any model is called, and it is configuration. It is not built: in the product every case starts on the routine tier, and only the re-run below reaches the upper tier (section 4.5, "Measured").
 
 | A case is hard when | Orders in the dataset study |
 |---|---:|
@@ -567,7 +567,9 @@ full evaluation pass        467 × $0.0218 = $10.19    (all on claude-opus-5-5: 
 one channel advice          (4,000 × $0.01 + 3,000 × $0.10 + 3,500 × $0.50) / 1,000,000 = $0.0021 on claude-haiku-5-5
 ```
 
-The upper model is 91% of the routed spend, so the two numbers to watch are the share of cases that reach it and which model it is. Supplying the records up front and using the half-price batch interface would save USD 0.0014 per routine case, which does not justify a second code path. A cache write of the prefix per cold start is not material on either tier.
+In this estimate the upper model is 91% of the routed spend, so the two numbers to watch are the share of cases that reach it and which model it is.
+
+**Measured.** The pass over the 367 exceptions on 17 December 2026 cost USD 10.75, USD 0.0293 per case, against the estimate of USD 8.01 and USD 0.0218; with the earlier attempts the run replaced, USD 10.85 (`docs/generated/agent-eval.md`, "Cost, tokens and time"). The built run does not apply the hard-case rule above: every case starts on the routine tier and goes to the upper tier only through the re-run, which 140 of 367 cases (38.15%) took, 130 of them naming a rejection by the checker, against the 22% planned ("Tiers"). A routine run cost USD 0.0032 on average and an upper run USD 0.068, against the estimates of USD 0.0024 and USD 0.0898; the upper tier was 89% of the spend. The pass cost more than the estimate because more cases reached the upper tier, even though each upper run cost less than estimated. Supplying the records up front and using the half-price batch interface would save USD 0.0014 per routine case, which does not justify a second code path. A cache write of the prefix per cold start is not material on either tier.
 
 **Budget to the deadline.**
 
@@ -584,7 +586,7 @@ total                                                           $140.34   → as
 
 The first design budgeted $287.49 for the same period.
 
-**Time.** Assuming 50 output tokens per second and 3 seconds of overhead per request (an assumption, to be measured): 3,000 / 50 + 3 × 3 = 69 seconds per case.
+**Time.** Assuming 50 output tokens per second and 3 seconds of overhead per request (an assumption, to be measured): 3,000 / 50 + 3 × 3 = 69 seconds per case. Measured in the pass of 17 December 2026: 31.5 seconds per case on average, both tiers included ("Cost, tokens and time").
 
 ```text
 367 cases, one at a time     367 × 69 s = 25,323 s ≈ 7.0 h
@@ -1155,7 +1157,7 @@ Four days were lost between 10 and 14 December: only item 1, the Appendix A engi
 | Thu 17 | 9, with 10 (approvals, determination and consent on screen); the start of the second step of 4: the other 16 causes and the bank lines | 8 (checker); 11 | BRD sections 1, 4 and 5 reviewed; sequence diagram from section 3; slides storyline; financial case and VPBank terms table start | **Four situations and the edge case end to end, without AI** |
 | Fri 18 | 14; the second step of 4 (the other causes, bank lines and totals); 2 (mini data set); the start of 7 | 11: the agent investigates the four situations and the edge case on the real data | Use cases and stories with acceptance criteria, including "no action, wait"; BRD sections 6 and 7 reviewed; financial case; VPBank terms table; slides draft starts | **The same journey with AI; totals reproduce on every order** |
 | Sat 19 | 7 with the figures and rules export from item 17; 13; the start of 16 | 11 over every exception: the first full run starts in the evening, every case on each model, unattended overnight; the start of 15 | Slides draft; video script | Every order classified; first full run starts |
-| Sun 20 | 16 wired to the recommendation; the API specification page from `openapi.json`; end-to-end checks | 12; 15, with the channel comparison added to the figures pack by 15:00 | Video script; BRD assembly and final slides start | **Feature freeze; figures pack frozen** |
+| Sun 20 | 16 wired to the recommendation; the API specification page from `openapi.json`; end-to-end checks | 12; 15, with the channel comparison added to the figures pack by 15:00 | Video script; BRD assembly and final slides start | **Feature freeze** (the figures pack was frozen on 18 December) |
 | Mon 21 | Fixes only; README with the Testing section; release pull request and tag | Prompt engineering document, generated part plus guardrails and edge cases; final agent run on the release commit | BRD and slides final; mock-ups from the real screens | **Release commit** |
 | Tue 22 | Stand by for the recording | Stand by for the recording | Every document checked against `docs/generated/figures.md`; video recorded from the tagged commit, hash on screen; edit | |
 | Wed 23 | | | Final check; submit by 15:00 | Spare until 23:59 |
@@ -1167,7 +1169,7 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 1. The fullstack side now carries the deterministic engine and the screens. Each is one queue; they run side by side only because they touch different folders.
 2. 17 December rests on four items landing in two days: the workflow store (6), the action policy and drafts (8), real findings behind the API (the first step of 9) and the three screens (9).
 3. The first full agent run on the evening of 19 December needs every exception classified by that afternoon. If the other 16 causes slip, the run covers the causes that exist, and the report says which.
-4. The figures pack is frozen once, at the end of 20 December. A cause or a rule changed after that means regenerating the pack and re-checking every document.
+4. The figures pack was frozen once, on 18 December, from the generated files of the submission branch. A cause or a rule changed after that means regenerating the pack and re-checking every document.
 5. The order of cuts in section 12 does not change. One line is added there: if the other 16 causes are not done by the evening of 19 December, the channel screens are built on the measures that exist and the agent's evaluation is reported for the implemented causes only.
 
 ## 12. Risks and fallbacks

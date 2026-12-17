@@ -1,6 +1,17 @@
 # Diagrams
 
-Four diagrams for the submission: the two business flows (deliverable 3), the sequence diagram (deliverable 6) and the system overview for the slides.
+The diagrams for the submission: the business analyst's BPMN diagrams of the As-Is and To-Be processes, which are the ones in BRD §3 (deliverable 3); the earlier As-Is and To-Be flows, kept for the slides; the sequence diagram (deliverable 6); and the system overview for the slides.
+
+## BPMN diagrams in the BRD
+
+| Diagram | Source | Images placed in BRD §3 |
+|---|---|---|
+| As-Is: the merchant's order-to-cash journey today | `as-is-bpmn.pdf` | `as-is-bpmn.png` (BRD §3.1) |
+| To-Be: four business processes, BP-01 to BP-04 | `to-be-bpmn.pdf` | `to-be-bp-01.png` to `to-be-bp-04.png`, one per process (BRD §3.2) |
+
+The PDF files are the business analyst's diagrams and are not edited. The PNG files are rendered from them at 150 dpi (`pdftoppm -png -r 150`); each To-Be image is the part of the page that holds one process, cropped with the `-x`, `-y`, `-W` and `-H` options of `pdftoppm`. The As-Is and BP-01 images are wide: fitted to an A4 portrait page, their smallest text is about 2 pt, so they are for zooming on screen; the PDF shows them at full size. BRD §3 holds the step tables that match the diagrams, and under each To-Be process says in what the MVP differs from it.
+
+## Earlier flows, sequence and overview
 
 | Diagram | Source (edit this) | Files |
 |---|---|---|
@@ -46,6 +57,8 @@ The rule engine and system steps are neutral, with the tag "Code". The wait path
 **Changing the palette or the type.** Colours are set in one place per page: the `:root { … }` block at the top of the `<style>` element in the page's `<head>`. The block is the same on all four pages. The type family is set in the `font-family` attribute of each `<svg>` element. After a change, export again (below): the export writes the resolved colours into the SVG and PNG files.
 
 ## As-Is business flow
+
+This flow and the To-Be flow below were drawn from the step tables of BRD version 0.2, which version 0.3 replaced with the BPMN diagrams above; "BRD §3.1" and "BRD §3.2" in the two source tables below mean version 0.2. They are kept because the slides use their slide cuts.
 
 The merchant's order-to-cash journey today, in the eight stages of Case Appendix C. Each stage shows who does it, what they do, on which system, and the difficulty. Two stages are marked as where money is found late or not recovered. Choosing collection channels is a side note, because it is not a stage of Appendix C.
 
@@ -152,7 +165,7 @@ One picture of the product, in a full version and a slide cut:
 | Web app to API, JSON over HTTP | Architecture §0, §8.1 |
 | Stored state, SQLite | Architecture §1.1, §2.3 |
 | Data package read once at start-up, checked against its manifest | Architecture §1.1, §2.4, §5.2 |
-| Language model: Claude, two tiers chosen by a rule | Architecture §1.1, §4.1 |
+| Language model: Claude, two tiers chosen by a rule (as designed; the product starts every case on the routine tier and re-runs some on the upper tier, Architecture §4.5) | Architecture §1.1, §4.1 |
 | The agent's stand-in, handed the finding, labelled "Rules only" | Architecture §2.2, §4.9 |
 | What the model sees and never sees | Architecture §2.4 (point 4), §2.5, §4.2, §4.3; BRD §2.5 |
 | Roles and their rights | Architecture §5.1 |

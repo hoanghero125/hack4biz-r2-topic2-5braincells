@@ -238,7 +238,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "U1",
         "U",
         "| In part: the ORD-02095 finding is built and tested; investigation and tab planned (AI-05, FS-09) |",
-        "| In part: the ORD-02095 finding is built and tested; investigations are stored and served by `GET …/investigations/{investigationId}`; the tab (FS-09) and a stored run on the data package are missing |",
+        "the store itself is not committed, so a fresh clone holds no stored run",
     ),
 ]
 
@@ -270,6 +270,7 @@ GONE_FOR_GOOD = [
     ("R", "The recommendation answers `501 NOT_AVAILABLE_YET`"),
     ("T", "stored; the recommendation answers `501 NOT_AVAILABLE_YET`;"),
     ("T", "while the recommendation answers `501` there"),
+    ("U", "the tab (FS-09) and a stored run on the data package are missing"),
 ]
 
 
