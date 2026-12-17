@@ -121,6 +121,10 @@ _MODEL_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     ("Run of many cases", ("run_pool_default", "run_pool_max", "stop_after_failed_cases")),
     (
+        "Evaluation report",
+        ("eval_interval_z_hundredths", "eval_indicative_below_cases"),
+    ),
+    (
         "Identifiers and answer sizes",
         (
             "investigation_id_hex_length",

@@ -165,6 +165,14 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
     )
+    evaluate = agent_sub.add_parser(
+        "eval", help="write the evaluation report of the stored runs (no model is called)"
+    )
+    evaluate.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    evaluate.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
+    evaluate.add_argument("--out", required=True, type=Path, help="folder to write into")
     return parser
 
 
@@ -634,6 +642,63 @@ def _agent_run(
     return _print_run_summary(report, settings)
 
 
+def _agent_eval(data: Path | None, db: Path | None, out: Path) -> int:
+    """Write `agent-eval.md` and `agent-eval.json` from the stored runs (design 4.10). The store is
+    opened read-only, no model is asked and no key is needed. The report describes one rule run:
+    it is refused when the store holds cases of another run and not every exception order of this
+    one."""
+    from mra.agent_eval import CoreView, EvalInput, compute, refusal, texts
+    from mra.agent_eval_store import StoreUnreadable, read_store
+    from mra.batch.case import EscalationReason
+    from mra.batch.run import select_orders
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    assurance = run_all(dataset, DEFAULT_PARAMS)
+    exceptions = {
+        (str(merchant_id), str(order)): CoreView(
+            found.assessments[order].primary, found.assessments[order].difference_type.value
+        )
+        for merchant_id, found in assurance.merchant_runs.items()
+        for order in select_orders(found, None)
+    }
+    path = db if db is not None else default_db_path()
+    if not path.is_file():
+        print(f"error: the workflow database does not exist: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    try:
+        stored = read_store(path, assurance.run_id)
+    except StoreUnreadable as exc:
+        print(f"error: {exc}: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    covered = sum(1 for key in exceptions if key in stored.latest)
+    refused = refusal(assurance.run_id, stored.run_ids, len(exceptions), covered)
+    if refused is not None:
+        print(f"error: {refused}", file=sys.stderr)
+        return EXIT_NO_DATA
+    report = compute(
+        EvalInput(
+            assurance.run_id,
+            exceptions,
+            stored.latest,
+            stored.earlier,
+            tuple(reason.value for reason in EscalationReason),
+        ),
+        DEFAULT_PARAMS,
+        DEFAULT_AGENT_PARAMS,
+    )
+    try:
+        write_texts(out, texts(report, DEFAULT_AGENT_PARAMS))
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    print(f"AGENT EVALUATION WRITTEN: {covered} of {len(exceptions)} cases, run {assurance.run_id}")
+    return EXIT_OK
+
+
 def _print_run_summary(report: "BatchReport", settings: "BatchSettings") -> int:
     """The counts, tokens and cost of a run, and its exit code."""
     from mra.agent.types import Tier
@@ -766,6 +831,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _agent_run(
                 args.data, args.merchant, args.order, args.limit, args.pool, args.force, args.db
             )
+        if args.agent_command == "eval":
+            return _agent_eval(args.data, args.db, args.out)
         return _agent_smoke(args.data, args.merchant, args.order, args.tier)
     if args.command == "serve":
         return _serve(args.host, args.port, args.reload)

@@ -698,7 +698,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Repeats | One run per case for the full pass; three runs on a 40-case subset to report how often the answer changes between runs |
 | Trace | Each investigation's steps are stored with it: per model turn the serving model, message id, stop reason and tokens; per tool call the tool, whether it erred and the record ids it returned. The model's own messages and the raw tool results are not stored, so a surprising score is read from the checked result, the check report and the steps |
 | Output | `docs/generated/agent-eval.md` and a JSON file, stamped with the prompt version, tier, model, effort and commit |
-| Command | `mra agent eval` (needs a key and the data); `mra agent eval --offline` runs the wiring checks |
+| Command | `mra agent eval` (needs a key and the data); `mra agent eval --offline` runs the wiring checks. Today `mra agent eval` is narrower: it needs the data and the workflow database, no key and no model call, and writes `docs/generated/agent-eval.md` and `agent-eval.json` from the stored runs (coverage, what is shown, agreement with the core with a Wilson interval and per cause, failures and earlier attempts apart from the score, tiers, checker rules, cost, tokens and time per case). The controls, the model comparison and routed result, the repeats, the wiring checks (`--offline`), the hand-verified cases and the separate metrics other than these are not built |
 
 ## 5. Approvals, audit and consent
 

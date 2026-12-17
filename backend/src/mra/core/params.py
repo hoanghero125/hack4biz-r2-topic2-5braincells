@@ -688,6 +688,25 @@ class AgentParams:
             "case at no token cost; three in a row stops the run so the next run resumes them",
         )
     )
+    eval_interval_z_hundredths: Param[int] = field(
+        default_factory=lambda: Param(
+            196,
+            Kind.OURS,
+            "Design 4.10: the headline agreement carries a 95% interval. The two-sided 95% point "
+            "of the normal distribution is 1.96, written in hundredths so that no float is "
+            "stored; the Wilson interval is computed from it in exact arithmetic",
+        )
+    )
+    eval_indicative_below_cases: Param[int] = field(
+        default_factory=lambda: Param(
+            30,
+            Kind.OURS,
+            "Design 4.10: per-cause figures rest on 15 to 30 cases and are indicative; the "
+            "evaluation report marks a group of fewer than this many cases as indicative (a "
+            "group below the measures' minimum sample, measure_min_sample_orders, is marked low "
+            "volume)",
+        )
+    )
 
 
 DEFAULT_AGENT_PARAMS = AgentParams()

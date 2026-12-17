@@ -130,6 +130,13 @@ A run of many cases (design 4.5): one order or a merchant's exceptions, a few ca
 | `run_pool_max` | `8` | OURS | Design 4.5's time table goes to eight at a time; the account's rate limits are not known |
 | `stop_after_failed_cases` | `3` | OURS | An authentication error, an exhausted rate limit or an outage fails every later case at no token cost; three in a row stops the run so the next run resumes them |
 
+### Evaluation report
+
+| Parameter | Value | Kind | Source or reason |
+|---|---|---|---|
+| `eval_interval_z_hundredths` | `196` | OURS | Design 4.10: the headline agreement carries a 95% interval. The two-sided 95% point of the normal distribution is 1.96, written in hundredths so that no float is stored; the Wilson interval is computed from it in exact arithmetic |
+| `eval_indicative_below_cases` | `30` | OURS | Design 4.10: per-cause figures rest on 15 to 30 cases and are indicative; the evaluation report marks a group of fewer than this many cases as indicative (a group below the measures' minimum sample, measure_min_sample_orders, is marked low volume) |
+
 ### Identifiers and answer sizes
 
 | Parameter | Value | Kind | Source or reason |
