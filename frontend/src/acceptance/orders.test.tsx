@@ -59,7 +59,7 @@ describe('AC-4 orders table', () => {
   it('AC-4 status shows the kind of difference for every assessed row, and no window or exception chip in any row', async () => {
     const { table } = await openOrders()
     const kindText: Record<string, RegExp> = {
-      LOSS: /Còn được nhận/,
+      LOSS: /Còn thiếu/,
       EXCESS: /Tiền của khách/,
       BOOKKEEPING: /Sổ sai/,
       DELAY: /Đang về · hạn chót \d{2}\/\d{2}/,

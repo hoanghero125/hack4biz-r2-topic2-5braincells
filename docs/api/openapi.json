@@ -4078,6 +4078,21 @@
             },
             "type": "array",
             "title": "Labels"
+          },
+          "isDerived": {
+            "type": "boolean",
+            "title": "Isderived"
+          },
+          "isNamedByField": {
+            "type": "boolean",
+            "title": "Isnamedbyfield"
+          },
+          "subjectIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subjectids"
           }
         },
         "type": "object",
@@ -4088,7 +4103,10 @@
           "field",
           "value",
           "valueType",
-          "labels"
+          "labels",
+          "isDerived",
+          "isNamedByField",
+          "subjectIds"
         ],
         "title": "InvestigationReference",
         "description": "A value a text of the result cites by `{{reference}}`: a record's field the agent's tools\nreturned, or a figure of the finding (`finding.<name>`)."

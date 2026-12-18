@@ -20,7 +20,7 @@ export const VI = {
   signOut: 'Đăng xuất',
   cards: ['Phải nhận theo hợp đồng', 'Đã nhận', 'Còn thiếu', 'Đang giữ hộ khách'],
   work: 'Việc cần làm',
-  tabs: { all: 'Tất cả', excess: 'Tiền của khách', loss: 'Còn được nhận', books: 'Sổ sai' },
+  tabs: { all: 'Tất cả', excess: 'Tiền của khách', loss: 'Còn thiếu', books: 'Sổ sai' },
   seeAll: 'Xem tất cả',
   orderState: 'Đơn theo tình trạng',
   matched: 'Đã về và khớp',

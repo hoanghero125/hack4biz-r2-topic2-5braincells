@@ -26,6 +26,19 @@ from mra.workflow import CaseShown, CaseView, InvestigationView
 
 _RULES = tuple(f"C{n}" for n in range(1, 12))
 _NOT_COMPARED = frozenset({"NOT_RUN", "FAILED"})
+# The tables of the facts the page shows by the name of their field, each with whether the system
+# worked it out from loaded records (true) or it is a ledger row (false). Any other table is a
+# loaded record, shown by its id and field.
+_NAMED_TABLES: dict[str, bool] = {
+    "computed_price": True,
+    "computed_fees": True,
+    "computed_cash_day": True,
+    "computed_entitlement": True,
+    "computed_comparisons": True,
+    "computed_links": True,
+    "link_conflicts": True,
+    "receivables": False,
+}
 _NO_PROMPT = "none"  # what `/api/meta` writes for a run with no prompt
 
 
@@ -96,6 +109,14 @@ def _result(stored: Mapping[str, Any]) -> InvestigationResult:
     )
 
 
+def _derivation(fact: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "is_derived": _NAMED_TABLES.get(fact["table"], False),
+        "is_named_by_field": fact["table"] in _NAMED_TABLES,
+        "subject_ids": [source for source in fact["sources"] if source != fact["record_id"]],
+    }
+
+
 def _references(view: InvestigationView) -> list[InvestigationReference]:
     """The facts the texts cite, then the finding's figures as `finding.<name>`."""
     facts = view.investigation.facts or ()
@@ -113,6 +134,7 @@ def _references(view: InvestigationView) -> list[InvestigationReference]:
                     "labels",
                 )
             }
+            | _derivation(fact)
         )
         for fact in facts
     ]
@@ -126,6 +148,9 @@ def _references(view: InvestigationView) -> list[InvestigationReference]:
                 value=value,
                 value_type="vnd" if isinstance(value, int) else "date",
                 labels=[],
+                is_derived=True,
+                is_named_by_field=True,
+                subject_ids=[],
             )
         )
     return found

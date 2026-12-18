@@ -30,7 +30,7 @@ const statusOf = async (n: number, language: 'vi' | 'en' = 'vi') => rowOf(await 
 
 describe('UI AC-4 status of an order', () => {
   it.each([
-    ['LOSS', 'Còn được nhận', N.loss],
+    ['LOSS', 'Còn thiếu', N.loss],
     ['EXCESS', 'Tiền của khách', N.excess],
     ['BOOKKEEPING', 'Sổ sai', N.books],
     ['BOOKKEEPING of 0 ₫, an exception past its window', 'Sổ sai', N.booksException],

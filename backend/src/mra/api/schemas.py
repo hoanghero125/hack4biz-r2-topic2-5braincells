@@ -756,6 +756,9 @@ class InvestigationReference(ApiModel):
     value: int | str | bool | None
     value_type: str | None
     labels: list[str]
+    is_derived: bool  # the system worked it out from loaded records
+    is_named_by_field: bool  # shown by the name of its field: derived facts and ledger rows
+    subject_ids: list[str]  # the other records the fact refers to or was built from, not itself
 
 
 class TokenUsage(ApiModel):
