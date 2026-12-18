@@ -112,12 +112,18 @@ def picture(slide, fname, x, y, w, alt):
     pic.name = fname; pic._element.nvPicPr.cNvPr.set("descr", alt)
     return pic
 
-def screen(slide, x, y, w, h, fname, alt, caption):
-    """Screenshot scaled to fit the box without distortion, centred, thin neutral border, caption under the picture."""
+def screen(slide, x, y, w, h, fname, alt, caption, crop=None):
+    """Screenshot scaled to fit the box without distortion, centred, thin neutral border, caption under the picture.
+    crop: optional (left, top, right, bottom) in image pixels, applied at placement; the file is not changed."""
     from PIL import Image
     iw, ih = Image.open(SHOTS + fname).size
+    if crop:
+        iw, ih = crop[2] - crop[0], crop[3] - crop[1]
     sc = min(w / iw, h / ih); pw, ph = iw * sc, ih * sc
     pic = slide.shapes.add_picture(SHOTS + fname, Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), width=Inches(pw), height=Inches(ph))
+    if crop:
+        W, H = Image.open(SHOTS + fname).size
+        pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = crop[0] / W, crop[1] / H, 1 - crop[2] / W, 1 - crop[3] / H
     pic.name = fname; pic._element.nvPicPr.cNvPr.set("descr", alt)
     pic.line.color.rgb = RGBColor(0x9A, 0xA1, 0xAB); pic.line.width = Pt(0.75)
     simple(slide, x, y + (h + ph) / 2 + 0.08, w, 0.5, caption, SRC_PT, GREY, name="Screen caption")
@@ -299,10 +305,11 @@ rows = [["Situation", "Order", "What the product does"],
  ["Excess", "ORD-00373", "Double charge: customer owed VND 931,000; merchant holds VND 922,807 too much"],
  ["Delay", "ORD-02186", "COD in transit, grace to 3 Dec: do nothing, look again. Without the grace, 75 orders (VND 35,923,664) would be flagged wrongly"],
  ["Bookkeeping", "ORD-02095", "Charged VND 25,170, booked VND 18,458, open VND 6,712: correct the books, do not claim"],
- ["Edge case", "ORD-01482, -01483", "One payment of VND 1,918,000, two orders: goes to a person, no customer contacted"]]
-_, h = table(s, MX, TOP, [1.5, 1.7, 4.6], rows, "Demonstration situations table", aligns=["l", "l", "l"])
-screen(s, 8.7, TOP, 4.03, 4.3, "shot-case-investigation-en.png", "The AI investigation tab of the Case file: the explanation, each hypothesis with its outcome, and the proposal needing two approvers",
- "Case file, AI investigation tab, on a small invented data set (ORD-0008, a payment captured twice). The labelled rules-only stand-in is shown: the picture was taken without a model.")
+ ["Edge case", "ORD\u201101482, \u201101483", "One payment of VND 1,918,000, two orders: goes to a person, no customer contacted"]]
+_, h = table(s, MX, TOP, [1.45, 1.32, 3.43], rows, "Demonstration situations table", aligns=["l", "l", "l"])
+screen(s, 7.0, TOP, 5.73, 4.4, "shot-case-investigation-en.png", "The AI investigation tab of the Case file: the explanation, each hypothesis with its outcome, and the proposal needing two approvers",
+ "Case file, AI investigation tab, on a small invented data set (ORD-0008, a payment captured twice). The labelled rules-only stand-in is shown: the picture was taken without a model.",
+ crop=(248, 0, 1440, 850))
 checks.append((cur_slide[0], "Demonstration table height", round(h, 2), 4.75))
 
 # ---------------------------------------------------------------- slide 6
