@@ -22,6 +22,8 @@ The product designer's mockup of the Overview screen fixed the look. It is kept 
 
 ![The product designer's mockup of the Overview screen](images/mockup-overview.png)
 
+The mockup names the money still owed to the merchant "Còn được nhận"; the built screens use "Còn thiếu" in Vietnamese for the same amount ("Owed to you" in English).
+
 **What was taken from the mockup.**
 
 - *Tokens.* A pale green page (`#EDF5E8`) under white cards with a 1 px border and no shadow; a deep green for the mark and the selected segment (`#024A3F`); a mid green for the primary button, links and the small bar before a section title (`#23784B`); a light lime for the active navigation item and tab (`#E2EAB7`); amber for money that is still owed to the merchant, never for money held for customers. No figure is ever red: red is for error messages. The typeface is Inter, self-hosted, with tabular figures so that amounts line up.

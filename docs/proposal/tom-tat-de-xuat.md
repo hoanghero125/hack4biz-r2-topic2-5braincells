@@ -70,7 +70,7 @@ Tình huống biên tiêu biểu: ORD-01482 và ORD-01483, một thanh toán mà
 
 ## Công nghệ
 
-Python và FastAPI cho phần lõi, agent và API; tiền là số nguyên VND; React cho giao diện song ngữ Việt và Anh; mô hình Claude qua API của Anthropic, chi phí ước tính khoảng 150 USD đến hạn nộp. Sản phẩm vẫn chạy trọn hành trình khi không có API key: mọi con số và đề xuất đến từ bộ quy tắc, mọi màn hình báo trợ lý AI đang tắt, và ca chưa có lượt điều tra nào ghi rõ là chưa có điều tra AI.
+Python và FastAPI cho phần lõi, agent và API; tiền là số nguyên VND; React cho giao diện song ngữ Việt và Anh; mô hình Claude qua API của Anthropic, chi phí ước tính khoảng 150 USD đến hạn nộp. Sản phẩm vẫn chạy trọn hành trình khi không có API key: mọi con số và đề xuất đến từ bộ quy tắc, mọi màn hình báo trợ lý AI đang tắt khi chưa có lượt điều tra nào do mô hình viết, và ca chưa có lượt điều tra nào ghi rõ là chưa có điều tra AI.
 
 ## Chi phí AI khi vận hành
 

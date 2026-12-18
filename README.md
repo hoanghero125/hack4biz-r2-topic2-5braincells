@@ -201,9 +201,9 @@ Details: [`docs/status.md`](docs/status.md#assumptions).
 | No. | Deliverable | State |
 |---|---|---|
 | 1 | [Project Overview](docs/business/slides/) (.pptx) | Built |
-| 2 | [BRD](docs/brd/brd.md) (.docx) | Version 1.0, approved 18 December 2026 |
+| 2 | [BRD](docs/brd/brd.md) (.docx) | Version 1.1, approved 18 December 2026 |
 | 3 | [Business Flow Diagram](docs/diagrams/), As-Is and To-Be | BPMN, in BRD §3 |
-| 4 | [Use Cases and User Stories](docs/requirements/use-cases.md) | Version 1.2, final |
+| 4 | [Use Cases and User Stories](docs/requirements/use-cases.md) | Version 1.3, final |
 | 5 | [Wireframe or UI Mockup](docs/design/ui-mockup.md) | Complete |
 | 6 | [Sequence Diagram](docs/diagrams/) | Drawn |
 | 7 | [API Specification](docs/api/README.md) | Written, tested |

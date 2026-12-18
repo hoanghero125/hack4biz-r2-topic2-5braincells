@@ -954,7 +954,7 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 
 | Method and path | Input | Output | Errors beyond 401 and 403 |
 |---|---|---|---|
-| `GET /api/meta` | | Data source (`ENGINE` or `SAMPLE`), rules version, run id, cut-off date, data checksum, and `availability`: for each part of the product `REAL`, `SAMPLE` or `NOT_AVAILABLE`, with the field `writesStored` inside it, whether a write is stored. The API calls no model, so `aiAvailable` is always `false`, `model` and `commit` are `null` and `promptVersion` is `"none"` | |
+| `GET /api/meta` | | Data source (`ENGINE` or `SAMPLE`), rules version, run id, cut-off date, data checksum, and `availability`: for each part of the product `REAL`, `SAMPLE` or `NOT_AVAILABLE`, with the field `writesStored` inside it, whether a write is stored. The API itself calls no model. `aiAvailable` is `true` when the workflow store holds at least one completed investigation written by the model (source `LIVE`), shown on a case of the run the API is serving (`runId`), and `false` in sample mode, with no store, or with only rule-based stand-ins; during a store write, or when the store cannot be read, it answers `false`. It is read from the store and does not depend on any key or environment variable. `model` and `commit` are `null` and `promptVersion` is `"none"` | |
 | `GET /api/demo-users` | | Seeded users with their roles | |
 | `GET /api/session`, `POST /api/session`, `DELETE /api/session` | `{userId}` | The signed-in user | 404 |
 | `GET /api/merchants` | | Merchants the user may open | |
@@ -984,7 +984,7 @@ Principle for every merchant screen: **the plain finding, with its evidence and 
 
 | # | Screen | Shows | Serves |
 |---|---|---|---|
-| 1 | Sign in | Demo user chooser, language switch; the note that the AI assistant is off | |
+| 1 | Sign in | Demo user chooser, language switch; the note that the AI assistant is off, while `aiAvailable` is false | |
 | 2 | Overview | Due under contract against received; Owed to you; Held for customers; To do; orders by status; automatic matching by sales channel; payouts due soon | Merchant view MCH-018, MCH-011 |
 | 3 | Orders | Every order with what it should pay and when, and its status | Forecast on all orders |
 | 4 | Case file | Tabs Summary, Evidence, AI investigation, Proposal and History; a pair view for a mis-linked payment | The four situations and the edge case |
