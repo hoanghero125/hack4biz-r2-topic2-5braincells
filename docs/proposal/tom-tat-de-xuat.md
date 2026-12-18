@@ -1,6 +1,6 @@
 # Tóm tắt đề xuất giải pháp
 
-Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Cập nhật ngày 15/12/2026: kỹ sư fullstack nhận thêm bộ quy tắc tính toán, việc xây dựng đi theo từng tình huống demo, BRD bắt đầu từ một bản nháp đầy đủ và nhóm khách hàng đã thống nhất có ghi chú nghiên cứu thị trường riêng (ghi chú 11). Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](revia-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm). Engine Phụ lục A đã xây xong; phần còn lại đang được xây dựng.
+Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Trạng thái ngày 18/12/2026: BRD bản 1.0 đã được product owner phê duyệt; phần nào đã xây, phần nào chưa được ghi ở [đề xuất giải pháp](proposal.md) bản tiếng Anh. Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](revia-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm).
 
 ## Chúng ta xây dựng gì
 
@@ -21,9 +21,9 @@ Vòng này nhóm làm ra 11 sản phẩm nộp nêu ở mục 14 của đề xu�
 
 | | Nội dung |
 |---|---|
-| **Trong phạm vi** | Trọn hành trình trên bộ dữ liệu: phân tích, dự báo, đánh giá, khuyến nghị và hành động có phê duyệt. Với mỗi đơn: số tiền phải nhận và ngày tiền về, loại chênh lệch, nguyên nhân và số tiền liên quan. AI agent điều tra từng ngoại lệ, giải thích và soạn đề xuất, có bộ kiểm tra đầu ra. Các màn hình chính (thiết kế gồm mười màn, mục 8.3 của tài liệu kiến trúc). Luồng duyệt một người và hai người, nhật ký kiểm toán, bước chấp thuận của người bán. Khuyến nghị kênh kèm phương án VPBank. Bốn tình huống demo và tình huống biên. 11 sản phẩm nộp |
-| **Ngoài phạm vi** | Màn hình tổng quan danh mục merchant của ngân hàng và việc chạy lại điều tra trực tiếp (cắt từ 14/12 để bù thời gian đã mất; vẫn giữ một trang merchant chỉ mở khi merchant chấp thuận và kết quả điều tra đã lưu). Thực thi: sản phẩm không chuyển tiền, không ghi sổ, không gửi gì cho nhà cung cấp hay khách hàng. Kết nối thật với ngân hàng, cổng thanh toán, sàn, hãng vận chuyển hay phần mềm kế toán: MVP đọc bộ dữ liệu của BTC. Tải tệp sao kê ngân hàng lên: có trong ý tưởng sản phẩm của nhóm, nhưng MVP đọc các dòng sao kê từ bộ dữ liệu của BTC, còn việc tải tệp thuộc lộ trình phát triển sau. Người bán thật và dữ liệu cá nhân thật. Cho vay dựa trên doanh thu đã xác minh (thuộc lộ trình phát triển sau). Ứng dụng di động. Gộp các khoản khiếu nại nhỏ thành một hồ sơ theo nhà cung cấp (thuộc lộ trình phát triển sau) |
-| **Chỉ làm nếu còn thời gian** | Ô hỏi đáp bằng ngôn ngữ thường ngày, màn hình liệt kê quy tắc và phương pháp |
+| **Trong phạm vi** | Trọn hành trình trên bộ dữ liệu: phân tích, dự báo, đánh giá, khuyến nghị và hành động có phê duyệt. Với mỗi đơn: số tiền phải nhận và ngày tiền về, loại chênh lệch, nguyên nhân và số tiền liên quan. AI agent điều tra từng ngoại lệ và giải thích, có bộ kiểm tra đầu ra. Mỗi đề xuất hành động luôn mang bản nháp của bộ quy tắc; agent cũng soạn một bản nháp, bản này được bộ kiểm tra rà nhưng không hiển thị. Các màn hình đã xây, theo thứ tự đánh số ở BRD mục 4 và mục 8.3 của tài liệu kiến trúc: Đăng nhập, Tổng quan, Đơn hàng, Hồ sơ ca, Việc cần làm, Đề xuất và phê duyệt, Đang về, Phân tích kênh; với nhân viên ngân hàng: Doanh nghiệp và Tóm tắt doanh nghiệp. Luồng duyệt một người và hai người, nhật ký kiểm toán, bước chấp thuận của người bán. Khuyến nghị kênh kèm phương án VPBank. Bốn tình huống demo và tình huống biên. 11 sản phẩm nộp |
+| **Ngoài phạm vi** | Màn hình tổng quan danh mục merchant của ngân hàng và việc chạy lại điều tra trực tiếp (cắt từ 14/12 để bù thời gian đã mất; vẫn giữ danh sách doanh nghiệp và trang tóm tắt của từng doanh nghiệp, chỉ mở khi doanh nghiệp đó chấp thuận, và kết quả điều tra đã lưu). Thực thi: sản phẩm không chuyển tiền, không ghi sổ, không gửi gì cho nhà cung cấp hay khách hàng. Kết nối thật với ngân hàng, cổng thanh toán, sàn, hãng vận chuyển hay phần mềm kế toán: MVP đọc bộ dữ liệu của BTC. Tải tệp sao kê ngân hàng lên: có trong ý tưởng sản phẩm của nhóm, nhưng MVP đọc các dòng sao kê từ bộ dữ liệu của BTC, còn việc tải tệp thuộc lộ trình phát triển sau. Người bán thật và dữ liệu cá nhân thật. Cho vay dựa trên doanh thu đã xác minh (thuộc lộ trình phát triển sau). Ứng dụng di động. Gộp các khoản khiếu nại nhỏ thành một hồ sơ theo nhà cung cấp (thuộc lộ trình phát triển sau) |
+| **Chưa xây** | Ô hỏi đáp bằng ngôn ngữ thường ngày, màn hình liệt kê quy tắc và phương pháp |
 | **Trọng tâm, không phải giới hạn** | Sản phẩm và phần trình bày hướng tới doanh nghiệp bán lẻ SME kinh doanh đa kênh, với hộ kinh doanh là nhóm khách hàng thứ cấp. Đơn từ mọi kênh trong bộ dữ liệu vẫn được xử lý |
 
 Thứ tự cắt giảm khi thiếu thời gian và những phần không bao giờ cắt nằm ở mục 13 của đề xuất đầy đủ.
@@ -38,13 +38,13 @@ Lý do: đây là kết luận của đề xuất sản phẩm của nhóm. Dữ
 
 Điểm yếu cần nói thẳng trong BRD: chưa có nguồn nào đếm nhóm SME bán lẻ đa kênh (chỉ nêu được mức trần, không nêu được quy mô), chưa có nghiên cứu Việt Nam nào đo thời gian đối soát, và ngân hàng không nhìn thấy tiền COD. Vì thế nhóm không giới thiệu sản phẩm như một dịch vụ phụ thuộc vào việc ngân hàng đã nắm dòng tiền thu của merchant. Nhóm giới thiệu nó như cách để VPBank thu hút merchant và hiểu merchant hơn: sản phẩm đối soát mọi dữ liệu merchant đưa vào, chỉ ra mỗi kênh thật sự tốn bao nhiêu và tiền về nhanh hay chậm, rồi khuyến nghị chuyển dòng tiền thu sang những kênh mà ngân hàng nhìn thấy được.
 
-Bằng chứng thị trường cho nhóm khách hàng này nằm ở ghi chú nghiên cứu 11 (ngày 15/12, 39 nguồn). Bản nháp đầy đủ của BRD (`docs/brd/brd.md`) ghi rõ bằng chứng chưa chứng minh được điều gì ở mục 1.3, và để ngỏ cách gọi người dùng chính cho nhóm quyết định (Phụ lục C, điểm C25).
+Bằng chứng thị trường cho nhóm khách hàng này nằm ở ghi chú nghiên cứu 11 (ngày 15/12, 39 nguồn). BRD (`docs/brd/brd.md`) ghi rõ bằng chứng chưa chứng minh được điều gì ở mục 1.3, và để ngỏ cách gọi người dùng chính cho nhóm quyết định (Phụ lục C, điểm C25).
 
 ## Vì sao có thể thắng
 
 1. **Số đúng và kiểm chứng được.** Cách đọc Phụ lục A của nhóm tái lập được 50/50 đơn luyện tập, trong đó một đơn thẻ không xác định được là nội địa hay quốc tế được để trống, giống bộ luyện tập. Việc phân loại 2.400 đơn đã được làm hai lần bằng hai phần logic viết riêng, và hai kết quả khớp nhau từng đơn (ghi chú nghiên cứu 08).
 2. **Không báo động giả.** 220 đơn chỉ đang chờ. Coi tiền đang trên đường về là thất thoát là một trong ba lỗi bị trừ điểm nặng.
-3. **AI dùng đúng chỗ và bị kiểm soát.** Bộ quy tắc tính mọi con số. AI tự điều tra từng ngoại lệ mà không được biết kết luận của bộ quy tắc, rồi hai bên được so với nhau: khớp nghĩa là bằng chứng đã được đọc hai lần, lệch thì chuyển cho người quyết định. Tỷ lệ khớp đo mức đồng thuận với bộ quy tắc, không phải độ chính xác tuyệt đối. Một bộ kiểm tra chặn mọi đầu ra của AI có con số tự gõ hoặc gọi tiền đang chờ là mất.
+3. **AI dùng đúng chỗ và bị kiểm soát.** Bộ quy tắc tính mọi con số. AI tự điều tra từng ngoại lệ mà không được biết kết luận của bộ quy tắc, rồi hai bên được so với nhau: khớp nghĩa là bằng chứng đã được đọc hai lần; lệch thì ca được chạy lại một lần trên mô hình mạnh hơn, nếu vẫn lệch thì kết luận của bộ quy tắc được giữ cùng bản nháp theo quy tắc. Ca chỉ chuyển cho người khi bộ quy tắc yêu cầu, chẳng hạn khi bằng chứng mâu thuẫn. Tỷ lệ khớp đo mức đồng thuận với bộ quy tắc, không phải độ chính xác tuyệt đối. Một bộ kiểm tra chặn mọi đầu ra của AI có con số tự gõ hoặc gọi tiền đang chờ là mất.
 4. **Trung thực về VPBank.** VPBank có công bố biểu phí chấp nhận thanh toán (hiệu lực 01/08/2026), nên phần so sánh dùng số thật có nguồn và ngày. Những gì VPBank chưa công bố được ghi là giả định.
 
 ## Kết quả nghiên cứu dữ liệu
@@ -70,7 +70,7 @@ Tình huống biên tiêu biểu: ORD-01482 và ORD-01483, một thanh toán mà
 
 ## Công nghệ
 
-Python và FastAPI cho phần lõi, agent và API; tiền là số nguyên VND; React cho giao diện song ngữ Việt và Anh; mô hình Claude qua API của Anthropic, chi phí ước tính khoảng 150 USD đến hạn nộp. Sản phẩm vẫn chạy trọn hành trình khi không có API key, ở chế độ chỉ dùng quy tắc.
+Python và FastAPI cho phần lõi, agent và API; tiền là số nguyên VND; React cho giao diện song ngữ Việt và Anh; mô hình Claude qua API của Anthropic, chi phí ước tính khoảng 150 USD đến hạn nộp. Sản phẩm vẫn chạy trọn hành trình khi không có API key: mọi con số và đề xuất đến từ bộ quy tắc, mọi màn hình báo trợ lý AI đang tắt, và ca chưa có lượt điều tra nào ghi rõ là chưa có điều tra AI.
 
 ## Chi phí AI khi vận hành
 
@@ -80,13 +80,15 @@ Sản phẩm bán cho SME thì phải rẻ khi chạy. Nhóm đã tính chi phí
 |---|---|---|---|
 | Đơn khớp và đơn đang chờ | 85% số đơn | Không gọi mô hình, chỉ dùng quy tắc | 0 |
 | Ngoại lệ thông thường | 87% số ngoại lệ | `claude-haiku-5-5`, mô hình nhỏ nhất | 0,0024 USD mỗi ca |
-| Ngoại lệ khó, và ca thông thường không qua được kiểm tra | 13% theo quy tắc, cộng khoảng 10% số ca thông thường giả định phải chạy lại: tổng cộng khoảng 22% số ngoại lệ | `claude-opus-5-5` | 0,090 USD mỗi ca |
+| Ngoại lệ khó, và ca thông thường không qua được kiểm tra | 13% theo quy tắc, cộng khoảng 10% số ca thông thường giả định phải chạy lại: tổng cộng khoảng 22% số ngoại lệ (theo thiết kế; quy tắc chọn ca khó chưa xây) | `claude-opus-5-5` | 0,090 USD mỗi ca |
 
 Tính ra khoảng 0,022 USD cho mỗi ngoại lệ, bằng 24% so với phương án dùng mô hình mạnh nhất cho mọi ca. Với một merchant ở kịch bản cơ sở (doanh thu 1,2 tỷ ₫ mỗi năm, 5% số đơn có ngoại lệ), chi phí AI khoảng 2 USD mỗi năm, tức khoảng 54.000 ₫, thay vì khoảng 244.000 ₫.
 
-Các con số này là ước tính: số token mỗi ca chưa được đo, và chất lượng của từng mô hình trên bài toán này chưa được kiểm chứng. Nhóm sẽ chạy cả 467 ca đánh giá trên hai mô hình (nhỏ nhất và mạnh nhất) một lần, lượt đầy đủ đầu tiên bắt đầu vào tối 19/12, chỉ thêm mô hình ở giữa nếu còn thời gian (chạy cả ba mô hình khoảng 64 USD), rồi chốt bảng phân việc theo kết quả đo.
+Đây là ước tính trước khi xây. Lượt chạy ngày 17/12 trên 367 ngoại lệ đã đo được: 10,75 USD, tức 0,0293 USD mỗi ngoại lệ (ước tính 0,022 USD), khoảng 72.000 ₫ mỗi merchant mỗi năm ở kịch bản cơ sở. Mọi ca bắt đầu trên `claude-haiku-5-5`; 140 trên 367 ca (38,15%) được chạy lại một lần trên `claude-opus-5-5`. Quy tắc chọn ca khó và phép so sánh các mô hình chưa được xây (`docs/generated/agent-eval.md`).
 
 ## Kế hoạch
+
+Đây là kế hoạch ngày 15/12/2026, giữ lại làm hồ sơ.
 
 Bốn ngày từ 10/12 đến 14/12 bị mất: chỉ xây xong engine Phụ lục A. Việc xây dựng tiếp tục từ 15/12; các ngày cuối không đổi.
 
@@ -102,7 +104,7 @@ Việc xây dựng đi theo từng tình huống. Bốn tình huống demo và t
 | 17/12 | Bốn tình huống và tình huống biên chạy trọn từ dữ liệu tới phê duyệt, không cần AI |
 | 18/12 | Cùng hành trình có AI điều tra; tổng số khớp trên mọi đơn |
 | 19/12 | Mọi đơn được phân loại; lượt chạy agent đầy đủ đầu tiên bắt đầu vào buổi tối |
-| 20/12 | Ngừng thêm tính năng; bảng số liệu đóng băng vào cuối ngày, phần so sánh kênh được bổ sung trước 15:00 |
+| 20/12 | Ngừng thêm tính năng (bảng số liệu đã đóng băng ngày 18/12) |
 | 21/12 | Commit nộp bài; BRD và slide bản cuối |
 | 22/12 | Quay video |
 | 23/12 | Nộp trước 15:00 |
@@ -112,7 +114,7 @@ Từ 15/12 đến 20/12 hai kỹ sư kín lịch, không còn ngày dự phòng.
 - Phía fullstack nay gánh cả bộ quy tắc tính toán lẫn các màn hình. Mỗi phần là một hàng việc; hai phần chạy song song được chỉ vì chúng nằm ở các thư mục khác nhau.
 - Ngày 17/12 dựa vào bốn việc phải xong trong hai ngày: kho luồng duyệt, chính sách hành động và bản nháp, kết quả thật của bộ quy tắc phía sau API, và ba màn hình.
 - Lượt chạy agent đầy đủ đầu tiên vào tối 19/12 cần mọi ngoại lệ đã được phân loại trước chiều hôm đó. Nếu 16 nguyên nhân còn lại bị trễ, lượt chạy chỉ bao gồm các nguyên nhân đã có, và báo cáo ghi rõ là những nguyên nhân nào.
-- Bảng số liệu đóng băng một lần, vào cuối ngày 20/12. Nếu đổi một nguyên nhân hay một quy tắc sau đó, phải sinh lại mọi tài liệu.
+- Bảng số liệu đóng băng một lần, ngày 18/12, từ các tệp sinh ra và mô hình tài chính. Nếu đổi một nguyên nhân hay một quy tắc sau đó, phải sinh lại mọi tài liệu.
 
 Nếu thiếu thời gian, nhóm cắt theo thứ tự: biểu đồ; lời khuyên kênh do AI viết cho các merchant ngoài các merchant demo; việc tự động chạy lại ca thông thường trên mô hình mạnh hơn (khi đó ca lỗi chuyển cho người xử lý kèm bản nháp theo quy tắc). Thứ tự này không đổi, chỉ thêm một trường hợp: nếu đến tối 19/12 chưa xong 16 nguyên nhân còn lại, các màn hình kênh được dựng trên những chỉ số đã có và kết quả đánh giá agent chỉ báo cáo cho các nguyên nhân đã triển khai.
 
@@ -120,22 +122,18 @@ Nếu thiếu thời gian, nhóm cắt theo thứ tự: biểu đồ; lời khuy
 
 | Vai trò | Phụ trách |
 |---|---|
-| Quản lý dự án (PM) | Space và bảng việc, mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be, sơ đồ tuần tự, câu hỏi cho BTC, backlog bốn tình huống demo, video, rà soát và nộp bài |
+| Quản lý dự án (PM) | Mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be, sơ đồ tuần tự, câu hỏi cho BTC, backlog bốn tình huống demo, video, rà soát và nộp bài |
 | Kỹ sư fullstack (chủ repo) | API, giao diện, luồng phê duyệt và nhật ký, tab điều tra, tài liệu API; từ 14/12 còn phụ trách bộ quy tắc tính toán (đối chiếu, nguyên nhân và số tiền, chính sách hành động và bản nháp không AI, bộ chỉ số và lệnh xuất bảng số liệu, bộ dữ liệu mini cho kiểm thử); viết bản nháp đầu tiên của BRD và ghi chú thị trường SME để chủ từng phần hoàn thiện |
 | Kỹ sư AI và dữ liệu | Bộ kiểm tra đầu ra, agent điều tra, đánh giá, khuyến nghị kênh, tài liệu prompt |
 | Sản phẩm và marketing | Đề xuất sản phẩm và nhóm người dùng (chốt ngày 14/12), wireframe bản đầu và bản cuối, mục 1 và 7 của BRD (rà soát từ bản nháp), bảng điều khoản VPBank, mô hình tài chính, slide |
 | Phân tích nghiệp vụ (BA) | Bảng truy vết yêu cầu kèm danh sách tính năng F01 đến F16, mục 2, 4, 5 và 6 của BRD (rà soát từ bản nháp) và ghép BRD, use case và user story, đối chiếu số liệu |
 
-Việc của từng vai trò, kèm ngày và tiêu chí hoàn thành, nằm ở [docs/team/tasks/](../team/tasks/). Cách dùng BuildToLaunch nằm ở [hướng dẫn nhóm](../team/README.md).
-
-## Cần làm ngay, và ai làm
+## Việc cần để bắt đầu (đã xong; giữ lại làm hồ sơ)
 
 | # | Việc | Ai |
 |---|---|---|
-| 1 | Đọc đề xuất này; ý tưởng sản phẩm đã được nhóm thống nhất ngày 14/12; cách triển khai từng phần chưa chốt | Cả nhóm |
+| 1 | Đọc đề xuất này; ý tưởng sản phẩm đã được nhóm thống nhất ngày 14/12 | Cả nhóm |
 | 2 | Merge hai pull request và thêm thành viên vào repo | Kỹ sư fullstack (chủ repo) |
-| 3 | Kết nối Space với repo GitHub (đã xong ngày 14/12) | Kỹ sư fullstack |
-| 4 | API key Anthropic với khoảng 150 USD (đã có từ 14/12) | Kỹ sư fullstack |
-| 5 | Giữ nhóm khách hàng và người dùng mục tiêu khớp với đề xuất sản phẩm của nhóm | Sản phẩm và marketing |
-| 6 | Gửi năm câu hỏi làm rõ cho ban tổ chức | PM |
-| 7 | Xem lại việc của mình trên bảng và cập nhật trạng thái | Mỗi thành viên |
+| 3 | API key Anthropic với khoảng 150 USD (đã có từ 14/12) | Kỹ sư fullstack |
+| 4 | Giữ nhóm khách hàng và người dùng mục tiêu khớp với đề xuất sản phẩm của nhóm | Sản phẩm và marketing |
+| 5 | Gửi năm câu hỏi làm rõ cho ban tổ chức | PM |

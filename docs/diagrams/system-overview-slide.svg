@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ovs-title ovs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="780">
   <title id="ovs-title">System overview (slide cut)</title>
-  <desc id="ovs-desc">Slide version of the system overview: roles in the web app, the entry points (the batch run uses all four modules; the API only the workflow module and the rule engine), the language model behind the agent, the data package read once at start-up, a rule engine that loads no personal field, and the workflow module as the only writer.</desc>
+  <desc id="ovs-desc">Slide version of the system overview: roles in the web app, the entry points (the batch run uses all four modules; the API and the command mra proposals create use the workflow module, mra.proposals and the rule engine), the language model behind the agent, the data package read once at start-up, a rule engine that loads no personal field, and the workflow module as the only writer.</desc>
   <defs>
     
     
@@ -37,12 +37,12 @@
     <rect x="392" y="84" width="196" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="400" y="104" font-size="18" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves, decides</text>
     <text x="768" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Designated second approver</text>
     <rect x="768" y="84" width="108" height="28" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="776" y="104" font-size="18" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
-    <text x="1144" y="72" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff: Bank view only</text>
+    <text x="1144" y="72" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff: Businesses, Business summary</text>
     <rect x="1144" y="84" width="208" height="28" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="1152" y="104" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No approval rights</text>
   </g>
 
   <rect x="340" y="252" width="880" height="104" rx="6" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
-  <text x="580" y="276" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Entry points (the API: workflow and rule engine only)</text>
+  <text x="580" y="276" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Entry points (API and proposals command: no checker, no agent)</text>
   <g transform="translate(356,284)">
     <rect id="ovs-api" width="416" height="64" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="16" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">API</text>

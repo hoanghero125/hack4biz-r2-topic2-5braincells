@@ -57,7 +57,7 @@
 <div class="diagram-container">
 <svg data-file="system-overview" viewBox="0 0 1600 1244" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ov-title ov-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="ov-title">System overview</title>
-  <desc id="ov-desc">The product's modules and the direction of their dependencies: the web app's screens call the API; the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command mra proposals create use only the workflow module and the rule engine; the checker depends on the agent's result shape; the rule engine reads the data package once at start-up; the agent reaches the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; only the workflow module writes.</desc>
+  <desc id="ov-desc">The product's modules and the direction of their dependencies: the web app's screens call the API; the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command mra proposals create use the workflow module, mra.proposals and the rule engine; the checker depends on the agent's result shape; the rule engine reads the data package once at start-up; the agent reaches the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; only the workflow module writes.</desc>
   <defs>
     <marker id="ov-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
     <marker id="ov-arrow-ai" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 10 4, 0 8"/></marker>
@@ -91,7 +91,7 @@
     <rect class="node box" id="ov-web" width="1520" height="216" rx="2"/>
     <text x="16" y="30" font-size="18" font-weight="700">Web app</text>
     <text class="label" x="104" y="30" font-size="14">Vietnamese with an English switch. Sign-in is simulated: the user picks a seeded demo user.</text>
-    <text x="16" y="56" font-size="14"><tspan font-weight="700">Screens built: </tspan><tspan>Sign-in, Orders (with the order detail panel), Bank view</tspan></text>
+    <text x="16" y="56" font-size="14"><tspan font-weight="700">Screens: </tspan><tspan>Sign in, Overview, Orders, Case file, To do, On the way, Proposals and approvals, Channel analysis, Businesses, Business summary</tspan></text>
     <rect class="role" x="16" y="72" width="364" height="128" rx="4"/>
     <text x="32" y="96" font-size="16" font-weight="700">Merchant owner</text>
     <rect class="tag-approve" x="32" y="104" width="232" height="24" rx="3"/><text class="on-dark" x="40" y="121" font-size="14" font-weight="700">Approves, decides, consents</text>
@@ -107,7 +107,7 @@
     <rect class="role" x="1144" y="72" width="360" height="128" rx="4"/>
     <text x="1160" y="96" font-size="16" font-weight="700">Bank staff</text>
     <rect class="tag-none" x="1160" y="104" width="156" height="24" rx="3"/><text x="1168" y="121" font-size="14" font-weight="700">No approval rights</text>
-    <text x="1160" y="152" font-size="14"><tspan x="1160" y="152">Sees consenting merchants'</tspan><tspan x="1160" y="171">summaries and recommendations;</tspan><tspan x="1160" y="190">only screen: Bank view</tspan></text>
+    <text x="1160" y="152" font-size="14"><tspan x="1160" y="152">Sees consenting merchants'</tspan><tspan x="1160" y="171">summaries and recommendations;</tspan><tspan x="1160" y="190">screens: Businesses and Business summary</tspan></text>
   </g>
 
   <!-- Entry points -->
@@ -219,7 +219,7 @@
 <div class="diagram-container">
 <svg data-file="system-overview-slide" viewBox="0 0 1600 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ovs-title ovs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="ovs-title">System overview (slide cut)</title>
-  <desc id="ovs-desc">Slide version of the system overview: roles in the web app, the entry points (the batch run uses all four modules; the API only the workflow module and the rule engine), the language model behind the agent, the data package read once at start-up, a rule engine that loads no personal field, and the workflow module as the only writer.</desc>
+  <desc id="ovs-desc">Slide version of the system overview: roles in the web app, the entry points (the batch run uses all four modules; the API and the command mra proposals create use the workflow module, mra.proposals and the rule engine), the language model behind the agent, the data package read once at start-up, a rule engine that loads no personal field, and the workflow module as the only writer.</desc>
   <defs>
     <marker id="ovs-arrow" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 12 5, 0 10"/></marker>
     <marker id="ovs-arrow-ai" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 12 5, 0 10"/></marker>
@@ -255,12 +255,12 @@
     <rect class="tag-approve" x="392" y="84" width="196" height="28" rx="3"/><text class="on-dark" x="400" y="104" font-size="18" font-weight="700">Approves, decides</text>
     <text x="768" y="72" font-size="18" font-weight="700">Designated second approver</text>
     <rect class="tag-approve" x="768" y="84" width="108" height="28" rx="3"/><text class="on-dark" x="776" y="104" font-size="18" font-weight="700">Approves</text>
-    <text x="1144" y="72" font-size="18" font-weight="700">Bank staff: Bank view only</text>
+    <text x="1144" y="72" font-size="16" font-weight="700">Bank staff: Businesses, Business summary</text>
     <rect class="tag-none" x="1144" y="84" width="208" height="28" rx="3"/><text x="1152" y="104" font-size="18" font-weight="700">No approval rights</text>
   </g>
 
   <rect class="group" x="340" y="252" width="880" height="104" rx="6"/>
-  <text class="label" x="580" y="276" font-size="18" font-weight="700">Entry points (the API: workflow and rule engine only)</text>
+  <text class="label" x="580" y="276" font-size="18" font-weight="700">Entry points (API and proposals command: no checker, no agent)</text>
   <g transform="translate(356,284)">
     <rect class="node box" id="ovs-api" width="416" height="64" rx="2"/>
     <text x="16" y="28" font-size="20" font-weight="700">API</text>

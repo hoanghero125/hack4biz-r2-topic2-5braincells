@@ -2,8 +2,9 @@
 
 It writes the investigation result from the facts the core's decision holds: the cause is the
 core's, the hypotheses are the cause and its documented near-misses, and every text is a template
-in both languages that carries references and no digit. It is the oracle of the evaluation, the
-content of rules-only mode and the replacement text when the checker replaces a model's text.
+in both languages that carries references and no digit. It is the content of the rules-only answer
+and the replacement text when the checker rejects or replaces the agent's text (the oracle of design
+4.10 is not built).
 
 It computes nothing and reads no verdict: the action arrives in `StandInFacts`, filled by the
 caller from the core's decision. No template contains a phrase of the checker's word lists or a

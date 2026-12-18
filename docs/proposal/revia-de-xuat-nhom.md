@@ -1,6 +1,6 @@
 # REVIA: đề xuất sản phẩm của nhóm
 
-Ý tưởng sản phẩm trong bản này được cả nhóm thống nhất ngày 14/12/2026. Tên sản phẩm là REVIA (Revenue Intelligence Assistant), chốt ngày 17/12/2026; cách triển khai từng phần chưa chốt. Đây là nguồn quyết định về khách hàng mục tiêu, người dùng, vấn đề và giải pháp. Phần thiết kế và kế hoạch thực hiện nằm ở [đề xuất giải pháp](proposal.md) và [tài liệu kiến trúc](architecture.md); khi hai bên khác nhau về sản phẩm, tài liệu này được ưu tiên.
+Ý tưởng sản phẩm trong bản này được cả nhóm thống nhất ngày 14/12/2026. Tên sản phẩm là REVIA (Revenue Intelligence Assistant), chốt ngày 17/12/2026. Trạng thái ngày 18/12/2026: BRD bản 1.0 đã được product owner phê duyệt; phần nào đã xây, phần nào chưa được ghi ở [đề xuất giải pháp](proposal.md) bản tiếng Anh. Đây là nguồn quyết định về khách hàng mục tiêu, người dùng, vấn đề và giải pháp. Phần thiết kế và kế hoạch thực hiện nằm ở [đề xuất giải pháp](proposal.md) và [tài liệu kiến trúc](architecture.md); khi hai bên khác nhau về sản phẩm, tài liệu này được ưu tiên.
 
 ## REVIA - AI-powered Collection Assurance Service
 
@@ -124,7 +124,7 @@ Quy tắc đánh giá/chấm điểm từng nhà cung cấp
 * Rủi ro đối tác: đơn vị vận chuyển không phải trung gian thanh toán có giấy phép, nên tiền COD chỉ được hợp đồng bảo vệ (Phụ lục C).
 * Gánh nặng đối soát: tiền về theo cục hay theo từng đơn.
 
-AI viết lời khuyên trên các con số quy tắc đã tính, và nêu được đánh đổi. Theo tài liệu 10, việc này dùng model nhỏ, mỗi người bán chạy một lần mỗi tháng.
+Theo thiết kế, AI viết lời khuyên trên các con số quy tắc đã tính và nêu được đánh đổi; theo tài liệu 10, việc này dùng model nhỏ, mỗi người bán chạy một lần mỗi tháng. Bản MVP chưa xây phần AI này: mỗi lời khuyên kênh do bộ quy tắc đưa ra, kèm quy tắc đã sinh ra nó (BRD 1.0, mục 3.2, BP-02).
 
 Với mỗi đề xuất có dùng dịch vụ không phải của VPBank, hệ thống đặt dịch vụ VPBank gần nhất bên cạnh: MerchantQR, POS/SmartPOS, SoftPOS hoặc EcomPay. Phải nêu cả hai điều: VPBank kém hơn ở đâu, và điều kiện nào thì VPBank tốt hơn. Quy tắc số liệu:
 

@@ -58,7 +58,7 @@ The rule engine and system steps are neutral, with the tag "Code". The wait path
 
 ## As-Is business flow
 
-This flow and the To-Be flow below were drawn from the step tables of BRD version 0.2, which version 0.3 replaced with the BPMN diagrams above; "BRD §3.1" and "BRD §3.2" in the two source tables below mean version 0.2. They are kept because the slides use their slide cuts.
+This flow and the To-Be flow below were drawn from the step tables of an earlier draft of the BRD, which the BPMN diagrams above replaced; "BRD §3.1" and "BRD §3.2" in the two source tables below mean that draft. They are kept because the slides use their slide cuts.
 
 The merchant's order-to-cash journey today, in the eight stages of Case Appendix C. Each stage shows who does it, what they do, on which system, and the difficulty. Two stages are marked as where money is found late or not recovered. Choosing collection channels is a side note, because it is not a stage of Appendix C.
 
@@ -106,7 +106,7 @@ The audit trail (step 10) is a band at the foot of each panel, in its own lane, 
 | Steps 11 to 13: channels, consent, bank view; the recommendation is computed by rules, not stored, no event; without consent a bank request answers 403 | The product as built: Architecture §5.4 |
 | "What no step does" | BRD §2.5 (the agent's row); BRD §3.2 steps 4 and 9; Architecture §5.2 |
 
-The BRD uses the BPMN diagrams; the deck uses the slide cuts of this flow and of the As-Is flow. This flow, the sequence diagram and the system overview show the product as built. Screen names are not drawn where the screen is not built yet; the Orders screen and the Bank view screen are the only ones named.
+The BRD uses the BPMN diagrams; the deck uses the slide cuts of this flow and of the As-Is flow. This flow, the sequence diagram and the system overview show the product as built. Of the screens, the drawing names only Orders, under the forecast step. "Bank view" in panel 3 is the name of step 13, not of a screen; the screens bank staff use are Businesses and Business summary.
 
 Left out on purpose:
 
@@ -124,7 +124,7 @@ Three panels:
 2. **Viewing a case and deciding.** The web app asks the API for the order detail (the rule engine's forecast and findings, and from the workflow store the findings' state, the proposal and a reference to the latest investigation), and then, in a second call, for the stored investigation with its check report and agreement; no model is called. Where the rules send a finding to a person, the person records a determination; the API asks the rule engine for the plan with that answer, and the workflow store records the determination and, in one transaction, creates the proposal or releases the held one. A note says that a deferral creates no proposal.
 3. **Approving and exporting.** From the stored proposal: one approval, or two from different people; the API compares the finding with the rules now and refuses a changed one (`409 STALE_FINDING`) or a held one (`409 DETERMINATION_REQUIRED`). Then the export, which sends nothing.
 
-The agent's messages only read through tools or reply to the batch run: no arrow leaves the agent toward a write. Each panel shows only the lifelines it uses. In panels 2 and 3 the web app is drawn as "The screens": the messages are the API's calls, and no tab or screen is named, because the Case, approval and export screens are on another branch.
+The agent's messages only read through tools or reply to the batch run: no arrow leaves the agent toward a write. Each panel shows only the lifelines it uses. In panels 2 and 3 the web app is drawn as "The screens": the messages are the API's calls, and the screens that make these calls are the Case file and Proposals and approvals. The Case file is the one named, on the answer to the person in panel 2.
 
 | Message or fragment | Source |
 |---|---|
@@ -155,12 +155,12 @@ Left out on purpose:
 One picture of the product, in a full version and a slide cut:
 
 - The modules of Architecture §2.1 and the direction of their dependencies, as built: the checker depends on the agent's result shape; the workflow module uses no other module.
-- The entry points: the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command `mra proposals create` use only the workflow module and the rule engine (one arrow from the entry-point group to the rule engine stands for the API's and the command's use).
+- The entry points: the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command `mra proposals create` use the workflow module, `mra.proposals` and the rule engine (one arrow from the entry-point group to the rule engine stands for the API's and the command's use).
 - The rule engine reading the data package once, at start-up, and keeping no personal or free-text field.
 - The agent reaching the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; the checked stand-in when no live answer can be shown; and what the model sees and never sees.
 - The workflow module as the only writer, into the stored state; its box lists proposals, investigations, approvals, determinations, consents and the audit trail.
 - The evaluation harness, outside the product: it reads the stored runs through the workflow store and calls no model.
-- The roles with their rights, and the screens built on this branch (Sign-in, Orders with its detail panel, Bank view); the list is updated when the other screens merge.
+- The roles with their rights, and the screens of the web app (Sign in, Overview, Orders, To do, On the way, Proposals and approvals, Channel analysis; for bank staff, Businesses). The Case file opens from an order, and the Business summary from the list of businesses.
 
 | Element | Source |
 |---|---|
@@ -173,14 +173,15 @@ One picture of the product, in a full version and a slide cut:
 | The agent's stand-in, handed the finding, checked, labelled "Rules only", used when no live answer can be shown | Architecture §2.2, §4.9 |
 | What the model sees and never sees | Architecture §2.4 (point 4), §2.5, §4.2, §4.3; BRD §2.5 |
 | Roles and their rights | Architecture §5.1 |
-| Screens built on this branch; the Bank view as bank staff's only screen | Architecture §8.3, §2.4 (point 6), §5.4; the built navigation |
+| The screens of the web app; Businesses and Business summary as bank staff's screens | Architecture §8.3, §2.4 (point 6), §5.4; the built navigation |
 | Evaluation harness: reads the stored runs through the workflow store, calls no model | Architecture §4.10 |
 
 Left out on purpose:
 
 - The front-end and API frameworks.
+- `mra.proposals` as a box of its own: it turns the rules' plans into stored proposals through the workflow module.
 - The internal files of each module.
-- The Ask screen (the first to be cut, §8.3).
+- Rules and method, and Ask, which are not built (§8.3).
 - The language model's two tiers as separate boxes; one box stands for both.
 - In the slide cut: the roles' rights, the screen list and the evaluation harness; the API's use of the rule engine is in the entry-points label, not an arrow.
 

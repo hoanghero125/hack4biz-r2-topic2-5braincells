@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1244" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ov-title ov-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1244">
   <title id="ov-title">System overview</title>
-  <desc id="ov-desc">The product's modules and the direction of their dependencies: the web app's screens call the API; the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command mra proposals create use only the workflow module and the rule engine; the checker depends on the agent's result shape; the rule engine reads the data package once at start-up; the agent reaches the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; only the workflow module writes.</desc>
+  <desc id="ov-desc">The product's modules and the direction of their dependencies: the web app's screens call the API; the batch run uses the workflow module, the checker, the agent and the rule engine; the API and the command mra proposals create use the workflow module, mra.proposals and the rule engine; the checker depends on the agent's result shape; the rule engine reads the data package once at start-up; the agent reaches the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; only the workflow module writes.</desc>
   <defs>
     
     
@@ -35,7 +35,7 @@
     <rect id="ov-web" width="1520" height="216" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Web app</text>
     <text x="104" y="30" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Vietnamese with an English switch. Sign-in is simulated: the user picks a seeded demo user.</text>
-    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="16.00" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Screens built: </tspan><tspan x="112.47" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sign-in, Orders (with the order detail panel), Bank view</tspan></text>
+    <text x="16" y="56" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="16.00" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Screens: </tspan><tspan x="79.05" y="56.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sign in, Overview, Orders, Case file, To do, On the way, Proposals and approvals, Channel analysis, Businesses, Business summary</tspan></text>
     <rect x="16" y="72" width="364" height="128" rx="4" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
     <text x="32" y="96" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Merchant owner</text>
     <rect x="32" y="104" width="232" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="40" y="121" font-size="14" font-weight="700" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves, decides, consents</text>
@@ -51,7 +51,7 @@
     <rect x="1144" y="72" width="360" height="128" rx="4" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
     <text x="1160" y="96" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Bank staff</text>
     <rect x="1160" y="104" width="156" height="24" rx="3" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.2"/><text x="1168" y="121" font-size="14" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">No approval rights</text>
-    <text x="1160" y="152" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1160" y="152" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sees consenting merchants'</tspan><tspan x="1160" y="171" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">summaries and recommendations;</tspan><tspan x="1160" y="190" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">only screen: Bank view</tspan></text>
+    <text x="1160" y="152" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1160" y="152" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sees consenting merchants'</tspan><tspan x="1160" y="171" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">summaries and recommendations;</tspan><tspan x="1160" y="190" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">screens: Businesses and Business summary</tspan></text>
   </g>
 
   <!-- Entry points -->
