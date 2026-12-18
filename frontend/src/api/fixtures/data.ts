@@ -262,7 +262,7 @@ function build({ n }: Spec): OrderDetail {
     labels,
     isException,
     rootCause: NOT_ASSESSED.has(n) ? null : exceptionFlag ? (n % 2 === 0 ? 'FEE_OVERCHARGE' : 'SETTLEMENT_LATE') : insideWindow ? 'IN_TRANSIT' : 'NONE',
-    differenceType: exceptionFlag ? (n % 2 === 0 ? 'LOSS' : 'DELAY') : null,
+    differenceType: exceptionFlag ? 'LOSS' : insideWindow && !NOT_ASSESSED.has(n) ? 'DELAY' : null,
     exposureVnd: exceptionFlag ? Math.floor(net / 10) + 1_000 : null,
     ...noLinks,
     contractId: `FXT-CON-${(n % 3) + 1}`,

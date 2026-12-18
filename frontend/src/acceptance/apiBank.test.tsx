@@ -9,6 +9,7 @@ import {
   TRADE_NAME_A,
   TRADE_NAME_B,
   dict,
+  makeConsent,
   makeWorld,
   openApp,
   signInViaChooser,
@@ -38,7 +39,9 @@ describe('API AC-4 the bank landing page', () => {
     expect(app.callsTo('GET', '/api/merchants').length).toBeGreaterThan(0)
   })
 
-  it('API AC-4 the trade names are plain text: no link and no button carries one', async () => {
+  // Changed (UI AC-32, S5): a merchant that has not consented (`sharedWithBank` false, the stand-in's default) stays plain text;
+  // one that has consented is a link to its summary. The next test covers the link.
+  it('API AC-4 the trade names of merchants that have not consented are plain text: no link and no button carries one', async () => {
     await signInAsBank()
     await screen.findByText(TRADE_NAME_A, { exact: false })
     for (const name of tradeNames) {
@@ -47,6 +50,17 @@ describe('API AC-4 the bank landing page', () => {
       const el = screen.getByText(name, { exact: false })
       expect(el.closest('a, button, [role=link], [role=button]')).toBeNull()
     }
+  })
+
+  it('UI AC-32 a merchant that consented is a link to its summary, and the one that did not stays plain text', async () => {
+    const world = makeWorld()
+    world.consents[MERCHANT_A] = [makeConsent(MERCHANT_A, 'BANK_ADVISORY', 'GRANTED')]
+    const app = await openApp({ path: '/sign-in', world })
+    await signInViaChooser(app, BANK)
+    const link = await screen.findByRole('link', { name: new RegExp(TRADE_NAME_A) })
+    expect(link).toHaveAttribute('href', `/bank/merchants/${MERCHANT_A}`)
+    expect(screen.queryAllByRole('link', { name: new RegExp(TRADE_NAME_B) })).toEqual([])
+    expect(screen.getByText(TRADE_NAME_B, { exact: false }).closest('a, button')).toBeNull()
   })
 
   for (const lang of ['vi', 'en'] as const) {
@@ -115,10 +129,13 @@ describe('API AC-4 no request of a bank user answers 403', () => {
     await waitFor(() => expect(app.pathname()).toBe('/sign-in'))
   })
 
-  it('API AC-4 a merchant user still lands on their own Orders screen, and never on /bank', async () => {
+  // Changed (UI AC-9): a merchant user lands on their Overview; the Orders screen is one click away.
+  it('API AC-4 a merchant user still lands on their own merchant screen, and never on /bank', async () => {
     const app = await openApp({ path: '/sign-in' })
     await signInViaChooser(app, OWNER)
-    await waitFor(() => expect(app.pathname()).toBe(`/merchants/${MERCHANT_A}/orders`))
+    await waitFor(() => expect(app.pathname()).toBe(`/merchants/${MERCHANT_A}/overview`))
+    expect(await screen.findByRole('heading', { level: 1, name: dict.vi.overview.title }, { timeout: FIRST_RENDER_MS })).toBeInTheDocument()
+    await app.go(`/merchants/${MERCHANT_A}/orders`)
     expect(within(await screen.findByRole('table', {}, { timeout: FIRST_RENDER_MS })).getAllByRole('row').length).toBeGreaterThan(1)
     expect(app.calls.filter((c) => c.status >= 400)).toEqual([])
   })

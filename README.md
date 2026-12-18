@@ -78,7 +78,7 @@ As of 18 December 2026. "Built" means merged on `develop`.
 |---|---|
 | [`backend/`](backend/) | The Python package `mra` (`backend/src/mra/`): the engine in `core/`, the workflow store in `workflow/`, the HTTP API in `api/` and the command line in `cli.py`. The tests are in `backend/tests/` |
 | [`frontend/`](frontend/) | The web app (Vite, React, TypeScript, Tailwind): sign-in, the Orders screen and the bank user's page |
-| [`docs/`](docs/) | All documents: `api/` (the API specification and the generated API description), `brd/`, `business/`, `diagrams/`, `generated/` (the figures and rules tables, the prompt engineering document and the agent evaluation), `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
+| [`docs/`](docs/) | All documents: `api/` (the API specification and the generated API description), `brd/`, `business/`, `design/` (the wireframes, screenshots and the UI mockup document), `diagrams/`, `generated/` (the figures and rules tables, the prompt engineering document and the agent evaluation), `proposal/`, `requirements/`, `research/` and `team/` (see [Where to read more](#where-to-read-more)) |
 | [`assignment/`](assignment/) | The official case study. On your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`research/dataset-study/scripts/`](research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
 | `.github/workflows/` | The continuous integration job |
@@ -412,7 +412,7 @@ The 11 deliverables of the case. All are required.
 | 2 | BRD (.docx) | [`docs/brd/brd.md`](docs/brd/brd.md); the .docx is built by [`docs/brd/export/export.sh`](docs/brd/export/export.sh) | Version 0.3 of 18 December 2026, awaiting sign-off |
 | 3 | Business Flow Diagram, As-Is and To-Be | [`docs/diagrams/`](docs/diagrams/): `as-is-bpmn.pdf`, `to-be-bpmn.pdf` | The business analyst's BPMN diagrams, placed in BRD §3 with matching step tables |
 | 4 | Use Cases and User Stories | [`docs/requirements/use-cases.md`](docs/requirements/use-cases.md) | Version 1.1: 11 use cases and 48 stories, with the state of each |
-| 5 | Wireframe or UI Mockup | Not in the repository yet | In preparation |
+| 5 | Wireframe or UI Mockup | [`docs/design/ui-mockup.md`](docs/design/ui-mockup.md); images and the retake command in [`docs/design/`](docs/design/) | In the repository: the design direction, a wireframe and a screenshot of every screen, and the four situations and the edge case step by step |
 | 6 | Sequence Diagram | [`docs/diagrams/`](docs/diagrams/): `sequence-exception` | Drawn; placement in the slides to come |
 | 7 | API Specification | [`docs/api/README.md`](docs/api/README.md); contract [`docs/api/openapi.json`](docs/api/openapi.json) | Written specification and the contract generated from the code; a test fails when the contract differs from the code |
 | 8 | Prompt Engineering Document | [`docs/generated/prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); contracts in [`docs/proposal/agent-contracts.md`](docs/proposal/agent-contracts.md) | Generated from the code by `mra prompt-document`; a test fails when it differs from the code. The agent's run over the organisers' data is reported in `docs/generated/agent-eval.md`; the prompt document has no evaluation of its own yet |

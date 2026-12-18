@@ -51,6 +51,41 @@ export function panelLocator(page: Page, lang: Lang): Locator {
     .first()
 }
 
+/** The sidebar entries of the screens that exist, as the reader sees them (UI AC-2). */
+export const NAV_ENTRIES: Record<Lang, string[]> = { vi: ['Tổng quan', 'Đơn hàng'], en: ['Overview', 'Orders'] }
+export const OVERVIEW_TITLE = { vi: 'Tổng quan đối soát' }
+
+/** Signs the accountant of the first fixture merchant in, in Vietnamese; the app lands on the Overview. */
+export async function signInMerchant(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: dict.vi.signIn.title })).toBeVisible()
+  await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: accountant.displayName }) }).click()
+  await expect(page).toHaveURL(/\/merchants\/[^/]+\/(overview|orders)$/)
+}
+
+/** Opens the sidebar when it sits behind a menu button (a narrow screen), then follows the entry of this name. */
+export async function followNavEntry(page: Page, entry: string | RegExp) {
+  const opener = page.getByRole('button', { name: dict.vi.shell.openMenu })
+  if (await opener.isVisible()) await opener.click()
+  await page
+    .getByRole('navigation', { name: dict.vi.shell.navigationLabel })
+    .getByRole('link', { name: entry })
+    .click()
+}
+
+/** The Overview of the merchant, in the language, once its first request has been answered. */
+export async function openOverview(page: Page, lang: Lang) {
+  await signInMerchant(page)
+  await expect(page).toHaveURL(/\/overview$/)
+  await expect(page.getByRole('heading', { level: 1, name: OVERVIEW_TITLE.vi })).toBeVisible()
+  if (lang === 'en') {
+    await switchLanguage(page, 'en')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  }
+  await expect(page.getByRole('main').getByText(/\d ₫/).first()).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+}
+
 /** Opens the page for a surface in the language, ready to measure. */
 export async function openSurface(page: Page, surface: Surface, lang: Lang) {
   await page.goto('/')
@@ -61,7 +96,9 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
     await expect(page.getByRole('main')).toBeVisible()
     await expect(page.getByRole('main')).toContainText(fixtureMerchants[0]!.tradeName)
   } else if (surface !== 'signIn') {
-    await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: accountant.displayName }) }).click()
+    await signInMerchant(page)
+    // A merchant user lands on the Overview (UI AC-9); Orders is one entry away.
+    if (!/\/orders$/.test(page.url())) await followNavEntry(page, /^Đơn hàng/)
     await expect(page.getByRole('table')).toBeVisible()
     await expect(page.getByRole('row')).toHaveCount(26)
   }

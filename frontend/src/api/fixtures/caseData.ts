@@ -1,0 +1,106 @@
+// Sample data of the case file: the links an exception order carries, its investigation, its proposal and its history.
+// Derived from the sample findings so every figure agrees with the overview and the work list.
+import type { AuditEvent, Investigation, OrderDetail, Proposal } from '../types'
+import { fixtureFindings, fixtureProposals } from './overviewData'
+
+const investigationIdOf = (findingId: string): string => findingId.replace('FND', 'INV')
+
+/** The order with the links of its finding: money position, evidence, investigation and proposal. Orders without a finding stay as they are. */
+export function fixtureCaseOrder(merchantId: string, order: OrderDetail): OrderDetail {
+  const finding = fixtureFindings(merchantId).find((f) => f.orderId === order.orderId)
+  if (!finding) return order
+  const net = order.contractualNetVnd ?? 0
+  return {
+    ...order,
+    findings: [finding],
+    moneyPosition: {
+      entitlementVnd: net,
+      basis: 'CONTRACTUAL_NET',
+      moneyReceivedVnd: net - finding.exposureVnd,
+      exposureVnd: finding.exposureVnd,
+      labels: order.labels,
+    },
+    evidence: [
+      { kind: 'ORDER', recordId: order.orderId, occurredAt: order.orderTime, amountVnd: null },
+      ...(order.capturePaymentId ? [{ kind: 'PAYMENT' as const, recordId: order.capturePaymentId, occurredAt: null, amountVnd: net }] : []),
+    ],
+    latestInvestigation: {
+      investigationId: investigationIdOf(finding.findingId),
+      orderId: order.orderId,
+      status: 'COMPLETED',
+      source: 'DETERMINISTIC',
+      reused: false,
+    },
+    proposal: finding.proposalId ? { proposalId: finding.proposalId, state: 'PROPOSED' } : null,
+  }
+}
+
+export function fixtureInvestigation(merchantId: string, investigationId: string): Investigation | null {
+  const finding = fixtureFindings(merchantId).find((f) => investigationIdOf(f.findingId) === investigationId)
+  if (!finding) return null
+  return {
+    investigationId,
+    orderId: finding.orderId ?? '',
+    status: 'COMPLETED',
+    source: 'DETERMINISTIC',
+    startedAt: '2026-12-10T08:00:00+07:00',
+    completedAt: '2026-12-10T08:00:01+07:00',
+    steps: [],
+    result: {
+      rootCause: finding.rootCause,
+      confidence: 'MEDIUM',
+      summary: 'Sample investigation.',
+      explanation: {
+        vi: 'Bộ quy tắc so khớp số tiền hợp đồng với tiền thực nhận và thấy chênh lệch này. Đây là dữ liệu mẫu.',
+        en: 'The rules compared the contract amount with the money received and found this difference. This is sample data.',
+      },
+      hypotheses: [
+        {
+          cause: finding.rootCause,
+          status: 'SUPPORTED',
+          statement: { vi: 'Số tiền nhận được khác số tiền theo hợp đồng.', en: 'The money received differs from the contract amount.' },
+          evidenceFor: [],
+          evidenceAgainst: [],
+        },
+      ],
+      conclusionUnderAllHypotheses: null,
+    },
+    checkReport: [
+      { rule: 'C1', passed: true, message: null, outcome: 'PASSED' },
+      { rule: 'C2', passed: false, message: null, outcome: 'FIRED' },
+    ],
+    agreement: 'NOT_COMPARED',
+    modelServed: null,
+    promptVersion: 'fixtures-0',
+    usage: null,
+    references: [],
+  }
+}
+
+export function fixtureProposal(merchantId: string, proposalId: string): Proposal | null {
+  const proposal = fixtureProposals(merchantId).find((p) => p.proposalId === proposalId)
+  if (!proposal) return null
+  return {
+    ...proposal,
+    approvalRuleText: { vi: 'Cần một người duyệt.', en: 'One approval is needed.' },
+    draft: {
+      vi: 'Kính gửi bên nhận,\nChúng tôi đề nghị đối soát khoản tiền của đơn này theo hợp đồng.',
+      en: 'Dear recipient,\nWe ask you to reconcile the money of this order under the contract.',
+    },
+  }
+}
+
+/** The events of one subject; the sample data holds the creation of each proposal and the end of each investigation. */
+export function fixtureAuditEvents(merchantId: string, subjectId: string): AuditEvent[] {
+  const findings = fixtureFindings(merchantId)
+  const base = { actorKind: 'SYSTEM' as const, actorId: 'FXT-SYSTEM', actorDisplayName: 'REVIA', actorRole: null, merchantId, payload: {}, previousHash: null, hash: '' }
+  const proposed = findings.find((f) => f.proposalId === subjectId)
+  if (proposed) {
+    return [{ ...base, sequence: 2, occurredAt: '2026-12-10T08:00:02+07:00', eventType: 'PROPOSAL_CREATED', subjectType: 'PROPOSAL', subjectId }]
+  }
+  const investigated = findings.find((f) => investigationIdOf(f.findingId) === subjectId)
+  if (investigated) {
+    return [{ ...base, sequence: 1, occurredAt: '2026-12-10T08:00:01+07:00', eventType: 'INVESTIGATION_COMPLETED', subjectType: 'INVESTIGATION', subjectId }]
+  }
+  return []
+}

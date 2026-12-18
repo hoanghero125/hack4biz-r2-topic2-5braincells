@@ -2,8 +2,10 @@ import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fixtureUsers } from '../api/fixtures/data'
 import { ACCOUNTANT, FIRST_RENDER_MS, M1, ORDERS_PATH, dict, interpolate, merchantName, setup, user } from './harness'
+import { VI } from './test/ui'
 
 const t = dict.vi
+const OVERVIEW_PATH = `/merchants/${M1}/overview`
 const FIRST_RENDER = { timeout: FIRST_RENDER_MS }
 
 describe('AC-3 sign-in', () => {
@@ -38,29 +40,29 @@ describe('AC-3 sign-in', () => {
     expect(screen.queryByText(/MERCHANT_ACCOUNTANT|MERCHANT_OWNER|BANK_STAFF|SECOND_APPROVER/)).not.toBeInTheDocument()
   })
 
-  it('AC-3 choosing a user calls POST /api/session and lands on that user\'s Orders', async () => {
+  // Changed (UI AC-9): sign-in lands on the Overview of the merchant, no longer on its Orders.
+  it('AC-3 choosing a user calls POST /api/session and lands on that user\'s Overview', async () => {
     const h = await setup({ path: '/sign-in' })
     const name = interpolate(t.signIn.signInAs, { name: user(ACCOUNTANT).displayName })
     await h.user.click(await screen.findByRole('button', { name }, FIRST_RENDER))
     await waitFor(() => expect(h.callsTo('POST', '/api/session')).toHaveLength(1), FIRST_RENDER)
     expect(h.callsTo('POST', '/api/session')[0]).toBeDefined()
-    await waitFor(() => expect(h.pathname()).toBe(ORDERS_PATH), FIRST_RENDER)
-    expect(await screen.findByRole('heading', { name: t.orders.title }, FIRST_RENDER)).toBeInTheDocument()
-    expect(await screen.findByRole('table', {}, FIRST_RENDER)).toBeInTheDocument()
+    await waitFor(() => expect(h.pathname()).toBe(OVERVIEW_PATH), FIRST_RENDER)
+    expect(await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, FIRST_RENDER)).toBeInTheDocument()
   })
 
-  it('AC-3 a user with two merchants lands on the Orders of one of their merchants', async () => {
+  it('AC-3 a user with two merchants lands on the Overview of one of their merchants', async () => {
     const h = await setup({ path: '/sign-in' })
     const name = interpolate(t.signIn.signInAs, { name: user('FXT-USR-ACCT2').displayName })
     await h.user.click(await screen.findByRole('button', { name }))
-    await waitFor(() => expect(h.pathname()).toMatch(/^\/merchants\/FXT-MER-00[23]\/orders$/))
+    await waitFor(() => expect(h.pathname()).toMatch(/^\/merchants\/FXT-MER-00[23]\/overview$/))
   })
 
-  it('AC-3 the chosen user and merchant show in the top bar after sign-in', async () => {
+  it('AC-3 the chosen user and merchant show in the sidebar after sign-in', async () => {
     const h = await setup({ path: '/sign-in' })
     const name = interpolate(t.signIn.signInAs, { name: user(ACCOUNTANT).displayName })
     await h.user.click(await screen.findByRole('button', { name }))
-    await screen.findByRole('table')
+    await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, FIRST_RENDER)
     expect(document.body.textContent).toContain(user(ACCOUNTANT).displayName)
     expect(document.body.textContent).toContain(merchantName(M1))
   })

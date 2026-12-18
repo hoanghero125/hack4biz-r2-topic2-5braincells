@@ -1,0 +1,233 @@
+import { useCallback, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ApiError } from '../../api/client'
+import type { DeterminationResult, ErrorCode, Finding, Proposal } from '../../api/types'
+import { Badge } from '../../components/Badge'
+import { Tabs, panelId, tabId } from '../../components/Tabs'
+import { formatDate, formatDateTime } from '../../format'
+import { interpolate, useT } from '../../i18n'
+import { InHeader } from '../../layout/HeaderSlots'
+import { useSession } from '../../session'
+import { Failed, Loading } from '../shared/states'
+import { useLoad } from '../shared/useLoad'
+import { DeterminationForm } from '../shared/DeterminationForm'
+import { KindBadge } from '../shared/KindBadge'
+import { ProposalDecision } from '../shared/ProposalDecision'
+import type { CaseData } from './caseData'
+import { EvidenceTab } from './EvidenceTab'
+import { HistoryTab } from './HistoryTab'
+import { InvestigationTab } from './InvestigationTab'
+import { ProposalTab } from './ProposalTab'
+import { SectionTitle } from './SectionTitle'
+import { SummaryTab } from './SummaryTab'
+
+const TABS = ['summary', 'evidence', 'investigation', 'proposal', 'history'] as const
+type TabId = (typeof TABS)[number]
+const PREFIX = 'case'
+
+/** The title of the page, put here (not in the shell) so it appears together with the case it names. */
+function CaseTitle({ orderId }: { orderId: string }) {
+  const { t } = useT()
+  return (
+    <InHeader slot="title">
+      <h1 className="m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8">{interpolate(t.caseFile.title, { orderId })}</h1>
+    </InHeader>
+  )
+}
+
+function ordersPath(merchantId: string): string {
+  return `/merchants/${encodeURIComponent(merchantId)}/orders`
+}
+
+/** The right-hand block: the decision on the proposal, the question to answer, or the note that nothing is due. */
+function Rail({
+  data,
+  merchantId,
+  onProposal,
+  onRecorded,
+  error,
+}: {
+  data: CaseData
+  merchantId: string
+  onProposal: (next: Proposal) => void
+  onRecorded: (result: DeterminationResult) => void
+  error: ErrorCode | null
+}) {
+  const { t } = useT()
+  const r = t.caseFile.rail
+  const { finding, proposal, order } = data
+  const needsAnswer = finding !== null && (finding.state === 'AWAITING_DETERMINATION' || proposal?.state === 'NEEDS_DETERMINATION')
+
+  let body
+  if (needsAnswer) {
+    body = (
+      <>
+        <SectionTitle>{r.determinationTitle}</SectionTitle>
+        <DeterminationForm finding={finding} merchantId={merchantId} onRecorded={onRecorded} />
+      </>
+    )
+  } else if (proposal) {
+    body = (
+      <>
+        <SectionTitle>{r.title}</SectionTitle>
+        <ProposalDecision proposal={proposal} merchantId={merchantId} onChanged={onProposal} />
+      </>
+    )
+  } else {
+    const waiting = finding?.waiting
+    const graceEnds = order.graceEnds
+    body = (
+      <>
+        <SectionTitle>{r.title}</SectionTitle>
+        <p className="m-0 text-sm font-semibold">{r.nothingToDo}</p>
+        {finding?.state === 'WATCHING' && waiting && graceEnds && (
+          <p className="m-0 text-[13px] text-muted">
+            {waiting.recheckDate
+              ? interpolate(r.watching, { graceEnds: formatDate(graceEnds), recheckDate: formatDate(waiting.recheckDate) })
+              : interpolate(r.watchingNoDate, {
+                  graceEnds: formatDate(graceEnds),
+                  reason: waiting.noRecheckReason ? r.noRecheck[waiting.noRecheckReason] : '',
+                })}
+          </p>
+        )}
+      </>
+    )
+  }
+
+  return (
+    <aside aria-label={r.title} className="flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+      {body}
+      {error && (
+        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[13px] text-danger">
+          {t.common.errors[error]}
+        </p>
+      )}
+    </aside>
+  )
+}
+
+function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: string }) {
+  const { t } = useT()
+  const { client } = useSession()
+  const [params, setParams] = useSearchParams()
+  const [finding, setFinding] = useState<Finding | null>(initial.finding)
+  const [proposal, setProposal] = useState<Proposal | null>(initial.proposal)
+  const [railError, setRailError] = useState<ErrorCode | null>(null)
+  const data: CaseData = { ...initial, finding, proposal }
+  const { order } = data
+  const c = t.caseFile
+
+  const requested = params.get('tab')
+  const tab: TabId = TABS.find((id) => id === requested) ?? 'summary'
+  const kind = order.differenceType ?? finding?.differenceType ?? null
+  // A waiting finding is named by its kind chip ("Đang trên đường về"); a second chip would repeat it.
+  const state = proposal ? c.proposalStates[proposal.state] : finding && finding.state !== 'WATCHING' ? c.findingStates[finding.state] : null
+  const time = formatDateTime(order.orderTime)
+
+  async function recorded(result: DeterminationResult) {
+    setRailError(null)
+    setFinding((f) => (f ? { ...f, state: result.findingState, proposalId: result.proposal?.proposalId ?? f.proposalId } : f))
+    if (!result.proposal) return
+    try {
+      setProposal(await client.getProposal(merchantId, result.proposal.proposalId))
+    } catch (e) {
+      setRailError(e instanceof ApiError ? e.code : 'INTERNAL')
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <InHeader slot="crumb">
+        <nav aria-label={c.back} className="text-[13px] text-muted">
+          <Link to={ordersPath(merchantId)} className="text-brand underline">
+            {c.back}
+          </Link>{' '}
+          / <span>{order.orderId}</span>
+        </nav>
+      </InHeader>
+      <CaseTitle orderId={order.orderId} />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {kind && <KindBadge kind={kind} />}
+        {state && <Badge tone="neutral">{state}</Badge>}
+        <span className="text-[13px] text-muted">
+          {order.provider
+            ? interpolate(c.contextWithProvider, { channel: order.channel, provider: order.provider, time })
+            : interpolate(c.context, { channel: order.channel, time })}
+        </span>
+      </div>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[18px] pt-1 xl:order-1">
+          <Tabs
+            variant="line"
+            label={c.tabsLabel}
+            prefix={PREFIX}
+            value={tab}
+            onChange={(id) => setParams({ tab: id })}
+            items={TABS.map((id) => ({ id, label: c.tabs[id] }))}
+          />
+          <div role="tabpanel" id={panelId(PREFIX)} aria-labelledby={tabId(PREFIX, tab)} className="py-4">
+            {tab === 'summary' && <SummaryTab data={data} />}
+            {tab === 'evidence' && <EvidenceTab data={data} />}
+            {tab === 'investigation' && <InvestigationTab data={data} />}
+            {tab === 'proposal' && <ProposalTab data={data} />}
+            {tab === 'history' && <HistoryTab data={data} />}
+          </div>
+        </div>
+        <div className="order-1 min-w-0 xl:order-2">
+          <Rail
+            data={data}
+            merchantId={merchantId}
+            onProposal={(next) => setProposal(next)}
+            onRecorded={(result) => void recorded(result)}
+            error={railError}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** One order as a case file: the conclusion, the evidence behind it, the AI's investigation, the proposal and its history. */
+export function CaseScreen() {
+  const { t } = useT()
+  const { client } = useSession()
+  const { merchantId = '', orderId = '' } = useParams()
+
+  const load = useCallback(async (): Promise<CaseData> => {
+    const order = await client.getOrder(merchantId, orderId)
+    const [investigation, proposal, related, causes] = await Promise.all([
+      order.latestInvestigation ? client.getInvestigation(merchantId, order.latestInvestigation.investigationId) : null,
+      order.proposal ? client.getProposal(merchantId, order.proposal.proposalId) : null,
+      order.relatedOrderIds[0] ? client.getOrder(merchantId, order.relatedOrderIds[0]).catch(() => null) : null,
+      client
+        .getRootCauses()
+        .then((list) => list.data)
+        .catch(() => null),
+    ])
+    return { order, finding: order.findings[0] ?? null, investigation, proposal, related, causes }
+  }, [client, merchantId, orderId])
+  const { state, retry } = useLoad(load)
+
+  if (state.status === 'loading') return <Loading />
+  if (state.status === 'error') {
+    if (state.code === 'NOT_FOUND')
+      return (
+        <div className="flex flex-col gap-2">
+          <CaseTitle orderId={orderId} />
+          <p role="alert" className="m-0 text-sm font-semibold">
+            {t.caseFile.notFound}
+          </p>
+          <Link to={ordersPath(merchantId)} className="text-brand underline">
+            {t.caseFile.backToOrders}
+          </Link>
+        </div>
+      )
+    return (
+      <>
+        <CaseTitle orderId={orderId} />
+        <Failed message={t.caseFile.error} code={state.code} onRetry={retry} />
+      </>
+    )
+  }
+  return <CaseBody key={orderId} initial={state.data} merchantId={merchantId} />
+}

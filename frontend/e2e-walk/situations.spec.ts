@@ -1,0 +1,262 @@
+// The walk over the organisers' data: the four demo situations and the edge case, each clicked through as a signed-in
+// user in engine mode (UI AC-16 to AC-28 and design section 3). It runs only when MRA_DATA_DIR and
+// MRA_WALK_STORE_SOURCE point at the data and at a store made on it (see playwright.walk.config.ts); otherwise every
+// test is skipped with its reason. The ids and figures are the ones the API returned for the run `3aa782463fc0728f`
+// (rules assess-15, cut-off 02/12/2026); nothing is asserted that the API does not return.
+import { expect, test, type Page } from '@playwright/test'
+import {
+  actionButtons,
+  approveFromProposals,
+  dateSteps,
+  decide,
+  expectNoTemplateMarks,
+  goTo,
+  listAllInState,
+  mainText,
+  money,
+  norm,
+  openFromOverview,
+  openFromWork,
+  openProposals,
+  pageText,
+  rowWith,
+  signInAs,
+  signOut,
+  tab,
+} from './test/walkSteps'
+
+const WAITING = 'Bạn đã duyệt. Cần một người khác duyệt.'
+
+test.beforeEach(async ({ request }) => {
+  const reason = process.env.MRA_WALK_SKIP_REASON ?? 'the walk was started without its configuration'
+  test.skip(reason !== '', reason)
+  const users = (await (await request.get('/api/demo-users')).json()) as { data: { userId: string }[] }
+  const ids = new Set(users.data.map((u) => u.userId))
+  const wanted = ['DEMO-ACCOUNTANT-MCH-018', 'DEMO-ACCOUNTANT-MCH-011', 'DEMO-OWNER-MCH-011', 'DEMO-OWNER-MCH-030', 'DEMO-SECOND-MCH-030', 'DEMO-OWNER-MCH-031', 'DEMO-ACCOUNTANT-MCH-031']
+  test.skip(!wanted.every((w) => ids.has(w)), 'the data set behind the API holds no demo merchants MCH-011, MCH-018, MCH-030 and MCH-031')
+})
+
+async function expectAll(page: Page, texts: string[], where: 'main' | 'page' = 'main') {
+  const text = where === 'main' ? await mainText(page) : await pageText(page)
+  for (const t of texts) expect(text, `the screen shows "${t}"`).toContain(t)
+}
+
+test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({ page }) => {
+  await signInAs(page, 'Accountant MCH-018')
+  await openFromOverview(page, 'ORD-00047', 'Khiếu nại')
+  await tab(page, 'Tóm tắt')
+
+  // the summary: the statement and the five date steps
+  await expectAll(page, ['Còn được nhận', 'Phải nhận theo hợp đồng', money(418_460), 'Còn thiếu', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
+  const steps = await dateSteps(page)
+  expect(steps).toHaveLength(5)
+  expect(steps[0]).toContain('02/09/2026')
+  expect(steps[1]).toContain('03/09/2026')
+  expect(steps[1], 'moved because 02/09 is not a working day').toContain('không phải ngày làm việc')
+  expect(steps[1], 'not moved by the cut-off hour').not.toContain('17')
+  expect(steps[2]).toContain('14/09/2026')
+  expect(steps[2]).toMatch(/7 ngày làm việc/)
+  expect((steps[2] ?? '').toLowerCase()).not.toContain('hạn')
+  expect(steps[3]).toContain('15/09/2026')
+  expect(steps[4]).toContain('02/12/2026')
+  expect(steps[4]).toContain('đã qua hạn chót')
+  await expectNoTemplateMarks(page)
+
+  await tab(page, 'Bằng chứng')
+  await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003'])
+  expect(await page.getByRole('tabpanel').getByRole('row').count()).toBe(4)
+
+  // the stored investigation, though the AI is off today
+  await tab(page, 'AI điều tra')
+  await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5', 'SHP-000003 · cod_amount_vnd: 436.000 ₫'])
+  await expectNoTemplateMarks(page)
+  expect(await page.getByRole('tabpanel').getByRole('row').count(), 'three hypotheses and the header').toBeGreaterThanOrEqual(4)
+
+  // decide and hand over
+  await tab(page, 'Đề xuất')
+  await expectAll(page, ['Khiếu nại', 'JNT', money(418_460), 'Cần một người phê duyệt.'])
+  await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toHaveCount(0)
+  await decide(page, 'Duyệt')
+  await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toBeVisible()
+  expect(await pageText(page)).toContain('Đã duyệt')
+  expect(await pageText(page)).toContain('Accountant MCH-018')
+  await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Xuất hồ sơ' }).click()
+  await expect(page.getByText('Không có gì được gửi đi.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toHaveCount(0)
+  await expect(page.locator('a[download*=".json"]').or(page.getByRole('button', { name: /\.json|Tải/ })).first()).toBeVisible()
+
+  await tab(page, 'Nhật ký')
+  expect(await mainText(page)).toContain('Accountant MCH-018')
+  await expectNoTemplateMarks(page)
+})
+
+test('D2 customer money: ORD-00373, held, refund, two different approvers', async ({ page }) => {
+  await signInAs(page, 'Accountant MCH-011')
+  await openFromOverview(page, 'ORD-00373', 'Hoàn tiền')
+  await tab(page, 'Tóm tắt')
+  await expectAll(page, ['Tiền của khách', 'Đang giữ hộ khách', money(922_807), 'Đã nhận', money(1_845_614), money(8_193)])
+  const summary = await mainText(page)
+  expect(summary, 'the customer\'s money is not a shortfall').not.toContain('Còn thiếu')
+  expect(summary, 'held money has no minus sign').not.toMatch(/[-−–]\s?922\.807/)
+
+  await tab(page, 'Đề xuất')
+  await expectAll(page, ['Hoàn tiền', money(931_000), '112', '642', '3387', money(922_807), money(8_193), '13/11/2026', 'Hành động làm thay đổi sổ sách, nên cần hai người phê duyệt có tên.'])
+  await expectNoTemplateMarks(page)
+
+  await decide(page, 'Duyệt')
+  await expect(page.getByText(WAITING)).toBeVisible()
+  expect(await actionButtons(page)).not.toContain('Duyệt')
+  await page.reload()
+  await expect(page.getByText(WAITING)).toBeVisible()
+  expect(await actionButtons(page)).not.toContain('Duyệt')
+
+  // the same person has nothing left to approve in the list
+  await openProposals(page)
+  await expect(page.getByRole('main').getByRole('row').nth(1)).toBeVisible()
+  expect(await mainText(page)).not.toContain('ORD-00373')
+
+  await signOut(page)
+  await signInAs(page, 'Owner MCH-011')
+  await openProposals(page)
+  const row = rowWith(page, 'ORD-00373')
+  await expect(row).toBeVisible()
+  expect(norm(await row.innerText())).toContain('1/2')
+  await approveFromProposals(page, 'ORD-00373')
+  const approved = await listAllInState(page, 'APPROVED')
+  expect(approved).toContain('ORD-00373')
+  expect(approved).toContain('2/2')
+})
+
+test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere', async ({ page }) => {
+  await signInAs(page, 'Accountant MCH-018')
+  const calendar = page.getByRole('main')
+  await expect(calendar.getByRole('button', { pressed: true }).first()).toContainText('ngày chốt số liệu')
+  await page.getByRole('main').getByRole('link', { name: 'ORD-02186', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Hồ sơ đơn ORD-02186' })).toBeVisible()
+
+  await expectAll(page, ['Không có việc cần làm.', '03/12/2026', '04/12/2026'], 'page')
+  expect(await actionButtons(page), 'no button in the rail or the page body').toEqual([])
+  const steps = await dateSteps(page)
+  expect(steps[1]).toContain('23/11/2026')
+  expect(steps[1]).toContain('17')
+  expect(steps[1]).toContain('không phải ngày làm việc')
+  expect(steps[2]).toContain('02/12/2026')
+  expect(steps[3]).toContain('03/12/2026')
+  expect(steps[4]).toContain('còn trong hạn')
+  for (const name of ['Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']) {
+    await tab(page, name)
+    expect(await actionButtons(page), name).toEqual([])
+  }
+  await tab(page, 'AI điều tra')
+  await expectAll(page, ['Chưa có điều tra AI cho đơn này.'])
+  await tab(page, 'Đề xuất')
+  await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
+
+  // on the way, in order of the expected date
+  await goTo(page, 'Đang trên đường về')
+  const table = page.getByRole('main').getByRole('table')
+  await expect(table).toBeVisible()
+  await expect(page.getByText('Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.')).toBeVisible()
+  const row = rowWith(page, 'ORD-02186')
+  await expect(row).toBeVisible()
+  const text = norm(await row.innerText())
+  for (const v of [money(120_990), '02/12/2026', '03/12/2026', '04/12/2026']) expect(text).toContain(v)
+  expect(await row.getByRole('button').count()).toBe(0)
+  const heads = (await table.getByRole('columnheader').allInnerTexts()).map((h) => norm(h).toLowerCase())
+  const at = heads.findIndex((h) => h.includes('dự kiến'))
+  expect(at).toBeGreaterThanOrEqual(0)
+  const dates: string[] = []
+  for (const r of await table.getByRole('row').all()) {
+    const cells = await r.getByRole('cell').allInnerTexts()
+    if (cells.length > at) dates.push(cells[at]!.match(/(\d{2})\/(\d{2})\/(\d{4})/)?.slice(1).reverse().join('-') ?? '')
+  }
+  expect(dates.length).toBeGreaterThan(1)
+  expect(dates, 'expected dates ascend').toEqual([...dates].sort())
+
+  // and nowhere on the work list
+  await goTo(page, 'Việc cần làm')
+  await expect(page.getByRole('main').getByRole('row').nth(1)).toBeVisible()
+  for (let i = 0; i < 20; i += 1) {
+    expect(await mainText(page)).not.toContain('ORD-02186')
+    const next = page.getByRole('button', { name: 'Trang sau' })
+    if ((await next.count()) === 0 || (await next.isDisabled())) break
+    await next.click()
+  }
+})
+
+test('D4 books wrong, money right: ORD-02095, a book correction by two people', async ({ page }) => {
+  await signInAs(page, 'Owner MCH-030')
+  await openFromWork(page, 'ORD-02095', 'Sổ sai')
+  await tab(page, 'Tóm tắt')
+  await expectAll(page, ['Sổ sai', 'Chênh lệch', money(1_652_830), 'CTR-0343', money(25_170), 'STALE_FEE_SCHEDULE'])
+  expect(await mainText(page), 'no money is short').not.toContain('Còn thiếu')
+
+  await tab(page, 'Bằng chứng')
+  await expectAll(page, ['CTR-0342', 'PAY-002091', 'STL-01588-002'])
+  await tab(page, 'Đề xuất')
+  await expectAll(page, ['Sửa sổ', money(6_712), '642', '131'])
+  await decide(page, 'Duyệt')
+  await expect(page.getByText(WAITING)).toBeVisible()
+
+  await signOut(page)
+  await signInAs(page, 'Second approver MCH-030')
+  await approveFromProposals(page, 'ORD-02095')
+  expect(await listAllInState(page, 'APPROVED')).toContain('ORD-02095')
+})
+
+test('Edge: ORD-01482 and ORD-01483, a pair that needs a person before anything can be approved', async ({ page }) => {
+  await signInAs(page, 'Owner MCH-031')
+  await openFromWork(page, 'ORD-01482')
+  await tab(page, 'Tóm tắt')
+
+  // the pair, side by side, with the mark of conflicting evidence
+  await expectAll(page, ['ORD-01482', 'ORD-01483', money(1_918_000), money(1_889_230)])
+  expect((await mainText(page)).toLowerCase()).toContain('bằng chứng mâu thuẫn')
+  await expect(page.getByRole('main').getByRole('link', { name: 'ORD-01483' }).first()).toBeVisible()
+
+  // two hypotheses, neither settled, and what holds under both
+  await tab(page, 'AI điều tra')
+  await expectAll(page, ['chưa gửi gì cho khách'])
+  await expectNoTemplateMarks(page)
+
+  // no Duyệt before a determination
+  await tab(page, 'Tóm tắt')
+  await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
+  expect(await page.locator('input[value="ACCEPT_GATEWAY_LINK"], option[value="ACCEPT_GATEWAY_LINK"]').count()).toBeGreaterThan(0)
+  expect(await page.locator('input[value="ACCEPT_OMS_LINK"], option[value="ACCEPT_OMS_LINK"]').count()).toBeGreaterThan(0)
+  expect(await page.locator('input[value="ACCEPT_RULES"], option[value="ACCEPT_RULES"]').count(), 'a pair is not decided by the rules').toBe(0)
+
+  // the owner records the gateway's link, with a note
+  const radio = page.locator('input[value="ACCEPT_GATEWAY_LINK"]')
+  if ((await radio.count()) > 0) await radio.check({ force: true })
+  else await page.locator('select').filter({ has: page.locator('option[value="ACCEPT_GATEWAY_LINK"]') }).selectOption('ACCEPT_GATEWAY_LINK')
+  await page.getByRole('main').getByRole('textbox').fill('Đã đối chiếu mã tham chiếu của cổng thanh toán.')
+  await page.getByRole('button', { name: /^Ghi nhận/ }).click()
+  await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toBeVisible()
+  await expect(page.locator('input[value="ACCEPT_GATEWAY_LINK"]')).toHaveCount(0)
+
+  await tab(page, 'Đề xuất')
+  await expectAll(page, [money(1_918_000), '131', '642', money(28_770), money(1_889_230)])
+  await decide(page, 'Duyệt')
+  await expect(page.getByText(WAITING)).toBeVisible()
+
+  // the other order shows the same pair
+  await tab(page, 'Tóm tắt')
+  await page.getByRole('main').getByRole('link', { name: 'ORD-01483' }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Hồ sơ đơn ORD-01483' })).toBeVisible()
+  await expectAll(page, ['ORD-01482', money(1_918_000), money(1_889_230)])
+
+  // the accountant is the second approver; then the pack is handed over
+  await signOut(page)
+  await signInAs(page, 'Accountant MCH-031')
+  await approveFromProposals(page, 'ORD-01482')
+  expect(await listAllInState(page, 'APPROVED')).toContain('ORD-01482')
+  await rowWith(page, 'ORD-01482').getByRole('button').click()
+  await page.locator('a[href$="/orders/ORD-01482"]').last().click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Hồ sơ đơn ORD-01482' })).toBeVisible()
+  await tab(page, 'Đề xuất')
+  await page.getByRole('button', { name: 'Xuất hồ sơ' }).click()
+  await expect(page.getByText('Không có gì được gửi đi', { exact: false })).toBeVisible()
+  await expectNoTemplateMarks(page)
+})

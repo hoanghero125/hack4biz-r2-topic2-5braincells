@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:layout": "playwright test",
     "gen:api": "openapi-typescript ../docs/api/openapi.json -o src/api/schema.ts",
-    "test:smoke": "playwright test -c playwright.smoke.config.ts"
+    "test:smoke": "playwright test -c playwright.smoke.config.ts",
+    "shots:docs": "playwright test -c playwright.docs.config.ts",
+    "test:walk": "playwright test -c e2e-walk/test/playwright.walk.config.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

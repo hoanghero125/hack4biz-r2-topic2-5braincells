@@ -1,30 +1,46 @@
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
-import { BrandMark, CloseIcon, GroupIcon } from '../components/Icons'
+import { BrandMark } from '../components/BrandMark'
+import { Button } from '../components/Button'
+import { CloseIcon } from '../components/Icons'
 import { trapTab } from '../focus'
 import { useT } from '../i18n'
 import type { Dictionary } from '../i18n'
+import { pick } from '../i18n/lookup'
+import { useSession } from '../session'
+import { useNavCounts } from './NavCounts'
 
-type GroupKey = keyof Dictionary['shell']['nav']
+type EntryKey = keyof Dictionary['shell']['nav']
 
-interface Group {
-  key: GroupKey
+interface Entry {
+  key: EntryKey
   /** Path segment under `/merchants/:merchantId/`. */
-  module: string
+  path: string
 }
 
-const GROUPS: Group[] = [
-  { key: 'dataIntake', module: 'data-intake' },
-  { key: 'forecastAndOrders', module: 'orders' },
-  { key: 'matching', module: 'matching' },
-  { key: 'causeInvestigation', module: 'cause-investigation' },
-  { key: 'proposalsAndApprovals', module: 'proposals' },
-  { key: 'channelAnalysis', module: 'channel-analysis' },
+/** One entry for each screen that exists. */
+const ENTRIES: Entry[] = [
+  { key: 'overview', path: 'overview' },
+  { key: 'orders', path: 'orders' },
+  { key: 'work', path: 'work' },
+  { key: 'watching', path: 'watching' },
+  { key: 'proposals', path: 'proposals' },
+  { key: 'channels', path: 'channels' },
 ]
 
-const rowBase = 'flex min-h-9 items-center gap-2.5 rounded px-3 text-[13px] font-semibold'
-const rowIdle = 'text-ink-text hover:bg-ink-raised'
-const rowActive = 'bg-ink-raised text-white shadow-[inset_3px_0_0_#8fd0ff]'
+const rowBase = 'flex h-9 items-center justify-between rounded-control border px-2.5 text-sm transition-colors duration-150'
+const rowIdle = 'border-transparent font-medium text-text hover:bg-tint'
+const rowActive = 'border-accent-edge bg-accent-soft font-semibold text-brand'
+
+/** Two letters for the avatar: the first letters of the first two words of the trade name. */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('')
+}
 
 export function SideNav({
   merchantId,
@@ -43,15 +59,23 @@ export function SideNav({
   onNavigate: () => void
 }) {
   const { t } = useT()
+  const { user, merchants, signOut } = useSession()
   const drawer = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const dialog = modal && open
+  const counts = useNavCounts()
+  /** The number beside an entry, when it has one and it is not zero. */
+  const count = (key: EntryKey): number | null => {
+    const n = key === 'work' ? counts.work : key === 'proposals' ? counts.proposals : null
+    return n !== null && n > 0 ? n : null
+  }
 
   useEffect(() => {
     if (dialog) closeButton.current?.focus()
   }, [dialog])
 
   const base = merchantId ? `/merchants/${encodeURIComponent(merchantId)}` : null
+  const tradeName = merchants.find((m) => m.merchantId === merchantId)?.tradeName ?? t.common.emptyValue
 
   return (
     <>
@@ -66,71 +90,62 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`on-dark fixed inset-y-0 left-0 z-40 w-64 bg-ink text-ink-text transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[248px] border-r border-rule bg-sheet transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-      <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col">
-        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
-          <span className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="text-[17px] font-semibold tracking-tight text-white">{t.common.appName}</span>
-          </span>
-          <button
-            type="button"
-            ref={closeButton}
-            onClick={onClose}
-            aria-label={t.shell.closeMenu}
-            title={t.shell.closeMenu}
-            className="inline-flex size-8 items-center justify-center rounded text-ink-text hover:bg-ink-raised lg:hidden"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-        <ul className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
-          {GROUPS.map((group) => {
-            const label = t.shell.nav[group.key]
-            if (group.key === 'forecastAndOrders') {
-              return (
-                <li key={group.key}>
-                  <div className={`${rowBase} text-ink-muted`}>
-                    <GroupIcon group={group.key} />
-                    <span>{label}</span>
-                  </div>
-                  {base && (
-                    <NavLink
-                      to={`${base}/orders`}
-                      onClick={onNavigate}
-                      className={({ isActive }) => `${rowBase} ml-6 font-medium ${isActive ? rowActive : rowIdle}`}
-                    >
-                      {t.shell.navItems.orders}
-                    </NavLink>
-                  )}
-                </li>
-              )
-            }
-            return (
-              <li key={group.key}>
+        <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-4 pb-4 pt-5">
+          <div className="flex items-center justify-between gap-2 pb-5 pl-2">
+            <span className="flex items-center gap-2.5 text-lg font-semibold tracking-wide">
+              <BrandMark />
+              {t.common.appName}
+            </span>
+            <button
+              type="button"
+              ref={closeButton}
+              onClick={onClose}
+              aria-label={t.shell.closeMenu}
+              title={t.shell.closeMenu}
+              className="inline-flex size-8 items-center justify-center rounded-control text-muted hover:bg-tint lg:hidden"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+          <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+            {ENTRIES.map((entry) => (
+              <li key={entry.key}>
                 {base ? (
                   <NavLink
-                    to={`${base}/${group.module}`}
+                    to={`${base}/${entry.path}`}
                     onClick={onNavigate}
                     className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
                   >
-                    <GroupIcon group={group.key} />
-                    <span>{label}</span>
+                    {t.shell.nav[entry.key]}
+                    {count(entry.key) !== null && <span className="text-xs font-semibold text-muted">{count(entry.key)}</span>}
                   </NavLink>
                 ) : (
-                  <div className={`${rowBase} text-ink-muted`}>
-                    <GroupIcon group={group.key} />
-                    <span>{label}</span>
-                  </div>
+                  <span className={`${rowBase} ${rowIdle}`}>{t.shell.nav[entry.key]}</span>
                 )}
               </li>
-            )
-          })}
-        </ul>
-      </nav>
+            ))}
+          </ul>
+          <div className="mt-auto flex flex-col gap-2.5 border-t border-rule px-2 pt-3.5">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
+                {initials(tradeName)}
+              </span>
+              <div className="min-w-0">
+                <p className="m-0 break-words text-[13px] font-semibold leading-[18px]">{tradeName}</p>
+                <p className="m-0 break-words text-xs leading-4 text-muted">
+                  {user?.displayName} · {user && pick(t.common.roles, user.role, t.common.unknownRole)}
+                </p>
+              </div>
+            </div>
+            <Button variant="ghost" onClick={signOut} className="justify-start">
+              {t.shell.topBar.signOut}
+            </Button>
+          </div>
+        </nav>
       </div>
     </>
   )

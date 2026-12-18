@@ -296,9 +296,10 @@ describe('API AC-3 engine mode: isException is null on every order', () => {
   it('API AC-3 an order whose isException is null says it is not assessed yet, and is not shown as matched', async () => {
     const world = makeWorld()
     const base = { insideWindow: false, blankReason: null }
-    const unassessed = makeOrder(901, { ...base, isException: null })
-    const matched = makeOrder(902, { ...base, isException: false })
-    const flagged = makeOrder(903, { ...base, isException: true })
+    // The status chip comes from the kind of difference (UI AC-4), so each row carries its own.
+    const unassessed = makeOrder(901, { ...base, isException: null, differenceType: null })
+    const matched = makeOrder(902, { ...base, isException: false, differenceType: 'NONE' })
+    const flagged = makeOrder(903, { ...base, isException: true, differenceType: 'LOSS' })
     world.orders[MERCHANT_A] = [unassessed, matched, flagged]
     const texts: Record<'vi' | 'en', Record<string, string>> = { vi: {}, en: {} }
     const first = await openApp({ path: ORDERS, signedInAs: OWNER, world })
@@ -319,6 +320,10 @@ describe('API AC-3 engine mode: isException is null on every order', () => {
       expect(x[unassessed.orderId], `${lang}: is not the exception badge`).not.toContain(dict[lang].orders.status.exception)
     }
     expect(texts.vi[unassessed.orderId]).not.toBe(texts.en[unassessed.orderId])
+    expect(texts.vi[unassessed.orderId], 'an unassessed order reads "Chưa đánh giá"').toContain('Chưa đánh giá')
+    expect(texts.vi[unassessed.orderId], 'an unassessed order is never shown as matched').not.toContain('Đã khớp')
+    expect(texts.vi[matched.orderId], 'a matched order reads "Đã khớp"').toContain('Đã khớp')
+    expect(texts.vi[matched.orderId]).not.toContain('Chưa đánh giá')
   })
 })
 

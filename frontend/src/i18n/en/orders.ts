@@ -2,7 +2,6 @@ import type { orders as vi } from '../vi/orders'
 
 export const orders: typeof vi = {
   title: 'Orders',
-  subtitle: 'The amount each order should pay under its contract, and when the money should arrive.',
   table: {
     caption: 'Orders, contractual net amount and expected payout date',
     columns: {
@@ -10,16 +9,18 @@ export const orders: typeof vi = {
       orderTime: 'Order date',
       channel: 'Sales channel',
       provider: 'Payment provider',
-      contractualNet: 'Contractual net (VND)',
+      contractualNet: 'Contractual net',
       expectedPayoutDate: 'Expected payout date',
-      exposure: 'Exposure (VND)',
+      exposure: 'Exposure',
       status: 'Status',
       blankReason: 'Blank reason',
       labels: 'Labels',
+      actions: 'Actions',
     },
     heldForCustomer: 'held for customer',
     emptyValueReason: 'Blank: {reason}',
     openDetail: 'Open details of order {orderId}',
+    detailShort: 'Details',
   },
   status: {
     insideWindow: 'Inside window',
@@ -29,6 +30,8 @@ export const orders: typeof vi = {
     unknown: 'Not determined',
     unknownHint: 'The due date could not be worked out for this order.',
     exception: 'Exception',
+    matched: 'Matched',
+    onTheWayUntil: 'On the way · deadline {date}',
     notAssessed: 'Not assessed yet',
     notAssessedHint: 'It has not been checked yet whether this order needs action.',
   },
@@ -72,19 +75,19 @@ export const orders: typeof vi = {
   },
   labels: {
     ASSUMED_CARD_RAIL: {
-      label: 'Assumed card rail',
+      label: 'assumed',
       explanation: 'The amount and the expected payout date both rest on an assumed card rail; the data does not confirm it.',
     },
     PROJECTION: {
-      label: 'Projected figure',
+      label: 'provisional',
       explanation: 'The money is being held, so this amount and date are an estimate from the same rules, not a settled figure.',
     },
     REPORTING_CONVENTION: {
-      label: 'Reporting convention',
+      label: 'reporting convention',
       explanation: 'The whole day\'s difference is booked on one order by the data package\'s reporting convention; this order alone did not cause it.',
     },
     CONFLICTING_EVIDENCE: {
-      label: 'Conflicting records',
+      label: 'conflicting evidence',
       explanation: 'Two records link this payment to different orders, so the amount is provisional until a person confirms which order it belongs to.',
     },
     NOT_YET_ASSESSED: {

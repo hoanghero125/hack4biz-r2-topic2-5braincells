@@ -6,7 +6,8 @@ import { formatDate } from '../format'
 import { LanguageProvider } from '../i18n'
 import { en } from '../i18n/en'
 import { vi } from '../i18n/vi'
-import { AiBanner } from '../layout/AiBanner'
+import { AiNote } from '../layout/AiNote'
+import { VI } from './test/ui'
 
 const DASH = vi.common.emptyValue
 // The formatter is called with values the contract allows to be missing; the cast keeps these calls
@@ -51,16 +52,18 @@ describe('API AC-6 formatDate', () => {
   })
 })
 
-function renderBanner(meta: unknown) {
+function renderNote(meta: unknown) {
   return render(
     <LanguageProvider initialLanguage="vi">
-      <AiBanner meta={meta as never} />
+      <AiNote meta={meta as never} />
     </LanguageProvider>,
   )
 }
 const base = { dataSource: 'SAMPLE', aiAvailable: false, model: null, promptVersion: 'p', rulesVersion: 'r', runId: 'x', dataChecksum: null, commit: null }
 
-describe('API AC-6 the AI banner', () => {
+// Changed (UI AC-3): the banner became the AI note (status pills); it no longer prints the cut-off date.
+// The date, and the dash for a bad one, are checked on the screen's context line in uiShell.test.tsx.
+describe('API AC-6 the AI note', () => {
   for (const [name, cutoffDate] of [
     ['missing', undefined],
     ['null', null],
@@ -69,19 +72,16 @@ describe('API AC-6 the AI banner', () => {
   ] as const) {
     it(`API AC-6 renders when the cutoff date is ${name}, with the availability text`, () => {
       const meta = cutoffDate === undefined ? base : { ...base, cutoffDate }
-      expect(() => renderBanner(meta)).not.toThrow()
-      expect(screen.getByRole('status').textContent).toContain(vi.shell.aiBanner.unavailable)
+      expect(() => renderNote(meta)).not.toThrow()
+      const texts = screen.getAllByRole('status').map((s) => s.textContent)
+      expect(texts).toContain(VI.aiOff)
+      expect(texts).toContain(VI.principle)
     })
   }
 
-  it('API AC-6 shows the dash in place of the bad date', () => {
-    renderBanner({ ...base, cutoffDate: 'garbage' })
-    expect(screen.getByRole('status').textContent).toContain(DASH)
-    expect(screen.getByRole('status').textContent).not.toMatch(/undefined|NaN|garbage/)
-  })
-
-  it('API AC-6 a valid cutoff date is shown as dd/MM/yyyy', () => {
-    renderBanner({ ...base, cutoffDate: '2026-12-10' })
-    expect(screen.getByRole('status').textContent).toContain('10/12/2026')
+  it('API AC-6 the note shows no date, so a bad date cannot break it', () => {
+    renderNote({ ...base, cutoffDate: 'garbage' })
+    const text = screen.getAllByRole('status').map((s) => s.textContent).join(' ')
+    expect(text).not.toMatch(/undefined|NaN|garbage/)
   })
 })

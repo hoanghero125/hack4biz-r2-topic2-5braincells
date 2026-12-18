@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ApiError, type ApiClient } from '../api/client'
 import type { ErrorCode, OrderDetail, RootCause } from '../api/types'
-import { Badge } from '../components/Badge'
 import { Button } from '../components/Button'
 import { CloseIcon } from '../components/Icons'
 import { Code } from '../components/Code'
+import { LabelChip, Money } from '../components/Money'
 import { Panel, PanelFrame } from '../components/Panel'
-import { formatDate, formatDateTime, formatVnd } from '../format'
+import { formatDate, formatDateTime } from '../format'
 import { interpolate, useT, type Language } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { StatusBadge } from './orderParts'
@@ -97,7 +97,7 @@ export function OrderDetailPanel({
     return (
       <PanelFrame label={t.orders.states.detailError} onClose={onClose}>
         <div className="flex items-start justify-between gap-2 px-4 py-3">
-          <div role="alert" className="rounded bg-alert-bg px-3 py-2 text-alert-text">
+          <div role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
             <p className="font-semibold">{t.orders.states.detailError}</p>
             <p>{t.common.errors[current.code]}</p>
           </div>
@@ -112,20 +112,12 @@ export function OrderDetailPanel({
   const o = current.detail
   const dash = t.common.emptyValue
   const reason = o.blankReason ? pick(t.orders.blankReasons, o.blankReason, t.orders.unknownBlankReason) : null
-  const labelBadges = o.labels.map((label, i) => {
-    const entry = pick(t.orders.labels, label, t.orders.unknownLabel)
-    return (
-      <Badge key={`${label}-${i}`} tone="assume" title={entry.explanation}>
-        {entry.label}
-      </Badge>
-    )
-  })
+  const labelBadges = o.labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)
   const rootCauseText = (code: string | null): string => {
     if (code === null || causes === null) return dash
     const cause = causes.find((c) => c.code === code)
     return cause ? causeName(cause, lang) : d.unknownRootCause
   }
-  const money = (n: number) => `${formatVnd(n)} ${t.common.currencyUnit}`
 
   return (
     <Panel
@@ -149,15 +141,14 @@ export function OrderDetailPanel({
               : t.orders.status.unknownHint}
         </p>
         {reason && (
-          <div className="mb-2 rounded border border-rule bg-band px-3 py-2 text-[13px]">
+          <div className="mb-2 rounded-control border border-rule bg-band px-3 py-2 text-[13px]">
             <p className="font-semibold">{reason.label}</p>
             <p className="text-muted">{reason.explanation}</p>
           </div>
         )}
         <dl className="m-0">
           <Field label={d.contractualNet}>
-            <span className="tnum font-semibold">{o.contractualNetVnd === null ? dash : money(o.contractualNetVnd)}</span>
-            {o.labels.length > 0 && <span className="mt-1 flex flex-wrap justify-end gap-1">{labelBadges}</span>}
+            <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} />}</span>
           </Field>
           <Field label={d.expectedPayoutDate}>
             <span className="tnum">{o.expectedPayoutDate ? formatDate(o.expectedPayoutDate) : dash}</span>
@@ -179,13 +170,13 @@ export function OrderDetailPanel({
         {o.fees ? (
           <dl className="m-0">
             <Field label={d.processingFee}>
-              <span className="tnum">{money(o.fees.processingFeeVnd)}</span>
+              <Money vnd={o.fees.processingFeeVnd} />
             </Field>
             <Field label={d.commission}>
-              <span className="tnum">{money(o.fees.commissionVnd)}</span>
+              <Money vnd={o.fees.commissionVnd} />
             </Field>
             <Field label={d.payoutDeduction}>
-              <span className="tnum">{money(o.fees.payoutDeductionVnd)}</span>
+              <Money vnd={o.fees.payoutDeductionVnd} />
             </Field>
           </dl>
         ) : (
@@ -218,12 +209,12 @@ export function OrderDetailPanel({
         {o.baseDay && (
           <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[13px]">
             {o.baseDayMovedByCutoff === true && (
-              <li className="rounded bg-wait-bg px-2 py-1 text-wait-text">
+              <li className="rounded-control bg-wait-bg px-2 py-1 text-wait-text">
                 {interpolate(d.movedForCutoff, { hour: o.cutoffHour ?? dash })}
               </li>
             )}
             {o.baseDayMovedByNonBusinessDay === true && (
-              <li className="rounded bg-wait-bg px-2 py-1 text-wait-text">{d.movedForNonBusinessDay}</li>
+              <li className="rounded-control bg-wait-bg px-2 py-1 text-wait-text">{d.movedForNonBusinessDay}</li>
             )}
             {o.baseDayMovedByCutoff === false && o.baseDayMovedByNonBusinessDay === false && (
               <li className="text-muted">{d.notMoved}</li>

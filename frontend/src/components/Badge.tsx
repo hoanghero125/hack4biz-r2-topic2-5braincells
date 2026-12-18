@@ -1,30 +1,24 @@
 import type { ReactNode } from 'react'
 
-export type Tone = 'wait' | 'past' | 'unknown' | 'alert' | 'assume'
+/** customer: money held for a customer; owed: money still to receive; books: books to correct; wait: money on its way. */
+export type Tone = 'customer' | 'owed' | 'books' | 'wait' | 'neutral' | 'label'
 
 const tones: Record<Tone, string> = {
+  customer: 'bg-brand text-white border-transparent',
+  owed: 'bg-owed-bg text-owed-text border-transparent',
+  books: 'bg-accent-soft text-books-text border-transparent',
   wait: 'bg-wait-bg text-wait-text border-transparent',
-  past: 'bg-past-bg text-past-text border-transparent',
-  unknown: 'bg-sheet text-muted border-dashed border-rule-strong',
-  alert: 'bg-alert-bg text-alert-text border-transparent',
-  assume: 'bg-assume-bg text-assume-text border-transparent',
+  neutral: 'bg-sheet text-muted border-rule-strong',
+  label: 'bg-sheet text-owed-text border-dashed border-owed-text font-medium',
 }
 
-const dots: Record<Tone, string> = {
-  wait: 'bg-wait-text',
-  past: 'bg-past-text',
-  unknown: 'bg-muted',
-  alert: 'bg-alert-text',
-  assume: 'bg-assume-text',
-}
-
+/** A 24 px pill. The text sits directly in the pill, so the pill reads as one phrase. */
 export function Badge({ tone, title, children }: { tone: Tone; title?: string; children: ReactNode }) {
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-1.5 py-0.5 text-xs font-semibold leading-tight ${tones[tone]}`}
+      className={`inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold leading-4 ${tones[tone]}`}
     >
-      <span aria-hidden="true" className={`size-1.5 rounded-full ${dots[tone]}`} />
       {children}
     </span>
   )

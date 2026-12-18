@@ -6,26 +6,22 @@ export const shell: typeof vi = {
   openMenu: 'Open navigation menu',
   closeMenu: 'Close navigation menu',
   nav: {
-    dataIntake: 'Data intake',
-    forecastAndOrders: 'Forecast and orders',
-    matching: 'Matching',
-    causeInvestigation: 'Cause investigation',
-    proposalsAndApprovals: 'Proposals and approvals',
-    channelAnalysis: 'Channel analysis',
-  },
-  navItems: {
+    overview: 'Overview',
     orders: 'Orders',
+    work: 'To do',
+    watching: 'On the way',
+    proposals: 'Proposals and approvals',
+    channels: 'Channel analysis',
   },
   topBar: {
-    merchant: 'Business',
     signOut: 'Sign out',
     signOutFailed: 'Could not sign out.',
   },
-  aiBanner: {
-    available: 'The AI assistant is available.',
-    unavailable: 'The AI assistant is not available. Figures shown are still computed by the rules, not by AI.',
-    sample: 'Showing sample data.',
-    dataCutoff: 'Data as of',
+  aiNote: {
+    principle: 'AI only proposes · only a named approver acts',
+    off: 'AI assistant is off · figures come from the rules',
+    sample: 'Sample data · actions are not stored',
   },
+  context: '{tradeName} · Data as of {date}',
   loadingSession: 'Checking your session…',
 }

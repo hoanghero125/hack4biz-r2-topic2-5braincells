@@ -5,7 +5,7 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { FIXTURE_IDS } from '../api/fixtures/data'
 import { dictionaries } from '../i18n'
-import { ACCOUNTANT, ORDERS_PATH, dict, findPanel, interpolate, opener, ordersTable, setup, switchLanguage } from './harness'
+import { ACCOUNTANT, M1, ORDERS_PATH, dict, findPanel, interpolate, opener, ordersTable, setup, switchLanguage } from './harness'
 
 // ---------------------------------------------------------------- AC-5 (a) the two dictionaries have the same keys
 
@@ -133,11 +133,9 @@ describe('AC-5 two languages', () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
     await switchLanguage(h, 'en')
-    const nav = await screen.findByRole('navigation', { name: dict.en.shell.navigationLabel })
-    const label = nav.querySelectorAll('*')
-    const target = [...label].find((e) => e.children.length === 0 && e.textContent === dict.en.shell.nav.matching)
-    expect(target, 'the Matching group in English').toBeDefined()
-    await h.user.click(target as HTMLElement)
+    await screen.findByRole('navigation', { name: dict.en.shell.navigationLabel })
+    // Changed (UI AC-2): no entry leads to this page any more, so the page is reached by its address.
+    await h.go(`/merchants/${M1}/not-built-yet`)
     expect(await screen.findByRole('heading', { name: dict.en.notAvailable.title })).toBeInTheDocument()
     expect(leftovers()).toEqual([])
   })

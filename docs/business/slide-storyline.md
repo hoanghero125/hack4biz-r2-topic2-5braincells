@@ -59,7 +59,7 @@ Title: For every order, the product works out what should have arrived and when,
 | The money at stake is kept in two totals that are never netted: what the merchant is owed and what it holds for customers | owed VND 62,569,719; held for customers VND 17,436,254 | Proposal §3; BRD §1.4 |
 | Each exception gets a cause from the organisers' catalogue, an amount, an owner and an approval path. Parts of the owed total that are not plain facts carry a label | 22 catalogue codes, 21 of them causes; VND 7,419,000 provisional, VND 10,560,034 projected, VND 85,128 on an assumed card rail | Proposal §3, "Words used here"; BRD BR-12 |
 
-Visual: a screen of the product, the Merchant home for MCH-018 (Architecture §8.3, screen 2). It must show "what you earned, what you received" and the three piles: arrived and matched, on the way and not a loss, needs action (owed to you, held for customers). No capture exists yet.
+Visual: a screen of the product, the Merchant home for MCH-018 (Architecture §8.3, screen 2). It must show "what you earned, what you received" and the three piles: arrived and matched, on the way and not a loss, needs action (owed to you, held for customers). A capture of the same screen on the small invented data set is committed as [`../design/images/shot-overview-en.png`](../design/images/shot-overview-en.png); the slide uses a capture on MCH-018.
 
 What a judge should remember: the numbers are exact under the contract rules (50 of 50 practice orders, one card order blank, as the practice set has it), and money held for customers is shown apart from money owed to the merchant.
 
@@ -90,7 +90,7 @@ Title: The four demonstration situations cover every kind of difference, includi
 | Bookkeeping: ORD-02095 (MCH-030, a household business). MoMo charged the correct new rate and the books kept the old one; the agent concludes "correct the books, do not claim" | VND 25,170 charged; VND 18,458 booked; VND 6,712 open | Proposal §6 |
 | Edge case: ORD-01482 and ORD-01483. The gateway and the payer's name point at different orders, so the case goes to a person and no customer is contacted | one payment of VND 1,918,000 | Proposal §6 |
 
-Visual: a screen of the product, the Case screen for ORD-02095 (Architecture §8.3, screen 4), Investigation tab. It must show the two competing explanations (provider overcharged; books out of date), the contract row checked by date, and the conclusion. No capture exists yet.
+Visual: a screen of the product, the Case screen for ORD-02095 (Architecture §8.3, screen 4), Investigation tab. It must show the two competing explanations (provider overcharged; books out of date), the contract row checked by date, and the conclusion. A capture of the Case screen on the small invented data set is committed as [`../design/images/shot-case-summary-en.png`](../design/images/shot-case-summary-en.png) (the store of the retake holds no investigation, so its Investigation tab, `../design/images/shot-case-investigation-en.png`, shows the state without one); the slide uses a capture of ORD-02095.
 
 What a judge should remember: the product shows money in transit as waiting, never as a loss, and it stops a wrong claim against a provider.
 
@@ -138,7 +138,7 @@ Title: For VPBank, the product is a way to win merchants: it shows what each cha
 | Banks already advertise reconciliation of the money that passes through their own accounts: OCB, and VPBank itself in Shop Thịnh Vượng Pro and on its QR Payment page; MB targets multi-channel sellers by name, without a named reconciliation feature. What the product adds, on the BRD's inference, is the money of the other channels and the reason for each difference | MB: over 1.5 million multi-channel business customers, by its own claim | BRD §1.8; BRD M46, M50, M56 |
 | The bank sees a payout when it lands, but not the orders behind it, nor the money while a carrier, e-wallet or marketplace holds it (the BRD's inference). So the product is pitched as a way to win merchants: moving what can move from COD to QR brings collections onto rails the bank can see, which matches VPBank's 2026 pillar of a modern merchant ecosystem and acquiring services | about 200,000 SME customers | BRD §1.8; Proposal §5, §10; BRD M19 |
 
-Visual: a screen of the product, the Channel advice screen for MCH-018 (Architecture §8.3, screen 8). It must show the verdict per channel, the re-pricing figures and the VPBank block with its "published" and "assumption" badges. No capture exists yet.
+Visual: a screen of the product, the Channel advice screen for MCH-018 (Architecture §8.3, screen 8). It must show the verdict per channel, the re-pricing figures and the VPBank block with its "published" and "assumption" badges. A capture of the screen on the small invented data set is committed as [`../design/images/shot-channels-advice-en.png`](../design/images/shot-channels-advice-en.png); the slide uses a capture on MCH-018.
 
 What a judge should remember: the VPBank alternative uses real, dated fees and says plainly where VPBank is not the better choice.
 
