@@ -83,7 +83,7 @@ export const SAMPLE_META = { ...ENGINE_META, dataSource: 'SAMPLE', availability:
 
 const ref = (reference: string, valueType: string, value: FakeReference['value'], field: string): FakeReference => {
   const recordId = reference.slice(0, reference.indexOf('.'))
-  return { reference, recordId, table: 't', field, value, valueType, labels: [] }
+  return { reference, recordId, table: 't', field, value, valueType, labels: [], isDerived: false, isNamedByField: false, subjectIds: [] }
 }
 
 function lossOrder(n: number, overrides: Partial<Detail> = {}): Detail {

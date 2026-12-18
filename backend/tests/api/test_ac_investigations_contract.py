@@ -54,6 +54,9 @@ NEW_FIELDS = {
     "InvestigationReference.field": "null|string",
     "InvestigationReference.valueType": "null|string",
     "InvestigationReference.labels": "list[string]",
+    "InvestigationReference.isDerived": "boolean",
+    "InvestigationReference.subjectIds": "list[string]",
+    "InvestigationReference.isNamedByField": "boolean",
 }
 
 

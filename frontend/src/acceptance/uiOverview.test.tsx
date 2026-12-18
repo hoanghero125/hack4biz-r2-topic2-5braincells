@@ -264,7 +264,7 @@ const rowsOf = (block: HTMLElement): HTMLElement[] => {
 const findingCalls = (app: App) => app.callsTo('GET', `/api/merchants/${MERCHANT_A}/findings`)
 
 describe('UI AC-11 work list head', () => {
-  it('UI AC-11 four ARIA tabs: Tất cả, Tiền của khách, Còn được nhận, Sổ sai; the first is selected', async () => {
+  it('UI AC-11 four ARIA tabs: Tất cả, Tiền của khách, Còn thiếu, Sổ sai; the first is selected', async () => {
     await openOverview()
     const block = await workBlock()
     const tabs = within(within(block).getByRole('tablist')).getAllByRole('tab')

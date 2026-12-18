@@ -1,4 +1,4 @@
-import type { Investigation, InvestigationReference, RuleOutcome } from '../../api/types'
+import type { Investigation, RuleOutcome } from '../../api/types'
 import { Badge } from '../../components/Badge'
 import { TableScroll, Td } from '../../components/Table'
 import { formatDateTime } from '../../format'
@@ -8,21 +8,18 @@ import type { CaseData } from './caseData'
 import { RefText, useRefValue } from './RefText'
 import { SectionTitle } from './SectionTitle'
 
-/**
- * A reference that names a block the system worked out (`calc.…`, `link_conflict.…`, `receivable.…`, `finding.…`)
- * is a derived fact, not a record: it starts with a lower-case block word, or it has no record at all.
- */
-const isDerived = (reference: InvestigationReference): boolean => reference.recordId === null || /^[a-z][a-z_]*\./.test(reference.reference)
-
 /** The field name in words, for a derived fact the dictionary does not name. */
 const fieldInWords = (field: string): string => {
   const words = field.replace(/_/g, ' ').trim()
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-/** What a derived fact is about: the identifiers after its block word, e.g. the order of `comparisons.<order>`. */
-const subjectOf = (reference: InvestigationReference): string =>
-  (reference.recordId ?? '').split('.').slice(1).join(' · ')
+/** How many subjects of a derived fact are named before the rest is counted. */
+const SUBJECTS_SHOWN = 3
+
+/** What a derived fact is about: the first few records it was worked out from, then how many more. */
+const subjectsOf = (ids: string[]): string =>
+  ids.slice(0, SUBJECTS_SHOWN).join(' · ') + (ids.length > SUBJECTS_SHOWN ? ` +${ids.length - SUBJECTS_SHOWN}` : '')
 
 function Evidence({ title, keys, investigation }: { title: string; keys: string[]; investigation: Investigation }) {
   const { t } = useT()
@@ -39,8 +36,8 @@ function Evidence({ title, keys, investigation }: { title: string; keys: string[
           // A whole record or block, named without a field and a value, shows once, by the id the API gives.
           if (!ref.field && (ref.value === null || ref.value === undefined)) return <li key={key}>{ref.recordId ?? t.common.emptyValue}</li>
           const field = ref.field ?? ''
-          if (!isDerived(ref)) return <li key={key}>{`${ref.recordId ?? t.common.emptyValue} · ${field}: ${value(key)}`}</li>
-          const subject = subjectOf(ref)
+          if (!ref.isNamedByField) return <li key={key}>{`${ref.recordId ?? t.common.emptyValue} · ${field}: ${value(key)}`}</li>
+          const subject = subjectsOf(ref.subjectIds)
           return (
             <li key={key}>
               {pick(names, field, fieldInWords(field))}

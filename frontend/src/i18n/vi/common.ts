@@ -20,7 +20,7 @@ export const common = {
   } satisfies Record<Role, string>,
   kinds: {
     EXCESS: 'Tiền của khách',
-    LOSS: 'Còn được nhận',
+    LOSS: 'Còn thiếu',
     BOOKKEEPING: 'Sổ sai',
     DELAY: 'Đang trên đường về',
     NONE: 'Khớp',

@@ -135,7 +135,7 @@ test.describe('UI AC-5 shapes at 1440', () => {
   test('UI AC-5 the chips of the work list are pills', async ({ page }) => {
     await open(page, 'overview', 'vi')
     const chips = await page.evaluate(() => {
-      const kinds = ['Tiền của khách', 'Còn được nhận', 'Sổ sai']
+      const kinds = ['Tiền của khách', 'Còn thiếu', 'Sổ sai']
       return [...document.querySelectorAll<HTMLElement>('main *')]
         .filter((el) => el.children.length === 0 && kinds.includes((el.textContent ?? '').trim()) && !el.closest('[role="tablist"]'))
         .map((el) => {

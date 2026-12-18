@@ -16,6 +16,7 @@ from mra.api.schemas import (
 )
 from mra.core import pipeline
 from mra.core.params import DEFAULT_PARAMS
+from mra.workflow.db import holds_model_investigation
 
 router = APIRouter(prefix="/api", tags=["session"])
 
@@ -70,18 +71,19 @@ _PARTS = (
 
 @router.get("/meta", response_model=Meta)
 def get_meta(state: StateDep) -> Meta:
+    run_id = (
+        "sample"
+        if state.dataset is None
+        else pipeline.run_identity(state.dataset.manifest_digest, DEFAULT_PARAMS)
+    )
     return Meta(
         availability=availability(state.source),
         data_source=state.source,
-        ai_available=False,
+        ai_available=state.dataset is not None and holds_model_investigation(state.db_path, run_id),
         model=None,
         prompt_version="none",
         rules_version=RULES_VERSION if state.dataset is None else pipeline.RULES_VERSION,
-        run_id=(
-            "sample"
-            if state.dataset is None
-            else pipeline.run_identity(state.dataset.manifest_digest, DEFAULT_PARAMS)
-        ),
+        run_id=run_id,
         cutoff_date=DEFAULT_PARAMS.cutoff_date.value,
         data_checksum=None if state.dataset is None else state.dataset.manifest_digest,
         commit=None,

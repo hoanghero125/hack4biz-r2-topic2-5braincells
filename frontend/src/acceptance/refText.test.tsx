@@ -7,7 +7,7 @@ import { RefText } from '../screens/case/RefText'
 import type { InvestigationReference } from '../api/types'
 
 const REFERENCES: InvestigationReference[] = [
-  { reference: 'T-ORD-1.amount', recordId: 'T-ORD-1', table: 't', field: 'amount', value: 123_000, valueType: 'vnd', labels: [] },
+  { reference: 'T-ORD-1.amount', recordId: 'T-ORD-1', table: 't', field: 'amount', value: 123_000, valueType: 'vnd', labels: [], isDerived: false, isNamedByField: false, subjectIds: [] },
 ]
 
 function show(text: string) {

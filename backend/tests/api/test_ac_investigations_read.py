@@ -228,6 +228,9 @@ def test_ac195_the_references_are_the_stored_facts_and_the_finding_facts(
         "value": "COD",
         "valueType": "code",
         "labels": [],
+        "isDerived": False,
+        "subjectIds": [],
+        "isNamedByField": False,
     }
     amount, day = found["finding.exposure_vnd"], found["finding.recheck_date"]
     assert (amount["field"], amount["value"], amount["valueType"]) == (

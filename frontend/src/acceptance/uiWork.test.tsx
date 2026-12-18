@@ -10,7 +10,7 @@ vi.setConfig({ testTimeout: 30_000 })
 beforeAll(installDialogPolyfill)
 
 const API = `/api/merchants/${MERCHANT_A}`
-const TABS = { all: 'Tất cả', excess: 'Tiền của khách', loss: 'Còn được nhận', books: 'Sổ sai' }
+const TABS = { all: 'Tất cả', excess: 'Tiền của khách', loss: 'Còn thiếu', books: 'Sổ sai' }
 const page = () => norm(document.body.textContent)
 const rowsOf = (root: HTMLElement = main()): HTMLElement[] =>
   within(root)

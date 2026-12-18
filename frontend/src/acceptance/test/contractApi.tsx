@@ -239,6 +239,9 @@ export interface FakeReference {
   value: number | string | boolean | null
   valueType: string | null
   labels: string[]
+  isDerived: boolean
+  isNamedByField: boolean
+  subjectIds: string[]
 }
 export interface FakeHypothesis {
   cause: string

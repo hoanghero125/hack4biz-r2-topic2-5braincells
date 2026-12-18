@@ -47,7 +47,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   await tab(page, 'Tóm tắt')
 
   // the summary: the statement and the five date steps
-  await expectAll(page, ['Còn được nhận', 'Phải nhận theo hợp đồng', money(418_460), 'Còn thiếu', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
+  await expectAll(page, ['Loại chênh lệch: Còn thiếu', 'Phải nhận theo hợp đồng', money(418_460), 'Còn thiếu', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
   const steps = await dateSteps(page)
   expect(steps).toHaveLength(5)
   expect(steps[0]).toContain('02/09/2026')
@@ -66,11 +66,11 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003'])
   expect(await page.getByRole('tabpanel').getByRole('row').count()).toBe(4)
 
-  // the stored investigation, though the AI is off today
+  // the stored investigation, written by the model
   await tab(page, 'AI điều tra')
   await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5', 'SHP-000003 · cod_amount_vnd: 436.000 ₫'])
   await expectNoTemplateMarks(page)
-  expect(await page.getByRole('tabpanel').getByRole('row').count(), 'three hypotheses and the header').toBeGreaterThanOrEqual(4)
+  expect(await page.getByRole('table', { name: 'Các giả thuyết và bằng chứng' }).getByRole('row').count(), 'one row per hypothesis').toBeGreaterThanOrEqual(3)
 
   // decide and hand over
   await tab(page, 'Đề xuất')

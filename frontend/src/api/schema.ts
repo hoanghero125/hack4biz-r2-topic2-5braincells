@@ -1107,6 +1107,12 @@ export interface components {
             valueType: string | null;
             /** Labels */
             labels: string[];
+            /** Isderived */
+            isDerived: boolean;
+            /** Isnamedbyfield */
+            isNamedByField: boolean;
+            /** Subjectids */
+            subjectIds: string[];
         };
         /** InvestigationResult */
         InvestigationResult: {

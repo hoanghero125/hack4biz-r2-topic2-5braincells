@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 from pathlib import Path
 
 DEFAULT_DB_PATH = Path("var/mra.sqlite3")
@@ -285,6 +286,7 @@ SCHEMA = (
     CREATE INDEX IF NOT EXISTS idx_cases_order
         ON investigation_cases (merchant_id, order_id, run_id)
     """,
+    "CREATE INDEX IF NOT EXISTS idx_cases_run ON investigation_cases (run_id)",
     """
     CREATE TABLE IF NOT EXISTS investigation_case_runs (
         case_id TEXT NOT NULL REFERENCES investigation_cases (case_id),
@@ -344,3 +346,44 @@ AUDIT_TRIGGER_SQL = {
     for statement in SCHEMA
     if (match := re.search(r"CREATE TRIGGER IF NOT EXISTS (audit_events_no_\w+)", statement))
 }
+
+
+# How long the meta read waits for a store write to finish (the store's own wait is longer). A page
+# load must not stall on a write: during one, the answer is false.
+META_BUSY_TIMEOUT_SECONDS = 0.1
+
+
+def holds_model_investigation(path: Path | None, run_id: str) -> bool:
+    """Whether a case file of this rule run shows an investigation the model wrote: the latest case
+    of some order under the run is shown live, and its shown run is source LIVE, completed, with a
+    result. One indexed existence query on a read-only connection: nothing is created or changed.
+    A missing or unreadable file, or a store busy with a write, answers False."""
+    if path is None or not path.is_file():
+        return False
+    try:
+        conn = sqlite3.connect(
+            path.resolve().as_uri() + "?mode=ro", uri=True, timeout=META_BUSY_TIMEOUT_SECONDS
+        )
+    except sqlite3.Error:
+        return False
+    try:
+        found = conn.execute(
+            "SELECT 1 FROM investigation_cases c"
+            " JOIN investigation_case_runs r ON r.case_id = c.case_id"
+            "  AND r.position = c.shown_position"
+            " JOIN investigations i ON i.merchant_id = r.merchant_id"
+            "  AND i.investigation_id = r.investigation_id AND i.attempt = r.attempt"
+            " WHERE c.run_id = ? AND c.shown = 'LIVE'"
+            " AND i.source = 'LIVE' AND i.status = 'COMPLETED' AND i.result IS NOT NULL"
+            " AND NOT EXISTS (SELECT 1 FROM investigation_cases n"
+            "  WHERE n.merchant_id = c.merchant_id AND n.order_id = c.order_id"
+            "  AND n.run_id = c.run_id AND (n.recorded_at > c.recorded_at"
+            "   OR (n.recorded_at = c.recorded_at AND n.rowid > c.rowid)))"
+            " LIMIT 1",
+            (run_id,),
+        ).fetchone()
+    except sqlite3.Error:
+        return False
+    finally:
+        conn.close()
+    return found is not None

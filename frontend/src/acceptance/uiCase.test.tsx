@@ -23,7 +23,7 @@ vi.setConfig({ testTimeout: 30_000 })
 beforeAll(installDialogPolyfill)
 
 const TABS = ['Tóm tắt', 'Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']
-const KIND = { LOSS: 'Còn được nhận', EXCESS: 'Tiền của khách', BOOKKEEPING: 'Sổ sai' }
+const KIND = { LOSS: 'Còn thiếu', EXCESS: 'Tiền của khách', BOOKKEEPING: 'Sổ sai' }
 const EMPTY = '–'
 
 interface Options {
@@ -68,6 +68,9 @@ describe('UI AC-16 frame', () => {
   it('UI AC-16 the kind chip, the state chip, the channel, the provider and the order time show', async () => {
     await openCase(N.loss)
     await pageHas(KIND.LOSS)
+    // the kind chip is the one badge outside the tab panel; the summary's own rows are inside it
+    const chips = screen.getAllByText(KIND.LOSS, { exact: true }).filter((el) => /rounded-full/.test(el.className) && !el.closest('[role="tabpanel"]'))
+    expect(chips).toHaveLength(1)
     const text = page()
     expect(text).toContain('CH_ODD')
     expect(text).toContain('PV_THREE')
@@ -194,7 +197,8 @@ describe('UI AC-17 summary', () => {
     await pageHas('Nguyên nhân thử nghiệm A')
     const text = page()
     expect(text).toContain('T_CAUSE_ALPHA')
-    expect(text).toContain(KIND.LOSS)
+    const kindFact = within(panel()).getByText('Loại chênh lệch:', { exact: false }).parentElement!
+    expect(textOf(kindFact)).toBe(`Loại chênh lệch: ${KIND.LOSS}`)
     expect(text).toContain('Trung bình')
     expect(text).toContain('Cùng kết luận với bộ quy tắc')
   })
@@ -458,6 +462,9 @@ describe('UI AC-19 investigation', () => {
       value,
       valueType,
       labels: [],
+      isDerived: recordId === null,
+      isNamedByField: recordId === null,
+      subjectIds: [],
     })
     function referenceWorld(): World {
       const world = buildCaseWorld()
