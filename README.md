@@ -201,7 +201,7 @@ Details: [`docs/status.md`](docs/status.md#assumptions).
 | No. | Deliverable | State |
 |---|---|---|
 | 1 | [Project Overview](docs/business/slides/) (.pptx) | Built |
-| 2 | [BRD](docs/brd/brd.md) (.docx) | Version 1.1, approved 18 December 2026 |
+| 2 | [BRD](docs/brd/brd.md) ([.docx](docs/brd/REVIA-BRD-v1.1.docx)) | Version 1.1, approved 18 December 2026; the .docx is built by `docs/brd/export/export.sh`, then `docs/brd/export/update_contents.sh` |
 | 3 | [Business Flow Diagram](docs/diagrams/), As-Is and To-Be | BPMN, in BRD §3 |
 | 4 | [Use Cases and User Stories](docs/requirements/use-cases.md) | Version 1.3, final |
 | 5 | [Wireframe or UI Mockup](docs/design/ui-mockup.md) | Complete |
