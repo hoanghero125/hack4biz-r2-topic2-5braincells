@@ -134,7 +134,7 @@ describe('API AC-4 no request of a bank user answers 403', () => {
     const app = await openApp({ path: '/sign-in' })
     await signInViaChooser(app, OWNER)
     await waitFor(() => expect(app.pathname()).toBe(`/merchants/${MERCHANT_A}/overview`))
-    expect(await screen.findByRole('heading', { level: 1 }, { timeout: FIRST_RENDER_MS })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: dict.vi.overview.title }, { timeout: FIRST_RENDER_MS })).toBeInTheDocument()
     await app.go(`/merchants/${MERCHANT_A}/orders`)
     expect(within(await screen.findByRole('table', {}, { timeout: FIRST_RENDER_MS })).getAllByRole('row').length).toBeGreaterThan(1)
     expect(app.calls.filter((c) => c.status >= 400)).toEqual([])

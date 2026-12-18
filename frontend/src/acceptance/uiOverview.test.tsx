@@ -38,6 +38,7 @@ import {
   norm,
   textOf,
 } from './test/ui'
+import { FIRST_RENDER_MS } from './harness'
 
 const BASE = `/merchants/${MERCHANT_A}`
 const OVERVIEW = `${BASE}/overview`
@@ -116,7 +117,7 @@ async function openOverview(options: Parameters<typeof overviewWorld>[0] & { lan
   return app
 }
 async function settled(): Promise<HTMLElement> {
-  const h1 = await screen.findByRole('heading', { level: 1 })
+  const h1 = await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
   await screen.findByText(money(7_654_321), { exact: false })
   return h1
 }
@@ -741,7 +742,7 @@ describe('UI AC-15 states', () => {
     let release: () => void = () => undefined
     const gate = new Promise<void>((resolve) => (release = resolve))
     await openOverview({ hold: (c) => (c.path === `/api/merchants/${MERCHANT_A}/overview` ? gate : undefined) })
-    await screen.findByRole('heading', { level: 1 })
+    await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
     await waitFor(() => expect(screen.queryAllByRole('status').some((s) => new RegExp(VI.loading).test(textOf(s)))).toBe(true))
     for (const title of VI.cards) expect(cardTextWhileMissing(title), title).not.toMatch(/\d/)
     expect(textOf(main())).not.toContain(money(7_654_321))
