@@ -170,11 +170,12 @@ describe('UI AC-17 summary', () => {
     ['matched in full', N.matched],
     ['a book gap', N.books],
     ['the customer\'s money', N.excess],
-  ])('UI AC-17 the last date step of an order past its window (%s) says "đã quá hạn thanh toán" and not that the money has not come', async (_name, n) => {
+  ])('UI AC-17 the last date step of an order past its window (%s) says "sau hạn thanh toán", not overdue and not that the money has not come', async (_name, n) => {
     await openCase(n)
     await screen.findByRole('heading', { name: 'Kết luận' })
     const last = textOf(dateSteps()[4] as HTMLElement)
-    expect(last).toContain('đã quá hạn thanh toán')
+    expect(last).toContain('sau hạn thanh toán')
+    expect(last).not.toContain('quá hạn')
     expect(last).not.toContain('Chưa nhận được')
   })
 
@@ -222,6 +223,19 @@ describe('UI AC-17 summary', () => {
       const holder = within(p).getAllByText(label, { exact: true }).find((el) => [el, el.parentElement, el.parentElement?.parentElement].some((a) => a && textOf(a).includes(money(amount))))
       expect(holder, `${label} next to ${money(amount)}`).toBeDefined()
     }
+  })
+
+  it('UI AC-17 money taken back after it arrived: the net received is negative, named as such, and the conclusion says so', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    order.moneyPosition = { ...order.moneyPosition!, moneyReceivedVnd: -381_540 }
+    await openCase(N.loss, undefined, { world })
+    await pageHas('Đơn này đã được thanh toán nhưng sau đó bị trừ lại')
+    expect(page()).not.toContain('Chưa nhận được khoản thu')
+    const p = panel()
+    const label = within(p).getByText('Thực thu ròng', { exact: true })
+    expect([label, label.parentElement, label.parentElement?.parentElement].some((a) => a && textOf(a).includes('381.540'))).toBe(true)
+    expect(within(p).queryByText('Đã thu', { exact: true })).toBeNull()
   })
 
   it('UI AC-17 a negative exposure is the customer\'s money: named "Thu thừa phải trả khách", shown without a minus sign', async () => {
@@ -317,16 +331,16 @@ describe('UI AC-17 summary', () => {
     expect(textOf(dateSteps()[2])).not.toMatch(/working day\(s\)/)
   })
 
-  it('UI AC-17 the last step says "đã quá hạn thanh toán" past the window and "còn trong hạn" inside it', async () => {
+  it('UI AC-17 the last step says "sau hạn thanh toán" past the window and "trước hạn thanh toán" inside it', async () => {
     await openCase(N.loss)
     await pageHas('Bắt đầu tính')
-    expect(textOf(dateSteps()[4])).toContain('đã quá hạn thanh toán')
-    expect(textOf(dateSteps()[4])).not.toContain('còn trong hạn')
+    expect(textOf(dateSteps()[4])).toContain('sau hạn thanh toán')
+    expect(textOf(dateSteps()[4])).not.toContain('trước hạn thanh toán')
     cleanup()
     await openCase(N.insideWindowDelay)
     await screen.findByRole('heading', { name: 'Kết luận' })
-    expect(textOf(dateSteps()[4])).toContain('còn trong hạn')
-    expect(textOf(dateSteps()[4])).not.toContain('đã quá hạn thanh toán')
+    expect(textOf(dateSteps()[4])).toContain('trước hạn thanh toán')
+    expect(textOf(dateSteps()[4])).not.toContain('sau hạn thanh toán')
   })
 
   it('UI AC-17 a field the API leaves null shows a dash, and the reason the API gives', async () => {

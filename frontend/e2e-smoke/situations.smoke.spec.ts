@@ -83,7 +83,7 @@ test('D1 mirror: ORD-0043, a COD the carrier never remitted, claim, approve, exp
   expect((steps[2] ?? '').toLowerCase()).not.toContain('hạn')
   expect(steps[3]).toContain('18/09/2026')
   expect(steps[4]).toContain('02/12/2026')
-  expect(steps[4]).toContain('đã quá hạn thanh toán')
+  expect(steps[4]).toContain('sau hạn thanh toán')
   await expectNoTemplateMarks(page)
 
   await tab(page, 'Bằng chứng')
@@ -144,7 +144,7 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
   const steps = await dateSteps(page)
   expect(steps[2]).toContain('02/12/2026')
   expect(steps[3]).toContain('03/12/2026')
-  expect(steps[4]).toContain('còn trong hạn')
+  expect(steps[4]).toContain('trước hạn thanh toán')
   for (const name of ['Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']) {
     await tab(page, name)
     expect(await actionButtons(page), name).toEqual([])

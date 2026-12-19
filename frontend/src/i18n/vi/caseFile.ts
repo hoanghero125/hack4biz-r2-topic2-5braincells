@@ -61,6 +61,7 @@ export const caseFile = {
     conclusions: {
       lossPast: 'Chưa nhận được khoản thu của đơn này và đã quá hạn thanh toán theo hợp đồng.',
       lossPartial: 'Đơn này đã được thanh toán nhưng còn thiếu so với số phải thu theo hợp đồng.',
+      lossReversed: 'Đơn này đã được thanh toán nhưng sau đó bị trừ lại, nên số thực thu ròng là số âm.',
       lossNoDeadline: 'Chưa nhận được khoản thu của đơn này.',
       decide: 'Hồ sơ chưa đủ để kết luận: cần một người quyết định.',
       waiting: 'Chưa nhận được khoản thu của đơn này nhưng vẫn trong hạn thanh toán theo hợp đồng.',
@@ -80,6 +81,7 @@ export const caseFile = {
     statementColumns: { line: 'Khoản', amount: 'Số tiền' },
     entitlement: 'Phải thu theo hợp đồng',
     received: 'Đã thu',
+    receivedNet: 'Thực thu ròng',
     shortfall: 'Thiếu hụt',
     held: 'Thu thừa phải trả khách',
     difference: 'Chênh lệch',
@@ -98,8 +100,8 @@ export const caseFile = {
       expectedDaysOne: 'ngày gốc cộng {n} ngày làm việc theo hợp đồng',
       grace: 'Hạn thanh toán, đã gồm ngày ân hạn',
       cutoff: 'Ngày chốt số liệu',
-      pastWindow: 'đã quá hạn thanh toán',
-      inWindow: 'còn trong hạn',
+      pastWindow: 'sau hạn thanh toán',
+      inWindow: 'trước hạn thanh toán',
       blankDate: 'Chưa có ngày: {reason}',
     },
     pair: {

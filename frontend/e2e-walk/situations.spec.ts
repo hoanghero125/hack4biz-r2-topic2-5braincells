@@ -60,7 +60,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   expect((steps[2] ?? '').toLowerCase()).not.toContain('hạn')
   expect(steps[3]).toContain('15/09/2026')
   expect(steps[4]).toContain('02/12/2026')
-  expect(steps[4]).toContain('đã quá hạn thanh toán')
+  expect(steps[4]).toContain('sau hạn thanh toán')
   await expectNoTemplateMarks(page)
 
   await tab(page, 'Bằng chứng')
@@ -157,7 +157,7 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
   expect(steps[1]).toContain('không phải ngày làm việc')
   expect(steps[2]).toContain('02/12/2026')
   expect(steps[3]).toContain('03/12/2026')
-  expect(steps[4]).toContain('còn trong hạn')
+  expect(steps[4]).toContain('trước hạn thanh toán')
   for (const name of ['Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']) {
     await tab(page, name)
     expect(await actionButtons(page), name).toEqual([])

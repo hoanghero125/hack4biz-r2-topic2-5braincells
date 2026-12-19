@@ -47,6 +47,7 @@ export const caseFile: typeof vi = {
     conclusions: {
       lossPast: 'No payment has been received for this order and the contractual payment date has passed.',
       lossPartial: 'This order was paid, but less than the amount due under the contract.',
+      lossReversed: 'This order was paid, then the money was taken back, so the net amount received is negative.',
       lossNoDeadline: 'No payment has been received for this order.',
       decide: 'The file is not enough to conclude: a person must decide.',
       waiting: 'No payment has been received for this order yet; it is still within the contractual payment term.',
@@ -66,6 +67,7 @@ export const caseFile: typeof vi = {
     statementColumns: { line: 'Item', amount: 'Amount' },
     entitlement: 'Due under the contract',
     received: 'Received',
+    receivedNet: 'Net received',
     shortfall: 'Shortfall',
     held: 'Overpayment to refund',
     difference: 'Difference',
@@ -84,8 +86,8 @@ export const caseFile: typeof vi = {
       expectedDaysOne: 'base day plus {n} working day under the contract',
       grace: 'Deadline, grace days included',
       cutoff: 'Data cut-off day',
-      pastWindow: 'past the payment date',
-      inWindow: 'still within the window',
+      pastWindow: 'after the payment date',
+      inWindow: 'before the payment date',
       blankDate: 'No date: {reason}',
     },
     pair: {
