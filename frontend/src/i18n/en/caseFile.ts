@@ -121,7 +121,6 @@ export const caseFile: typeof vi = {
     confidence: 'Confidence',
     model: 'Model',
     completedAt: 'Finished at',
-    explanation: 'Explanation',
     conclusionAll: 'Overall conclusion',
     verdict: 'Conclusion',
     rejectedShow: 'Show {n} rejected hypotheses',
@@ -135,8 +134,7 @@ export const caseFile: typeof vi = {
     checksHide: 'Hide the checks',
     noneNext: 'See the conclusion by the rules',
     hypothesesTitle: 'Hypotheses',
-    hypothesesLabel: 'Hypotheses and their evidence',
-    columns: { statement: 'Hypothesis', status: 'Outcome', for: 'Evidence for', against: 'Evidence against' },
+    columns: { for: 'Evidence for', against: 'Evidence against' },
     hypothesisStatus: {
       SUPPORTED: 'Supported',
       REJECTED: 'Rejected',

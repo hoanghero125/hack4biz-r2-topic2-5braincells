@@ -135,7 +135,6 @@ export const caseFile = {
     confidence: 'Độ tin cậy',
     model: 'Mô hình',
     completedAt: 'Hoàn tất lúc',
-    explanation: 'Giải thích',
     conclusionAll: 'Kết luận chung',
     verdict: 'Kết luận',
     rejectedShow: 'Xem {n} giả thuyết bị bác bỏ',
@@ -149,8 +148,7 @@ export const caseFile = {
     checksHide: 'Ẩn các kiểm tra',
     noneNext: 'Xem kết luận của bộ quy tắc',
     hypothesesTitle: 'Giả thuyết',
-    hypothesesLabel: 'Các giả thuyết và bằng chứng',
-    columns: { statement: 'Giả thuyết', status: 'Kết quả', for: 'Bằng chứng ủng hộ', against: 'Bằng chứng phản bác' },
+    columns: { for: 'Bằng chứng ủng hộ', against: 'Bằng chứng phản bác' },
     hypothesisStatus: {
       SUPPORTED: 'Được ủng hộ',
       REJECTED: 'Bị bác bỏ',
