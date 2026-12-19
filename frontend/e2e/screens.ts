@@ -54,7 +54,7 @@ export async function openScreen(page: Page, screen: Screen, lang: Lang) {
       const pickOrders = lang === 'vi' ? /^Đơn hàng/ : /^Orders/
       await openSideBarIfClosed(page, lang)
       await page.getByRole('navigation', { name: t.shell.navigationLabel }).getByRole('link', { name: pickOrders }).click()
-      await expect(page.getByRole('table')).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: t.orders.title })).toBeVisible()
     }
     await openSideBarIfClosed(page, lang)
     await page.getByRole('button', { name: t.settings.open }).click()
