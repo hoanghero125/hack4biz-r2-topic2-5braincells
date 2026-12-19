@@ -1,0 +1,149 @@
+{
+  "about": "Screens of the product used in the deck. Each is taken by capture.mjs from the running web app, in English, at a 1440 x 900 window and twice the pixel density, and cut to the clip below (CSS pixels of that window). The clip keeps out every order and business name that the committed documents do not already show.",
+  "shots": [
+    {
+      "file": "order-lost.png",
+      "slide": 3,
+      "use": "Two orders that look alike: the cash-on-delivery order whose deadline has passed",
+      "user": [
+        "MCH-018",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-018/orders/ORD-00047",
+      "clip": {
+        "x": 284,
+        "y": 96,
+        "width": 720,
+        "height": 170
+      }
+    },
+    {
+      "file": "order-late.png",
+      "slide": 3,
+      "use": "Two orders that look alike: the cash-on-delivery order still inside its window",
+      "user": [
+        "MCH-018",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-018/orders/ORD-02186",
+      "clip": {
+        "x": 284,
+        "y": 96,
+        "width": 720,
+        "height": 170
+      }
+    },
+    {
+      "file": "overview.png",
+      "slide": 5,
+      "use": "The Overview of one business: owed, received, held for customers, the to-do list",
+      "user": [
+        "MCH-018",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-018/overview",
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 640
+      }
+    },
+    {
+      "file": "proposal-claim.png",
+      "slide": 6,
+      "use": "Situation 1, money at risk: the claim to the carrier",
+      "user": [
+        "MCH-018",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-018/orders/ORD-00047",
+      "clip": {
+        "x": 1076,
+        "y": 138,
+        "width": 336,
+        "height": 358
+      }
+    },
+    {
+      "file": "proposal-refund.png",
+      "slide": 6,
+      "use": "Situation 2, customer money: the refund that needs two approvers",
+      "user": [
+        "MCH-011",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-011/orders/ORD-00373",
+      "clip": {
+        "x": 1076,
+        "y": 138,
+        "width": 336,
+        "height": 358
+      }
+    },
+    {
+      "file": "proposal-wait.png",
+      "slide": 6,
+      "use": "Situation 3, no loss, no chase: nothing to do, look again later",
+      "user": [
+        "MCH-018",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-018/orders/ORD-02186",
+      "clip": {
+        "x": 1076,
+        "y": 138,
+        "width": 336,
+        "height": 170
+      }
+    },
+    {
+      "file": "proposal-books.png",
+      "slide": 6,
+      "use": "Situation 4, books wrong, money right: the book correction",
+      "user": [
+        "MCH-030",
+        "Business owner"
+      ],
+      "path": "/merchants/MCH-030/orders/ORD-02095",
+      "clip": {
+        "x": 1076,
+        "y": 138,
+        "width": 336,
+        "height": 358
+      }
+    },
+    {
+      "file": "ai-investigation.png",
+      "slide": 7,
+      "use": "The agent's own explanation, checked and shown beside the rules' finding",
+      "user": [
+        "MCH-018",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-018/orders/ORD-00047?tab=investigation",
+      "clip": {
+        "x": 303,
+        "y": 198,
+        "width": 738,
+        "height": 212
+      }
+    },
+    {
+      "file": "channel-advice.png",
+      "slide": 8,
+      "use": "The rules' advice for one channel, with its reason",
+      "user": [
+        "MCH-018",
+        "Accountant"
+      ],
+      "path": "/merchants/MCH-018/channels?tab=advice",
+      "clip": {
+        "x": 303,
+        "y": 500,
+        "width": 1090,
+        "height": 195
+      }
+    }
+  ]
+}

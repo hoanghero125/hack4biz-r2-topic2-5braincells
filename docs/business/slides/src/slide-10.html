@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: value and the ask</title>
+<link rel="stylesheet" href="deck.css">
+<script src="charts.js"></script>
+<style>
+  .board { display: grid; grid-template-columns: 600px 1fr 1fr; grid-template-rows: auto 1fr auto auto; gap: 20px; }
+  .tall { grid-row: 1 / 3; }
+  .people, .banner { grid-column: 1 / 4; }
+  .people { flex-direction: row; align-items: baseline; gap: 26px; padding-top: 16px; padding-bottom: 16px; }
+  .people h2 { flex: none; }
+  .people p { flex: 1; }
+  .legend-row { font-size: 21px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>Value and the ask</h1>
+    <p class="claim">Most of the value goes to merchants as time, about 185 hours a year each, so the bank offers REVIA free and earns as collections move.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel tall">
+      <h2><span class="n">01</span>Who gains, 3 years</h2>
+      <div class="legend-row" id="lg"></div>
+      <svg id="groups" class="chart"></svg>
+      <p>Value to merchants is net of the whole QR fee they pay; fees they stop paying elsewhere are not added back.</p>
+      <p class="src push">VND bn; under each, value ÷ bank income. Financial model, Summary; Proposal §12</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>Time back</h2>
+      <div class="stat"><div class="hero">185<small>hours</small></div><p>a year per merchant in the base case (132 low, 211 high); the hours of 1,680 full-time staff in year 3.</p></div>
+      <p class="src push">An hour at VND 25,500, the minimum wage: a floor. BRD §7.4</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">03</span>The ask: a pilot</h2>
+      <ul class="facts">
+        <li>Hours reconciling: about 6 a week, base 70% saved</li>
+        <li>Days from overdue to flagged; refunds in 7 days</li>
+        <li>Collections moved to VPBank QR: base 20%</li>
+      </ul>
+      <p class="src push">BRD §7.2</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">04</span>Value left out</h2>
+      <p>Lower churn, a lower cost to serve and lending on verified revenue: none is counted in the bank's income.</p>
+      <p class="src push">Proposal §12; model inputs S8, S18</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">05</span>After the pilot</h2>
+      <ul class="facts">
+        <li>The bank's portfolio view (BR-43)</li>
+        <li>Live connections to providers (BR-44)</li>
+        <li>Lending on verified revenue (BR-45)</li>
+      </ul>
+      <p class="src push">BRD §4, not built in this round</p>
+    </article>
+
+    <article class="panel people">
+      <h2><span class="n">06</span>Team</h2>
+      <p>Nguyễn Như An, project manager; Nguyễn Mỹ Dung, business analyst; Vũ Thùy Linh, product and marketing; Nguyễn Tiến Đạt, AI and data engineer; Đỗ Phạm Bảo Hoàng, full-stack engineer</p>
+    </article>
+
+    <div class="banner"><div>The ask: a pilot with VPBank merchants that measures hours saved and collections moved.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">10 / 10</span></footer>
+</section>
+<script>
+  legend('#lg', [{ name: 'Value to merchants', tone: 'main' }, { name: 'Bank income', tone: 'ctx' }]);
+  drawGroups('#groups', {
+    width: 548, height: 300, max: 800, barW: 60,
+    series: [{ key: 'val', name: 'Value to merchants', tone: 'main' }, { key: 'inc', name: 'Bank income', tone: 'ctx' }],
+    groups: [
+      { name: 'Low', under: '14.5 times', values: { val: [26, '26'], inc: [1.8, '1.8'] } },
+      { name: 'Base', under: '7.15 times', underTone: 'hl', values: { val: [174, '174'], inc: [24.3, '24.3'] } },
+      { name: 'High', under: '5.3 times', values: { val: [782, '782'], inc: [148.5, '148.5'] } },
+    ],
+  });
+</script>
+</body>
+</html>

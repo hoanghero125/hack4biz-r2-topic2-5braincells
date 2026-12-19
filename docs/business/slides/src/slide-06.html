@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: the four situations</title>
+<link rel="stylesheet" href="deck.css">
+<style>
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr auto auto; gap: 20px; }
+  .edge, .banner { grid-column: 1 / 5; }
+  .ids { font-weight: 600; color: var(--ink-3); font-size: 21px; margin-top: -6px; }
+  .card { border-radius: 10px; overflow: hidden; border: 1.5px solid rgba(92, 214, 152, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); align-self: flex-start; }
+  .card img { display: block; width: 336px; height: auto; max-height: 274px; object-fit: cover; object-position: top; }
+  .edge { flex-direction: row; align-items: center; gap: 28px; }
+  .edge h2 { flex: none; }
+  .edge p { flex: 1; }
+  .edge .src { flex: none; width: 430px; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>Four situations</h1>
+    <p class="claim">One order for each kind of finding: a loss, customer money, a delay and a book error, plus a case where the evidence conflicts.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel">
+      <h2><span class="n">01</span>Money at risk</h2>
+      <p class="ids">ORD-00047, business MCH-018</p>
+      <p>Cash on delivery; the carrier JNT holds VND 436,000, 79 days past its expected date.</p>
+      <div class="chips"><span class="chip amber"><span>Loss: claim VND 418,460</span></span></div>
+      <figure class="card" style="margin:0"><img src="../images/proposal-claim.png" alt="Proposal: claim from the carrier, VND 418,460, one approver"></figure>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>Customer money</h2>
+      <p class="ids">ORD-00373, business MCH-011</p>
+      <p>Two VNPAY captures of VND 931,000, three minutes apart; both were paid out.</p>
+      <div class="chips"><span class="chip amber"><span>Excess: refund first</span></span></div>
+      <figure class="card" style="margin:0"><img src="../images/proposal-refund.png" alt="Proposal: refund the customer VND 931,000, two named approvers"></figure>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">03</span>No loss, no chase</h2>
+      <p class="ids">ORD-02186, business MCH-018</p>
+      <p>Cash on delivery; GHTK holds VND 134,000, still inside its window at the cut-off.</p>
+      <div class="chips"><span class="chip"><span>Delay: nothing to do</span></span></div>
+      <figure class="card" style="margin:0"><img src="../images/proposal-wait.png" alt="Proposal: nothing to do; look again on 4 December 2026"></figure>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">04</span>Books, not money</h2>
+      <p class="ids">ORD-02095, household MCH-030</p>
+      <p>MoMo charged the 150 bps contract fee; the books kept the old 110 bps, off by VND 6,712.</p>
+      <div class="chips"><span class="chip ghost"><span>Books: correct, no claim</span></span></div>
+      <figure class="card" style="margin:0"><img src="../images/proposal-books.png" alt="Proposal: correct the books by VND 6,712, two named approvers"></figure>
+    </article>
+
+    <article class="panel edge">
+      <h2><span class="n">05</span>Edge case</h2>
+      <p><strong>ORD-01482 and ORD-01483, MCH-031:</strong> one MoMo payment of VND 1,918,000; the gateway names one order, the shop's system the other. A person decides before anything is proposed.</p>
+      <p class="src">BRD §3.3; README, Testing. The case fixes situations 1 to 3; 4 is the team's choice.</p>
+    </article>
+
+    <div class="banner"><div>REVIA shows money in transit as waiting, never as a loss, and stops a wrong claim against a provider.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">06 / 10</span></footer>
+</section>
+</body>
+</html>

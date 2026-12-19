@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: how it works</title>
+<link rel="stylesheet" href="deck.css">
+<style>
+  .board { display: grid; grid-template-columns: 1fr 704px; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .flow { grid-column: 1 / 3; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px; }
+  .node { position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 21px; line-height: 1.28; padding: 10px 14px 12px; }
+  .node b { font-size: 22px; color: var(--ink); }
+  .node:not(:last-child)::after { content: ''; position: absolute; right: -27px; top: 50%; width: 15px; height: 15px; border-top: 3.5px solid var(--green-bright); border-right: 3.5px solid var(--green-bright); transform: translateY(-50%) rotate(45deg); }
+  .orders { display: flex; height: 36px; gap: 3px; margin-top: 4px; }
+  .orders div { height: 100%; border-radius: 3px; }
+  .legend3 { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 12px; }
+  .legend3 .v { font-weight: 850; font-size: 32px; line-height: 1.05; }
+  .legend3 p { font-size: 21px; line-height: 1.25; }
+  .money { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .money .mid { font-size: 32px; }
+  .shot { display: flex; flex-direction: column; gap: 10px; align-self: start; }
+  .shot img { width: 704px; height: auto; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>How it works</h1>
+    <p class="claim">Rules compute every amount and date, an AI agent investigates, a checker screens what it writes, and a named person approves every action.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel flow">
+      <h2><span class="n">01</span>The flow, as built</h2>
+      <div class="steps">
+        <div class="node"><span class="tag code">Rules</span><b>Forecast</b>Net amount and payout date of every order, from contract and calendar.</div>
+        <div class="node"><span class="tag code">Rules</span><b>Match and classify</b>Payment, payout, bank and books compared; waiting money only watched.</div>
+        <div class="node ai"><span class="tag ai">AI agent</span><b>Investigate</b>Six read-only tools on one business. Never told the rules' answer.</div>
+        <div class="node"><span class="tag code">Checker</span><b>Screen the text</b>11 rules. A rejected draft gives way to the rules' text.</div>
+        <div class="node person"><span class="tag person">Named person</span><b>Approve</b>One named person; two above VND 1,000,000 or for a book change.</div>
+      </div>
+      <p class="src">BRD §3.2, R-27, R-34; Proposal §7, §11; the To-Be flow in docs/diagrams</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>Every order gets one status</h2>
+      <div class="orders" role="img" aria-label="2,400 orders: 1,813 matched, 220 waiting, 367 exceptions">
+        <div style="flex: 1813; background: #8fa89b"></div>
+        <div style="flex: 220; background: #3db878"></div>
+        <div style="flex: 367; background: #f0a12e"></div>
+      </div>
+      <div class="legend3">
+        <div><div class="v">1,813</div><p>of 2,400 orders matched</p></div>
+        <div><div class="v green-t">220</div><p>waiting, no action</p></div>
+        <div><div class="v amber-t">367</div><p>exceptions</p></div>
+      </div>
+      <div class="money">
+        <div class="stat"><div class="mid">VND 62,569,719</div><p>owed to the businesses</p></div>
+        <div class="stat"><div class="mid amber">VND 17,436,254</div><p>held for customers, never netted</p></div>
+      </div>
+      <p>A justified rule: without its one business day of grace, <strong>75 waiting orders (VND 35,923,664)</strong> would be flagged as overdue.</p>
+      <p class="src push">BRD §1.3 and detailed BRD §1.4: dataset observations, 40 businesses</p>
+    </article>
+
+    <figure class="shot" style="margin:0">
+      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Overview of one business, MCH-018</span></div><img src="../images/overview.png" alt="REVIA Overview: owed to you, due under contract, received, held for customers, the to-do list and orders by status"></div>
+      <figcaption class="src">Owed and held apart; customer money first in the work list</figcaption>
+    </figure>
+
+    <div class="banner" style="grid-column: 1 / 3"><div>The AI proposes and explains; only people approve; REVIA itself moves no money and posts nothing.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">05 / 10</span></footer>
+</section>
+</body>
+</html>

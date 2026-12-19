@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: for VPBank</title>
+<link rel="stylesheet" href="deck.css">
+<script src="charts.js"></script>
+<style>
+  .board { display: grid; grid-template-columns: 560px 1fr 520px; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .p2 { grid-column: 2 / 4; }
+  .wide { grid-column: 1 / 3; flex-direction: row; gap: 26px; }
+  .wide .txt { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .banner { grid-column: 1 / 4; }
+  .shot img { width: 820px; height: auto; display: block; }
+  .ttable th, .ttable td { text-align: left; white-space: normal; vertical-align: top; }
+  .ttable td:first-child, .ttable th:first-child { padding-left: 12px; }
+  .ttable td:first-child { font-weight: 700; white-space: nowrap; }
+  .ttable td:nth-child(3) { white-space: nowrap; }
+  .ttable .hl-row { outline: 2.5px solid var(--amber); outline-offset: -2px; }
+  .split { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; }
+  .split .v { font-weight: 850; font-size: 30px; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>For VPBank</h1>
+    <p class="claim">REVIA wins merchants for the bank: it shows what each channel really costs and names VPBank only where its published fees support it.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel">
+      <h2><span class="n">01</span>One order, two ways</h2>
+      <p>Fee on one order of VND 436,000, in VND.</p>
+      <svg id="fee" class="chart"></svg>
+      <p>COD money waits seven business days or more; two COD orders are overdue, <strong>VND 1,161,970</strong>.</p>
+      <p class="src push">Business MCH-018. Proposal §10; carrier fee from the sandbox contract</p>
+    </article>
+
+    <article class="panel p2">
+      <h2><span class="n">02</span>An honest comparison, with VPBank's published fees</h2>
+      <table class="ttable">
+        <colgroup><col style="width:230px"><col style="width:300px"><col style="width:200px"><col></colgroup>
+        <thead><tr><th>Used now</th><th>Closest VPBank service</th><th>VPBank fee</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>VietQR</td><td>MerchantQR, VietQR Pay</td><td>0.3%</td><td>Not cheaper than today's 0% (sandbox)</td></tr>
+          <tr><td>Cards online</td><td>EcomPay</td><td>0.7% + VND 1,500</td><td>Cheaper above about VND 142,000 an order if domestic debit (assumed)</td></tr>
+          <tr class="hl-row"><td class="amber-t">Cash on delivery</td><td>MerchantQR at delivery</td><td class="amber-t">0.3%</td><td>Far cheaper where buyers pay by QR</td></tr>
+        </tbody>
+      </table>
+      <p class="src push">VPBank fee schedule of 1 August 2026, excl. VAT (BRD M21, M22); 3 of 20 terms assumed, never raising its rank</p>
+    </article>
+
+    <article class="panel wide">
+      <figure class="shot" style="margin:0">
+        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Channel advice, MCH-018</span></div><img src="../images/channel-advice.png" alt="Channel advice: one verdict per channel, the rule behind it and the VPBank block beside it"></div>
+      </figure>
+      <div class="txt">
+        <h2><span class="n">03</span>Over 40 merchants</h2>
+        <div class="split">
+          <span class="v">99</span><span>channel verdicts: keep 66, change 20, add 11, drop 2</span>
+          <span class="v amber-t">295</span><span>VPBank blocks: 2 cheaper, 45 dearer, 248 not ranked</span>
+        </div>
+        <p class="src push">Proposal §10; dataset observation</p>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">04</span>What banks offer now</h2>
+      <ul class="facts">
+        <li>OCB and VPBank's Shop Thịnh Vượng Pro reconcile own-account money.</li>
+        <li>MB courts multi-channel sellers: over 1.5 million, by its own claim.</li>
+      </ul>
+      <p class="lead">REVIA adds the other channels' money and the reason for each difference.</p>
+      <p class="src push">Detailed BRD §1.8 (inference), M46, M50, M56</p>
+    </article>
+
+    <div class="banner"><div>Move what can move from cash on delivery to QR: cheaper for the merchant, and money the bank can see.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">08 / 10</span></footer>
+</section>
+<script>
+  drawHBars('#fee', {
+    width: 508, labelW: 220, valueW: 90, rowH: 44, barH: 24, max: 18000,
+    rows: [
+      { label: 'Cash on delivery', value: 17540, text: '17,540', tone: 'ctx' },
+      { label: 'VPBank VietQR Pay', value: 1308, text: '1,308', tone: 'hl' },
+    ],
+  });
+</script>
+</body>
+</html>
