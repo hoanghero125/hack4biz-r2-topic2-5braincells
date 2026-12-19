@@ -101,6 +101,9 @@ export async function followNavEntry(page: Page, entry: string | RegExp) {
     .getByRole('navigation', { name: dict.vi.shell.navigationLabel })
     .getByRole('link', { name: entry })
     .click()
+  // The content area cross-fades: until the swap the screen that is leaving is still in `main`. Its title
+  // is the one of the entry, and it changes in the same swap as the screen.
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 }), 'the screen of the entry has replaced the previous one').toHaveText(entry)
 }
 
 /** The Overview of the merchant, in the language, once its first request has been answered. */

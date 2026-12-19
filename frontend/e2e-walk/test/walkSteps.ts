@@ -32,9 +32,39 @@ export async function closeOpenPanel(page: Page): Promise<void> {
   await expect(dialog, 'the panel is closed').toHaveCount(0)
 }
 
+/** The notice a block shows while its data is on the way (the sentence screen readers announce). */
+const LOADING = 'Đang tải…'
+
+/**
+ * Waits until the screen in the main area is settled: no block of it is still loading. A screen that has only
+ * its skeleton shows no rows yet, and one that shows rows from memory may still be refreshing them.
+ */
+export async function expectLoaded(page: Page): Promise<void> {
+  await expect(page.getByRole('main').getByText(LOADING), 'no block of the screen is still loading').toHaveCount(0)
+}
+
+/**
+ * Follows a side bar entry and returns when the screen of that entry is the only one in the main area. The
+ * content area cross-fades from one screen to the next, and until the swap the screen that is leaving is still
+ * there with its rows and its text. The title of the screen is the mark: it sits in the same swap as the screen
+ * itself, so the title of the entry (the name of an entry is the name of its screen) means the old one is gone.
+ */
 export async function goTo(page: Page, entry: string): Promise<void> {
   await closeOpenPanel(page)
   await page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${entry}`) }).click()
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 }), `the screen "${entry}" has replaced the previous one`).toHaveText(new RegExp(`^${entry}`))
+  await expectLoaded(page)
+}
+
+/**
+ * Presses "Trang sau" on a paged list and returns when the next page is on show: its first row differs from the
+ * one before and its data has arrived. Reading the text before that would read the page that is being left.
+ */
+export async function goToNextListPage(page: Page): Promise<void> {
+  const first = await page.getByRole('main').getByRole('row').nth(1).innerText()
+  await page.getByRole('button', { name: 'Trang sau' }).click()
+  await expect.poll(async () => page.getByRole('main').getByRole('row').nth(1).innerText(), { message: 'the next page of the list is on show' }).not.toBe(first)
+  await expectLoaded(page)
 }
 
 export const mainText = async (page: Page): Promise<string> => norm(await page.getByRole('main').innerText())
@@ -58,7 +88,12 @@ export async function openFromOverview(page: Page, orderId: string, verb: string
 export async function openFromWork(page: Page, orderId: string, tabName?: string): Promise<void> {
   await goTo(page, 'Việc cần làm')
   await expect(page.getByRole('main').getByRole('tab', { name: 'Tất cả' })).toBeVisible()
-  if (tabName) await page.getByRole('main').getByRole('tab', { name: tabName }).click()
+  if (tabName) {
+    const chosen = page.getByRole('main').getByRole('tab', { name: tabName })
+    await chosen.click()
+    await expect(chosen).toHaveAttribute('aria-selected', 'true')
+    await expectLoaded(page)
+  }
   for (let i = 0; i < 20; i += 1) {
     await expect(page.getByRole('main').getByRole('row').nth(1)).toBeVisible()
     const row = rowWith(page, orderId)
@@ -69,9 +104,7 @@ export async function openFromWork(page: Page, orderId: string, tabName?: string
     }
     const next = page.getByRole('button', { name: 'Trang sau' })
     if ((await next.count()) === 0 || (await next.isDisabled())) break
-    const first = await page.getByRole('main').getByRole('row').nth(1).innerText()
-    await next.click()
-    await expect.poll(async () => page.getByRole('main').getByRole('row').nth(1).innerText()).not.toBe(first)
+    await goToNextListPage(page)
   }
   throw new Error(`${orderId} is not on the work list`)
 }
@@ -135,6 +168,7 @@ export async function approveFromProposals(page: Page, orderId: string): Promise
   const dialog = page.getByRole('dialog').last()
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: /^(Xác nhận|Duyệt)/ }).click()
+  await expectLoaded(page)
   await expect(rowWith(page, orderId)).toHaveCount(0)
 }
 

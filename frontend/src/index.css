@@ -135,6 +135,9 @@
 }
 
 /* Text size: everything sized in rem follows the root size. Default is 16 px. */
+/* The two larger text sizes, for rules that apply only there. */
+@custom-variant big-text (html[data-text-size='large'] &, html[data-text-size='xlarge'] &);
+
 html[data-text-size='small'] {
   font-size: 87.5%;
 }
