@@ -172,7 +172,6 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[18px] pt-1 xl:order-1">
           <Tabs
-            variant="line"
             label={c.tabsLabel}
             prefix={PREFIX}
             value={tab}

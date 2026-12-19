@@ -8,15 +8,11 @@ export interface TabItem {
 export const tabId = (prefix: string, id: string): string => `${prefix}-tab-${id}`
 export const panelId = (prefix: string): string => `${prefix}-panel`
 
-const pill = {
-  list: 'flex flex-wrap gap-1',
-  tab: 'h-7 rounded-control border px-3 text-[13px] transition-colors duration-150',
-  on: 'border-accent-edge bg-accent-soft font-semibold text-brand',
-  off: 'border-transparent font-medium text-muted hover:bg-tint',
-}
-const line = {
+// One style for every set of tabs: an underline under the chosen one. The label is laid out in its bold
+// width from the start (an invisible copy in `before`), so choosing a tab never moves the ones beside it.
+const style = {
   list: 'flex gap-5 overflow-x-auto border-b border-rule',
-  tab: '-mb-px h-10 shrink-0 whitespace-nowrap border-b-2 text-sm transition-colors duration-150',
+  tab: "-mb-px flex h-10 shrink-0 flex-col items-center justify-center whitespace-nowrap border-b-2 text-sm transition-colors duration-150 before:invisible before:h-0 before:overflow-hidden before:font-semibold before:content-[attr(data-label)]",
   on: 'border-accent font-semibold text-text',
   off: 'border-transparent font-medium text-muted hover:text-text',
 }
@@ -29,19 +25,16 @@ export function Tabs({
   items,
   value,
   onChange,
-  variant = 'pill',
   label,
   prefix,
 }: {
   items: TabItem[]
   value: string
   onChange: (id: string) => void
-  variant?: 'pill' | 'line'
   label: string
   prefix: string
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const style = variant === 'pill' ? pill : line
 
   function move(e: KeyboardEvent, index: number) {
     const last = items.length - 1
@@ -73,6 +66,7 @@ export function Tabs({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => move(e, index)}
+            data-label={item.label}
             className={`${style.tab} ${selected ? style.on : style.off}`}
           >
             {item.label}

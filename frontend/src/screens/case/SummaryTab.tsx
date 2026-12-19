@@ -184,7 +184,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
       {(!related || hasDeductions) && (
         <section>
           <SectionTitle>{related ? c.summary.deductionsTitle : c.summary.statementTitle}</SectionTitle>
-          <div className={`mt-2 grid gap-x-8 gap-y-4 ${related ? '' : 'md:grid-cols-2'}`}>
+          <div className={`mt-2 grid items-start gap-x-8 gap-y-4 ${related ? '' : 'md:grid-cols-2'}`}>
             {!related && (
               <table className="w-full border-collapse text-left">
                 <Head first={c.summary.statementColumns.line} />

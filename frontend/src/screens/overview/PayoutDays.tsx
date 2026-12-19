@@ -62,7 +62,7 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
       const pressed = days.find((d) => d.date === chosen) ?? days.find((d) => d.date === cutoffDate) ?? days[0]!
       body = (
         <>
-          <div role="group" aria-label={c.daysLabel} className="mb-1 flex flex-wrap items-start gap-2">
+          <div role="group" aria-label={c.daysLabel} className="mb-1 flex flex-wrap items-stretch gap-2">
             {days.map((day) => (
               <button
                 key={day.date}
