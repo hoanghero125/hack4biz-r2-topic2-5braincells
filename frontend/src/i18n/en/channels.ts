@@ -12,6 +12,7 @@ export const channels: typeof vi = {
     columns: {
       orders: 'Orders',
       due: 'Orders due',
+      dueOf: '{n} due',
       money: 'Money right',
       full: 'Fully matched',
       effectiveFee: 'Fee taken',

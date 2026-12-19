@@ -22,6 +22,7 @@ export const channels = {
     columns: {
       orders: 'Số đơn',
       due: 'Đơn đến hạn',
+      dueOf: '{n} đến hạn',
       money: 'Tiền về đúng',
       full: 'Khớp đầy đủ',
       effectiveFee: 'Phí thực tế',

@@ -10,11 +10,14 @@ export function TableScroll({
   children,
   ref,
   plain = false,
+  shadow = false,
 }: {
   label: string
   children: ReactNode
   ref?: Ref<HTMLDivElement>
   plain?: boolean
+  /** Soft edges that show on which side more of the table lies out of view. */
+  shadow?: boolean
 }) {
   return (
     // The scroll area takes a Tab stop so it can be scrolled with the keyboard.
@@ -23,7 +26,7 @@ export function TableScroll({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className={`relative min-w-0 overflow-auto bg-sheet ${plain ? '' : 'min-h-0 flex-1 rounded-card border border-rule'}`}
+      className={`relative min-w-0 overflow-auto ${shadow ? 'scroll-shadow' : 'bg-sheet'} ${plain ? '' : 'min-h-0 flex-1 rounded-card border border-rule'}`}
     >
       {children}
     </div>
