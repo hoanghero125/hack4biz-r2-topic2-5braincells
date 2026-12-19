@@ -174,14 +174,14 @@ describe('focus', () => {
     await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
   })
 
-  it('goes to the chooser heading after signing out', async () => {
+  it('goes to the search box of the chooser after signing out', async () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
     await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
-    const heading = await screen.findByRole('heading', { name: t.signIn.title })
-    // The heading is focused by a mount effect, which React may run after the commit that put the
-    // heading on the page; on a busy machine the lookup can resolve in between. Wait for the focus.
-    await waitFor(() => expect(heading).toHaveFocus())
+    await screen.findByRole('heading', { name: t.signIn.title })
+    // The search box takes the focus once the list of accounts is there; wait for it.
+    const search = await screen.findByRole('searchbox')
+    await waitFor(() => expect(search).toHaveFocus())
   })
 
   it('goes to the table when the panel closes and its row is no longer on the page', async () => {
@@ -210,6 +210,8 @@ describe('focus', () => {
   it('moves to the main area from the skip link on the sign-in screen too', async () => {
     const h = await setup({ path: '/sign-in' })
     await screen.findByRole('heading', { name: t.signIn.title })
+    // The search box takes the focus once the accounts have loaded; only then move away from it.
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus())
     ;(document.activeElement as HTMLElement).blur()
     await h.user.tab()
     expect(screen.getByRole('link', { name: t.shell.skipToContent })).toHaveFocus()

@@ -10,5 +10,12 @@ export const signIn: typeof vi = {
   signingIn: 'Signing in…',
   noUsers: 'There are no demo users yet.',
   loadingUsers: 'Loading demo users…',
+  searchLabel: 'Find an account',
+  searchPlaceholder: 'Business, account name or role',
+  business: 'Business {id}',
+  bankGroup: 'Bank staff',
+  noMatch: 'No account matches "{query}".',
+  matches: '{n} accounts',
+  matchesOne: '{n} account',
   noMerchant: 'This user has no business assigned.',
 }

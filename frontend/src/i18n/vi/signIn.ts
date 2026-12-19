@@ -8,5 +8,12 @@ export const signIn = {
   signingIn: 'Đang đăng nhập…',
   noUsers: 'Chưa có người dùng mẫu nào.',
   loadingUsers: 'Đang tải danh sách người dùng…',
+  searchLabel: 'Tìm tài khoản',
+  searchPlaceholder: 'Doanh nghiệp, tên tài khoản hoặc vai trò',
+  business: 'Doanh nghiệp {id}',
+  bankGroup: 'Nhân viên ngân hàng',
+  noMatch: 'Không có tài khoản nào khớp "{query}".',
+  matches: '{n} tài khoản',
+  matchesOne: '{n} tài khoản',
   noMerchant: 'Người dùng này chưa được gán doanh nghiệp nào.',
 }
