@@ -210,6 +210,14 @@ describe('the script that runs before the first paint', () => {
     }
   })
 
+  it('paints the page in the dark page colour of the stylesheet, so the first frame is not white', () => {
+    const rule = /html\[data-theme='dark'\]\s*\{[^}]*background:\s*(#[0-9a-f]{6})/i.exec(page)
+    const css = readFileSync(resolve(__dirname, 'index.css'), 'utf8')
+    const dark = /\[data-theme='dark'\][\s\S]*?--color-page:\s*(#[0-9a-f]{6})/i.exec(css)
+    expect(rule?.[1]).toBeDefined()
+    expect(rule![1]!.toLowerCase()).toBe(dark![1]!.toLowerCase())
+  })
+
   it('is small', () => {
     expect(script.length).toBeLessThan(1500)
   })

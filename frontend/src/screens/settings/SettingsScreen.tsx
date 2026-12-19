@@ -85,8 +85,8 @@ export function SettingsScreen() {
               </div>
             }
           />
-          <div className="flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-8">
-            <div className="md:max-w-xs">
+          <div className="flex flex-col items-start gap-3 py-4 xl:flex-row xl:items-center xl:justify-between xl:gap-8">
+            <div className="min-w-0">
               <p className="m-0 text-sm font-semibold leading-5">{s.reset.label}</p>
               <p id="settings-reset-help" className="m-0 mt-0.5 text-[0.8125rem] leading-[1.125rem] text-muted">
                 {s.reset.help}
