@@ -12,6 +12,7 @@ import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { useSession } from '../session'
+import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
 import { StatusBadge } from './orderParts'
 
@@ -162,15 +163,10 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           {filtersActive && <Button onClick={resetFilters}>{o.filters.reset}</Button>}
         </fieldset>
 
-        {loaded === null && (
-          <p role="status" className="text-muted">
-            {o.states.loading}
-          </p>
-        )}
-        {refreshing && loaded && 'code' in loaded && (
-          <p role="status" className="text-muted">
-            {o.states.loading}
-          </p>
+        {(loaded === null || (refreshing && 'code' in loaded)) && (
+          <div className="rounded-card border border-rule bg-sheet p-1">
+            <Loading shape="table" columns={6} rows={8} label={o.states.loading} />
+          </div>
         )}
         {showError && (
           <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control bg-danger-bg px-3 py-2 text-danger">

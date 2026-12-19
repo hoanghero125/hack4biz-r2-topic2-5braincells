@@ -106,7 +106,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
 
   const sticky = 'sticky left-0 z-[1] bg-sheet group-hover:bg-tint'
   let body
-  if (state.status === 'loading') body = <Loading />
+  if (state.status === 'loading') body = <Loading shape="table" columns={8} rows={3} />
   else if (state.status === 'error') body = <Failed message={m.error} code={state.code} onRetry={retry} />
   else if (state.data.rows.length === 0) body = <p className="m-0 py-3 text-muted">{m.empty}</p>
   else {

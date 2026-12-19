@@ -51,7 +51,7 @@ export function WatchingScreen() {
   const { state, retry } = useLoad(load)
 
   let body
-  if (state.status === 'loading') body = <Loading />
+  if (state.status === 'loading') body = <Loading shape="table" columns={5} rows={5} />
   else if (state.status === 'error') body = <Failed message={w.error} code={state.code} onRetry={retry} />
   else if (state.data.length === 0) body = <p className="m-0 py-3 text-muted">{w.empty}</p>
   else {

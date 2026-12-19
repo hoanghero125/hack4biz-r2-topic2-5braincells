@@ -102,7 +102,7 @@ export function ProposalsScreen() {
   }
 
   let body
-  if (loaded.status === 'loading') body = <Loading />
+  if (loaded.status === 'loading') body = <Loading shape="table" columns={6} rows={5} />
   else if (loaded.status === 'error') body = <Failed message={p.error} code={loaded.code} onRetry={retry} />
   else if (loaded.data.proposals.length === 0) body = <p className="m-0 py-3 text-muted">{everyone ? p.emptyAll : p.emptyMine}</p>
   else {

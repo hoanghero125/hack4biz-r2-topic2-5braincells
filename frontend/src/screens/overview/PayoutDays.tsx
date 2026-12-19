@@ -50,7 +50,7 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
   const { state, retry } = useLoad(load)
 
   let body
-  if (state.status === 'loading') body = <Loading />
+  if (state.status === 'loading') body = <Loading shape="tiles" />
   else if (state.status === 'error') body = <Failed message={c.error} code={state.code} onRetry={retry} />
   else {
     const days = daysOf(state.data)

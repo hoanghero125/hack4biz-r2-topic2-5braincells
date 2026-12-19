@@ -1,6 +1,7 @@
 import type { ExposureBreakdown, MerchantOverview } from '../../api/types'
 import { Button } from '../../components/Button'
 import { SummaryCard } from '../../components/Card'
+import { Bar } from '../../components/Skeleton'
 import { Money, labelledParts } from '../../components/Money'
 import { useT } from '../../i18n'
 import type { Loaded } from './useLoad'
@@ -55,7 +56,7 @@ export function Cards({
       {keys.map((key) => {
         const card = { ...cards[key], title: titles[key] ?? cards[key].title }
         if (overview.status === 'loading') {
-          return <SummaryCard key={key} title={card.title} value={<span aria-hidden="true" className="block h-7 w-32 rounded-control bg-tint" />} sub={sub[key]} />
+          return <SummaryCard key={key} title={card.title} value={<Bar className="h-7 w-32" />} sub={sub[key]} />
         }
         if (overview.status === 'error') {
           return (

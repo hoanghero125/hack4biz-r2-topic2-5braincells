@@ -220,7 +220,7 @@ export function CaseScreen() {
   }, [client, merchantId, orderId])
   const { state, retry } = useLoad(load)
 
-  if (state.status === 'loading') return <Loading />
+  if (state.status === 'loading') return <Loading shape="case" />
   if (state.status === 'error') {
     if (state.code === 'NOT_FOUND')
       return (

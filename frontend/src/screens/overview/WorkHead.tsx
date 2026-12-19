@@ -48,7 +48,7 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
     const failed = findings.state.status === 'error' ? findings.state : references.state.status === 'error' ? references.state : null
     body = <Failed message={w.error} code={failed?.code} onRetry={retry} />
   } else if (findings.state.status === 'loading' || references.state.status === 'loading') {
-    body = <Loading />
+    body = <Loading shape="table" columns={5} rows={4} />
   } else {
     const [awaiting, proposed] = findings.state.data
     const total = awaiting.pagination.totalItems + proposed.pagination.totalItems

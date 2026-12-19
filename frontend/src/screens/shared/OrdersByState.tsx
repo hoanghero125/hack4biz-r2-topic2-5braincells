@@ -58,7 +58,7 @@ export function OrdersByState({ overview, retry, needsActionNote }: { overview: 
   const s = t.overview.state
 
   let body
-  if (overview.status === 'loading') body = <Loading />
+  if (overview.status === 'loading') body = <Loading shape="donut" />
   else if (overview.status === 'error') body = <Failed message={s.error} code={overview.code} onRetry={retry} />
   else {
     const { piles } = overview.data

@@ -34,7 +34,7 @@ export function HistoryTab({ data }: { data: CaseData }) {
   }, [client, merchantId, key])
   const { state, retry } = useLoad(load)
 
-  if (state.status === 'loading') return <Loading />
+  if (state.status === 'loading') return <Loading shape="table" columns={4} rows={4} />
   if (state.status === 'error') return <Failed message={t.caseFile.error} code={state.code} onRetry={retry} />
   if (state.data.length === 0) return <p className="m-0 text-muted">{c.empty}</p>
 

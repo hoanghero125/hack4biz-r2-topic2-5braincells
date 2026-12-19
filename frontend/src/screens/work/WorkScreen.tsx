@@ -107,7 +107,7 @@ export function WorkScreen() {
       />
     )
   } else if (list.state.status === 'loading' || references.state.status === 'loading') {
-    body = <Loading />
+    body = <Loading shape="table" columns={5} rows={6} />
   } else {
     const { rows, total } = list.state.data
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
