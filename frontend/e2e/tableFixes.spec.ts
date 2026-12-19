@@ -382,9 +382,8 @@ for (const width of [1024, 1280, 1440]) {
           heads.forEach((h, i) => {
             expect(h.height, `${h.label} is under 40 px`).toBeLessThan(40)
             expect(Math.abs(h.height - ORDERS_HEADER), `${h.label} is as tall as the Orders header (36 px, UI AC-5)`).toBeLessThanOrEqual(1)
-            // up to three words stay on one line; a longer label breaks once and still fits the band
-            const oneLine = h.label.split(' ').length <= 3
-            expect(h.lines, `${h.label} is on ${oneLine ? 'one line' : 'at most two lines'}`).toBeLessThanOrEqual(oneLine ? 1 : 2)
+            // a label breaks at most once: two lines fit the 36 px band
+            expect(h.lines, `${h.label} is on at most two lines`).toBeLessThanOrEqual(2)
             expect(h.offCentre, `${h.label} is vertically centred`).toBeLessThanOrEqual(2)
             if (i > 0) expect(h.align, `${h.label} is right-aligned`).toBe('right')
           })

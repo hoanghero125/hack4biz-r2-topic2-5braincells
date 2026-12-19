@@ -50,11 +50,6 @@ function RateCell({ rate }: { rate: Rate }) {
   )
 }
 
-/** A column label: up to three words stay on one line (from `sm`); a longer one breaks once, into two even lines, so it fits the 36 px band. */
-function HeadLabel({ children }: { children: string }) {
-  return <span className={children.split(' ').length <= 3 ? 'sm:whitespace-nowrap' : 'inline-block min-w-[5.5rem] text-balance'}>{children}</span>
-}
-
 function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky: string }) {
   const { t, lang } = useT()
   const dash = t.common.emptyValue
@@ -120,20 +115,20 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className="w-full border-collapse text-[13px] [&_td]:px-1.5 [&_th]:px-1.5 [&_th]:align-middle [&_th]:leading-4">
+        <table className="w-full border-collapse text-[13px] [&_td]:px-1 [&_th]:px-1 [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4.25rem] [&_th]:leading-4">
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>
-              <Th align="right"><HeadLabel>{c.owed}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.held}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.money}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.full}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.effectiveFee}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.onTime}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.medianDays}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.contractFee}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.deduction}</HeadLabel></Th>
-              <Th align="right"><HeadLabel>{c.orders}</HeadLabel></Th>
+              <Th align="right">{c.owed}</Th>
+              <Th align="right">{c.held}</Th>
+              <Th align="right">{c.money}</Th>
+              <Th align="right">{c.full}</Th>
+              <Th align="right">{c.effectiveFee}</Th>
+              <Th align="right">{c.onTime}</Th>
+              <Th align="right">{c.medianDays}</Th>
+              <Th align="right">{c.contractFee}</Th>
+              <Th align="right">{c.deduction}</Th>
+              <Th align="right">{c.orders}</Th>
             </tr>
           </thead>
           <tbody>
