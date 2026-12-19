@@ -13,46 +13,49 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
   const { t } = useT()
   const p = t.channels.advice.providers
   return (
-    <TableScroll plain label={p.title}>
-      <table className="w-full min-w-[420px] border-collapse text-sm">
-        <thead>
-          <tr>
-            <Th>{p.columns.provider}</Th>
-            <Th align="right">{p.columns.settled}</Th>
-            <Th align="right">{p.columns.exceptions}</Th>
-            <Th align="right">{p.columns.owed}</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {providers.map((provider) => (
-            <tr key={provider.provider}>
-              <Td className="whitespace-nowrap">
-                <span className="font-semibold">{provider.provider}</span>
-                {provider.providerLowVolume && (
-                  <span className="ml-2">
-                    <Badge tone="neutral" title={t.channels.measures.lowVolumeHint}>
-                      {t.channels.measures.lowVolume}
-                    </Badge>
-                  </span>
-                )}
-                {provider.counterpartyRisk && (
-                  <span className="ml-2">
-                    <Badge tone="neutral" title={p.counterpartyRiskHint}>
-                      {p.counterpartyRisk}
-                    </Badge>
-                  </span>
-                )}
-              </Td>
-              <Td num>{provider.providerSettledOrders}</Td>
-              <Td num>{provider.attributableExceptions}</Td>
-              <Td num className="whitespace-nowrap">
-                <Money vnd={provider.attributableOwedVnd} />
-              </Td>
+    <>
+      <p className="m-0 mb-1.5 text-[13px] text-muted">{p.owedNote}</p>
+      <TableScroll plain label={p.title}>
+        <table className="w-full min-w-[420px] border-collapse text-sm">
+          <thead>
+            <tr>
+              <Th>{p.columns.provider}</Th>
+              <Th align="right">{p.columns.settled}</Th>
+              <Th align="right">{p.columns.exceptions}</Th>
+              <Th align="right">{p.columns.owed}</Th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </TableScroll>
+          </thead>
+          <tbody>
+            {providers.map((provider) => (
+              <tr key={provider.provider}>
+                <Td className="whitespace-nowrap">
+                  <span className="font-semibold">{provider.provider}</span>
+                  {provider.providerLowVolume && (
+                    <span className="ml-2">
+                      <Badge tone="neutral" title={t.channels.measures.lowVolumeHint}>
+                        {t.channels.measures.lowVolume}
+                      </Badge>
+                    </span>
+                  )}
+                  {provider.counterpartyRisk && (
+                    <span className="ml-2">
+                      <Badge tone="neutral" title={p.counterpartyRiskHint}>
+                        {p.counterpartyRisk}
+                      </Badge>
+                    </span>
+                  )}
+                </Td>
+                <Td num>{provider.providerSettledOrders}</Td>
+                <Td num>{provider.attributableExceptions}</Td>
+                <Td num className="whitespace-nowrap">
+                  <Money vnd={provider.attributableOwedVnd} />
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
+    </>
   )
 }
 

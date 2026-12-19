@@ -80,7 +80,8 @@ export const channels = {
     evidenceHead: { figure: 'Chỉ số', value: 'Giá trị', source: 'Nguồn' },
     providers: {
       title: 'Nhà cung cấp trên kênh',
-      columns: { provider: 'Nhà cung cấp', settled: 'Đơn đã quyết toán', exceptions: 'Sai lệch do nhà cung cấp', owed: 'Còn thiếu' },
+      columns: { provider: 'Nhà cung cấp', settled: 'Đơn đã quyết toán', exceptions: 'Sai lệch do nhà cung cấp', owed: 'Còn thiếu do nhà cung cấp' },
+      owedNote: 'Chỉ tính số còn thiếu mà chính nhà cung cấp này gây ra. Tổng còn thiếu của cả kênh nằm ở tab Số liệu.',
       counterpartyRisk: 'Rủi ro đối tác',
       counterpartyRiskHint: 'Tiền nằm ở bên không phải tổ chức trung gian thanh toán được cấp phép.',
     },

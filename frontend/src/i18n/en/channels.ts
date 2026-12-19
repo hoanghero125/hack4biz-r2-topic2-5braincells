@@ -70,7 +70,8 @@ export const channels: typeof vi = {
     evidenceHead: { figure: 'Figure', value: 'Value', source: 'Source' },
     providers: {
       title: 'Providers on the channel',
-      columns: { provider: 'Provider', settled: 'Settled orders', exceptions: 'Exceptions by the provider', owed: 'Owed to you' },
+      columns: { provider: 'Provider', settled: 'Settled orders', exceptions: 'Exceptions by the provider', owed: 'Owed, caused by the provider' },
+      owedNote: 'Counts only the owed money this provider itself caused. The total owed on the whole channel is in the Measures tab.',
       counterpartyRisk: 'Counterparty risk',
       counterpartyRiskHint: 'The money sits with a party that is not a licensed payment intermediary.',
     },
