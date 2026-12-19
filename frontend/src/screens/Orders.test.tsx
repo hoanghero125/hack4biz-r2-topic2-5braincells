@@ -1,7 +1,7 @@
 // The Orders table as a reader scans it: status first, exposure by size, one cell for how it was sold and paid,
 // no column that repeats a label or a reason (invented data only).
-import { within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { MERCHANT_A, OWNER, dict, headers, makeOrder, makeWorld, openApp, ordersTable, rowOf } from '../acceptance/test/contractApi'
 
 const ORDERS = `/merchants/${MERCHANT_A}/orders`
@@ -81,5 +81,50 @@ describe('Orders table', () => {
     const label = t.orders.labels
     expect(cell(table, labelled, c.exposure).textContent).toContain(label.REPORTING_CONVENTION.label)
     expect(cell(table, labelledBlank, c.status).textContent).toContain(label.ASSUMED_CARD_RAIL.label)
+  })
+})
+
+describe('Orders on a phone', () => {
+  const narrow = (query: string) => ({
+    matches: query.includes('max-width'),
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })
+
+  it('shows one card per order with the id and status, the exposure with its label, and the expected date', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [labelled, matched]
+      await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      expect(screen.queryByRole('table')).toBeNull()
+      const items = within(list).getAllByRole('listitem')
+      expect(items).toHaveLength(2)
+      const card = items.find((li) => li.textContent?.includes(labelled.orderId))!
+      expect(within(card).getByRole('link', { name: labelled.orderId })).toBeVisible()
+      expect(card.textContent).toContain('12.000')
+      expect(card.textContent).toContain(t.orders.labels.REPORTING_CONVENTION.label)
+      expect(card.textContent).toContain(t.orders.table.columns.expectedPayoutDate)
+      const quiet = items.find((li) => li.textContent?.includes(matched.orderId))!
+      expect(quiet.textContent).not.toMatch(/0 ₫/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('opens the detail of an order from its card, as the table does', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [labelled]
+      const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      await app.user.click(within(list).getByRole('button', { name: new RegExp(labelled.orderId) }))
+      expect(await screen.findAllByText(t.orders.detail.feeBreakdown, { exact: false })).not.toHaveLength(0)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

@@ -165,3 +165,47 @@ test.describe('Advice figures keep their meaning for a screen reader when they s
     expect(count('columnheader')).toBeGreaterThan(0)
   })
 })
+
+// ---- Orders on a phone: one card per order --------------------------------------------------------------
+
+for (const lang of LANGS) {
+  test.describe(`Orders at 390 ${lang}`, () => {
+    test.use({ viewport: { width: 390, height: 844 } })
+
+    test('one card per order, whole figures, the detail opens from the card', async ({ page }) => {
+      await signInMerchant(page)
+      await followNavEntry(page, /^Đơn hàng/)
+      if (lang === 'en') await switchLanguage(page, 'en')
+      const o = dict[lang].orders
+      const list = page.getByRole('list', { name: o.table.caption })
+      await expect(list.getByRole('listitem').first()).toBeVisible()
+      expect(await pageOverflow(page), 'the page does not scroll sideways').toBeLessThanOrEqual(0)
+      const problems = await list.evaluate((ul) => {
+        const out: string[] = []
+        const view = window.innerWidth
+        for (const li of ul.children) {
+          const box = li.getBoundingClientRect()
+          for (const el of li.querySelectorAll('*')) {
+            const r = el.getBoundingClientRect()
+            if (r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1 || r.right > view)) out.push(`cut: ${el.textContent}`)
+          }
+          for (const money of li.querySelectorAll('span.tnum')) {
+            const text = (money.textContent ?? '').trim()
+            if (/₫/.test(text) && !/^\d{1,3}(\.\d{3})* ₫$/.test(text)) out.push(`money not whole: ${text}`)
+          }
+        }
+        return out
+      })
+      expect(problems).toEqual([])
+      // a card with a label shows it next to its figure
+      const withLabel = list.getByRole('listitem').filter({ hasText: o.labels.ASSUMED_CARD_RAIL.label }).first()
+      await expect(withLabel).toBeVisible()
+      await expect(withLabel).toContainText(o.table.columns.exposure)
+      // the order id is a link and the detail opens from its own button
+      const first = list.getByRole('listitem').first()
+      await expect(first.getByRole('link')).toBeVisible()
+      await first.getByRole('button').click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+    })
+  })
+}
