@@ -75,14 +75,27 @@ async function shot(page: Page, name: string): Promise<void> {
 
 const main = (page: Page) => page.getByRole('main')
 
-async function english(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Switch to English' }).click()
-  await expect(page.getByRole('button', { name: 'Switch to English' })).toHaveAttribute('aria-current', 'true')
+/** Sets the language: with the chooser's own switch before sign-in, in the Settings dialog once signed in. */
+async function setLanguage(page: Page, to: 'en' | 'vi'): Promise<void> {
+  if ((await page.locator('html').getAttribute('lang')) === to) return
+  const switchName = to === 'en' ? 'Switch to English' : 'Chuyển sang tiếng Việt'
+  const chooserSwitch = page.getByRole('button', { name: switchName })
+  if ((await chooserSwitch.count()) > 0) {
+    await chooserSwitch.click()
+    await expect(page.getByRole('button', { name: switchName })).toHaveAttribute('aria-current', 'true')
+    return
+  }
+  const from = to === 'en' ? { gear: 'Cài đặt', language: 'Ngôn ngữ', close: 'Close settings' } : { gear: 'Settings', language: 'Language', close: 'Đóng cài đặt' }
+  await page.getByRole('button', { name: from.gear }).click()
+  const dialog = page.locator('dialog[open]')
+  await dialog.getByRole('tab', { name: from.language }).click()
+  await dialog.getByRole('radio', { name: to === 'en' ? 'English' : 'Tiếng Việt' }).check({ force: true })
+  await dialog.getByRole('button', { name: from.close }).click()
+  await expect(dialog).toHaveCount(0)
 }
 
-async function vietnamese(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Chuyển sang tiếng Việt' }).click()
-}
+const english = (page: Page) => setLanguage(page, 'en')
+const vietnamese = (page: Page) => setLanguage(page, 'vi')
 
 /** The chooser, switched to English, then signed in as the named invented user. */
 async function signIn(page: Page, displayName: string): Promise<void> {
