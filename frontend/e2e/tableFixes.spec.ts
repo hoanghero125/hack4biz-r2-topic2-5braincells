@@ -246,6 +246,10 @@ for (const width of WIDTHS) {
         const list = page.getByRole('list', { name: s.tableLabel })
         await expect(list.getByRole('listitem')).toHaveCount(2)
         expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+        // a decided purpose says, to the eye as well, who set it
+        const setBy = list.getByText(`${s.columns.setBy}:`)
+        expect(await setBy.count(), 'a decided purpose').toBeGreaterThan(0)
+        for (const label of await setBy.all()) expect((await label.boundingBox())!.width, 'the label can be seen').toBeGreaterThan(8)
         for (const card of await list.getByRole('listitem').all()) {
           await card.scrollIntoViewIfNeeded()
           const box = (await card.boundingBox())!

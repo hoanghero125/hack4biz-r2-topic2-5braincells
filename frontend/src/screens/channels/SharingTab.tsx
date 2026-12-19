@@ -96,7 +96,7 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
               {/* Who set it, as the API gives it (the signed-in person by their name), shown once a decision exists. */}
               {decided && (
                 <p className="m-0 text-xs text-muted">
-                  <span className="sr-only">{s.columns.setBy}: </span>
+                  <span>{s.columns.setBy}: </span>
                   {consent.userId === null ? t.common.emptyValue : consent.userId === user?.userId ? user.displayName : consent.userId}
                   {' · '}
                   <span className="tnum">{formatDateTime(consent.recordedAt!)}</span>
