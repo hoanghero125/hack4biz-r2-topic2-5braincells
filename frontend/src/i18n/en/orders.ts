@@ -112,6 +112,13 @@ export const orders: typeof vi = {
     channelPlaceholder: 'Channel code',
     providerPlaceholder: 'Provider code',
   },
+  sort: {
+    label: 'Sort by',
+    ascending: 'ascending',
+    descending: 'descending',
+    exposureDescending: 'Ordered by the amount owed, largest first. Money held for a customer and exceptions with an amount of zero follow.',
+    exposureAscending: 'Ordered by the difference from smallest to largest. Money held for a customer comes first, then orders with no difference, then the amount owed from smallest to largest.',
+  },
   paging: {
     label: 'Pagination',
     previous: 'Previous page',
@@ -127,6 +134,7 @@ export const orders: typeof vi = {
     summary: 'Summary',
     contractualNet: 'Contractual net',
     expectedPayoutDate: 'Expected payout date',
+    orderTime: 'Order date',
     graceEnds: 'Grace period ends',
     feeBreakdown: 'Deductions',
     processingFee: 'Payment processing fee',

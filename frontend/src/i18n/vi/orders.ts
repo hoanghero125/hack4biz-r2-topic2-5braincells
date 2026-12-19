@@ -112,6 +112,13 @@ export const orders = {
     channelPlaceholder: 'Mã kênh',
     providerPlaceholder: 'Mã nhà cung cấp',
   },
+  sort: {
+    label: 'Sắp xếp theo',
+    ascending: 'tăng dần',
+    descending: 'giảm dần',
+    exposureDescending: 'Xếp theo số còn thiếu, lớn nhất trước. Tiền giữ hộ khách và các ngoại lệ có số tiền bằng 0 xếp sau.',
+    exposureAscending: 'Xếp theo số chênh lệch từ nhỏ đến lớn. Tiền giữ hộ khách đứng đầu, rồi các đơn không chênh lệch, rồi số còn thiếu từ nhỏ đến lớn.',
+  },
   paging: {
     label: 'Phân trang',
     previous: 'Trang trước',
@@ -127,6 +134,7 @@ export const orders = {
     summary: 'Tóm tắt',
     contractualNet: 'Thực nhận theo hợp đồng',
     expectedPayoutDate: 'Ngày tiền về dự kiến',
+    orderTime: 'Ngày đặt hàng',
     graceEnds: 'Hết thời hạn ân hạn',
     feeBreakdown: 'Các khoản trừ',
     processingFee: 'Phí xử lý thanh toán',

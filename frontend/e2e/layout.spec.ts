@@ -163,7 +163,20 @@ for (const size of SIZES) {
           expect(await page.evaluate(findSmallTargets), 'small targets').toEqual([])
         })
 
-        // Below 560 px the orders are cards without an order date line, so the date column is checked where the table is.
+        // Below 560 px the orders are cards: each carries its order date on a labelled line.
+        if (surface === 'orders' && size.width === 390) {
+          test(`API AC-2 each card shows the order date as dd/MM/yyyy under its label`, async ({ page }) => {
+            await openSurface(page, surface, lang)
+            const cards = page.getByRole('list', { name: dict[lang].orders.table.caption }).getByRole('listitem')
+            const count = await cards.count()
+            expect(count).toBeGreaterThan(0)
+            for (let i = 0; i < count; i += 1) {
+              const line = cards.nth(i).locator('div', { hasText: new RegExp(`^${dict[lang].orders.table.columns.orderTime}`) }).last()
+              await expect(line).toBeVisible()
+              expect((await line.innerText()).replace(dict[lang].orders.table.columns.orderTime, '').trim()).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
+            }
+          })
+        }
         if (surface === 'orders' && size.width > 390) {
           test(`API AC-2 the order date column is visible, not clipped, and shows dd/MM/yyyy`, async ({ page }) => {
             await openSurface(page, surface, lang)

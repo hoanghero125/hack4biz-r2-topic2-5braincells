@@ -12,11 +12,12 @@ const zeroException = makeOrder(302, { differenceType: 'LOSS', exposureVnd: 0, i
 const loss = makeOrder(303, { differenceType: 'LOSS', exposureVnd: 88_000, isException: true })
 const blank = makeOrder(304, { differenceType: null, exposureVnd: null, contractualNetVnd: null, expectedPayoutDate: null, blankReason: 'NO_CAPTURE', isException: null })
 const labelledBlank = makeOrder(305, { differenceType: 'NONE', exposureVnd: 0, contractualNetVnd: null, expectedPayoutDate: null, blankReason: 'NO_CAPTURE', labels: ['ASSUMED_CARD_RAIL'], isException: false })
+const labelledNothing = makeOrder(307, { differenceType: null, exposureVnd: null, contractualNetVnd: null, expectedPayoutDate: null, blankReason: 'NO_CAPTURE', labels: ['REPORTING_CONVENTION'], isException: null })
 const labelled = makeOrder(306, { differenceType: 'LOSS', exposureVnd: 12_000, labels: ['REPORTING_CONVENTION'], isException: true })
 
 async function open(lang: 'vi' | 'en' = 'vi') {
   const world = makeWorld()
-  world.orders[MERCHANT_A] = [matched, zeroException, loss, blank, labelledBlank, labelled]
+  world.orders[MERCHANT_A] = [matched, zeroException, loss, blank, labelledBlank, labelled, labelledNothing]
   const app = await openApp({ path: ORDERS, signedInAs: OWNER, world, language: lang })
   const table = await ordersTable()
   return { app, table }
@@ -82,6 +83,23 @@ describe('Orders table', () => {
     expect(cell(table, labelled, c.exposure).textContent).toContain(label.REPORTING_CONVENTION.label)
     expect(cell(table, labelledBlank, c.status).textContent).toContain(label.ASSUMED_CARD_RAIL.label)
   })
+
+  it('keeps a label with the status when both the net amount and the exposure are blank', async () => {
+    const { table } = await open()
+    expect(cell(table, labelledNothing, c.status).textContent).toContain(t.orders.labels.REPORTING_CONVENTION.label)
+  })
+
+  it('says in words what the exposure order is, and the header marks the same direction', async () => {
+    const { app, table } = await open()
+    const head = headers(table).find((h) => (h.textContent ?? '').includes(c.exposure))!
+    expect(head.getAttribute('aria-sort')).toBe('descending')
+    expect(screen.getByText(t.orders.sort.exposureDescending)).toBeVisible()
+    await app.user.click(within(head).getByRole('button'))
+    const again = headers(await ordersTable()).find((h) => (h.textContent ?? '').includes(c.exposure))!
+    expect(again.getAttribute('aria-sort')).toBe('ascending')
+    expect(await screen.findByText(t.orders.sort.exposureAscending)).toBeVisible()
+    expect(screen.queryByText(t.orders.sort.exposureDescending)).toBeNull()
+  })
 })
 
 describe('Orders on a phone', () => {
@@ -109,6 +127,63 @@ describe('Orders on a phone', () => {
       expect(card.textContent).toContain(t.orders.table.columns.expectedPayoutDate)
       const quiet = items.find((li) => li.textContent?.includes(matched.orderId))!
       expect(quiet.textContent).not.toMatch(/0 ₫/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('shows the order date on the card, labelled', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const dated = makeOrder(310, { orderTime: '2026-11-05T10:00:00+07:00', differenceType: 'LOSS', exposureVnd: 5_000, isException: true })
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [dated]
+      await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const card = within(list).getAllByRole('listitem')[0]!
+      expect(card.textContent).toContain(t.orders.table.columns.orderTime)
+      expect(card.textContent).toContain('05/11/2026')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('offers the sort choices of the table headers above the cards and asks the API for the one picked', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [labelled, matched]
+      const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const select = screen.getByRole('combobox', { name: t.orders.sort.label })
+      const names = within(select).getAllByRole('option').map((o) => o.textContent ?? '')
+      for (const column of [c.exposure, c.contractualNet, c.expectedPayoutDate, c.orderTime]) {
+        expect(names.filter((n) => n.includes(column)), column).toHaveLength(2)
+      }
+      expect((select as HTMLSelectElement).value).toBe('exposureVnd:DESC')
+      await app.user.selectOptions(select, 'orderTime:ASC')
+      await vi.waitFor(() => {
+        const last = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!
+        expect(last.params.get('sortBy')).toBe('orderTime')
+        expect(last.params.get('sortOrder')).toBe('ASC')
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('shows the order date in the Summary of the panel', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const dated = makeOrder(311, { orderTime: '2026-11-05T10:00:00+07:00' })
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [dated]
+      const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      await app.user.click(within(list).getByRole('button', { name: new RegExp(dated.orderId) }))
+      await screen.findByText(t.orders.detail.summary)
+      const label = (await screen.findAllByText(t.orders.detail.orderTime)).find((el) => el.tagName === 'DT')!
+      expect(label.parentElement!.textContent).toContain('05/11/2026')
     } finally {
       vi.unstubAllGlobals()
     }
