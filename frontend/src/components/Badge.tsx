@@ -34,12 +34,12 @@ export function Badge({ tone, title, children }: { tone: Tone; title?: string; c
  * A small, quiet tag for a figure that rests on an assumption: square-cornered and grey, so it never reads as a status,
  * and it never breaks over two lines. Its explanation is its title.
  */
-export function Tag({ title, children }: { title?: string; children: ReactNode }) {
+export function Tag({ title, children, note = false }: { title?: string; children: ReactNode; /** A note about a row (few data), not a label on a figure. */ note?: boolean }) {
   return (
     <span
-      data-tone="label"
+      data-tone={note ? 'note' : 'label'}
       title={title}
-      className="inline-flex h-5 flex-none items-center whitespace-nowrap rounded-[4px] border border-rule bg-band px-1.5 font-sans text-[0.6875rem] font-medium leading-4 text-muted"
+      className={`inline-flex h-5 flex-none items-center whitespace-nowrap font-sans text-[0.6875rem] font-medium leading-4 text-muted ${note ? '' : 'rounded-[4px] border border-rule bg-band px-1.5'}`}
     >
       {children}
     </span>

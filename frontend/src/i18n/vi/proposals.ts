@@ -10,7 +10,7 @@ export const proposals = {
     orderId: 'Mã đơn',
     task: 'Việc',
     amount: 'Số tiền',
-    approvals: 'Duyệt',
+    approvals: 'Đã duyệt',
     state: 'Trạng thái',
     created: 'Tạo lúc',
     action: 'Hành động',

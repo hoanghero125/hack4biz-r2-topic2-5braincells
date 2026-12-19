@@ -98,12 +98,15 @@ export function WatchingScreen() {
                   </Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
-                  <Td className="tnum text-[0.8125rem]">
-                    {waiting?.recheckDate
-                      ? formatDate(waiting.recheckDate)
-                      : waiting?.noRecheckReason
-                        ? t.caseFile.rail.noRecheck[waiting.noRecheckReason]
-                        : dash}
+                  {/* A date reads like the two dates before it; a reason in its place is a quieter note. */}
+                  <Td className="tnum">
+                    {waiting?.recheckDate ? (
+                      <span className="whitespace-nowrap">{formatDate(waiting.recheckDate)}</span>
+                    ) : waiting?.noRecheckReason ? (
+                      <span className="text-[0.8125rem] text-muted">{t.caseFile.rail.noRecheck[waiting.noRecheckReason]}</span>
+                    ) : (
+                      dash
+                    )}
                   </Td>
                 </tr>
               )

@@ -27,7 +27,7 @@ export const channels = {
       effectiveFee: 'Phí thực tế',
       contractFee: 'Phí hợp đồng',
       deduction: 'Tổng khấu trừ',
-      medianDays: 'Số ngày thu (trung vị)',
+      medianDays: 'Ngày thu (trung vị)',
       onTime: 'Đúng hạn',
       owed: 'Thiếu hụt',
       held: 'Thu thừa phải trả khách',

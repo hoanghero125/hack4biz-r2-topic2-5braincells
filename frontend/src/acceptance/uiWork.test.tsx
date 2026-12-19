@@ -153,11 +153,8 @@ describe('UI AC-26 work', () => {
     const row = rowsOf().find((r) => r.textContent?.includes(code(901)))!
     const heads = within(main()).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
     const cell = within(row).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!
-    // English shows the code when the catalogue has no English name; the break opportunities add no characters.
-    // The cell holds the kind of work first, then the cause.
-    const text = cell.textContent ?? ''
-    expect(text.endsWith('T_CAUSE_NO_ENGLISH')).toBe(true)
-    expect(['Overpayment', 'Shortfall', 'Book error']).toContain(text.slice(0, -'T_CAUSE_NO_ENGLISH'.length))
+    // English shows the code when the catalogue has no English name; the break opportunities add no characters
+    expect(cell.textContent).toBe('T_CAUSE_NO_ENGLISH')
     expect([cell, ...cell.querySelectorAll('*')].filter((el) => /(^|\s)line-clamp/.test(el.getAttribute('class') ?? ''))).toEqual([])
     for (const other of rowsOf()) {
       const c = within(other).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!
@@ -375,7 +372,7 @@ describe('UI AC-28 proposals', () => {
     await openWork('proposals', buildCaseWorld(), ACCOUNTANT_ID)
     await proposalsReady()
     const heads = within(screen.getByRole('table')).getAllByRole('columnheader').map((h) => textOf(h))
-    for (const h of ['Mã đơn', 'Việc', 'Số tiền', 'Duyệt', 'Trạng thái', 'Tạo lúc']) expect(heads, h).toContain(h)
+    for (const h of ['Mã đơn', 'Việc', 'Số tiền', 'Đã duyệt', 'Trạng thái', 'Tạo lúc']) expect(heads, h).toContain(h)
     const loss = textOf(proposalRow(N.loss))
     expect(loss).toContain(code(N.loss))
     expect(loss).toMatch(/Khiếu nại/)
