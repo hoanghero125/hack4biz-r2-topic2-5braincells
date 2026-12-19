@@ -163,13 +163,15 @@ for (const size of SIZES) {
           expect(await page.evaluate(findSmallTargets), 'small targets').toEqual([])
         })
 
-        if (surface === 'orders') {
+        // Below 560 px the orders are cards without an order date line, so the date column is checked where the table is.
+        if (surface === 'orders' && size.width > 390) {
           test(`API AC-2 the order date column is visible, not clipped, and shows dd/MM/yyyy`, async ({ page }) => {
             await openSurface(page, surface, lang)
             const table = page.getByRole('table')
-            const sorted = table.getByRole('columnheader').and(page.locator('[aria-sort]')).first()
-            await expect(sorted, 'the column of the default sort is the order date').toBeVisible()
-            const index = await table.getByRole('columnheader').evaluateAll((hs) => hs.findIndex((h) => h.hasAttribute('aria-sort')))
+            // The list opens sorted by exposure, so the order date column is found by its name.
+            const sorted = table.getByRole('columnheader').filter({ hasText: dict[lang].orders.table.columns.orderTime }).first()
+            await expect(sorted, 'the order date column').toBeVisible()
+            const index = await table.getByRole('columnheader').evaluateAll((hs, name) => hs.findIndex((h) => (h.textContent ?? '').includes(name)), dict[lang].orders.table.columns.orderTime)
             expect(index).toBeGreaterThanOrEqual(0)
             const cells = await table.getByRole('row').locator(`td:nth-child(${index + 1})`).allInnerTexts()
             expect(cells.length).toBeGreaterThan(0)
@@ -182,6 +184,13 @@ for (const size of SIZES) {
         if (surface !== 'signIn' && surface !== 'bank') {
           test(`AC-8 the table scrolls inside its own area when it is wider than the screen`, async ({ page }) => {
             await openSurface(page, surface, lang)
+            // Below 560 px the orders are a list of cards: nothing scrolls, and the page keeps to the screen.
+            if (size.width === 390) {
+              await expect(page.getByRole('table')).toHaveCount(0)
+              const wide = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }))
+              expect(wide.sw).toBeLessThanOrEqual(wide.cw)
+              return
+            }
             const m = (await page.evaluate(measureTable))!
             expect(m, 'a table on the page').not.toBeNull()
             expect(m.pageScrollWidth).toBeLessThanOrEqual(m.pageClientWidth)
@@ -189,10 +198,6 @@ for (const size of SIZES) {
               expect(m.hasContainer, 'a scroll container around the wide table').toBe(true)
               expect(m.containerScrollWidth).toBeGreaterThan(m.containerClientWidth)
               expect(m.scrolled, 'the container scrolls sideways').toBeGreaterThan(0)
-            }
-            if (size.width === 390) {
-              expect(m.hasContainer, 'phone width needs the table scroll container').toBe(true)
-              expect(m.tableWidth).toBeGreaterThan(m.available)
             }
           })
         }

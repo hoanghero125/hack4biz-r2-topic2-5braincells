@@ -440,6 +440,8 @@ function OrderCard({
   const c = t.orders.table.columns
   const noExposure = row.differenceType === 'NONE' && row.exposureVnd === 0
   const labels = row.labels
+  // The open card sits on the tinted selection, where the muted grey is too pale to read.
+  const quiet = selected ? 'text-text' : 'text-muted'
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   return (
     <li
@@ -460,7 +462,7 @@ function OrderCard({
       </div>
       {row.exposureVnd !== null && !noExposure && (
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[13px]">
-          <span className="text-muted">
+          <span className={quiet}>
             {c.exposure}
             {row.exposureVnd < 0 && <span className="ml-1 text-xs">({t.orders.table.heldForCustomer})</span>}
           </span>
@@ -468,12 +470,12 @@ function OrderCard({
         </div>
       )}
       <div className="flex items-baseline justify-between gap-2 text-[13px]">
-        <span className="text-muted">{c.expectedPayoutDate}</span>
+        <span className={quiet}>{c.expectedPayoutDate}</span>
         <span className="tnum">
           {row.expectedPayoutDate === null ? (
             <>
               {t.common.emptyValue}
-              {reason && <span className="ml-1.5 text-xs text-muted">{reason.label}</span>}
+              {reason && <span className={`ml-1.5 text-xs ${quiet}`}>{reason.label}</span>}
             </>
           ) : (
             formatDate(row.expectedPayoutDate)

@@ -99,8 +99,13 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
     await signInMerchant(page)
     // A merchant user lands on the Overview (UI AC-9); Orders is one entry away.
     if (!/\/orders$/.test(page.url())) await followNavEntry(page, /^Đơn hàng/)
-    await expect(page.getByRole('table')).toBeVisible()
-    await expect(page.getByRole('row')).toHaveCount(26)
+    // Below 560 px the orders are cards in a list, above it a table with a header row and 25 rows.
+    if ((page.viewportSize()?.width ?? 1280) < 560) {
+      await expect(page.getByRole('list', { name: dict.vi.orders.table.caption }).getByRole('listitem')).toHaveCount(25)
+    } else {
+      await expect(page.getByRole('table')).toBeVisible()
+      await expect(page.getByRole('row')).toHaveCount(26)
+    }
   }
   if (lang === 'en') {
     await switchLanguage(page, 'en')
@@ -116,7 +121,8 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
   }
   if (surface === 'orderPanel') {
     const id = FIXTURE_IDS.largeAmountLongCodesOrderId
-    const row = page.getByRole('row').filter({ hasText: id })
+    const narrow = (page.viewportSize()?.width ?? 1280) < 560
+    const row = narrow ? page.getByRole('listitem').filter({ hasText: id }) : page.getByRole('row').filter({ hasText: id })
     const name = fill(dict[lang].orders.table.openDetail, { orderId: id })
     const button = row.getByRole('button', { name })
     // The control is hidden until it has focus (the row itself is what a pointer clicks), so it is reached with the keyboard.
