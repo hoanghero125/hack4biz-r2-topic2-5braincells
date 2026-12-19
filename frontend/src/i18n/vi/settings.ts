@@ -1,7 +1,7 @@
 export const settings = {
   title: 'Cài đặt',
   open: 'Cài đặt',
-  back: 'Quay lại',
+  close: 'Đóng cài đặt',
   sectionsLabel: 'Các mục cài đặt',
   savedHere: 'Cài đặt được lưu trên trình duyệt này và áp dụng ngay.',
   sections: {
@@ -22,7 +22,7 @@ export const settings = {
   },
   language: {
     label: 'Ngôn ngữ giao diện',
-    help: 'Nút VI / EN ở đầu mỗi trang đổi cùng cài đặt này.',
+    help: 'Ngôn ngữ của toàn bộ giao diện.',
   },
   reset: {
     label: 'Đặt lại mặc định',

@@ -35,7 +35,7 @@ export function RadioGroup<V extends string>({
   const helpId = `${name}-help`
   const stacked = variant === 'cards'
   return (
-    <div className={`flex flex-col gap-3 py-4 ${stacked ? '' : 'xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-start xl:gap-8'}`}>
+    <div className={`flex flex-col gap-3 py-4 ${stacked ? '' : '@xl:grid @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @xl:items-start @xl:gap-8'}`}>
       <div>
         <p id={labelId} className="m-0 text-sm font-semibold leading-5">
           {label}
@@ -51,9 +51,9 @@ export function RadioGroup<V extends string>({
           aria-describedby={helpId}
           className={
             variant === 'cards'
-              ? 'grid grid-cols-1 gap-3 min-[480px]:grid-cols-3'
+              ? 'grid grid-cols-1 gap-3 @md:grid-cols-3'
               : variant === 'tiles'
-                ? 'grid grid-cols-2 gap-2 min-[480px]:grid-cols-4 xl:grid-cols-2'
+                ? 'grid grid-cols-2 gap-2 @md:grid-cols-4 @xl:grid-cols-2'
                 : 'flex flex-col gap-1'
           }
         >

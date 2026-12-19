@@ -3,7 +3,7 @@ import type { settings as vi } from '../vi/settings'
 export const settings: typeof vi = {
   title: 'Settings',
   open: 'Settings',
-  back: 'Back',
+  close: 'Close settings',
   sectionsLabel: 'Settings sections',
   savedHere: 'Settings are kept in this browser and apply at once.',
   sections: {
@@ -24,7 +24,7 @@ export const settings: typeof vi = {
   },
   language: {
     label: 'Interface language',
-    help: 'The VI / EN switch at the top of each page changes the same setting.',
+    help: 'The language of the whole interface.',
   },
   reset: {
     label: 'Reset to defaults',

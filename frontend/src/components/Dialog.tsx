@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { CloseIcon } from './Icons'
 
 const STOPS = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 
@@ -23,12 +24,15 @@ export function Dialog({
   onClose,
   children,
   actions,
+  large,
 }: {
   title: string
   open: boolean
   onClose: () => void
   children?: ReactNode
-  actions: ReactNode
+  actions?: ReactNode
+  /** A large, centred panel with a close button at the top, closed by a click on the backdrop; a full-height sheet below 640 px. */
+  large?: { closeLabel: string }
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -49,12 +53,36 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
+      onClick={large ? (e) => e.target === e.currentTarget && onClose() : undefined}
       onKeyDown={(e) => {
         e.stopPropagation()
         if (e.key === 'Tab') wrapTab(e, e.currentTarget)
       }}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card border border-rule bg-sheet p-0 text-text backdrop:bg-scrim"
+      className={`m-auto rounded-card border border-rule bg-sheet p-0 text-text backdrop:bg-scrim ${
+        large
+          ? 'h-[min(37.5rem,calc(100dvh-2rem))] max-h-none w-[min(55rem,calc(100vw-2rem))] max-w-none overflow-hidden max-sm:h-dvh max-sm:w-screen max-sm:rounded-none max-sm:border-0'
+          : 'w-[min(28rem,calc(100vw-2rem))]'
+      }`}
     >
+      {large ? (
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="flex flex-none items-center justify-between gap-3 border-b border-rule px-5 py-3">
+            <h2 id={titleId} className="m-0 text-base font-semibold leading-6">
+              {title}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={large.closeLabel}
+              title={large.closeLabel}
+              className="inline-flex size-8 flex-none items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-tint hover:text-text"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1">{children}</div>
+        </div>
+      ) : (
       <div className="flex flex-col gap-3 p-5">
         <h2 id={titleId} className="m-0 text-base font-semibold leading-6">
           {title}
@@ -62,6 +90,7 @@ export function Dialog({
         {children}
         <div className="mt-1 flex flex-wrap justify-end gap-2">{actions}</div>
       </div>
+      )}
     </dialog>,
     document.body,
   )
