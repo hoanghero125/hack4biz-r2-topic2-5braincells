@@ -194,6 +194,21 @@ describe('moving between pages', () => {
     }
   })
 
+  it('a page brought back from the browser\'s memory reads its data again; a plain pageshow does not', async () => {
+    const app = await openApp({ path: `${BASE}/overview`, signedInAs: OWNER, world: worldWithOwed() })
+    await waitFor(() => expect(main().textContent).toContain('2.222.221'), FIRST)
+    const overviewReads = () => app.callsTo('GET', /\/overview$/).length
+    const show = (persisted: boolean) => act(() => void window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted })))
+    await new Promise((r) => setTimeout(r, 50))
+    app.calls.length = 0
+    show(false)
+    await new Promise((r) => setTimeout(r, 100))
+    expect(overviewReads()).toBe(0)
+    show(true)
+    await waitFor(() => expect(overviewReads()).toBeGreaterThan(0), FIRST)
+    await waitFor(() => expect(main().textContent).toContain('2.222.221'), FIRST)
+  })
+
   it('moves the focus to the title of the page that opened, and starts at the top', async () => {
     const app = await openApp({ path: `${BASE}/overview`, signedInAs: OWNER, world: worldWithOwed() })
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, FIRST)

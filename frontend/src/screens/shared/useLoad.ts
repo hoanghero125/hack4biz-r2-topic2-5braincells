@@ -33,17 +33,17 @@ export function useLoad<T>(load: () => Promise<T>, key?: string): { state: Loade
         setDone({ load, attempt, result: { status: 'ready', data } })
       })
       .catch((e: unknown) => {
+        if (key !== undefined && cache && isAccessError(e)) {
+          // What the person may no longer see is not shown from memory: drop it, and on a 403 everything else too.
+          // This holds even when the answer comes after the person left the page.
+          cache.delete(key)
+          if (e.status === 403) cache.clear()
+        }
         if (cancelled) return
-        if (key !== undefined && cache) {
-          if (isAccessError(e)) {
-            // What the person may no longer see is not shown from memory: drop it, and on a 403 everything else too.
-            cache.delete(key)
-            if (e.status === 403) cache.clear()
-          } else if (cache.get(key) !== undefined) {
-            // The network or the server failed: what was shown stays, and the page says it is not fresh.
-            cache.markFailed(key, true)
-            return
-          }
+        if (key !== undefined && cache && !isAccessError(e) && cache.get(key) !== undefined) {
+          // The network or the server failed: what was shown stays, and the page says it is not fresh.
+          cache.markFailed(key, true)
+          return
         }
         setDone({ load, attempt, result: { status: 'error', code: e instanceof ApiError ? e.code : 'INTERNAL' } })
       })

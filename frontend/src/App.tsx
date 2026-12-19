@@ -119,9 +119,13 @@ export function AppRoot({ client }: { client: ApiClient }) {
   const merchantId = matchPath('/merchants/:merchantId/*', pathname)?.params.merchantId
   const cache = useScopedCache({ userId: state.status === 'in' ? state.user.userId : null, merchantId, lang })
   // A page brought back from the browser's memory may hold what another tab has since changed.
+  // The screen on show then reads again: a new `epoch` mounts the routes afresh.
+  const [epoch, setEpoch] = useState(0)
   useEffect(() => {
     const forget = (e: PageTransitionEvent) => {
-      if (e.persisted) clearActiveCache()
+      if (!e.persisted) return
+      clearActiveCache()
+      setEpoch((n) => n + 1)
     }
     window.addEventListener('pageshow', forget)
     return () => window.removeEventListener('pageshow', forget)
@@ -163,7 +167,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
   return (
     <ErrorBoundary>
     <DataCacheContext.Provider value={cache}>
-    <Routes>
+    <Routes key={epoch}>
       <Route path="/sign-in" element={<SignIn client={client} meta={meta} onSignIn={signIn} />} />
       <Route
         path="/merchants/:merchantId"

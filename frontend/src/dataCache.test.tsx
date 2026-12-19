@@ -222,6 +222,24 @@ describe('useLoad with a cache key', () => {
     expect(cache.get('other')).toBe('stays')
   })
 
+  it('a refusal that arrives after the person left the page still removes the entry (404) or empties the cache (403)', async () => {
+    for (const [status, code, otherStays] of [[404, 'NOT_FOUND', true], [403, 'FORBIDDEN_MERCHANT', false]] as const) {
+      const cache = new DataCache('u1')
+      cache.set('k', 'old')
+      cache.set('other', 'x')
+      later(FRESH_MS + 1000)
+      let reject: (e: unknown) => void = () => undefined
+      const load = () => new Promise<string>((_, r) => (reject = r))
+      const r = renderHook(() => useLoad(load, 'k'), { wrapper: withCache(cache) })
+      r.unmount()
+      reject(new ApiError(status, code, 'x'))
+      await act(async () => undefined)
+      expect(cache.get('k'), `entry after ${status}`).toBeUndefined()
+      expect(cache.get('other') !== undefined, `other entry after ${status}`).toBe(otherStays)
+      vi.restoreAllMocks()
+    }
+  })
+
   it('a load that resolves after the screen left and the cache was cleared leaves the cache empty', async () => {
     const cache = new DataCache('u1')
     let resolve: (v: string) => void = () => undefined
