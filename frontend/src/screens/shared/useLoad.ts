@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../../api/client'
-import { useDataCache } from '../../dataCache'
+import { FRESH_MS, useDataCache } from '../../dataCache'
 import type { ErrorCode } from '../../api/types'
 
 export type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; code: ErrorCode }
@@ -19,16 +19,33 @@ export function useLoad<T>(load: () => Promise<T>, key?: string): { state: Loade
   const [done, setDone] = useState<{ load: () => Promise<T>; attempt: number; result: Loaded<T> } | null>(null)
 
   useEffect(() => {
+    // An entry read a moment ago is shown as it is; only a hand-made retry reads again at once.
+    if (attempt === 0 && key !== undefined && (cache?.age(key) ?? Infinity) < FRESH_MS) return
     let cancelled = false
+    const generation = cache?.generation
     load()
       .then((data) => {
-        if (key !== undefined) cache?.set(key, data)
-        if (!cancelled) setDone({ load, attempt, result: { status: 'ready', data } })
+        if (cancelled) return
+        if (key !== undefined) {
+          cache?.set(key, data, generation)
+          cache?.markFailed(key, false)
+        }
+        setDone({ load, attempt, result: { status: 'ready', data } })
       })
       .catch((e: unknown) => {
-        // A refresh that fails leaves what was shown; only a first read that fails is an error on the page.
-        if (key !== undefined && cache?.get(key) !== undefined) return
-        if (!cancelled) setDone({ load, attempt, result: { status: 'error', code: e instanceof ApiError ? e.code : 'INTERNAL' } })
+        if (cancelled) return
+        if (key !== undefined && cache) {
+          if (isAccessError(e)) {
+            // What the person may no longer see is not shown from memory: drop it, and on a 403 everything else too.
+            cache.delete(key)
+            if (e.status === 403) cache.clear()
+          } else if (cache.get(key) !== undefined) {
+            // The network or the server failed: what was shown stays, and the page says it is not fresh.
+            cache.markFailed(key, true)
+            return
+          }
+        }
+        setDone({ load, attempt, result: { status: 'error', code: e instanceof ApiError ? e.code : 'INTERNAL' } })
       })
     return () => {
       cancelled = true
@@ -39,4 +56,9 @@ export function useLoad<T>(load: () => Promise<T>, key?: string): { state: Loade
   const earlier = key !== undefined ? cache?.get<T>(key) : undefined
   const state: Loaded<T> = current ?? (earlier !== undefined ? { status: 'ready', data: earlier } : { status: 'loading' })
   return { state, retry: () => setAttempt((n) => n + 1) }
+}
+
+/** The person may not see this (403), it is not there (404), or sharing was withdrawn (consent). */
+function isAccessError(e: unknown): e is ApiError {
+  return e instanceof ApiError && (e.status === 403 || e.status === 404 || e.code === 'CONSENT_REQUIRED')
 }

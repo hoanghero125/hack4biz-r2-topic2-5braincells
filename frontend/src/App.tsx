@@ -5,7 +5,7 @@ import { guardSession } from './api/guard'
 import type { DemoUser, ErrorCode, Merchant, Meta } from './api/types'
 import { BrandMark } from './components/BrandMark'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { DataCache, DataCacheContext, useCacheScope } from './dataCache'
+import { DataCacheContext, clearActiveCache, useScopedCache } from './dataCache'
 import { useT } from './i18n'
 import { LanguageSwitch } from './layout/LanguageSwitch'
 import { BankShell } from './layout/BankShell'
@@ -108,10 +108,18 @@ export function AppRoot({ client }: { client: ApiClient }) {
     setState({ status: 'out' })
     navigate('/sign-in', { replace: true })
   }, [navigate])
-  const cache = useMemo(() => new DataCache(), [])
   const merchantId = matchPath('/merchants/:merchantId/*', pathname)?.params.merchantId
-  useCacheScope(cache, { userId: state.status === 'in' ? state.user.userId : null, merchantId, lang })
-  const guarded = useMemo(() => guardSession(client, sessionLost, () => cache.clear()), [client, sessionLost, cache])
+  const cache = useScopedCache({ userId: state.status === 'in' ? state.user.userId : null, merchantId, lang })
+  // A page brought back from the browser's memory may hold what another tab has since changed.
+  useEffect(() => {
+    const forget = (e: PageTransitionEvent) => {
+      if (e.persisted) clearActiveCache()
+    }
+    window.addEventListener('pageshow', forget)
+    return () => window.removeEventListener('pageshow', forget)
+  }, [])
+  // A write by the person empties whichever cache is current when it goes through; the client itself stays the same.
+  const guarded = useMemo(() => guardSession(client, sessionLost, clearActiveCache), [client, sessionLost])
 
   const session = useMemo(() => {
     if (state.status === 'in') {

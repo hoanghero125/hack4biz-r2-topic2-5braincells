@@ -18,6 +18,10 @@ export const shell: typeof vi = {
     act: 'Act',
     analyse: 'Analysis',
   },
+  refreshFailed: {
+    message: 'Could not refresh. Showing the data loaded before.',
+    retry: 'Try again',
+  },
   signOutAsk: {
     title: 'Sign out of REVIA?',
     confirm: 'Sign out',

@@ -12,6 +12,7 @@ import { NavCountsProvider, useNavCountsState } from './NavCounts'
 import { ScreenHeader } from './PageHeader'
 import { SideNav } from './SideNav'
 import { SkipLink } from './SkipLink'
+import { useDataCache, useRefreshFailed } from '../dataCache'
 import { useTransitionedOutlet } from './useTransitionedOutlet'
 
 /** The title of the screen an address opens: the overview, the orders list, or the note that a screen is not ready. */
@@ -35,6 +36,9 @@ export function Shell() {
   const navigationType = useNavigationType()
   const { outlet, pathname, key: pageKey } = useTransitionedOutlet()
   const positions = useRef(new Map<string, number>())
+  const cache = useDataCache()
+  const refreshFailed = useRefreshFailed()
+  const [attempt, setAttempt] = useState(0)
   const { client, user, signOutError } = useSession()
   const counts = useNavCountsState(client, merchantId, user !== null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -46,6 +50,11 @@ export function Shell() {
   const slots = useMemo(() => ({ crumb, title }), [crumb, title])
 
   /** The title of the page, where a keyboard or screen-reader user begins; the content area when the page has none yet. */
+  // Another page starts without the note of the last one.
+  useEffect(() => {
+    cache?.forgetFailures()
+  }, [cache, pathname])
+
   function focusTitle() {
     const title = main.current?.querySelector<HTMLElement>('h1')
     if (title) title.focus({ preventScroll: true })
@@ -109,8 +118,14 @@ export function Shell() {
           {/* A screen that fails leaves the navigation working; moving to another address resets it. */}
           {/* The header stays in place while the session loads and while a screen changes, so the language switch is one control. */}
           <ScreenHeader title={titleOf(t, pathname)} crumbRef={setCrumb} titleRef={setTitle} />
+          {refreshFailed && (
+            <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[13px] text-muted">
+              <span>{t.shell.refreshFailed.message}</span>
+              <Button onClick={() => setAttempt((n) => n + 1)}>{t.shell.refreshFailed.retry}</Button>
+            </p>
+          )}
           <HeaderSlotsProvider value={slots}>
-            <ErrorBoundary key={pathname}>
+            <ErrorBoundary key={`${pathname}#${attempt}`}>
               {user ? (
                 outlet
               ) : (

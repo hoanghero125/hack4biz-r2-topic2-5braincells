@@ -43,6 +43,9 @@ const GROUPS: { key: GroupKey; entries: Entry[] }[] = [
   { key: 'analyse', entries: [{ key: 'channels', path: 'channels', icon: <ChannelsIcon /> }] },
 ]
 
+/** How long a pointer rests on an entry before the page behind it is read ahead. */
+const HOVER_INTENT_MS = 100
+
 const rowBase = 'flex h-9 items-center gap-2 whitespace-nowrap rounded-control border px-2 text-[13px] font-medium transition-colors duration-150'
 const rowIdle = 'border-transparent text-text hover:bg-tint'
 const rowActive = 'border-accent-edge bg-accent-soft text-brand'
@@ -82,6 +85,14 @@ export function SideNav({
   const drawer = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const dialog = modal && open
+  // A pointer that rests on an entry for a moment is about to open it: read what the page needs first.
+  const intent = useRef<number | undefined>(undefined)
+  const stopWanting = () => window.clearTimeout(intent.current)
+  const wantsToOpen = (read: () => void) => {
+    stopWanting()
+    intent.current = window.setTimeout(read, HOVER_INTENT_MS)
+  }
+  useEffect(() => () => window.clearTimeout(intent.current), [])
   const counts = useNavCounts()
   /** The number beside an entry, when it has one and it is not zero. */
   const count = (key: EntryKey): number | null => {
@@ -136,8 +147,8 @@ export function SideNav({
                       <NavLink
                         to={`${base}/${entry.path}`}
                         onClick={onNavigate}
-                        onMouseEnter={() => cache && merchantId && warm(client, cache, merchantId, entry.path)}
-                        onFocus={() => cache && merchantId && warm(client, cache, merchantId, entry.path)}
+                        onMouseEnter={() => cache && merchantId && wantsToOpen(() => warm(client, cache, merchantId, entry.path))}
+                        onMouseLeave={stopWanting}
                         className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
                       >
                         <span className="flex-none">{entry.icon}</span>
