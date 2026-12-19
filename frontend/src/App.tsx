@@ -21,6 +21,7 @@ import { ProposalsScreen } from './screens/proposals/ProposalsScreen'
 import { SignIn } from './screens/SignIn'
 import { WatchingScreen } from './screens/watching/WatchingScreen'
 import { WorkScreen } from './screens/work/WorkScreen'
+import { SettingsFrame } from './layout/SettingsFrame'
 import { SessionContext } from './session'
 
 const BANK_PATH = '/bank'
@@ -169,6 +170,18 @@ export function AppRoot({ client }: { client: ApiClient }) {
     <DataCacheContext.Provider value={cache}>
     <Routes key={epoch}>
       <Route path="/sign-in" element={<SignIn client={client} meta={meta} onSignIn={signIn} />} />
+      <Route
+        path="/settings"
+        element={
+          session ? (
+            <SessionContext.Provider value={session}>
+              <SettingsFrame />
+            </SessionContext.Provider>
+          ) : (
+            <Navigate to="/sign-in" replace />
+          )
+        }
+      />
       <Route
         path="/merchants/:merchantId"
         element={

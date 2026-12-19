@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
-import { SignOutIcon } from '../components/Icons'
+import { GearIcon, SignOutIcon } from '../components/Icons'
 import { useT } from '../i18n'
 
 /** Two letters for the avatar: the first letters of the first two words of the name. */
@@ -24,6 +25,7 @@ export function AccountBlock({
   accountName,
   role,
   onSignOut,
+  fromMerchantId,
 }: {
   name: string
   title?: string
@@ -31,8 +33,11 @@ export function AccountBlock({
   accountName?: string
   role: string
   onSignOut: () => void
+  /** The business whose pages Settings returns to. */
+  fromMerchantId?: string
 }) {
   const { t } = useT()
+  const onSettings = useLocation().pathname === '/settings'
   const [asking, setAsking] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
   /** Closes the question and gives the focus back to the button that asked it. */
@@ -53,12 +58,22 @@ export function AccountBlock({
         {initials(name)}
       </span>
       <div className="min-w-0 flex-1">
-        <p title={name} className="m-0 truncate text-[13px] font-semibold leading-[18px]">
+        <p title={name} className="m-0 truncate text-[0.8125rem] font-semibold leading-[1.125rem]">
           {name}
         </p>
         <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
         {accountName && <span className="sr-only">{accountName}</span>}
       </div>
+      <Link
+        to="/settings"
+        state={fromMerchantId ? { merchantId: fromMerchantId } : undefined}
+        aria-label={t.settings.open}
+        aria-current={onSettings ? 'page' : undefined}
+        title={t.settings.open}
+        className={`inline-flex size-8 flex-none items-center justify-center rounded-control transition-colors duration-150 hover:bg-tint hover:text-text ${onSettings ? 'bg-tint text-text' : 'text-muted'}`}
+      >
+        <GearIcon />
+      </Link>
       <button
         type="button"
         ref={opener}

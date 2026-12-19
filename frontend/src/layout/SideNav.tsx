@@ -46,7 +46,7 @@ const GROUPS: { key: GroupKey; entries: Entry[] }[] = [
 /** How long a pointer rests on an entry before the page behind it is read ahead. */
 const HOVER_INTENT_MS = 100
 
-const rowBase = 'flex h-9 items-center gap-2 whitespace-nowrap rounded-control border px-2 text-[13px] font-medium transition-colors duration-150'
+const rowBase = 'flex h-9 items-center gap-2 whitespace-nowrap rounded-control border px-2 text-[0.8125rem] font-medium transition-colors duration-150'
 const rowIdle = 'border-transparent text-text hover:bg-tint'
 const rowActive = 'border-accent-edge bg-accent-soft text-brand'
 
@@ -109,7 +109,7 @@ export function SideNav({
 
   return (
     <>
-      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-black/50 lg:hidden" />}
+      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-scrim lg:hidden" />}
       <div
         ref={drawer}
         role={dialog ? 'dialog' : undefined}
@@ -120,7 +120,7 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-[256px] border-r border-rule bg-sheet transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
@@ -181,6 +181,7 @@ export function SideNav({
               accountName={user?.displayName}
               role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
               onSignOut={signOut}
+              fromMerchantId={merchantId}
             />
           </div>
         </nav>
