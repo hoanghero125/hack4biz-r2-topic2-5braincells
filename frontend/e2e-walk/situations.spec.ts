@@ -68,7 +68,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
   // the stored investigation, written by the model
   await tab(page, 'AI điều tra')
-  await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5', 'SHP-000003 · cod_amount_vnd: 436.000 ₫'])
+  await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5', 'SHP-000003 · Số tiền thu hộ: 436.000 ₫'])
   await expectNoTemplateMarks(page)
   expect(await page.getByRole('table', { name: 'Các giả thuyết và bằng chứng' }).getByRole('row').count(), 'one row per hypothesis').toBeGreaterThanOrEqual(3)
 
