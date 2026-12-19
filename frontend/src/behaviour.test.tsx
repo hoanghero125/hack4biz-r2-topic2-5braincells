@@ -170,8 +170,9 @@ describe('focus', () => {
     await signInViaChooser(h, ACCOUNTANT)
     // Changed (UI AC-9): sign-in lands on the Overview, which has no single orders table.
     await waitFor(() => expect(h.pathname()).toMatch(/\/overview$/))
-    await screen.findByRole('heading', { level: 1 })
-    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
+    // Changed (part 3, E): a page opens with the focus on its title, not on the whole content area.
+    const title = await screen.findByRole('heading', { level: 1, name: t.overview.title })
+    await waitFor(() => expect(title).toHaveFocus())
   })
 
   it('goes to the search box of the chooser after signing out', async () => {
@@ -225,6 +226,7 @@ describe('focus', () => {
     await h.user.click(screen.getByRole('button', { name: t.shell.openMenu }))
     await h.user.click(screen.getByRole('link', { name: /^Đơn hàng/ }))
     expect(h.pathname()).toBe(ORDERS_PATH)
-    expect(screen.getByRole('main')).toHaveFocus()
+    // Changed (part 3, E): the focus goes to the title of the page.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 })

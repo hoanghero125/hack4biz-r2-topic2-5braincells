@@ -5,6 +5,7 @@ import { guardSession } from './api/guard'
 import type { DemoUser, ErrorCode, Merchant, Meta } from './api/types'
 import { BrandMark } from './components/BrandMark'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { DataCache, DataCacheContext, useCacheScope } from './dataCache'
 import { useT } from './i18n'
 import { LanguageSwitch } from './layout/LanguageSwitch'
 import { BankShell } from './layout/BankShell'
@@ -31,7 +32,7 @@ type SessionState =
 
 /** Rendered inside a router and a LanguageProvider by the caller. */
 export function AppRoot({ client }: { client: ApiClient }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   // A visitor who opens the chooser has nothing to restore, so no session request is made (it would answer 401).
@@ -107,7 +108,10 @@ export function AppRoot({ client }: { client: ApiClient }) {
     setState({ status: 'out' })
     navigate('/sign-in', { replace: true })
   }, [navigate])
-  const guarded = useMemo(() => guardSession(client, sessionLost), [client, sessionLost])
+  const cache = useMemo(() => new DataCache(), [])
+  const merchantId = matchPath('/merchants/:merchantId/*', pathname)?.params.merchantId
+  useCacheScope(cache, { userId: state.status === 'in' ? state.user.userId : null, merchantId, lang })
+  const guarded = useMemo(() => guardSession(client, sessionLost, () => cache.clear()), [client, sessionLost, cache])
 
   const session = useMemo(() => {
     if (state.status === 'in') {
@@ -142,6 +146,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
 
   return (
     <ErrorBoundary>
+    <DataCacheContext.Provider value={cache}>
     <Routes>
       <Route path="/sign-in" element={<SignIn client={client} meta={meta} onSignIn={signIn} />} />
       <Route
@@ -193,6 +198,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
       </Route>
       <Route path="*" element={<Navigate to={home} replace />} />
     </Routes>
+    </DataCacheContext.Provider>
     </ErrorBoundary>
   )
 }

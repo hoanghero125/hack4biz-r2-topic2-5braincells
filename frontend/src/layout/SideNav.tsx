@@ -2,10 +2,12 @@ import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'rea
 import { NavLink } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
 import { ChannelsIcon, CloseIcon, OrdersIcon, OverviewIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
+import { useDataCache } from '../dataCache'
 import { trapTab } from '../focus'
 import { useT } from '../i18n'
 import type { Dictionary } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { warm } from '../screens/prefetch'
 import { useSession } from '../session'
 import { AccountBlock } from './AccountBlock'
 import { useNavCounts } from './NavCounts'
@@ -75,7 +77,8 @@ export function SideNav({
   onNavigate: () => void
 }) {
   const { t } = useT()
-  const { user, merchants, signOut } = useSession()
+  const { client, user, merchants, signOut } = useSession()
+  const cache = useDataCache()
   const drawer = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const dialog = modal && open
@@ -133,6 +136,8 @@ export function SideNav({
                       <NavLink
                         to={`${base}/${entry.path}`}
                         onClick={onNavigate}
+                        onMouseEnter={() => cache && merchantId && warm(client, cache, merchantId, entry.path)}
+                        onFocus={() => cache && merchantId && warm(client, cache, merchantId, entry.path)}
                         className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
                       >
                         <span className="flex-none">{entry.icon}</span>

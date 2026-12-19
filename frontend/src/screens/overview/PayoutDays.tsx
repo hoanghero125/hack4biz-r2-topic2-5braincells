@@ -47,7 +47,7 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
       if (page >= result.pagination.totalPages) return orders
     }
   }, [client, merchantId])
-  const { state, retry } = useLoad(load)
+  const { state, retry } = useLoad(load, `payout-days:${merchantId}`)
 
   let body
   if (state.status === 'loading') body = <Loading shape="tiles" />

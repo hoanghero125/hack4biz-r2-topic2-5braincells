@@ -27,7 +27,7 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
       client.getFindings(merchantId, { state: 'PROPOSED', differenceType, pageSize: ROWS }),
     ])
   }, [client, merchantId, tab])
-  const findings = useLoad(loadFindings)
+  const findings = useLoad(loadFindings, `work-head:${merchantId}:${tab}`)
   const references = useWorkReferences(client, merchantId)
 
   const items = [

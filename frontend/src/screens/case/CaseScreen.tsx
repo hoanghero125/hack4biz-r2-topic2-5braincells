@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { DeterminationResult, ErrorCode, Finding, Proposal } from '../../api/types'
@@ -30,9 +30,20 @@ const PREFIX = 'case'
 /** The title of the page, put here (not in the shell) so it appears together with the case it names. */
 function CaseTitle({ orderId }: { orderId: string }) {
   const { t } = useT()
+  const heading = useRef<HTMLHeadingElement>(null)
+  // The title comes once the order is read; a page opened by a link or by Back puts the focus there, as the other pages do.
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+  }, [])
   return (
     <InHeader slot="title">
-      <h1 className="m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8">{interpolate(t.caseFile.title, { orderId })}</h1>
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        className="focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8"
+      >
+        {interpolate(t.caseFile.title, { orderId })}
+      </h1>
     </InHeader>
   )
 }
@@ -153,7 +164,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   return (
     <div className="flex flex-col gap-3">
       <InHeader slot="crumb">
-        <nav aria-label={c.back} className="text-[13px] text-muted">
+        <nav aria-label={c.back} className="text-[13px] leading-[18px] text-muted">
           <Link to={ordersPath(merchantId)} className="text-brand underline">
             {c.back}
           </Link>{' '}
@@ -220,7 +231,7 @@ export function CaseScreen() {
     ])
     return { order, finding: order.findings[0] ?? null, investigation, proposal, related, causes }
   }, [client, merchantId, orderId])
-  const { state, retry } = useLoad(load)
+  const { state, retry } = useLoad(load, `case:${merchantId}:${orderId}`)
 
   if (state.status === 'loading') return <Loading shape="case" />
   if (state.status === 'error') {

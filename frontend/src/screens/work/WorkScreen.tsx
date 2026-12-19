@@ -25,7 +25,9 @@ interface Loaded {
  * One page of the list that runs through the findings awaiting a decision and then the proposed ones.
  * The API pages each state by itself, so a page of the joined list may need parts of two API pages.
  */
-async function loadPage(client: ApiClient, merchantId: string, kind: Kind | null, page: number): Promise<Loaded> {
+export const workKey = (merchantId: string, kind: Kind | null, page: number) => `work:${merchantId}:${kind ?? 'ALL'}:${page}`
+
+export async function loadPage(client: ApiClient, merchantId: string, kind: Kind | null, page: number): Promise<Loaded> {
   const differenceType = kind ?? undefined
   const cache = new Map<string, ReturnType<ApiClient['getFindings']>>()
   const read = (state: FindingState, n: number) => {
@@ -73,10 +75,10 @@ export function WorkScreen() {
   const page = Number.isInteger(asked) && asked >= 1 ? asked : 1
 
   const load = useCallback(() => loadPage(client, merchantId, kind, page), [client, merchantId, kind, page])
-  const list = useLoad(load)
+  const list = useLoad(load, workKey(merchantId, kind, page))
   const references = useWorkReferences(client, merchantId)
   const loadOpen = useCallback(() => client.getFindings(merchantId, { state: 'OPEN', pageSize: 100 }), [client, merchantId])
-  const open = useLoad(loadOpen)
+  const open = useLoad(loadOpen, `work-open:${merchantId}`)
 
   const items = [
     { id: 'ALL', label: t.overview.work.tabAll },

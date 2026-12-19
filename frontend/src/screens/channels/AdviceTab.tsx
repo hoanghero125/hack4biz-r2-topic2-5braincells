@@ -13,7 +13,7 @@ export function AdviceTab({ merchantId }: { merchantId: string }) {
   const { client } = useSession()
   const a = t.channels.advice
   const load = useCallback(() => client.getRecommendation(merchantId), [client, merchantId])
-  const { state, retry } = useLoad(load)
+  const { state, retry } = useLoad(load, `advice:${merchantId}`)
 
   if (state.status === 'loading') return <Loading />
   if (state.status === 'error') return <Failed message={a.error} code={state.code} onRetry={retry} />

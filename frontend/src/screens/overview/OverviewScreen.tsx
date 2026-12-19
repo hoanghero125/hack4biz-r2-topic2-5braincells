@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import type { ApiClient } from '../../api/client'
 import { useParams } from 'react-router-dom'
 import { useSession } from '../../session'
 import { OrdersByState } from '../shared/OrdersByState'
@@ -8,6 +9,9 @@ import { OverviewCards } from './OverviewCards'
 import { PayoutDays } from './PayoutDays'
 import { WorkHead } from './WorkHead'
 
+export const overviewKey = (merchantId: string) => `overview:${merchantId}`
+export const loadOverview = (client: ApiClient, merchantId: string) => client.getOverview(merchantId)
+
 /** Routes keep one overview per merchant. */
 export function OverviewScreen() {
   const { merchantId = '' } = useParams()
@@ -16,8 +20,8 @@ export function OverviewScreen() {
 
 function OverviewView({ merchantId }: { merchantId: string }) {
   const { client, meta } = useSession()
-  const load = useCallback(() => client.getOverview(merchantId), [client, merchantId])
-  const { state, retry } = useLoad(load)
+  const load = useCallback(() => loadOverview(client, merchantId), [client, merchantId])
+  const { state, retry } = useLoad(load, overviewKey(merchantId))
 
   return (
     <>

@@ -1,7 +1,10 @@
 import { ApiError, type ApiClient } from './client'
 
-/** Wraps a client so that a lost session (401 NOT_SIGNED_IN) on any call is reported once, in one place. */
-export function guardSession(client: ApiClient, onLost: () => void): ApiClient {
+/**
+ * Wraps a client so that a lost session (401 NOT_SIGNED_IN) on any call is reported once, in one place,
+ * and so that a write that went through (a determination, an approval, an export, a consent) is reported too.
+ */
+export function guardSession(client: ApiClient, onLost: () => void, onWrite: () => void = () => undefined): ApiClient {
   const guarded = (<A extends unknown[], R>(call: (...args: A) => Promise<R>) =>
     async (...args: A): Promise<R> => {
       try {
@@ -11,6 +14,14 @@ export function guardSession(client: ApiClient, onLost: () => void): ApiClient {
         throw error
       }
     })
+  const written = <A extends unknown[], R>(call: (...args: A) => Promise<R>) => {
+    const inner = guarded(call)
+    return async (...args: A): Promise<R> => {
+      const result = await inner(...args)
+      onWrite()
+      return result
+    }
+  }
   return {
     getMeta: guarded(client.getMeta),
     getDemoUsers: guarded(client.getDemoUsers),
@@ -27,12 +38,12 @@ export function guardSession(client: ApiClient, onLost: () => void): ApiClient {
     getInvestigation: guarded(client.getInvestigation),
     getProposal: guarded(client.getProposal),
     getAuditEvents: guarded(client.getAuditEvents),
-    postApproval: guarded(client.postApproval),
-    postExport: guarded(client.postExport),
-    postDetermination: guarded(client.postDetermination),
+    postApproval: written(client.postApproval),
+    postExport: written(client.postExport),
+    postDetermination: written(client.postDetermination),
     getRecommendation: guarded(client.getRecommendation),
     getConsents: guarded(client.getConsents),
-    postConsent: guarded(client.postConsent),
+    postConsent: written(client.postConsent),
     getBankSummary: guarded(client.getBankSummary),
     getRootCauses: guarded(client.getRootCauses),
   }

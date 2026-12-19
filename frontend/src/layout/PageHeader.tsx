@@ -29,20 +29,26 @@ export function PageHeader({
   titleRef?: Ref<HTMLDivElement>
 }) {
   return (
-    <header className="mb-4 flex flex-col gap-1.5">
-      {title === null && <div ref={crumbRef} />}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        {title !== null ? (
-          <h1 ref={headingRef} tabIndex={-1} className="focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8">
-            {title}
-          </h1>
-        ) : (
-          <div ref={titleRef} className="min-w-0" />
-        )}
+    // One grid on every page: title and the line under it on the left; the status pills and the language switch
+    // stacked on the right, in a column whose width does not depend on the title.
+    <header className="mb-4 grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+      {title !== null ? (
+        <h1 ref={headingRef} tabIndex={-1} className="focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8">
+          {title}
+        </h1>
+      ) : (
+        // The title of a page that names its own (the case file) comes later; its row keeps the height it will have.
+        <div ref={titleRef} className="min-h-7 min-w-0 sm:min-h-8" />
+      )}
+      <div className="min-w-0 sm:max-w-[26rem]">
         <AiNote meta={meta} />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+        {/* A page that has a way back puts it first on the line under the title, so the header has one shape on every page. */}
+        {title === null && <div ref={crumbRef} className="flex empty:hidden after:ml-2 after:text-muted after:content-['·']" />}
         <p className="m-0 text-[13px] leading-[18px] text-muted">{context}</p>
+      </div>
+      <div className="self-start justify-self-start sm:justify-self-end">
         <LanguageSwitch />
       </div>
     </header>

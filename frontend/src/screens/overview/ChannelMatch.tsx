@@ -12,7 +12,7 @@ export function ChannelMatch({ client, merchantId }: { client: ApiClient; mercha
   const { t } = useT()
   const c = t.overview.channels
   const load = useCallback(() => client.getMeasures(merchantId, 'CHANNEL'), [client, merchantId])
-  const { state, retry } = useLoad(load)
+  const { state, retry } = useLoad(load, `measures:${merchantId}:CHANNEL`)
 
   let body
   if (state.status === 'loading') body = <Loading shape="table" columns={5} rows={3} />

@@ -48,7 +48,7 @@ export function useWorkReferences(client: ApiClient, merchantId: string) {
       ]).then(([proposals, causes]) => ({ proposals: proposals.data, causes })),
     [client, merchantId],
   )
-  return useLoad(load)
+  return useLoad(load, `work-refs:${merchantId}`)
 }
 
 /**
