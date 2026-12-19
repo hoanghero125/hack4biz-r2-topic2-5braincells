@@ -46,6 +46,35 @@ The mockup names the money still owed to the merchant "Còn được nhận"; th
 | Status dots | Left out | A coding with no legend |
 | "Payouts due soon" week strip | Replaced by one button per expected payout date | The dates come only from the API: no week is generated |
 
+### Dark theme and text size
+
+The same tokens carry a second palette, chosen in Settings (Light, Dark, or System, which follows the device while the page is open). The dark palette is drawn for dark, not inverted: green-tinted neutrals for the surfaces, the brand green lifted so that it reads on them, amber kept for attention. Components use the tokens only, so nothing is restyled screen by screen; a test fails if a component file holds a raw colour.
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--color-page` | `#EDF5E8` | `#0D1512` | Page background |
+| `--color-sheet` | `#FFFFFF` | `#141F1A` | Cards, side bar, dialogs |
+| `--color-band` / `--color-tint` | `#F5F8EF` / `#EEF4E6` | `#192520` / `#1F2D27` | Table header band, hover |
+| `--color-rule` / `--color-rule-strong` | `#D7DFD0` / `#7F9585` | `#2B3B34` / `#6D8A7A` | Dividers; borders of controls |
+| `--color-text` / `--color-muted` | `#14201A` / `#5B6B61` | `#E7F0EA` / `#A1B4A8` | Text |
+| `--color-brand` | `#024A3F` | `#7FD4AD` | Logo-green text, selected segment |
+| `--color-accent` | `#23784B` | `#4FB585` | Primary button, links, focus ring |
+| `--color-on-brand` | `#FFFFFF` | `#06201A` | Text on the two greens above |
+| `--color-accent-soft` / `--color-accent-edge` | `#E2EAB7` / `#78A376` | `#27402F` / `#4F7F5A` | Active side bar item, initials |
+| `--color-owed-bg` / `--color-owed-text` | `#FBF0DE` / `#82480E` | `#3B2A11` / `#F4C47C` | Owed chip, "assumed" and "reporting convention" labels |
+| `--color-wait-bg` / `--color-wait-text` | `#E7EFE3` / `#2F5A3E` | `#1F2F27` / `#A9D6B9` | Waiting chip |
+| `--color-ok-bg` / `--color-ok-text` | `#DCEFE1` / `#1D5A38` | `#173B2A` / `#93DFAE` | Matched chip |
+| `--color-held-bg` / `--color-held-text` | `#E1E9F4` / `#234469` | `#1B2B42` / `#AECBF0` | Held-for-customer chip |
+| `--color-flag-bg` | `#CFD8D3` | `#3D4D46` | Book-error chip (text stays `--color-text`) |
+| `--color-danger` / `--color-danger-bg` | `#B42318` / `#FDECEA` | `#FF9A90` / `#40201D` | Error messages |
+| `--color-g-matched` / `--color-g-way` / `--color-g-action` | `#2F8757` / `#7D9A70` / `#C9812C` | `#4FB27D` / `#6F9462` / `#E0A04A` | Segments of the ring |
+| `--color-amber` | `#F0A12E` | `#F0A12E` | Dot of the logo and of the counts |
+| `--color-scrim` | 50 % black | 66 % black | Behind a dialog or a drawer |
+
+Text pairs keep at least 4.5:1 and meaningful borders and ring segments 3:1 in both themes; the test `tokenCoverage.test.ts` computes them from `index.css`. In dark the logo is the light-on-dark lockup from the brand folder. A figure that carries a dashed "assumed" or "reporting convention" label keeps it in every theme and size.
+
+The choice is stored in the browser (`revia.theme`, `revia.textSize`, beside `revia.language`) and applied by a few lines in `index.html` before the first paint, which set `data-theme` and `data-text-size` on the page, so a dark page never starts light. The browser bar colour and `color-scheme` follow. Text size scales the root size (Small 14 px, Default 16 px, Large 18 px, Extra large 20 px); text is set in `rem`, so everything follows, and at Extra large a table scrolls inside its own box rather than the page sideways.
+
 ## Part 2. Key screens of the working journey
 
 One section per screen. Each shows the wireframe and the screenshot, then what the screen shows, the API route it reads, the requirement it serves (the screen number of the architecture, section 8.3, and the RTM rows), and where the AI acts and where a person approves. In the wireframes, a dashed box appears only on an action or in a given state. "Table · n rows" and "Figure" stand for what the screenshot shows.
@@ -195,6 +224,15 @@ The names below are the English names in the product's navigation and headings.
 - **API.** `GET /api/merchants` (for bank staff, only the consenting businesses), `GET /api/bank/merchants/{merchantId}/summary`.
 - **Serves.** Architecture 8.3 screen 10; RTM-30.
 - **AI and people.** The verdicts are the rules'. Bank staff cannot decide or approve anything for a business.
+
+### 2.15 Settings
+
+No wireframe or screenshot: the page is a short list of settings.
+
+- **Shows.** A quiet page at `/settings`, opened from the gear button beside sign-out in the side bar, and from the bank staff bar. A short list of sections on the left (above the page on a narrow screen): Appearance and Language. Each setting is a row with its name, one line of help and the control. Colour mode is three small previews of the app (Light, Dark, and System split half and half); text size is four choices with a live sample line and a money figure; language lists Tiếng Việt and English, each in its own language, and stays in step with the switch at the top of every page. "Reset to defaults" puts colour mode and text size back and leaves the language. There is no Save button: a change applies at once, a polite message names it for screen readers, and the settings stay in the browser, through sign-out.
+- **API.** None. The settings are not sent anywhere.
+- **Serves.** Reading comfort and accessibility; no requirement row.
+- **AI and people.** No AI acts.
 
 ## Part 3. The journey through the four situations
 
