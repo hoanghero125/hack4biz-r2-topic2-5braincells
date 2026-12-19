@@ -9,7 +9,7 @@ export function BankScreen() {
   const { t } = useT()
   const { merchants, meta } = useSession()
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="mx-auto w-full max-w-xl">
       <PageHeader title={t.bank.title} meta={meta} />
       {merchants.length === 0 ? (
         <EmptyState message={t.bank.empty} action={<p className="m-0 text-[0.8125rem] text-muted">{t.bank.summaryNote}</p>} />
