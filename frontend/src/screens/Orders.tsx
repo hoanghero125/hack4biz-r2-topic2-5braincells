@@ -123,7 +123,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== ''
   const refreshing = loaded !== null && loaded.key !== key
   const emptyList = loaded !== null && 'rows' in loaded && loaded.rows.length === 0
-  // With the panel open on a wide screen: columns take the width they need, and the low-value ones go.
+  // With the panel open on a wide screen: columns take the width they need, and the low-value ones go (the channel and
+  // provider cell, and the order date, which the panel shows).
   // Beside the table only from `xl` up; below it the panel is a sheet over a table that keeps every column.
   const belowXl = useBelowXl()
   // Below 560 px each order is a card: the table's columns would leave the money and the status out of view.
@@ -280,7 +281,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         <Th className={fit('w-28')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                           {o.table.columns.expectedPayoutDate}
                         </Th>
-                        <Th className={fit('w-28')} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                        <Th className={`${fit('w-28')} ${low}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                           {o.table.columns.orderTime}
                         </Th>
                         <Th className={`w-40 ${low}`}>{o.table.columns.channelProvider}</Th>
@@ -449,7 +450,7 @@ function OrderRow({
         )}
       </Td>
       <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
-      <Td className={`tnum ${nowrap} ${tight}`}>{formatTimestampDate(row.orderTime)}</Td>
+      <Td className={`tnum ${nowrap} ${tight} ${low}`}>{formatTimestampDate(row.orderTime)}</Td>
       <Td className={`w-40 max-w-40 ${low}`}>
         <Code value={row.channel} />
         {row.provider && (
