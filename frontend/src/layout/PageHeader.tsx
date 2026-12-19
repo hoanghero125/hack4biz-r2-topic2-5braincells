@@ -31,9 +31,9 @@ export function PageHeader({
   notes?: boolean
 }) {
   return (
-    // One grid on every page: title and the line under it on the left; the status pills
-    // on the right, in a column whose width does not depend on the title.
-    <header className="mb-4 grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+    // One grid on every page: title and the line under it on the left; the status lines on the right. The title keeps
+    // its full width on one line; in a narrow column it is the status lines that wrap, never the title.
+    <header className="mb-4 grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)]">
       {title !== null ? (
         <h1 ref={headingRef} tabIndex={-1} className="focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8">
           {title}

@@ -14,12 +14,13 @@ async function headerSpots(page: Page) {
       const r = document.querySelector(sel)!.getBoundingClientRect()
       return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]
     }
-    return { pill: at('main header [role="status"]') }
+    // The AI note sits once in the side bar now; the page title is what must not move.
+    return { title: at('main h1') }
   })
 }
 
 for (const lang of LANGS) {
-  test(`the header keeps its pill in the same place on every merchant page and the case file (${lang})`, async ({ page }) => {
+  test(`the header keeps its title in the same place on every merchant page and the case file (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await signInMerchant(page)
     if (lang === 'en') await switchLanguage(page, 'en')

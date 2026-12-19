@@ -175,16 +175,17 @@ export function SideNav({
               </NavGroup>
             ))}
           </div>
-          <div className="mt-auto px-2 pt-3">
+          {/* The foot's dot and avatar start on the icons' left edge: the same 8 px inset as an entry. */}
+          <div className="mt-auto pt-3">
             <AiNote meta={meta} stacked />
             <div className="border-t border-rule pt-2">
-            <AccountBlock
-              name={tradeName}
-              title={user ? `${tradeName} · ${user.displayName}` : tradeName}
-              accountName={user?.displayName}
-              role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
-              onSignOut={signOut}
-            />
+              <AccountBlock
+                name={tradeName}
+                title={user ? `${tradeName} · ${user.displayName}` : tradeName}
+                accountName={user?.displayName}
+                role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
+                onSignOut={signOut}
+              />
             </div>
           </div>
         </nav>

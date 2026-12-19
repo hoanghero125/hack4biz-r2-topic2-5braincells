@@ -476,7 +476,7 @@ function OrderRow({
       <Td num className={`${nowrap} font-medium ${tight}`}>
         {row.contractualNetVnd === null ? (
           // A blank amount says why in its place, on one line; with no reason it is a dash.
-          reason ? <span className="text-xs font-normal text-muted">{reason.label}</span> : <Dash />
+          reason ? <span className="inline-block max-w-[9.5rem] whitespace-normal text-right text-xs font-normal leading-4 text-muted">{reason.label}</span> : <Dash />
         ) : (
           <Money vnd={row.contractualNetVnd} labels={labels} />
         )}

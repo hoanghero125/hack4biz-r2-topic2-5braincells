@@ -85,8 +85,8 @@ async function setLanguage(page: Page, to: 'en' | 'vi'): Promise<void> {
     await expect(page.getByRole('button', { name: switchName })).toHaveAttribute('aria-current', 'true')
     return
   }
-  const from = to === 'en' ? { gear: 'Cài đặt', language: 'Ngôn ngữ', close: 'Close settings' } : { gear: 'Settings', language: 'Language', close: 'Đóng cài đặt' }
-  await page.getByRole('button', { name: from.gear }).click()
+  const from = to === 'en' ? { settings: 'Cài đặt', language: 'Ngôn ngữ', close: 'Close settings' } : { settings: 'Settings', language: 'Language', close: 'Đóng cài đặt' }
+  await pressAccountItem(page, from.settings)
   const dialog = page.locator('dialog[open]')
   await dialog.getByRole('tab', { name: from.language }).click()
   await dialog.getByRole('radio', { name: to === 'en' ? 'English' : 'Tiếng Việt' }).check({ force: true })
@@ -105,11 +105,19 @@ async function signIn(page: Page, displayName: string): Promise<void> {
   // A row shows the role, so the account is found by searching for its name.
   await page.getByRole('searchbox').fill(displayName)
   await page.getByRole('button', { name: /^Sign in: / }).click()
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect(accountButton(page)).toBeVisible()
+}
+
+/** The account button: the side bar's foot, or the bank bar. It opens the menu with Settings and Sign out. */
+const accountButton = (page: Page) => page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first()
+
+async function pressAccountItem(page: Page, name: string): Promise<void> {
+  await accountButton(page).click()
+  await page.getByRole('menu').getByRole('menuitem', { name, exact: true }).click()
 }
 
 async function signOut(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await pressAccountItem(page, 'Sign out')
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page.getByRole('button', { name: /^Sign in: / }).first()).toBeVisible()
 }
@@ -160,7 +168,7 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await shot(page, 'shot-sign-in-en')
   await page.getByRole('searchbox').fill('Owner MCH-A')
   await page.getByRole('button', { name: /^Sign in: / }).click()
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect(accountButton(page)).toBeVisible()
 
   await expect(main(page).getByRole('link', { name: 'ORD-0008', exact: true }).first()).toBeVisible()
   await shot(page, 'shot-overview-en')

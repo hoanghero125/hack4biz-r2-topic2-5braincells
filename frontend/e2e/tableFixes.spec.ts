@@ -390,7 +390,7 @@ for (const width of [1024, 1280, 1440]) {
           // body rows are uniform: a row with a short name and no chip is as tall as the Orders rows, whatever its orders cell holds
           const plain = await table.evaluate((t) =>
             [...t.querySelectorAll('tbody tr')]
-              .filter((r) => !r.querySelector('[class*="border-dashed"]') && (r.children[0]?.textContent ?? '').length <= 20)
+              .filter((r) => !r.querySelector('[data-tone="label"]') && (r.children[0]?.textContent ?? '').length <= 20)
               .map((r) => Math.round(r.getBoundingClientRect().height)),
           )
           // (every provider in the sample data has a chip or a long name, so only the channel list has such rows)

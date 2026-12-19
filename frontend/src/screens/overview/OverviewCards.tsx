@@ -5,6 +5,7 @@ import { Button } from '../../components/Button'
 import { Money, labelledParts } from '../../components/Money'
 import { Bar } from '../../components/Skeleton'
 import { useT } from '../../i18n'
+import { pick } from '../../i18n/lookup'
 import type { Loaded } from '../shared/useLoad'
 
 type Key = 'earned' | 'received' | 'owed' | 'held'
@@ -33,9 +34,12 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
         )}
         {labelled.map((part, i) => (
           <div key={part.label} className={row}>
-            <dt className="text-muted">{!withContract && i === 0 ? c.within : <span className="sr-only">{part.label}</span>}</dt>
-            <dd className="m-0 font-medium">
-              <Money vnd={part.vnd} labels={[part.label]} />
+            <dt className="text-muted">
+              {!withContract && i === 0 ? c.within : <span className="sr-only">{pick(t.orders.labels, part.label, t.orders.unknownLabel).label}</span>}
+            </dt>
+            {/* At a large text size the tag goes under its amount rather than past the card's edge. */}
+            <dd className="m-0 min-w-0 font-medium">
+              <Money vnd={part.vnd} labels={[part.label]} wrap />
             </dd>
           </div>
         ))}
@@ -90,7 +94,8 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
             </Link>
           )}
         </div>
-        <div className="tnum mt-1.5 font-display text-[1.5rem] font-semibold leading-8">{value(key)}</div>
+        {/* The money still owed leads: its figure is the largest on the page. */}
+        <div className={`tnum mt-1.5 font-display font-semibold ${lead ? 'text-[1.75rem] leading-9' : 'text-[1.5rem] leading-8'}`}>{value(key)}</div>
         <div className="mt-1 min-h-9 text-[0.8125rem] leading-[1.125rem] text-muted">
           {overview.status === 'error' ? <Button onClick={retry}>{t.common.retry}</Button> : note(key)}
         </div>

@@ -7,8 +7,8 @@ import { pick } from '../i18n/lookup'
 const CURRENCY_SIGN = '₫'
 
 /**
- * The marker of one label: a small, quiet tag beside the amount (the explanation is its title). It is square-cornered
- * and grey so it never reads as a status, and it never breaks away from its amount.
+ * The marker of one label: a small, quiet tag beside the amount (the explanation is its title). It is a small grey pill,
+ * lighter than a status chip, and it never breaks over two lines.
  */
 export function LabelChip({ label }: { label: Label }) {
   const { t } = useT()

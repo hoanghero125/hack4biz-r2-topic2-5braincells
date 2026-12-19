@@ -69,12 +69,12 @@ describe('Orders table', () => {
     expect(cell(table, loss, c.exposure).textContent).toContain('88.000')
   })
 
-  it('shows the blank reason in the place of the amount, on one line, where the amount is blank', async () => {
+  it('shows the blank reason in the place of the amount, with no dash above it, where the amount is blank', async () => {
     const { table } = await open()
     const net = cell(table, blank, c.contractualNet)
     expect(net.textContent?.trim()).toBe(t.orders.blankReasons.NO_CAPTURE.label)
     expect(within(net).getByText(t.orders.blankReasons.NO_CAPTURE.label)).toBeVisible()
-    expect(net.className).toContain('whitespace-nowrap')
+    expect(net.textContent).not.toContain(t.common.emptyValue)
   })
 
   it('shows a label on the figure it qualifies, and in the status cell when no amount shows', async () => {

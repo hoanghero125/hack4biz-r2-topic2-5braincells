@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { LANGS, dict } from './helpers'
+import { LANGS, accountButton, dict, pressAccountItem } from './helpers'
 import { SCREENS, openScreen, storeAppearance, type Screen } from './screens'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -73,30 +73,31 @@ test.describe('the Settings dialog', () => {
     await openScreen(page, 'overview', 'vi')
     const before = page.url()
     await page.evaluate(() => ((window as unknown as { __kept: boolean }).__kept = true))
-    await page.getByRole('button', { name: dict.vi.settings.open }).click()
+    await pressAccountItem(page, dict.vi.settings.open)
     await expect(page.locator('dialog[open]')).toBeVisible()
     expect(page.url()).toBe(before)
     expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(true)
     await expect(page.getByRole('heading', { level: 1, name: dict.vi.overview.title })).toBeAttached()
   })
 
-  test('Escape, the close button and a click on the backdrop close it and the focus goes back to the gear', async ({ page }) => {
+  test('Escape, the close button and a click on the backdrop close it and the focus goes back to the account button', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await openScreen(page, 'overview', 'vi')
-    const gear = page.getByRole('button', { name: dict.vi.settings.open })
+    const account = accountButton(page)
+    const open = () => pressAccountItem(page, dict.vi.settings.open)
     const dialog = page.locator('dialog[open]')
-    await gear.click()
+    await open()
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
-    await expect(gear).toBeFocused()
-    await gear.click()
+    await expect(account).toBeFocused()
+    await open()
     await dialog.getByRole('button', { name: dict.vi.settings.close }).click()
     await expect(dialog).toHaveCount(0)
-    await expect(gear).toBeFocused()
-    await gear.click()
+    await expect(account).toBeFocused()
+    await open()
     await page.mouse.click(10, 10)
     await expect(dialog).toHaveCount(0)
-    await expect(gear).toBeFocused()
+    await expect(account).toBeFocused()
   })
 
   test('colour mode and text size apply at once behind the dialog and stay after a reload', async ({ page }) => {

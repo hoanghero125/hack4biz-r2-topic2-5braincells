@@ -139,7 +139,7 @@ export const channels: typeof vi = {
       BANK_ADVISORY: {
         name: 'Payment channel advice',
         shared:
-          'The totals: due under contract, received, shortfall, overpayments to refund, and the orders and amounts by status. The verdict for each channel with its rule, its reason and the figures behind it, the providers on the channel (settled orders, exceptions caused by the provider, owed to you) and the reference comparison with VPBank. Not single orders, not buyer details and not the advice for the whole business.',
+          'The totals: due under contract, received, shortfall, overpayments to refund, and the orders and amounts by status. The verdict for each channel with its rule, its reason and the figures behind it, the providers on the channel (settled orders, exceptions caused by the provider, shortfall caused by the provider) and the reference comparison with VPBank. Not single orders, not buyer details and not the advice for the whole business.',
         consentText:
           'I agree that the bank may see the totals of this business (due under contract, received, shortfall, overpayments to refund, the orders and amounts by status) and the verdict for each channel with the figures behind it, the providers on the channel and the reference comparison with VPBank, to advise on payment channels. The bank cannot see single orders or buyer details. I can take this back at any time.',
       },

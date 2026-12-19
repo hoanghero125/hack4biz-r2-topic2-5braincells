@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import type { MeasureGroupBy, MeasureRow, Rate } from '../../api/types'
-import { Tag } from '../../components/Badge'
+import { Badge } from '../../components/Badge'
 import { Code } from '../../components/Code'
 import { LabelChip, Money, labelsOfParts } from '../../components/Money'
 import { TableScroll, Td, Th } from '../../components/Table'
@@ -56,12 +56,12 @@ function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky
   const bps = (value: number | null) => (value === null ? dash : formatBps(value, lang))
   return (
     <tr className="group hover:bg-tint">
-      <Td className={`max-w-56 whitespace-nowrap ${sticky}`}>{first}</Td>
-      <Td num className="whitespace-nowrap">
-        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} />
+      <Td className={`max-w-56 ${sticky}`}>{first}</Td>
+      <Td num>
+        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} wrap />
       </Td>
-      <Td num className="whitespace-nowrap">
-        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} />
+      <Td num>
+        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} wrap />
       </Td>
       <Td num className="whitespace-nowrap">
         <RateCell rate={row.moneyMatched} />
@@ -89,9 +89,9 @@ function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky
       <Td num className="whitespace-nowrap">
         {bps(row.totalDeductionRateBps)}
       </Td>
-      <Td num className="whitespace-nowrap">
+      <Td num className="whitespace-nowrap leading-4">
         {row.orders}{' '}
-        <span className="ml-1 text-xs text-muted">{interpolate(t.channels.measures.columns.dueOf, { n: row.dueOrders })}</span>
+        <span className="block text-xs text-muted">{interpolate(t.channels.measures.columns.dueOf, { n: row.dueOrders })}</span>
       </Td>
     </tr>
   )
@@ -115,12 +115,12 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className="w-full border-collapse text-[0.8125rem] [&_td]:px-1 [&_th]:h-12 [&_th]:whitespace-normal [&_th]:px-1 [&_th]:pb-2 [&_th]:align-bottom [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4.5rem] [&_th]:leading-4">
+        <table className="w-full border-collapse text-[0.8125rem] [&_td]:px-1 [&_th]:px-1 [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4.25rem] [&_th]:leading-4">
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>
               <Th align="right">{c.owed}</Th>
-              <Th align="right" className="min-w-[6rem]!">{c.held}</Th>
+              <Th align="right">{c.held}</Th>
               <Th align="right">{c.money}</Th>
               <Th align="right">{c.full}</Th>
               <Th align="right">{c.effectiveFee}</Th>
@@ -138,14 +138,14 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 row={row}
                 sticky={sticky}
                 first={
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span className="whitespace-nowrap font-semibold">
-                      <Code value={row.key} whole />
+                  <span className="inline-flex flex-col items-start gap-0.5 @min-[40rem]:flex-row @min-[40rem]:items-center @min-[40rem]:gap-2">
+                    <span className="font-semibold">
+                      <Code value={row.key} />
                     </span>
                     {row.lowVolume && (
-                      <Tag note title={m.lowVolumeHint}>
+                      <Badge tone="neutral" title={m.lowVolumeHint}>
                         {m.lowVolume}
-                      </Tag>
+                      </Badge>
                     )}
                   </span>
                 }

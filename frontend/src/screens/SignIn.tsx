@@ -98,9 +98,9 @@ export function SignIn({
   return (
     <div className="h-dvh overflow-y-auto">
       <SkipLink />
-      <div className="grid min-h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid min-h-full xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* The product, said once, on the brand colour; on a narrow screen the logo and the line sit above the form instead. */}
-        <aside className="relative hidden overflow-hidden bg-brand px-12 py-12 text-on-brand lg:flex lg:flex-col lg:justify-between">
+        <aside className="relative hidden overflow-hidden bg-brand px-12 py-12 text-on-brand xl:flex xl:flex-col xl:justify-between">
           <div className="-ml-2.5">
             <BrandMark size="lg" onDark />
           </div>
@@ -118,9 +118,9 @@ export function SignIn({
           <span aria-hidden className="pointer-events-none absolute -bottom-40 -right-40 size-[28rem] rounded-full border-[3.5rem] border-on-brand/5" />
         </aside>
 
-        <main id="main" tabIndex={-1} className="focus-target flex min-w-0 flex-col px-4 py-8 sm:px-10 lg:py-12">
+        <main id="main" tabIndex={-1} className="focus-target flex min-w-0 flex-col px-4 py-8 sm:px-10 xl:py-12">
           <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-            <div className="mb-6 lg:hidden">
+            <div className="mb-6 xl:hidden">
               <div className="-ml-2.5">
                 <BrandMark size="lg" />
               </div>

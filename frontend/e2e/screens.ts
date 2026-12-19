@@ -1,7 +1,7 @@
 // Opens each main screen the way a person would, for the checks that run on all of them.
 import { expect, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
-import { dict, followNavEntry, openSurface, signInMerchant, switchLanguage, type Lang } from './helpers'
+import { dict, followNavEntry, openSurface, pressAccountItem, signInMerchant, switchLanguage, type Lang } from './helpers'
 
 export const SCREENS = ['signIn', 'overview', 'orders', 'orderPanel', 'case', 'work', 'watching', 'proposals', 'channels', 'bank', 'signOut', 'settings', 'settingsOrders'] as const
 export type Screen = (typeof SCREENS)[number]
@@ -57,12 +57,15 @@ export async function openScreen(page: Page, screen: Screen, lang: Lang) {
       await expect(page.getByRole('heading', { level: 1, name: t.orders.title })).toBeVisible()
     }
     await openSideBarIfClosed(page, lang)
-    await page.getByRole('button', { name: t.settings.open }).click()
+    await pressAccountItem(page, t.settings.open)
     await expect(page.getByRole('dialog', { name: t.settings.title })).toBeVisible()
+    // The dialog fades and settles in (a sheet slides up on a phone); a measure is taken of it at rest.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   } else if (screen === 'signOut') {
     await openSideBarIfClosed(page, lang)
-    await page.getByRole('button', { name: t.shell.topBar.signOut }).click()
+    await pressAccountItem(page, t.shell.topBar.signOut)
     await expect(page.getByRole('dialog', { name: t.shell.signOutAsk.title })).toBeVisible()
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   } else if (screen === 'case') {
     await page.getByRole('tab', { name: t.caseFile.tabs.investigation }).click()
     await expect(page.getByRole('tabpanel').getByRole('region', { name: t.caseFile.investigation.verdict })).toBeVisible()

@@ -30,7 +30,7 @@ export const channels = {
       medianDays: 'Ngày thu (trung vị)',
       onTime: 'Đúng hạn',
       owed: 'Thiếu hụt',
-      held: 'Thu thừa phải trả khách',
+      held: 'Thu thừa',
     },
     total: 'Cả doanh nghiệp',
     lowVolume: 'Ít dữ liệu',
