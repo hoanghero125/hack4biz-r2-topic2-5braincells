@@ -38,10 +38,11 @@ export function SortIcon({ direction, className }: IconProps & { direction: 'asc
   )
 }
 
-export function ChevronIcon({ direction, className }: IconProps & { direction: 'left' | 'right' }) {
+export function ChevronIcon({ direction, className }: IconProps & { direction: 'left' | 'right' | 'down' }) {
+  const path = direction === 'left' ? 'M10 3 5 8l5 5' : direction === 'right' ? 'M6 3l5 5-5 5' : 'M3 6l5 5 5-5'
   return (
     <svg {...base} className={className}>
-      <path d={direction === 'left' ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} />
+      <path d={path} />
     </svg>
   )
 }

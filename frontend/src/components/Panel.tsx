@@ -3,8 +3,11 @@ import { trapTab, useBelowLg } from '../focus'
 import { Button } from './Button'
 import { CloseIcon } from './Icons'
 
-const frameClass =
-  'fixed inset-0 z-30 flex flex-col bg-sheet lg:static lg:z-auto lg:w-[24rem] lg:shrink-0 lg:rounded-card lg:border lg:border-rule'
+const modalClass = 'fixed inset-0 z-30 flex flex-col bg-sheet'
+// Beside the table, taking width from it, or over the table's right edge, taking none.
+const besideClass = 'lg:static lg:z-auto lg:w-[24rem] lg:shrink-0 lg:rounded-card lg:border lg:border-rule'
+const overClass =
+  'lg:absolute lg:inset-y-0 lg:left-auto lg:right-0 lg:z-20 lg:w-[24rem] lg:rounded-card lg:border lg:border-rule-strong lg:shadow-overlay'
 
 /**
  * The frame of the detail panel: a side panel next to the table on wide screens, a modal dialog over the
@@ -15,6 +18,7 @@ export function PanelFrame({
   labelledBy,
   onClose,
   focusTarget = 'frame',
+  overlay = false,
   children,
 }: {
   /** Names the frame when nothing inside it does. */
@@ -22,6 +26,8 @@ export function PanelFrame({
   labelledBy?: string
   onClose: () => void
   focusTarget?: 'frame' | 'none'
+  /** On wide screens the panel lies over the right edge of the nearest positioned ancestor instead of taking its width. */
+  overlay?: boolean
   children: ReactNode
 }) {
   const modal = useBelowLg()
@@ -43,7 +49,7 @@ export function PanelFrame({
         if (e.key === 'Escape') onClose()
         else if (modal && ref.current) trapTab(e, ref.current)
       }}
-      className={`${frameClass} focus-target`}
+      className={`${modalClass} ${overlay ? overClass : besideClass} focus-target`}
     >
       {children}
     </aside>
@@ -54,11 +60,13 @@ export function Panel({
   title,
   closeLabel,
   onClose,
+  overlay,
   children,
 }: {
   title: ReactNode
   closeLabel: string
   onClose: () => void
+  overlay?: boolean
   children: ReactNode
 }) {
   const headingId = useId()
@@ -69,7 +77,7 @@ export function Panel({
   }, [])
 
   return (
-    <PanelFrame labelledBy={headingId} onClose={onClose} focusTarget="none">
+    <PanelFrame labelledBy={headingId} onClose={onClose} focusTarget="none" overlay={overlay}>
       <div className="flex items-start justify-between gap-2 border-b border-rule bg-band px-4 py-2.5 lg:rounded-t-card">
         <h2
           id={headingId}

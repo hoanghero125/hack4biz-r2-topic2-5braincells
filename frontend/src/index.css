@@ -38,6 +38,8 @@
   --color-g-way: #7d9a70;
   --color-g-action: #c9812c;
 
+  --shadow-overlay: -10px 0 24px -14px rgb(20 32 26 / 0.35);
+
   --radius-card: 12px;
   --radius-control: 8px;
 }

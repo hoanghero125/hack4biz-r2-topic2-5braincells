@@ -80,7 +80,7 @@ export function OrderDetailPanel({
 
   if (!current) {
     return (
-      <PanelFrame label={d.loading} onClose={onClose}>
+      <PanelFrame label={d.loading} onClose={onClose} overlay>
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <p role="status" className="text-muted">
             {d.loading}
@@ -95,7 +95,7 @@ export function OrderDetailPanel({
 
   if ('code' in current) {
     return (
-      <PanelFrame label={t.orders.states.detailError} onClose={onClose}>
+      <PanelFrame label={t.orders.states.detailError} onClose={onClose} overlay>
         <div className="flex items-start justify-between gap-2 px-4 py-3">
           <div role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
             <p className="font-semibold">{t.orders.states.detailError}</p>
@@ -128,6 +128,7 @@ export function OrderDetailPanel({
       }
       closeLabel={d.close}
       onClose={onClose}
+      overlay
     >
       <Block title={d.summary}>
         <div className="mb-2 flex flex-wrap items-center gap-2">

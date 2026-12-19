@@ -6,7 +6,7 @@ import { Code } from '../components/Code'
 import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
 import { LabelChip, Money } from '../components/Money'
-import { Select, TextField } from '../components/Select'
+import { NativeSelect, Select, TextField } from '../components/Select'
 import { TableScroll, Td, Th } from '../components/Table'
 import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
@@ -192,7 +192,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
 
         {loaded && 'rows' in loaded && loaded.rows.length > 0 && (
           <>
-            <div className="flex min-h-96 min-w-0 flex-1 flex-col" aria-busy={refreshing}>
+            <div className="relative flex min-h-96 min-w-0 flex-1 flex-col" aria-busy={refreshing}>
               <TableScroll label={o.table.caption} ref={tableArea}>
                 <table className={`w-max min-w-full border-collapse text-[13px] ${refreshing ? 'opacity-60' : ''}`}>
                   <caption className="sr-only">{o.table.caption}</caption>
@@ -216,9 +216,6 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                       <Th className="w-64">{o.table.columns.provider}</Th>
                       <Th className="w-56">{o.table.columns.blankReason}</Th>
                       <Th>{o.table.columns.labels}</Th>
-                      <Th align="right" className="right-0">
-                        {o.table.columns.actions}
-                      </Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -237,6 +234,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                   </tbody>
                 </table>
               </TableScroll>
+              {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
             </div>
 
             <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
@@ -270,25 +268,22 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                 <label htmlFor="orders-page-size" className="text-muted">
                   {o.paging.pageSize}
                 </label>
-                <select
+                <NativeSelect
                   id="orders-page-size"
                   value={query.pageSize}
                   onChange={(e) => setQuery((q) => ({ ...q, pageSize: Number(e.target.value), page: 1 }))}
-                  className="min-h-8 rounded-control border border-rule-strong bg-sheet px-2"
                 >
                   {PAGE_SIZES.map((n) => (
                     <option key={n} value={n}>
                       {n}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </span>
             </div>
           </>
         )}
       </div>
-
-      {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
     </div>
   )
 }
@@ -320,7 +315,16 @@ function OrderRow({
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
   return (
-    <tr className={selected ? 'bg-accent-soft' : 'hover:bg-tint'}>
+    <tr
+      tabIndex={-1}
+      aria-current={selected ? 'true' : undefined}
+      onClick={(e) => {
+        // The order id is a link to the case file, and the keyboard control opens the panel itself.
+        if ((e.target as HTMLElement).closest('a, button')) return
+        onOpen(e.currentTarget)
+      }}
+      className={`cursor-pointer focus-target ${selected ? 'bg-accent-soft' : 'hover:bg-tint'}`}
+    >
       <Td className={nowrap}>
         <Link
           to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(row.orderId)}`}
@@ -328,6 +332,15 @@ function OrderRow({
         >
           {row.orderId}
         </Link>
+        {/* Clicking the row opens the panel with the mouse; this control is the same step for the keyboard and for a screen reader. */}
+        <button
+          type="button"
+          aria-label={interpolate(t.orders.table.openDetail, { orderId: row.orderId })}
+          onClick={(e) => onOpen(e.currentTarget)}
+          className="sr-only focus:not-sr-only focus:ml-2 focus:rounded-control focus:border focus:border-accent focus:bg-sheet focus:px-2 focus:text-xs focus:text-accent"
+        >
+          {t.orders.table.detailShort}
+        </button>
       </Td>
       <Td className={`tnum ${nowrap}`}>{formatTimestampDate(row.orderTime)}</Td>
       {/* The label travels with the amount, so it is seen even when the Labels column is scrolled away. */}
@@ -357,16 +370,6 @@ function OrderRow({
       <Td className="w-64 max-w-64">{row.provider ? <Code value={row.provider} /> : <Dash />}</Td>
       <Td className="w-56">{reason ? reason.label : <Dash />}</Td>
       <Td>{labels.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}</span>}</Td>
-      <Td num className={`${nowrap} sticky right-0 bg-sheet`}>
-        <Button
-          variant="outline"
-          aria-label={interpolate(t.orders.table.openDetail, { orderId: row.orderId })}
-          aria-current={selected ? 'true' : undefined}
-          onClick={(e) => onOpen(e.currentTarget)}
-        >
-          {t.orders.table.detailShort}
-        </Button>
-      </Td>
     </tr>
   )
 }
