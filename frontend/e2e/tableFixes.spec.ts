@@ -395,7 +395,8 @@ for (const width of [1024, 1280, 1440]) {
           )
           // (every provider in the sample data has a chip or a long name, so only the channel list has such rows)
           if (group === 'CHANNEL') expect(plain.length).toBeGreaterThan(0)
-          for (const h of plain) expect(h).toBe(40)
+          // 40 px, give or take the half pixel the collapsed borders add to the first row
+          for (const h of plain) expect(Math.abs(h - 40)).toBeLessThanOrEqual(1)
         })
       }
     })
