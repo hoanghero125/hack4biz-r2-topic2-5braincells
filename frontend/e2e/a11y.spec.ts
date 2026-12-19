@@ -63,9 +63,9 @@ for (const size of SIZES) {
             }
             const headers = page.getByRole('columnheader')
             await expect(headers.first()).toBeVisible()
-            // With the panel open on a wide screen the table drops its channel and provider cell.
+            // With the panel open on a wide screen the table drops its channel and provider cell and its order date column.
             const open = surface === 'orderPanel' && page.viewportSize()!.width >= 1280
-            expect(await headers.count()).toBeGreaterThanOrEqual(open ? 6 : 7)
+            expect(await headers.count()).toBeGreaterThanOrEqual(open ? 5 : 7)
             const names = open ? [c.orderId, c.contractualNet, c.expectedPayoutDate, c.status] : [c.orderId, c.channelProvider, c.contractualNet, c.expectedPayoutDate, c.status]
             for (const name of names) {
               await expect(headers.filter({ hasText: name }).first()).toBeVisible()
