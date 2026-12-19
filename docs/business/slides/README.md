@@ -24,7 +24,7 @@ The script renders each slide with headless Chromium (`render.mjs`, through the 
 
 ## Retake the screens
 
-The screens show the product as it stood on 19 December 2026, on the small invented data set in `backend/tests/fixtures/mini`, never on the organisers' data (the rule of [`docs/design/README.md`](../../design/README.md)). They show what the product looks like; the case's own figures are written on the slides as text, with their sources. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
+The screens show the product as it stood on 20 December 2026, on the small invented data set in `backend/tests/fixtures/mini`, never on the organisers' data (the rule of [`docs/design/README.md`](../../design/README.md)). They show what the product looks like; the case's own figures are written on the slides as text, with their sources. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
 
 To retake them, from the repository root:
 

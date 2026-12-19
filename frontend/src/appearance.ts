@@ -49,8 +49,18 @@ function resolve(theme: Theme): Resolved {
 let current: Appearance = { theme: 'system', textSize: 'default', resolved: 'light' }
 const listeners = new Set<() => void>()
 
+let easing: number | undefined
+
+/** For a moment after the colour mode changes, colours ease across (styled in index.css) instead of jumping. */
+function easeColours(html: HTMLElement) {
+  html.classList.add('theme-switching')
+  window.clearTimeout(easing)
+  easing = window.setTimeout(() => html.classList.remove('theme-switching'), 260)
+}
+
 function applyToPage({ resolved, textSize }: Appearance) {
   const html = document.documentElement
+  if (html.dataset.theme && html.dataset.theme !== resolved) easeColours(html)
   html.dataset.theme = resolved
   html.dataset.textSize = textSize
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOUR[resolved])

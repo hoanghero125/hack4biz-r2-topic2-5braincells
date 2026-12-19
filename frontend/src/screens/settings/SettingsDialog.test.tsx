@@ -6,6 +6,7 @@ import { fixtureUsers } from '../../api/fixtures/data'
 import { ACCOUNTANT, M1, dict, setup, type Harness } from '../../acceptance/harness'
 import { installDialogPolyfill } from '../../acceptance/test/ui'
 import { syncAppearance } from '../../appearance'
+import { accountButton, pressAccountItem, queryAccountButton } from '../../acceptance/test/accountMenu'
 
 beforeAll(installDialogPolyfill)
 
@@ -26,10 +27,11 @@ async function openOverview(language: 'vi' | 'en' = 'vi') {
   return app
 }
 
-const gear = (language: 'vi' | 'en' = 'vi') => screen.getByRole('button', { name: dict[language].settings.open })
+// Settings is opened from the account menu; the focus comes back to the account button.
+const gear = () => accountButton()
 
 async function openSettings(app: Harness, language: 'vi' | 'en' = 'vi') {
-  await app.user.click(gear(language))
+  await pressAccountItem(app.user, dict[language].settings.open)
   return screen.findByRole('dialog', { name: dict[language].settings.title })
 }
 
@@ -220,7 +222,7 @@ describe('the settings in the dialog', () => {
     await app.user.click(within(dialog).getByRole('radio', { name: t.settings.theme.options.dark }))
     await app.user.click(within(dialog).getByRole('radio', { name: t.settings.textSize.options.large }))
     await app.user.click(within(dialog).getByRole('button', { name: t.settings.close }))
-    await app.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await pressAccountItem(app.user, t.shell.topBar.signOut)
     const ask = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
     await app.user.click(within(ask).getByRole('button', { name: t.shell.signOutAsk.confirm }))
     await waitFor(() => expect(app.pathname()).toBe('/sign-in'))
@@ -247,7 +249,7 @@ describe('language control', () => {
   it('is one quiet switch on the sign-in page, which has no gear', async () => {
     const app = await setup({ path: '/sign-in' })
     await screen.findByRole('heading', { name: t.signIn.title })
-    expect(screen.queryByRole('button', { name: t.settings.open })).not.toBeInTheDocument()
+    expect(queryAccountButton()).toBeNull()
     const group = screen.getByRole('group', { name: t.common.language.label })
     expect(group).toHaveTextContent('Tiếng Việt')
     expect(group).toHaveTextContent('English')

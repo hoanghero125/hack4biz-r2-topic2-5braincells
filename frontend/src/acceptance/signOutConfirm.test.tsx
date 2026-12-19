@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { BANK, MERCHANT_A, OWNER, dict, openApp, signInViaChooser } from './test/contractApi'
 import { installDialogPolyfill, navigation } from './test/ui'
+import { accountButton, pressAccountItem } from './test/accountMenu'
 
 beforeAll(installDialogPolyfill)
 
@@ -12,14 +13,19 @@ async function ready(language: 'vi' | 'en' = 'vi') {
   const app = await openApp({ path: OVERVIEW, signedInAs: OWNER, language })
   await screen.findByRole('heading', { level: 1 })
   const t = dict[language]
-  const button = within(navigation(language)).getByRole('button', { name: t.shell.topBar.signOut })
-  return { app, t, button }
+  const button = accountButton(navigation(language))
+  // Sign out is in the account menu: the button opens it, the item asks the question.
+  const ask = async () => {
+    await app.user.click(button)
+    await app.user.click(await screen.findByRole('menuitem', { name: t.shell.topBar.signOut }))
+  }
+  return { app, t, button, ask }
 }
 
 describe('sign-out confirmation', () => {
   it('asks first, names the choices, puts the focus on "Stay" and signs nobody out yet', async () => {
-    const { app, t, button } = await ready()
-    await app.user.click(button)
+    const { app, t, ask } = await ready()
+    await ask()
     const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
     expect(t.shell.signOutAsk.title).toBe('Đăng xuất khỏi REVIA?')
     expect(within(dialog).getByRole('button', { name: 'Ở lại' })).toHaveFocus()
@@ -27,9 +33,9 @@ describe('sign-out confirmation', () => {
     expect(app.callsTo('DELETE', '/api/session')).toHaveLength(0)
   })
 
-  it('"Stay" closes the question, gives the focus back to the sign-out button and signs nobody out', async () => {
-    const { app, t, button } = await ready()
-    await app.user.click(button)
+  it('"Stay" closes the question, gives the focus back to the account button and signs nobody out', async () => {
+    const { app, t, button, ask } = await ready()
+    await ask()
     const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
     await app.user.click(within(dialog).getByRole('button', { name: t.shell.signOutAsk.stay }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -39,8 +45,8 @@ describe('sign-out confirmation', () => {
   })
 
   it('"Sign out" signs out and returns to the chooser', async () => {
-    const { app, t, button } = await ready()
-    await app.user.click(button)
+    const { app, t, ask } = await ready()
+    await ask()
     const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
     await app.user.click(within(dialog).getByRole('button', { name: t.shell.signOutAsk.confirm }))
     await waitFor(() => expect(app.callsTo('DELETE', '/api/session')).toHaveLength(1))
@@ -48,8 +54,8 @@ describe('sign-out confirmation', () => {
   })
 
   it('reads in English when the language is English', async () => {
-    const { app, t, button } = await ready('en')
-    await app.user.click(button)
+    const { t, ask } = await ready('en')
+    await ask()
     const dialog = await screen.findByRole('dialog', { name: 'Sign out of REVIA?' })
     expect(within(dialog).getByRole('button', { name: 'Stay' })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: t.shell.topBar.signOut })).toBeInTheDocument()
@@ -60,7 +66,7 @@ describe('sign-out confirmation', () => {
     await signInViaChooser(app, BANK)
     await waitFor(() => expect(app.pathname()).toBe('/bank'))
     const t = dict.vi
-    await app.user.click(await screen.findByRole('button', { name: t.shell.topBar.signOut }))
+    await pressAccountItem(app.user, t.shell.topBar.signOut)
     const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
     expect(within(dialog).getByRole('button', { name: t.shell.signOutAsk.stay })).toHaveFocus()
     expect(app.callsTo('DELETE', '/api/session')).toHaveLength(0)
@@ -88,13 +94,13 @@ describe('sign-out confirmation', () => {
       const t = dict.vi
       await app.user.click(screen.getByRole('button', { name: t.shell.openMenu }))
       const drawer = await screen.findByRole('dialog', { name: t.shell.navigationLabel })
-      const button = within(drawer).getByRole('button', { name: t.shell.topBar.signOut })
-      await app.user.click(button)
+      const button = accountButton(drawer)
+      await pressAccountItem(app.user, t.shell.topBar.signOut, drawer)
       const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
       return { app, t, button, dialog }
     }
 
-    it('Escape closes the question only: the menu stays open and the focus is on the sign-out button', async () => {
+    it('Escape closes the question only: the menu stays open and the focus is on the account button', async () => {
       const { app, t, button } = await inDrawer()
       await app.user.keyboard('{Escape}')
       await waitFor(() => expect(screen.queryByRole('dialog', { name: t.shell.signOutAsk.title })).not.toBeInTheDocument())

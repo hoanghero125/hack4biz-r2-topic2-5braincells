@@ -7,7 +7,7 @@ export const shell = {
     overview: 'Tổng quan',
     orders: 'Đơn hàng',
     work: 'Việc cần làm',
-    watching: 'Tiền đang về',
+    watching: 'Phải thu trong hạn',
     proposals: 'Đề xuất và phê duyệt',
     channels: 'Phân tích kênh',
   },
@@ -20,6 +20,7 @@ export const shell = {
     message: 'Chưa làm mới được dữ liệu. Đang hiển thị dữ liệu đã tải trước đó.',
     retry: 'Thử lại',
   },
+  accountMenu: 'Tài khoản',
   signOutAsk: {
     title: 'Đăng xuất khỏi REVIA?',
     confirm: 'Đăng xuất',

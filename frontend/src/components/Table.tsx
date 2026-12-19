@@ -86,10 +86,11 @@ export function Th({
         <button
           type="button"
           onClick={onSort}
-          className={`min-h-7 rounded-sm font-semibold hover:text-text ${align === 'right' ? 'text-right' : 'text-left'}`}
+          className={`inline-flex min-h-7 items-center gap-1 rounded-sm font-semibold hover:text-text ${align === 'right' ? 'flex-row-reverse text-right' : 'text-left'}`}
         >
-          {children}
-          <SortIcon direction={sort} className="ml-1 inline-block align-middle" />
+          {/* The arrow is its own item beside the title: a title that needs two lines wraps inside its block and the arrow never drops onto a line of its own. It sits on the outer side of a right-aligned title, so figures and titles share one edge. */}
+          <span className="text-balance">{children}</span>
+          <SortIcon direction={sort} className="flex-none" />
         </button>
       )}
     </th>

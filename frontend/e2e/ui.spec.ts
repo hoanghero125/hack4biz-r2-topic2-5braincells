@@ -42,20 +42,20 @@ test.describe('UI AC-1 font', () => {
   })
 })
 
-// ---- UI AC-3 the way to the language (the gear for Settings) at every width ---------------------------------------------------------
+// ---- UI AC-3 the way to the language (the account button that opens Settings) at every width ---------------------------------------------------------
 
 for (const width of [360, 390, 1024, 1440]) {
   test.describe(`UI AC-3 ${width}`, () => {
     test.use({ viewport: { width, height: 800 } })
     for (const screen of SCREENS) {
-      // Changed: the header has no language switch any more; the language is chosen in Settings, opened by the gear.
-      test(`UI AC-3 the gear for Settings is visible, inside the screen, on ${screen}, and the header has no language switch`, async ({ page }) => {
+      // Changed: the header has no language switch any more; the language is chosen in Settings, opened from the account menu.
+      test(`UI AC-3 the account button for Settings is visible, inside the screen, on ${screen}, and the header has no language switch`, async ({ page }) => {
         await open(page, screen, 'vi')
         await expect(page.getByRole('button', { name: dict.vi.common.language.switchToEn })).toHaveCount(0)
         // Under 1024 px the side bar sits behind the menu button.
         const opener = page.getByRole('button', { name: dict.vi.shell.openMenu })
         if (await opener.isVisible()) await opener.click()
-        const control = page.getByRole('button', { name: dict.vi.settings.open })
+        const control = page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first()
         await expect(control).toBeVisible()
         // The side bar slides in from the left; measure once it has come to rest.
         await expect.poll(async () => (await control.boundingBox())!.x).toBeGreaterThanOrEqual(0)

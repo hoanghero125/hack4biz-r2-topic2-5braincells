@@ -20,10 +20,10 @@ type Section = 'appearance' | 'language'
  * Settings as a large modal dialog over the screen the person is on: the sections in a column on the left, the
  * chosen section's settings on the right. Every change applies at once, behind the dialog, and is kept in this browser.
  */
-export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SettingsDialog({ open, onClose, onClosed }: { open: boolean; onClose: () => void; onClosed?: () => void }) {
   const { t } = useT()
   return (
-    <Dialog title={t.settings.title} open={open} onClose={onClose} large={{ closeLabel: t.settings.close }}>
+    <Dialog title={t.settings.title} open={open} onClose={onClose} onClosed={onClosed} large={{ closeLabel: t.settings.close }}>
       <Sections />
     </Dialog>
   )
@@ -52,10 +52,11 @@ function Sections() {
           ]}
         />
       </div>
-      <div id={panelId(PREFIX)} role="tabpanel" aria-labelledby={tabId(PREFIX, section)} className="@container min-h-0 min-w-0 overflow-y-auto px-5 pb-4">
+      <div id={panelId(PREFIX)} role="tabpanel" aria-labelledby={tabId(PREFIX, section)} className="@container min-h-0 min-w-0 overflow-y-auto px-5 pb-4 [scrollbar-gutter:stable]">
         <p role="status" aria-live="polite" data-settings-live className="sr-only">
           {message}
         </p>
+        <div key={section} className="swap-in">
         {section === 'appearance' && (
           <div className="divide-y divide-rule">
             <RadioGroup
@@ -120,6 +121,7 @@ function Sections() {
             }}
           />
         )}
+        </div>
         <p className="m-0 mt-2 text-[0.8125rem] text-muted">{s.savedHere}</p>
       </div>
     </div>

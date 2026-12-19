@@ -85,8 +85,8 @@ async function setLanguage(page: Page, to: 'en' | 'vi'): Promise<void> {
     await expect(page.getByRole('button', { name: switchName })).toHaveAttribute('aria-current', 'true')
     return
   }
-  const from = to === 'en' ? { gear: 'Cài đặt', language: 'Ngôn ngữ', close: 'Close settings' } : { gear: 'Settings', language: 'Language', close: 'Đóng cài đặt' }
-  await page.getByRole('button', { name: from.gear }).click()
+  const from = to === 'en' ? { settings: 'Cài đặt', language: 'Ngôn ngữ', close: 'Close settings' } : { settings: 'Settings', language: 'Language', close: 'Đóng cài đặt' }
+  await pressAccountItem(page, from.settings)
   const dialog = page.locator('dialog[open]')
   await dialog.getByRole('tab', { name: from.language }).click()
   await dialog.getByRole('radio', { name: to === 'en' ? 'English' : 'Tiếng Việt' }).check({ force: true })
@@ -105,11 +105,19 @@ async function signIn(page: Page, displayName: string): Promise<void> {
   // A row shows the role, so the account is found by searching for its name.
   await page.getByRole('searchbox').fill(displayName)
   await page.getByRole('button', { name: /^Sign in: / }).click()
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect(accountButton(page)).toBeVisible()
+}
+
+/** The account button: the side bar's foot, or the bank bar. It opens the menu with Settings and Sign out. */
+const accountButton = (page: Page) => page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first()
+
+async function pressAccountItem(page: Page, name: string): Promise<void> {
+  await accountButton(page).click()
+  await page.getByRole('menu').getByRole('menuitem', { name, exact: true }).click()
 }
 
 async function signOut(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await pressAccountItem(page, 'Sign out')
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page.getByRole('button', { name: /^Sign in: / }).first()).toBeVisible()
 }
@@ -143,7 +151,7 @@ async function approve(page: Page): Promise<void> {
 
 /** Approve from the Proposals list as the second approver or the other person. */
 async function approveFromProposals(page: Page, orderId: string): Promise<void> {
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   const row = main(page).getByRole('row').filter({ hasText: orderId }).first()
   await expect(row).toBeVisible()
   await row.getByRole('button', { name: /^Review and approve/ }).click()
@@ -160,7 +168,7 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await shot(page, 'shot-sign-in-en')
   await page.getByRole('searchbox').fill('Owner MCH-A')
   await page.getByRole('button', { name: /^Sign in: / }).click()
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect(accountButton(page)).toBeVisible()
 
   await expect(main(page).getByRole('link', { name: 'ORD-0008', exact: true }).first()).toBeVisible()
   await shot(page, 'shot-overview-en')
@@ -192,9 +200,9 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await goTo(page, 'To do')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-work-en')
-  await goTo(page, 'On the way')
+  await goTo(page, 'Not yet due')
   await shot(page, 'shot-watching-en')
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-proposals-en')
 
@@ -256,7 +264,7 @@ test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH
   await shot(page, 'journey-2-first-approval')
   await signOut(page)
   await signIn(page, 'Second approver MCH-A')
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0008' }).first()).toBeVisible()
   await shot(page, 'journey-2-second-approver')
   await approveFromProposals(page, 'ORD-0008')
@@ -269,7 +277,7 @@ test('journey 3, nothing to chase: ORD-0028 as Owner MCH-B', async ({ page }) =>
   await main(page).getByRole('link', { name: 'ORD-0028', exact: true }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: /ORD-0028/ })).toBeVisible()
   await shot(page, 'journey-3-case')
-  await goTo(page, 'On the way')
+  await goTo(page, 'Not yet due')
   await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0028' }).first()).toBeVisible()
   await shot(page, 'journey-3-watching')
 })
@@ -284,7 +292,7 @@ test('journey 4, books wrong, money right: ORD-0009 by two people (MCH-A)', asyn
   await signOut(page)
   await signIn(page, 'Second approver MCH-A')
   await approveFromProposals(page, 'ORD-0009')
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   await tab(page, /^All/)
   await page.getByRole('combobox').selectOption('APPROVED')
   await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0009' }).first()).toBeVisible()

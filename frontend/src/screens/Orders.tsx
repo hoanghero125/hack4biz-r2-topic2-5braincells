@@ -78,6 +78,24 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const opener = useRef<HTMLElement | null>(null)
   const tableArea = useRef<HTMLDivElement>(null)
 
+  // The channels and providers this business has, offered as suggestions under the two text filters. Typing stays
+  // free (a code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
+  const [known, setKnown] = useState<{ channels: string[]; providers: string[] }>({ channels: [], providers: [] })
+  useEffect(() => {
+    let cancelled = false
+    const keys = (groupBy: 'CHANNEL' | 'PROVIDER') =>
+      client.getMeasures(merchantId, groupBy).then(
+        (sheet) => sheet.rows.map((row) => row.key).filter((key) => key !== '').sort(),
+        () => [] as string[],
+      )
+    void Promise.all([keys('CHANNEL'), keys('PROVIDER')]).then(([channels, providers]) => {
+      if (!cancelled) setKnown({ channels, providers })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [client, merchantId])
+
   // Typing in a text filter waits for a pause before asking the API, then returns to page 1.
   useEffect(() => {
     const handle = setTimeout(() => {
@@ -178,15 +196,27 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             placeholder={o.filters.channelPlaceholder}
             value={channelText}
             onChange={(e) => setChannelText(e.target.value)}
+            list="orders-channels"
             className="w-full @min-[40rem]:w-60"
           />
+          <datalist id="orders-channels">
+            {known.channels.map((key) => (
+              <option key={key} value={key} />
+            ))}
+          </datalist>
           <TextField
             label={o.filters.provider}
             placeholder={o.filters.providerPlaceholder}
             value={providerText}
             onChange={(e) => setProviderText(e.target.value)}
+            list="orders-providers"
             className="w-full @min-[40rem]:w-60"
           />
+          <datalist id="orders-providers">
+            {known.providers.map((key) => (
+              <option key={key} value={key} />
+            ))}
+          </datalist>
           <Select
             label={o.filters.exceptions}
             value={query.isException}
@@ -438,19 +468,17 @@ function OrderRow({
         ) : noExposure ? null : (
           <span className="inline-flex items-center justify-end gap-2">
             {row.exposureVnd < 0 && <span className="text-xs text-muted">{t.orders.table.heldForCustomer}</span>}
-            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} wrap />
+            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} />
           </span>
         )}
       </Td>
       {/* The label travels with the amount; a blank amount says why right under its dash. */}
       <Td num className={`${nowrap} font-medium ${tight}`}>
         {row.contractualNetVnd === null ? (
-          <>
-            <Dash />
-            {reason && <span className="block whitespace-normal text-xs font-normal text-muted">{reason.label}</span>}
-          </>
+          // A blank amount says why in its place, on one line; with no reason it is a dash.
+          reason ? <span className="inline-block max-w-[9.5rem] whitespace-normal text-right text-xs font-normal leading-4 text-muted">{reason.label}</span> : <Dash />
         ) : (
-          <Money vnd={row.contractualNetVnd} labels={labels} wrap />
+          <Money vnd={row.contractualNetVnd} labels={labels} />
         )}
       </Td>
       <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
@@ -510,7 +538,7 @@ function OrderCard({
             {row.exposureVnd < 0 && <span className="ml-1 text-xs">({t.orders.table.heldForCustomer})</span>}
           </span>
           <span className="ml-auto">
-            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} wrap />
+            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} />
           </span>
         </div>
       )}
@@ -518,10 +546,8 @@ function OrderCard({
         <span className={quiet}>{c.expectedPayoutDate}</span>
         <span className="tnum">
           {row.expectedPayoutDate === null ? (
-            <>
-              {t.common.emptyValue}
-              {reason && <span className={`ml-1.5 text-xs ${quiet}`}>{reason.label}</span>}
-            </>
+            // As in the table: the reason stands in the date's place; a dash only when there is none.
+            reason ? <span className={`text-xs ${quiet}`}>{reason.label}</span> : t.common.emptyValue
           ) : (
             formatDate(row.expectedPayoutDate)
           )}

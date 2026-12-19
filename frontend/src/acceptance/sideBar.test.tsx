@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { BANK, MERCHANT_A, OWNER, TRADE_NAME_A, dict, openApp, signInViaChooser } from './test/contractApi'
 import { BASE, OWNER_ID, buildCaseWorld } from './test/caseWorld'
 import { navigation } from './test/ui'
+import { accountButton } from './test/accountMenu'
 
 const OVERVIEW = `/merchants/${MERCHANT_A}/overview`
 const t = dict.vi
@@ -58,15 +59,17 @@ describe('the merchant side bar', () => {
     // The account name comes from the API in one language only, so it is not shown beside the role; it stays on the page for assistive technology.
     const hidden = foot.querySelector('.sr-only')
     expect(hidden?.textContent).toBe('Test Owner One')
-    const out = within(foot).getByRole('button', { name: t.shell.topBar.signOut })
-    expect(out).toHaveAttribute('title', t.shell.topBar.signOut)
+    // The whole account row is one button that opens the account menu.
+    const account = accountButton(foot)
+    expect(account).toHaveAttribute('aria-haspopup', 'menu')
+    expect(account).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('shows the role in English when the language is English', async () => {
     await ready('en')
     const foot = navigation('en').querySelector('[data-nav-foot]') as HTMLElement
     expect(within(foot).getByText(dict.en.common.roles.MERCHANT_OWNER)).toBeInTheDocument()
-    expect(within(foot).getByRole('button', { name: dict.en.shell.topBar.signOut })).toBeInTheDocument()
+    expect(accountButton(foot)).toBeInTheDocument()
   })
 
   it('shows a count as one badge style, with the amber dot inside it', async () => {
@@ -81,7 +84,7 @@ describe('the merchant side bar', () => {
 })
 
 describe('the bank staff shell', () => {
-  it('shows the same account block as the merchant side bar: initials, name, role, sign-out as an icon button', async () => {
+  it('shows the same account button as the merchant side bar: initials, name, role, and a menu with Settings and Sign out', async () => {
     const app = await openApp({ path: '/sign-in' })
     await signInViaChooser(app, BANK)
     await waitFor(() => expect(app.pathname()).toBe('/bank'))
@@ -92,7 +95,8 @@ describe('the bank staff shell', () => {
     })) as HTMLElement
     expect(within(foot).getByText('Test Bank Officer')).toBeInTheDocument()
     expect(within(foot).getByText(t.common.roles.BANK_STAFF)).toBeInTheDocument()
-    expect(within(foot).getByRole('button', { name: t.shell.topBar.signOut })).toHaveAttribute('title', t.shell.topBar.signOut)
-    expect(screen.getAllByRole('button', { name: t.shell.topBar.signOut })).toHaveLength(1)
+    await app.user.click(accountButton(foot))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([t.settings.open, t.shell.topBar.signOut])
   })
 })

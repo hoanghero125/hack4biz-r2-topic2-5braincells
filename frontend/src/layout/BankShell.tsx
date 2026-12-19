@@ -24,7 +24,7 @@ export function BankShell({ children }: { children: ReactNode }) {
           <BrandMark />
         </span>
         {user && (
-          <div className="w-80 max-w-full">
+          <div className="max-w-full">
             <AccountBlock name={user.displayName} role={pick(t.common.roles, user.role, t.common.unknownRole)} onSignOut={signOut} inline />
           </div>
         )}

@@ -22,15 +22,15 @@ export const channels = {
     columns: {
       orders: 'Số đơn',
       dueOf: '{n} đến hạn',
-      money: 'Tiền về đúng',
+      money: 'Thu đúng hạn',
       full: 'Khớp đầy đủ',
       effectiveFee: 'Phí thực tế',
       contractFee: 'Phí hợp đồng',
       deduction: 'Tổng khấu trừ',
-      medianDays: 'Ngày về (trung vị)',
+      medianDays: 'Ngày thu (trung vị)',
       onTime: 'Đúng hạn',
-      owed: 'Còn thiếu',
-      held: 'Đang giữ hộ khách',
+      owed: 'Thiếu hụt',
+      held: 'Thu thừa',
     },
     total: 'Cả doanh nghiệp',
     lowVolume: 'Ít dữ liệu',
@@ -150,16 +150,16 @@ export const channels = {
       BANK_ADVISORY: {
         name: 'Tư vấn kênh thanh toán',
         shared:
-          'Số liệu tổng: phải nhận theo hợp đồng, đã nhận, còn thiếu, đang giữ hộ khách, số đơn và số tiền theo tình trạng. Kết luận cho từng kênh kèm quy tắc, lý do và số liệu căn cứ, các nhà cung cấp trên kênh (đơn đã quyết toán, sai lệch do nhà cung cấp, còn thiếu) và so sánh tham khảo với VPBank. Không gồm từng đơn hàng, thông tin người mua và khuyến nghị cho cả doanh nghiệp.',
+          'Số liệu tổng: phải thu theo hợp đồng, đã thu, thiếu hụt, thu thừa phải trả khách, số đơn và số tiền theo tình trạng. Kết luận cho từng kênh kèm quy tắc, lý do và số liệu căn cứ, các nhà cung cấp trên kênh (đơn đã quyết toán, sai lệch do nhà cung cấp, thiếu hụt) và so sánh tham khảo với VPBank. Không gồm từng đơn hàng, thông tin người mua và khuyến nghị cho cả doanh nghiệp.',
         consentText:
-          'Tôi đồng ý để ngân hàng xem số liệu tổng của doanh nghiệp này (phải nhận theo hợp đồng, đã nhận, còn thiếu, đang giữ hộ khách, số đơn và số tiền theo tình trạng) và kết luận cho từng kênh kèm số liệu căn cứ, các nhà cung cấp trên kênh và so sánh tham khảo với VPBank, nhằm tư vấn về kênh thanh toán. Ngân hàng không xem được từng đơn hàng hay thông tin người mua. Tôi có thể rút lại sự đồng ý bất cứ lúc nào.',
+          'Tôi đồng ý để ngân hàng xem số liệu tổng của doanh nghiệp này (phải thu theo hợp đồng, đã thu, thiếu hụt, thu thừa phải trả khách, số đơn và số tiền theo tình trạng) và kết luận cho từng kênh kèm số liệu căn cứ, các nhà cung cấp trên kênh và so sánh tham khảo với VPBank, nhằm tư vấn về kênh thanh toán. Ngân hàng không xem được từng đơn hàng hay thông tin người mua. Tôi có thể rút lại sự đồng ý bất cứ lúc nào.',
       },
       FINANCING_PRECHECK: {
         name: 'Sơ duyệt tài chính',
         shared:
-          'Bảng doanh thu đã xác minh (kỳ dữ liệu, tiền bán hàng đã đối chiếu với tiền chi trả, tiền đang trên đường về, các chênh lệch còn mở), để chuẩn bị cho một cuộc trao đổi về tài chính. Hiện sản phẩm chỉ ghi nhận sự đồng ý: ngân hàng chưa xem được dữ liệu nào theo mục đích này.',
+          'Bảng doanh thu đã xác minh (kỳ dữ liệu, doanh thu đã đối chiếu với số quyết toán, các khoản phải thu trong hạn, các chênh lệch còn mở), để chuẩn bị cho một cuộc trao đổi về tài chính. Hiện sản phẩm chỉ ghi nhận sự đồng ý: ngân hàng chưa xem được dữ liệu nào theo mục đích này.',
         consentText:
-          'Tôi đồng ý để bảng doanh thu đã xác minh của doanh nghiệp này (kỳ dữ liệu, tiền bán hàng đã đối chiếu với tiền chi trả, tiền đang trên đường về, các chênh lệch còn mở) được chuẩn bị cho một cuộc trao đổi về tài chính với ngân hàng. Sản phẩm không cho vay. Tôi có thể rút lại sự đồng ý bất cứ lúc nào.',
+          'Tôi đồng ý để bảng doanh thu đã xác minh của doanh nghiệp này (kỳ dữ liệu, doanh thu đã đối chiếu với số quyết toán, các khoản phải thu trong hạn, các chênh lệch còn mở) được chuẩn bị cho một cuộc trao đổi về tài chính với ngân hàng. Sản phẩm không cho vay. Tôi có thể rút lại sự đồng ý bất cứ lúc nào.',
       },
     } satisfies Record<ConsentPurpose, { name: string; shared: string; consentText: string }>,
     status: {

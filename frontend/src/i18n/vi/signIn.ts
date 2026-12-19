@@ -1,6 +1,11 @@
 export const signIn = {
   title: 'Đăng nhập',
-  tagline: 'Trợ lý chỉ ra khoản tiền chưa về, vì sao, và việc cần làm tiếp.',
+  tagline: 'Đối soát doanh thu đa kênh: phát hiện khoản thu thiếu, nguyên nhân và việc cần xử lý.',
+  points: [
+    'Đối chiếu từng đơn với hợp đồng, cổng thanh toán và sao kê ngân hàng.',
+    'Chỉ ra khoản thu thiếu, khoản thu thừa và nguyên nhân của từng khoản.',
+    'Đề xuất việc cần làm và lưu lại mọi quyết định cùng người duyệt.',
+  ],
   subtitle: 'Chọn một người dùng mẫu để xem REVIA theo từng vai trò.',
   demoNotice: 'Đây là đăng nhập mô phỏng: không cần mật khẩu, chỉ để minh họa các vai trò.',
   usersLabel: 'Người dùng mẫu',

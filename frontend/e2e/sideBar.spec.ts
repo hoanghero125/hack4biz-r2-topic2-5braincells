@@ -23,7 +23,7 @@ for (const width of WIDTHS) {
       }
       const logo = (await nav.getByRole('img').boundingBox())!
       const heading = await nav.locator('[role="group"] > p').first().evaluate((el) => ({ x: el.getBoundingClientRect().x + parseFloat(getComputedStyle(el).paddingLeft) }))
-      const avatar = (await nav.locator('[data-nav-foot] > span').boundingBox())!
+      const avatar = (await nav.locator('[data-nav-foot] button > span').first().boundingBox())!
       // the logo, the group headings, the icons and the foot start on one left edge
       const icon = (await links.first().locator('svg').boundingBox())!
       for (const x of [logo.x, heading.x, avatar.x]) expect(Math.abs(x - icon.x)).toBeLessThanOrEqual(4)

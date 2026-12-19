@@ -98,61 +98,88 @@ export function SignIn({
   return (
     <div className="h-dvh overflow-y-auto">
       <SkipLink />
-      <main id="main" tabIndex={-1} className="focus-target mx-auto w-full max-w-4xl px-4 py-8 sm:px-7">
-        <div className="mb-6">
+      <div className="grid min-h-full xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* The product, said once, on the brand colour; on a narrow screen the logo and the line sit above the form instead. */}
+        <aside className="relative hidden overflow-hidden bg-brand px-12 py-12 text-on-brand xl:flex xl:flex-col xl:justify-between">
           <div className="-ml-2.5">
-            <BrandMark size="lg" />
+            <BrandMark size="lg" onDark />
           </div>
-          <p className="m-0 text-sm text-muted">{t.signIn.tagline}</p>
-        </div>
-        <PageHeader title={t.signIn.title} meta={meta} context={t.signIn.subtitle} />
-        <p className="m-0 rounded-card border border-rule bg-band px-4 py-2.5 text-[0.8125rem] text-muted">{t.signIn.demoNotice}</p>
-
-        <h2 className="mb-2 mt-6 flex items-center gap-2 text-sm font-semibold before:h-4 before:w-[3px] before:rounded-[1px] before:bg-accent before:content-['']">
-          {t.signIn.usersLabel}
-        </h2>
-        {users.status === 'loading' && <p role="status" className="text-muted">{t.signIn.loadingUsers}</p>}
-        {users.status === 'error' && (
-          <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
-            {t.common.errors[users.code]}
-          </p>
-        )}
-        {users.status === 'ready' && users.users.length === 0 && <p className="text-muted">{t.signIn.noUsers}</p>}
-        {users.status === 'ready' && users.users.length > 0 && (
-          <div onKeyDown={walk}>
-            <label htmlFor={searchId} className="mb-1 block text-[0.8125rem] font-semibold">
-              {t.signIn.searchLabel}
-            </label>
-            <input
-              id={searchId}
-              ref={search}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t.signIn.searchPlaceholder}
-              autoComplete="off"
-              className="mb-3 h-10 w-full rounded-control border border-rule-strong bg-sheet px-3 text-sm"
-            />
-            <p role="status" className="sr-only">
-              {query.trim() !== '' && counted(shown, t.signIn.matchesOne, t.signIn.matches)}
-            </p>
-            {shown === 0 && <p className="text-muted">{interpolate(t.signIn.noMatch, { query: query.trim() })}</p>}
-            <div ref={list} className="grid gap-3 md:grid-cols-2">
-              {groups.map((g) => (
-                <GroupCard key={g.key} title={g.title} users={g.users} busy={busy} onChoose={(id) => void choose(id)} />
+          <div className="relative max-w-md">
+            <p className="m-0 font-display text-[1.75rem] leading-9">{t.signIn.tagline}</p>
+            <ul className="m-0 mt-8 list-none space-y-4 p-0">
+              {t.signIn.points.map((point) => (
+                <li key={point} className="flex gap-3 text-[0.9375rem] leading-6 opacity-90">
+                  <span aria-hidden className="mt-2.5 size-1.5 flex-none rounded-full bg-amber" />
+                  {point}
+                </li>
               ))}
+            </ul>
+          </div>
+          <span aria-hidden className="pointer-events-none absolute -bottom-40 -right-40 size-[28rem] rounded-full border-[3.5rem] border-on-brand/5" />
+        </aside>
+
+        <main id="main" tabIndex={-1} className="focus-target flex min-w-0 flex-col px-4 py-8 sm:px-10 xl:py-12">
+          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
+            <div className="mb-6 xl:hidden">
+              <div className="-ml-2.5">
+                <BrandMark size="lg" />
+              </div>
+              <p className="m-0 text-sm text-muted">{t.signIn.tagline}</p>
+            </div>
+            <PageHeader title={t.signIn.title} meta={meta} context={t.signIn.subtitle} />
+            <p className="m-0 text-[0.8125rem] text-muted">{t.signIn.demoNotice}</p>
+
+            <h2 className="sr-only">{t.signIn.usersLabel}</h2>
+            <div className="mt-5">
+              {users.status === 'loading' && <p role="status" className="text-muted">{t.signIn.loadingUsers}</p>}
+              {users.status === 'error' && (
+                <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
+                  {t.common.errors[users.code]}
+                </p>
+              )}
+              {users.status === 'ready' && users.users.length === 0 && <p className="text-muted">{t.signIn.noUsers}</p>}
+              {users.status === 'ready' && users.users.length > 0 && (
+                <div onKeyDown={walk}>
+                  <label htmlFor={searchId} className="mb-1.5 block text-[0.8125rem] font-semibold">
+                    {t.signIn.searchLabel}
+                  </label>
+                  <input
+                    id={searchId}
+                    ref={search}
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t.signIn.searchPlaceholder}
+                    autoComplete="off"
+                    className="mb-3 h-10 w-full rounded-control border border-rule-strong bg-sheet px-3 text-sm"
+                  />
+                  <p role="status" className="sr-only">
+                    {query.trim() !== '' && counted(shown, t.signIn.matchesOne, t.signIn.matches)}
+                  </p>
+                  {shown === 0 ? (
+                    <p className="text-muted">{interpolate(t.signIn.noMatch, { query: query.trim() })}</p>
+                  ) : (
+                    // One list that scrolls in its own box, each business under a heading that stays in view while its accounts pass.
+                    <div ref={list} className="relative max-h-[min(30rem,calc(100dvh-24rem))] min-h-60 overflow-y-auto rounded-card border border-rule bg-sheet">
+                      {groups.map((g) => (
+                        <GroupCard key={g.key} title={g.title} users={g.users} busy={busy} onChoose={(id) => void choose(id)} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+              {problem && (
+                <p role="alert" className="mt-3 rounded-control bg-danger-bg px-3 py-2 text-danger">
+                  {problem}
+                </p>
+              )}
+            </div>
+            <div className="mt-auto flex justify-center pt-8">
+              <LanguageSwitch />
             </div>
           </div>
-        )}
-        {problem && (
-          <p role="alert" className="mt-3 rounded-control bg-danger-bg px-3 py-2 text-danger">
-            {problem}
-          </p>
-        )}
-        <div className="mt-6 flex justify-center">
-          <LanguageSwitch />
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }
@@ -162,8 +189,8 @@ function GroupCard({ title, users, busy, onChoose }: { title: string; users: Dem
   // Two accounts with one role in one business look the same, so the person's name tells them apart.
   const sameRole = (u: DemoUser) => users.filter((o) => o.role === u.role).length > 1
   return (
-    <section aria-labelledby={headingId} className="min-w-0 overflow-hidden rounded-card border border-rule bg-sheet">
-      <h3 id={headingId} className="m-0 border-b border-rule bg-band px-4 py-2 text-[0.8125rem] font-semibold">
+    <section aria-labelledby={headingId} className="min-w-0 border-b border-rule last:border-b-0">
+      <h3 id={headingId} className="sticky top-0 z-[1] m-0 border-b border-rule bg-band px-4 py-1.5 text-xs font-semibold text-muted">
         {title}
       </h3>
       <ul className="m-0 list-none divide-y divide-rule p-0">
@@ -191,7 +218,7 @@ function UserRow({
   const role = pick(t.common.roles, user.role, t.common.unknownRole)
   const signingIn = busy === user.userId
   return (
-    <li>
+    <li className="scroll-mt-8">
       <button
         type="button"
         disabled={busy !== null}

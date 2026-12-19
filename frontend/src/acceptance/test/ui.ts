@@ -18,20 +18,20 @@ export const VI = {
   aiOff: 'Trợ lý AI đang tắt · số liệu do bộ quy tắc tính',
   sample: 'Dữ liệu mẫu · thao tác không được lưu',
   signOut: 'Đăng xuất',
-  cards: ['Phải nhận theo hợp đồng', 'Đã nhận', 'Còn thiếu', 'Đang giữ hộ khách'],
+  cards: ['Phải thu theo hợp đồng', 'Đã thu', 'Thiếu hụt', 'Thu thừa phải trả khách'],
   work: 'Việc cần làm',
-  tabs: { all: 'Tất cả', excess: 'Tiền của khách', loss: 'Còn thiếu', books: 'Sổ sai' },
+  tabs: { all: 'Tất cả', excess: 'Thu thừa', loss: 'Thiếu hụt', books: 'Sai lệch sổ sách' },
   seeAll: 'Xem tất cả',
   orderState: 'Đơn theo tình trạng',
-  matched: 'Đã về và khớp',
-  onTheWay: 'Tiền đang về',
+  matched: 'Đã đối soát khớp',
+  onTheWay: 'Phải thu trong hạn',
   needsAction: 'Cần xử lý',
-  channelMatch: 'Tự khớp theo kênh bán',
-  calendar: 'Lịch nhận tiền sắp về',
+  channelMatch: 'Tỷ lệ khớp theo kênh',
+  calendar: 'Lịch thu tiền dự kiến',
   cutoffDay: 'ngày chốt số liệu',
   retry: 'Thử lại',
   emptyWork: 'Không có việc nào cần làm.',
-  emptyCalendar: 'Không có đơn nào có tiền đang về.',
+  emptyCalendar: 'Không có khoản phải thu nào trong hạn.',
   loading: 'Đang tải',
   decide: 'Quyết định',
 }
@@ -41,8 +41,8 @@ export const EN = { navOverview: 'Overview', navOrders: 'Orders' }
 export const LABEL_TEXT = {
   PROJECTION: 'tạm tính',
   ASSUMED_CARD_RAIL: 'giả định',
-  CONFLICTING_EVIDENCE: 'bằng chứng mâu thuẫn',
-  REPORTING_CONVENTION: 'quy ước báo cáo',
+  CONFLICTING_EVIDENCE: 'chứng từ mâu thuẫn',
+  REPORTING_CONVENTION: 'phân bổ',
 } as const
 
 /** The kind chips: the tab names of the work list. */

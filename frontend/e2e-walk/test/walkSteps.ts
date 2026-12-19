@@ -19,7 +19,9 @@ export async function signInAs(page: Page, displayName: string): Promise<void> {
 
 export async function signOut(page: Page): Promise<void> {
   await closeOpenPanel(page)
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+  // Sign out is an item of the account menu at the foot of the side bar.
+  await page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first().click()
+  await page.getByRole('menu').getByRole('menuitem', { name: 'Đăng xuất', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeVisible()
 }

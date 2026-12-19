@@ -4,8 +4,8 @@ import { LANGS, dict, signInMerchant, switchLanguage, type Lang } from './helper
 
 // Moving between pages: the header stays put, nothing flashes empty, focus and scroll follow, motion respects the reader.
 const MERCHANT_PAGES: Record<Lang, string[]> = {
-  vi: ['Tổng quan', 'Đơn hàng', 'Việc cần làm', 'Tiền đang về', 'Đề xuất và phê duyệt', 'Phân tích kênh'],
-  en: ['Overview', 'Orders', 'To do', 'On the way', 'Proposals and approvals', 'Channel analysis'],
+  vi: ['Tổng quan', 'Đơn hàng', 'Việc cần làm', 'Phải thu trong hạn', 'Đề xuất và phê duyệt', 'Phân tích kênh'],
+  en: ['Overview', 'Orders', 'To do', 'Not yet due', 'Proposals', 'Channel analysis'],
 }
 
 async function headerSpots(page: Page) {
@@ -14,12 +14,13 @@ async function headerSpots(page: Page) {
       const r = document.querySelector(sel)!.getBoundingClientRect()
       return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]
     }
-    return { pill: at('main header [role="status"]') }
+    // The AI note sits once in the side bar now; the page title is what must not move.
+    return { title: at('main h1') }
   })
 }
 
 for (const lang of LANGS) {
-  test(`the header keeps its pill in the same place on every merchant page and the case file (${lang})`, async ({ page }) => {
+  test(`the header keeps its title in the same place on every merchant page and the case file (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await signInMerchant(page)
     if (lang === 'en') await switchLanguage(page, 'en')

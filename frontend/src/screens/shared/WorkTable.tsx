@@ -61,12 +61,15 @@ export function WorkTable({
   proposals,
   causes,
   lang,
+  compact = false,
 }: {
   merchantId: string
   rows: Finding[]
   proposals: Proposal[]
   causes: RootCause[]
   lang: Language
+  /** In a narrow card (the Overview): the kind and the cause share one cell. A full-width page gives each its column. */
+  compact?: boolean
 }) {
   const { t } = useT()
   const navigate = useNavigate()
@@ -94,7 +97,8 @@ export function WorkTable({
           {orderId}
         </Link>
       )
-    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} wrap />
+    // In the narrow Overview card a tag may go under its amount, leaving the cause its room.
+    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} wrap={compact} />
     const button =
       orderId === null ? null : (
         <Button
@@ -140,8 +144,8 @@ export function WorkTable({
         <thead>
           <tr>
             <Th>{w.columns.orderId}</Th>
-            <Th>{w.columns.kind}</Th>
-            <Th className="hidden md:table-cell">{w.columns.cause}</Th>
+            {!compact && <Th>{w.columns.kind}</Th>}
+            <Th>{w.columns.cause}</Th>
             <Th align="right">{w.columns.amount}</Th>
             <Th align="right">{w.columns.action}</Th>
           </tr>
@@ -150,12 +154,28 @@ export function WorkTable({
           {items.map(({ f, cause, link, money, button, target }) => (
             <tr key={f.findingId} onClick={openRow(target)} className="cursor-pointer hover:bg-tint">
               <Td className="whitespace-nowrap font-semibold">{link}</Td>
-              <Td className="whitespace-nowrap">
-                <KindBadge kind={f.differenceType} />
-              </Td>
-              <Td className="hidden w-full min-w-[6rem] text-[0.8125rem] leading-4 md:table-cell">
-                <BreakableCause text={cause} />
-              </Td>
+              {compact ? (
+                // The kind of work and its cause are one fact: what this item is. One cell, the badge then the cause.
+                <Td className="w-full min-w-[12rem] text-[0.8125rem] leading-4">
+                  <span className="flex items-center gap-2.5">
+                    <span className="flex-none">
+                      <KindBadge kind={f.differenceType} />
+                    </span>
+                    <span className="min-w-0">
+                      <BreakableCause text={cause} />
+                    </span>
+                  </span>
+                </Td>
+              ) : (
+                <>
+                  <Td className="whitespace-nowrap">
+                    <KindBadge kind={f.differenceType} />
+                  </Td>
+                  <Td className="w-full min-w-[10rem] text-[0.8125rem] leading-4">
+                    <BreakableCause text={cause} />
+                  </Td>
+                </>
+              )}
               <Td num className="font-medium">
                 {money}
               </Td>

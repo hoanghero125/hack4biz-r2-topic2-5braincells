@@ -16,6 +16,7 @@ import {
   type Call,
 } from './harness'
 import { confirmSignOut, installDialogPolyfill } from './test/ui'
+import { pressAccountItem, queryAccountButton } from './test/accountMenu'
 
 beforeAll(installDialogPolyfill)
 
@@ -94,7 +95,7 @@ describe('AC-3 session lost or sign-out failing', () => {
       const h = await lostSession(trigger)
       await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
       expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: t.shell.topBar.signOut })).not.toBeInTheDocument()
+      expect(queryAccountButton()).toBeNull()
     })
   }
 
@@ -105,13 +106,13 @@ describe('AC-3 session lost or sign-out failing', () => {
       intercept: (c) => (c.method === 'DELETE' && c.path === '/api/session' ? errorResponse(500, 'INTERNAL') : undefined),
     })
     await ordersTable()
-    await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await pressAccountItem(h.user, t.shell.topBar.signOut)
     await confirmSignOut(h.user)
     await waitFor(() => expect(h.callsTo('DELETE', '/api/session')).toHaveLength(1))
     expect(await screen.findByText(t.common.errors.INTERNAL, { exact: false })).toBeInTheDocument()
     expect(h.pathname()).toBe(ORDERS_PATH)
     expect(screen.getByRole('table')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: t.shell.topBar.signOut })).toBeInTheDocument()
+    expect(queryAccountButton()).not.toBeNull()
     expect(screen.queryByRole('heading', { name: t.signIn.title })).not.toBeInTheDocument()
   })
 })

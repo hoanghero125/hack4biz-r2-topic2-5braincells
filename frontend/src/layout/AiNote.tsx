@@ -2,31 +2,28 @@ import type { ReactNode } from 'react'
 import type { Meta } from '../api/types'
 import { useT } from '../i18n'
 
-function Pill({ warn = false, children }: { warn?: boolean; children: ReactNode }) {
+function Line({ warn = false, children }: { warn?: boolean; children: ReactNode }) {
   return (
-    <span
-      role="status"
-      className={`inline-flex min-h-7 items-center rounded-full border px-3 py-1 text-xs leading-4 ${
-        warn ? 'border-transparent bg-owed-bg font-semibold text-owed-text' : 'border-rule bg-sheet font-medium text-muted'
-      }`}
-    >
-      {children}
-    </span>
+    <p role="status" className={`m-0 flex items-start gap-1.5 text-xs leading-4 ${warn ? 'font-medium text-owed-text' : 'text-muted'}`}>
+      <span aria-hidden="true" className={`mt-[0.3125rem] size-1.5 flex-none rounded-full ${warn ? 'bg-amber' : 'bg-accent'}`} />
+      <span className="min-w-0">{children}</span>
+    </p>
   )
 }
 
 /**
- * What the assistant may do and where the data comes from, as status pills (GET /api/meta).
- * The principle is always shown; the other two only when the meta says so.
+ * What the assistant may do and where the data comes from (GET /api/meta), as quiet status lines: in the side bar
+ * above the account on a business's pages, at the right of the title where there is no side bar. The principle is
+ * always there; the other two only when the meta says so.
  */
-export function AiNote({ meta }: { meta: Meta | null }) {
+export function AiNote({ meta, stacked = false }: { meta: Meta | null; stacked?: boolean }) {
   const { t } = useT()
   const n = t.shell.aiNote
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      <Pill>{n.principle}</Pill>
-      {meta && !meta.aiAvailable && <Pill warn>{n.off}</Pill>}
-      {meta?.dataSource === 'SAMPLE' && <Pill warn>{n.sample}</Pill>}
+    <div className={stacked ? 'flex flex-col gap-1.5 px-2 pb-3' : 'flex flex-wrap items-center justify-end gap-x-4 gap-y-1'}>
+      {meta?.dataSource === 'SAMPLE' && <Line warn>{n.sample}</Line>}
+      {meta && !meta.aiAvailable && <Line warn>{n.off}</Line>}
+      <Line>{n.principle}</Line>
     </div>
   )
 }

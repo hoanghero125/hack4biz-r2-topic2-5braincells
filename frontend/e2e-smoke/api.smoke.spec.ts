@@ -83,10 +83,16 @@ async function signInWithRole(page: Page, roles: string[], lang: 'vi' | 'en' = '
   await row.getByRole('button', { name: lang === 'vi' ? /^Đăng nhập: / : /^Sign in: / }).click()
 }
 
+/** Opens the account menu (the side bar's foot) and chooses one of its items. */
+async function pressAccountItem(page: Page, name: string) {
+  await page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first().click()
+  await page.getByRole('menu').getByRole('menuitem', { name, exact: true }).click()
+}
+
 async function switchLanguage(page: Page, to: 'vi' | 'en') {
-  // Signed in, the language is set in the Settings dialog opened from the gear.
+  // Signed in, the language is set in the Settings dialog opened from the account menu.
   const from = to === 'en' ? vi : en
-  await page.getByRole('button', { name: from.settings.open }).click()
+  await pressAccountItem(page, from.settings.open)
   const dialog = page.locator('dialog[open]')
   await dialog.getByRole('tab', { name: from.settings.sections.language }).click()
   await dialog.getByRole('radio', { name: from.common.language[to] }).check({ force: true })
@@ -145,10 +151,10 @@ async function checkOverview(page: Page, answers: OverviewAnswers) {
   // four cards with the API's figures
   const o = answers.overview!
   for (const [title, value] of [
-    ['Phải nhận theo hợp đồng', o.earnedVnd],
-    ['Đã nhận', o.receivedVnd],
-    ['Còn thiếu', o.owed.totalVnd],
-    ['Đang giữ hộ khách', o.held.totalVnd],
+    ['Phải thu theo hợp đồng', o.earnedVnd],
+    ['Đã thu', o.receivedVnd],
+    ['Thiếu hụt', o.owed.totalVnd],
+    ['Thu thừa phải trả khách', o.held.totalVnd],
   ] as const) {
     await expect(main.getByText(title, { exact: true }).first(), title).toBeVisible()
     await expect(main.getByText(money(value), { exact: false }).first(), `${title} ${money(value)}`).toBeVisible()
@@ -308,7 +314,7 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
 
   // sign out
   const signedOut = page.waitForResponse((r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname === '/api/session')
-  await page.getByRole('button', { name: en.shell.topBar.signOut }).click()
+  await pressAccountItem(page, en.shell.topBar.signOut)
   await page.getByRole('dialog').getByRole('button', { name: en.shell.signOutAsk.confirm }).click()
   expect((await signedOut).status()).toBe(204)
   await expect(page.getByRole('heading', { name: en.signIn.title })).toBeVisible()

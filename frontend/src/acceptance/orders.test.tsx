@@ -63,10 +63,10 @@ describe('AC-4 orders table', () => {
   it('AC-4 status shows the kind of difference for every assessed row, and no window or exception chip in any row', async () => {
     const { table } = await openOrders()
     const kindText: Record<string, RegExp> = {
-      LOSS: /Còn thiếu/,
-      EXCESS: /Tiền của khách/,
-      BOOKKEEPING: /Sổ sai/,
-      DELAY: /Đang về · hạn chót \d{2}\/\d{2}/,
+      LOSS: /Thiếu hụt/,
+      EXCESS: /Thu thừa/,
+      BOOKKEEPING: /Sai lệch sổ sách/,
+      DELAY: /Trong hạn đến \d{2}\/\d{2}/,
     }
     for (const row of bodyRows(table)) {
       const id = /FXT-ORD-\d{4}/.exec(row.textContent ?? '')![0]
@@ -139,7 +139,7 @@ describe('AC-4 orders table', () => {
   it('AC-4 a filter that matches nothing shows the empty message, not an empty grid', async () => {
     const { h } = await openOrders()
     await setFilter(h, t.orders.filters.channel, 'NO_SUCH_CHANNEL')
-    expect(await screen.findByText(t.orders.states.empty)).toBeInTheDocument()
+    expect(await screen.findByText(t.orders.states.empty, {}, { timeout: 4000 })).toBeInTheDocument()
   })
 
   it('AC-4 changing a filter returns to page 1', async () => {

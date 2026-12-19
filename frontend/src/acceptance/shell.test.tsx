@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ACCOUNTANT, M1, ORDERS_PATH, dict, merchantName, setup, user } from './harness'
 import { VI, installDialogPolyfill, statusTexts } from './test/ui'
+import { pressAccountItem } from './test/accountMenu'
 
 beforeAll(installDialogPolyfill)
 
@@ -69,12 +70,12 @@ describe('AC-2 shell', () => {
   })
 
   // Changed: the language is no longer switched in the header; Settings holds it (see the Settings dialog tests).
-  it('AC-2 the language is chosen in Settings: no switch in the header, a gear opens the dialog with both languages', async () => {
+  it('AC-2 the language is chosen in Settings: no switch in the header, the account menu opens the dialog with both languages', async () => {
     await openOrders()
     const name = t.common.language.switchToEn
     const control = ['button', 'radio', 'tab', 'menuitem', 'link', 'option'].flatMap((role) => screen.queryAllByRole(role, { name }))
     expect(control).toHaveLength(0)
-    await userEvent.setup().click(screen.getByRole('button', { name: t.settings.open }))
+    await pressAccountItem(userEvent.setup(), t.settings.open)
     const dialog = await screen.findByRole('dialog', { name: t.settings.title })
     await userEvent.setup().click(within(dialog).getByRole('tab', { name: t.settings.sections.language }))
     expect(within(dialog).getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['vi', 'en'])

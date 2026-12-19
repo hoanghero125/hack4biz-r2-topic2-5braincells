@@ -10,7 +10,7 @@ vi.setConfig({ testTimeout: 30_000 })
 beforeAll(installDialogPolyfill)
 
 const API = `/api/merchants/${MERCHANT_A}`
-const TABS = { all: 'Tất cả', excess: 'Tiền của khách', loss: 'Còn thiếu', books: 'Sổ sai' }
+const TABS = { all: 'Tất cả', excess: 'Thu thừa', loss: 'Thiếu hụt', books: 'Sai lệch sổ sách' }
 const page = () => norm(document.body.textContent)
 const rowsOf = (root: HTMLElement = main()): HTMLElement[] =>
   within(root)
@@ -225,8 +225,8 @@ describe('UI AC-27 on the way', () => {
   it('UI AC-27 the sentence above the table says the money is inside its window and nothing is to be chased', async () => {
     await openWork('watching')
     await watchingReady()
-    expect(page()).toContain('Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.')
-    const link = within(screen.getByRole('navigation')).getByRole('link', { name: /^Tiền đang về/ })
+    expect(page()).toContain('Các khoản phải thu dưới đây chưa đến hạn thanh toán theo hợp đồng nên chưa cần xử lý.')
+    const link = within(screen.getByRole('navigation')).getByRole('link', { name: /^Phải thu trong hạn/ })
     expect(link).toHaveAttribute('aria-current', 'page')
   })
 
@@ -248,7 +248,7 @@ describe('UI AC-27 on the way', () => {
     const text = textOf(row)
     for (const v of ['CH_ALPHA', 'PV_ONE', money(212_005), '12/12/2026', '13/12/2026', '14/12/2026']) expect(text, v).toContain(v)
     const heads = within(table).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
-    for (const h of ['dự kiến', 'hạn chót', 'xem lại ngày']) expect(heads.some((x) => x.includes(h)), `a column "${h}"`).toBe(true)
+    for (const h of ['dự kiến', 'hạn thanh toán', 'rà soát lại']) expect(heads.some((x) => x.includes(h)), `a column "${h}"`).toBe(true)
   })
 
   it('UI AC-27 each date sits in the column of its name', async () => {
@@ -258,14 +258,14 @@ describe('UI AC-27 on the way', () => {
     const at = (name: string) => heads.findIndex((h) => h.includes(name))
     const cells = cellsOf(rowsOf(table)[0]!)
     expect(cells[at('dự kiến')]).toContain('09/12/2026')
-    expect(cells[at('hạn chót')]).toContain('10/12/2026')
+    expect(cells[at('hạn thanh toán')]).toContain('10/12/2026')
   })
 
   it('UI AC-27 with no date to look again the reason is given in its place, not a date or an empty cell', async () => {
     await openWork('watching')
     const table = await watchingReady()
     const heads = within(table).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
-    const cell = cellsOf(rowsOf(table)[0]!)[heads.findIndex((h) => h.includes('xem lại ngày'))]!
+    const cell = cellsOf(rowsOf(table)[0]!)[heads.findIndex((h) => h.includes('rà soát lại'))]!
     expect(cell).not.toMatch(/\d{2}\/\d{2}\/\d{4}/)
     expect(cell).not.toBe('')
     expect(cell).not.toBe('–')
@@ -284,7 +284,7 @@ describe('UI AC-27 on the way', () => {
     const row = rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(982)))!
     const cells = cellsOf(row)
     expect(cells[at('dự kiến')]).toBe('Chưa có ngày')
-    expect(cells[at('hạn chót')]).toBe('Chưa có ngày')
+    expect(cells[at('hạn thanh toán')]).toBe('Chưa có ngày')
     // the row's other dates are still dates, and the undated row goes last
     expect(codesIn(rowsOf(table)).at(-1)).toBe(orderIdOf(982))
   })
@@ -315,7 +315,7 @@ describe('UI AC-27 on the way', () => {
 
   it('UI AC-27 with no order on the way the screen says so', async () => {
     await openWork('watching', emptyWorld())
-    await screen.findByText('Không có đơn nào đang chờ tiền về.', {}, { timeout: 5000 })
+    await screen.findByText('Không có khoản phải thu nào trong hạn.', {}, { timeout: 5000 })
   })
 })
 
@@ -372,7 +372,7 @@ describe('UI AC-28 proposals', () => {
     await openWork('proposals', buildCaseWorld(), ACCOUNTANT_ID)
     await proposalsReady()
     const heads = within(screen.getByRole('table')).getAllByRole('columnheader').map((h) => textOf(h))
-    for (const h of ['Mã đơn', 'Việc', 'Số tiền', 'Duyệt', 'Trạng thái', 'Tạo lúc']) expect(heads, h).toContain(h)
+    for (const h of ['Mã đơn', 'Việc', 'Số tiền', 'Đã duyệt', 'Trạng thái', 'Tạo lúc']) expect(heads, h).toContain(h)
     const loss = textOf(proposalRow(N.loss))
     expect(loss).toContain(code(N.loss))
     expect(loss).toMatch(/Khiếu nại/)

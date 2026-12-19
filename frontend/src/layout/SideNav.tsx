@@ -10,6 +10,7 @@ import { pick } from '../i18n/lookup'
 import { warm } from '../screens/prefetch'
 import { useSession } from '../session'
 import { AccountBlock } from './AccountBlock'
+import { AiNote } from './AiNote'
 import { useNavCounts } from './NavCounts'
 
 type EntryKey = keyof Dictionary['shell']['nav']
@@ -80,7 +81,7 @@ export function SideNav({
   onNavigate: () => void
 }) {
   const { t } = useT()
-  const { client, user, merchants, signOut } = useSession()
+  const { client, user, merchants, signOut, meta } = useSession()
   const cache = useDataCache()
   const drawer = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -174,14 +175,18 @@ export function SideNav({
               </NavGroup>
             ))}
           </div>
-          <div className="mt-auto border-t border-rule px-2 pt-3">
-            <AccountBlock
-              name={tradeName}
-              title={user ? `${tradeName} · ${user.displayName}` : tradeName}
-              accountName={user?.displayName}
-              role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
-              onSignOut={signOut}
-            />
+          {/* The foot's dot and avatar start on the icons' left edge: the same 8 px inset as an entry. */}
+          <div className="mt-auto pt-3">
+            <AiNote meta={meta} stacked />
+            <div className="border-t border-rule pt-2">
+              <AccountBlock
+                name={tradeName}
+                title={user ? `${tradeName} · ${user.displayName}` : tradeName}
+                accountName={user?.displayName}
+                role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
+                onSignOut={signOut}
+              />
+            </div>
           </div>
         </nav>
       </div>

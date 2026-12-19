@@ -35,24 +35,35 @@ export function vnd(amount: number): string {
   return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
+/** The account button: the side bar's foot, or the bank bar. It opens the menu with Settings and Sign out. */
+export function accountButton(page: Page): Locator {
+  return page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first()
+}
+
+/** Opens the account menu and chooses one of its items. */
+export async function pressAccountItem(page: Page, name: string) {
+  await accountButton(page).click()
+  await page.getByRole('menu').getByRole('menuitem', { name, exact: true }).click()
+}
+
 /**
- * Sets the language the supported way: in the Settings dialog when signed in (opened from the gear, behind the menu
- * button on a narrow screen), with the sign-in page's own switch when not.
+ * Sets the language the supported way: in the Settings dialog when signed in (opened from the account menu, behind the
+ * menu button on a narrow screen), with the sign-in page's own switch when not.
  */
 export async function switchLanguage(page: Page, to: Lang) {
   const from: Lang = to === 'en' ? 'vi' : 'en'
-  const gear = page.getByRole('button', { name: dict[from].settings.open })
+  const account = accountButton(page)
   const opener = page.getByRole('button', { name: dict[from].shell.openMenu })
   const signInSwitch = page.getByRole('button', { name: to === 'en' ? dict[from].common.language.switchToEn : dict[from].common.language.switchToVi })
-  // Once the page has loaded it has the gear, the menu button that hides the side bar, or the chooser's switch.
-  await gear.or(opener).or(signInSwitch).first().waitFor({ state: 'attached' })
+  // Once the page has loaded it has the account button, the menu button that hides the side bar, or the chooser's switch.
+  await account.or(opener).or(signInSwitch).first().waitFor({ state: 'attached' })
   if ((await signInSwitch.count()) > 0) {
     await signInSwitch.click()
     return
   }
-  const menuWasShut = !(await gear.isVisible()) && (await opener.isVisible())
+  const menuWasShut = !(await account.isVisible()) && (await opener.isVisible())
   if (menuWasShut) await opener.click()
-  await gear.click()
+  await pressAccountItem(page, dict[from].settings.open)
   const dialog = page.locator('dialog[open]')
   await dialog.getByRole('tab', { name: dict[from].settings.sections.language }).click()
   await dialog.getByRole('radio', { name: dict[from].common.language[to] }).check({ force: true })

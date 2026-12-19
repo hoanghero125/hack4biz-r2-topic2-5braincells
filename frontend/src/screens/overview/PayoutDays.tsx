@@ -62,52 +62,55 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
       const pressed = days.find((d) => d.date === chosen) ?? days.find((d) => d.date === cutoffDate) ?? days[0]!
       body = (
         <>
-          <div role="group" aria-label={c.daysLabel} className="mb-1 flex flex-wrap items-stretch gap-2">
-            {days.map((day) => (
-              <button
-                key={day.date}
-                type="button"
-                aria-pressed={day.date === pressed.date}
-                onClick={() => setChosen(day.date)}
-                className={`min-w-24 flex-1 rounded-control border px-2 py-1.5 text-left transition-colors duration-150 ${
-                  day.date === pressed.date
-                    ? 'border-accent-edge bg-accent-soft text-brand'
-                    : 'border-rule-strong bg-sheet text-text hover:bg-tint'
-                }`}
-              >
-                <span className={`block text-xs font-medium leading-4 ${day.date === pressed.date ? '' : 'text-muted'}`}>
-                  {c.weekdays[weekdayOf(day.date)]}
-                </span>{' '}
-                <span className="block text-xl font-semibold leading-[1.625rem]">{day.date.slice(8, 10)}</span>{' '}
-                <span className={`block text-xs leading-4 ${day.date === pressed.date ? '' : 'text-muted'}`}>
-                  {counted(day.orders.length, c.ordersCountOne, c.ordersCount)}
-                </span>
-                {day.date === cutoffDate && (
-                  <>
-                    {' '}
-                    <span className="mt-0.5 block text-xs font-semibold leading-4">{c.cutoffDay}</span>
-                  </>
-                )}
-              </button>
-            ))}
+          {/* One row of equal day tiles that scrolls sideways when there are more days than room; it never wraps. */}
+          <div role="group" aria-label={c.daysLabel} className="-mx-1 grid auto-cols-[minmax(3rem,1fr)] grid-flow-col gap-1.5 overflow-x-auto px-1 pb-1.5 pt-0.5 [scrollbar-width:thin]">
+            {days.map((day) => {
+              const on = day.date === pressed.date
+              const cutoff = day.date === cutoffDate
+              return (
+                <button
+                  key={day.date}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setChosen(day.date)}
+                  className={`relative flex min-w-0 flex-col items-center rounded-control border px-1 pb-1.5 pt-1 text-center transition-colors duration-150 ${
+                    on ? 'border-accent bg-accent-soft text-brand' : 'border-rule bg-sheet text-text hover:border-rule-strong hover:bg-tint'
+                  }`}
+                >
+                  {cutoff && <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-amber" />}
+                  <span className={`text-[0.6875rem] font-medium leading-4 ${on ? '' : 'text-muted'}`}>{c.weekdays[weekdayOf(day.date)]}</span>{' '}
+                  <span className="tnum font-display text-lg font-semibold leading-6">{day.date.slice(8, 10)}</span>{' '}
+                  <span className={`whitespace-nowrap text-[0.6875rem] leading-4 ${on ? 'font-medium' : 'text-muted'}`}>
+                    {counted(day.orders.length, c.ordersCountOne, c.ordersCount)}
+                  </span>
+                  {cutoff && <span className="sr-only"> {c.cutoffDay}</span>}
+                </button>
+              )
+            })}
           </div>
-          <ul aria-label={c.listLabel} className="m-0 mt-2 list-none p-0">
+          {days.some((d) => d.date === cutoffDate) && (
+            <p aria-hidden="true" className="m-0 mt-1 flex items-center gap-1.5 text-xs leading-4 text-muted">
+              <span className="size-1.5 rounded-full bg-amber" />
+              {c.cutoffDay.charAt(0).toUpperCase() + c.cutoffDay.slice(1)} · {dayAndMonth(cutoffDate ?? null, dash)}
+            </p>
+          )}
+          <ul aria-label={c.listLabel} className="m-0 mt-3 list-none border-t border-rule p-0">
             {pressed.orders.map((order) => (
-              <li key={order.orderId} className="flex min-h-10 items-center gap-3 border-b border-rule px-1 py-1 last:border-b-0">
+              <li key={order.orderId} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-rule px-1 py-2 last:border-b-0">
                 <Link
                   to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(order.orderId)}`}
-                  className="font-semibold text-text hover:text-accent hover:underline"
+                  className="w-fit font-semibold text-text hover:text-accent hover:underline"
                 >
                   {order.orderId}
-                </Link>
-                <span className="min-w-0 flex-1 text-[0.8125rem] leading-4 text-muted">
+                </Link>{' '}
+                <span className="whitespace-nowrap text-right font-semibold">
+                  {order.contractualNetVnd === null ? dash : <Money vnd={order.contractualNetVnd} labels={order.labels} />}
+                </span>{' '}
+                <span className="col-span-2 text-xs leading-4 text-muted">
                   {interpolate(c.rowDates, {
                     expected: dayAndMonth(order.expectedPayoutDate, dash),
                     grace: dayAndMonth(order.graceEnds, dash),
                   })}
-                </span>{' '}
-                <span className="font-semibold">
-                  {order.contractualNetVnd === null ? dash : <Money vnd={order.contractualNetVnd} labels={order.labels} />}
                 </span>
               </li>
             ))}

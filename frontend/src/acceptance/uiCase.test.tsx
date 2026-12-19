@@ -23,7 +23,7 @@ vi.setConfig({ testTimeout: 30_000 })
 beforeAll(installDialogPolyfill)
 
 const TABS = ['Tóm tắt', 'Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']
-const KIND = { LOSS: 'Còn thiếu', EXCESS: 'Tiền của khách', BOOKKEEPING: 'Sổ sai' }
+const KIND = { LOSS: 'Thiếu hụt', EXCESS: 'Thu thừa', BOOKKEEPING: 'Sai lệch sổ sách' }
 const EMPTY = '–'
 
 interface Options {
@@ -144,13 +144,13 @@ describe('UI AC-17 summary', () => {
   it('UI AC-17 the conclusion for a loss with nothing received, past its deadline, says the money has not come and the deadline has passed', async () => {
     await openCase(N.lossNothingReceived)
     await screen.findByRole('heading', { name: 'Kết luận' })
-    expect(conclusion()).toBe('Tiền của đơn này chưa về và đã qua hạn chót theo hợp đồng.')
+    expect(conclusion()).toBe('Chưa nhận được khoản thu của đơn này và đã quá hạn thanh toán theo hợp đồng.')
   })
 
   it('UI AC-17 a loss that was paid in part never says the money has not come', async () => {
     await openCase(N.loss)
     await screen.findByRole('heading', { name: 'Kết luận' })
-    expect(conclusion()).not.toContain('chưa về')
+    expect(conclusion()).not.toContain('Chưa nhận được')
     expect(conclusion()).not.toBe('')
   })
 
@@ -162,20 +162,21 @@ describe('UI AC-17 summary', () => {
     await screen.findByRole('heading', { name: 'Kết luận' })
     const sentence = conclusion()
     expect(sentence).toContain('quyết định')
-    expect(sentence).not.toContain('đã qua hạn chót')
-    expect(sentence).not.toContain('chưa về')
+    expect(sentence).not.toContain('đã quá hạn thanh toán')
+    expect(sentence).not.toContain('Chưa nhận được')
   })
 
   it.each([
     ['matched in full', N.matched],
     ['a book gap', N.books],
     ['the customer\'s money', N.excess],
-  ])('UI AC-17 the last date step of an order past its window (%s) says "đã qua hạn chót" and not that the money has not come', async (_name, n) => {
+  ])('UI AC-17 the last date step of an order past its window (%s) says "sau hạn thanh toán", not overdue and not that the money has not come', async (_name, n) => {
     await openCase(n)
     await screen.findByRole('heading', { name: 'Kết luận' })
     const last = textOf(dateSteps()[4] as HTMLElement)
-    expect(last).toContain('đã qua hạn chót')
-    expect(last).not.toContain('chưa về')
+    expect(last).toContain('sau hạn thanh toán')
+    expect(last).not.toContain('quá hạn')
+    expect(last).not.toContain('Chưa nhận được')
   })
 
   it('UI AC-17 the conclusion holds no figure and differs by kind and by window', async () => {
@@ -210,25 +211,38 @@ describe('UI AC-17 summary', () => {
     expect(page()).not.toContain('Cùng kết luận với bộ quy tắc')
   })
 
-  it('UI AC-17 the statement: entitlement, received, and the shortfall named "Còn thiếu"', async () => {
+  it('UI AC-17 the statement: entitlement, received, and the shortfall named "Thiếu hụt"', async () => {
     await openCase(N.loss)
     await pageHas(money(418_460))
     const p = panel()
     for (const [label, amount] of [
-      ['Phải nhận theo hợp đồng', 418_460],
-      ['Đã nhận', 18_460],
-      ['Còn thiếu', 400_000],
+      ['Phải thu theo hợp đồng', 418_460],
+      ['Đã thu', 18_460],
+      ['Thiếu hụt', 400_000],
     ] as const) {
       const holder = within(p).getAllByText(label, { exact: true }).find((el) => [el, el.parentElement, el.parentElement?.parentElement].some((a) => a && textOf(a).includes(money(amount))))
       expect(holder, `${label} next to ${money(amount)}`).toBeDefined()
     }
   })
 
-  it('UI AC-17 a negative exposure is the customer\'s money: named "Đang giữ hộ khách", shown without a minus sign', async () => {
+  it('UI AC-17 money taken back after it arrived: the net received is negative, named as such, and the conclusion says so', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    order.moneyPosition = { ...order.moneyPosition!, moneyReceivedVnd: -381_540 }
+    await openCase(N.loss, undefined, { world })
+    await pageHas('Đơn này đã được thanh toán nhưng sau đó bị trừ lại')
+    expect(page()).not.toContain('Chưa nhận được khoản thu')
+    const p = panel()
+    const label = within(p).getByText('Thực thu ròng', { exact: true })
+    expect([label, label.parentElement, label.parentElement?.parentElement].some((a) => a && textOf(a).includes('381.540'))).toBe(true)
+    expect(within(p).queryByText('Đã thu', { exact: true })).toBeNull()
+  })
+
+  it('UI AC-17 a negative exposure is the customer\'s money: named "Thu thừa phải trả khách", shown without a minus sign', async () => {
     await openCase(N.excess)
     await pageHas(money(922_807))
     const p = panel()
-    const label = within(p).getAllByText('Đang giữ hộ khách', { exact: true })[0]!
+    const label = within(p).getAllByText('Thu thừa phải trả khách', { exact: true })[0]!
     expect([label, label.parentElement, label.parentElement?.parentElement].some((a) => a && textOf(a).includes(money(922_807)))).toBe(true)
     expect(textOf(p)).not.toMatch(/[-−–]\s?922\.807/)
     expect(textOf(p)).toContain(money(1_845_614))
@@ -290,18 +304,18 @@ describe('UI AC-17 summary', () => {
     order.baseDayMovedByCutoff = true
     order.baseDayMovedByNonBusinessDay = false
     await openCase(N.loss, undefined, { world })
-    await pageHas('Tiền của đơn này')
+    await pageHas('Đơn này đã được thanh toán')
     expect(textOf(dateSteps()[1])).toContain('17')
     expect(textOf(dateSteps()[1])).not.toContain('không phải ngày làm việc')
   })
 
-  it('UI AC-17 the expected date shows the contract\'s business days and is never called a deadline; the last day of grace is "hạn chót"', async () => {
+  it('UI AC-17 the expected date shows the contract\'s business days and is never called a deadline; the last day of grace is "hạn thanh toán"', async () => {
     await openCase(N.loss)
     await pageHas('Bắt đầu tính')
     const steps = dateSteps()
     expect(textOf(steps[2])).toMatch(/7 ngày làm việc/)
     expect(textOf(steps[2]).toLowerCase()).not.toContain('hạn')
-    expect(textOf(steps[3]).toLowerCase()).toContain('hạn chót')
+    expect(textOf(steps[3]).toLowerCase()).toContain('hạn thanh toán')
   })
 
   it.each([
@@ -317,16 +331,16 @@ describe('UI AC-17 summary', () => {
     expect(textOf(dateSteps()[2])).not.toMatch(/working day\(s\)/)
   })
 
-  it('UI AC-17 the last step says "đã qua hạn chót" past the window and "còn trong hạn" inside it', async () => {
+  it('UI AC-17 the last step says "sau hạn thanh toán" past the window and "trước hạn thanh toán" inside it', async () => {
     await openCase(N.loss)
     await pageHas('Bắt đầu tính')
-    expect(textOf(dateSteps()[4])).toContain('đã qua hạn chót')
-    expect(textOf(dateSteps()[4])).not.toContain('còn trong hạn')
+    expect(textOf(dateSteps()[4])).toContain('sau hạn thanh toán')
+    expect(textOf(dateSteps()[4])).not.toContain('trước hạn thanh toán')
     cleanup()
     await openCase(N.insideWindowDelay)
     await screen.findByRole('heading', { name: 'Kết luận' })
-    expect(textOf(dateSteps()[4])).toContain('còn trong hạn')
-    expect(textOf(dateSteps()[4])).not.toContain('đã qua hạn chót')
+    expect(textOf(dateSteps()[4])).toContain('trước hạn thanh toán')
+    expect(textOf(dateSteps()[4])).not.toContain('sau hạn thanh toán')
   })
 
   it('UI AC-17 a field the API leaves null shows a dash, and the reason the API gives', async () => {
@@ -575,14 +589,14 @@ describe('UI AC-20 proposal tab', () => {
     await openCase(N.excess, 'proposal')
     await tabPanel()
     await waitFor(() => expect(textOf(panel())).toContain('Hoàn tiền'))
-    expect(textOf(panel())).toContain('Sửa sổ')
+    expect(textOf(panel())).toContain('Điều chỉnh sổ')
   })
 
   it('UI AC-20 a proposal of one component lists that one only', async () => {
     await openCase(N.loss, 'proposal')
     await pageHas('Dòng một của bản nháp')
     expect(textOf(panel())).toContain('Khiếu nại')
-    expect(textOf(panel())).not.toContain('Sửa sổ')
+    expect(textOf(panel())).not.toContain('Điều chỉnh sổ')
     expect(textOf(panel())).not.toContain('Hoàn tiền')
   })
 
@@ -1045,7 +1059,7 @@ describe('UI AC-23 pair view', () => {
     }
     const text = textOf(p)
     for (const value of ['CH_ODD', 'CH_EVEN', 'PV_PAIR', money(1_918_000), money(1_889_230)]) expect(text).toContain(value)
-    expect(text.toLowerCase()).toContain('bằng chứng mâu thuẫn')
+    expect(text.toLowerCase()).toContain('chứng từ mâu thuẫn')
     expect(text).toContain('Chênh lệch')
   })
 
@@ -1054,7 +1068,7 @@ describe('UI AC-23 pair view', () => {
     await pageHas(money(1_889_230))
     const p = panel()
     const cell = climb(within(p).getAllByText(/Chênh lệch/)[0] as HTMLElement, (el) => /₫/.test(textOf(el)))
-    expect(textOf(cell).toLowerCase()).toContain('bằng chứng mâu thuẫn')
+    expect(textOf(cell).toLowerCase()).toContain('chứng từ mâu thuẫn')
   })
 
   it('UI AC-23 the entitlement of a pair is shown once per order on the summary, with no statement that repeats it', async () => {
@@ -1063,8 +1077,8 @@ describe('UI AC-23 pair view', () => {
     const text = textOf(panel())
     // the pair table holds it twice at most (entitlement and, equal to it, the difference); the statement adds none
     expect(text.split(money(1_918_000)).length - 1).toBeLessThanOrEqual(2)
-    expect(text.split('Phải nhận theo hợp đồng').length - 1, 'one entitlement row for the pair').toBeLessThanOrEqual(1)
-    expect(text).not.toContain('Bạn phải nhận bao nhiêu')
+    expect(text.split('Phải thu theo hợp đồng').length - 1, 'one entitlement row for the pair').toBeLessThanOrEqual(1)
+    expect(text).not.toContain('Đối chiếu số tiền')
   })
 
   it('UI AC-23 the second order is read from the API', async () => {
@@ -1079,14 +1093,14 @@ describe('UI AC-23 pair view', () => {
     const p = textOf(panel())
     expect(p).toContain(code(N.pairA))
     expect(p).toContain(money(1_889_230))
-    expect(p.toLowerCase()).toContain('bằng chứng mâu thuẫn')
+    expect(p.toLowerCase()).toContain('chứng từ mâu thuẫn')
     expect(screen.queryAllByRole('radio').length + screen.queryAllByRole('option').length, 'the form is on this order too').toBeGreaterThan(0)
   })
 
   it('UI AC-23 an order with no related order shows no pair', async () => {
     await openCase(N.loss)
     await pageHas(money(418_460))
-    expect(textOf(panel()).toLowerCase()).not.toContain('bằng chứng mâu thuẫn')
+    expect(textOf(panel()).toLowerCase()).not.toContain('chứng từ mâu thuẫn')
     expect(textOf(panel())).not.toContain(code(N.pairA))
   })
 })
@@ -1144,12 +1158,12 @@ describe('UI AC-25 waiting order', () => {
     expect(page()).toContain('12/12/2026')
   })
 
-  it('UI AC-25 the waiting state has one name on the case screen: the "Tiền đang về" chip is not repeated', async () => {
+  it('UI AC-25 the waiting state has one name on the case screen: the "Phải thu trong hạn" chip is not repeated', async () => {
     await openCase(N.watching)
     await pageHas('Không có việc cần làm.')
     // the sidebar link, the kind chip and the kind fact may name the kind; the state must not be a second name for it
-    expect(page(), 'no second name for the waiting state').not.toContain('Đang chờ tiền về')
-    const chips = within(main()).queryAllByText(/^Tiền đang về$/)
+    expect(page(), 'no second name for the waiting state').not.toContain('Trong hạn thanh toán')
+    const chips = within(main()).queryAllByText(/^Phải thu trong hạn$/)
     const stateChips = chips.filter((el) => el.className.includes('rounded-full'))
     expect(stateChips.length, 'one chip for the waiting order in the header').toBeLessThanOrEqual(1)
   })

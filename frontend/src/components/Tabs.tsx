@@ -14,7 +14,7 @@ export const panelId = (prefix: string): string => `${prefix}-panel`
 // margin: that margin pushed the tab a pixel past the list and made the list scroll vertically. Sideways scrolling
 // stays for a narrow screen; the focus ring is drawn inside the tab so the list does not clip it.
 const style = {
-  list: 'flex gap-5 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-rule)]',
+  list: 'flex gap-5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] shadow-[inset_0_-1px_0_var(--color-rule)]',
   tab: "flex h-10 shrink-0 flex-col items-center justify-center whitespace-nowrap border-b-2 text-sm transition-colors duration-150 focus-visible:outline-offset-[-2px] before:invisible before:h-0 before:overflow-hidden before:font-semibold before:content-[attr(data-label)]",
   on: 'border-accent font-semibold text-text',
   off: 'border-transparent font-medium text-muted hover:text-text',

@@ -671,8 +671,9 @@ describe('UI AC-32 the bank sees a merchant only after a grant', () => {
     world.consents[MERCHANT_A] = [makeConsent(MERCHANT_A, 'BANK_ADVISORY', 'GRANTED')]
     const app = await openApp({ path: summaryPath, signedInAs: BANK_ID, world })
     await screen.findByText(REASON_A.vi)
-    for (const title of VI.cards) expect(within(main()).getAllByText(title).length).toBeGreaterThan(0)
-    expect(cardOf('Đang giữ hộ khách')).toHaveTextContent(money(456_789))
+    // The bank's owed card has a title of its own; the other three are the merchant's.
+    for (const title of VI.cards.map((c) => (c === 'Thiếu hụt' ? 'Phải thu quá hạn' : c))) expect(within(main()).getAllByText(title).length).toBeGreaterThan(0)
+    expect(cardOf('Thu thừa phải trả khách')).toHaveTextContent(money(456_789))
     expect(within(main()).getAllByRole('img').length).toBeGreaterThan(0)
     expect(pageText()).toContain(REASON_B.vi)
     expect(pageText()).not.toContain(REASON_WHOLE.vi)
@@ -686,7 +687,7 @@ describe('UI AC-32 the bank sees a merchant only after a grant', () => {
     world.consents[MERCHANT_A] = [makeConsent(MERCHANT_A, 'BANK_ADVISORY', 'GRANTED')]
     await openApp({ path: summaryPath, signedInAs: BANK_ID, world })
     await screen.findByText(REASON_A.vi)
-    expect(textOf(cardOf('Còn thiếu')).toLowerCase()).toContain('giả định')
+    expect(textOf(cardOf('Phải thu quá hạn')).toLowerCase()).toContain('giả định')
     expect(textOf(unitOf(FIG.rail.caption!.vi, /888\.000/, CAPTIONS_VI)).toLowerCase()).toContain('giả định')
   })
 
@@ -738,18 +739,18 @@ describe('UI AC-32 the bank sees a merchant only after a grant', () => {
     expect(pageText()).not.toContain(money(456_789))
   })
 
-  it('UI AC-32 in English the owed card of the bank summary is titled "Owed to the business" and "Owed to you" is nowhere on the bank\'s screens', async () => {
+  it('UI AC-32 in English the owed card of the bank summary is titled "Overdue receivables" and "Shortfall" is nowhere on the bank\'s screens', async () => {
     const world = channelWorld()
     world.consents[MERCHANT_A] = [makeConsent(MERCHANT_A, 'BANK_ADVISORY', 'GRANTED')]
     await openApp({ path: summaryPath, signedInAs: BANK_ID, world, language: 'en' })
     await screen.findByText(REASON_A.en)
-    expect(within(main()).getAllByText('Owed to the business', { exact: true }).length).toBeGreaterThan(0)
-    expect(textOf(cardOf('Owed to the business'))).toMatch(/\d ₫/)
-    expect(everyString().filter((x) => x.includes('Owed to you'))).toEqual([])
+    expect(within(main()).getAllByText('Overdue receivables', { exact: true }).length).toBeGreaterThan(0)
+    expect(textOf(cardOf('Overdue receivables'))).toMatch(/\d ₫/)
+    expect(everyString().filter((x) => x.includes('Shortfall'))).toEqual([])
     cleanup()
     await openApp({ path: '/bank', signedInAs: BANK_ID, world, language: 'en' })
     await screen.findByRole('link', { name: new RegExp(TRADE_NAME_A) })
-    expect(everyString().filter((x) => x.includes('Owed to you'))).toEqual([])
+    expect(everyString().filter((x) => x.includes('Shortfall'))).toEqual([])
   })
 
   it('UI AC-32 the bank summary does not speak in the merchant\'s voice: no "Tiền của bạn", no "cần trả lại"', async () => {
@@ -824,7 +825,7 @@ describe('UI AC-30 a figure\'s source', () => {
     await openChannels('advice')
     await screen.findByText(REASON_A.vi)
     const assumption = unitOf(FIG.assumption.caption!.vi, pct(275), CAPTIONS_VI)
-    const chips = [...assumption.querySelectorAll('*')].filter((e) => /rounded-full/.test(e.getAttribute('class') ?? '') && textOf(e) === 'Giả định')
+    const chips = [...assumption.querySelectorAll('*')].filter((e) => e.getAttribute('data-tone') === 'label' && textOf(e) === 'Giả định')
     expect(chips.length).toBeGreaterThan(0)
     expect(textOf(unitOf(FIG.published.caption!.vi, pct(150), CAPTIONS_VI))).toContain('chưa gồm VAT')
   })

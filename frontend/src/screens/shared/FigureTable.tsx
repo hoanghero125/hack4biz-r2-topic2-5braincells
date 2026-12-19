@@ -1,5 +1,5 @@
 import type { Figure } from '../../api/types'
-import { Badge } from '../../components/Badge'
+import { Badge, Tag } from '../../components/Badge'
 import { LabelChip, moneyText } from '../../components/Money'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { formatDate } from '../../format'
@@ -41,9 +41,7 @@ function Source({ figure }: { figure: Figure }) {
 
   if (figure.status === 'ASSUMPTION') {
     return (
-      <Badge tone="label" title={facts.join(', ') || undefined}>
-        {f.status.ASSUMPTION}
-      </Badge>
+      <Tag title={facts.join(', ') || undefined}>{f.status.ASSUMPTION}</Tag>
     )
   }
   if (figure.status === 'PUBLISHED') {
