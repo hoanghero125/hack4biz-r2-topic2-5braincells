@@ -6,8 +6,8 @@ const bar = "flex items-center gap-2 before:h-4 before:w-[3px] before:rounded-[1
 export function SummaryCard({ title, value, sub }: { title: string; value: ReactNode; sub?: ReactNode }) {
   return (
     <article className="min-w-0 rounded-card border border-rule bg-sheet p-3 sm:px-[18px] sm:py-3.5">
-      <h2 className="m-0 text-[13px] font-medium leading-[18px] text-muted">{title}</h2>
-      <div className="mt-1.5 text-xl font-semibold leading-7 sm:text-[22px]">{value}</div>
+      <h2 className="m-0 font-sans text-[13px] font-medium leading-[18px] text-muted">{title}</h2>
+      <div className="mt-1.5 font-display text-xl font-semibold leading-7 sm:text-[22px]">{value}</div>
       {sub && <div className="mt-1 text-[13px] leading-[18px] text-muted">{sub}</div>}
     </article>
   )

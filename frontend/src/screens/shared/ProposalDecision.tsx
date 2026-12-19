@@ -135,7 +135,7 @@ export function ProposalDecision({
       </div>
       <div>
         <p className="m-0 text-xs text-muted">{r.amount}</p>
-        <p className="m-0 text-[22px] font-semibold leading-8">
+        <p className="m-0 font-display text-[22px] font-semibold leading-8">
           <Money vnd={proposal.actionAmountVnd} />
         </p>
       </div>

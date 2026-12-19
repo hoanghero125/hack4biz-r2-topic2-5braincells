@@ -8,7 +8,16 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Lexend';
+  src: url('./assets/fonts/Lexend-vi.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
+  --font-display: 'Lexend', 'Inter', 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
   --font-sans: 'Inter', 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
 
   --color-page: #edf5e8;
@@ -20,6 +29,7 @@
   --color-text: #14201a;
   --color-muted: #5b6b61;
   --color-brand: #024a3f;
+  --color-amber: #f0a12e;
   --color-accent: #23784b;
   --color-accent-soft: #e2eab7;
   --color-accent-edge: #78a376;
@@ -59,6 +69,13 @@ body {
   line-height: 20px;
   font-feature-settings: 'cv11';
   -webkit-font-smoothing: antialiased;
+}
+
+/* Titles use the display font; body text, tables and labels stay in Inter. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 .tnum {

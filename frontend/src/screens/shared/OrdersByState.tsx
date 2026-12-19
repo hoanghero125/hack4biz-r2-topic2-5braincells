@@ -79,7 +79,7 @@ export function OrdersByState({ overview, retry, needsActionNote }: { overview: 
       <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2">
         <Donut segments={segments} total={total} label={ringLabel} centre={
             <>
-              <span className="block text-[22px] font-semibold leading-6">{total}</span>{' '}
+              <span className="block font-display text-[22px] font-semibold leading-6">{total}</span>{' '}
               <span className="block text-xs font-medium leading-4 text-muted">{total === 1 ? s.unitOne : s.unit}</span>
             </>
           }
