@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
-import type { Proposal, ProposalState } from '../../api/types'
+import type { Label, Proposal, ProposalState } from '../../api/types'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
@@ -23,11 +23,11 @@ import { actionSentence } from '../shared/actionSentence'
 export const proposalsKey = (merchantId: string, everyone: boolean, state: ProposalState | null) => `proposals:${merchantId}:${everyone ? 'all' : 'mine'}:${state ?? ''}`
 
 export async function loadProposals(client: ApiClient, merchantId: string, everyone: boolean, state: ProposalState | null): Promise<Loaded> {
-  const [proposals, orderOf] = await Promise.all([
+  const [proposals, { orderOf, labelsOf }] = await Promise.all([
     client.getProposals(merchantId, everyone ? { state: state ?? undefined, pageSize: 100 } : { awaitingMe: true, pageSize: 100 }),
     readOrderCodes(client, merchantId),
   ])
-  return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf }
+  return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf, labelsOf }
 }
 
 interface Loaded {
@@ -35,17 +35,28 @@ interface Loaded {
   total: number
   /** Order code by finding id, to show which order a proposal is about. */
   orderOf: Map<string, string>
+  /** Labels by finding id: the amount of a proposal carries the labels of its findings. */
+  labelsOf: Map<string, Label[]>
+}
+
+/** The labels of every finding a proposal rests on, each once. */
+function proposalLabels(proposal: Proposal, labelsOf: Map<string, Label[]>): Label[] {
+  return [...new Set(proposal.findingIds.flatMap((id) => labelsOf.get(id) ?? []))]
 }
 
 /** Every finding of the merchant, page after page, so a proposal can name its order. */
-async function readOrderCodes(client: ApiClient, merchantId: string): Promise<Map<string, string>> {
+async function readOrderCodes(client: ApiClient, merchantId: string): Promise<{ orderOf: Map<string, string>; labelsOf: Map<string, Label[]> }> {
   const map = new Map<string, string>()
+  const labels = new Map<string, Label[]>()
   for (let page = 1; page <= 50; page += 1) {
     const result = await client.getFindings(merchantId, { page, pageSize: 100 })
-    for (const f of result.data) if (f.orderId !== null) map.set(f.findingId, f.orderId)
+    for (const f of result.data) {
+      if (f.orderId !== null) map.set(f.findingId, f.orderId)
+      labels.set(f.findingId, f.labels)
+    }
     if (page >= result.pagination.totalPages) break
   }
-  return map
+  return { orderOf: map, labelsOf: labels }
 }
 
 /** The proposals waiting for this user, or all of them by state; a side panel decides one. */
@@ -60,14 +71,14 @@ export function ProposalsScreen() {
   const belowWide = useBelowWide()
   const prefix = useId()
   const p = t.proposals
-  const [selected, setSelected] = useState<{ proposal: Proposal; orderId: string | null } | null>(null)
+  const [selected, setSelected] = useState<{ proposal: Proposal; orderId: string | null; labels: Label[] } | null>(null)
   // The proposal whose button opened the panel. When the panel closes, focus goes back to that row's button; the
   // list may have reloaded meanwhile (a decision), so the button is looked up again once the list is back.
   const returnTo = useRef<string | null>(null)
   const tabPanel = useRef<HTMLDivElement>(null)
-  function openPanel(proposal: Proposal, orderId: string | null) {
+  function openPanel(proposal: Proposal, orderId: string | null, labels: Label[]) {
     returnTo.current = proposal.proposalId
-    setSelected({ proposal, orderId })
+    setSelected({ proposal, orderId, labels })
   }
   function closePanel() {
     setSelected(null)
@@ -131,8 +142,20 @@ export function ProposalsScreen() {
       />
     )
   else {
-    const { proposals, orderOf } = loaded.data
+    const { proposals, orderOf, labelsOf } = loaded.data
     const approved = (proposal: Proposal) => proposal.approvalsGiven.filter((a) => a.decision === 'APPROVE').length
+    // The order id opens the case file, as it does in every other list; the button stays the row's one action.
+    const orderLink = (orderId: string | null) =>
+      orderId === null ? (
+        t.common.emptyValue
+      ) : (
+        <Link
+          to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}`}
+          className="font-semibold text-brand underline-offset-2 hover:underline"
+        >
+          {orderId}
+        </Link>
+      )
     body = narrow ? (
       // Below 560 px each proposal is a stacked row: order and state on top, the task, then amount, approvals and the action.
       <ul aria-label={p.tableLabel} className="m-0 list-none p-0">
@@ -141,13 +164,13 @@ export function ProposalsScreen() {
           return (
             <li key={proposal.proposalId} className="flex flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold">{orderId ?? t.common.emptyValue}</span>
+                <span className="font-semibold">{orderLink(orderId)}</span>
                 <ProposalStateBadge state={proposal.state} />
               </div>
               <span className="text-[0.8125rem]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">
-                  <Money vnd={proposal.actionAmountVnd} />
+                  <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} wrap />
                   <span className="tnum ml-2 text-[0.8125rem] font-normal text-muted">
                     {interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
                   </span>
@@ -156,7 +179,7 @@ export function ProposalsScreen() {
                   variant="outline"
                   aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
                   data-proposal={proposal.proposalId}
-                  onClick={() => openPanel(proposal, orderId)}
+                  onClick={() => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf))}
                 >
                   {p.view}
                 </Button>
@@ -185,10 +208,10 @@ export function ProposalsScreen() {
               const given = approved(proposal)
               return (
                 <tr key={proposal.proposalId} className="hover:bg-tint">
-                  <Td className="whitespace-nowrap font-semibold">{orderId ?? t.common.emptyValue}</Td>
+                  <Td className="whitespace-nowrap font-semibold">{orderLink(orderId)}</Td>
                   <Td className="min-w-[8rem]">{actionSentence(t, proposal)}</Td>
                   <Td num className="whitespace-nowrap font-medium">
-                    <Money vnd={proposal.actionAmountVnd} />
+                    <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} wrap />
                   </Td>
                   <Td num className="tnum hidden whitespace-nowrap @min-[80rem]:table-cell">
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
@@ -200,7 +223,7 @@ export function ProposalsScreen() {
                       variant="outline"
                       aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
                       data-proposal={proposal.proposalId}
-                      onClick={() => openPanel(proposal, orderId)}
+                      onClick={() => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf))}
                     >
                       <span className="@min-[80rem]:hidden">{p.viewShort}</span>
                       <span className="hidden @min-[80rem]:inline">{p.view}</span>
@@ -247,6 +270,7 @@ export function ProposalsScreen() {
           <ProposalDecision
             key={selected.proposal.proposalId}
             proposal={selected.proposal}
+            labels={selected.labels}
             merchantId={merchantId}
             onChanged={decided}
             draftTo={selected.orderId ? `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}?tab=proposal` : '?'}

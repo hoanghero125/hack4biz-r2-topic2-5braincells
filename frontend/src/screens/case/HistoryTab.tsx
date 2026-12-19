@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import type { AuditEvent, AuditEventsQuery } from '../../api/types'
+import { EmptyState } from '../../components/EmptyState'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { formatDateTime } from '../../format'
 import { useT } from '../../i18n'
@@ -36,7 +37,7 @@ export function HistoryTab({ data }: { data: CaseData }) {
 
   if (state.status === 'loading') return <Loading shape="table" columns={4} rows={4} />
   if (state.status === 'error') return <Failed message={t.caseFile.error} code={state.code} onRetry={retry} />
-  if (state.data.length === 0) return <p className="m-0 text-muted">{c.empty}</p>
+  if (state.data.length === 0) return <EmptyState message={c.empty} />
 
   return (
     <TableScroll label={c.tableLabel} plain>

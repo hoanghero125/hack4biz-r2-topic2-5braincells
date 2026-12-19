@@ -17,6 +17,7 @@ export type Surface = 'signIn' | 'orders' | 'orderPanel' | 'bank'
 export const SURFACES: Surface[] = ['signIn', 'orders', 'orderPanel', 'bank']
 
 const accountant = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.accountantUserId)!
+const owner = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.ownerUserId)!
 // The user of the bank role: the page they land on is a plain list of the merchants (route /bank).
 const bankUser = fixtureUsers.find((u) => u.role === 'BANK_STAFF')!
 export const merchantOrders = fixtureOrderDetails(FIXTURE_IDS.merchant1)
@@ -81,9 +82,20 @@ export async function signInMerchant(page: Page) {
   await expect(page).toHaveURL(/\/merchants\/[^/]+\/(overview|orders)$/)
 }
 
+/** Signs the owner of the first fixture merchant in, in Vietnamese. */
+export async function signInOwner(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: dict.vi.signIn.title })).toBeVisible()
+  await page.getByRole('button', { name: signInName(owner) }).click()
+  await expect(page).toHaveURL(/\/merchants\/[^/]+\/(overview|orders)$/)
+}
+
 /** Opens the sidebar when it sits behind a menu button (a narrow screen), then follows the entry of this name. */
 export async function followNavEntry(page: Page, entry: string | RegExp) {
   const opener = page.getByRole('button', { name: dict.vi.shell.openMenu })
+  const nav = page.getByRole('navigation', { name: dict.vi.shell.navigationLabel })
+  // The shell may still be drawing: wait for the menu button or the navigation before deciding which one to use.
+  await opener.or(nav.getByRole('link').first()).first().waitFor()
   if (await opener.isVisible()) await opener.click()
   await page
     .getByRole('navigation', { name: dict.vi.shell.navigationLabel })
@@ -117,8 +129,13 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
     await signInMerchant(page)
     // A merchant user lands on the Overview (UI AC-9); Orders is one entry away.
     if (!/\/orders$/.test(page.url())) await followNavEntry(page, /^Đơn hàng/)
-    await expect(page.getByRole('table')).toBeVisible()
-    await expect(page.getByRole('row')).toHaveCount(26)
+    // Below 560 px the orders are cards in a list, above it a table with a header row and 25 rows.
+    if ((page.viewportSize()?.width ?? 1280) < 560) {
+      await expect(page.getByRole('list', { name: dict.vi.orders.table.caption }).getByRole('listitem')).toHaveCount(25)
+    } else {
+      await expect(page.getByRole('table')).toBeVisible()
+      await expect(page.getByRole('row')).toHaveCount(26)
+    }
   }
   if (lang === 'en') {
     await switchLanguage(page, 'en')
@@ -134,7 +151,8 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
   }
   if (surface === 'orderPanel') {
     const id = FIXTURE_IDS.largeAmountLongCodesOrderId
-    const row = page.getByRole('row').filter({ hasText: id })
+    const narrow = (page.viewportSize()?.width ?? 1280) < 560
+    const row = narrow ? page.getByRole('listitem').filter({ hasText: id }) : page.getByRole('row').filter({ hasText: id })
     const name = fill(dict[lang].orders.table.openDetail, { orderId: id })
     const button = row.getByRole('button', { name })
     // The control is hidden until it has focus (the row itself is what a pointer clicks), so it is reached with the keyboard.

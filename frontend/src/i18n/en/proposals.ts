@@ -13,7 +13,7 @@ export const proposals: typeof vi = {
     task: 'Task',
     amount: 'Amount',
     approvals: 'Approvals',
-    state: 'State',
+    state: 'Status',
     created: 'Created',
     action: 'Action',
   },

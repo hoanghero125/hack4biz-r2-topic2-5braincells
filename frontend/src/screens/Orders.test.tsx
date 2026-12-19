@@ -1,0 +1,204 @@
+// The Orders table as a reader scans it: status first, exposure by size, one cell for how it was sold and paid,
+// no column that repeats a label or a reason (invented data only).
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { MERCHANT_A, OWNER, dict, headers, makeOrder, makeWorld, openApp, ordersTable, rowOf } from '../acceptance/test/contractApi'
+
+const ORDERS = `/merchants/${MERCHANT_A}/orders`
+const t = dict.vi
+
+const matched = makeOrder(301, { differenceType: 'NONE', exposureVnd: 0, isException: false, channel: 'CH_ONE', provider: 'PV_ONE' })
+const zeroException = makeOrder(302, { differenceType: 'LOSS', exposureVnd: 0, isException: true })
+const loss = makeOrder(303, { differenceType: 'LOSS', exposureVnd: 88_000, isException: true })
+const blank = makeOrder(304, { differenceType: null, exposureVnd: null, contractualNetVnd: null, expectedPayoutDate: null, blankReason: 'NO_CAPTURE', isException: null })
+const labelledBlank = makeOrder(305, { differenceType: 'NONE', exposureVnd: 0, contractualNetVnd: null, expectedPayoutDate: null, blankReason: 'NO_CAPTURE', labels: ['ASSUMED_CARD_RAIL'], isException: false })
+const labelledNothing = makeOrder(307, { differenceType: null, exposureVnd: null, contractualNetVnd: null, expectedPayoutDate: null, blankReason: 'NO_CAPTURE', labels: ['REPORTING_CONVENTION'], isException: null })
+const labelled = makeOrder(306, { differenceType: 'LOSS', exposureVnd: 12_000, labels: ['REPORTING_CONVENTION'], isException: true })
+
+async function open(lang: 'vi' | 'en' = 'vi') {
+  const world = makeWorld()
+  world.orders[MERCHANT_A] = [matched, zeroException, loss, blank, labelledBlank, labelled, labelledNothing]
+  const app = await openApp({ path: ORDERS, signedInAs: OWNER, world, language: lang })
+  const table = await ordersTable()
+  return { app, table }
+}
+const cells = (table: HTMLElement, order: { orderId: string }) => within(rowOf(table, order.orderId)).getAllByRole('cell')
+/** The cell of an order under the column the dictionary names. */
+function cell(table: HTMLElement, order: { orderId: string }, column: string): HTMLElement {
+  const index = headers(table).findIndex((h) => (h.textContent ?? '').includes(column))
+  expect(index, `a column named ${column}`).toBeGreaterThanOrEqual(0)
+  return cells(table, order)[index]!
+}
+const c = t.orders.table.columns
+
+describe('Orders table', () => {
+  it('opens sorted by exposure, largest first', async () => {
+    const { app } = await open()
+    const first = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`)[0]!
+    expect(first.params.get('sortBy')).toBe('exposureVnd')
+    expect(first.params.get('sortOrder')).toBe('DESC')
+  })
+
+  it('puts the status right after the order id', async () => {
+    const { table } = await open()
+    const names = headers(table).map((h) => h.textContent ?? '')
+    expect(names[1]).toContain(t.orders.table.columns.status)
+  })
+
+  it('has seven columns, with no Labels column and no blank-reason column', async () => {
+    const { table } = await open()
+    const names = headers(table).map((h) => (h.textContent ?? '').trim())
+    expect(names).toEqual([c.orderId, c.status, c.exposure, c.contractualNet, c.expectedPayoutDate, c.orderTime, c.channelProvider])
+  })
+
+  it('shows channel on top and provider beneath in one cell', async () => {
+    const { table } = await open()
+    const names = headers(table).map((h) => h.textContent ?? '')
+    const index = names.findIndex((n) => n.includes(c.channelProvider))
+    expect(index).toBeGreaterThan(0)
+    const text = cells(table, matched)[index]!.textContent ?? ''
+    expect(text).toContain('CH_ONE')
+    expect(text).toContain('PV_ONE')
+    expect(text.indexOf('CH_ONE')).toBeLessThan(text.indexOf('PV_ONE'))
+  })
+
+  it('leaves the exposure of a matched row blank and keeps a real zero on an exception row', async () => {
+    const { table } = await open()
+    expect((cell(table, matched, c.exposure).textContent ?? '').trim()).toBe('')
+    expect(cell(table, zeroException, c.exposure).textContent).toContain('0')
+    expect(cell(table, loss, c.exposure).textContent).toContain('88.000')
+  })
+
+  it('shows the blank reason under the dash where the amount is blank', async () => {
+    const { table } = await open()
+    const net = cell(table, blank, c.contractualNet)
+    expect(net.textContent).toContain(t.common.emptyValue)
+    expect(within(net).getByText(t.orders.blankReasons.NO_CAPTURE.label)).toBeVisible()
+  })
+
+  it('shows a label on the figure it qualifies, and in the status cell when no amount shows', async () => {
+    const { table } = await open()
+    const label = t.orders.labels
+    expect(cell(table, labelled, c.exposure).textContent).toContain(label.REPORTING_CONVENTION.label)
+    expect(cell(table, labelledBlank, c.status).textContent).toContain(label.ASSUMED_CARD_RAIL.label)
+  })
+
+  it('keeps a label with the status when both the net amount and the exposure are blank', async () => {
+    const { table } = await open()
+    expect(cell(table, labelledNothing, c.status).textContent).toContain(t.orders.labels.REPORTING_CONVENTION.label)
+  })
+
+  it('says in words what the exposure order is, and the header marks the same direction', async () => {
+    const { app, table } = await open()
+    const head = headers(table).find((h) => (h.textContent ?? '').includes(c.exposure))!
+    expect(head.getAttribute('aria-sort')).toBe('descending')
+    expect(screen.getByText(t.orders.sort.exposureDescending)).toBeVisible()
+    await app.user.click(within(head).getByRole('button'))
+    const again = headers(await ordersTable()).find((h) => (h.textContent ?? '').includes(c.exposure))!
+    expect(again.getAttribute('aria-sort')).toBe('ascending')
+    expect(await screen.findByText(t.orders.sort.exposureAscending)).toBeVisible()
+    expect(screen.queryByText(t.orders.sort.exposureDescending)).toBeNull()
+  })
+})
+
+describe('Orders on a phone', () => {
+  const narrow = (query: string) => ({
+    matches: query.includes('max-width'),
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })
+
+  it('shows one card per order with the id and status, the exposure with its label, and the expected date', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [labelled, matched]
+      await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      expect(screen.queryByRole('table')).toBeNull()
+      const items = within(list).getAllByRole('listitem')
+      expect(items).toHaveLength(2)
+      const card = items.find((li) => li.textContent?.includes(labelled.orderId))!
+      expect(within(card).getByRole('link', { name: labelled.orderId })).toBeVisible()
+      expect(card.textContent).toContain('12.000')
+      expect(card.textContent).toContain(t.orders.labels.REPORTING_CONVENTION.label)
+      expect(card.textContent).toContain(t.orders.table.columns.expectedPayoutDate)
+      const quiet = items.find((li) => li.textContent?.includes(matched.orderId))!
+      expect(quiet.textContent).not.toMatch(/0 ₫/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('shows the order date on the card, labelled', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const dated = makeOrder(310, { orderTime: '2026-11-05T10:00:00+07:00', differenceType: 'LOSS', exposureVnd: 5_000, isException: true })
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [dated]
+      await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const card = within(list).getAllByRole('listitem')[0]!
+      expect(card.textContent).toContain(t.orders.table.columns.orderTime)
+      expect(card.textContent).toContain('05/11/2026')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('offers the sort choices of the table headers above the cards and asks the API for the one picked', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [labelled, matched]
+      const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const select = screen.getByRole('combobox', { name: t.orders.sort.label })
+      const names = within(select).getAllByRole('option').map((o) => o.textContent ?? '')
+      for (const column of [c.exposure, c.contractualNet, c.expectedPayoutDate, c.orderTime]) {
+        expect(names.filter((n) => n.includes(column)), column).toHaveLength(2)
+      }
+      expect((select as HTMLSelectElement).value).toBe('exposureVnd:DESC')
+      await app.user.selectOptions(select, 'orderTime:ASC')
+      await vi.waitFor(() => {
+        const last = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!
+        expect(last.params.get('sortBy')).toBe('orderTime')
+        expect(last.params.get('sortOrder')).toBe('ASC')
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('shows the order date in the Summary of the panel', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const dated = makeOrder(311, { orderTime: '2026-11-05T10:00:00+07:00' })
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [dated]
+      const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      await app.user.click(within(list).getByRole('button', { name: new RegExp(dated.orderId) }))
+      await screen.findByText(t.orders.detail.summary)
+      const label = (await screen.findAllByText(t.orders.detail.orderTime)).find((el) => el.tagName === 'DT')!
+      expect(label.parentElement!.textContent).toContain('05/11/2026')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('opens the detail of an order from its card, as the table does', async () => {
+    vi.stubGlobal('matchMedia', narrow)
+    try {
+      const world = makeWorld()
+      world.orders[MERCHANT_A] = [labelled]
+      const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      await app.user.click(within(list).getByRole('button', { name: new RegExp(labelled.orderId) }))
+      expect(await screen.findAllByText(t.orders.detail.feeBreakdown, { exact: false })).not.toHaveLength(0)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})

@@ -13,7 +13,7 @@ export const proposals = {
     approvals: 'Duyệt',
     state: 'Trạng thái',
     created: 'Tạo lúc',
-    action: 'Thao tác',
+    action: 'Hành động',
   },
   approvalsOf: '{given}/{required}',
   view: 'Xem và duyệt',

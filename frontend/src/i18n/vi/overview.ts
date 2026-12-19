@@ -40,7 +40,7 @@ export const overview = {
     countOne: '{n} đơn',
     piles: {
       matched: 'Đã về và khớp',
-      onTheWay: 'Đang trên đường về',
+      onTheWay: 'Tiền đang về',
       needsAction: 'Cần xử lý',
       notAssessed: 'Chưa đánh giá',
     },
@@ -65,9 +65,9 @@ export const overview = {
     listLabel: 'Các đơn của ngày đã chọn',
     weekdays: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
     hint: 'Bấm một đơn để mở hồ sơ đơn',
-    empty: 'Không có đơn nào đang trên đường về.',
-    undated: '{n} đơn đang trên đường về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.',
-    undatedOne: '{n} đơn đang trên đường về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.',
+    empty: 'Không có đơn nào có tiền đang về.',
+    undated: '{n} đơn có tiền đang về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.',
+    undatedOne: '{n} đơn có tiền đang về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.',
     error: 'Không tải được lịch nhận tiền.',
   },
 }

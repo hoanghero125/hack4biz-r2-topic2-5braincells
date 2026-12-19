@@ -1,10 +1,29 @@
-import type { ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { OrderDetail } from '../../api/types'
 import { Money } from '../../components/Money'
 import { Td, Th } from '../../components/Table'
 import { useT } from '../../i18n'
 import { SectionTitle } from './SectionTitle'
+
+/** The width the two order columns need beside the labels (measured: the table's narrowest width is 531 px). */
+const TWO_COLUMNS_FROM = 560
+
+/** True while the element is narrower than `limit` px; false before it is measured, so a first paint shows the table. */
+function useNarrowerThan(ref: { current: HTMLElement | null }, limit: number): boolean {
+  const [narrow, setNarrow] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => setNarrow(el.clientWidth > 0 && el.clientWidth < limit)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [ref, limit])
+  return narrow
+}
 
 /**
  * Two orders that one payment is linked to, side by side, one column per order. This table is the
@@ -17,48 +36,81 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
   const dash = t.common.emptyValue
   const orders = [a, b]
 
-  const row = (label: string, cell: (o: OrderDetail) => ReactNode) => (
-    <tr key={label}>
-      <Td className="whitespace-nowrap text-muted first:rounded-l-control">{label}</Td>
-      {orders.map((o) => (
-        <Td key={o.orderId}>{cell(o)}</Td>
-      ))}
-    </tr>
-  )
+  const ref = useRef<HTMLDivElement>(null)
+  const narrow = useNarrowerThan(ref, TWO_COLUMNS_FROM)
+  const headingPrefix = useId()
+  const linkTo = (o: OrderDetail) => `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(o.orderId)}`
+
+  const lines: { label: string; cell: (o: OrderDetail) => ReactNode }[] = [
+    { label: c.pair.channel, cell: (o) => o.channel },
+    { label: c.pair.provider, cell: (o) => o.provider ?? dash },
+    {
+      label: c.entitlement,
+      cell: (o) => (o.moneyPosition ? <Money vnd={o.moneyPosition.entitlementVnd} labels={o.moneyPosition.labels} wrap /> : dash),
+    },
+    { label: c.received, cell: (o) => (o.moneyPosition ? <Money vnd={o.moneyPosition.moneyReceivedVnd} /> : dash) },
+    {
+      label: c.difference,
+      cell: (o) => (o.moneyPosition ? <Money vnd={Math.abs(o.moneyPosition.exposureVnd)} labels={o.moneyPosition.labels} wrap /> : dash),
+    },
+  ]
 
   return (
     <section>
       <SectionTitle>{c.pair.title}</SectionTitle>
       <p className="mb-2 mt-1 text-[0.8125rem] text-muted">{c.pair.note}</p>
-      <div className="overflow-x-auto">
-        <table aria-label={c.pair.title} className="w-full border-collapse text-left text-[0.8125rem]">
-          <thead>
-            <tr>
-              <Th>{c.statementColumns.line}</Th>
-              {orders.map((o) => (
-                <Th key={o.orderId}>
-                  <Link
-                    to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(o.orderId)}`}
-                    className="text-[0.8125rem] font-semibold text-brand underline"
-                  >
+      <div ref={ref}>
+        {narrow ? (
+          // Where two columns do not fit, each order is a block of its own with the same five lines, and nothing scrolls.
+          <div className="flex flex-col gap-3">
+            {orders.map((o) => (
+              <div key={o.orderId} role="group" aria-labelledby={`${headingPrefix}-${o.orderId}`} className="rounded-control border border-rule px-3 py-2 text-[0.8125rem]">
+                <p id={`${headingPrefix}-${o.orderId}`} className="m-0 mb-1">
+                  <Link to={linkTo(o)} className="min-h-6 rounded-sm text-[0.8125rem] font-semibold text-brand underline-offset-2 hover:underline">
                     {o.orderId}
                   </Link>
-                </Th>
+                </p>
+                <dl className="m-0">
+                  {lines.map((line) => (
+                    <div key={line.label} className="flex items-baseline justify-between gap-3 border-t border-rule py-1.5 first:border-t-0">
+                      <dt className="text-muted">{line.label}</dt>
+                      <dd className="tnum m-0 min-w-0 break-words text-right">{line.cell(o)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <table aria-label={c.pair.title} className="w-full border-collapse text-left text-[0.8125rem]">
+            <thead>
+              <tr>
+                <Th>{c.statementColumns.line}</Th>
+                {orders.map((o) => (
+                  <Th key={o.orderId} align="right">
+                    <Link to={linkTo(o)} className="min-h-6 rounded-sm text-[0.8125rem] font-semibold text-brand underline-offset-2 hover:underline">
+                      {o.orderId}
+                    </Link>
+                  </Th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line) => (
+                <tr key={line.label}>
+                  <th scope="row" className="h-10 whitespace-nowrap border-b border-rule px-2.5 text-left align-middle font-normal text-muted first:rounded-l-control first:pl-3">
+                    {line.label}
+                  </th>
+                  {orders.map((o) => (
+                    <Td key={o.orderId} num>
+                      {line.cell(o)}
+                    </Td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {row(c.pair.channel, (o) => o.channel)}
-            {row(c.pair.provider, (o) => o.provider ?? dash)}
-            {row(c.entitlement, (o) =>
-              o.moneyPosition ? <Money vnd={o.moneyPosition.entitlementVnd} labels={o.moneyPosition.labels} wrap /> : dash,
-            )}
-            {row(c.received, (o) => (o.moneyPosition ? <Money vnd={o.moneyPosition.moneyReceivedVnd} /> : dash))}
-            {row(c.difference, (o) =>
-              o.moneyPosition ? <Money vnd={Math.abs(o.moneyPosition.exposureVnd)} labels={o.moneyPosition.labels} wrap /> : dash,
-            )}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        )}
       </div>
     </section>
   )

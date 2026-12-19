@@ -169,6 +169,16 @@ h3 {
   font-family: var(--font-display);
 }
 
+/* A box that scrolls sideways shows a soft edge on the side where more lies hidden; it fades once the end is reached. */
+.scroll-shadow {
+  background:
+    linear-gradient(to right, var(--color-sheet) 30%, transparent) left center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--color-sheet) 30%, transparent) right center / 28px 100% no-repeat local,
+    linear-gradient(to right, var(--color-scroll-edge), transparent) left center / 10px 100% no-repeat scroll,
+    linear-gradient(to left, var(--color-scroll-edge), transparent) right center / 10px 100% no-repeat scroll,
+    var(--color-sheet);
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
 }
