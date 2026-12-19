@@ -30,7 +30,7 @@ function Frame({ mode }: { mode: 'light' | 'dark' }) {
 /** The picture on a colour-mode card. System is split down the middle: light on the left, dark on the right. */
 export function ThemePreview({ mode }: { mode: 'light' | 'dark' | 'system' }) {
   return (
-    <span className="relative block h-[4.5rem] overflow-hidden rounded-control border border-rule">
+    <span className="relative block h-14 overflow-hidden rounded-control border border-rule">
       {mode === 'system' ? (
         <>
           <Frame mode="light" />
