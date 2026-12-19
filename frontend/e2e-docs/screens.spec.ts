@@ -95,6 +95,7 @@ async function signIn(page: Page, displayName: string): Promise<void> {
 
 async function signOut(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page.getByRole('button', { name: /^Sign in as / }).first()).toBeVisible()
 }
 

@@ -304,6 +304,7 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   // sign out
   const signedOut = page.waitForResponse((r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname === '/api/session')
   await page.getByRole('button', { name: en.shell.topBar.signOut }).click()
+  await page.getByRole('dialog').getByRole('button', { name: en.shell.signOutAsk.confirm }).click()
   expect((await signedOut).status()).toBe(204)
   await expect(page.getByRole('heading', { name: en.signIn.title })).toBeVisible()
   await expect(page).toHaveURL(/\/sign-in$/)
