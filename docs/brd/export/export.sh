@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
-# Exports docs/brd/brd.md to Word. Run from anywhere; paths are relative to the repository root.
-# Usage: docs/brd/export/export.sh [output.docx]     (default: out/REVIA-BRD.docx)
+# Step 1 of 2: exports docs/brd/brd.md to Word. Run from anywhere; paths are relative to the repository root.
+# The version, date, status and case sponsor on the cover and the version in the running header are read from the
+# Document control table of the Markdown. The file name follows the version.
+# Usage: docs/brd/export/export.sh [output.docx]     (default: docs/brd/REVIA-BRD-v<version>.docx)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$HERE/../../.."
 SRC=docs/brd/brd.md
-OUT=${1:-out/REVIA-BRD.docx}
+TEAM="Team 5 braincells"   # the team name for the cover and the file properties; not part of brd.md
+VER=$(sed -n 's/^| Version | \(.*\) |$/\1/p' "$SRC" | head -1)
+[ -n "$VER" ] || { echo "export.sh: no Version row in the Document control table of $SRC" >&2; exit 1; }
+OUT=${1:-docs/brd/REVIA-BRD-v$VER.docx}
 mkdir -p "$(dirname "$OUT")"
 TMP=$(mktemp -d)
-DATE=$(sed -n 's/^| Date | \(.*\) |$/\1/p' "$SRC" | head -1)
-VER=$(sed -n 's/^| Version | \(.*\) |$/\1/p' "$SRC" | head -1)
-# The metadata is passed as arguments, so an apostrophe in the version text is safe.
 uv run --quiet --with pypandoc-binary python -c "
 import pypandoc, sys
-src, raw, here, date, ver = sys.argv[1:6]
-pypandoc.convert_file(src, 'docx', format='markdown+pipe_tables-auto_identifiers', outputfile=raw, extra_args=[
+src, raw, here = sys.argv[1:4]
+pypandoc.convert_file(src, 'docx', format='markdown+pipe_tables-auto_identifiers-smart', outputfile=raw, extra_args=[
  '--reference-doc=' + here + '/reference.docx', '--toc', '--toc-depth=3', '--shift-heading-level-by=-1',
- '--resource-path=docs/brd',
- '--metadata=date:' + date, '--metadata=subtitle:Version ' + ver, '--metadata=lang:en-GB', '--columns=60'])" \
-  "$SRC" "$TMP/raw.docx" "docs/brd/export" "$DATE" "$VER"
-uv run --quiet --with python-docx python docs/brd/export/postprocess.py "$TMP/raw.docx" "$OUT"
+ '--resource-path=docs/brd', '--metadata=lang:en-GB', '--columns=60'])" \
+  "$SRC" "$TMP/raw.docx" "docs/brd/export"
+uv run --quiet --with python-docx python docs/brd/export/postprocess.py "$TMP/raw.docx" "$OUT" "$TEAM"
 rm -f "$TMP/raw.docx"; rmdir "$TMP"
 echo "wrote $OUT"

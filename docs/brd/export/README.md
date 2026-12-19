@@ -1,35 +1,42 @@
 # Export the BRD to Word
 
-One command, from the repository root:
+The committed file `docs/brd/REVIA-BRD-v<version>.docx`, now `docs/brd/REVIA-BRD-v1.1.docx` (the version is the one in the Document control table of `brd.md`) is produced by two steps, run in this order from the repository root:
 
 ```bash
 docs/brd/export/export.sh
+docs/brd/export/update_contents.sh
 ```
 
-It writes `out/REVIA-BRD.docx` (A4 portrait; `out/` is git-ignored). An optional argument gives another output path: `docs/brd/export/export.sh some/other.docx`.
+| Step | What it does | What the file lacks without it |
+|---|---|---|
+| 1. `export.sh` | Converts `docs/brd/brd.md` with pandoc and typesets the result (see the table below): cover, running header and footer, tables, diagrams on landscape pages, Times New Roman throughout | Step 1 alone gives a complete document except that the contents (table of contents) is an empty field with no entries and no page numbers until Word updates it, and the file properties carry pandoc's stale word and page counts and no compatibility setting, so Word opens it in compatibility mode |
+| 2. `update_contents.sh` | Opens the file in its own Word instance, lays out the pages (rows that would split into a small part are kept whole, see below), then updates the contents and every field as the last step before saving, repeating until the contents text no longer changes, so the page numbers stored in the file are the real ones; saves it in the current Word format (no "Compatibility Mode"), writes the real page count into the file properties, and puts the team name back as author and last editor (Word writes the machine user's name) | Step 2 needs Microsoft Word (WSL on Windows) |
+
+Both scripts default to `docs/brd/REVIA-BRD-v<version>.docx`; each takes another path as an argument. The team name, `Team 5 braincells`, is a setting at the top of `export.sh`; it is not part of `brd.md`. The version, date, status and case sponsor on the cover, the version in the running header and the topic title on the cover (from the first line of `brd.md`) are read from `brd.md`; the competition line and the team's names and roles are read from `README.md` (the cover shows each role up to its first comma, so "Fullstack engineer, repository owner" appears as "Fullstack engineer"; this rule is `cover_role` in `postprocess.py`); nothing on the cover is typed in the scripts except the product name "REVIA", "Revenue Intelligence Assistant" and "Business Requirements Document", which are the title and the product name of the BRD.
 
 ## What it needs
 
-- `uv`. The script runs `uv run --with pypandoc-binary` and `uv run --with python-docx`, so no project dependency is added and nothing is installed into the project.
+- `uv`. The scripts run `uv run --with pypandoc-binary` and `uv run --with python-docx`, so no project dependency is added and nothing is installed into the project.
 - Internet access the first time, to fetch those two packages into uv's cache.
+- Step 2 only: Microsoft Word on the Windows side of WSL (`powershell.exe`).
 
 ## What is in this folder
 
 | File | Purpose |
 |---|---|
-| `export.sh` | Converts `docs/brd/brd.md` with pandoc: table of contents, the Markdown title as the document title, the version and date read from the Document control table, images found under `docs/brd/` |
-| `postprocess.py` | Sets table borders, column widths by content, a shaded header row that repeats on each page, rows that do not split across pages, and 8.5 pt table text |
-| `reference.docx` | The style file: Calibri, 10.5 pt body, dark-blue headings, A4, footer "REVIA Business Requirements Document \| Page X of Y" |
-| `make_reference.py` | Rebuilds `reference.docx` from pandoc's default reference file (only needed to change the look): `python make_reference.py <default-reference.docx> reference.docx` |
+| `export.sh` | Step 1. Converts `docs/brd/brd.md` with pandoc: contents of levels 1 to 3, the Markdown title as the document title, images found under `docs/brd/`; straight quotes and apostrophes are kept as written (no smart punctuation) |
+| `postprocess.py` | Called by `export.sh`. Builds the cover; the running header (from page 2) and footer; sets the tables (borders, column widths that give each column at least its longest word (a file path or identifier may break only after a hyphen, or inside the cell when it is wider than 40% of the table) and share the rest so the rows come out as short as possible, a shaded header row that repeats on each page, rows that stay whole unless they are taller than 8 lines; step 2 lets such a row split across pages only when both parts are at least 6 lines and the carried-over part is a third of the row or more, and it marks the other rows not to split after Word has laid out the pages, in up to three rounds; a row of 18 lines or more is never marked, because moving it whole would leave the page before it mostly empty (so such a row may carry a short part, as BR-37 does); a header that takes at most three lines where the table has the width for it, right-aligned number columns); puts each diagram on its own landscape page (the two widest on A3), and any table that cannot be balanced in portrait (its longest words do not fit at 10 pt, or one cell stays tall: over 30 lines, over 20 in a table of five or more columns, over 15 when a long word must break inside its cell; tables are never set below 10 pt) on an A4 landscape page; turns the two links to other repository files into plain text and removes their relationships and pandoc's empty comments part; keeps a paragraph before a table, and the table's header row, with the table; keeps the content before a landscape section together so that no page before it is nearly empty (a short lead-in moves into the landscape section); sets the author to the team |
+| `update_contents.sh`, `update_contents.ps1` | Step 2. Also removes the Aptos entries that Word leaves in the font table, so only Times New Roman and Courier New are named |
+| `reference.docx` | The style file: Times New Roman, 12 pt justified body with 1.3 line spacing, navy bold headings, A4 with margins 3 cm left, 2 cm right, 2.5 cm top and bottom |
+| `make_reference.py` | Rebuilds `reference.docx` from pandoc's default reference file (only needed to change the look): `pandoc -o default.docx --print-default-data-file reference.docx`, then `python make_reference.py default.docx reference.docx` |
 
 ## To check by eye in Word
 
-1. Open the file and answer "Yes" to the prompt to update fields, or right-click the table of contents and choose Update field, entire table. Until then the table of contents is empty.
-2. The page count, and that the headings are not numbered twice (they carry their own numbers).
-3. The tables fit the page and nothing is clipped; the header row repeats on the second page of a long table.
-4. Vietnamese words display correctly.
-5. The title, version and date are at the top of page 1, followed directly by the table of contents.
-6. The five diagrams in sections 3.1 and 3.2 (the As-Is and the four To-Be processes BP-01 to BP-04) show at the full text width. The As-Is and BP-01 are readable only by zooming in; their full-size sources are `docs/diagrams/as-is-bpmn.pdf` and `to-be-bpmn.pdf`.
-7. Relative links to other repository files (the use cases and the matrix in section 4) are not live in Word; the plain file path is printed beside each.
+1. The page count, and that the headings are not numbered twice (they carry their own numbers). Page numbers count the cover as page 1 and do not print on it; the contents is page 2 onwards.
+2. The tables fit the page and nothing is clipped; the header row repeats on the second page of a long table.
+3. Vietnamese words display correctly.
+4. The cover is page 1 with no header or footer, followed by the contents.
+5. The five diagrams in sections 3.1 and 3.2 (the As-Is and the four To-Be processes BP-01 to BP-04) each sit on a landscape page: the As-Is and BP-01 on A3 pages, the others on A4. The As-Is and BP-01 are dense; at A3 the smallest labels print at about 4.5 pt, so zoom in on screen, or use the full-size sources `docs/diagrams/as-is-bpmn.pdf` and `to-be-bpmn.pdf`. Printing on A4 scales those two A3 pages down to about 70%, which makes the labels too small to read; print them on A3 or use the sources.
+6. Relative links to other repository files (the use cases and the matrix in section 4) are plain text, not live links; the file path is printed beside each.
 
-Very long unbreakable strings, such as file paths in Appendices B and C, may break in the middle of a word in a narrow column.
+The file contains no hidden characters: every file path, identifier and code name is the text of `brd.md`, so Word's Find and copy and paste work on it. A long path or identifier breaks only where Word breaks it by itself: after a hyphen, or inside its cell when it is wider than the cell (only a few paths in the requirements table of section 4 do this, because that table has seven columns; the long test names in Appendix E.2 fit their cell on a landscape page). Plain `BR-10` style identifiers may also break after their hyphen at the end of a line.
