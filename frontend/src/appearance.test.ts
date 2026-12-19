@@ -126,6 +126,25 @@ describe('System follows the device', () => {
     stop()
   })
 
+  it('keeps a chosen Light or Dark when the device changes while storage is closed', () => {
+    const device = fakeDevice(false)
+    const stop = startAppearance()
+    const original = Storage.prototype.setItem
+    Storage.prototype.setItem = () => {
+      throw new Error('closed')
+    }
+    try {
+      setTheme('dark')
+      device.flip(true)
+      device.flip(false)
+      expect(html.dataset.theme).toBe('dark')
+      expect(getAppearance().theme).toBe('dark')
+    } finally {
+      Storage.prototype.setItem = original
+      stop()
+    }
+  })
+
   it('takes a choice made in another tab', () => {
     fakeDevice(false)
     const stop = startAppearance()

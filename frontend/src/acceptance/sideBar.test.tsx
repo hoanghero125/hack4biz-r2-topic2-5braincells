@@ -30,8 +30,7 @@ describe('the merchant side bar', () => {
 
   it('shows one icon beside each entry, hidden from assistive technology', async () => {
     await ready()
-    // The entries of the screens; the gear in the foot block is a link too and is not one of them.
-    const links = within(navigation()).getAllByRole('link').filter((a) => !a.closest('[data-nav-foot]'))
+    const links = within(navigation()).getAllByRole('link')
     expect(links).toHaveLength(6)
     for (const a of links) {
       const icons = a.querySelectorAll('svg')

@@ -96,7 +96,8 @@ export function resetAppearance() {
 export function startAppearance(): () => void {
   syncAppearance()
   const list = typeof window.matchMedia === 'function' ? window.matchMedia(DARK_QUERY) : null
-  const onChange = () => syncAppearance()
+  // The device changed: the choice in use stays (storage may be closed and hold nothing), only what System means moves.
+  const onChange = () => commit(current.theme, current.textSize)
   const onStorage = (e: StorageEvent) => {
     if (e.key === null || e.key === THEME_KEY || e.key === TEXT_SIZE_KEY) syncAppearance()
   }
