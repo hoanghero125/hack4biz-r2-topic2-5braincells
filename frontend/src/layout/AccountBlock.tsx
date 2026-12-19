@@ -25,6 +25,7 @@ export function AccountBlock({
   accountName,
   role,
   onSignOut,
+  inline,
 }: {
   name: string
   title?: string
@@ -32,6 +33,8 @@ export function AccountBlock({
   accountName?: string
   role: string
   onSignOut: () => void
+  /** The two buttons sit on the line of the name (a wide bar); by default they take a line of their own, so the name keeps its width. */
+  inline?: boolean
 }) {
   const { t } = useT()
   const [asking, setAsking] = useState(false)
@@ -61,39 +64,60 @@ export function AccountBlock({
     refocus.current = false
     opener.current?.focus()
   }, [asking])
+  const iconButton = 'inline-flex size-8 flex-none items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-tint hover:text-text'
+  const labelButton = 'inline-flex h-8 min-w-0 flex-1 items-center gap-2 rounded-control px-2 text-[0.8125rem] font-medium text-muted transition-colors duration-150 hover:bg-tint hover:text-text'
+  const gearButton = (
+    <button
+      type="button"
+      ref={gear}
+      onClick={() => setSettingsOpen(true)}
+      aria-label={inline ? t.settings.open : undefined}
+      aria-haspopup="dialog"
+      title={t.settings.open}
+      className={inline ? iconButton : labelButton}
+    >
+      <GearIcon />
+      {!inline && <span className="truncate">{t.settings.open}</span>}
+    </button>
+  )
+  const signOutButton = (
+    <button
+      type="button"
+      ref={opener}
+      onClick={() => setAsking(true)}
+      aria-label={inline ? t.shell.topBar.signOut : undefined}
+      title={t.shell.topBar.signOut}
+      className={inline ? iconButton : labelButton}
+    >
+      <SignOutIcon />
+      {!inline && <span className="truncate">{t.shell.topBar.signOut}</span>}
+    </button>
+  )
   return (
-    <div data-nav-foot title={title} className="flex items-center gap-2.5">
-      <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
-        {initials(name)}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p title={name} className="m-0 truncate text-[0.8125rem] font-semibold leading-[1.125rem]">
-          {name}
-        </p>
-        <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
-        {accountName && <span className="sr-only">{accountName}</span>}
+    <div data-nav-foot title={title} className={inline ? 'flex items-center gap-2.5' : 'flex flex-col gap-2'}>
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
+          {initials(name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p title={name} className="m-0 truncate text-[0.8125rem] font-semibold leading-[1.125rem]">
+            {name}
+          </p>
+          <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
+          {accountName && <span className="sr-only">{accountName}</span>}
+        </div>
       </div>
-      <button
-        type="button"
-        ref={gear}
-        onClick={() => setSettingsOpen(true)}
-        aria-label={t.settings.open}
-        aria-haspopup="dialog"
-        title={t.settings.open}
-        className="inline-flex size-8 flex-none items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-tint hover:text-text"
-      >
-        <GearIcon />
-      </button>
-      <button
-        type="button"
-        ref={opener}
-        onClick={() => setAsking(true)}
-        aria-label={t.shell.topBar.signOut}
-        title={t.shell.topBar.signOut}
-        className="inline-flex size-8 flex-none items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-tint hover:text-text"
-      >
-        <SignOutIcon />
-      </button>
+      {inline ? (
+        <>
+          {gearButton}
+          {signOutButton}
+        </>
+      ) : (
+        <div className="flex gap-1">
+          {gearButton}
+          {signOutButton}
+        </div>
+      )}
       <SettingsDialog open={settingsOpen} onClose={closeSettings} />
       <Dialog
         title={t.shell.signOutAsk.title}
