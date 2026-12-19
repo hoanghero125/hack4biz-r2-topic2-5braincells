@@ -126,7 +126,7 @@ export function Shell() {
           className="page-area focus-target flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-7 sm:py-4"
         >
           {/* A screen that fails leaves the navigation working; moving to another address resets it. */}
-          {/* The header stays in place while the session loads and while a screen changes, so the language switch is one control. */}
+          {/* The header stays in place while the session loads and while a screen changes, so the AI note is one element. */}
           <ScreenHeader title={titleOf(t, pathname)} crumbRef={setCrumb} titleRef={setTitle} />
           {refreshFailed && (
             <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[0.8125rem] text-muted">

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { GearIcon, SignOutIcon } from '../components/Icons'
+import { SettingsDialog } from '../screens/settings/SettingsDialog'
 import { useT } from '../i18n'
 
 /** Two letters for the avatar: the first letters of the first two words of the name. */
@@ -25,7 +25,6 @@ export function AccountBlock({
   accountName,
   role,
   onSignOut,
-  fromMerchantId,
 }: {
   name: string
   title?: string
@@ -33,11 +32,8 @@ export function AccountBlock({
   accountName?: string
   role: string
   onSignOut: () => void
-  /** The business whose pages Settings returns to. */
-  fromMerchantId?: string
 }) {
   const { t } = useT()
-  const onSettings = useLocation().pathname === '/settings'
   const [asking, setAsking] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
   /** Closes the question and gives the focus back to the button that asked it. */
@@ -46,6 +42,19 @@ export function AccountBlock({
     refocus.current = true
     setAsking(false)
   }
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const gear = useRef<HTMLButtonElement>(null)
+  const refocusGear = useRef(false)
+  const closeSettings = () => {
+    refocusGear.current = true
+    setSettingsOpen(false)
+  }
+  // Settings opens over the screen and goes back to the gear that asked for it.
+  useEffect(() => {
+    if (settingsOpen || !refocusGear.current) return
+    refocusGear.current = false
+    gear.current?.focus()
+  }, [settingsOpen])
   // The page behind an open modal dialog cannot take focus, so the button gets it once the dialog is gone.
   useEffect(() => {
     if (asking || !refocus.current) return
@@ -64,16 +73,17 @@ export function AccountBlock({
         <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
         {accountName && <span className="sr-only">{accountName}</span>}
       </div>
-      <Link
-        to="/settings"
-        state={fromMerchantId ? { merchantId: fromMerchantId } : undefined}
+      <button
+        type="button"
+        ref={gear}
+        onClick={() => setSettingsOpen(true)}
         aria-label={t.settings.open}
-        aria-current={onSettings ? 'page' : undefined}
+        aria-haspopup="dialog"
         title={t.settings.open}
-        className={`inline-flex size-8 flex-none items-center justify-center rounded-control transition-colors duration-150 hover:bg-tint hover:text-text ${onSettings ? 'bg-tint text-text' : 'text-muted'}`}
+        className="inline-flex size-8 flex-none items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-tint hover:text-text"
       >
         <GearIcon />
-      </Link>
+      </button>
       <button
         type="button"
         ref={opener}
@@ -84,6 +94,7 @@ export function AccountBlock({
       >
         <SignOutIcon />
       </button>
+      <SettingsDialog open={settingsOpen} onClose={closeSettings} />
       <Dialog
         title={t.shell.signOutAsk.title}
         open={asking}

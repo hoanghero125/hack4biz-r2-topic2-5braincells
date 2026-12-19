@@ -5,10 +5,9 @@ import { formatDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { useSession } from '../session'
 import { AiNote } from './AiNote'
-import { LanguageSwitch } from './LanguageSwitch'
 
 /**
- * The title of a screen with the AI note at its right, then a context line and the language switch.
+ * The title of a screen with the AI note at its right, then a context line.
  * A screen that puts its own title on the page (`title` null) fills the two slots: a line above the
  * title row, and the title itself, which then shares its row with the AI note.
  */
@@ -29,8 +28,8 @@ export function PageHeader({
   titleRef?: Ref<HTMLDivElement>
 }) {
   return (
-    // One grid on every page: title and the line under it on the left; the status pills and the language switch
-    // stacked on the right, in a column whose width does not depend on the title.
+    // One grid on every page: title and the line under it on the left; the status pills
+    // on the right, in a column whose width does not depend on the title.
     <header className="mb-4 grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto]">
       {title !== null ? (
         <h1 ref={headingRef} tabIndex={-1} className="focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8">
@@ -47,9 +46,6 @@ export function PageHeader({
         {/* A page that has a way back puts it first on the line under the title, so the header has one shape on every page. */}
         {title === null && <div ref={crumbRef} className="flex text-[0.8125rem] leading-[1.125rem] empty:hidden after:whitespace-pre after:text-muted after:content-['_·_']" />}
         <p className="m-0 text-[0.8125rem] leading-[1.125rem] text-muted">{context}</p>
-      </div>
-      <div className="self-start justify-self-start sm:justify-self-end">
-        <LanguageSwitch />
       </div>
     </header>
   )

@@ -181,7 +181,6 @@ export function SideNav({
               accountName={user?.displayName}
               role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
               onSignOut={signOut}
-              fromMerchantId={merchantId}
             />
           </div>
         </nav>

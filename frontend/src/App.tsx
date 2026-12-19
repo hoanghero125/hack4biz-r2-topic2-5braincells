@@ -7,7 +7,6 @@ import { BrandMark } from './components/BrandMark'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { DataCacheContext, clearActiveCache, useScopedCache } from './dataCache'
 import { useT } from './i18n'
-import { LanguageSwitch } from './layout/LanguageSwitch'
 import { BankShell } from './layout/BankShell'
 import { Shell } from './layout/Shell'
 import { BankScreen } from './screens/Bank'
@@ -21,7 +20,6 @@ import { ProposalsScreen } from './screens/proposals/ProposalsScreen'
 import { SignIn } from './screens/SignIn'
 import { WatchingScreen } from './screens/watching/WatchingScreen'
 import { WorkScreen } from './screens/work/WorkScreen'
-import { SettingsFrame } from './layout/SettingsFrame'
 import { SessionContext } from './session'
 
 const BANK_PATH = '/bank'
@@ -148,7 +146,6 @@ export function AppRoot({ client }: { client: ApiClient }) {
       <div className="flex h-dvh flex-col">
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-rule bg-sheet px-4 py-1.5">
           <BrandMark />
-          <LanguageSwitch />
         </header>
         <p role="status" className="p-6 text-muted">
           {t.shell.loadingSession}
@@ -170,18 +167,6 @@ export function AppRoot({ client }: { client: ApiClient }) {
     <DataCacheContext.Provider value={cache}>
     <Routes key={epoch}>
       <Route path="/sign-in" element={<SignIn client={client} meta={meta} onSignIn={signIn} />} />
-      <Route
-        path="/settings"
-        element={
-          session ? (
-            <SessionContext.Provider value={session}>
-              <SettingsFrame />
-            </SessionContext.Provider>
-          ) : (
-            <Navigate to="/sign-in" replace />
-          )
-        }
-      />
       <Route
         path="/merchants/:merchantId"
         element={

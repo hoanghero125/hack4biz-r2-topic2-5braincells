@@ -4,6 +4,7 @@ import type { DemoUser, ErrorCode, Meta } from '../api/types'
 import { BrandMark } from '../components/BrandMark'
 import { counted, interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { PageHeader } from '../layout/PageHeader'
 import { SkipLink } from '../layout/SkipLink'
 
@@ -148,6 +149,9 @@ export function SignIn({
             {problem}
           </p>
         )}
+        <div className="mt-6 flex justify-center">
+          <LanguageSwitch />
+        </div>
       </main>
     </div>
   )
