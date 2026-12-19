@@ -21,6 +21,7 @@ export const proposals: typeof vi = {
   view: 'Review and approve',
   viewFor: 'Review and approve the proposal of order {orderId}',
   emptyMine: 'No proposal is waiting for your approval.',
+  seeAll: 'See all proposals',
   emptyAll: 'There is no proposal.',
   error: 'The list of proposals could not be loaded.',
   panel: {

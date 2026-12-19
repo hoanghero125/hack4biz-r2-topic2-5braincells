@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
 import { Code } from '../components/Code'
+import { EmptyState } from '../components/EmptyState'
 import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
 import { LabelChip, Money } from '../components/Money'
@@ -106,6 +107,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const o = t.orders
   const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== ''
   const refreshing = loaded !== null && loaded.key !== key
+  const emptyList = loaded !== null && 'rows' in loaded && loaded.rows.length === 0
   const showError = loaded !== null && 'code' in loaded && !refreshing
 
   function sortBy(column: OrderSortBy) {
@@ -160,7 +162,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             <option value="true">{o.filters.exceptionsOnly}</option>
             <option value="false">{o.filters.withoutExceptions}</option>
           </Select>
-          {filtersActive && <Button onClick={resetFilters}>{o.filters.reset}</Button>}
+          {filtersActive && !emptyList && <Button onClick={resetFilters}>{o.filters.reset}</Button>}
         </fieldset>
 
         {(loaded === null || (refreshing && 'code' in loaded)) && (
@@ -180,15 +182,17 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           </div>
         )}
 
-        {loaded && 'rows' in loaded && loaded.rows.length === 0 && (
-          <p className="rounded-card border border-rule bg-sheet px-4 py-6 text-center text-muted">
-            {filtersActive ? o.states.empty : o.states.emptyNoFilter}
-          </p>
+        {emptyList && (
+          <EmptyState
+            message={filtersActive ? o.states.empty : o.states.emptyNoFilter}
+            action={filtersActive ? <Button onClick={resetFilters}>{o.filters.reset}</Button> : undefined}
+          />
         )}
 
         {loaded && 'rows' in loaded && loaded.rows.length > 0 && (
           <>
-            <div className="relative flex min-h-96 min-w-0 flex-1 flex-col" aria-busy={refreshing}>
+            {/* The frame is as tall as its rows, up to the screen; an open panel needs room for its own content. */}
+            <div className={`relative flex min-w-0 flex-col ${selected ? 'min-h-[32rem]' : 'min-h-0'}`} aria-busy={refreshing}>
               <TableScroll label={o.table.caption} ref={tableArea}>
                 <table className={`w-max min-w-full border-collapse text-[13px] ${refreshing ? 'opacity-60' : ''}`}>
                   <caption className="sr-only">{o.table.caption}</caption>

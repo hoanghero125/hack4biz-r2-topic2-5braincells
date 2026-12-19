@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { DeterminationResult, ErrorCode, Finding, Proposal } from '../../api/types'
+import { linkButtonClass } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { formatDate, formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
@@ -224,15 +226,18 @@ export function CaseScreen() {
   if (state.status === 'error') {
     if (state.code === 'NOT_FOUND')
       return (
-        <div className="flex flex-col gap-2">
+        <>
           <CaseTitle orderId={orderId} />
-          <p role="alert" className="m-0 text-sm font-semibold">
-            {t.caseFile.notFound}
-          </p>
-          <Link to={ordersPath(merchantId)} className="text-brand underline">
-            {t.caseFile.backToOrders}
-          </Link>
-        </div>
+          <EmptyState
+            alert
+            message={t.caseFile.notFound}
+            action={
+              <Link to={ordersPath(merchantId)} className={linkButtonClass}>
+                {t.caseFile.backToOrders}
+              </Link>
+            }
+          />
+        </>
       )
     return (
       <>

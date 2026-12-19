@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
 import type { Proposal, ProposalState } from '../../api/types'
 import { Button } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
 import { Panel } from '../../components/Panel'
 import { Select } from '../../components/Select'
@@ -104,7 +105,12 @@ export function ProposalsScreen() {
   let body
   if (loaded.status === 'loading') body = <Loading shape="table" columns={6} rows={5} />
   else if (loaded.status === 'error') body = <Failed message={p.error} code={loaded.code} onRetry={retry} />
-  else if (loaded.data.proposals.length === 0) body = <p className="m-0 py-3 text-muted">{everyone ? p.emptyAll : p.emptyMine}</p>
+  else if (loaded.data.proposals.length === 0) body = (
+      <EmptyState
+        message={everyone ? p.emptyAll : p.emptyMine}
+        action={everyone ? undefined : <Button onClick={() => choose('all')}>{p.seeAll}</Button>}
+      />
+    )
   else {
     const { proposals, orderOf } = loaded.data
     const approved = (proposal: Proposal) => proposal.approvalsGiven.filter((a) => a.decision === 'APPROVE').length

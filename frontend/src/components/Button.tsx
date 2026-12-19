@@ -15,6 +15,10 @@ const sizes: Record<Size, string> = {
   block: 'min-h-10 w-full text-sm',
 }
 
+/** The look of a button, for a link that works as one. */
+export const linkButtonClass =
+  'inline-flex h-8 items-center justify-center rounded-control border border-accent bg-accent px-3 text-[13px] font-semibold text-white transition-colors duration-150 hover:border-brand hover:bg-brand'
+
 /** Outline buttons are 28 px high (one per table row); the others 32 px. */
 export function Button({
   variant = 'secondary',
