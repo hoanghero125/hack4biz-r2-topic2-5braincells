@@ -69,6 +69,27 @@ for (const width of WIDTHS) {
         expect([...new Set(heights.flat())], JSON.stringify(heights)).toHaveLength(1)
       })
 
+      test('Case file: the cause code with its brackets stays on one line', async ({ page }) => {
+        await signInMerchant(page)
+        await followNavEntry(page, /^Đơn hàng/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        await page.getByRole('link', { name: FIXTURE_IDS.exceptionOrderId, exact: true }).click()
+        const code = page.locator('[data-cause-code]')
+        await expect(code).toBeVisible()
+        // Squeeze the fact until even the code alone does not fit: it may not break inside, and so it overflows on one line.
+        await code.evaluate((el) => {
+          el.parentElement!.style.display = 'block'
+          el.parentElement!.style.width = `${Math.round(el.getBoundingClientRect().width * 0.7)}px`
+        })
+        const lines = await code.evaluate((el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size
+        })
+        expect(lines, `"${await code.textContent()}" is on one line`).toBe(1)
+        expect(await code.textContent()).toMatch(/^\([A-Z_]{8,}\)$/)
+      })
+
       test('Channels: no column is cut and the rows are even', async ({ page }) => {
         await signInMerchant(page)
         await followNavEntry(page, /^Phân tích kênh/)
@@ -85,7 +106,7 @@ for (const width of WIDTHS) {
             .filter((td) => {
               const range = document.createRange()
               range.selectNodeContents(td)
-              const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top / 4)))
+              const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top / 4)))
               return tops.size > 1
             })
             .map((td) => td.textContent),

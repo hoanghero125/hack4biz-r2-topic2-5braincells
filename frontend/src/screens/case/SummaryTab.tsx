@@ -175,10 +175,13 @@ export function SummaryTab({ data }: { data: CaseData }) {
             <>
               {causeLabel(t, lang, causeCode, cause) ?? <Code value={causeCode} />}
               {causeLabel(t, lang, causeCode, cause) !== null && (
-                <span className="text-muted">
+                <>
                   {' '}
-                  (<Code value={causeCode} />)
-                </span>
+                  {/* The code and its brackets move as one: they stay on the line, or go whole to the next. Plain text: a <wbr> would let it break. */}
+                  <span data-cause-code className="inline-block break-normal whitespace-nowrap text-muted">
+                    ({causeCode})
+                  </span>
+                </>
               )}
             </>
           )}
