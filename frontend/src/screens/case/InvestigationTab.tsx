@@ -30,6 +30,7 @@ function Checks({ inv }: { inv: Investigation }) {
   const applicable = checks.length - notApplicable
   const nameOf = (rule: string) => (Object.hasOwn(c.checkNames, rule) ? c.checkNames[rule] : rule)
   const failed = checks.filter((check) => check.result === 'FIRED').map((check) => nameOf(check.rule))
+  const notRun = checks.filter((check) => check.result === 'NOT_RUN').map((check) => nameOf(check.rule))
   // Only a check that raised a warning, or did not run, opens the list by itself; passed and not-applicable ones wait behind the button.
   const needsLook = checks.some((check) => check.result === 'FIRED' || check.result === 'NOT_RUN')
   const open = needsLook || shown
@@ -41,7 +42,8 @@ function Checks({ inv }: { inv: Investigation }) {
           {interpolate(c.checksSummary, { passed, applicable })}
           {notApplicable > 0 && <span className="text-muted"> · {interpolate(c.checksNotApplicable, { n: notApplicable })}</span>}
         </p>
-        {failed.length > 0 && <p className="m-0 text-[13px] font-semibold text-owed-text">{interpolate(c.checksFailed, { names: failed.join(', ') })}</p>}
+        {failed.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[13px] font-semibold text-text">{interpolate(c.checksFailed, { names: failed.join(', ') })}</p>}
+        {notRun.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[13px] font-semibold text-text">{interpolate(c.checksNotRun, { names: notRun.join(', ') })}</p>}
         {!needsLook && (
           <button
             type="button"

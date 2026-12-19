@@ -129,6 +129,7 @@ export const caseFile: typeof vi = {
     evidenceColumns: { record: 'Record', field: 'Field', value: 'Value' },
     checksSummary: '{passed} of {applicable} applicable checks passed',
     checksFailed: 'Failed: {names}',
+    checksNotRun: 'Not run: {names}',
     checksNotApplicable: '{n} not applicable',
     checksShow: 'Show each check',
     checksHide: 'Hide the checks',

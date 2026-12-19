@@ -131,6 +131,22 @@ describe('the investigation tab, verdict first', () => {
     expect(within(panel()).queryByRole('list', { name: 'Kiểm tra của bộ quy tắc' })).toBeNull()
   })
 
+  it('a check that did not run is named, so "9/10" never stands without a reason; the lines use the flag tone, not the owed-money colour', async () => {
+    const world = buildCaseWorld()
+    const inv = world.investigations[investigationIdOf(N.loss)]!
+    inv.checkReport = [
+      ...Array.from({ length: 9 }, (_, i) => ({ rule: `C${i + 1}`, passed: true, message: null, outcome: 'PASSED' as const })),
+      { rule: 'C10', passed: false, message: null, outcome: 'NOT_RUN' as const },
+    ]
+    await openCase(N.loss, 'investigation', { world })
+    await pageHas('Đạt 9/10 kiểm tra áp dụng')
+    const line = within(panel()).getByText(/^Không chạy: /)
+    expect(line.textContent).toContain('Có ít nhất hai giả thuyết và đủ bằng chứng')
+    expect(line.className).not.toContain('owed')
+    // the list opens by itself when something did not pass
+    expect(within(panel()).getByRole('list', { name: 'Kiểm tra của bộ quy tắc' })).toBeVisible()
+  })
+
   it('in English the same structure reads in English', async () => {
     await openCase(N.loss, 'investigation', { language: 'en' })
     await pageHas('1 of 2 applicable checks passed · 1 not applicable')

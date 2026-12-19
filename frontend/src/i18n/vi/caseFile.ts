@@ -143,6 +143,7 @@ export const caseFile = {
     evidenceColumns: { record: 'Bản ghi', field: 'Trường', value: 'Giá trị' },
     checksSummary: 'Đạt {passed}/{applicable} kiểm tra áp dụng',
     checksFailed: 'Không đạt: {names}',
+    checksNotRun: 'Không chạy: {names}',
     checksNotApplicable: '{n} không áp dụng',
     checksShow: 'Xem từng kiểm tra',
     checksHide: 'Ẩn các kiểm tra',
