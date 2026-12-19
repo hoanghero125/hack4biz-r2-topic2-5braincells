@@ -43,7 +43,8 @@ for (const shot of shots) {
   if ((await english.getAttribute('aria-current')) !== 'true') await english.click();
   await page.getByRole('searchbox').fill(shot.user);
   await page.getByRole('button', { name: /^Sign in: / }).click();
-  await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
+  // Signed in: the account button (it opens the menu with Settings and Sign out) is on the page.
+  await page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first().waitFor();
   await page.goto(base + shot.path, { waitUntil: 'networkidle' });
   if (shot.tab) await page.getByRole('tab', { name: shot.tab }).first().click();
   await page.waitForLoadState('networkidle');
