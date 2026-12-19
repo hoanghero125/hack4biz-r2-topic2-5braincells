@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { fixtureUsers } from '../api/fixtures/data'
 import { ACCOUNTANT, FIRST_RENDER_MS, M1, ORDERS_PATH, dict, merchantName, setup, signInName, user } from './harness'
 import { VI, confirmSignOut, installDialogPolyfill } from './test/ui'
+import { pressAccountItem } from './test/accountMenu'
 
 beforeAll(installDialogPolyfill)
 
@@ -68,7 +69,7 @@ describe('AC-3 sign-in', () => {
   it('AC-3 sign-out calls DELETE /api/session and returns to the chooser', async () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await screen.findByRole('table')
-    await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await pressAccountItem(h.user, t.shell.topBar.signOut)
     await confirmSignOut(h.user)
     await waitFor(() => expect(h.callsTo('DELETE', '/api/session')).toHaveLength(1))
     await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
@@ -78,7 +79,7 @@ describe('AC-3 sign-in', () => {
   it('AC-3 after sign-out an Orders address sends the visitor back to the chooser', async () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await screen.findByRole('table')
-    await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await pressAccountItem(h.user, t.shell.topBar.signOut)
     await confirmSignOut(h.user)
     await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
     expect(screen.queryByRole('table')).not.toBeInTheDocument()

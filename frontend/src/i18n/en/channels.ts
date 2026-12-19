@@ -19,8 +19,8 @@ export const channels: typeof vi = {
       deduction: 'Total deductions',
       medianDays: 'Median days',
       onTime: 'On time',
-      owed: 'Owed to you',
-      held: 'Held for customers',
+      owed: 'Shortfall',
+      held: 'Overpayments to refund',
     },
     total: 'Whole business',
     lowVolume: 'Low data',
@@ -70,8 +70,8 @@ export const channels: typeof vi = {
     evidenceHead: { figure: 'Figure', value: 'Value', source: 'Source' },
     providers: {
       title: 'Providers on the channel',
-      columns: { provider: 'Provider', settled: 'Settled orders', exceptions: 'Exceptions by the provider', owed: 'Owed, caused by the provider' },
-      owedNote: 'Counts only the owed money this provider itself caused. The total owed on the whole channel is in the Measures tab.',
+      columns: { provider: 'Provider', settled: 'Settled orders', exceptions: 'Exceptions by the provider', owed: 'Shortfall caused by the provider' },
+      owedNote: 'Counts only the shortfall this provider caused. The shortfall for the whole channel is in the Measures tab.',
       counterpartyRisk: 'Counterparty risk',
       counterpartyRiskHint: 'The money sits with a party that is not a licensed payment intermediary.',
     },
@@ -139,16 +139,16 @@ export const channels: typeof vi = {
       BANK_ADVISORY: {
         name: 'Payment channel advice',
         shared:
-          'The totals: due under contract, received, owed to you, held for customers, and the orders and amounts by status. The verdict for each channel with its rule, its reason and the figures behind it, the providers on the channel (settled orders, exceptions caused by the provider, owed to you) and the reference comparison with VPBank. Not single orders, not buyer details and not the advice for the whole business.',
+          'The totals: due under contract, received, shortfall, overpayments to refund, and the orders and amounts by status. The verdict for each channel with its rule, its reason and the figures behind it, the providers on the channel (settled orders, exceptions caused by the provider, owed to you) and the reference comparison with VPBank. Not single orders, not buyer details and not the advice for the whole business.',
         consentText:
-          'I agree that the bank may see the totals of this business (due under contract, received, owed to you, held for customers, the orders and amounts by status) and the verdict for each channel with the figures behind it, the providers on the channel and the reference comparison with VPBank, to advise on payment channels. The bank cannot see single orders or buyer details. I can take this back at any time.',
+          'I agree that the bank may see the totals of this business (due under contract, received, shortfall, overpayments to refund, the orders and amounts by status) and the verdict for each channel with the figures behind it, the providers on the channel and the reference comparison with VPBank, to advise on payment channels. The bank cannot see single orders or buyer details. I can take this back at any time.',
       },
       FINANCING_PRECHECK: {
         name: 'Financing pre-check',
         shared:
-          'The verified revenue statement (period, sales credits verified against payouts, money on the way, open differences), prepared for a financing conversation. For now the product only records the agreement: the bank cannot see any data for this purpose.',
+          'The verified revenue statement (period, sales credits verified against payouts, receivables not yet due, open differences), prepared for a financing conversation. For now the product only records the agreement: the bank cannot see any data for this purpose.',
         consentText:
-          'I agree that the verified revenue statement of this business (period, sales credits verified against payouts, money on the way, open differences) may be prepared for a financing conversation with the bank. The product does not lend. I can take this back at any time.',
+          'I agree that the verified revenue statement of this business (period, sales credits verified against payouts, receivables not yet due, open differences) may be prepared for a financing conversation with the bank. The product does not lend. I can take this back at any time.',
       },
     },
     status: {

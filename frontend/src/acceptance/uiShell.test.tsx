@@ -19,6 +19,7 @@ import {
   type World,
 } from './test/contractApi'
 import { EN, VI, confirmSignOut, installDialogPolyfill, norm, statusTexts, textOf, navigation, waitForPageText } from './test/ui'
+import { pressAccountItem, queryAccountButton } from './test/accountMenu'
 
 beforeAll(installDialogPolyfill)
 
@@ -105,12 +106,11 @@ describe('UI AC-2 sidebar', () => {
     expect(nav).toContain(t.common.roles.MERCHANT_OWNER)
   })
 
-  it('UI AC-2 a visible "Đăng xuất" button sits in the sidebar, is the only one, and signs out', async () => {
+  it('UI AC-2 the account button in the sidebar is the only one; its menu holds "Đăng xuất", which signs out', async () => {
     const app = await open(OVERVIEW)
     await overviewReady()
-    expect(screen.getAllByRole('button', { name: VI.signOut })).toHaveLength(1)
-    const button = within(navigation()).getByRole('button', { name: VI.signOut })
-    await app.user.click(button)
+    expect(document.querySelectorAll('[data-nav-foot] button[aria-haspopup="menu"]')).toHaveLength(1)
+    await pressAccountItem(app.user, VI.signOut, navigation())
     await confirmSignOut(app.user)
     await waitFor(() => expect(app.callsTo('DELETE', '/api/session')).toHaveLength(1))
     await waitFor(() => expect(app.pathname()).toBe('/sign-in'))
@@ -225,12 +225,12 @@ describe('UI AC-3 header', () => {
     ['Orders', ORDERS],
   ] as const) {
     // Changed: the header no longer holds a language switch; the gear opens Settings, where the language is chosen.
-    it(`UI AC-3 ${name} has the gear for Settings and no language switch in the header`, async () => {
+    it(`UI AC-3 ${name} has the account menu for Settings and no language switch in the header`, async () => {
       await open(path)
       if (path === OVERVIEW) await overviewReady()
       await waitFor(() => expect(h1s()).toHaveLength(1))
       expect(screen.queryAllByRole('button', { name: t.common.language.switchToEn })).toHaveLength(0)
-      expect(screen.getAllByRole('button', { name: t.settings.open }).length).toBeGreaterThan(0)
+      expect(queryAccountButton()).not.toBeNull()
     })
   }
 })

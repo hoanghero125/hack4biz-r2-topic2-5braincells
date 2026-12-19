@@ -170,10 +170,10 @@ describe('UI AC-10 cards', () => {
   it('UI AC-10 the values are earnedVnd, receivedVnd, owed.totalVnd and held.totalVnd', async () => {
     await openOverview()
     await settled()
-    expect(textOf(cardOf('Phải nhận theo hợp đồng'))).toContain(money(7_654_321))
-    expect(textOf(cardOf('Đã nhận'))).toContain(money(5_432_100))
-    expect(textOf(cardOf('Còn thiếu'))).toContain(money(2_222_221))
-    expect(textOf(cardOf('Đang giữ hộ khách'))).toContain(money(456_789))
+    expect(textOf(cardOf('Phải thu theo hợp đồng'))).toContain(money(7_654_321))
+    expect(textOf(cardOf('Đã thu'))).toContain(money(5_432_100))
+    expect(textOf(cardOf('Thiếu hụt'))).toContain(money(2_222_221))
+    expect(textOf(cardOf('Thu thừa phải trả khách'))).toContain(money(456_789))
   })
 
   it('UI AC-10 the held amount is shown without a minus sign, and no figure carries one', async () => {
@@ -185,7 +185,7 @@ describe('UI AC-10 cards', () => {
   it('UI AC-10 a non-zero projected part is listed under its figure with its dashed label', async () => {
     await openOverview()
     await settled()
-    const card = textOf(cardOf('Còn thiếu'))
+    const card = textOf(cardOf('Thiếu hụt'))
     expect(card).toContain(money(300_000))
     expect(card.toLowerCase()).toContain(LABEL_TEXT.PROJECTION)
   })
@@ -193,7 +193,7 @@ describe('UI AC-10 cards', () => {
   it('UI AC-10 a non-zero assumed-card-rail part is listed under the entitlement with its label', async () => {
     await openOverview()
     await settled()
-    const card = textOf(cardOf('Phải nhận theo hợp đồng'))
+    const card = textOf(cardOf('Phải thu theo hợp đồng'))
     expect(card).toContain(money(111_000))
     expect(card.toLowerCase()).toContain(LABEL_TEXT.ASSUMED_CARD_RAIL)
   })
@@ -201,7 +201,7 @@ describe('UI AC-10 cards', () => {
   it('UI AC-10 a non-zero reporting-convention part is listed under the held figure with its label', async () => {
     await openOverview()
     await settled()
-    const card = textOf(cardOf('Đang giữ hộ khách'))
+    const card = textOf(cardOf('Thu thừa phải trả khách'))
     expect(card).toContain(money(2_000))
     expect(card.toLowerCase()).toContain(LABEL_TEXT.REPORTING_CONVENTION)
   })
@@ -210,7 +210,7 @@ describe('UI AC-10 cards', () => {
     const overview = overviewData({ owed: breakdown(2_222_221, { conflictingEvidenceVnd: 1_918_000 }) })
     await openOverview({ overview })
     await settled()
-    const card = textOf(cardOf('Còn thiếu'))
+    const card = textOf(cardOf('Thiếu hụt'))
     expect(card).toContain(money(1_918_000))
     expect(card.toLowerCase()).toContain(LABEL_TEXT.CONFLICTING_EVIDENCE)
   })
@@ -218,9 +218,9 @@ describe('UI AC-10 cards', () => {
   it('UI AC-10 parts that are zero are not listed: no label under a figure that has none', async () => {
     await openOverview()
     await settled()
-    const received = textOf(cardOf('Đã nhận')).toLowerCase()
+    const received = textOf(cardOf('Đã thu')).toLowerCase()
     for (const label of Object.values(LABEL_TEXT)) expect(received, label).not.toContain(label)
-    const owed = textOf(cardOf('Còn thiếu')).toLowerCase()
+    const owed = textOf(cardOf('Thiếu hụt')).toLowerCase()
     expect(owed).not.toContain(LABEL_TEXT.ASSUMED_CARD_RAIL)
     expect(owed).not.toContain(LABEL_TEXT.CONFLICTING_EVIDENCE)
     expect(owed).not.toContain(LABEL_TEXT.REPORTING_CONVENTION)
@@ -389,7 +389,7 @@ describe('UI AC-11 work list head', () => {
     for (const row of rowsOf(block)) expect(within(row).getAllByRole('button'), textOf(row)).toHaveLength(1)
     expect(textOf(buttons(503)[0])).toMatch(/^Khiếu nại/)
     expect(textOf(buttons(504)[0])).toMatch(/^Hoàn tiền/)
-    expect(textOf(buttons(505)[0])).toMatch(/^Sửa sổ/)
+    expect(textOf(buttons(505)[0])).toMatch(/^Điều chỉnh sổ/)
   })
 
   it('UI AC-11 a finding that awaits a decision has the button "Quyết định"', async () => {
@@ -512,14 +512,14 @@ describe('UI AC-12 orders by state', () => {
     return climb(label, (el) => /\d/.test(textOf(el)) && others.every((o) => !textOf(el).includes(o))) as HTMLElement
   }
 
-  it('UI AC-12 the legend shows the count and the amount of "Đã về và khớp"', async () => {
+  it('UI AC-12 the legend shows the count and the amount of "Đã đối soát khớp"', async () => {
     await openOverview()
     const item = textOf(legendItem(await ringBlock(), VI.matched))
     expect(item).toMatch(/(^|\D)41(\D|$)/)
     expect(item).toContain(money(5_000_501))
   })
 
-  it('UI AC-12 the legend shows the count and the amount of "Tiền đang về"', async () => {
+  it('UI AC-12 the legend shows the count and the amount of "Phải thu trong hạn"', async () => {
     await openOverview()
     const item = textOf(legendItem(await ringBlock(), VI.onTheWay))
     expect(item).toMatch(/(^|\D)7(\D|$)/)
@@ -561,7 +561,7 @@ describe('UI AC-13 matching per channel', () => {
   it('UI AC-13 the columns are Kênh, Số đơn, Đã khớp, Đang về, Còn thiếu', async () => {
     await openOverview()
     const table = await channelTable()
-    expect(within(table).getAllByRole('columnheader').map(textOf)).toEqual(['Kênh', 'Số đơn', 'Đã khớp', 'Đang về', 'Còn thiếu'])
+    expect(within(table).getAllByRole('columnheader').map(textOf)).toEqual(['Kênh', 'Số đơn', 'Đã khớp', 'Trong hạn', 'Thiếu hụt'])
   })
 
   it('UI AC-13 one row per measures row, none for a total', async () => {
@@ -651,7 +651,7 @@ describe('UI AC-14 payout calendar', () => {
       const link = within(block).getByRole('link', { name: code(n) })
       expect(link).toHaveAttribute('href', `${BASE}/orders/${code(n)}`)
       const row = textOf(climb(link, (el) => /₫/.test(textOf(el))))
-      expect(row).toMatch(new RegExp(`dự kiến ${expected}(/2026)? · hạn chót ${grace}(/2026)?`))
+      expect(row).toMatch(new RegExp(`dự kiến ${expected}(/2026)? · hạn thanh toán ${grace}(/2026)?`))
       expect(row).toContain(money(net))
     }
   })
@@ -715,7 +715,7 @@ describe('UI AC-14 payout calendar', () => {
       makeOrder(n, { differenceType: 'DELAY', expectedPayoutDate: null, graceEnds: null, contractualNetVnd: 77_700, insideWindow: true, isException: false, exposureVnd: 0 })
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld({ delay: undated.map(d) }) })
     await settled()
-    const note = `${count} đơn có tiền đang về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.`
+    const note = `${count} đơn phải thu trong hạn chưa có ngày thu dự kiến nên không hiện trên lịch.`
     const block = await waitFor(() => blockOf(VI.calendar, (el) => textOf(el).includes(note)))
     expect(textOf(block)).toContain(note)
     expect(textOf(block)).not.toContain(VI.emptyCalendar)
@@ -797,7 +797,7 @@ describe('UI AC-15 states', () => {
     const block = blockOf(VI.work, (el) => /Không tải được/.test(textOf(el)))
     expect(within(block).getByRole('button', { name: VI.retry })).toBeInTheDocument()
     expect(textOf(block)).not.toContain(VI.emptyWork)
-    expect(textOf(cardOf('Còn thiếu'))).toContain(money(2_222_221))
+    expect(textOf(cardOf('Thiếu hụt'))).toContain(money(2_222_221))
   })
 
   it('UI AC-15 a failed orders call shows its own message and retry in the calendar', async () => {
@@ -850,7 +850,7 @@ describe('UI AC-8 the Overview in English', () => {
       VI.cutoffDay,
       'Dữ liệu đến',
       'dự kiến',
-      'hạn chót',
+      'hạn thanh toán',
       ' việc',
       ' đơn',
       'Khiếu nại',

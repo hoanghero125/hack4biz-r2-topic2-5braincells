@@ -16,7 +16,7 @@ export async function storeAppearance(page: Page, theme: 'light' | 'dark' | 'sys
 
 const ENTRY: Record<string, { vi: RegExp; en: RegExp; title: (l: Lang) => string }> = {
   work: { vi: /^Việc cần làm/, en: /^To do/, title: (l) => dict[l].work.title },
-  watching: { vi: /^Tiền đang về/, en: /^On the way/, title: (l) => dict[l].watching.title },
+  watching: { vi: /^Phải thu trong hạn/, en: /^On the way/, title: (l) => dict[l].watching.title },
   proposals: { vi: /^Đề xuất và phê duyệt/, en: /^Proposals/, title: (l) => dict[l].proposals.title },
   channels: { vi: /^Phân tích kênh/, en: /^Channel/, title: (l) => dict[l].channels.title },
 }

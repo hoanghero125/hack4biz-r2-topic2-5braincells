@@ -18,6 +18,7 @@ export function PageHeader({
   headingRef,
   crumbRef,
   titleRef,
+  notes = true,
 }: {
   /** Absent when the screen puts its own title on the page once its data has arrived. */
   title: string | null
@@ -26,6 +27,8 @@ export function PageHeader({
   headingRef?: Ref<HTMLHeadingElement>
   crumbRef?: Ref<HTMLDivElement>
   titleRef?: Ref<HTMLDivElement>
+  /** The AI note at the right of the title; a business's pages carry it in the side bar instead. */
+  notes?: boolean
 }) {
   return (
     // One grid on every page: title and the line under it on the left; the status pills
@@ -39,9 +42,7 @@ export function PageHeader({
         // The title of a page that names its own (the case file) comes later; its row keeps the height it will have.
         <div ref={titleRef} className="min-h-7 min-w-0 sm:min-h-8" />
       )}
-      <div className="min-w-0 sm:max-w-[26rem]">
-        <AiNote meta={meta} />
-      </div>
+      <div className="min-w-0 sm:max-w-[30rem]">{notes && <AiNote meta={meta} />}</div>
       <div className="flex min-w-0 flex-wrap items-center">
         {/* A page that has a way back puts it first on the line under the title, so the header has one shape on every page. */}
         {title === null && <div ref={crumbRef} className="flex text-[0.8125rem] leading-[1.125rem] empty:hidden after:whitespace-pre after:text-muted after:content-['_·_']" />}
@@ -66,5 +67,5 @@ export function ScreenHeader({
   const { merchants, meta } = useSession()
   const tradeName = merchants.find((m) => m.merchantId === merchantId)?.tradeName ?? t.common.emptyValue
   const context = meta ? interpolate(t.shell.context, { tradeName, date: formatDate(meta.cutoffDate) }) : tradeName
-  return <PageHeader title={title} meta={meta} context={context} crumbRef={crumbRef} titleRef={titleRef} />
+  return <PageHeader title={title} meta={meta} context={context} crumbRef={crumbRef} titleRef={titleRef} notes={false} />
 }

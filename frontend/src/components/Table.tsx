@@ -76,7 +76,7 @@ export function Th({
     <th
       scope="col"
       aria-sort={ariaSort}
-      className={`sticky top-0 z-10 h-9 bg-band px-2.5 text-xs font-semibold text-muted first:rounded-l-control first:pl-3 last:rounded-r-control last:pr-3 ${
+      className={`sticky top-0 z-10 h-9 whitespace-nowrap bg-band px-2.5 text-xs font-semibold text-muted first:rounded-l-control first:pl-3 last:rounded-r-control last:pr-3 ${
         align === 'right' ? 'text-right' : 'text-left'
       } ${className}`}
     >
@@ -86,10 +86,11 @@ export function Th({
         <button
           type="button"
           onClick={onSort}
-          className={`min-h-7 rounded-sm font-semibold hover:text-text ${align === 'right' ? 'text-right' : 'text-left'}`}
+          className={`inline-flex min-h-7 items-center gap-1 whitespace-nowrap rounded-sm font-semibold hover:text-text ${align === 'right' ? 'flex-row-reverse text-right' : 'text-left'}`}
         >
-          {children}
-          <SortIcon direction={sort} className="ml-1 inline-block align-middle" />
+          {/* The arrow sits beside the title on its line, on the outer side of a right-aligned title, so figures and titles share one edge. */}
+          <span>{children}</span>
+          <SortIcon direction={sort} className="flex-none" />
         </button>
       )}
     </th>

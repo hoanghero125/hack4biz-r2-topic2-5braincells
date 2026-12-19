@@ -1,20 +1,19 @@
 import type { ExposureBreakdown, Label } from '../api/types'
 import { formatVnd } from '../format'
+import { Tag } from './Badge'
 import { useT } from '../i18n'
 import { pick } from '../i18n/lookup'
-import { Badge } from './Badge'
 
 const CURRENCY_SIGN = '₫'
 
-/** The chip of one label: the short word on the chip, the explanation as its title. */
+/**
+ * The marker of one label: a small, quiet tag beside the amount (the explanation is its title). It is square-cornered
+ * and grey so it never reads as a status, and it never breaks away from its amount.
+ */
 export function LabelChip({ label }: { label: Label }) {
   const { t } = useT()
   const entry = pick(t.orders.labels, label, t.orders.unknownLabel)
-  return (
-    <Badge tone="label" title={entry.explanation}>
-      {entry.label}
-    </Badge>
-  )
+  return <Tag title={entry.explanation}>{entry.label}</Tag>
 }
 
 /** The parts of a figure that rest on something other than the contract and are not zero, each with its label. */
@@ -38,10 +37,10 @@ export function moneyText(vnd: number): string {
   return `${formatVnd(vnd)} ${CURRENCY_SIGN}`
 }
 
-/** The only way an amount is printed: whole VND as `d.ddd ₫`, with a dashed chip for each label it carries. */
+/** The only way an amount is printed: whole VND as `d.ddd ₫`, with a small tag for each label it carries. */
 export function Money({ vnd, labels = [], wrap = false }: { vnd: number; labels?: Label[]; wrap?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-x-2 ${wrap ? 'flex-wrap justify-end gap-y-1' : ''}`}>
+    <span className={`inline-flex items-center gap-x-1.5 ${wrap ? 'flex-wrap justify-end gap-y-1' : ''}`}>
       <span className="tnum whitespace-nowrap">{moneyText(vnd)}</span>
       {[...new Set(labels)].map((label) => (
         <LabelChip key={label} label={label} />

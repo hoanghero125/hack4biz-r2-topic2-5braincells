@@ -72,7 +72,7 @@ test('D1 mirror: ORD-0043, a COD the carrier never remitted, claim, approve, exp
   await signInAs(page, 'Accountant MCH-C')
   await openCase(page, 'ORD-0043', 'Khiếu nại')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Loại chênh lệch: Còn thiếu', 'Phải nhận theo hợp đồng', money(383_000), 'Còn thiếu', 'K-0012', money(17_000), 'COD_NOT_REMITTED'])
+  await expectAll(page, ['Loại chênh lệch: Còn thiếu', 'Phải thu theo hợp đồng', money(383_000), 'Thiếu hụt', 'K-0012', money(17_000), 'COD_NOT_REMITTED'])
   const steps = await dateSteps(page)
   expect(steps).toHaveLength(5)
   expect(steps[0]).toContain('08/09/2026')
@@ -83,7 +83,7 @@ test('D1 mirror: ORD-0043, a COD the carrier never remitted, claim, approve, exp
   expect((steps[2] ?? '').toLowerCase()).not.toContain('hạn')
   expect(steps[3]).toContain('18/09/2026')
   expect(steps[4]).toContain('02/12/2026')
-  expect(steps[4]).toContain('đã qua hạn chót')
+  expect(steps[4]).toContain('đã quá hạn thanh toán')
   await expectNoTemplateMarks(page)
 
   await tab(page, 'Bằng chứng')
@@ -108,9 +108,9 @@ test('D2 mirror: ORD-0008, a duplicate capture: held money, refund, two differen
   await signInAs(page, 'Owner MCH-A')
   await openCase(page, 'ORD-0008', 'Hoàn tiền')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Tiền của khách', 'Đang giữ hộ khách', money(297_360), 'Đã nhận', money(594_720), money(2_640)])
+  await expectAll(page, ['Thu thừa', 'Thu thừa phải trả khách', money(297_360), 'Đã thu', money(594_720), money(2_640)])
   const summary = await mainText(page)
-  expect(summary).not.toContain('Còn thiếu')
+  expect(summary).not.toContain('Thiếu hụt')
   expect(summary).not.toMatch(/[-−–]\s?297\.360/)
 
   await tab(page, 'Đề xuất')
@@ -150,10 +150,10 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
     expect(await actionButtons(page), name).toEqual([])
   }
 
-  await goTo(page, 'Tiền đang về')
+  await goTo(page, 'Phải thu trong hạn')
   const table = page.getByRole('main').getByRole('table')
   await expect(table).toBeVisible()
-  await expect(page.getByText('Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.')).toBeVisible()
+  await expect(page.getByText('Các khoản phải thu dưới đây chưa đến hạn thanh toán theo hợp đồng nên chưa cần xử lý.')).toBeVisible()
   const row = rowWith(page, 'ORD-0028')
   const text = norm(await row.innerText())
   for (const v of [money(158_592), '02/12/2026', '03/12/2026', '04/12/2026']) expect(text).toContain(v)
@@ -171,14 +171,14 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
 
 test('D4 mirror: ORD-0009, a stale fee in the books: a book correction by two people', async ({ page }) => {
   await signInAs(page, 'Owner MCH-A')
-  await openCase(page, 'ORD-0009', 'Sửa sổ', 'Sổ sai')
+  await openCase(page, 'ORD-0009', 'Điều chỉnh sổ', 'Sai lệch sổ sách')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Sổ sai', 'Chênh lệch', money(394_000), 'K-0002', money(6_000), 'STALE_FEE_SCHEDULE'])
-  expect(await mainText(page)).not.toContain('Còn thiếu')
+  await expectAll(page, ['Sai lệch sổ sách', 'Chênh lệch', money(394_000), 'K-0002', money(6_000), 'STALE_FEE_SCHEDULE'])
+  expect(await mainText(page)).not.toContain('Thiếu hụt')
   await tab(page, 'Bằng chứng')
   await expectAll(page, ['K-0003', 'ORD-0009', 'PAY-0010', 'STL-0008-002'])
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Sửa sổ', money(1_600), '642', '131'])
+  await expectAll(page, ['Điều chỉnh sổ', money(1_600), '642', '131'])
   await decide(page, 'Duyệt')
   await expect(page.getByText(WAITING)).toBeVisible()
 
@@ -193,7 +193,7 @@ test('Edge mirror: ORD-0036 and ORD-0037, a pair that needs a person before anyt
   await openCase(page, 'ORD-0036', 'Quyết định')
   await tab(page, 'Tóm tắt')
   await expectAll(page, ['ORD-0036', 'ORD-0037', money(150_000)])
-  expect((await mainText(page)).toLowerCase()).toContain('bằng chứng mâu thuẫn')
+  expect((await mainText(page)).toLowerCase()).toContain('chứng từ mâu thuẫn')
   await expect(page.getByRole('main').getByRole('link', { name: 'ORD-0037' }).first()).toBeVisible()
 
   await tab(page, 'Đề xuất')

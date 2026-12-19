@@ -48,7 +48,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   await tab(page, 'Tóm tắt')
 
   // the summary: the statement and the five date steps
-  await expectAll(page, ['Loại chênh lệch: Còn thiếu', 'Phải nhận theo hợp đồng', money(418_460), 'Còn thiếu', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
+  await expectAll(page, ['Loại chênh lệch: Còn thiếu', 'Phải thu theo hợp đồng', money(418_460), 'Thiếu hụt', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
   const steps = await dateSteps(page)
   expect(steps).toHaveLength(5)
   expect(steps[0]).toContain('02/09/2026')
@@ -60,7 +60,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   expect((steps[2] ?? '').toLowerCase()).not.toContain('hạn')
   expect(steps[3]).toContain('15/09/2026')
   expect(steps[4]).toContain('02/12/2026')
-  expect(steps[4]).toContain('đã qua hạn chót')
+  expect(steps[4]).toContain('đã quá hạn thanh toán')
   await expectNoTemplateMarks(page)
 
   await tab(page, 'Bằng chứng')
@@ -109,9 +109,9 @@ test('D2 customer money: ORD-00373, held, refund, two different approvers', asyn
   await signInAs(page, 'Accountant MCH-011')
   await openFromOverview(page, 'ORD-00373', 'Hoàn tiền')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Tiền của khách', 'Đang giữ hộ khách', money(922_807), 'Đã nhận', money(1_845_614), money(8_193)])
+  await expectAll(page, ['Thu thừa', 'Thu thừa phải trả khách', money(922_807), 'Đã thu', money(1_845_614), money(8_193)])
   const summary = await mainText(page)
-  expect(summary, 'the customer\'s money is not a shortfall').not.toContain('Còn thiếu')
+  expect(summary, 'the customer\'s money is not a shortfall').not.toContain('Thiếu hụt')
   expect(summary, 'held money has no minus sign').not.toMatch(/[-−–]\s?922\.807/)
 
   await tab(page, 'Đề xuất')
@@ -168,10 +168,10 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
 
   // on the way, in order of the expected date
-  await goTo(page, 'Tiền đang về')
+  await goTo(page, 'Phải thu trong hạn')
   const table = page.getByRole('main').getByRole('table')
   await expect(table).toBeVisible()
-  await expect(page.getByText('Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.')).toBeVisible()
+  await expect(page.getByText('Các khoản phải thu dưới đây chưa đến hạn thanh toán theo hợp đồng nên chưa cần xử lý.')).toBeVisible()
   const row = rowWith(page, 'ORD-02186')
   await expect(row).toBeVisible()
   const text = norm(await row.innerText())
@@ -201,15 +201,15 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
 
 test('D4 books wrong, money right: ORD-02095, a book correction by two people', async ({ page }) => {
   await signInAs(page, 'Owner MCH-030')
-  await openFromWork(page, 'ORD-02095', 'Sổ sai')
+  await openFromWork(page, 'ORD-02095', 'Sai lệch sổ sách')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Sổ sai', 'Chênh lệch', money(1_652_830), 'CTR-0343', money(25_170), 'STALE_FEE_SCHEDULE'])
-  expect(await mainText(page), 'no money is short').not.toContain('Còn thiếu')
+  await expectAll(page, ['Sai lệch sổ sách', 'Chênh lệch', money(1_652_830), 'CTR-0343', money(25_170), 'STALE_FEE_SCHEDULE'])
+  expect(await mainText(page), 'no money is short').not.toContain('Thiếu hụt')
 
   await tab(page, 'Bằng chứng')
   await expectAll(page, ['CTR-0342', 'PAY-002091', 'STL-01588-002'])
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Sửa sổ', money(6_712), '642', '131'])
+  await expectAll(page, ['Điều chỉnh sổ', money(6_712), '642', '131'])
   await decide(page, 'Duyệt')
   await expect(page.getByText(WAITING)).toBeVisible()
 
@@ -226,7 +226,7 @@ test('Edge: ORD-01482 and ORD-01483, a pair that needs a person before anything 
 
   // the pair, side by side, with the mark of conflicting evidence
   await expectAll(page, ['ORD-01482', 'ORD-01483', money(1_918_000), money(1_889_230)])
-  expect((await mainText(page)).toLowerCase()).toContain('bằng chứng mâu thuẫn')
+  expect((await mainText(page)).toLowerCase()).toContain('chứng từ mâu thuẫn')
   await expect(page.getByRole('main').getByRole('link', { name: 'ORD-01483' }).first()).toBeVisible()
 
   // two hypotheses, neither settled, and what holds under both

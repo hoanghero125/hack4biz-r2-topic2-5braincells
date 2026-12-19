@@ -4,8 +4,8 @@ import { LANGS, dict, signInMerchant, switchLanguage, type Lang } from './helper
 
 // Moving between pages: the header stays put, nothing flashes empty, focus and scroll follow, motion respects the reader.
 const MERCHANT_PAGES: Record<Lang, string[]> = {
-  vi: ['Tổng quan', 'Đơn hàng', 'Việc cần làm', 'Tiền đang về', 'Đề xuất và phê duyệt', 'Phân tích kênh'],
-  en: ['Overview', 'Orders', 'To do', 'On the way', 'Proposals and approvals', 'Channel analysis'],
+  vi: ['Tổng quan', 'Đơn hàng', 'Việc cần làm', 'Phải thu trong hạn', 'Đề xuất và phê duyệt', 'Phân tích kênh'],
+  en: ['Overview', 'Orders', 'To do', 'Not yet due', 'Proposals and approvals', 'Channel analysis'],
 }
 
 async function headerSpots(page: Page) {

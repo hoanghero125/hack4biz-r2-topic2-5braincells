@@ -94,7 +94,7 @@ export function WorkTable({
           {orderId}
         </Link>
       )
-    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} wrap />
+    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} />
     const button =
       orderId === null ? null : (
         <Button
@@ -140,8 +140,7 @@ export function WorkTable({
         <thead>
           <tr>
             <Th>{w.columns.orderId}</Th>
-            <Th>{w.columns.kind}</Th>
-            <Th className="hidden md:table-cell">{w.columns.cause}</Th>
+            <Th>{w.columns.cause}</Th>
             <Th align="right">{w.columns.amount}</Th>
             <Th align="right">{w.columns.action}</Th>
           </tr>
@@ -150,11 +149,16 @@ export function WorkTable({
           {items.map(({ f, cause, link, money, button, target }) => (
             <tr key={f.findingId} onClick={openRow(target)} className="cursor-pointer hover:bg-tint">
               <Td className="whitespace-nowrap font-semibold">{link}</Td>
-              <Td className="whitespace-nowrap">
-                <KindBadge kind={f.differenceType} />
-              </Td>
-              <Td className="hidden w-full min-w-[6rem] text-[0.8125rem] leading-4 md:table-cell">
-                <BreakableCause text={cause} />
+              {/* The kind of work and its cause are one fact: what this item is. One cell, the badge then the cause. */}
+              <Td className="w-full min-w-[12rem] text-[0.8125rem] leading-4">
+                <span className="flex items-center gap-2.5">
+                  <span className="flex-none">
+                    <KindBadge kind={f.differenceType} />
+                  </span>
+                  <span className="min-w-0">
+                    <BreakableCause text={cause} />
+                  </span>
+                </span>
               </Td>
               <Td num className="font-medium">
                 {money}

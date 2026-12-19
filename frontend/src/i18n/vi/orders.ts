@@ -3,17 +3,17 @@ import type { BlankReason, Label } from '../../api/types'
 export const orders = {
   title: 'Đơn hàng',
   table: {
-    caption: 'Danh sách đơn hàng, số tiền thực nhận theo hợp đồng và ngày tiền về dự kiến',
+    caption: 'Danh sách đơn hàng, số thực thu theo hợp đồng và ngày thu dự kiến',
     columns: {
       orderId: 'Mã đơn',
       orderTime: 'Ngày đặt hàng',
-      contractualNet: 'Thực nhận theo hợp đồng',
-      expectedPayoutDate: 'Ngày tiền về dự kiến',
-      exposure: 'Số tiền chênh lệch',
+      contractualNet: 'Phải thu theo hợp đồng',
+      expectedPayoutDate: 'Ngày thu dự kiến',
+      exposure: 'Chênh lệch',
       status: 'Trạng thái',
       channelProvider: 'Kênh · nhà cung cấp',
     },
-    heldForCustomer: 'giữ hộ khách hàng',
+    heldForCustomer: 'thu thừa phải trả khách',
     emptyValueReason: 'Để trống: {reason}',
     openDetail: 'Xem chi tiết đơn hàng {orderId}',
     detailShort: 'Chi tiết',
@@ -27,8 +27,8 @@ export const orders = {
     unknownHint: 'Chưa tính được hạn thanh toán cho đơn hàng này.',
     exception: 'Ngoại lệ',
     matched: 'Đã khớp',
-    onTheWay: 'Đang về',
-    onTheWayUntil: 'Đang về · hạn chót {date}',
+    onTheWay: 'Trong hạn',
+    onTheWayUntil: 'Trong hạn đến {date}',
     notAssessed: 'Chưa đánh giá',
     notAssessedHint: 'Chưa kiểm tra xem đơn hàng này có cần xử lý hay không.',
   },
@@ -39,7 +39,7 @@ export const orders = {
     },
     AWAITING_DELIVERY: {
       label: 'Chờ giao hàng',
-      explanation: 'Đơn hàng thu tiền khi giao (COD) và chưa được giao, nên chưa tính được ngày tiền về.',
+      explanation: 'Đơn hàng thu tiền khi giao (COD) và chưa được giao, nên chưa xác định được ngày thu.',
     },
     NO_CAPTURE: {
       label: 'Chưa ghi nhận thu tiền',
@@ -64,7 +64,7 @@ export const orders = {
   } satisfies Record<BlankReason, { label: string; explanation: string }>,
   unknownBlankReason: {
     label: 'Lý do khác',
-    explanation: 'Chưa tính được số tiền hoặc ngày tiền về vì một lý do mà phiên bản này chưa nhận diện.',
+    explanation: 'Chưa tính được số tiền hoặc ngày thu vì một lý do mà phiên bản này chưa nhận diện.',
   },
   unknownLabel: {
     label: 'Nhãn khác',
@@ -73,18 +73,18 @@ export const orders = {
   labels: {
     ASSUMED_CARD_RAIL: {
       label: 'giả định',
-      explanation: 'Số tiền và ngày tiền về dự kiến đều dựa trên giả định thanh toán qua kênh thẻ, chưa có xác nhận từ dữ liệu.',
+      explanation: 'Số tiền và ngày thu dự kiến đều dựa trên giả định thanh toán qua kênh thẻ, chưa có xác nhận từ dữ liệu.',
     },
     PROJECTION: {
       label: 'tạm tính',
       explanation: 'Khoản tiền đang được giữ lại nên số tiền và ngày này là ước tính theo cùng quy tắc, chưa phải số đã chốt.',
     },
     REPORTING_CONVENTION: {
-      label: 'quy ước báo cáo',
+      label: 'phân bổ',
       explanation: 'Khoản chênh lệch của cả ngày được ghi vào một đơn hàng theo quy ước báo cáo của gói dữ liệu, không phải do riêng đơn này gây ra.',
     },
     CONFLICTING_EVIDENCE: {
-      label: 'bằng chứng mâu thuẫn',
+      label: 'chứng từ mâu thuẫn',
       explanation: 'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi có người xác nhận khoản tiền thuộc đơn nào.',
     },
     NOT_YET_ASSESSED: {
@@ -105,15 +105,15 @@ export const orders = {
     exceptionsOnly: 'Chỉ ngoại lệ',
     withoutExceptions: 'Không có ngoại lệ',
     reset: 'Xóa bộ lọc',
-    channelPlaceholder: 'Mã kênh',
-    providerPlaceholder: 'Mã nhà cung cấp',
+    channelPlaceholder: 'Tất cả kênh',
+    providerPlaceholder: 'Tất cả nhà cung cấp',
   },
   sort: {
     label: 'Sắp xếp theo',
     ascending: 'tăng dần',
     descending: 'giảm dần',
-    exposureDescending: 'Xếp theo số còn thiếu, lớn nhất trước. Tiền giữ hộ khách và các ngoại lệ có số tiền bằng 0 xếp sau.',
-    exposureAscending: 'Xếp theo số chênh lệch từ nhỏ đến lớn. Tiền giữ hộ khách đứng đầu, rồi các đơn không chênh lệch, rồi số còn thiếu từ nhỏ đến lớn.',
+    exposureDescending: 'Xếp theo số thiếu hụt, lớn nhất trước. Các khoản thu thừa và ngoại lệ có số tiền bằng 0 xếp sau.',
+    exposureAscending: 'Xếp theo số chênh lệch từ nhỏ đến lớn. Các khoản thu thừa đứng đầu, rồi các đơn không chênh lệch, rồi số còn thiếu từ nhỏ đến lớn.',
   },
   paging: {
     label: 'Phân trang',
@@ -128,14 +128,14 @@ export const orders = {
     close: 'Đóng chi tiết',
     loading: 'Đang tải chi tiết đơn hàng…',
     summary: 'Tóm tắt',
-    contractualNet: 'Thực nhận theo hợp đồng',
-    expectedPayoutDate: 'Ngày tiền về dự kiến',
+    contractualNet: 'Phải thu theo hợp đồng',
+    expectedPayoutDate: 'Ngày thu dự kiến',
     orderTime: 'Ngày đặt hàng',
     graceEnds: 'Hết thời hạn ân hạn',
     feeBreakdown: 'Các khoản trừ',
     processingFee: 'Phí xử lý thanh toán',
     commission: 'Hoa hồng kênh bán',
-    payoutDeduction: 'Khấu trừ khi chi trả',
+    payoutDeduction: 'Khấu trừ khi quyết toán',
     noFees: 'Chưa tính được các khoản trừ.',
     derivation: 'Vì sao ra số tiền và ngày này',
     contract: 'Dòng hợp đồng áp dụng',

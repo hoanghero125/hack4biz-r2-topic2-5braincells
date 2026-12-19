@@ -52,6 +52,8 @@
   --color-scroll-edge: rgb(20 32 26 / 0.16);
 
   --radius-card: 12px;
+  --shadow-dialog: 0 24px 64px -16px rgb(0 0 0 / 0.30), 0 2px 8px rgb(0 0 0 / 0.08);
+  --shadow-menu: 0 12px 32px -8px rgb(0 0 0 / 0.22), 0 1px 3px rgb(0 0 0 / 0.08);
   --radius-control: 8px;
 }
 
@@ -260,5 +262,139 @@ h3 {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
+  }
+}
+
+/* Motion of overlays. One set of durations: in a little slower than out, both short enough never to hold up a hand. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-in: 200ms;
+  --dur-out: 140ms;
+  --dur-swap: 160ms;
+}
+
+/* Dialogs settle in from slightly below and smaller; they leave the same way, faster. The script waits for --dialog-exit. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.dialog-motion {
+  --dialog-exit: var(--dur-out);
+}
+.dialog-motion[open] {
+  animation: dialog-in var(--dur-in) var(--ease-out);
+}
+.dialog-motion[open]::backdrop {
+  animation: fade-in var(--dur-in) var(--ease-out);
+}
+.dialog-motion[data-leaving] {
+  animation: dialog-out var(--dur-out) var(--ease-in) forwards;
+  pointer-events: none;
+}
+.dialog-motion[data-leaving]::backdrop {
+  animation: fade-out var(--dur-out) var(--ease-in) forwards;
+}
+@media (max-width: 639.98px) {
+  .dialog-large[open] {
+    animation-name: sheet-in;
+    animation-duration: 240ms;
+  }
+  .dialog-large[data-leaving] {
+    animation-name: sheet-out;
+  }
+}
+
+/* The account menu rises from the account row it belongs to. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+.menu-motion {
+  transform-origin: bottom center;
+  animation: menu-in 160ms var(--ease-out);
+}
+.menu-motion[data-leaving] {
+  animation: menu-out 100ms var(--ease-in) forwards;
+  pointer-events: none;
+}
+
+/* A section of a dialog or a tab panel that has just been chosen comes in with a short rise. */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.swap-in {
+  animation: swap-in var(--dur-swap) var(--ease-out);
+}
+
+/* While the colour mode changes, colours ease across instead of jumping; the class is on <html> for a moment only. */
+html.theme-switching,
+html.theme-switching * {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    fill 220ms ease,
+    stroke 220ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-motion {
+    --dialog-exit: 0ms;
+  }
+  .dialog-motion[open],
+  .dialog-motion[open]::backdrop,
+  .dialog-motion[data-leaving],
+  .dialog-motion[data-leaving]::backdrop,
+  .menu-motion,
+  .menu-motion[data-leaving],
+  .swap-in {
+    animation: none;
+  }
+  html.theme-switching,
+  html.theme-switching * {
+    transition: none !important;
   }
 }

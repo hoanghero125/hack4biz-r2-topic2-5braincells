@@ -24,14 +24,14 @@ async function toneOf(text: string): Promise<string | null> {
 describe('status chips: one colour for one meaning', () => {
   it('a book error is a problem, not a success', async () => {
     await openCase(N.books)
-    const tone = await toneOf('Sổ sai')
+    const tone = await toneOf('Sai lệch sổ sách')
     expect(tone).toBe('problem')
   })
 
   it('a book error is neither red nor green: a filled grey chip with dark text', async () => {
     await openCase(N.books)
-    await toneOf('Sổ sai')
-    const chip = (await screen.findAllByText('Sổ sai', { exact: true })).find((el) => el.hasAttribute('data-tone'))!
+    await toneOf('Sai lệch sổ sách')
+    const chip = (await screen.findAllByText('Sai lệch sổ sách', { exact: true })).find((el) => el.hasAttribute('data-tone'))!
     expect(chip.className).toMatch(/\bbg-flag-bg\b/)
     expect(chip.className).toMatch(/\btext-text\b/)
     expect(chip.className).not.toMatch(/danger|\bok-|accent/)
@@ -39,7 +39,7 @@ describe('status chips: one colour for one meaning', () => {
 
   it('money still owed is amber, the action tone', async () => {
     await openCase(N.loss)
-    expect(await toneOf('Còn thiếu')).toBe('action')
+    expect(await toneOf('Thiếu hụt')).toBe('action')
   })
 
   it('a matched order is the only kind that is green', async () => {
@@ -49,12 +49,12 @@ describe('status chips: one colour for one meaning', () => {
 
   it('money held for the customer is neither green nor amber', async () => {
     await openCase(N.excess)
-    expect(await toneOf('Tiền của khách')).toBe('customer')
+    expect(await toneOf('Thu thừa')).toBe('customer')
   })
 
   it('money on its way is neutral', async () => {
     await openCase(N.watching)
-    expect(await toneOf('Tiền đang về')).toBe('neutral')
+    expect(await toneOf('Phải thu trong hạn')).toBe('neutral')
   })
 
   it('an approved proposal is green', async () => {

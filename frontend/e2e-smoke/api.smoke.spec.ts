@@ -145,10 +145,10 @@ async function checkOverview(page: Page, answers: OverviewAnswers) {
   // four cards with the API's figures
   const o = answers.overview!
   for (const [title, value] of [
-    ['Phải nhận theo hợp đồng', o.earnedVnd],
-    ['Đã nhận', o.receivedVnd],
-    ['Còn thiếu', o.owed.totalVnd],
-    ['Đang giữ hộ khách', o.held.totalVnd],
+    ['Phải thu theo hợp đồng', o.earnedVnd],
+    ['Đã thu', o.receivedVnd],
+    ['Thiếu hụt', o.owed.totalVnd],
+    ['Thu thừa phải trả khách', o.held.totalVnd],
   ] as const) {
     await expect(main.getByText(title, { exact: true }).first(), title).toBeVisible()
     await expect(main.getByText(money(value), { exact: false }).first(), `${title} ${money(value)}`).toBeVisible()

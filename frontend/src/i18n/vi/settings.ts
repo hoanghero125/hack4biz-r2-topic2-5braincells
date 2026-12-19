@@ -18,7 +18,7 @@ export const settings = {
     help: 'Chữ trên mọi màn hình to lên hoặc nhỏ đi theo cỡ này.',
     options: { small: 'Nhỏ', default: 'Mặc định', large: 'Lớn', xlarge: 'Rất lớn' },
     sampleLabel: 'Xem thử',
-    sampleText: 'Tiền về sau đối soát hiển thị như thế này.',
+    sampleText: 'Số tiền sau đối soát hiển thị như thế này.',
   },
   language: {
     label: 'Ngôn ngữ giao diện',

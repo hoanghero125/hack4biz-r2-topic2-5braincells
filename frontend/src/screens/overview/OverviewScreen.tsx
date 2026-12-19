@@ -26,7 +26,7 @@ function OverviewView({ merchantId }: { merchantId: string }) {
   return (
     <>
       <OverviewCards overview={state} retry={retry} merchantId={merchantId} />
-      <div className="grid gap-4 @min-[86.25rem]:grid-cols-[minmax(0,1fr)_26.25rem] @min-[86.25rem]:items-start">
+      <div className="grid gap-4 @min-[86.25rem]:grid-cols-[minmax(0,1fr)_22.5rem] @min-[86.25rem]:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           <WorkHead client={client} merchantId={merchantId} />
           <ChannelMatch client={client} merchantId={merchantId} />

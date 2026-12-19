@@ -112,3 +112,12 @@ export function GearIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+/** Up and down chevrons: the row opens a menu. */
+export function UpDownIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5 6l3-3 3 3M5 10l3 3 3-3" />
+    </svg>
+  )
+}

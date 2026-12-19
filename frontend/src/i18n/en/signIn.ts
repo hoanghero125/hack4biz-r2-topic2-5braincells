@@ -2,7 +2,7 @@ import type { signIn as vi } from '../vi/signIn'
 
 export const signIn: typeof vi = {
   title: 'Sign in',
-  tagline: 'The assistant that shows which money has not arrived, why, and what to do next.',
+  tagline: 'Multi-channel revenue reconciliation: find shortfalls, their causes and the action to take.',
   subtitle: 'Choose a demo user to see REVIA from each role.',
   demoNotice: 'This is a simulated sign-in: no password, only to show the roles.',
   usersLabel: 'Demo users',

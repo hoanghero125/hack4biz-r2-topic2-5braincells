@@ -14,6 +14,7 @@ import { LanguageProvider, interpolate, type Language } from '../../i18n'
 import { en } from '../../i18n/en'
 import { vi } from '../../i18n/vi'
 import { FIRST_RENDER_MS } from '../harness'
+import { pressAccountItem, queryAccountButton } from './accountMenu'
 
 export { interpolate }
 export const dict = { vi, en }
@@ -1230,10 +1231,9 @@ export async function switchTo(app: App, to: Language, from: Language = to === '
   // jsdom has no modal dialog of its own.
   if (typeof HTMLDialogElement.prototype.showModal !== 'function') installDialogPolyfill()
   const settings = dict[from].settings
-  const gear = screen.queryByRole('button', { name: settings.open })
-  if (gear) {
-    // Signed in: the language is set in Settings, as a person does it, and the dialog is closed again.
-    await app.user.click(gear)
+  if (queryAccountButton()) {
+    // Signed in: the language is set in Settings, opened from the account menu as a person does it, and the dialog is closed again.
+    await pressAccountItem(app.user, settings.open)
     const dialog = await screen.findByRole('dialog', { name: settings.title })
     await app.user.click(within(dialog).getByRole('tab', { name: settings.sections.language }))
     await app.user.click(within(dialog).getByRole('radio', { name: dict[from].common.language[to] }))

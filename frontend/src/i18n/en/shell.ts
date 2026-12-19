@@ -9,7 +9,7 @@ export const shell: typeof vi = {
     overview: 'Overview',
     orders: 'Orders',
     work: 'To do',
-    watching: 'On the way',
+    watching: 'Not yet due',
     proposals: 'Proposals and approvals',
     channels: 'Channel analysis',
   },
@@ -22,6 +22,7 @@ export const shell: typeof vi = {
     message: 'Could not refresh. Showing the data loaded before.',
     retry: 'Try again',
   },
+  accountMenu: 'Account',
   signOutAsk: {
     title: 'Sign out of REVIA?',
     confirm: 'Sign out',

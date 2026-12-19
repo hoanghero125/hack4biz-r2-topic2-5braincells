@@ -20,6 +20,7 @@ import {
   vnd,
 } from './acceptance/harness'
 import { confirmSignOut, installDialogPolyfill } from './acceptance/test/ui'
+import { pressAccountItem } from './acceptance/test/accountMenu'
 
 beforeAll(installDialogPolyfill)
 
@@ -81,7 +82,7 @@ describe('a screen that fails to render', () => {
     try {
       const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT, intercept: breakList })
       expect(await screen.findByText(t.common.errors.INTERNAL)).toBeInTheDocument()
-      await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+      await pressAccountItem(h.user, t.shell.topBar.signOut)
       await confirmSignOut(h.user)
       expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
       expect(h.pathname()).toBe('/sign-in')
@@ -183,7 +184,7 @@ describe('focus', () => {
   it('goes to the search box of the chooser after signing out', async () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
-    await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await pressAccountItem(h.user, t.shell.topBar.signOut)
     await confirmSignOut(h.user)
     await screen.findByRole('heading', { name: t.signIn.title })
     // The search box takes the focus once the list of accounts is there; wait for it.

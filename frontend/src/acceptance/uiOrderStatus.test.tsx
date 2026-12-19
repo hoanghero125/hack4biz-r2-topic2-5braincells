@@ -30,18 +30,18 @@ const statusOf = async (n: number, language: 'vi' | 'en' = 'vi') => rowOf(await 
 
 describe('UI AC-4 status of an order', () => {
   it.each([
-    ['LOSS', 'Còn thiếu', N.loss],
-    ['EXCESS', 'Tiền của khách', N.excess],
-    ['BOOKKEEPING', 'Sổ sai', N.books],
-    ['BOOKKEEPING of 0 ₫, an exception past its window', 'Sổ sai', N.booksException],
+    ['LOSS', 'Thiếu hụt', N.loss],
+    ['EXCESS', 'Thu thừa', N.excess],
+    ['BOOKKEEPING', 'Sai lệch sổ sách', N.books],
+    ['BOOKKEEPING of 0 ₫, an exception past its window', 'Sai lệch sổ sách', N.booksException],
   ])('UI AC-4 %s shows one chip, "%s"', async (_name, chip, n) => {
     const row = await statusOf(n)
     expect(within(row).getAllByText(chip, { exact: true })).toHaveLength(1)
   })
 
-  it('UI AC-4 a delay shows "Đang về · hạn chót" with the last day of grace as dd/MM', async () => {
+  it('UI AC-4 a delay shows "Trong hạn đến" with the last day of grace as dd/MM', async () => {
     const text = textOf(await statusOf(N.delay))
-    expect(text).toMatch(/Đang về · hạn chót 11\/12/)
+    expect(text).toMatch(/Trong hạn đến 11\/12/)
   })
 
   it('UI AC-4 a matched order shows "Đã khớp" as plain text, not as a chip', async () => {
