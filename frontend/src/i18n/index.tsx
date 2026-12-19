@@ -43,6 +43,16 @@ export function LanguageProvider({
       // Storage is closed (a private window): the choice holds until the page is reloaded.
     }
   }, [])
+  // A choice made in another tab of this browser reaches this one.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY && e.key !== null) return
+      const stored = storedLanguage()
+      if (stored) setLanguage(stored)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
