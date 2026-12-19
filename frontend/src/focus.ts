@@ -32,16 +32,27 @@ const ROOT_PX: Record<TextSize, number> = { small: 14, default: 16, large: 18, x
  * against the root size, so a larger text size reaches them at a wider window; this follows the same size.
  */
 function watchBelow(rem: number) {
+  // One subscription per query, shared by every render, so the listener is not removed and added again each time.
+  const stores = new Map<string, { subscribe: (onChange: () => void) => () => void; snapshot: () => boolean }>()
+  const storeFor = (query: string) => {
+    let store = stores.get(query)
+    if (!store) {
+      store = {
+        subscribe: (onChange) => {
+          if (typeof window.matchMedia !== 'function') return () => undefined
+          const list = window.matchMedia(query)
+          list.addEventListener('change', onChange)
+          return () => list.removeEventListener('change', onChange)
+        },
+        snapshot: () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches,
+      }
+      stores.set(query, store)
+    }
+    return store
+  }
   return () => {
     const { textSize } = useAppearance()
-    const query = `(max-width: ${rem * ROOT_PX[textSize] - 0.02}px)`
-    const subscribe = (onChange: () => void) => {
-      if (typeof window.matchMedia !== 'function') return () => undefined
-      const list = window.matchMedia(query)
-      list.addEventListener('change', onChange)
-      return () => list.removeEventListener('change', onChange)
-    }
-    const snapshot = () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches
+    const { subscribe, snapshot } = storeFor(`(max-width: ${rem * ROOT_PX[textSize] - 0.02}px)`)
     return useSyncExternalStore(subscribe, snapshot, () => false)
   }
 }
