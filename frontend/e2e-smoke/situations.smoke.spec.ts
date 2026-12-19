@@ -16,6 +16,7 @@ import {
   decide,
   expectNoTemplateMarks,
   goTo,
+  goToNextListPage,
   listAllInState,
   mainText,
   money,
@@ -164,7 +165,7 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
     expect(await mainText(page)).not.toContain('ORD-0028')
     const next = page.getByRole('button', { name: 'Trang sau' })
     if ((await next.count()) === 0 || (await next.isDisabled())) break
-    await next.click()
+    await goToNextListPage(page)
   }
 })
 

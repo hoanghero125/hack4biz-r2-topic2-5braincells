@@ -198,6 +198,8 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   expect(first.status(), 'the first orders request answers 200').toBe(200)
   expect(firstUrl.searchParams.get('sortBy')).toBe('exposureVnd')
   await expect(page).toHaveURL(/\/merchants\/[^/]+\/orders$/)
+  // the Overview is still in the content area, tables and all, until the cross-fade has swapped the screens
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: t.orders.title })).toBeVisible()
   const table = await settledTable(page)
   expect(await bodyRowCount(table)).toBeGreaterThan(0)
 
@@ -278,6 +280,8 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
     expect(answer.params.get('isException')).toBe(value)
     // rows, or the normal empty state (in engine mode no order is assessed yet, so "exceptions only" has none)
     await expect(page.getByRole('table').getByRole('row').nth(1).or(page.getByText(t.orders.states.empty))).toBeVisible()
+    // the list that was on show before the answer is not the answer: wait until it is no longer refreshing
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
     await expect(page.getByRole('alert')).toHaveCount(0)
   }
   await listWhile(page, () => exceptions.selectOption({ label: t.orders.filters.all }))

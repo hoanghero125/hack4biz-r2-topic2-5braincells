@@ -11,6 +11,7 @@ import {
   decide,
   expectNoTemplateMarks,
   goTo,
+  goToNextListPage,
   listAllInState,
   mainText,
   money,
@@ -194,7 +195,7 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
     expect(await mainText(page)).not.toContain('ORD-02186')
     const next = page.getByRole('button', { name: 'Trang sau' })
     if ((await next.count()) === 0 || (await next.isDisabled())) break
-    await next.click()
+    await goToNextListPage(page)
   }
 })
 
