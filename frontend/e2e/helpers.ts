@@ -35,18 +35,30 @@ export function vnd(amount: number): string {
   return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-/** Picks the language switch, whatever control kind it is. */
+/**
+ * Sets the language the supported way: in the Settings dialog when signed in (opened from the gear, behind the menu
+ * button on a narrow screen), with the sign-in page's own switch when not.
+ */
 export async function switchLanguage(page: Page, to: Lang) {
   const from: Lang = to === 'en' ? 'vi' : 'en'
-  const name = to === 'en' ? dict[from].common.language.switchToEn : dict[from].common.language.switchToVi
-  const control = page
-    .getByRole('button', { name })
-    .or(page.getByRole('radio', { name }))
-    .or(page.getByRole('tab', { name }))
-    .or(page.getByRole('link', { name }))
-    .or(page.getByRole('menuitem', { name }))
-    .first()
-  await control.click()
+  const gear = page.getByRole('button', { name: dict[from].settings.open })
+  const opener = page.getByRole('button', { name: dict[from].shell.openMenu })
+  const signInSwitch = page.getByRole('button', { name: to === 'en' ? dict[from].common.language.switchToEn : dict[from].common.language.switchToVi })
+  // Once the page has loaded it has the gear, the menu button that hides the side bar, or the chooser's switch.
+  await gear.or(opener).or(signInSwitch).first().waitFor({ state: 'attached' })
+  if ((await signInSwitch.count()) > 0) {
+    await signInSwitch.click()
+    return
+  }
+  const menuWasShut = !(await gear.isVisible()) && (await opener.isVisible())
+  if (menuWasShut) await opener.click()
+  await gear.click()
+  const dialog = page.locator('dialog[open]')
+  await dialog.getByRole('tab', { name: dict[from].settings.sections.language }).click()
+  await dialog.getByRole('radio', { name: dict[from].common.language[to] }).check({ force: true })
+  await dialog.getByRole('button', { name: dict[to].settings.close }).click()
+  await expect(dialog).toHaveCount(0)
+  if (menuWasShut) await page.getByRole('button', { name: dict[to].shell.closeMenu }).first().click()
 }
 
 export function panelLocator(page: Page, lang: Lang): Locator {

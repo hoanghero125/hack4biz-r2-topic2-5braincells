@@ -4,6 +4,7 @@ import type { DemoUser, ErrorCode, Meta } from '../api/types'
 import { BrandMark } from '../components/BrandMark'
 import { counted, interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { PageHeader } from '../layout/PageHeader'
 import { SkipLink } from '../layout/SkipLink'
 
@@ -105,7 +106,7 @@ export function SignIn({
           <p className="m-0 text-sm text-muted">{t.signIn.tagline}</p>
         </div>
         <PageHeader title={t.signIn.title} meta={meta} context={t.signIn.subtitle} />
-        <p className="m-0 rounded-card border border-rule bg-band px-4 py-2.5 text-[13px] text-muted">{t.signIn.demoNotice}</p>
+        <p className="m-0 rounded-card border border-rule bg-band px-4 py-2.5 text-[0.8125rem] text-muted">{t.signIn.demoNotice}</p>
 
         <h2 className="mb-2 mt-6 flex items-center gap-2 text-sm font-semibold before:h-4 before:w-[3px] before:rounded-[1px] before:bg-accent before:content-['']">
           {t.signIn.usersLabel}
@@ -119,7 +120,7 @@ export function SignIn({
         {users.status === 'ready' && users.users.length === 0 && <p className="text-muted">{t.signIn.noUsers}</p>}
         {users.status === 'ready' && users.users.length > 0 && (
           <div onKeyDown={walk}>
-            <label htmlFor={searchId} className="mb-1 block text-[13px] font-semibold">
+            <label htmlFor={searchId} className="mb-1 block text-[0.8125rem] font-semibold">
               {t.signIn.searchLabel}
             </label>
             <input
@@ -148,6 +149,9 @@ export function SignIn({
             {problem}
           </p>
         )}
+        <div className="mt-6 flex justify-center">
+          <LanguageSwitch />
+        </div>
       </main>
     </div>
   )
@@ -159,7 +163,7 @@ function GroupCard({ title, users, busy, onChoose }: { title: string; users: Dem
   const sameRole = (u: DemoUser) => users.filter((o) => o.role === u.role).length > 1
   return (
     <section aria-labelledby={headingId} className="min-w-0 overflow-hidden rounded-card border border-rule bg-sheet">
-      <h3 id={headingId} className="m-0 border-b border-rule bg-band px-4 py-2 text-[13px] font-semibold">
+      <h3 id={headingId} className="m-0 border-b border-rule bg-band px-4 py-2 text-[0.8125rem] font-semibold">
         {title}
       </h3>
       <ul className="m-0 list-none divide-y divide-rule p-0">
@@ -199,7 +203,7 @@ function UserRow({
         aria-describedby={signingIn ? statusId : undefined}
         aria-busy={signingIn}
         onClick={() => onChoose(user.userId)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint disabled:opacity-60"
+        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint focus-inset disabled:opacity-60"
       >
         <span className="min-w-0 break-words">
           <span className="block text-sm font-semibold">{role}</span>

@@ -6,9 +6,10 @@ import { notAvailable } from './notAvailable'
 import { orders } from './orders'
 import { overview } from './overview'
 import { proposals } from './proposals'
+import { settings } from './settings'
 import { shell } from './shell'
 import { signIn } from './signIn'
 import { watching } from './watching'
 import { work } from './work'
 
-export const vi = { common, bank, shell, signIn, orders, notAvailable, overview, caseFile, work, watching, proposals, channels }
+export const vi = { common, bank, shell, signIn, orders, notAvailable, overview, caseFile, work, watching, proposals, channels, settings }

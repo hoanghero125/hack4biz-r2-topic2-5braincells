@@ -133,18 +133,18 @@ export function ProposalDecision({
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="m-0 text-[15px] font-semibold leading-6">{actionSentence(t, proposal)}</p>
-        {proposal.recipientRef && <p className="m-0 text-[13px] text-muted">{proposal.recipientRef}</p>}
+        <p className="m-0 text-[0.9375rem] font-semibold leading-6">{actionSentence(t, proposal)}</p>
+        {proposal.recipientRef && <p className="m-0 text-[0.8125rem] text-muted">{proposal.recipientRef}</p>}
       </div>
       <div>
         <p className="m-0 text-xs text-muted">{r.amount}</p>
-        <p className="m-0 font-display text-[22px] font-semibold leading-8">
+        <p className="m-0 font-display text-[1.375rem] font-semibold leading-8">
           <Money vnd={proposal.actionAmountVnd} labels={labels} wrap />
         </p>
       </div>
-      {proposal.approvalRuleText && <p className="m-0 text-[13px] text-muted">{proposal.approvalRuleText[lang]}</p>}
+      {proposal.approvalRuleText && <p className="m-0 text-[0.8125rem] text-muted">{proposal.approvalRuleText[lang]}</p>}
 
-      <div ref={status} role="status" tabIndex={-1} className="focus-target flex flex-col gap-1 text-[13px]">
+      <div ref={status} role="status" tabIndex={-1} className="focus-target flex flex-col gap-1 text-[0.8125rem]">
         <p className="m-0">
           <ProposalStateBadge state={proposal.state} />
         </p>
@@ -185,7 +185,7 @@ export function ProposalDecision({
       </div>
 
       {error && (
-        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[13px] text-danger">
+        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
           {t.common.errors[error]}
         </p>
       )}
@@ -209,7 +209,7 @@ export function ProposalDecision({
               </Button>
             )}
           </div>
-          {!writes && <p className="m-0 text-[13px] text-muted">{r.sample}</p>}
+          {!writes && <p className="m-0 text-[0.8125rem] text-muted">{r.sample}</p>}
         </div>
       )}
 
@@ -242,7 +242,7 @@ export function ProposalDecision({
       >
         {rejection ? (
           <div className="flex flex-col gap-1">
-            <label htmlFor={noteId} className="text-[13px] font-semibold">
+            <label htmlFor={noteId} className="text-[0.8125rem] font-semibold">
               {r.rejectNote}
             </label>
             <textarea
@@ -250,11 +250,11 @@ export function ProposalDecision({
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-control border border-rule-strong bg-sheet p-2 text-[13px]"
+              className="w-full rounded-control border border-rule-strong bg-sheet p-2 text-[0.8125rem]"
             />
           </div>
         ) : (
-          <p className="m-0 text-[13px] text-muted">{r.approveBody}</p>
+          <p className="m-0 text-[0.8125rem] text-muted">{r.approveBody}</p>
         )}
       </Dialog>
     </div>

@@ -39,14 +39,14 @@ export function BankSummary() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1200px]">
+    <div className="mx-auto w-full max-w-[75rem]">
       <p className="mb-1 mt-0 text-xs font-semibold text-muted">{b.title}</p>
       <PageHeader
         title={tradeName}
         meta={meta}
         context={state.status === 'ready' ? interpolate(b.context, { date: formatDate(state.data.totals.cutoffDate) }) : undefined}
       />
-      <p className="mb-3 mt-0 text-[13px]">
+      <p className="mb-3 mt-0 text-[0.8125rem]">
         <Link to="/bank" className="text-brand underline">
           {b.back}
         </Link>
@@ -60,12 +60,12 @@ export function BankSummary() {
       ) : (
         <>
           {state.status === 'ready' && (
-            <p className="mb-4 mt-0 text-[13px] text-muted">
+            <p className="mb-4 mt-0 text-[0.8125rem] text-muted">
               {interpolate(b.consent, { date: formatTimestampDate(state.data.consent.recordedAt) })}
             </p>
           )}
           <Cards overview={overview} retry={retry} lines={b.cards} titles={b.cardTitles} />
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start">
+          <div className="grid gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_26.25rem] @min-[80rem]:items-start">
             <section aria-labelledby="bank-verdicts" className="min-w-0">
               <h2 id="bank-verdicts" className="mb-2 mt-0 text-sm font-semibold leading-5">
                 {b.verdicts}

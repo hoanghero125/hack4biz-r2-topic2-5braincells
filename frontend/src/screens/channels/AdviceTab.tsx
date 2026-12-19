@@ -22,7 +22,7 @@ export function AdviceTab({ merchantId }: { merchantId: string }) {
   const empty = rec.verdicts.length === 0 && rec.merchantVerdicts.length === 0
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+      <p className="m-0 flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted">
         {rec.source === 'DETERMINISTIC' && (
           <Badge tone="neutral" title={a.rulesOnlyHint}>
             {a.rulesOnly}

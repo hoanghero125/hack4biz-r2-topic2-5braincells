@@ -99,7 +99,7 @@ function Rail({
         <SectionTitle>{r.title}</SectionTitle>
         <p className="m-0 text-sm font-semibold">{r.nothingToDo}</p>
         {finding?.state === 'WATCHING' && waiting && graceEnds && (
-          <p className="m-0 text-[13px] text-muted">
+          <p className="m-0 text-[0.8125rem] text-muted">
             {waiting.recheckDate
               ? interpolate(r.watching, { graceEnds: formatDate(graceEnds), recheckDate: formatDate(waiting.recheckDate) })
               : interpolate(r.watchingNoDate, {
@@ -108,7 +108,7 @@ function Rail({
                 })}
           </p>
         )}
-        <Link to={`/merchants/${encodeURIComponent(merchantId)}/work`} className="text-[13px] font-medium text-accent hover:underline">
+        <Link to={`/merchants/${encodeURIComponent(merchantId)}/work`} className="text-[0.8125rem] font-medium text-accent hover:underline">
           {r.nothingNext}
         </Link>
       </>
@@ -116,10 +116,10 @@ function Rail({
   }
 
   return (
-    <aside aria-label={r.title} className="flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+    <aside aria-label={r.title} className="flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
       {body}
       {error && (
-        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[13px] text-danger">
+        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
           {t.common.errors[error]}
         </p>
       )}
@@ -164,7 +164,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   return (
     <div className="flex flex-col gap-3">
       <InHeader slot="crumb">
-        <nav aria-label={c.back} className="text-[13px] leading-[18px] text-muted">
+        <nav aria-label={c.back} className="text-[0.8125rem] leading-[1.125rem] text-muted">
           <Link to={ordersPath(merchantId)} className="text-brand underline">
             {c.back}
           </Link>{' '}
@@ -175,14 +175,14 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {kind && <KindBadge kind={kind} />}
         {stateChip}
-        <span className="text-[13px] text-muted">
+        <span className="text-[0.8125rem] text-muted">
           {order.provider
             ? interpolate(c.contextWithProvider, { channel: order.channel, provider: order.provider, time })
             : interpolate(c.context, { channel: order.channel, time })}
         </span>
       </div>
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[18px] pt-1 xl:order-1">
+      <div className="grid items-start gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[80rem]:order-1">
           <Tabs
             label={c.tabsLabel}
             prefix={PREFIX}
@@ -198,7 +198,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
             {tab === 'history' && <HistoryTab data={data} />}
           </div>
         </div>
-        <div className="order-1 min-w-0 xl:order-2">
+        <div className="order-1 min-w-0 @min-[80rem]:order-2">
           <Rail
             data={data}
             merchantId={merchantId}

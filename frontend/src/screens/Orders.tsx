@@ -131,7 +131,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const narrow = useNarrow()
   const beside = selected !== null && !belowXl
   const fit = (width: string) => (beside ? 'px-1.5' : width)
-  const low = beside ? 'hidden' : ''
+  // The order-date and channel columns are the first to go when the frame is narrower than 66 rem (which a larger text size reaches at a wider window).
+  const channelCol = beside ? 'hidden' : 'hidden @min-[66rem]:table-cell'
   const showError = loaded !== null && 'code' in loaded && !refreshing
 
   function sortBy(column: OrderSortBy) {
@@ -174,14 +175,14 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             placeholder={o.filters.channelPlaceholder}
             value={channelText}
             onChange={(e) => setChannelText(e.target.value)}
-            className="w-full sm:w-60"
+            className="w-full @min-[40rem]:w-60"
           />
           <TextField
             label={o.filters.provider}
             placeholder={o.filters.providerPlaceholder}
             value={providerText}
             onChange={(e) => setProviderText(e.target.value)}
-            className="w-full sm:w-60"
+            className="w-full @min-[40rem]:w-60"
           />
           <Select
             label={o.filters.exceptions}
@@ -266,7 +267,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                 </div>
               ) : (
                 <TableScroll label={o.table.caption} ref={tableArea}>
-                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`border-collapse text-[13px] ${beside ? 'w-full min-w-0' : 'w-full'} ${refreshing ? 'opacity-60' : ''}`}>
+                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`border-collapse text-[0.8125rem] ${beside ? 'w-full min-w-0' : 'w-full'} ${refreshing ? 'opacity-60' : ''}`}>
                     <caption className="sr-only">{o.table.caption}</caption>
                     <thead>
                       <tr>
@@ -281,10 +282,10 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         <Th className={fit('w-28')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                           {o.table.columns.expectedPayoutDate}
                         </Th>
-                        <Th className={`${fit('w-28')} ${low}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                        <Th className={`${fit('w-28')} ${channelCol}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                           {o.table.columns.orderTime}
                         </Th>
-                        <Th className={`w-40 ${low}`}>{o.table.columns.channelProvider}</Th>
+                        <Th className={`w-40 ${channelCol}`}>{o.table.columns.channelProvider}</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -308,7 +309,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
               {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
             </div>
 
-            <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+            <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem]">
               <span className="tnum text-muted">
                 {interpolate(o.paging.showing, {
                   from: (loaded.pagination.page - 1) * loaded.pagination.pageSize + 1,
@@ -390,7 +391,7 @@ function OrderRow({
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
-  const low = panelOpen ? 'hidden' : ''
+  const lowCol = panelOpen ? 'hidden' : 'hidden @min-[66rem]:table-cell'
   const tight = panelOpen ? 'px-1.5' : ''
   return (
     <tr
@@ -450,8 +451,8 @@ function OrderRow({
         )}
       </Td>
       <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
-      <Td className={`tnum ${nowrap} ${tight} ${low}`}>{formatTimestampDate(row.orderTime)}</Td>
-      <Td className={`w-40 max-w-40 ${low}`}>
+      <Td className={`tnum ${nowrap} ${tight} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
+      <Td className={`w-40 max-w-40 ${lowCol}`}>
         <Code value={row.channel} />
         {row.provider && (
           <span className="block text-xs text-muted">
@@ -490,7 +491,7 @@ function OrderCard({
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <Link
           to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(row.orderId)}`}
-          className="min-h-6 rounded-sm text-[13px] font-semibold text-brand underline-offset-2 hover:underline"
+          className="min-h-6 rounded-sm text-[0.8125rem] font-semibold text-brand underline-offset-2 hover:underline"
         >
           {row.orderId}
         </Link>
@@ -500,7 +501,7 @@ function OrderCard({
         </span>
       </div>
       {row.exposureVnd !== null && !noExposure && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[13px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[0.8125rem]">
           <span className={quiet}>
             {c.exposure}
             {row.exposureVnd < 0 && <span className="ml-1 text-xs">({t.orders.table.heldForCustomer})</span>}
@@ -510,7 +511,7 @@ function OrderCard({
           </span>
         </div>
       )}
-      <div className="flex items-baseline justify-between gap-2 text-[13px]">
+      <div className="flex items-baseline justify-between gap-2 text-[0.8125rem]">
         <span className={quiet}>{c.expectedPayoutDate}</span>
         <span className="tnum">
           {row.expectedPayoutDate === null ? (
@@ -523,7 +524,7 @@ function OrderCard({
           )}
         </span>
       </div>
-      <div className="flex items-baseline justify-between gap-2 text-[13px]">
+      <div className="flex items-baseline justify-between gap-2 text-[0.8125rem]">
         <span className={quiet}>{c.orderTime}</span>
         <span className="tnum">{formatTimestampDate(row.orderTime)}</span>
       </div>

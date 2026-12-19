@@ -167,11 +167,11 @@ export function ProposalsScreen() {
                 <span className="font-semibold">{orderLink(orderId)}</span>
                 <ProposalStateBadge state={proposal.state} />
               </div>
-              <span className="text-[13px]">{actionSentence(t, proposal)}</span>
+              <span className="text-[0.8125rem]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">
                   <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} wrap />
-                  <span className="tnum ml-2 text-[13px] font-normal text-muted">
+                  <span className="tnum ml-2 text-[0.8125rem] font-normal text-muted">
                     {interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
                   </span>
                 </span>
@@ -196,9 +196,9 @@ export function ProposalsScreen() {
               <Th>{p.columns.orderId}</Th>
               <Th>{p.columns.task}</Th>
               <Th align="right">{p.columns.amount}</Th>
-              <Th align="right" className="hidden xl:table-cell">{p.columns.approvals}</Th>
+              <Th align="right" className="hidden @min-[80rem]:table-cell">{p.columns.approvals}</Th>
               <Th>{p.columns.state}</Th>
-              <Th className={`hidden ${beside ? '' : 'xl:table-cell'}`}>{p.columns.created}</Th>
+              <Th className={`hidden ${beside ? '' : '@min-[80rem]:table-cell'}`}>{p.columns.created}</Th>
               <Th align="right">{p.columns.action}</Th>
             </tr>
           </thead>
@@ -213,11 +213,11 @@ export function ProposalsScreen() {
                   <Td num className="whitespace-nowrap font-medium">
                     <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} wrap />
                   </Td>
-                  <Td num className="tnum hidden whitespace-nowrap xl:table-cell">
+                  <Td num className="tnum hidden whitespace-nowrap @min-[80rem]:table-cell">
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
                   </Td>
                   <Td className="whitespace-nowrap"><ProposalStateBadge state={proposal.state} /></Td>
-                  <Td className={`tnum hidden whitespace-nowrap ${beside ? '' : 'xl:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
+                  <Td className={`tnum hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
                   <Td num className="whitespace-nowrap">
                     <Button
                       variant="outline"
@@ -225,8 +225,8 @@ export function ProposalsScreen() {
                       data-proposal={proposal.proposalId}
                       onClick={() => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf))}
                     >
-                      <span className="xl:hidden">{p.viewShort}</span>
-                      <span className="hidden xl:inline">{p.view}</span>
+                      <span className="@min-[80rem]:hidden">{p.viewShort}</span>
+                      <span className="hidden @min-[80rem]:inline">{p.view}</span>
                     </Button>
                   </Td>
                 </tr>
@@ -240,7 +240,7 @@ export function ProposalsScreen() {
 
   return (
     <div className={`flex min-h-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`}>
-      <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+      <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0 flex-1">
             <Tabs items={items} value={everyone ? 'all' : 'mine'} onChange={choose} label={p.viewsLabel} prefix={prefix} />
@@ -276,7 +276,7 @@ export function ProposalsScreen() {
             draftTo={selected.orderId ? `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}?tab=proposal` : '?'}
           />
           {selected.orderId && (
-            <p className="mb-0 mt-3 text-[13px]">
+            <p className="mb-0 mt-3 text-[0.8125rem]">
               <Link
                 to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}`}
                 className="text-brand underline"

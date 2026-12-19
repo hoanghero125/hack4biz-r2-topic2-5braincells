@@ -10,8 +10,8 @@ import { SectionTitle } from './SectionTitle'
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 gap-3 border-b border-rule py-1.5">
-      <dt className="w-36 shrink-0 text-[13px] text-muted">{label}</dt>
-      <dd className="m-0 min-w-0 break-words text-[13px]">{children}</dd>
+      <dt className="w-36 shrink-0 text-[0.8125rem] text-muted">{label}</dt>
+      <dd className="m-0 min-w-0 break-words text-[0.8125rem]">{children}</dd>
     </div>
   )
 }
@@ -43,7 +43,7 @@ export function ProposalTab({ data }: { data: CaseData }) {
           <SectionTitle>{c.journalTitle}</SectionTitle>
           <div className="mt-2">
             <TableScroll label={c.journalLabel} plain>
-              <table aria-label={c.journalLabel} className="w-full border-collapse text-[13px]">
+              <table aria-label={c.journalLabel} className="w-full border-collapse text-[0.8125rem]">
                 <thead>
                   <tr>
                     <Th>{c.journalColumns.account}</Th>
@@ -73,7 +73,7 @@ export function ProposalTab({ data }: { data: CaseData }) {
           <SectionTitle>{c.datesTitle}</SectionTitle>
           <ul className="m-0 mt-2 list-none p-0">
             {p.referenceDates.map((d, i) => (
-              <li key={i} className="border-b border-rule py-1.5 text-[13px]">
+              <li key={i} className="border-b border-rule py-1.5 text-[0.8125rem]">
                 <span className="tnum font-semibold">{formatDate(d.date)}</span>
                 {' · '}
                 {pick(c.dateKinds, d.kind, d.kind)}
@@ -86,7 +86,7 @@ export function ProposalTab({ data }: { data: CaseData }) {
 
       <section>
         <SectionTitle>{c.draftTitle}</SectionTitle>
-        <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[13px] leading-5">{p.draft[lang]}</pre>
+        <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[0.8125rem] leading-5">{p.draft[lang]}</pre>
       </section>
     </div>
   )

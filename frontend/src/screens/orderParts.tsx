@@ -13,7 +13,7 @@ export function StatusBadge({ order, compact = false }: { order: OrderSummary; c
   const { t } = useT()
   const s = t.orders.status
   const kind = order.differenceType
-  if (kind === 'NONE') return <span className="text-[13px] text-muted">{s.matched}</span>
+  if (kind === 'NONE') return <span className="text-[0.8125rem] text-muted">{s.matched}</span>
   if (kind === 'DELAY') {
     const full = interpolate(s.onTheWayUntil, { date: formatDate(order.graceEnds).slice(0, 5) })
     if (compact) {

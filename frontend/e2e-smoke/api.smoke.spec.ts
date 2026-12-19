@@ -84,15 +84,14 @@ async function signInWithRole(page: Page, roles: string[], lang: 'vi' | 'en' = '
 }
 
 async function switchLanguage(page: Page, to: 'vi' | 'en') {
-  const name = to === 'en' ? vi.common.language.switchToEn : en.common.language.switchToVi
-  await page
-    .getByRole('button', { name })
-    .or(page.getByRole('radio', { name }))
-    .or(page.getByRole('tab', { name }))
-    .or(page.getByRole('link', { name }))
-    .or(page.getByRole('menuitem', { name }))
-    .first()
-    .click()
+  // Signed in, the language is set in the Settings dialog opened from the gear.
+  const from = to === 'en' ? vi : en
+  await page.getByRole('button', { name: from.settings.open }).click()
+  const dialog = page.locator('dialog[open]')
+  await dialog.getByRole('tab', { name: from.settings.sections.language }).click()
+  await dialog.getByRole('radio', { name: from.common.language[to] }).check({ force: true })
+  await dialog.getByRole('button', { name: (to === 'en' ? en : vi).settings.close }).click()
+  await expect(dialog).toHaveCount(0)
 }
 
 // ---- the Overview (UI AC-9 to AC-15) ----------------------------------------------------------------

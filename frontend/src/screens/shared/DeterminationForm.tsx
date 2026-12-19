@@ -38,7 +38,7 @@ export function DeterminationForm({
   const writes = meta?.availability.writesStored !== false
 
   if (user?.role === 'BANK_STAFF') return null
-  if (!mayRecord) return <p className="m-0 text-[13px] text-muted">{d.onlyOwner}</p>
+  if (!mayRecord) return <p className="m-0 text-[0.8125rem] text-muted">{d.onlyOwner}</p>
 
   async function submit() {
     if (answer === null || note.trim() === '') return
@@ -61,20 +61,20 @@ export function DeterminationForm({
         void submit()
       }}
     >
-      <p className="m-0 text-[13px] text-muted">{d.intro}</p>
+      <p className="m-0 text-[0.8125rem] text-muted">{d.intro}</p>
       <fieldset aria-labelledby={groupId} className="m-0 flex flex-col gap-1.5 border-0 p-0">
-        <legend id={groupId} className="mb-1 p-0 text-[13px] font-semibold">
+        <legend id={groupId} className="mb-1 p-0 text-[0.8125rem] font-semibold">
           {d.legend}
         </legend>
         {answers.map((a) => (
-          <label key={a} className="flex items-start gap-2 text-[13px] leading-5">
+          <label key={a} className="flex items-start gap-2 text-[0.8125rem] leading-5">
             <input type="radio" name={groupId} value={a} checked={answer === a} onChange={() => setAnswer(a)} className="mt-[3px]" />
             <span>{d.answers[a]}</span>
           </label>
         ))}
       </fieldset>
       <div className="flex flex-col gap-1">
-        <label htmlFor={noteId} className="text-[13px] font-semibold">
+        <label htmlFor={noteId} className="text-[0.8125rem] font-semibold">
           {d.note}
         </label>
         <textarea
@@ -82,18 +82,18 @@ export function DeterminationForm({
           rows={3}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="w-full rounded-control border border-rule-strong bg-sheet p-2 text-[13px]"
+          className="w-full rounded-control border border-rule-strong bg-sheet p-2 text-[0.8125rem]"
         />
       </div>
       {error && (
-        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[13px] text-danger">
+        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
           {t.common.errors[error]}
         </p>
       )}
       <Button variant="primary" type="submit" disabled={busy || !writes || answer === null || note.trim() === ''}>
         {d.submit}
       </Button>
-      {!writes && <p className="m-0 text-[13px] text-muted">{t.caseFile.rail.sample}</p>}
+      {!writes && <p className="m-0 text-[0.8125rem] text-muted">{t.caseFile.rail.sample}</p>}
     </form>
   )
 }

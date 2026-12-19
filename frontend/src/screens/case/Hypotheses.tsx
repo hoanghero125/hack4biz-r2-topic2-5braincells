@@ -30,7 +30,7 @@ function EvidenceGroup({ title, keys, investigation }: { title: string; keys: st
   return (
     <div className="mt-3">
       <h4 className="m-0 text-xs font-semibold text-muted">{title}</h4>
-      <table className="mt-1 w-full table-fixed border-collapse text-[13px]">
+      <table className="mt-1 w-full table-fixed border-collapse text-[0.8125rem]">
         <colgroup>
           <col className="w-[7.5rem] sm:w-36" />
           <col className="w-[38%]" />
@@ -93,7 +93,7 @@ function HypothesisCard({ hypothesis, investigation }: { hypothesis: Investigati
       className={`rounded-card border px-4 py-3 ${leading ? 'border-accent-edge bg-sheet' : 'border-rule bg-band'}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <p id={id} className={`m-0 min-w-0 leading-6 ${leading ? 'text-[15px] font-semibold' : 'text-sm font-medium'}`}>
+        <p id={id} className={`m-0 min-w-0 leading-6 ${leading ? 'text-[0.9375rem] font-semibold' : 'text-sm font-medium'}`}>
           <RefText text={hypothesis.statement[lang]} references={investigation.references} />
         </p>
         <Badge tone={TONE[hypothesis.status]}>{pick(c.hypothesisStatus, hypothesis.status, hypothesis.status)}</Badge>
@@ -126,7 +126,7 @@ export function Hypotheses({ hypotheses, investigation }: { hypotheses: Investig
               aria-expanded={showRejected}
               aria-controls={listId}
               onClick={() => setShowRejected((v) => !v)}
-              className="self-start rounded-control px-1 py-1 text-[13px] font-medium text-accent hover:underline"
+              className="self-start rounded-control px-1 py-1 text-[0.8125rem] font-medium text-accent hover:underline"
             >
               {showRejected ? c.rejectedHide : counted(rejected.length, c.rejectedShowOne, c.rejectedShow)}
             </button>

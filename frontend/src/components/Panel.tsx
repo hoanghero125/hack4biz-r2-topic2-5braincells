@@ -7,16 +7,16 @@ import { CloseIcon } from './Icons'
 // from 640 px (the list shows dimmed behind it) and a full sheet below that; either way it sits above the side bar.
 const MODAL = {
   lg: 'fixed inset-0 z-30 flex flex-col bg-sheet',
-  xl: 'fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-sheet sm:w-[26rem] sm:max-w-[90%] sm:border-l sm:border-rule',
-  wide: 'fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-sheet sm:w-[26rem] sm:max-w-[90%] sm:border-l sm:border-rule',
+  xl: 'fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-sheet @min-[40rem]:w-[26rem] @min-[40rem]:max-w-[90%] @min-[40rem]:border-l @min-[40rem]:border-rule',
+  wide: 'fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-sheet @min-[40rem]:w-[26rem] @min-[40rem]:max-w-[90%] @min-[40rem]:border-l @min-[40rem]:border-rule',
 }
 // Beside the table, taking width from it: from `lg` for a panel next to a narrow table, from `xl` where a wider one needs the room.
 const BESIDE = {
-  lg: 'lg:static lg:z-auto lg:w-[20rem] 2xl:w-[24rem] lg:shrink-0 lg:rounded-card lg:border lg:border-rule',
-  xl: 'xl:static xl:z-auto xl:w-[17rem] xl:max-w-none 2xl:w-[24rem] xl:shrink-0 xl:rounded-card xl:border xl:border-rule',
-  wide: 'min-[1440px]:static min-[1440px]:z-auto min-[1440px]:w-[17rem]! min-[1440px]:max-w-none! min-[1440px]:shrink-0 min-[1440px]:rounded-card min-[1440px]:border min-[1440px]:border-rule 2xl:w-[24rem]!',
+  lg: '@min-[64rem]:static @min-[64rem]:z-auto @min-[64rem]:w-[20rem] @min-[96rem]:w-[24rem] @min-[64rem]:shrink-0 @min-[64rem]:rounded-card @min-[64rem]:border @min-[64rem]:border-rule',
+  xl: '@min-[80rem]:static @min-[80rem]:z-auto @min-[80rem]:w-[17rem] @min-[80rem]:max-w-none @min-[96rem]:w-[24rem] @min-[80rem]:shrink-0 @min-[80rem]:rounded-card @min-[80rem]:border @min-[80rem]:border-rule',
+  wide: '@min-[90rem]:static @min-[90rem]:z-auto @min-[90rem]:w-[17rem]! @min-[90rem]:max-w-none! @min-[90rem]:shrink-0 @min-[90rem]:rounded-card @min-[90rem]:border @min-[90rem]:border-rule @min-[96rem]:w-[24rem]!',
 }
-const HEADER = { lg: 'lg:rounded-t-card', xl: 'xl:rounded-t-card', wide: 'min-[1440px]:rounded-t-card' }
+const HEADER = { lg: '@min-[64rem]:rounded-t-card', xl: '@min-[80rem]:rounded-t-card', wide: '@min-[90rem]:rounded-t-card' }
 
 /**
  * The frame of the detail panel: a side panel next to the table on wide screens, a modal dialog over the
@@ -52,7 +52,7 @@ export function PanelFrame({
   return (
     <>
       {modal && from !== 'lg' && (
-        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="fixed inset-0 z-50 hidden bg-black/40 sm:block" />
+        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="fixed inset-0 z-50 hidden bg-scrim @min-[40rem]:block" />
       )}
       <aside
         ref={ref}
@@ -100,7 +100,7 @@ export function Panel({
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="focus-target min-w-0 break-words text-[15px] font-semibold leading-snug"
+          className="focus-target min-w-0 break-words text-[0.9375rem] font-semibold leading-snug"
         >
           {title}
         </h2>

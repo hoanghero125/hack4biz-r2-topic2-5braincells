@@ -76,7 +76,7 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
   const consents = state.data.data.map((consent) => changed[consent.purpose] ?? consent)
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-[13px] text-muted">{s.intro}</p>
+      <p className="m-0 text-[0.8125rem] text-muted">{s.intro}</p>
       {/* Two purposes with a sentence each are a list of cards, not a grid: the status and the button stay in view at every width. */}
       <ul aria-label={s.tableLabel} className="m-0 list-none p-0">
         {consents.map((consent) => {
@@ -89,7 +89,7 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
                 <span className="text-sm font-semibold">{name}</span>
                 <Badge tone={consent.status === 'GRANTED' ? 'ok' : 'neutral'}>{pick(s.status, consent.status, consent.status)}</Badge>
               </div>
-              <p className="m-0 max-w-[60ch] text-[13px] leading-[18px]">
+              <p className="m-0 max-w-[60ch] text-[0.8125rem] leading-[1.125rem]">
                 <span className="text-muted">{s.columns.shared}: </span>
                 {purpose?.shared ?? t.common.emptyValue}
               </p>
@@ -132,9 +132,9 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
           )
         })}
       </ul>
-      {!mayDecide && <p className="m-0 text-[13px] text-muted">{s.ownerOnly}</p>}
-      {mayDecide && !writes && <p className="m-0 text-[13px] text-muted">{s.sample}</p>}
-      <p role="status" className="m-0 text-[13px] text-muted">
+      {!mayDecide && <p className="m-0 text-[0.8125rem] text-muted">{s.ownerOnly}</p>}
+      {mayDecide && !writes && <p className="m-0 text-[0.8125rem] text-muted">{s.sample}</p>}
+      <p role="status" className="m-0 text-[0.8125rem] text-muted">
         {recorded &&
           interpolate(s.recorded, {
             purpose: pick(s.purposes, recorded.purpose, null)?.name ?? recorded.purpose,

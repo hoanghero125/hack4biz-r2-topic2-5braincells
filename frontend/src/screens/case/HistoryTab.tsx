@@ -41,7 +41,7 @@ export function HistoryTab({ data }: { data: CaseData }) {
 
   return (
     <TableScroll label={c.tableLabel} plain>
-      <table aria-label={c.tableLabel} className="w-full border-collapse text-[13px]">
+      <table aria-label={c.tableLabel} className="w-full border-collapse text-[0.8125rem]">
         <thead>
           <tr>
             <Th>{c.columns.time}</Th>

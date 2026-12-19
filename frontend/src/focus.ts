@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useAppearance, type TextSize } from './appearance'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -23,30 +24,47 @@ export function trapTab(event: ReactKeyboardEvent, root: HTMLElement) {
   }
 }
 
-const LG_QUERY = '(max-width: 1023.98px)'
-const XL_QUERY = '(max-width: 1279.98px)'
-const WIDE_QUERY = '(max-width: 1439.98px)'
-const NARROW_QUERY = '(max-width: 559.98px)'
+/** The root font size of each text-size setting, in px: a breakpoint written in rem follows it, as the layout does. */
+const ROOT_PX: Record<TextSize, number> = { small: 14, default: 16, large: 18, xlarge: 20 }
 
-function watch(query: string) {
-  const subscribe = (onChange: () => void) => {
-    if (typeof window.matchMedia !== 'function') return () => undefined
-    const list = window.matchMedia(query)
-    list.addEventListener('change', onChange)
-    return () => list.removeEventListener('change', onChange)
+/**
+ * A hook that is true while the window is narrower than `rem` rem. The layout's breakpoints are in rem and measured
+ * against the root size, so a larger text size reaches them at a wider window; this follows the same size.
+ */
+function watchBelow(rem: number) {
+  // One subscription per query, shared by every render, so the listener is not removed and added again each time.
+  const stores = new Map<string, { subscribe: (onChange: () => void) => () => void; snapshot: () => boolean }>()
+  const storeFor = (query: string) => {
+    let store = stores.get(query)
+    if (!store) {
+      store = {
+        subscribe: (onChange) => {
+          if (typeof window.matchMedia !== 'function') return () => undefined
+          const list = window.matchMedia(query)
+          list.addEventListener('change', onChange)
+          return () => list.removeEventListener('change', onChange)
+        },
+        snapshot: () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches,
+      }
+      stores.set(query, store)
+    }
+    return store
   }
-  const snapshot = () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches
-  return () => useSyncExternalStore(subscribe, snapshot, () => false)
+  return () => {
+    const { textSize } = useAppearance()
+    const { subscribe, snapshot } = storeFor(`(max-width: ${rem * ROOT_PX[textSize] - 0.02}px)`)
+    return useSyncExternalStore(subscribe, snapshot, () => false)
+  }
 }
 
-/** True below the `lg` breakpoint, where the panel and the menu cover the screen and so behave as dialogs. */
-export const useBelowLg = watch(LG_QUERY)
+/** True below the `lg` breakpoint (64 rem, 1024 px at the default size), where the panel and the menu cover the screen and so behave as dialogs. */
+export const useBelowLg = watchBelow(64)
 
-/** True below the `xl` breakpoint (1280 px), where the order panel is a sheet over the screen, not beside the table. */
-export const useBelowXl = watch(XL_QUERY)
+/** True below the `xl` breakpoint (80 rem, 1280 px at the default size), where the order panel is a sheet over the screen, not beside the table. */
+export const useBelowXl = watchBelow(80)
 
-/** True below 1440 px, where the proposals panel is a drawer, not beside its list. */
-export const useBelowWide = watch(WIDE_QUERY)
+/** True below 90 rem (1440 px at the default size), where the proposals panel is a drawer, not beside its list. */
+export const useBelowWide = watchBelow(90)
 
-/** True below 560 px, where a table of rows is shown as stacked rows. */
-export const useNarrow = watch(NARROW_QUERY)
+/** True below 35 rem (560 px at the default size), where a table of rows is shown as stacked rows. */
+export const useNarrow = watchBelow(35)

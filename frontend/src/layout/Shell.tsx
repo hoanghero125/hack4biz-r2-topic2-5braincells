@@ -103,18 +103,18 @@ export function Shell() {
 
   return (
     <NavCountsProvider value={counts}>
-    <div className="flex h-dvh w-full">
+    <div className="@container flex h-dvh w-full">
       <SkipLink />
       <SideNav merchantId={merchantId} open={menuOpen} modal={modal} onClose={closeMenu} onNavigate={followLink} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3 lg:hidden">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3 @min-[64rem]:hidden">
           <Button ref={menuButton} variant="ghost" onClick={() => setMenuOpen(true)} aria-label={t.shell.openMenu} title={t.shell.openMenu}>
             <MenuIcon />
           </Button>
           <BrandMark />
         </header>
         {signOutError && (
-          <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[13px] text-danger">
+          <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[0.8125rem] text-danger">
             <span className="font-semibold">{t.shell.topBar.signOutFailed}</span> <span>{t.common.errors[signOutError]}</span>
           </div>
         )}
@@ -126,10 +126,10 @@ export function Shell() {
           className="page-area focus-target flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-7 sm:py-4"
         >
           {/* A screen that fails leaves the navigation working; moving to another address resets it. */}
-          {/* The header stays in place while the session loads and while a screen changes, so the language switch is one control. */}
+          {/* The header stays in place while the session loads and while a screen changes, so the AI note is one element. */}
           <ScreenHeader title={titleOf(t, pathname)} crumbRef={setCrumb} titleRef={setTitle} />
           {refreshFailed && (
-            <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[13px] text-muted">
+            <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[0.8125rem] text-muted">
               <span>{t.shell.refreshFailed.message}</span>
               <Button onClick={() => setAttempt((n) => n + 1)}>{t.shell.refreshFailed.retry}</Button>
             </p>

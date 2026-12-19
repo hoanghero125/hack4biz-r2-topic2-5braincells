@@ -7,7 +7,6 @@ import { BrandMark } from './components/BrandMark'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { DataCacheContext, clearActiveCache, useScopedCache } from './dataCache'
 import { useT } from './i18n'
-import { LanguageSwitch } from './layout/LanguageSwitch'
 import { BankShell } from './layout/BankShell'
 import { Shell } from './layout/Shell'
 import { BankScreen } from './screens/Bank'
@@ -137,7 +136,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
     if (state.status === 'in') {
       return { client: guarded, user: state.user, merchants: state.merchants, meta, signOut, signOutError }
     }
-    // While the session is checked, a merchant address shows its frame (so the language switch stays in place).
+    // While the session is checked, a merchant address shows its frame (so the frame stays in place).
     if (state.status === 'loading') return { client: guarded, user: null, merchants: [], meta, signOut, signOutError }
     return null
   }, [guarded, state, meta, signOut, signOutError])
@@ -147,7 +146,6 @@ export function AppRoot({ client }: { client: ApiClient }) {
       <div className="flex h-dvh flex-col">
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-rule bg-sheet px-4 py-1.5">
           <BrandMark />
-          <LanguageSwitch />
         </header>
         <p role="status" className="p-6 text-muted">
           {t.shell.loadingSession}

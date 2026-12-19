@@ -15,7 +15,7 @@ export function EvidenceTab({ data }: { data: CaseData }) {
   if (records.length === 0) return <EmptyState message={c.empty} />
   return (
     <TableScroll label={c.tableLabel} plain>
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[0.8125rem]">
         <thead>
           <tr>
             <Th>{c.columns.kind}</Th>

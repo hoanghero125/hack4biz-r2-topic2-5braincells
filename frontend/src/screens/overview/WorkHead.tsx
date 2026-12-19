@@ -67,7 +67,7 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
       title={w.title}
       meta={count}
       footer={
-        <Link to={`/merchants/${encodeURIComponent(merchantId)}/work`} className="text-[13px] font-medium text-accent hover:underline">
+        <Link to={`/merchants/${encodeURIComponent(merchantId)}/work`} className="text-[0.8125rem] font-medium text-accent hover:underline">
           {w.seeAll}
         </Link>
       }

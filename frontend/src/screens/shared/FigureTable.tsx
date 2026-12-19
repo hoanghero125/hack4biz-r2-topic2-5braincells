@@ -100,7 +100,7 @@ export function FigureTable({ figures, label }: { figures: Figure[]; label: stri
                     <span>{figure.caption?.[lang] ?? figure.label}</span>
                     {/* The API gives the product name in English only. */}
                     {figure.productText && (
-                      <span lang="en" className="block text-[13px] text-muted">
+                      <span lang="en" className="block text-[0.8125rem] text-muted">
                         {figure.productText}
                       </span>
                     )}
@@ -112,7 +112,7 @@ export function FigureTable({ figures, label }: { figures: Figure[]; label: stri
                       {value !== null && [...new Set(figure.labels)].map((l) => <LabelChip key={l} label={l} />)}
                     </span>
                   </Td>
-                  <Td role="cell" className="py-2 text-[13px] text-muted @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:last:pr-0">
+                  <Td role="cell" className="py-2 text-[0.8125rem] text-muted @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:last:pr-0">
                     {/* A space of its own keeps the source from running into the value when the row is read as one string. */}
                     {' '}
                     {value !== null && <Source figure={figure} />}

@@ -17,20 +17,20 @@ export function BankShell({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div className="flex h-dvh w-full flex-col">
+    <div className="@container flex h-dvh w-full flex-col">
       <SkipLink />
       <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule bg-sheet px-4 py-2 sm:px-7">
         <span className="flex min-w-0 flex-1 basis-48 items-center">
           <BrandMark />
         </span>
         {user && (
-          <div className="w-64 max-w-full">
-            <AccountBlock name={user.displayName} role={pick(t.common.roles, user.role, t.common.unknownRole)} onSignOut={signOut} />
+          <div className="w-80 max-w-full">
+            <AccountBlock name={user.displayName} role={pick(t.common.roles, user.role, t.common.unknownRole)} onSignOut={signOut} inline />
           </div>
         )}
       </header>
       {signOutError && (
-        <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[13px] text-danger">
+        <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[0.8125rem] text-danger">
           <span className="font-semibold">{t.shell.topBar.signOutFailed}</span> <span>{t.common.errors[signOutError]}</span>
         </div>
       )}

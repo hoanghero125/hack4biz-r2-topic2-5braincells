@@ -58,15 +58,15 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
   return (
     <section>
       <SectionTitle>{c.pair.title}</SectionTitle>
-      <p className="mb-2 mt-1 text-[13px] text-muted">{c.pair.note}</p>
+      <p className="mb-2 mt-1 text-[0.8125rem] text-muted">{c.pair.note}</p>
       <div ref={ref}>
         {narrow ? (
           // Where two columns do not fit, each order is a block of its own with the same five lines, and nothing scrolls.
           <div className="flex flex-col gap-3">
             {orders.map((o) => (
-              <div key={o.orderId} role="group" aria-labelledby={`${headingPrefix}-${o.orderId}`} className="rounded-control border border-rule px-3 py-2 text-[13px]">
+              <div key={o.orderId} role="group" aria-labelledby={`${headingPrefix}-${o.orderId}`} className="rounded-control border border-rule px-3 py-2 text-[0.8125rem]">
                 <p id={`${headingPrefix}-${o.orderId}`} className="m-0 mb-1">
-                  <Link to={linkTo(o)} className="min-h-6 rounded-sm text-[13px] font-semibold text-brand underline-offset-2 hover:underline">
+                  <Link to={linkTo(o)} className="min-h-6 rounded-sm text-[0.8125rem] font-semibold text-brand underline-offset-2 hover:underline">
                     {o.orderId}
                   </Link>
                 </p>
@@ -82,13 +82,13 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
             ))}
           </div>
         ) : (
-          <table aria-label={c.pair.title} className="w-full border-collapse text-left text-[13px]">
+          <table aria-label={c.pair.title} className="w-full border-collapse text-left text-[0.8125rem]">
             <thead>
               <tr>
                 <Th>{c.statementColumns.line}</Th>
                 {orders.map((o) => (
                   <Th key={o.orderId} align="right">
-                    <Link to={linkTo(o)} className="min-h-6 rounded-sm text-[13px] font-semibold text-brand underline-offset-2 hover:underline">
+                    <Link to={linkTo(o)} className="min-h-6 rounded-sm text-[0.8125rem] font-semibold text-brand underline-offset-2 hover:underline">
                       {o.orderId}
                     </Link>
                   </Th>

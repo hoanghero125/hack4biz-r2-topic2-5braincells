@@ -25,7 +25,7 @@ The brand colours, and where the web app uses each one (tokens are in `frontend/
 
 | Name | Hex | Token | Use in the web app |
 |---|---|---|---|
-| REVIA green | `#024A3F` | `--color-brand` | The logo; order links; text of the selected side bar item; the selected segment of the language switch; hover of the primary button |
+| REVIA green | `#024A3F` | `--color-brand` | The logo; order links; text of the selected side bar item; hover of the primary button |
 | Secondary green | `#23784B` | `--color-accent` | Primary and outline buttons, "See all" links, the focus ring, the bar before a page section title |
 | Amber | `#F0A12E` | `--color-amber` | The dot in the logo; the dot before the counts in the side bar; the "needs action" segment of the orders ring. Never text, never a background |
 | Amber text | `#82480E` | `--color-owed-text` | Text on the light amber `#FBF0DE` (`--color-owed-bg`): the "Còn thiếu" chip and labels of figures that rest on an assumption |
@@ -35,6 +35,21 @@ The brand colours, and where the web app uses each one (tokens are in `frontend/
 | Muted text | `#5B6B61` | `--color-muted` | Labels and notes |
 | Book-error chip | `#CFD8D3` | `--color-flag-bg` | Fill of the "Sổ sai" chip, with dark text (11.5:1). Not red and not green |
 | Red | `#B42318` | `--color-danger` | Error messages only |
+
+### Dark theme
+
+The web app has a dark palette beside this one (Settings, Colour mode). The values are in `docs/design/ui-mockup.md`, "Dark theme and text size", and in `frontend/src/index.css`. The brand colours move as follows; the logo on dark is `revia-horizontal-on-dark.svg`.
+
+| Name | Light theme | Dark theme |
+|---|---|---|
+| REVIA green (`--color-brand`) | `#024A3F` | `#7FD4AD` (lifted to read on dark) |
+| Secondary green (`--color-accent`) | `#23784B` | `#4FB585` |
+| Amber | `#F0A12E` | `#F0A12E` (unchanged) |
+| Amber text | `#82480E` on `#FBF0DE` | `#F4C47C` on `#3B2A11` |
+| Page | `#EDF5E8` | `#0D1512` |
+| Text | `#14201A` | `#E7F0EA` |
+| Muted text | `#5B6B61` | `#A1B4A8` |
+| Book-error chip | `#CFD8D3` with dark text | `#3D4D46` with light text |
 
 Green is not used for a problem. A chip always carries its words.
 

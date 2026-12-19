@@ -27,7 +27,7 @@ The mockup names the money still owed to the merchant "Còn được nhận"; th
 **What was taken from the mockup.**
 
 - *Tokens.* A pale green page (`#EDF5E8`) under white cards with a 1 px border and no shadow; a deep green for the logo and the selected segment (`#024A3F`); a mid green for the primary button, links and the small bar before the title of a page-level section (`#23784B`); a light lime (`#E2EAB7`) for the active side bar item, the chosen payout day in the calendar, the selected row, the last step of the date trail and the circle behind the initials at the foot of the side bar (tabs are underlined, not filled); amber for money that is still owed to the merchant, never for money held for customers, and the amber of the logo's dot (`#F0A12E`) for the dot before the counts in the side bar and the segment of the ring that needs action. No figure is ever red: red is for error messages. A book error ("Sổ sai") is a filled grey chip with dark text (`#CFD8D3`), not red and not green. The text typeface is Inter, with tabular figures so that amounts line up; page titles, section and card titles and the large figures are set in Lexend. Both are self-hosted.
-- *Layout.* A light side bar of 256 px (a departure from the mockup's 248 px, accepted by the owner) with the REVIA logo (the ring with its amber dot and the wordmark), three quiet groups of entries with one line icon each (Money: Overview, Orders, On the way; Act: To do, Proposals and approvals; Analysis: Channel analysis), and at the bottom one block with the merchant's name, the signed-in role and an icon button to sign out, which first asks "Sign out of REVIA?" and takes the focus on "Stay"; a header with the screen title, the context line and the AI pill, and on a page that has a way back, that link first on the line under the title; on the Overview, the money still owed as a large lead card with the other three figures in a row of equal cards; two columns below from a window width of 1380 px (one column under it), with the work list and the matching table on the left and the ring and the payout calendar on the right. The case file keeps a 336 px decision rail beside its tabs.
+- *Layout.* A light side bar of 256 px (a departure from the mockup's 248 px, accepted by the owner) with the REVIA logo (the ring with its amber dot and the wordmark), three quiet groups of entries with one line icon each (Money: Overview, Orders, On the way; Act: To do, Proposals and approvals; Analysis: Channel analysis), and at the bottom one block with the merchant's name, the signed-in role, a gear button that opens Settings and an icon button to sign out, which first asks "Sign out of REVIA?" and takes the focus on "Stay"; a header with the screen title, the context line and the AI pill, and on a page that has a way back, that link first on the line under the title; on the Overview, the money still owed as a large lead card with the other three figures in a row of equal cards; two columns below from a window width of 1380 px (one column under it), with the work list and the matching table on the left and the ring and the payout calendar on the right. The case file keeps a 336 px decision rail beside its tabs.
 - *Components.* Cards with a titled bar (the green bar marks page-level sections only), one line-tab style for every set of tabs, chips in pill shape with one colour for one meaning, tables with a 36 px header and rows of at least 40 px (a row grows when a chip or a two-line ratio wraps under its figure), no button at the end of a row in the Orders list (the row opens its panel; the Proposals rows end with a review button, shortened below 1280 px with the full text as its accessible name), and a donut for the orders by status. The mockup's week strip for the payouts was replaced (see the table below).
 
 **What was replaced or left out, and why.** Every element was checked against what the API returns. An element stays where a field backs it, is replaced by the nearest real figure, or is left out.
@@ -46,6 +46,36 @@ The mockup names the money still owed to the merchant "Còn được nhận"; th
 | Status dots | Left out | A coding with no legend |
 | "Payouts due soon" week strip | Replaced by one button per expected payout date | The dates come only from the API: no week is generated |
 
+### Dark theme and text size
+
+The same tokens carry a second palette, chosen in Settings (Light, Dark, or System, which follows the device while the page is open). The dark palette is drawn for dark, not inverted: green-tinted neutrals for the surfaces, the brand green lifted so that it reads on them, amber kept for attention. Components use the tokens only, so nothing is restyled screen by screen; a test fails if a component file holds a raw colour.
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--color-page` | `#EDF5E8` | `#0D1512` | Page background |
+| `--color-sheet` | `#FFFFFF` | `#141F1A` | Cards, side bar, dialogs |
+| `--color-band` / `--color-tint` | `#F5F8EF` / `#EEF4E6` | `#192520` / `#1F2D27` | Table header band, hover |
+| `--color-rule` / `--color-rule-strong` | `#D7DFD0` / `#758A7B` | `#2B3B34` / `#6D8A7A` | Dividers; borders of controls |
+| `--color-text` / `--color-muted` | `#14201A` / `#5B6B61` | `#E7F0EA` / `#A1B4A8` | Text |
+| `--color-brand` | `#024A3F` | `#7FD4AD` | Logo-green text, selected segment |
+| `--color-accent` | `#23784B` | `#4FB585` | Primary button, links, focus ring |
+| `--color-on-brand` | `#FFFFFF` | `#06201A` | Text on the two greens above |
+| `--color-accent-soft` / `--color-accent-edge` | `#E2EAB7` / `#6F8A6D` | `#27402F` / `#5F9468` | Active side bar item, initials |
+| `--color-owed-bg` / `--color-owed-text` | `#FBF0DE` / `#82480E` | `#3B2A11` / `#F4C47C` | Owed chip, "assumed" and "reporting convention" labels |
+| `--color-wait-bg` / `--color-wait-text` | `#E7EFE3` / `#2F5A3E` | `#1F2F27` / `#A9D6B9` | Waiting chip |
+| `--color-ok-bg` / `--color-ok-text` | `#DCEFE1` / `#1D5A38` | `#173B2A` / `#93DFAE` | Matched chip |
+| `--color-held-bg` / `--color-held-text` | `#E1E9F4` / `#234469` | `#1B2B42` / `#AECBF0` | Held-for-customer chip |
+| `--color-flag-bg` | `#CFD8D3` | `#3D4D46` | Book-error chip (text stays `--color-text`) |
+| `--color-danger` / `--color-danger-bg` | `#B42318` / `#FDECEA` | `#FF9A90` / `#40201D` | Error messages |
+| `--color-g-matched` / `--color-g-way` / `--color-g-action` | `#2F8757` / `#7D9A70` / `#C9812C` | `#4FB27D` / `#6F9462` / `#E0A04A` | Segments of the ring |
+| `--color-amber` | `#F0A12E` | `#F0A12E` | Dot of the logo and of the counts |
+| `--color-scrim` | 50 % black | 66 % black | Behind a dialog or a drawer |
+| `--color-scroll-edge` | 16 % dark green | 18 % pale green | The shadow at the edge of a box that scrolls sideways (a pale edge reads on dark; black would not) |
+
+Text pairs keep at least 4.5:1 and meaningful borders and ring segments 3:1 in both themes; the test `tokenCoverage.test.ts` computes them from `index.css`. In dark the logo is the light-on-dark lockup from the brand folder. A figure that carries a dashed "assumed" or "reporting convention" label keeps it in every theme and size.
+
+The choice is stored in the browser (`revia.theme`, `revia.textSize`, beside `revia.language`) and applied by a few lines in `index.html` before the first paint, which set `data-theme` and `data-text-size` on the page, so a dark page never starts light. The browser bar colour and `color-scheme` follow. Text size scales the root size (Small 14 px, Default 16 px, Large 18 px, Extra large 20 px); text is set in `rem`, so everything follows, and at Extra large a table scrolls inside its own box rather than the page sideways. The column breakpoints of the screens are container queries in `rem` on the app frame, not window widths in px, so a larger text size reaches them at a wider window: with larger text the two-column Overview and the case file with its decision rail stack earlier instead of squeezing a table, and the panel beside a table becomes a drawer. The same holds for the script's `useBelow…` hooks, which read the root size.
+
 ## Part 2. Key screens of the working journey
 
 One section per screen. Each shows the wireframe and the screenshot, then what the screen shows, the API route it reads, the requirement it serves (the screen number of the architecture, section 8.3, and the RTM rows), and where the AI acts and where a person approves. In the wireframes, a dashed box appears only on an action or in a given state. "Table · n rows" and "Figure" stand for what the screenshot shows.
@@ -57,7 +87,7 @@ The names below are the English names in the product's navigation and headings.
 ![Wireframe: Sign in](images/wf-sign-in.svg)
 ![Screenshot: Sign in](images/shot-sign-in-en.png)
 
-- **Shows.** The chooser of demo users, grouped: the bank staff first, then one card per business under a heading with its code. Each row is one button whose text is the role in the language shown; its accessible name is "Sign in:", the role and the business code ("Sign in: Business owner, MCH-A"); when two accounts of one business share a role, the person's name is a second line on the row and ends the accessible name. A search box with a visible label, which has the focus on load, finds an account by business, role (accents ignored) or the account's name; the arrow keys walk from the box through the rows. The language switch, the AI pill and a note that the sign-in is simulated complete the page. No business name or personal name is shown before sign-in.
+- **Shows.** The chooser of demo users, grouped: the bank staff first, then one card per business under a heading with its code. Each row is one button whose text is the role in the language shown; its accessible name is "Sign in:", the role and the business code ("Sign in: Business owner, MCH-A"); when two accounts of one business share a role, the person's name is a second line on the row and ends the accessible name. A search box with a visible label, which has the focus on load, finds an account by business, role (accents ignored) or the account's name; the arrow keys walk from the box through the rows. The AI pill and a note that the sign-in is simulated complete the page, and a quiet text switch "Tiếng Việt · English" at the foot is the only language control outside Settings. No business name or personal name is shown before sign-in.
 - **API.** `GET /api/demo-users`, `POST /api/session`, `GET /api/meta` (for the pills).
 - **Serves.** Architecture 8.3 screen 1; RTM-01, RTM-61.
 - **AI and people.** No AI acts. The pill states the principle from the first screen.
@@ -195,6 +225,16 @@ The names below are the English names in the product's navigation and headings.
 - **API.** `GET /api/merchants` (for bank staff, only the consenting businesses), `GET /api/bank/merchants/{merchantId}/summary`.
 - **Serves.** Architecture 8.3 screen 10; RTM-30.
 - **AI and people.** The verdicts are the rules'. Bank staff cannot decide or approve anything for a business.
+
+### 2.15 Settings
+
+No wireframe or screenshot: Settings is a dialog over the screen the person is on.
+
+- **Shows.** The gear button beside sign-out in the side bar foot, and in the bank staff bar, opens a large centred modal dialog (about 55 × 37.5 rem, capped to the window) over the current screen. The screen behind keeps its place and its data, the address does not change, and the backdrop is dimmed. Escape, the close button at the top and a click on the backdrop close it, and the focus goes back to the gear. Under 640 px it is a full-height sheet. Inside, a column of sections on the left, as vertical tabs marked like the selected side bar entry: Appearance and Language. Each setting on the right is a row with its name, one line of help and the control; the right side scrolls inside the dialog. Colour mode is three small previews of the app (Light, Dark, and System split half and half); text size is four choices with a live sample line and a money figure; "Reset to defaults" puts colour mode and text size back and leaves the language. Language lists Tiếng Việt and English, each in its own language. There is no Save button: a change applies at once, visibly behind the dialog, a polite message names it for screen readers, and the settings stay in the browser, through sign-out.
+- **Language.** Settings is the only place to change the language once signed in; the screens have no language switch in their header. The sign-in page has no gear, so it keeps one quiet text switch at its foot.
+- **API.** None. The settings are not sent anywhere.
+- **Serves.** Reading comfort and accessibility; no requirement row.
+- **AI and people.** No AI acts.
 
 ## Part 3. The journey through the four situations
 

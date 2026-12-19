@@ -20,6 +20,8 @@ const style = {
   off: 'border-transparent font-medium text-muted hover:text-text',
 }
 
+const rowStyle = 'flex h-9 items-center whitespace-nowrap rounded-control border px-2.5 text-left text-[0.8125rem] font-medium transition-colors duration-150'
+
 /**
  * ARIA tabs with automatic activation: the arrow keys, Home and End move the selection and the focus.
  * The caller renders the panel with `id={panelId(prefix)}` and `aria-labelledby={tabId(prefix, value)}`.
@@ -30,19 +32,23 @@ export function Tabs({
   onChange,
   label,
   prefix,
+  vertical,
 }: {
   items: TabItem[]
   value: string
   onChange: (id: string) => void
   label: string
   prefix: string
+  /** A column of entries (arrow Up and Down), marked like the selected entry of the side bar. */
+  vertical?: boolean
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
 
   function move(e: KeyboardEvent, index: number) {
     const last = items.length - 1
+    const [forward, back] = vertical ? ['ArrowDown', 'ArrowUp'] : ['ArrowRight', 'ArrowLeft']
     const next =
-      e.key === 'ArrowRight' ? (index + 1) % items.length : e.key === 'ArrowLeft' ? (index - 1 + items.length) % items.length : e.key === 'Home' ? 0 : e.key === 'End' ? last : null
+      e.key === forward ? (index + 1) % items.length : e.key === back ? (index - 1 + items.length) % items.length : e.key === 'Home' ? 0 : e.key === 'End' ? last : null
     if (next === null) return
     e.preventDefault()
     const target = items[next]
@@ -52,7 +58,7 @@ export function Tabs({
   }
 
   return (
-    <div role="tablist" aria-label={label} className={style.list}>
+    <div role="tablist" aria-label={label} aria-orientation={vertical ? 'vertical' : undefined} className={vertical ? 'flex flex-col gap-0.5' : style.list}>
       {items.map((item, index) => {
         const selected = item.id === value
         return (
@@ -70,7 +76,8 @@ export function Tabs({
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => move(e, index)}
             data-label={item.label}
-            className={`${style.tab} ${selected ? style.on : style.off}`}
+            data-autofocus={vertical && selected ? '' : undefined}
+            className={vertical ? `${rowStyle} ${selected ? 'border-accent-edge bg-accent-soft font-semibold text-brand' : 'border-transparent text-text hover:bg-tint'}` : `${style.tab} ${selected ? style.on : style.off}`}
           >
             {item.label}
           </button>

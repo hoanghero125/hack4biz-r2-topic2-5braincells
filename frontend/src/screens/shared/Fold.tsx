@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function Fold({ title, count, children }: { title: string; count: string | number; children: ReactNode }) {
   return (
     <details className="mt-3 border-t border-rule pt-2">
-      <summary className="cursor-pointer rounded-control py-1 text-[13px] font-semibold">
+      <summary className="cursor-pointer rounded-control py-1 text-[0.8125rem] font-semibold">
         {title}
         <span className="font-normal text-muted">
           {' · '}

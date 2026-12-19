@@ -15,10 +15,10 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
   // Below the width the four columns need, each provider stacks into a block: the name, then each figure with its
   // own label. The explicit roles keep the table for assistive technology when the rows stop being table rows.
   const block = '@max-[38rem]:block @max-[38rem]:h-auto @max-[38rem]:border-b-0 @max-[38rem]:px-0 @max-[38rem]:py-0.5'
-  const figure = `${block} @max-[38rem]:flex @max-[38rem]:justify-between @max-[38rem]:gap-3 @max-[38rem]:before:text-[13px] @max-[38rem]:before:font-normal @max-[38rem]:before:text-muted @max-[38rem]:before:content-[attr(data-label)_/_'']`
+  const figure = `${block} @max-[38rem]:flex @max-[38rem]:justify-between @max-[38rem]:gap-3 @max-[38rem]:before:text-[0.8125rem] @max-[38rem]:before:font-normal @max-[38rem]:before:text-muted @max-[38rem]:before:content-[attr(data-label)_/_'']`
   return (
     <>
-      <p className="m-0 mb-1.5 text-[13px] text-muted">{p.owedNote}</p>
+      <p className="m-0 mb-1.5 text-[0.8125rem] text-muted">{p.owedNote}</p>
       <div className="@container">
         <TableScroll plain label={p.title}>
           <table role="table" className="w-full border-collapse text-sm @max-[38rem]:block">
@@ -90,18 +90,18 @@ export function VerdictCard({ verdict, wholeBusiness = false }: { verdict: Chann
   if (verdict.addMethod) lines.push(interpolate(a.addMethodLine, { method: pick(a.addMethods, verdict.addMethod, verdict.addMethod) }))
 
   return (
-    <article aria-labelledby={titleId} className="min-w-0 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+    <article aria-labelledby={titleId} className="min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={titleId} className="m-0 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold leading-5">
           {wholeBusiness ? a.wholeBusiness : verdict.channel}
-          {(wholeBusiness || verdict.provider) && <span className="text-[13px] font-normal text-muted">{wholeBusiness ? verdict.channel : verdict.provider}</span>}
+          {(wholeBusiness || verdict.provider) && <span className="text-[0.8125rem] font-normal text-muted">{wholeBusiness ? verdict.channel : verdict.provider}</span>}
         </h2>
         <Badge tone="neutral">{pick(a.verdicts, verdict.verdict, verdict.verdict)}</Badge>
       </div>
-      <p className="m-0 mt-1 text-[13px] text-muted">
+      <p className="m-0 mt-1 text-[0.8125rem] text-muted">
         {interpolate(a.rule, { rule: pick(a.rules, verdict.rule, a.unknownRule) })}
       </p>
-      <p className="m-0 mt-2 text-sm leading-[22px]">{reason}</p>
+      <p className="m-0 mt-2 text-sm leading-[1.375rem]">{reason}</p>
       {lines.map((line) => (
         <p key={line} className="m-0 mt-1 text-sm font-medium">
           {line}

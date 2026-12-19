@@ -17,14 +17,14 @@ const GROUPS: Group[] = ['CHANNEL', 'PROVIDER']
 function GroupToggle({ value, onChange }: { value: Group; onChange: (group: Group) => void }) {
   const { t } = useT()
   return (
-    <div role="group" aria-label={t.channels.measures.groupLabel} className="inline-flex h-8 overflow-hidden rounded-control border border-rule-strong bg-sheet">
+    <div role="group" aria-label={t.channels.measures.groupLabel} className="inline-flex h-8 rounded-control border border-rule-strong bg-sheet">
       {GROUPS.map((group) => (
         <button
           key={group}
           type="button"
           aria-pressed={value === group}
           onClick={() => onChange(group)}
-          className={`px-3 text-[13px] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-white' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
+          className={`px-3 text-[0.8125rem] first:rounded-l-[7px] last:rounded-r-[7px] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-on-brand' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
         >
           {t.channels.measures.group[group]}
         </button>
@@ -115,7 +115,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className="w-full border-collapse text-[13px] [&_td]:px-1 [&_th]:px-1 [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4.25rem] [&_th]:leading-4">
+        <table className="w-full border-collapse text-[0.8125rem] [&_td]:px-1 [&_th]:px-1 [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4.25rem] [&_th]:leading-4">
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>
@@ -138,7 +138,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 row={row}
                 sticky={sticky}
                 first={
-                  <span className="inline-flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+                  <span className="inline-flex flex-col items-start gap-0.5 @min-[40rem]:flex-row @min-[40rem]:items-center @min-[40rem]:gap-2">
                     <span className="font-semibold">
                       <Code value={row.key} />
                     </span>

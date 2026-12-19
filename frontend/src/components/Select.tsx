@@ -6,7 +6,7 @@ export function NativeSelect({ className = '', children, ...props }: SelectHTMLA
   return (
     <span className="relative inline-flex min-w-0">
       <select
-        className={`min-h-8 min-w-0 appearance-none rounded-control border border-rule-strong bg-sheet py-0 pl-2 pr-8 text-[13px] text-text ${className}`}
+        className={`min-h-8 min-w-0 appearance-none rounded-control border border-rule-strong bg-sheet py-0 pl-2 pr-8 text-[0.8125rem] text-text ${className}`}
         {...props}
       >
         {children}
@@ -49,7 +49,7 @@ export function TextField({
         id={id}
         type="text"
         autoComplete="off"
-        className={`min-h-8 min-w-0 rounded-control border border-rule-strong bg-sheet px-2 text-[13px] text-text placeholder:text-muted ${className}`}
+        className={`min-h-8 min-w-0 rounded-control border border-rule-strong bg-sheet px-2 text-[0.8125rem] text-text placeholder:text-muted ${className}`}
         {...props}
       />
     </div>

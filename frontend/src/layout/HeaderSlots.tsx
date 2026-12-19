@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 /**
  * Two places in the page header a screen can fill once its data is there: the line above the title
- * (a breadcrumb) and the title itself, which then sits on one row with the AI note and the language switch.
+ * (a breadcrumb) and the title itself, which then sits on one row with the AI note.
  */
 export interface HeaderSlots {
   crumb: HTMLElement | null
