@@ -290,3 +290,30 @@ for (const width of WIDTHS) {
     })
   }
 }
+
+// ---- A table box is a Tab stop only while it scrolls ----------------------------------------------------------
+
+test.describe('Tab stops on table boxes', () => {
+  for (const width of [390, 1280]) {
+    test(`at ${width} a box takes a Tab stop only when it overflows`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await signInMerchant(page)
+      const stops: string[] = []
+      for (const [entry, tab] of [[/^Đơn hàng/, null], [/^Phân tích kênh/, null], [/^Phân tích kênh/, dict.vi.channels.tabs.advice], [/^Đề xuất/, null], [/^Việc cần làm/, null]] as const) {
+        await followNavEntry(page, entry)
+        if (tab) await page.getByRole('tab', { name: tab }).click()
+        await page.waitForTimeout(400)
+        for (const summary of await page.locator('main details > summary').all()) await summary.click()
+        const found = await page.evaluate(() =>
+          [...document.querySelectorAll('[role="region"]')].flatMap((el) => {
+            const overflow = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1
+            const tabbable = el.getAttribute('tabindex') === '0'
+            return tabbable === overflow ? [] : [`${el.getAttribute('aria-label')}: tabbable ${tabbable}, overflows ${overflow}`]
+          }),
+        )
+        stops.push(...found)
+      }
+      expect(stops).toEqual([])
+    })
+  }
+})

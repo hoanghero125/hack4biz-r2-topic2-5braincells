@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode, Ref } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react'
 import { SortIcon } from './Icons'
 
 /**
@@ -19,13 +19,35 @@ export function TableScroll({
   /** Soft edges that show on which side more of the table lies out of view. */
   shadow?: boolean
 }) {
+  // The box is a Tab stop only while there is something to scroll to: a stop that does nothing is noise for the keyboard.
+  // Until it has been measured it stays a stop, so a table that scrolls is never unreachable.
+  const inner = useRef<HTMLDivElement | null>(null)
+  const [scrolls, setScrolls] = useState(true)
+  useLayoutEffect(() => {
+    const el = inner.current
+    if (!el) return
+    const measure = () => setScrolls(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    for (const child of el.children) observer.observe(child)
+    return () => observer.disconnect()
+  }, [])
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      inner.current = node
+      if (typeof ref === 'function') ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
   return (
-    // The scroll area takes a Tab stop so it can be scrolled with the keyboard.
     <div
-      ref={ref}
+      ref={setRef}
       role="region"
       aria-label={label}
-      tabIndex={0}
+      tabIndex={scrolls ? 0 : -1}
       className={`relative min-w-0 overflow-auto ${shadow ? 'scroll-shadow' : 'bg-sheet'} ${plain ? '' : 'min-h-0 flex-1 rounded-card border border-rule'}`}
     >
       {children}
