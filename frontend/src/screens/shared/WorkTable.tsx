@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
 import type { Finding, Proposal, RootCause } from '../../api/types'
@@ -105,14 +105,20 @@ export function WorkTable({
           {action}
         </Button>
       )
-    return { f, cause, link, money, button }
+    const target = orderId === null ? null : `${base}/orders/${encodeURIComponent(orderId)}${awaiting ? '' : '?tab=proposal'}`
+    return { f, cause, link, money, button, target }
   })
+
+  /** A click on the row, not on a link or button inside it, opens the case like the button does. */
+  const openRow = (target: string | null) => (e: MouseEvent<HTMLElement>) => {
+    if (target && !(e.target as HTMLElement).closest('a, button')) navigate(target)
+  }
 
   if (narrow) {
     return (
       <ul aria-label={w.tableLabel} className="m-0 list-none p-0">
-        {items.map(({ f, cause, link, money, button }) => (
-          <li key={f.findingId} className="flex flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
+        {items.map(({ f, cause, link, money, button, target }) => (
+          <li key={f.findingId} onClick={openRow(target)} className="flex cursor-pointer flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{link}</span>
               <KindBadge kind={f.differenceType} />
@@ -141,8 +147,8 @@ export function WorkTable({
           </tr>
         </thead>
         <tbody>
-          {items.map(({ f, cause, link, money, button }) => (
-            <tr key={f.findingId} className="hover:bg-tint">
+          {items.map(({ f, cause, link, money, button, target }) => (
+            <tr key={f.findingId} onClick={openRow(target)} className="cursor-pointer hover:bg-tint">
               <Td className="whitespace-nowrap font-semibold">{link}</Td>
               <Td className="whitespace-nowrap">
                 <KindBadge kind={f.differenceType} />
