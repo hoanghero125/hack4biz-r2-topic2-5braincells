@@ -105,6 +105,10 @@ export function installDialogPolyfill(): void {
   proto.showModal = function (this: HTMLDialogElement) {
     opener.set(this, document.activeElement)
     this.setAttribute('open', '')
+    // Escape asks a modal dialog to close.
+    this.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.close()
+    })
   }
   proto.show = proto.showModal
   proto.close = function (this: HTMLDialogElement) {
@@ -114,6 +118,12 @@ export function installDialogPolyfill(): void {
     const back = opener.get(this)
     if (back instanceof HTMLElement && back.isConnected) back.focus()
   }
+}
+
+/** Answers the sign-out question with "sign out": the dialog that opened when the sign-out button was clicked. */
+export async function confirmSignOut(user: { click: (element: Element) => Promise<void> }): Promise<void> {
+  const dialog = screen.getByRole('dialog', { name: dict.vi.shell.signOutAsk.title })
+  await user.click(within(dialog).getByRole('button', { name: dict.vi.shell.topBar.signOut }))
 }
 
 /** Strings of the page the reader can see or hear: text nodes and accessible names. */

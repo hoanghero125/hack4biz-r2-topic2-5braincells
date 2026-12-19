@@ -20,6 +20,16 @@ import { ProposalDecision } from '../shared/ProposalDecision'
 import { ProposalStateBadge } from '../shared/StateBadge'
 import { actionSentence } from '../shared/actionSentence'
 
+export const proposalsKey = (merchantId: string, everyone: boolean, state: ProposalState | null) => `proposals:${merchantId}:${everyone ? 'all' : 'mine'}:${state ?? ''}`
+
+export async function loadProposals(client: ApiClient, merchantId: string, everyone: boolean, state: ProposalState | null): Promise<Loaded> {
+  const [proposals, { orderOf, labelsOf }] = await Promise.all([
+    client.getProposals(merchantId, everyone ? { state: state ?? undefined, pageSize: 100 } : { awaitingMe: true, pageSize: 100 }),
+    readOrderCodes(client, merchantId),
+  ])
+  return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf, labelsOf }
+}
+
 interface Loaded {
   proposals: Proposal[]
   total: number
@@ -78,14 +88,8 @@ export function ProposalsScreen() {
   const asked = params.get('state')
   const state: ProposalState | null = everyone ? (Object.keys(t.caseFile.proposalStates).find((s) => s === asked) as ProposalState | undefined) ?? null : null
 
-  const load = useCallback(async (): Promise<Loaded> => {
-    const [proposals, { orderOf, labelsOf }] = await Promise.all([
-      client.getProposals(merchantId, everyone ? { state: state ?? undefined, pageSize: 100 } : { awaitingMe: true, pageSize: 100 }),
-      readOrderCodes(client, merchantId),
-    ])
-    return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf, labelsOf }
-  }, [client, merchantId, everyone, state])
-  const { state: loaded, retry } = useLoad(load)
+  const load = useCallback(() => loadProposals(client, merchantId, everyone, state), [client, merchantId, everyone, state])
+  const { state: loaded, retry } = useLoad(load, proposalsKey(merchantId, everyone, state))
 
   // After the panel closed and the list is on screen: the row's button, or the tab panel when the row is gone
   // (a decided proposal leaves the "waiting for me" list).

@@ -1,9 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { BrandMark } from '../components/BrandMark'
-import { Button } from '../components/Button'
 import { useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { useSession } from '../session'
+import { AccountBlock } from './AccountBlock'
 import { SkipLink } from './SkipLink'
 
 /** The frame of the bank user's pages: the top bar names the user, never a merchant, so nothing here needs a merchant's data. */
@@ -23,11 +23,11 @@ export function BankShell({ children }: { children: ReactNode }) {
         <span className="flex min-w-0 flex-1 basis-48 items-center">
           <BrandMark />
         </span>
-        <div className="flex min-w-0 flex-col">
-          <span className="break-words text-[13px] font-semibold leading-[18px]">{user?.displayName}</span>
-          <span className="text-xs leading-4 text-muted">{user && pick(t.common.roles, user.role, t.common.unknownRole)}</span>
-        </div>
-        <Button onClick={signOut}>{t.shell.topBar.signOut}</Button>
+        {user && (
+          <div className="w-64 max-w-full">
+            <AccountBlock name={user.displayName} role={pick(t.common.roles, user.role, t.common.unknownRole)} onSignOut={signOut} />
+          </div>
+        )}
       </header>
       {signOutError && (
         <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[13px] text-danger">

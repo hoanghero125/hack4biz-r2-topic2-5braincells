@@ -19,7 +19,7 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
   const { client, user, meta } = useSession()
   const s = t.channels.sharing
   const load = useCallback(() => client.getConsents(merchantId), [client, merchantId])
-  const { state, retry } = useLoad(load)
+  const { state, retry } = useLoad(load, `consents:${merchantId}`)
   // Consents the owner changed here, by purpose; they replace what was read.
   const [changed, setChanged] = useState<Partial<Record<ConsentPurpose, Consent>>>({})
   const [asking, setAsking] = useState<ConsentPurpose | null>(null)

@@ -9,13 +9,18 @@ export const money = (n: number): string => `${String(n).replace(/\B(?=(\d{3})+(
 export async function signInAs(page: Page, displayName: string): Promise<void> {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeVisible()
-  await page.getByRole('button', { name: `Đăng nhập với tên ${displayName}`, exact: true }).click()
+  // The list is searched by the account's name, as a person would; exactly one account may match.
+  await page.getByRole('searchbox').fill(displayName)
+  const matches = page.getByRole('main').getByRole('button', { name: /^Đăng nhập: / })
+  await expect(matches, `exactly one account matches "${displayName}"`).toHaveCount(1)
+  await matches.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Tổng quan đối soát' })).toBeVisible()
 }
 
 export async function signOut(page: Page): Promise<void> {
   await closeOpenPanel(page)
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeVisible()
 }
 

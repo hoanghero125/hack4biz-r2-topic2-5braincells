@@ -1,6 +1,8 @@
 // Sample data of the case file: the links an exception order carries, its investigation, its proposal and its history.
-// Derived from the sample findings so every figure agrees with the overview and the work list.
+// Derived from the sample findings and the sample orders, so every figure and every cited value agrees with the overview,
+// the work list and the order itself.
 import type { AuditEvent, Investigation, OrderDetail, Proposal } from '../types'
+import { fixtureOrderDetails } from './data'
 import { fixtureFindings, fixtureProposals } from './overviewData'
 
 const investigationIdOf = (findingId: string): string => findingId.replace('FND', 'INV')
@@ -32,7 +34,7 @@ export function fixtureCaseOrder(merchantId: string, order: OrderDetail): OrderD
       investigationId: investigationIdOf(finding.findingId),
       orderId: order.orderId,
       status: 'COMPLETED',
-      source: 'DETERMINISTIC',
+      source: 'LIVE',
       reused: false,
     },
     proposal: finding.proposalId ? { proposalId: finding.proposalId, state: 'PROPOSED' } : null,
@@ -42,11 +44,25 @@ export function fixtureCaseOrder(merchantId: string, order: OrderDetail): OrderD
 export function fixtureInvestigation(merchantId: string, investigationId: string): Investigation | null {
   const finding = fixtureFindings(merchantId).find((f) => investigationIdOf(f.findingId) === investigationId)
   if (!finding) return null
+  const orderId = finding.orderId ?? ''
+  const order = fixtureOrderDetails(merchantId).find((o) => o.orderId === orderId)
+  const reference = (field: string, value: string | number, valueType: string) => ({
+    reference: `${orderId}.${field}`,
+    recordId: orderId,
+    table: 'orders',
+    field,
+    value,
+    valueType,
+    labels: [],
+    isDerived: false,
+    isNamedByField: false,
+    subjectIds: [],
+  })
   return {
     investigationId,
     orderId: finding.orderId ?? '',
     status: 'COMPLETED',
-    source: 'DETERMINISTIC',
+    source: 'LIVE',
     startedAt: '2026-12-10T08:00:00+07:00',
     completedAt: '2026-12-10T08:00:01+07:00',
     steps: [],
@@ -63,21 +79,34 @@ export function fixtureInvestigation(merchantId: string, investigationId: string
           cause: finding.rootCause,
           status: 'SUPPORTED',
           statement: { vi: 'Số tiền nhận được khác số tiền theo hợp đồng.', en: 'The money received differs from the contract amount.' },
-          evidenceFor: [],
+          evidenceFor: [`${orderId}.contractual_net_vnd`, `${orderId}.order_time`],
           evidenceAgainst: [],
+        },
+        {
+          cause: finding.rootCause,
+          status: 'REJECTED',
+          statement: { vi: 'Tiền vẫn còn trong hạn chi trả của hợp đồng.', en: 'The money is still inside the payout window of the contract.' },
+          evidenceFor: [],
+          evidenceAgainst: [`${orderId}.expected_payout_date`],
         },
       ],
       conclusionUnderAllHypotheses: null,
     },
-    checkReport: [
-      { rule: 'C1', passed: true, message: null, outcome: 'PASSED' },
-      { rule: 'C2', passed: false, message: null, outcome: 'FIRED' },
-    ],
-    agreement: 'NOT_COMPARED',
-    modelServed: null,
+    checkReport: Array.from({ length: 11 }, (_, i) => ({
+      rule: `C${i + 1}`,
+      passed: i !== 3,
+      message: null,
+      outcome: i === 3 ? ('NOT_APPLICABLE' as const) : ('PASSED' as const),
+    })),
+    agreement: 'AGREE',
+    modelServed: 'sample-model',
     promptVersion: 'fixtures-0',
     usage: null,
-    references: [],
+    references: [
+      reference('contractual_net_vnd', order?.contractualNetVnd ?? 0, 'vnd'),
+      reference('order_time', order?.orderTime ?? '', 'datetime'),
+      reference('expected_payout_date', order?.expectedPayoutDate ?? '', 'date'),
+    ],
   }
 }
 

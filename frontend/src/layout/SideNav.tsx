@@ -1,13 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
-import { Button } from '../components/Button'
-import { CloseIcon } from '../components/Icons'
+import { ChannelsIcon, CloseIcon, OrdersIcon, OverviewIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
+import { useDataCache } from '../dataCache'
 import { trapTab } from '../focus'
 import { useT } from '../i18n'
 import type { Dictionary } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { warm } from '../screens/prefetch'
 import { useSession } from '../session'
+import { AccountBlock } from './AccountBlock'
 import { useNavCounts } from './NavCounts'
 
 type EntryKey = keyof Dictionary['shell']['nav']
@@ -16,30 +18,49 @@ interface Entry {
   key: EntryKey
   /** Path segment under `/merchants/:merchantId/`. */
   path: string
+  icon: ReactElement
 }
 
-/** One entry for each screen that exists. */
-const ENTRIES: Entry[] = [
-  { key: 'overview', path: 'overview' },
-  { key: 'orders', path: 'orders' },
-  { key: 'work', path: 'work' },
-  { key: 'watching', path: 'watching' },
-  { key: 'proposals', path: 'proposals' },
-  { key: 'channels', path: 'channels' },
+type GroupKey = keyof Dictionary['shell']['navGroups']
+
+/** One entry for each screen that exists, in three groups: follow the money, act on it, analyse it. */
+const GROUPS: { key: GroupKey; entries: Entry[] }[] = [
+  {
+    key: 'money',
+    entries: [
+      { key: 'overview', path: 'overview', icon: <OverviewIcon /> },
+      { key: 'orders', path: 'orders', icon: <OrdersIcon /> },
+      { key: 'watching', path: 'watching', icon: <WatchingIcon /> },
+    ],
+  },
+  {
+    key: 'act',
+    entries: [
+      { key: 'work', path: 'work', icon: <WorkIcon /> },
+      { key: 'proposals', path: 'proposals', icon: <ProposalsIcon /> },
+    ],
+  },
+  { key: 'analyse', entries: [{ key: 'channels', path: 'channels', icon: <ChannelsIcon /> }] },
 ]
 
-const rowBase = 'flex h-9 items-center justify-between gap-2 rounded-control border px-2.5 text-sm transition-colors duration-150'
-const rowIdle = 'border-transparent font-medium text-text hover:bg-tint'
-const rowActive = 'border-accent-edge bg-accent-soft font-semibold text-brand'
+/** How long a pointer rests on an entry before the page behind it is read ahead. */
+const HOVER_INTENT_MS = 100
 
-/** Two letters for the avatar: the first letters of the first two words of the trade name. */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
+const rowBase = 'flex h-9 items-center gap-2 whitespace-nowrap rounded-control border px-2 text-[13px] font-medium transition-colors duration-150'
+const rowIdle = 'border-transparent text-text hover:bg-tint'
+const rowActive = 'border-accent-edge bg-accent-soft text-brand'
+
+/** A quiet heading and the list of entries under it. */
+function NavGroup({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <div role="group" aria-labelledby={id} className="flex flex-col gap-0.5">
+      <p id={id} className="m-0 px-2 pb-1 text-xs font-semibold text-muted">
+        {title}
+      </p>
+      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">{children}</ul>
+    </div>
+  )
 }
 
 export function SideNav({
@@ -59,10 +80,19 @@ export function SideNav({
   onNavigate: () => void
 }) {
   const { t } = useT()
-  const { user, merchants, signOut } = useSession()
+  const { client, user, merchants, signOut } = useSession()
+  const cache = useDataCache()
   const drawer = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const dialog = modal && open
+  // A pointer that rests on an entry for a moment is about to open it: read what the page needs first.
+  const intent = useRef<number | undefined>(undefined)
+  const stopWanting = () => window.clearTimeout(intent.current)
+  const wantsToOpen = (read: () => void) => {
+    stopWanting()
+    intent.current = window.setTimeout(read, HOVER_INTENT_MS)
+  }
+  useEffect(() => () => window.clearTimeout(intent.current), [])
   const counts = useNavCounts()
   /** The number beside an entry, when it has one and it is not zero. */
   const count = (key: EntryKey): number | null => {
@@ -90,11 +120,11 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-[248px] border-r border-rule bg-sheet transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[256px] border-r border-rule bg-sheet transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-        <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-3 pb-4 pt-5">
+        <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-2 pb-4 pt-5">
           <div className="flex items-center justify-between gap-2 pb-3">
             <BrandMark />
             <button
@@ -108,44 +138,50 @@ export function SideNav({
               <CloseIcon />
             </button>
           </div>
-          <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-            {ENTRIES.map((entry) => (
-              <li key={entry.key}>
-                {base ? (
-                  <NavLink
-                    to={`${base}/${entry.path}`}
-                    onClick={onNavigate}
-                    className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
-                  >
-                    {t.shell.nav[entry.key]}
-                    {count(entry.key) !== null && (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-text">
-                        <span data-count-dot aria-hidden="true" className="size-1.5 rounded-full bg-amber" />
-                        {count(entry.key)}
+          <div className="flex flex-col gap-4">
+            {GROUPS.map((group) => (
+              <NavGroup key={group.key} title={t.shell.navGroups[group.key]}>
+                {group.entries.map((entry) => (
+                  <li key={entry.key}>
+                    {base ? (
+                      <NavLink
+                        to={`${base}/${entry.path}`}
+                        onClick={onNavigate}
+                        onMouseEnter={() => cache && merchantId && wantsToOpen(() => warm(client, cache, merchantId, entry.path))}
+                        onMouseLeave={stopWanting}
+                        className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
+                      >
+                        <span className="flex-none">{entry.icon}</span>
+                        <span className="min-w-0 flex-1 truncate">{t.shell.nav[entry.key]}</span>
+                        {count(entry.key) !== null && (
+                          <span
+                            data-count-badge
+                            className="flex flex-none items-center gap-1 rounded-full bg-band px-1.5 py-0.5 text-xs font-semibold tabular-nums text-text"
+                          >
+                            <span data-count-dot aria-hidden="true" className="size-1.5 rounded-full bg-amber" />
+                            {count(entry.key)}
+                          </span>
+                        )}
+                      </NavLink>
+                    ) : (
+                      <span className={`${rowBase} ${rowIdle}`}>
+                        <span className="flex-none">{entry.icon}</span>
+                        <span className="min-w-0 flex-1 truncate">{t.shell.nav[entry.key]}</span>
                       </span>
                     )}
-                  </NavLink>
-                ) : (
-                  <span className={`${rowBase} ${rowIdle}`}>{t.shell.nav[entry.key]}</span>
-                )}
-              </li>
+                  </li>
+                ))}
+              </NavGroup>
             ))}
-          </ul>
-          <div className="mt-auto flex flex-col gap-2.5 border-t border-rule px-2 pt-3.5">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
-                {initials(tradeName)}
-              </span>
-              <div className="min-w-0">
-                <p className="m-0 break-words text-[13px] font-semibold leading-[18px]">{tradeName}</p>
-                <p className="m-0 break-words text-xs leading-4 text-muted">
-                  {user?.displayName} · {user && pick(t.common.roles, user.role, t.common.unknownRole)}
-                </p>
-              </div>
-            </div>
-            <Button variant="ghost" onClick={signOut} className="justify-start">
-              {t.shell.topBar.signOut}
-            </Button>
+          </div>
+          <div className="mt-auto border-t border-rule px-2 pt-3">
+            <AccountBlock
+              name={tradeName}
+              title={user ? `${tradeName} · ${user.displayName}` : tradeName}
+              accountName={user?.displayName}
+              role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
+              onSignOut={signOut}
+            />
           </div>
         </nav>
       </div>

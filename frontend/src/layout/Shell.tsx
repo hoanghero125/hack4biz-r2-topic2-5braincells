@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Outlet, useLocation, useParams } from 'react-router-dom'
+import { useNavigationType, useParams } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
 import { Button } from '../components/Button'
 import { ErrorBoundary } from '../components/ErrorBoundary'
@@ -12,6 +12,8 @@ import { NavCountsProvider, useNavCountsState } from './NavCounts'
 import { ScreenHeader } from './PageHeader'
 import { SideNav } from './SideNav'
 import { SkipLink } from './SkipLink'
+import { useDataCache, useRefreshFailed } from '../dataCache'
+import { useTransitionedOutlet } from './useTransitionedOutlet'
 
 /** The title of the screen an address opens: the overview, the orders list, or the note that a screen is not ready. */
 function titleOf(t: Dictionary, pathname: string): string | null {
@@ -31,7 +33,12 @@ function titleOf(t: Dictionary, pathname: string): string | null {
 export function Shell() {
   const { t } = useT()
   const { merchantId } = useParams()
-  const { pathname } = useLocation()
+  const navigationType = useNavigationType()
+  const { outlet, pathname, key: pageKey } = useTransitionedOutlet()
+  const positions = useRef(new Map<string, number>())
+  const cache = useDataCache()
+  const refreshFailed = useRefreshFailed()
+  const [attempt, setAttempt] = useState(0)
   const { client, user, signOutError } = useSession()
   const counts = useNavCountsState(client, merchantId, user !== null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -42,9 +49,45 @@ export function Shell() {
   const [title, setTitle] = useState<HTMLElement | null>(null)
   const slots = useMemo(() => ({ crumb, title }), [crumb, title])
 
-  // A new screen starts with focus on its content, so keyboard and screen-reader users begin there.
+  /** The title of the page, where a keyboard or screen-reader user begins; the content area when the page has none yet. */
+  // Another page starts without the note of the last one.
   useEffect(() => {
-    main.current?.focus()
+    cache?.forgetFailures()
+  }, [cache, pathname])
+
+  function focusTitle() {
+    const title = main.current?.querySelector<HTMLElement>('h1')
+    if (title) title.focus({ preventScroll: true })
+    else main.current?.focus({ preventScroll: true })
+  }
+
+  // The note and its button go away once "try again" has worked: the focus would be lost with them, so it goes to the title.
+  const hadFailure = useRef(false)
+  useEffect(() => {
+    if (refreshFailed) hadFailure.current = true
+    else if (hadFailure.current) {
+      hadFailure.current = false
+      focusTitle()
+    }
+  }, [refreshFailed])
+
+  // A new screen starts with focus on its title, and at the top; going back to one finds it where it was left.
+  useEffect(() => {
+    focusTitle()
+    const area = main.current
+    if (!area) return
+    const wanted = navigationType === 'POP' ? (positions.current.get(pageKey) ?? 0) : 0
+    area.scrollTop = wanted
+    if (wanted === 0) return
+    // The page may not have its full height yet; wait for it for a moment.
+    let frames = 0
+    const settle = () => {
+      area.scrollTop = wanted
+      if (area.scrollTop < wanted && (frames += 1) < 60) frame = requestAnimationFrame(settle)
+    }
+    let frame = requestAnimationFrame(settle)
+    return () => cancelAnimationFrame(frame)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one run for each path that comes on show, not for a tab in the address
   }, [pathname])
 
   function closeMenu() {
@@ -55,7 +98,7 @@ export function Shell() {
   // Following a link lands on the content even when the address does not change (the page already open).
   function followLink() {
     setMenuOpen(false)
-    main.current?.focus()
+    focusTitle()
   }
 
   return (
@@ -79,15 +122,22 @@ export function Shell() {
           id="main"
           ref={main}
           tabIndex={-1}
-          className="focus-target flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-7 sm:py-4"
+          onScroll={(e) => positions.current.set(pageKey, e.currentTarget.scrollTop)}
+          className="page-area focus-target flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-7 sm:py-4"
         >
           {/* A screen that fails leaves the navigation working; moving to another address resets it. */}
           {/* The header stays in place while the session loads and while a screen changes, so the language switch is one control. */}
           <ScreenHeader title={titleOf(t, pathname)} crumbRef={setCrumb} titleRef={setTitle} />
+          {refreshFailed && (
+            <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[13px] text-muted">
+              <span>{t.shell.refreshFailed.message}</span>
+              <Button onClick={() => setAttempt((n) => n + 1)}>{t.shell.refreshFailed.retry}</Button>
+            </p>
+          )}
           <HeaderSlotsProvider value={slots}>
-            <ErrorBoundary key={pathname}>
+            <ErrorBoundary key={`${pathname}#${attempt}`}>
               {user ? (
-                <Outlet />
+                outlet
               ) : (
                 <p role="status" className="text-muted">
                   {t.shell.loadingSession}
