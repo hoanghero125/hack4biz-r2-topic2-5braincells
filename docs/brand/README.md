@@ -25,7 +25,7 @@ The brand colours, and where the web app uses each one (tokens are in `frontend/
 
 | Name | Hex | Token | Use in the web app |
 |---|---|---|---|
-| REVIA green | `#024A3F` | `--color-brand` | The logo; order links; text of the selected side bar item; the selected segment of the language switch; hover of the primary button |
+| REVIA green | `#024A3F` | `--color-brand` | The logo; order links; text of the selected side bar item; hover of the primary button |
 | Secondary green | `#23784B` | `--color-accent` | Primary and outline buttons, "See all" links, the focus ring, the bar before a page section title |
 | Amber | `#F0A12E` | `--color-amber` | The dot in the logo; the dot before the counts in the side bar; the "needs action" segment of the orders ring. Never text, never a background |
 | Amber text | `#82480E` | `--color-owed-text` | Text on the light amber `#FBF0DE` (`--color-owed-bg`): the "Còn thiếu" chip and labels of figures that rest on an assumption |
