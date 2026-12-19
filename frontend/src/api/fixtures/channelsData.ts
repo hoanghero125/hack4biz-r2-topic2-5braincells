@@ -55,6 +55,10 @@ function verdicts(): ChannelVerdict[] {
       evidence,
       vpbank: vpbankBlock,
       vpbankBlocks: [vpbankBlock],
+      providers: [
+        { provider: 'PAYGATE_ONE', method: null, measures: null, providerSettledOrders: 18, providerLowVolume: false, attributableExceptions: 2, attributableOwedVnd: 369_000, counterpartyRisk: false, ordersPerPayout: null },
+        { provider: 'WALLET_TWO', method: null, measures: null, providerSettledOrders: 7, providerLowVolume: true, attributableExceptions: 0, attributableOwedVnd: 0, counterpartyRisk: true, ordersPerPayout: null },
+      ],
     },
     {
       ...base,

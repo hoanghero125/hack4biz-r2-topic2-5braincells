@@ -106,3 +106,62 @@ for (const width of WIDTHS.filter((w) => w >= 768)) {
     })
   }
 }
+
+// ---- Advice: figures behind a verdict, providers and the VPBank comparison -------------------------------
+
+for (const width of WIDTHS) {
+  for (const lang of LANGS) {
+    test.describe(`Advice figures at ${width} ${lang}`, () => {
+      test.use({ viewport: { width, height: 800 } })
+
+      test('every value is whole, with its chips, and the page does not scroll sideways', async ({ page }) => {
+        await signInMerchant(page)
+        await followNavEntry(page, /^Phân tích kênh/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        await page.getByRole('tab', { name: dict[lang].channels.tabs.advice }).click()
+        const summaries = page.locator('main details > summary')
+        await expect(summaries.first()).toBeVisible()
+        for (const summary of await summaries.all()) await summary.click()
+        expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+        const problems = await page.evaluate(() => {
+          const out: string[] = []
+          for (const table of document.querySelectorAll('main details table')) {
+            const box = table.closest('[role="region"]')!
+            if (box.scrollWidth > box.clientWidth + 1) out.push(`a figure table scrolls sideways: ${box.scrollWidth} > ${box.clientWidth}`)
+            for (const cell of table.querySelectorAll('td')) {
+              const r = cell.getBoundingClientRect()
+              if (r.width === 0) continue
+              const b = box.getBoundingClientRect()
+              if (r.right > b.right + 1 || r.left < b.left - 1) out.push(`cut cell: ${cell.textContent}`)
+              for (const inner of cell.querySelectorAll('*')) {
+                const ib = inner.getBoundingClientRect()
+                if (ib.width > 0 && (ib.right > r.right + 1 || ib.right > b.right + 1)) out.push(`cut: ${inner.textContent}`)
+              }
+            }
+          }
+          return out
+        })
+        expect(problems).toEqual([])
+      })
+    })
+  }
+}
+
+test.describe('Advice figures keep their meaning for a screen reader when they stack', () => {
+  test.use({ viewport: { width: 390, height: 800 } })
+  test('the accessibility tree still holds a table with rows and cells', async ({ page }) => {
+    await signInMerchant(page)
+    await followNavEntry(page, /^Phân tích kênh/)
+    await page.getByRole('tab', { name: dict.vi.channels.tabs.advice }).click()
+    const summaries = page.locator('main details > summary')
+    await expect(summaries.first()).toBeVisible()
+    for (const summary of await summaries.all()) await summary.click()
+    const cdp = await page.context().newCDPSession(page)
+    const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; ignored?: boolean }[] }
+    const count = (role: string) => nodes.filter((n) => !n.ignored && n.role?.value === role).length
+    expect(count('table')).toBeGreaterThan(0)
+    expect(count('row')).toBeGreaterThan(1)
+    expect(count('cell')).toBeGreaterThan(2)
+    expect(count('columnheader')).toBeGreaterThan(0)
+  })
+})

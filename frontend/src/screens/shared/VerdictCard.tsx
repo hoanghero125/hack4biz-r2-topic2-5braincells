@@ -12,49 +12,59 @@ import { VpbankSection } from './VpbankSection'
 function Providers({ providers }: { providers: ProviderFacts[] }) {
   const { t } = useT()
   const p = t.channels.advice.providers
+  // Below the width the four columns need, each provider stacks into a block: the name, then each figure with its
+  // own label. The explicit roles keep the table for assistive technology when the rows stop being table rows.
+  const block = '@max-[38rem]:block @max-[38rem]:h-auto @max-[38rem]:border-b-0 @max-[38rem]:px-0 @max-[38rem]:py-0.5'
+  const figure = `${block} @max-[38rem]:flex @max-[38rem]:justify-between @max-[38rem]:gap-3 @max-[38rem]:before:text-[13px] @max-[38rem]:before:font-normal @max-[38rem]:before:text-muted @max-[38rem]:before:content-[attr(data-label)]`
   return (
     <>
       <p className="m-0 mb-1.5 text-[13px] text-muted">{p.owedNote}</p>
-      <TableScroll plain label={p.title}>
-        <table className="w-full min-w-[420px] border-collapse text-sm">
-          <thead>
-            <tr>
-              <Th>{p.columns.provider}</Th>
-              <Th align="right">{p.columns.settled}</Th>
-              <Th align="right">{p.columns.exceptions}</Th>
-              <Th align="right">{p.columns.owed}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {providers.map((provider) => (
-              <tr key={provider.provider}>
-                <Td className="whitespace-nowrap">
-                  <span className="font-semibold">{provider.provider}</span>
-                  {provider.providerLowVolume && (
-                    <span className="ml-2">
-                      <Badge tone="neutral" title={t.channels.measures.lowVolumeHint}>
-                        {t.channels.measures.lowVolume}
-                      </Badge>
-                    </span>
-                  )}
-                  {provider.counterpartyRisk && (
-                    <span className="ml-2">
-                      <Badge tone="neutral" title={p.counterpartyRiskHint}>
-                        {p.counterpartyRisk}
-                      </Badge>
-                    </span>
-                  )}
-                </Td>
-                <Td num>{provider.providerSettledOrders}</Td>
-                <Td num>{provider.attributableExceptions}</Td>
-                <Td num className="whitespace-nowrap">
-                  <Money vnd={provider.attributableOwedVnd} />
-                </Td>
+      <div className="@container">
+        <TableScroll plain label={p.title}>
+          <table role="table" className="w-full border-collapse text-sm @max-[38rem]:block">
+            <thead role="rowgroup" className="@max-[38rem]:sr-only">
+              <tr role="row">
+                <Th>{p.columns.provider}</Th>
+                <Th align="right">{p.columns.settled}</Th>
+                <Th align="right">{p.columns.exceptions}</Th>
+                <Th align="right">{p.columns.owed}</Th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
+            </thead>
+            <tbody role="rowgroup" className="@max-[38rem]:block">
+              {providers.map((provider) => (
+                <tr key={provider.provider} role="row" className="@max-[38rem]:block @max-[38rem]:border-b @max-[38rem]:border-rule @max-[38rem]:py-2 @max-[38rem]:last:border-b-0">
+                  <Td role="cell" className={`whitespace-nowrap ${block} @max-[38rem]:first:pl-0 @max-[38rem]:whitespace-normal`}>
+                    <span className="font-semibold">{provider.provider}</span>
+                    {provider.providerLowVolume && (
+                      <span className="ml-2">
+                        <Badge tone="neutral" title={t.channels.measures.lowVolumeHint}>
+                          {t.channels.measures.lowVolume}
+                        </Badge>
+                      </span>
+                    )}
+                    {provider.counterpartyRisk && (
+                      <span className="ml-2">
+                        <Badge tone="neutral" title={p.counterpartyRiskHint}>
+                          {p.counterpartyRisk}
+                        </Badge>
+                      </span>
+                    )}
+                  </Td>
+                  <Td role="cell" num data-label={p.columns.settled} className={figure}>
+                    {provider.providerSettledOrders}
+                  </Td>
+                  <Td role="cell" num data-label={p.columns.exceptions} className={figure}>
+                    {provider.attributableExceptions}
+                  </Td>
+                  <Td role="cell" num data-label={p.columns.owed} className={`whitespace-nowrap ${figure} @max-[38rem]:last:pr-0`}>
+                    <Money vnd={provider.attributableOwedVnd} />
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
+      </div>
     </>
   )
 }

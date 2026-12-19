@@ -77,47 +77,52 @@ function Source({ figure }: { figure: Figure }) {
 export function FigureTable({ figures, label }: { figures: Figure[]; label: string }) {
   const { t, lang } = useT()
   const e = t.channels.advice.evidenceHead
+  // Below the width the three columns need, each figure stacks into a block of its own (caption, value with its
+  // chips, source) so a value is never cut. The explicit roles keep the table for assistive technology when
+  // the rows stop being table rows on the screen.
   return (
-    <TableScroll plain label={label}>
-      <table aria-label={label} className="w-full border-collapse text-sm">
-        <thead>
-          <tr>
-            <Th>{e.figure}</Th>
-            <Th align="right">{e.value}</Th>
-            <Th>{e.source}</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {figures.map((figure, index) => {
-            const value = valueText(figure, lang, t.channels.figure)
-            return (
-              <tr key={`${figure.code ?? figure.label}-${figure.termId ?? index}`}>
-                <Td className="min-w-[9rem] py-2">
-                  <span>{figure.caption?.[lang] ?? figure.label}</span>
-                  {/* The API gives the product name in English only. */}
-                  {figure.productText && (
-                    <span lang="en" className="block text-[13px] text-muted">
-                      {figure.productText}
+    <div className="@container">
+      <TableScroll plain label={label}>
+        <table role="table" aria-label={label} className="w-full border-collapse text-sm @max-[36rem]:block">
+          <thead role="rowgroup" className="@max-[36rem]:sr-only">
+            <tr role="row">
+              <Th>{e.figure}</Th>
+              <Th align="right">{e.value}</Th>
+              <Th>{e.source}</Th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" className="@max-[36rem]:block">
+            {figures.map((figure, index) => {
+              const value = valueText(figure, lang, t.channels.figure)
+              return (
+                <tr key={`${figure.code ?? figure.label}-${figure.termId ?? index}`} role="row" className="@max-[36rem]:block @max-[36rem]:border-b @max-[36rem]:border-rule @max-[36rem]:py-2 @max-[36rem]:last:border-b-0">
+                  <Td role="cell" className="min-w-[9rem] py-2 @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:first:pl-0">
+                    <span>{figure.caption?.[lang] ?? figure.label}</span>
+                    {/* The API gives the product name in English only. */}
+                    {figure.productText && (
+                      <span lang="en" className="block text-[13px] text-muted">
+                        {figure.productText}
+                      </span>
+                    )}
+                  </Td>
+                  <Td role="cell" className="py-2 text-right @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:text-left">
+                    <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1 @max-[36rem]:justify-start">
+                      <span className="tnum whitespace-nowrap font-medium">{value ?? t.common.emptyValue}</span>
+                      {value !== null && figure.excludesVat && <Badge tone="neutral">{t.channels.figure.excludesVat}</Badge>}
+                      {value !== null && [...new Set(figure.labels)].map((l) => <LabelChip key={l} label={l} />)}
                     </span>
-                  )}
-                </Td>
-                <Td className="py-2 text-right">
-                  <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-                    <span className="tnum whitespace-nowrap font-medium">{value ?? t.common.emptyValue}</span>
-                    {value !== null && figure.excludesVat && <Badge tone="neutral">{t.channels.figure.excludesVat}</Badge>}
-                    {value !== null && [...new Set(figure.labels)].map((l) => <LabelChip key={l} label={l} />)}
-                  </span>
-                </Td>
-                <Td className="py-2 text-[13px] text-muted">
-                  {/* A space of its own keeps the source from running into the value when the row is read as one string. */}
-                  {' '}
-                  {value !== null && <Source figure={figure} />}
-                </Td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </TableScroll>
+                  </Td>
+                  <Td role="cell" className="py-2 text-[13px] text-muted @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:last:pr-0">
+                    {/* A space of its own keeps the source from running into the value when the row is read as one string. */}
+                    {' '}
+                    {value !== null && <Source figure={figure} />}
+                  </Td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </TableScroll>
+    </div>
   )
 }
