@@ -35,7 +35,7 @@ function OverviewView({ merchantId }: { merchantId: string }) {
           <OrdersByState
             overview={state}
             retry={retry}
-            links={{ needsAction: `/merchants/${encodeURIComponent(merchantId)}/work`, onTheWay: `/merchants/${encodeURIComponent(merchantId)}/watching` }}
+            seeOnTheWay={`/merchants/${encodeURIComponent(merchantId)}/watching`}
           />
           <PayoutDays client={client} merchantId={merchantId} cutoffDate={meta?.cutoffDate} />
         </div>

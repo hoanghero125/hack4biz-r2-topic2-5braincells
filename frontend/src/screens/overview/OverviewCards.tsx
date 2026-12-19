@@ -10,17 +10,6 @@ import type { Loaded } from '../shared/useLoad'
 
 type Key = 'earned' | 'received' | 'owed' | 'held'
 
-/** A figure that opens the list it counts; a figure with no such list stays plain. */
-function Figure({ vnd, to }: { vnd: number; to?: string }) {
-  const money = <Money vnd={vnd} />
-  if (!to) return money
-  return (
-    <Link to={to} className="rounded-control hover:underline">
-      {money}
-    </Link>
-  )
-}
-
 /** What the money still owed is made of: the part the contract settles, then each part that rests on something else, with its label. */
 function Composition({ parts }: { parts: ExposureBreakdown }) {
   const { t } = useT()
@@ -57,7 +46,6 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
   const { t } = useT()
   const cards = t.overview.cards
   const base = `/merchants/${encodeURIComponent(merchantId)}`
-  const links: Partial<Record<Key, string>> = { owed: `${base}/work?kind=LOSS`, held: `${base}/work?kind=EXCESS` }
 
   const failed = (
     <span className="block text-sm font-normal text-danger">
@@ -70,7 +58,7 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
     if (overview.status === 'error') return failed
     const data = overview.data
     const vnd = key === 'earned' ? data.earnedVnd : key === 'received' ? data.receivedVnd : key === 'owed' ? data.owed.totalVnd : data.held.totalVnd
-    return <Figure vnd={vnd} to={links[key]} />
+    return <Money vnd={vnd} />
   }
   const sub = (key: Key): ReactNode => {
     if (overview.status === 'error') return <Button onClick={retry}>{t.common.retry}</Button>
@@ -91,6 +79,7 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
   }
 
   const owedParts = overview.status === 'ready' ? overview.data.owed : null
+  const showParts = owedParts !== null && labelledParts(owedParts).length > 0
   return (
     <section aria-label={t.overview.cardsLabel} className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3 xl:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]">
       {overview.status === 'loading' && (
@@ -104,8 +93,13 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
           <div>
             <div className="font-display text-[34px] font-semibold leading-10">{value('owed')}</div>
             <div className="mt-1 text-[13px] leading-[18px] text-muted">{sub('owed')}</div>
+            {overview.status === 'ready' && (
+              <Link to={`${base}/work`} className="mt-2 inline-block text-[13px] font-medium text-brand underline">
+                {cards.seeOpen}
+              </Link>
+            )}
           </div>
-          {owedParts && owedParts.totalVnd > 0 && <Composition parts={owedParts} />}
+          {showParts && <Composition parts={owedParts} />}
         </div>
       </article>
       {(['earned', 'received', 'held'] as const).map((key) => (

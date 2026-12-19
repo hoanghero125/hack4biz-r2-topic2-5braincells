@@ -16,7 +16,7 @@ import {
   type Overview,
   type World,
 } from './test/contractApi'
-import { VI, cardOf, money, textOf } from './test/ui'
+import { VI, cardOf, main, money, textOf } from './test/ui'
 import { FIRST_RENDER_MS } from './harness'
 
 const BASE = `/merchants/${MERCHANT_A}`
@@ -86,36 +86,46 @@ function overviewWorld(options: { overview?: Overview; findings?: ReturnType<typ
   world.measures[MERCHANT_A] = { CHANNEL: channels(), PROVIDER: [] }
   return world
 }
-describe('Part 3 B: the Overview', () => {
-  it('the money still owed leads: its figure links to the losses in the work list, and what it is made of sits beside it', async () => {
+describe('the Overview', () => {
+  it('the money still owed leads, with what it is made of beside it and a plain link to the open items', async () => {
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld() })
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
     const owed = await waitFor(() => cardOf('Còn thiếu'))
-    const link = within(owed).getByRole('link', { name: money(2_222_221) })
-    expect(link.getAttribute('href')).toBe(`${BASE}/work?kind=LOSS`)
     const made = textOf(owed)
     expect(made).toContain('Theo hợp đồng')
     expect(made).toContain(money(1_922_221))
     expect(made).toContain(money(300_000))
     expect(made).toContain('tạm tính')
+    const link = within(owed).getByRole('link', { name: 'Xem việc đang mở' })
+    expect(link.getAttribute('href')).toBe(`${BASE}/work`)
   })
 
-  it('the held-for-customers figure links to the customers\' money in the work list; the due and received figures are plain', async () => {
-    await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld() })
+  it('shows the breakdown only when some part of the owed money has a label', async () => {
+    const plain = overviewData({ owed: breakdown(2_222_221, {}) })
+    await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld({ overview: plain }) })
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
-    const held = await waitFor(() => cardOf('Đang giữ hộ khách'))
-    expect(within(held).getByRole('link', { name: money(456_789) }).getAttribute('href')).toBe(`${BASE}/work?kind=EXCESS`)
-    expect(within(await waitFor(() => cardOf('Phải nhận theo hợp đồng'))).queryByRole('link')).toBeNull()
-    expect(within(await waitFor(() => cardOf('Đã nhận'))).queryByRole('link')).toBeNull()
+    const owed = await waitFor(() => cardOf('Còn thiếu'))
+    await waitFor(() => expect(textOf(owed)).toContain(money(2_222_221)))
+    expect(textOf(owed)).not.toContain('Gồm')
   })
 
-  it('the order piles that have a list lead to it: needs action to the work list, on the way to the waiting list; matched has none', async () => {
+  it('no figure that shows a money total is a link: the scopes of a figure and of a list differ, so navigation is worded as navigation', async () => {
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld() })
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
-    const needs = await screen.findByRole('link', { name: /Cần xử lý.*9 đơn/ })
-    expect(needs.getAttribute('href')).toBe(`${BASE}/work`)
-    expect(screen.getByRole('link', { name: /Đang trên đường về.*7 đơn/ }).getAttribute('href')).toBe(`${BASE}/watching`)
-    expect(screen.queryByRole('link', { name: /Đã về và khớp.*41 đơn/ })).toBeNull()
+    await waitFor(() => cardOf('Còn thiếu'))
+    await screen.findAllByRole('row')
+    const showsMoney = [...main().querySelectorAll('*')].filter((el) => /\d\.\d{3}\s*₫|\d+\s*₫/.test(textOf(el)) && ![...el.children].some((c) => /₫/.test(textOf(c))))
+    expect(showsMoney.length).toBeGreaterThan(4)
+    for (const el of showsMoney) expect(el.closest('a'), textOf(el)).toBeNull()
+  })
+
+  it('beside the order piles one navigation link leads to the money on the way; no pile row is a link', async () => {
+    await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld() })
+    await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
+    const card = await waitFor(() => cardOf('Đơn theo tình trạng'))
+    const link = await within(card).findByRole('link', { name: 'Xem tiền đang về' })
+    expect(link.getAttribute('href')).toBe(`${BASE}/watching`)
+    expect(within(card).getAllByRole('link')).toHaveLength(1)
   })
 
   it('a row of the work list opens its case from anywhere on the row', async () => {

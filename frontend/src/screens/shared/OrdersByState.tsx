@@ -58,13 +58,13 @@ export function OrdersByState({
   overview,
   retry,
   needsActionNote,
-  links = {},
+  seeOnTheWay,
 }: {
   overview: Loaded<MerchantOverview>
   retry: () => void
   needsActionNote?: string
-  /** Where a pile's list is, for the piles that have one. */
-  links?: Partial<Record<'matched' | 'onTheWay' | 'needsAction' | 'notAssessed', string>>
+  /** Where the money on the way is listed; a plain link under the piles, worded as navigation. */
+  seeOnTheWay?: string
 }) {
   const { t } = useT()
   const s = t.overview.state
@@ -111,21 +111,18 @@ export function OrdersByState({
                 </div>
               </>
             )
-            const to = links[e.key]
-            const row = 'grid grid-cols-[12px_minmax(0,1fr)] gap-x-2'
             return (
-              <li key={e.key}>
-                {to ? (
-                  <Link to={to} className={`${row} -mx-1.5 rounded-control px-1.5 py-0.5 hover:bg-tint`}>
-                    {inner}
-                  </Link>
-                ) : (
-                  <div className={row}>{inner}</div>
-                )}
+              <li key={e.key} className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-2">
+                {inner}
               </li>
             )
           })}
         </ul>
+        {seeOnTheWay && (
+          <Link to={seeOnTheWay} className="basis-full text-[13px] font-medium text-brand underline">
+            {s.seeOnTheWay}
+          </Link>
+        )}
       </div>
     )
   }
