@@ -24,7 +24,8 @@ export function Dialog({
     const el = ref.current
     if (!open || !el) return
     if (!el.open) el.showModal()
-    el.querySelector<HTMLElement>('textarea, input, select')?.focus()
+    // A dialog that must not be answered by a stray Enter marks the button to start on.
+    el.querySelector<HTMLElement>('[data-autofocus], textarea, input, select')?.focus()
   }, [open])
 
   if (!open) return null

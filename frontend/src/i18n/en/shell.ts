@@ -18,6 +18,11 @@ export const shell: typeof vi = {
     act: 'Act',
     analyse: 'Analysis',
   },
+  signOutAsk: {
+    title: 'Sign out of REVIA?',
+    confirm: 'Sign out',
+    stay: 'Stay',
+  },
   topBar: {
     signOut: 'Sign out',
     signOutFailed: 'Could not sign out.',

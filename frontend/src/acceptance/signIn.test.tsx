@@ -1,8 +1,10 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { fixtureUsers } from '../api/fixtures/data'
 import { ACCOUNTANT, FIRST_RENDER_MS, M1, ORDERS_PATH, dict, interpolate, merchantName, setup, user } from './harness'
-import { VI } from './test/ui'
+import { VI, confirmSignOut, installDialogPolyfill } from './test/ui'
+
+beforeAll(installDialogPolyfill)
 
 const t = dict.vi
 const OVERVIEW_PATH = `/merchants/${M1}/overview`
@@ -71,6 +73,7 @@ describe('AC-3 sign-in', () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await screen.findByRole('table')
     await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await confirmSignOut(h.user)
     await waitFor(() => expect(h.callsTo('DELETE', '/api/session')).toHaveLength(1))
     await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
     expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
@@ -80,6 +83,7 @@ describe('AC-3 sign-in', () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await screen.findByRole('table')
     await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await confirmSignOut(h.user)
     await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     await h.go(ORDERS_PATH)

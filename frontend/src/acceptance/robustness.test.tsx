@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { FIXTURE_IDS, fixtureOrderDetails } from '../api/fixtures/data'
 import { createFixtureFetch } from '../api/fixtures/fetch'
 import {
@@ -16,6 +16,9 @@ import {
   setup,
   type Call,
 } from './harness'
+import { confirmSignOut, installDialogPolyfill } from './test/ui'
+
+beforeAll(installDialogPolyfill)
 
 const t = dict.vi
 const LIST = new RegExp(`^/api/merchants/${M1}/orders$`)
@@ -104,6 +107,7 @@ describe('AC-3 session lost or sign-out failing', () => {
     })
     await ordersTable()
     await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await confirmSignOut(h.user)
     await waitFor(() => expect(h.callsTo('DELETE', '/api/session')).toHaveLength(1))
     expect(await screen.findByText(t.common.errors.INTERNAL, { exact: false })).toBeInTheDocument()
     expect(h.pathname()).toBe(ORDERS_PATH)

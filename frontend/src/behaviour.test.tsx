@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { FIXTURE_IDS } from './api/fixtures/data'
 import { createFixtureFetch } from './api/fixtures/fetch'
 import {
@@ -19,6 +19,9 @@ import {
   user,
   vnd,
 } from './acceptance/harness'
+import { confirmSignOut, installDialogPolyfill } from './acceptance/test/ui'
+
+beforeAll(installDialogPolyfill)
 
 const t = dict.vi
 
@@ -79,6 +82,7 @@ describe('a screen that fails to render', () => {
       const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT, intercept: breakList })
       expect(await screen.findByText(t.common.errors.INTERNAL)).toBeInTheDocument()
       await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+      await confirmSignOut(h.user)
       expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
       expect(h.pathname()).toBe('/sign-in')
     } finally {
@@ -179,6 +183,7 @@ describe('focus', () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
     await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+    await confirmSignOut(h.user)
     await screen.findByRole('heading', { name: t.signIn.title })
     // The search box takes the focus once the list of accounts is there; wait for it.
     const search = await screen.findByRole('searchbox')

@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '../components/Button'
+import { Dialog } from '../components/Dialog'
 import { SignOutIcon } from '../components/Icons'
 import { useT } from '../i18n'
 
@@ -17,6 +20,20 @@ function initials(name: string): string {
  */
 export function AccountBlock({ name, title, role, onSignOut }: { name: string; title?: string; role: string; onSignOut: () => void }) {
   const { t } = useT()
+  const [asking, setAsking] = useState(false)
+  const opener = useRef<HTMLButtonElement>(null)
+  /** Closes the question and gives the focus back to the button that asked it. */
+  const refocus = useRef(false)
+  const stay = () => {
+    refocus.current = true
+    setAsking(false)
+  }
+  // The page behind an open modal dialog cannot take focus, so the button gets it once the dialog is gone.
+  useEffect(() => {
+    if (asking || !refocus.current) return
+    refocus.current = false
+    opener.current?.focus()
+  }, [asking])
   return (
     <div data-nav-foot title={title} className="flex items-center gap-2.5">
       <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
@@ -30,13 +47,35 @@ export function AccountBlock({ name, title, role, onSignOut }: { name: string; t
       </div>
       <button
         type="button"
-        onClick={onSignOut}
+        ref={opener}
+        onClick={() => setAsking(true)}
         aria-label={t.shell.topBar.signOut}
         title={t.shell.topBar.signOut}
         className="inline-flex size-8 flex-none items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-tint hover:text-text"
       >
         <SignOutIcon />
       </button>
+      <Dialog
+        title={t.shell.signOutAsk.title}
+        open={asking}
+        onClose={stay}
+        actions={
+          <>
+            <Button data-autofocus onClick={stay}>
+              {t.shell.signOutAsk.stay}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setAsking(false)
+                onSignOut()
+              }}
+            >
+              {t.shell.signOutAsk.confirm}
+            </Button>
+          </>
+        }
+      />
     </div>
   )
 }

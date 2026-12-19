@@ -116,6 +116,12 @@ export function installDialogPolyfill(): void {
   }
 }
 
+/** Answers the sign-out question with "sign out": the dialog that opened when the sign-out button was clicked. */
+export async function confirmSignOut(user: { click: (element: Element) => Promise<void> }): Promise<void> {
+  const dialog = screen.getByRole('dialog', { name: dict.vi.shell.signOutAsk.title })
+  await user.click(within(dialog).getByRole('button', { name: dict.vi.shell.topBar.signOut }))
+}
+
 /** Strings of the page the reader can see or hear: text nodes and accessible names. */
 export function everyString(root: ParentNode = document.body): string[] {
   const out: string[] = []

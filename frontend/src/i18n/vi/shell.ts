@@ -16,6 +16,11 @@ export const shell = {
     act: 'Xử lý',
     analyse: 'Phân tích',
   },
+  signOutAsk: {
+    title: 'Đăng xuất khỏi REVIA?',
+    confirm: 'Đăng xuất',
+    stay: 'Ở lại',
+  },
   topBar: {
     signOut: 'Đăng xuất',
     signOutFailed: 'Chưa đăng xuất được.',
