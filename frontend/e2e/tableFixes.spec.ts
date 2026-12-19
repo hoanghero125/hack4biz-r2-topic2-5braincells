@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LANGS, dict, followNavEntry, signInMerchant, switchLanguage } from './helpers'
+import { FIXTURE_IDS, fixtureUsers } from '../src/api/fixtures/data'
+import { LANGS, dict, fill, followNavEntry, signInMerchant, switchLanguage } from './helpers'
 
 // Each table that was reworked, at the widths a reader meets it: the page never scrolls sideways, nothing is cut,
 // the identifying column is in view, money is whole and a label stays with its figure.
@@ -208,4 +209,36 @@ for (const lang of LANGS) {
       await expect(page.getByRole('dialog')).toBeVisible()
     })
   })
+}
+
+// ---- Sharing with the bank: one card per purpose ---------------------------------------------------------
+
+for (const width of WIDTHS) {
+  for (const lang of LANGS) {
+    test.describe(`Sharing at ${width} ${lang}`, () => {
+      test.use({ viewport: { width, height: 800 } })
+
+      test('every purpose shows its status and its button in view, and the page does not scroll sideways', async ({ page }) => {
+        await page.goto('/')
+        const owner = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.ownerUserId)!
+        await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: owner.displayName }) }).click()
+        await followNavEntry(page, /^Phân tích kênh/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        const s = dict[lang].channels.sharing
+        await page.getByRole('tab', { name: dict[lang].channels.tabs.sharing }).click()
+        const list = page.getByRole('list', { name: s.tableLabel })
+        await expect(list.getByRole('listitem')).toHaveCount(2)
+        expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+        for (const card of await list.getByRole('listitem').all()) {
+          await card.scrollIntoViewIfNeeded()
+          const box = (await card.boundingBox())!
+          for (const part of [card.locator('[data-tone]'), card.getByRole('button')]) {
+            const b = (await part.boundingBox())!
+            expect(b.x).toBeGreaterThanOrEqual(box.x - 1)
+            expect(b.x + b.width).toBeLessThanOrEqual(Math.min(box.x + box.width, width) + 1)
+          }
+        }
+      })
+    })
+  }
 }
