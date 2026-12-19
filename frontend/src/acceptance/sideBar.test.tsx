@@ -1,4 +1,4 @@
-// Part 3, screen D: the side bar is grouped, each entry has an icon, the foot is one compact block.
+// The side bar is grouped, each entry has an icon, the foot is one compact block.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BANK, MERCHANT_A, OWNER, TRADE_NAME_A, dict, openApp, signInViaChooser } from './test/contractApi'
@@ -14,7 +14,7 @@ async function ready(language: 'vi' | 'en' = 'vi') {
   return app
 }
 
-describe('Part 3 D: the merchant side bar', () => {
+describe('the merchant side bar', () => {
   it('has three quiet groups, each named, holding the entries in the order money, act, analyse', async () => {
     await ready()
     const nav = within(navigation())
@@ -55,8 +55,9 @@ describe('Part 3 D: the merchant side bar', () => {
     expect(name).toHaveAttribute('title', TRADE_NAME_A)
     expect(name.className).toContain('truncate')
     expect(within(foot).getByText(t.common.roles.MERCHANT_OWNER)).toBeInTheDocument()
-    // The account name comes from the API in one language only, so it never sits beside the role text.
-    expect(foot.textContent).not.toContain('Test Owner One')
+    // The account name comes from the API in one language only, so it is not shown beside the role; it stays on the page for assistive technology.
+    const hidden = foot.querySelector('.sr-only')
+    expect(hidden?.textContent).toBe('Test Owner One')
     const out = within(foot).getByRole('button', { name: t.shell.topBar.signOut })
     expect(out).toHaveAttribute('title', t.shell.topBar.signOut)
   })
@@ -79,7 +80,7 @@ describe('Part 3 D: the merchant side bar', () => {
   })
 })
 
-describe('Part 3 D: the bank staff shell', () => {
+describe('the bank staff shell', () => {
   it('shows the same account block as the merchant side bar: initials, name, role, sign-out as an icon button', async () => {
     const app = await openApp({ path: '/sign-in' })
     await signInViaChooser(app, BANK)

@@ -1,4 +1,4 @@
-// Part 3, screen B: the Overview leads with the money still owed, and its figures and work rows lead somewhere.
+// The Overview leads with the money still owed, and its figures and work rows lead somewhere.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {

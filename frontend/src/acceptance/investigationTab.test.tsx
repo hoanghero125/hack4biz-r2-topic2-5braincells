@@ -1,4 +1,4 @@
-// Part 3, screen A: the AI investigation tab reads verdict first, and the case file's empty states keep a next step.
+// The AI investigation tab reads verdict first, and the case file's empty states keep a next step.
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { investigationIdOf, openApp, type App, type World } from './test/contractApi'
@@ -22,7 +22,7 @@ async function pageHas(text: string) {
 /** The position of a text in the panel's text, to compare what comes first. */
 const at = (text: string) => textOf(panel()).indexOf(text)
 
-describe('Part 3 A: the investigation, verdict first', () => {
+describe('the investigation tab, verdict first', () => {
   it('the verdict block leads: agreement badge, confidence as a labelled value, model and time on one quiet line, before the hypotheses', async () => {
     await openCase(N.loss, 'investigation')
     await pageHas('Cùng kết luận với bộ quy tắc')
@@ -140,7 +140,7 @@ describe('Part 3 A: the investigation, verdict first', () => {
   })
 })
 
-describe('Part 3 A: empty states and the proposal card', () => {
+describe('the case file: empty states and the proposal card', () => {
   it('no investigation: the sentence stays and a link leads to the summary by the rules', async () => {
     await openCase(N.noInvestigation, 'investigation')
     await pageHas('Chưa có điều tra AI cho đơn này. Kết luận trên trang do bộ quy tắc tính.')
