@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: for VPBank</title>
+<link rel="stylesheet" href="deck.css">
+<script src="charts.js"></script>
+<style>
+  .board { display: grid; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .r1 { display: grid; grid-template-columns: 560px 1fr; gap: 20px; }
+  .r2 { display: grid; grid-template-columns: 756px 400px 1fr; gap: 20px; }
+  .shot { margin: 0; width: 756px; align-self: start; display: flex; flex-direction: column; gap: 8px; }
+  .shot img { width: 756px; height: auto; display: block; }
+  .ttable th, .ttable td { text-align: left; white-space: normal; vertical-align: top; }
+  .ttable td:first-child, .ttable th:first-child { padding-left: 12px; }
+  .ttable td:first-child { font-weight: 700; white-space: nowrap; }
+  .ttable td:nth-child(3) { white-space: nowrap; }
+  .ttable .hl-row { outline: 2.5px solid var(--green-bright); outline-offset: -2px; }
+  .split { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; }
+  .split .v { font-weight: 850; font-size: 30px; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>For VPBank</h1>
+    <p class="claim">REVIA is built to win merchants for the bank: it shows what each channel costs and names VPBank only where published fees support it.</p>
+  </header>
+
+  <main class="board">
+    <div class="r1">
+    <article class="panel">
+      <h2><span class="n">01</span>Fee on one VND 436,000 order</h2>
+      <svg id="fee" class="chart"></svg>
+      <p>Why move: COD's carrier fee and its wait of seven business days or more.</p>
+      <p class="src push">MCH-018; sandbox contracts. Proposal §10, §12; model S6</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>An honest comparison</h2>
+      <table class="ttable">
+        <colgroup><col style="width:230px"><col style="width:300px"><col style="width:200px"><col></colgroup>
+        <thead><tr><th>Used now</th><th>Closest VPBank service</th><th>VPBank fee</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>VietQR</td><td>MerchantQR, VietQR Pay</td><td>0.3%</td><td>Not cheaper than today's 0% (sandbox)</td></tr>
+          <tr><td>Cards online</td><td>EcomPay</td><td>0.7% + VND 1,500</td><td>Cheaper above about VND 142,000 if domestic debit (assumed)</td></tr>
+          <tr class="hl-row"><td>Cash on delivery</td><td>MerchantQR at delivery</td><td><strong>0.3%</strong></td><td>Far cheaper where buyers pay by QR</td></tr>
+        </tbody>
+      </table>
+      <p class="src push">VPBank's published fees of 1 August 2026, excl. VAT (BRD M21, M22); 3 of 20 terms assumed, never raising its rank</p>
+    </article>
+    </div>
+
+    <div class="r2">
+      <figure class="shot">
+        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Advice on the invented demo data set, merchant B</span></div><img src="../images/demo-advice-add-account.png" alt="Advice for the whole business of demo merchant B, Add a way to collect: open a separate account for the business; the sales account received VND 5,000,000 in owner top-ups and VND 0 in other credits of unclear origin; way to collect to add: a separate business account"></div>
+        <figcaption class="src">The one change the product advises on the demo data: a separate business account. Every demo channel is kept or lacks the data for a move.</figcaption>
+      </figure>
+
+      <article class="panel">
+        <h2><span class="n">03</span>Over 40 merchants</h2>
+        <div class="split">
+          <span class="v">99</span><span>channel verdicts: keep 66, change 20, add 11, drop 2</span>
+          <span class="v">295</span><span>VPBank blocks: 2 cheaper, 45 dearer, 248 not ranked</span>
+        </div>
+        <p class="src push">Proposal §10; dataset observation</p>
+      </article>
+
+    <article class="panel">
+      <h2><span class="n">04</span>What banks offer now</h2>
+      <ul class="facts">
+        <li>OCB and VPBank's Shop Thịnh Vượng Pro advertise own-account reconciliation.</li>
+        <li>MB claims over 1.5 million multi-channel sellers.</li>
+      </ul>
+      <p class="lead">REVIA adds other channels' money and the reason for each gap. Bank staff see one merchant's summary only with consent.</p>
+      <p class="src push">Detailed BRD M46, M50, M56; BRD §2.1, §3.2</p>
+    </article>
+    </div>
+
+    <div class="banner risk"><div>The bank earns only if a merchant picks VPBank's QR at 0.3% over today's 0% (sandbox); the reason to move is COD.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">08 / 10</span></footer>
+</section>
+<script>
+  drawHBars('#fee', {
+    width: 508, labelW: 272, valueW: 80, rowH: 33, barH: 20, max: 18000,
+    rows: [
+      { label: 'Cash on delivery', value: 17540, text: '17,540', tone: 'ctx' },
+      { label: 'VietQR today (sandbox)', value: 0, text: '0', tone: 'ctx' },
+      { label: 'VPBank VietQR Pay', value: 1308, text: '1,308', tone: 'hl' },
+    ],
+  });
+</script>
+</body>
+</html>

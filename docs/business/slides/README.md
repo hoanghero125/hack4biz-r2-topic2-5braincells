@@ -1,16 +1,41 @@
 # REVIA overview deck
 
-`REVIA-overview.pptx` is the Project Overview of the submission (deliverable 1): ten slides whose titles, figures and visuals follow [`docs/business/slide-storyline.md`](../slide-storyline.md). The speaker notes of each slide hold its supporting points and their sources. A script builds the deck, so that its figures stay in step with the business case.
+The Project Overview of the submission (deliverable 1): ten slides, the cover included, whose claims, figures and visuals follow [`docs/business/slide-storyline.md`](../slide-storyline.md). Each slide cites its sources in small italics.
+
+## The files
+
+| File | What it is |
+|---|---|
+| `src/slide-01.html` to `src/slide-10.html`, `src/deck.css`, `src/charts.js` | The source: one HTML file per slide, the shared styles, and the charts drawn as SVG from the figures written in each slide |
+| `REVIA-deck.pdf` | The deck as a vector PDF, fonts embedded, one page per slide |
+| `REVIA-deck.pptx` | The same deck for PowerPoint. **It is not editable text:** every slide is one full-size picture, and the slide's text is in its speaker notes. To change a slide, edit its HTML and rebuild |
+| `images/` | Screens of the product used on slides 3, 5, 6, 7 and 8, and `manifest.json`, which records for each one the page, the account and the area taken |
+| `src/fonts/` | Lexend, the typeface, under the SIL Open Font License (`OFL-Lexend.txt`) |
 
 ## Rebuild
 
+From the repository root, with the front end's packages installed (`npm run setup`):
+
 ```
-uv run --with python-pptx python docs/business/slides/build_deck.py
+uv run --no-project --with python-pptx --with pypdf python docs/business/slides/build_deck.py
 ```
 
-The script writes `docs/business/slides/REVIA-overview.pptx`. It also prints a text-fit check for every text box and flags any that overflow; it needs Liberation Sans or Arial installed for that check.
+The script renders each slide with headless Chromium (`render.mjs`, through the front end's Playwright), writes `REVIA-deck.pdf` and `REVIA-deck.pptx` here and a PNG per slide to `out/slides/`, which git ignores. It stops without building if a check fails: text under 20 px, text running over its box or out of its panel, a panel over 120 words, panels that overlap, or a screen shown smaller than its own size. Pass another folder as the first argument to put the PNGs there.
+
+## Retake the screens
+
+The screens show the product as it stood on 19 December 2026, on the small invented data set in `backend/tests/fixtures/mini`, never on the organisers' data (the rule of [`docs/design/README.md`](../../design/README.md)). They show what the product looks like; the case's own figures are written on the slides as text, with their sources. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
+
+To retake them, from the repository root:
+
+1. Make a new store for the invented data set: `uv run --project backend mra proposals create --data backend/tests/fixtures/mini --db <store>`, then store the rules-only stand-in investigations with the `STAND_IN` script of `frontend/e2e-docs/screens.spec.ts` (`uv run --project backend python -c "<STAND_IN>" backend/tests/fixtures/mini <store>`).
+2. Start the API on that store with no model key, so the product runs in its labelled rules-only mode: `MRA_DATA_DIR=backend/tests/fixtures/mini MRA_DB_PATH=<store> uv run --project backend mra serve --port 8000`, and the web app (see [`docs/running.md`](../../running.md#front-end)).
+3. Run `node docs/business/slides/capture.mjs http://localhost:5173`.
+
+The script refuses an API that does not serve the invented businesses MCH-A, MCH-B and MCH-C. It signs in as the demo user each entry of `images/manifest.json` names, opens the page and the tab, and saves the clip at twice the pixel density over the files in `images/`. It only reads: it approves, rejects or changes nothing. Then rebuild the deck; the build stops if a screen is shown smaller than its own size, so its text stays readable.
 
 ## What the slides show
 
-- The diagrams come from `docs/diagrams/`. Slides 3, 5 and 8 show screens of the product from `docs/design/images/`: `shot-overview-en.png`, `shot-case-investigation-en.png` and `shot-channels-advice-en.png`, taken on the small invented data set.
-- The figures are those frozen on 18 December 2026 (`docs/business/slide-storyline.md`); the model figures on slides 9 and 10 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026. The deck carries no freeze marks.
+- The diagrams of `docs/diagrams/` are redrawn in the deck's style on slides 3, 5 and 7, each with a pointer to its source, so that their text stays at 20 px or more.
+- The figures are those frozen on 18 December 2026; the model figures on slides 9 and 10 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026.
+- On the slides, "BRD" is the submission edition, `docs/brd/brd-submission.md`, and "detailed BRD" is `docs/brd/brd.md`.

@@ -44,7 +44,7 @@ The 11 deliverables of the case. All are required.
 
 | No. | Deliverable | Where it is | State today |
 |---|---|---|---|
-| 1 | Project Overview (.pptx, at most 10 slides) | [`business/slide-storyline.md`](business/slide-storyline.md); [`business/slides/`](business/slides/) | Storyline written with the figures frozen on 18 December 2026; the deck, `REVIA-overview.pptx`, is built by `build_deck.py`, with screenshots of the product on slides 3, 5 and 8 from `docs/design/images/` |
+| 1 | Project Overview (.pptx, at most 10 slides) | [`business/slide-storyline.md`](business/slide-storyline.md); [`business/slides/`](business/slides/) | Storyline written with the figures frozen on 18 December 2026, cut changed on 19 December 2026; the deck, `REVIA-deck.pdf` and `REVIA-deck.pptx` (pictures with the text in the notes), is built from HTML by `build_deck.py`, with screens of the product on the invented demo data set (`backend/tests/fixtures/mini`) on slides 3, 5, 6, 7 and 8 from `business/slides/images/` |
 | 2 | BRD (.docx) | The BRD handed in is the submission edition, within the organisers' 20-page limit: [`brd/brd-submission.md`](brd/brd-submission.md) and [`brd/REVIA-BRD-v1.2.docx`](brd/REVIA-BRD-v1.2.docx). The detailed edition is [`brd/brd.md`](brd/brd.md) and [`brd/REVIA-BRD-v1.2-detailed.docx`](brd/REVIA-BRD-v1.2-detailed.docx). Both .docx files are built by [`brd/export/export.sh`](brd/export/export.sh), then [`brd/export/update_contents.sh`](brd/export/update_contents.sh) | Version 1.2, approved by the product owner on 19 December 2026 |
 | 3 | Business Flow Diagram, As-Is and To-Be | [`diagrams/`](diagrams/): `as-is-bpmn.pdf`, `to-be-bpmn.pdf` | The business analyst's BPMN diagrams, placed in BRD §3 with matching step tables |
 | 4 | Use Cases and User Stories | [`requirements/use-cases.md`](requirements/use-cases.md) | Version 1.3, final: 11 use cases and 48 stories, with the state of each |
@@ -78,7 +78,7 @@ The requirements traceability matrix, [`requirements/rtm.md`](requirements/rtm.m
 | [`diagrams/README.md`](diagrams/README.md) | The BPMN diagrams of the As-Is and To-Be processes, the earlier flows, the sequence diagram and the system overview, with slide cuts and the export script |
 | [`business/financial-model.md`](business/financial-model.md) | The financial model, with the workbook beside it |
 | [`business/slide-storyline.md`](business/slide-storyline.md) | The ten-slide storyline for the project overview |
-| [`business/slides/`](business/slides/) | The deck, `REVIA-overview.pptx`, and the script that builds it from the storyline's figures |
+| [`business/slides/`](business/slides/) | The deck, `REVIA-deck.pdf` and `REVIA-deck.pptx`, its HTML source and the script that builds it |
 | [`business/vpbank-terms.md`](business/vpbank-terms.md) | VPBank's published acceptance terms and the ones it does not publish |
 | [`api/README.md`](api/README.md) | The API specification: sign-in, routes, modes, errors and merchant isolation |
 | [`api/openapi.json`](api/openapi.json) | The API description, generated from the code |

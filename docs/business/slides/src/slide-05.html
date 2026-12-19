@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: how it works</title>
+<link rel="stylesheet" href="deck.css">
+<style>
+  .board { display: grid; grid-template-columns: 1fr 400px 668px; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .flow, .banner { grid-column: 1 / 4; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px; }
+  .node { position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 21px; line-height: 1.26; padding: 8px 14px 10px; }
+  .node b { font-size: 22px; color: var(--ink); }
+  .node:not(:last-child)::after { content: ''; position: absolute; right: -27px; top: 50%; width: 15px; height: 15px; border-top: 3.5px solid var(--green-bright); border-right: 3.5px solid var(--green-bright); transform: translateY(-50%) rotate(45deg); }
+  .orders { display: flex; height: 24px; gap: 3px; }
+  .orders div { height: 100%; border-radius: 3px; }
+  .legend3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+  .legend3 .v { font-weight: 850; font-size: 30px; line-height: 1.05; }
+  .legend3 p { font-size: 21px; line-height: 1.2; }
+  .parts { font-size: 21px; line-height: 1.3; }
+  .h2row { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+  .shot { display: flex; flex-direction: column; gap: 8px; align-self: start; }
+  .shot img { width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>How it works</h1>
+    <p class="claim">Rules compute every amount and date, an AI agent investigates, a checker screens what it writes, and a named person approves every action.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel flow">
+      <div class="h2row"><h2><span class="n">01</span>The flow, as built</h2><p class="src">BRD §3.2, R-27, R-34; Proposal §7, §11; the To-Be flow in docs/diagrams</p></div>
+      <div class="steps">
+        <div class="node"><span class="tag code">Rules</span><b>Forecast</b>Net amount and payout date of every order.</div>
+        <div class="node"><span class="tag code">Rules</span><b>Match and classify</b>Payment, payout, bank and books compared.</div>
+        <div class="node ai"><span class="tag ai">AI agent</span><b>Investigate</b>Six read-only tools; never told the rules' answer.</div>
+        <div class="node"><span class="tag code">Checker</span><b>Screen the text</b>11 rules; a rejected draft gives way to the rules.</div>
+        <div class="node person"><span class="tag person">Named person</span><b>Approve</b>One; two above VND 1,000,000 or for the books.</div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>Every order gets one status</h2>
+      <div class="orders" role="img" aria-label="2,400 orders: 1,813 matched, 220 waiting, 367 exceptions">
+        <div style="flex: 1813; background: #8fa89b"></div>
+        <div style="flex: 220; background: #3db878"></div>
+        <div style="flex: 367; background: #f0a12e"></div>
+      </div>
+      <div class="legend3">
+        <div><div class="v">1,813</div><p>of 2,400 matched</p></div>
+        <div><div class="v green-t">220</div><p>waiting</p></div>
+        <div><div class="v amber-t">367</div><p>exceptions</p></div>
+      </div>
+      <p class="parts"><strong>VND 62,569,719 owed to merchants</strong>, of which 7,419,000 provisional, 10,560,034 projected and 85,128 on an assumed card rail. <strong>VND 17,436,254</strong> held for customers, never netted.</p>
+      <p class="parts">The case's grace day matters: without it, 75 waiting orders (VND 35,923,664) would be flagged overdue.</p>
+      <div class="chips"><span class="chip ghost"><span>37 Must requirements, BRD §4</span></span></div>
+      <p class="src push">BRD §1.3 and detailed BRD §1.4: dataset observations, 40 merchants</p>
+    </article>
+
+    <figure class="shot" style="margin:0">
+      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Owed, demo merchant A</span></div><img src="../images/demo-overview-owed.png" alt="Owed to you card: 283.020 ₫, made up of 75.000 ₫ under the contract, 178.020 ₫ provisional and 30.000 ₫ by reporting convention"></div>
+      <figcaption class="src">The product on the invented demo data set: each part of what is owed keeps its label</figcaption>
+    </figure>
+
+    <figure class="shot" style="margin:0">
+      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>To do, demo merchant A</span></div><img src="../images/demo-overview-todo.png" alt="First four rows of the To do list: ORD-0017 customer charged twice, ORD-0012 books, other cause, ORD-0008 customer charged twice, ORD-0016 cancelled but not refunded, each with its action"></div>
+      <figcaption class="src">The same data set: customer money comes first in the work list. Amounts on screens read 283.020 ₫ for VND 283,020</figcaption>
+    </figure>
+
+    <div class="banner"><div>The AI proposes, people approve, the bank sees data only with the owner's consent, and REVIA moves no money.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">05 / 10</span></footer>
+</section>
+</body>
+</html>

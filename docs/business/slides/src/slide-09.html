@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: business case</title>
+<link rel="stylesheet" href="deck.css">
+<script src="charts.js"></script>
+<style>
+  .board { display: grid; grid-template-columns: 600px 620px 1fr; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .tall { grid-row: 1 / 3; }
+  .banner { grid-column: 1 / 4; }
+  .legend-row { font-size: 21px; color: var(--ink-2); }
+  .money td.b, .money th.b { border-left: 2.5px solid var(--amber); border-right: 2.5px solid var(--amber); color: var(--ink); }
+  .money th.b { border-top: 2.5px solid var(--amber); color: var(--amber); }
+  .money tr:last-child td.b { border-bottom: 2.5px solid var(--amber); }
+  .money tr.sum td { font-weight: 700; color: var(--ink); }
+  .money td:first-child { white-space: normal; }
+  .sens td:first-child { white-space: normal; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>Business case</h1>
+    <p class="claim">Base case: the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel tall">
+      <h2><span class="n">01</span>Cost and bank income, 3 years</h2>
+      <div class="legend-row" id="lg"></div>
+      <svg id="groups" class="chart"></svg>
+      <p>Income comes only from collections moved to VPBank. On QR alone the product does not rank VPBank first against a 0% provider.</p>
+      <p class="src push">VND bn. Model, Summary, S6; Proposal §10, §12</p>
+    </article>
+
+    <article class="panel tall">
+      <h2><span class="n">02</span>Inside the figures, VND bn</h2>
+      <table class="money">
+        <thead><tr><th></th><th>Low</th><th class="b">Base</th><th>High</th></tr></thead>
+        <tbody>
+          <tr><td>CapEx, once</td><td>3.0</td><td class="b">3.0</td><td>3.5</td></tr>
+          <tr><td>Fixed OpEx a year</td><td>2.4</td><td class="b">3.0</td><td>4.0</td></tr>
+          <tr><td>Variable cost, 3 years</td><td>1.9</td><td class="b">6.0</td><td>19.0</td></tr>
+          <tr class="sum"><td>Cost, 3 years</td><td>12.1</td><td class="b">18.0</td><td>34.5</td></tr>
+          <tr><td>QR fees in income</td><td>0.7</td><td class="b">10.8</td><td>81.0</td></tr>
+          <tr class="sum"><td>Bank income, 3 years</td><td>1.8</td><td class="b">24.3</td><td>148.5</td></tr>
+          <tr><td>Extra balances, year 3</td><td>20.0</td><td class="b">240.0</td><td>1,200.0</td></tr>
+          <tr class="sum"><td>ROI</td><td class="neg">−85.1%</td><td class="b">+35.0%</td><td>+330.7%</td></tr>
+          <tr class="sum"><td>NPV at 12%</td><td class="neg">−8.8</td><td class="b">+3.8</td><td>+85.9</td></tr>
+        </tbody>
+      </table>
+      <p>Merchants targeted: 5,000, 20,000, 50,000 (assumed). QR fees leave out VPBank's 2026 Zero Fee QR offer.</p>
+      <p class="src push">Financial model, Summary; BRD §7.4; detailed BRD M21 (N31)</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">03</span>The case's defaults</h2>
+      <ul class="facts">
+        <li>3 years after go-live, 12%</li>
+        <li>1,760 hours per FTE</li>
+        <li>Adoption 20%, 50%, 80%</li>
+        <li>6 hours a week today</li>
+      </ul>
+      <p class="src push">Case Appendix B; BRD §5.3</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">04</span>Base NPV (+3.8) becomes</h2>
+      <table class="sens">
+        <tbody>
+          <tr><td>Merchant revenue 20% lower</td><td>→ +0.07</td></tr>
+          <tr><td>Half of merchants consent</td><td class="neg">→ −5.5</td></tr>
+          <tr><td>No margin on balances</td><td class="neg">→ −6.5</td></tr>
+        </tbody>
+      </table>
+      <p>Positive above about 14,600 merchants, 16% moved, a 27% fee share and a 1.9% margin.</p>
+      <p class="src push">VND bn. Model, Sensitivity; BRD §7.4</p>
+    </article>
+
+    <div class="banner risk"><div>Defaults unchanged and a losing case shown: the return depends on merchants acting on the advice.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">09 / 10</span></footer>
+</section>
+<script>
+  legend('#lg', [{ name: 'Cost', tone: 'ctx' }, { name: 'Bank income', tone: 'main' }]);
+  drawGroups('#groups', {
+    width: 548, height: 388, max: 150, barW: 60,
+    series: [{ key: 'cost', name: 'Cost', tone: 'ctx' }, { key: 'inc', name: 'Bank income', tone: 'main' }],
+    groups: [
+      { name: 'Low', under: 'NPV −8.8', values: { cost: [12.075, '12.1'], inc: [1.8, '1.8'] } },
+      { name: 'Base', under: 'NPV +3.8', underTone: 'hl', values: { cost: [18.0, '18.0'], inc: [24.3, '24.3'] } },
+      { name: 'High', under: 'NPV +85.9', values: { cost: [34.475, '34.5'], inc: [148.5, '148.5'] } },
+    ],
+  });
+</script>
+</body>
+</html>

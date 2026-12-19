@@ -1,0 +1,141 @@
+{
+  "about": "Screens of the product used in the deck, all on the small invented data set (backend/tests/fixtures/mini), never on the organisers' data. capture.mjs signs in as the demo user named, opens the page, and the tab named, and takes the clip at twice the pixel density. The clip is in CSS pixels of the window, 1440 x 900 unless viewport says otherwise. The slides use these screens only to show what the product looks like; the case's own figures are written on the slides as text, with their sources.",
+  "shots": [
+    {
+      "file": "demo-order-overdue.png",
+      "slide": 3,
+      "use": "Two orders that look alike: a cash-on-delivery order whose deadline has passed (overdue)",
+      "user": "Accountant MCH-C",
+      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "clip": {
+        "x": 284,
+        "y": 130,
+        "width": 606,
+        "height": 155
+      }
+    },
+    {
+      "file": "demo-order-on-the-way.png",
+      "slide": 3,
+      "use": "Two orders that look alike: an order still inside its payout window (on the way)",
+      "user": "Owner MCH-B",
+      "path": "/merchants/MCH-B/orders/ORD-0028",
+      "clip": {
+        "x": 284,
+        "y": 130,
+        "width": 606,
+        "height": 155
+      }
+    },
+    {
+      "file": "demo-overview-owed.png",
+      "slide": 5,
+      "use": "The Owed to you card, with its labelled parts",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/overview",
+      "clip": {
+        "x": 284,
+        "y": 134,
+        "width": 392,
+        "height": 256
+      }
+    },
+    {
+      "file": "demo-overview-todo.png",
+      "slide": 5,
+      "use": "The first rows of the To do list, customer money first",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/overview",
+      "clip": {
+        "x": 303,
+        "y": 506,
+        "width": 654,
+        "height": 204
+      }
+    },
+    {
+      "file": "demo-proposal-claim.png",
+      "slide": 6,
+      "use": "What the proposal card looks like: a claim from the carrier, one approver",
+      "user": "Accountant MCH-C",
+      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "clip": {
+        "x": 1076,
+        "y": 210,
+        "width": 336,
+        "height": 236
+      }
+    },
+    {
+      "file": "demo-proposal-refund.png",
+      "slide": 6,
+      "use": "What the proposal card looks like: a refund to the customer, two approvers",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/orders/ORD-0008",
+      "clip": {
+        "x": 1076,
+        "y": 210,
+        "width": 336,
+        "height": 236
+      }
+    },
+    {
+      "file": "demo-proposal-wait.png",
+      "slide": 6,
+      "use": "What the proposal card looks like: nothing to do, look again after the window",
+      "user": "Owner MCH-B",
+      "path": "/merchants/MCH-B/orders/ORD-0028",
+      "clip": {
+        "x": 1076,
+        "y": 210,
+        "width": 336,
+        "height": 127
+      }
+    },
+    {
+      "file": "demo-proposal-books.png",
+      "slide": 6,
+      "use": "What the proposal card looks like: correct the books, two approvers",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/orders/ORD-0009",
+      "clip": {
+        "x": 1076,
+        "y": 210,
+        "width": 336,
+        "height": 236
+      }
+    },
+    {
+      "file": "demo-ai-investigation.png",
+      "slide": 7,
+      "use": "The AI investigation tab in rules-only mode: the stand-in stored when no model is asked",
+      "user": "Accountant MCH-C",
+      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "tab": "AI investigation",
+      "clip": {
+        "x": 303,
+        "y": 231,
+        "width": 738,
+        "height": 141
+      }
+    },
+    {
+      "file": "demo-advice-add-account.png",
+      "slide": 8,
+      "use": "The one change the product advises on the invented demo data set: add a separate business account",
+      "user": "Owner MCH-B",
+      "path": "/merchants/MCH-B/channels",
+      "tab": "Advice",
+      "viewport": [
+        1100,
+        1400
+      ],
+      "clip": {
+        "x": 304,
+        "y": 905,
+        "width": 748,
+        "height": 170
+      }
+    }
+  ]
+}
