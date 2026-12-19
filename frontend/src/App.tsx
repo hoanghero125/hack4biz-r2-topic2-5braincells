@@ -136,7 +136,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
     if (state.status === 'in') {
       return { client: guarded, user: state.user, merchants: state.merchants, meta, signOut, signOutError }
     }
-    // While the session is checked, a merchant address shows its frame (so the language switch stays in place).
+    // While the session is checked, a merchant address shows its frame (so the frame stays in place).
     if (state.status === 'loading') return { client: guarded, user: null, merchants: [], meta, signOut, signOutError }
     return null
   }, [guarded, state, meta, signOut, signOutError])
