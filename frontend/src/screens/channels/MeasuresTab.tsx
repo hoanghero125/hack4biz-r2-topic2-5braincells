@@ -17,14 +17,14 @@ const GROUPS: Group[] = ['CHANNEL', 'PROVIDER']
 function GroupToggle({ value, onChange }: { value: Group; onChange: (group: Group) => void }) {
   const { t } = useT()
   return (
-    <div role="group" aria-label={t.channels.measures.groupLabel} className="inline-flex h-8 overflow-hidden rounded-control border border-rule-strong bg-sheet">
+    <div role="group" aria-label={t.channels.measures.groupLabel} className="inline-flex h-8 rounded-control border border-rule-strong bg-sheet">
       {GROUPS.map((group) => (
         <button
           key={group}
           type="button"
           aria-pressed={value === group}
           onClick={() => onChange(group)}
-          className={`px-3 text-[0.8125rem] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-on-brand' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
+          className={`px-3 text-[0.8125rem] first:rounded-l-[7px] last:rounded-r-[7px] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-on-brand' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
         >
           {t.channels.measures.group[group]}
         </button>

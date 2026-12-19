@@ -71,7 +71,7 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
         {parts &&
           labelledParts(parts).map((part) => (
             <div key={part.label} className="mb-0.5 text-text">
-              <Money vnd={part.vnd} labels={[part.label]} />
+              <Money vnd={part.vnd} labels={[part.label]} wrap />
             </div>
           ))}
         {heldNone ? cards.heldNone : cards[key].sub}
@@ -82,13 +82,13 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
   const owedParts = overview.status === 'ready' ? overview.data.owed : null
   const showParts = owedParts !== null && labelledParts(owedParts).length > 0
   return (
-    <section aria-label={t.overview.cardsLabel} className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3 xl:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]">
+    <section aria-label={t.overview.cardsLabel} className="mb-4 grid grid-cols-1 gap-4 @min-[40rem]:grid-cols-3 @min-[80rem]:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]">
       {overview.status === 'loading' && (
         <p role="status" className="sr-only">
           {t.overview.loading}
         </p>
       )}
-      <article className="min-w-0 rounded-card border border-accent-edge bg-sheet p-4 sm:col-span-3 sm:px-5 xl:col-span-1">
+      <article className="min-w-0 rounded-card border border-accent-edge bg-sheet p-4 @min-[40rem]:col-span-3 sm:px-5 @min-[80rem]:col-span-1">
         <h2 className="m-0 font-sans text-sm font-semibold leading-5 text-text">{cards.owed.title}</h2>
         <div className="mt-2 flex flex-wrap items-end gap-x-8 gap-y-3">
           <div>
