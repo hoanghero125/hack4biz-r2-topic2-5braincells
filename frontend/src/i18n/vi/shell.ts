@@ -11,6 +11,11 @@ export const shell = {
     proposals: 'Đề xuất và phê duyệt',
     channels: 'Phân tích kênh',
   },
+  navGroups: {
+    money: 'Dòng tiền',
+    act: 'Xử lý',
+    analyse: 'Phân tích',
+  },
   topBar: {
     signOut: 'Đăng xuất',
     signOutFailed: 'Chưa đăng xuất được.',

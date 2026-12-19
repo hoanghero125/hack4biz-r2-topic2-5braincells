@@ -63,7 +63,7 @@ describe('AC-3 sign-in', () => {
     const name = interpolate(t.signIn.signInAs, { name: user(ACCOUNTANT).displayName })
     await h.user.click(await screen.findByRole('button', { name }))
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, FIRST_RENDER)
-    expect(document.body.textContent).toContain(user(ACCOUNTANT).displayName)
+    expect(document.querySelector('[data-nav-foot]')?.getAttribute('title')).toContain(user(ACCOUNTANT).displayName)
     expect(document.body.textContent).toContain(merchantName(M1))
   })
 

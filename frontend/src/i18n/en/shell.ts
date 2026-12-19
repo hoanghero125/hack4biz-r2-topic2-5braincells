@@ -13,6 +13,11 @@ export const shell: typeof vi = {
     proposals: 'Proposals and approvals',
     channels: 'Channel analysis',
   },
+  navGroups: {
+    money: 'Money',
+    act: 'Act',
+    analyse: 'Analysis',
+  },
   topBar: {
     signOut: 'Sign out',
     signOutFailed: 'Could not sign out.',

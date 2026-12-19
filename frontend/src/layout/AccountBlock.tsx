@@ -1,0 +1,42 @@
+import { SignOutIcon } from '../components/Icons'
+import { useT } from '../i18n'
+
+/** Two letters for the avatar: the first letters of the first two words of the name. */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('')
+}
+
+/**
+ * Who is signed in, as one compact block: initials, the name on one line (the full name is its title), the role on a
+ * second line, and the sign-out button as an icon with its label as a tooltip. The side bar and the bank staff bar both use it.
+ */
+export function AccountBlock({ name, title, role, onSignOut }: { name: string; title?: string; role: string; onSignOut: () => void }) {
+  const { t } = useT()
+  return (
+    <div data-nav-foot title={title} className="flex items-center gap-2.5">
+      <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
+        {initials(name)}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p title={name} className="m-0 truncate text-[13px] font-semibold leading-[18px]">
+          {name}
+        </p>
+        <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
+      </div>
+      <button
+        type="button"
+        onClick={onSignOut}
+        aria-label={t.shell.topBar.signOut}
+        title={t.shell.topBar.signOut}
+        className="inline-flex size-8 flex-none items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-tint hover:text-text"
+      >
+        <SignOutIcon />
+      </button>
+    </div>
+  )
+}
