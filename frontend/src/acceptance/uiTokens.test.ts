@@ -31,6 +31,12 @@ const TOKENS: Record<string, string> = {
   'g-matched': '#2F8757',
   'g-way': '#7D9A70',
   'g-action': '#C9812C',
+  amber: '#F0A12E',
+  'ok-bg': '#DCEFE1',
+  'ok-text': '#1D5A38',
+  'held-bg': '#E1E9F4',
+  'held-text': '#234469',
+  'flag-bg': '#CFD8D3',
 }
 
 function productFiles(): string[] {
