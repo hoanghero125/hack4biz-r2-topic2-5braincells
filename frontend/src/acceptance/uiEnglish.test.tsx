@@ -20,13 +20,16 @@ beforeAll(installDialogPolyfill)
 const en = dictionaries.en
 const VIETNAMESE = /[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ]/i
 
-const CODES = [
-  'IN_TRANSIT', 'FEE_NOT_ACCRUED', 'FEE_OVERCHARGE', 'STALE_FEE_SCHEDULE', 'SETTLEMENT_LATE', 'REFUND_NOT_SYNCED',
-  'COD_NOT_REMITTED', 'TRANSFER_UNMATCHED', 'DUPLICATE_CAPTURE', 'PARTIAL_PAYMENT', 'PLATFORM_SUBSIDY_MISSING',
-  'COMMISSION_NOT_ACCRUED', 'PROVIDER_HOLD', 'SHIPPING_OMITTED', 'CHARGEBACK', 'CANCEL_NOT_REFUNDED',
-  'ORDER_MAPPING_ERROR', 'FALSE_PAYMENT_SUCCESS', 'CASH_DRAWER_SHORT', 'WITHHOLDING_NOT_ACCRUED', 'PAYOUT_NETTING', 'NONE',
-  // the causes of records that belong to no order (bank lines)
-  'BANK_INTEREST', 'BANK_FEE',
+/** The causes of records that belong to no order (bank lines): one list, read by the test. */
+const BANK_LINE_CODES = ['BANK_INTEREST', 'BANK_FEE']
+
+/** Every cause the product can show: the catalogue, every cause on a fixture finding, and the bank-line causes. */
+const CODES: string[] = [
+  ...new Set([
+    ...fixtureRootCauses.map((c) => c.code),
+    ...fixtureFindings(M1).map((f) => f.rootCause),
+    ...BANK_LINE_CODES,
+  ]),
 ]
 
 /** The catalogue as the real API gives it today: Vietnamese names and no English ones. */
