@@ -48,7 +48,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   await tab(page, 'Tóm tắt')
 
   // the summary: the statement and the five date steps
-  await expectAll(page, ['Loại chênh lệch: Còn thiếu', 'Phải thu theo hợp đồng', money(418_460), 'Thiếu hụt', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
+  await expectAll(page, ['Loại chênh lệch: Thiếu hụt', 'Phải thu theo hợp đồng', money(418_460), 'Thiếu hụt', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
   const steps = await dateSteps(page)
   expect(steps).toHaveLength(5)
   expect(steps[0]).toContain('02/09/2026')

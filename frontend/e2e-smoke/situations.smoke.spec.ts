@@ -72,7 +72,7 @@ test('D1 mirror: ORD-0043, a COD the carrier never remitted, claim, approve, exp
   await signInAs(page, 'Accountant MCH-C')
   await openCase(page, 'ORD-0043', 'Khiếu nại')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Loại chênh lệch: Còn thiếu', 'Phải thu theo hợp đồng', money(383_000), 'Thiếu hụt', 'K-0012', money(17_000), 'COD_NOT_REMITTED'])
+  await expectAll(page, ['Loại chênh lệch: Thiếu hụt', 'Phải thu theo hợp đồng', money(383_000), 'Thiếu hụt', 'K-0012', money(17_000), 'COD_NOT_REMITTED'])
   const steps = await dateSteps(page)
   expect(steps).toHaveLength(5)
   expect(steps[0]).toContain('08/09/2026')
