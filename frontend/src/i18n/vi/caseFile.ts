@@ -21,7 +21,7 @@ export const caseFile = {
   notFound: 'Không tìm thấy đơn này',
   error: 'Không tải được hồ sơ đơn này.',
   context: '{channel} · Đặt lúc {time}',
-  contextWithProvider: '{channel} · Bên thu tiền {provider} · Đặt lúc {time}',
+  contextWithProvider: '{channel} · Nhà cung cấp {provider} · Đặt lúc {time}',
   tabsLabel: 'Hồ sơ đơn',
   tabs: {
     summary: 'Tóm tắt',
@@ -106,7 +106,7 @@ export const caseFile = {
       title: 'Hai đơn liên kết mâu thuẫn',
       note: 'Hai đơn này cùng nhận một khoản tiền nhưng bằng chứng nói hai điều khác nhau. Cần một người chọn liên kết đúng.',
       channel: 'Kênh',
-      provider: 'Bên thu tiền',
+      provider: 'Nhà cung cấp',
     },
   },
   evidence: {
@@ -347,7 +347,7 @@ export const caseFile = {
     unknownOwner: 'Nhóm khác',
     journalTitle: 'Bút toán dự kiến',
     journalLabel: 'Các dòng bút toán',
-    journalColumns: { account: 'Tài khoản', debit: 'Nợ', credit: 'Có', order: 'Đơn' },
+    journalColumns: { account: 'Tài khoản', debit: 'Nợ', credit: 'Có', order: 'Mã đơn' },
     datesTitle: 'Mốc thời gian',
     dateKinds: {
       LEGAL_COMPLAINT_UNTIL: 'Hạn khiếu nại theo quy định',

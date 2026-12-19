@@ -7,7 +7,7 @@ import { Money } from '../../components/Money'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { counted, interpolate, useT } from '../../i18n'
 import { useSession } from '../../session'
-import { Failed, Loading } from '../shared/states'
+import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { WorkTable, causeName, useWorkReferences } from '../shared/WorkTable'
 
@@ -113,7 +113,7 @@ export function WorkScreen() {
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
     body =
       rows.length === 0 ? (
-        <p className="m-0 py-3 text-muted">{w.empty}</p>
+        <EmptyToOrders message={w.empty} merchantId={merchantId} />
       ) : (
         <>
           <WorkTable merchantId={merchantId} rows={rows} proposals={references.state.data.proposals} causes={references.state.data.causes} lang={lang} />

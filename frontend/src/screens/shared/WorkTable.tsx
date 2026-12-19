@@ -90,7 +90,7 @@ export function WorkTable({
       orderId === null ? (
         t.common.emptyValue
       ) : (
-        <Link to={`${base}/orders/${encodeURIComponent(orderId)}`} className="text-text hover:text-accent hover:underline">
+        <Link to={`${base}/orders/${encodeURIComponent(orderId)}`} className="font-semibold text-brand underline-offset-2 hover:underline">
           {orderId}
         </Link>
       )

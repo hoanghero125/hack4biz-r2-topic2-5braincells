@@ -5,7 +5,7 @@ export const watching = {
   columns: {
     orderId: 'Mã đơn',
     channel: 'Kênh',
-    provider: 'Bên thu tiền',
+    provider: 'Nhà cung cấp',
     stillDue: 'Còn phải nhận',
     expected: 'Dự kiến',
     grace: 'Hạn chót',

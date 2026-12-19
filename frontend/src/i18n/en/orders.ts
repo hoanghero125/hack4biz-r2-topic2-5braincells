@@ -5,10 +5,10 @@ export const orders: typeof vi = {
   table: {
     caption: 'Orders, contractual net amount and expected payout date',
     columns: {
-      orderId: 'Order reference',
+      orderId: 'Order',
       orderTime: 'Order date',
-      channel: 'Sales channel',
-      provider: 'Payment provider',
+      channel: 'Channel',
+      provider: 'Provider',
       contractualNet: 'Contractual net',
       expectedPayoutDate: 'Expected payout date',
       exposure: 'Exposure',
@@ -102,8 +102,8 @@ export const orders: typeof vi = {
   },
   filters: {
     legend: 'Filters',
-    channel: 'Sales channel',
-    provider: 'Payment provider',
+    channel: 'Channel',
+    provider: 'Provider',
     exceptions: 'Exceptions',
     all: 'All',
     exceptionsOnly: 'Exceptions only',
@@ -146,7 +146,7 @@ export const orders: typeof vi = {
     cutoffHour: 'Cut-off hour',
     rootCause: 'Cause',
     unknownRootCause: 'Other cause',
-    channel: 'Sales channel',
+    channel: 'Channel',
     provider: 'Provider',
   },
   states: {

@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { Finding, OrderSummary } from '../../api/types'
+import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { formatDate } from '../../format'
@@ -79,13 +80,13 @@ export function WatchingScreen() {
                     {orderId === null ? (
                       dash
                     ) : (
-                      <Link to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}`} className="text-text hover:text-accent hover:underline">
+                      <Link to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}`} className="font-semibold text-brand underline-offset-2 hover:underline">
                         {orderId}
                       </Link>
                     )}
                   </Td>
-                  <Td className="hidden md:table-cell">{order?.channel ?? dash}</Td>
-                  <Td className="hidden md:table-cell">{order?.provider ?? dash}</Td>
+                  <Td className="hidden md:table-cell">{order ? <Code value={order.channel} /> : dash}</Td>
+                  <Td className="hidden md:table-cell">{order?.provider ? <Code value={order.provider} /> : dash}</Td>
                   <Td num className="whitespace-nowrap font-medium">
                     {waiting ? <Money vnd={waiting.stillDueVnd} labels={finding.labels} /> : dash}
                   </Td>

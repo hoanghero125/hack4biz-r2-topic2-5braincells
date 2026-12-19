@@ -5,10 +5,10 @@ export const orders = {
   table: {
     caption: 'Danh sách đơn hàng, số tiền thực nhận theo hợp đồng và ngày tiền về dự kiến',
     columns: {
-      orderId: 'Mã đơn hàng',
+      orderId: 'Mã đơn',
       orderTime: 'Ngày đặt hàng',
-      channel: 'Kênh bán',
-      provider: 'Nhà cung cấp thanh toán',
+      channel: 'Kênh',
+      provider: 'Nhà cung cấp',
       contractualNet: 'Thực nhận theo hợp đồng',
       expectedPayoutDate: 'Ngày tiền về dự kiến',
       exposure: 'Số tiền chênh lệch',
@@ -102,8 +102,8 @@ export const orders = {
   } satisfies Record<Label, { label: string; explanation: string }>,
   filters: {
     legend: 'Bộ lọc',
-    channel: 'Kênh bán',
-    provider: 'Nhà cung cấp thanh toán',
+    channel: 'Kênh',
+    provider: 'Nhà cung cấp',
     exceptions: 'Ngoại lệ',
     all: 'Tất cả',
     exceptionsOnly: 'Chỉ ngoại lệ',
@@ -146,7 +146,7 @@ export const orders = {
     cutoffHour: 'Giờ chốt',
     rootCause: 'Nguyên nhân',
     unknownRootCause: 'Nguyên nhân khác',
-    channel: 'Kênh bán',
+    channel: 'Kênh',
     provider: 'Nhà cung cấp',
   },
   states: {

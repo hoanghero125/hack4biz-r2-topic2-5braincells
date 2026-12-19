@@ -140,6 +140,18 @@ export function ProposalsScreen() {
   else {
     const { proposals, orderOf, labelsOf } = loaded.data
     const approved = (proposal: Proposal) => proposal.approvalsGiven.filter((a) => a.decision === 'APPROVE').length
+    // The order id opens the case file, as it does in every other list; the button stays the row's one action.
+    const orderLink = (orderId: string | null) =>
+      orderId === null ? (
+        t.common.emptyValue
+      ) : (
+        <Link
+          to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}`}
+          className="font-semibold text-brand underline-offset-2 hover:underline"
+        >
+          {orderId}
+        </Link>
+      )
     body = narrow ? (
       // Below 560 px each proposal is a stacked row: order and state on top, the task, then amount, approvals and the action.
       <ul aria-label={p.tableLabel} className="m-0 list-none p-0">
@@ -148,7 +160,7 @@ export function ProposalsScreen() {
           return (
             <li key={proposal.proposalId} className="flex flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold">{orderId ?? t.common.emptyValue}</span>
+                <span className="font-semibold">{orderLink(orderId)}</span>
                 <ProposalStateBadge state={proposal.state} />
               </div>
               <span className="text-[13px]">{actionSentence(t, proposal)}</span>
@@ -192,7 +204,7 @@ export function ProposalsScreen() {
               const given = approved(proposal)
               return (
                 <tr key={proposal.proposalId} className="hover:bg-tint">
-                  <Td className="whitespace-nowrap font-semibold">{orderId ?? t.common.emptyValue}</Td>
+                  <Td className="whitespace-nowrap font-semibold">{orderLink(orderId)}</Td>
                   <Td className="min-w-[8rem]">{actionSentence(t, proposal)}</Td>
                   <Td num className="whitespace-nowrap font-medium">
                     <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} wrap />
