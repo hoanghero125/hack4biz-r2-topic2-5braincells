@@ -25,11 +25,11 @@ for (const width of WIDTHS) {
         const p = (await panel.boundingBox())!
         const r = (await region.boundingBox())!
         expect(Math.round(r.x + r.width), 'the table ends before the panel starts, so nothing of the table lies under it').toBeLessThanOrEqual(Math.round(p.x))
-        // the columns left are the ones that matter: id, order date, contractual net, payout date, exposure, status
+        // the columns left are the ones that matter: id, contractual net, payout date, exposure, status (the panel shows the order date)
         const shown = await region.evaluate((el) => [...el.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').map((th) => th.textContent))
-        expect(shown, `of ${wide} columns`).toHaveLength(6)
+        expect(shown, `of ${wide} columns`).toHaveLength(5)
         const o = dict[lang].orders.table.columns
-        for (const name of [o.orderId, o.orderTime, o.contractualNet, o.expectedPayoutDate, o.exposure, o.status]) {
+        for (const name of [o.orderId, o.contractualNet, o.expectedPayoutDate, o.exposure, o.status]) {
           expect(shown.some((text) => text?.includes(name)), name).toBe(true)
         }
         // no sideways scroll, no cell or header clipped, the highlight covers the whole row
@@ -175,7 +175,7 @@ for (const [what, orderId] of Object.entries(PANEL_ORDERS)) {
         } else {
           // behind the sheet the table keeps every column
           const columns = await region.evaluate((el) => [...el.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').length)
-          expect(columns).toBeGreaterThanOrEqual(10)
+          expect(columns).toBeGreaterThanOrEqual(7)
           // Escape closes the sheet and focus goes back to the row it was opened from
           await page.keyboard.press('Escape')
           await expect(panel).toBeHidden()

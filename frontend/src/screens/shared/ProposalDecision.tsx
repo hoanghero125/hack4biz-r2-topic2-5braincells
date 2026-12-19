@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../api/client'
-import type { ApprovalRecord, ErrorCode, ExportPack, Proposal } from '../../api/types'
+import type { ApprovalRecord, ErrorCode, ExportPack, Label, Proposal } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { Money } from '../../components/Money'
@@ -26,11 +26,14 @@ function errorCode(e: unknown): ErrorCode {
  */
 export function ProposalDecision({
   proposal,
+  labels = [],
   merchantId,
   onChanged,
   draftTo = '?tab=proposal',
 }: {
   proposal: Proposal
+  /** The labels of the finding the amount rests on. */
+  labels?: Label[]
   merchantId: string
   onChanged: (next: Proposal) => void
   /** Where the link to the draft goes; by default the proposal tab of the case being shown. */
@@ -136,7 +139,7 @@ export function ProposalDecision({
       <div>
         <p className="m-0 text-xs text-muted">{r.amount}</p>
         <p className="m-0 font-display text-[22px] font-semibold leading-8">
-          <Money vnd={proposal.actionAmountVnd} />
+          <Money vnd={proposal.actionAmountVnd} labels={labels} wrap />
         </p>
       </div>
       {proposal.approvalRuleText && <p className="m-0 text-[13px] text-muted">{proposal.approvalRuleText[lang]}</p>}

@@ -197,7 +197,7 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   const first = await firstList
   const firstUrl = new URL(first.url())
   expect(first.status(), 'the first orders request answers 200').toBe(200)
-  expect(firstUrl.searchParams.get('sortBy')).toBe('orderTime')
+  expect(firstUrl.searchParams.get('sortBy')).toBe('exposureVnd')
   await expect(page).toHaveURL(/\/merchants\/[^/]+\/orders$/)
   const table = await settledTable(page)
   expect(await bodyRowCount(table)).toBeGreaterThan(0)
@@ -242,22 +242,23 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   }
 
   // filters: channel and provider from what the first row shows; exceptions both ways
-  const channelAt = await columnIndex(table, t.orders.table.columns.channel)
-  const providerAt = await columnIndex(table, t.orders.table.columns.provider)
+  // One cell holds the channel on its first line and the provider, when there is one, on its second.
+  const channelAt = await columnIndex(table, t.orders.table.columns.channelProvider)
+  const lines = (text: string) => text.split('\n').map((x) => x.trim()).filter((x) => x !== '')
   const row = table.getByRole('row').nth(1)
-  const channel = (await row.getByRole('cell').nth(channelAt).innerText()).trim()
+  const channel = lines(await row.getByRole('cell').nth(channelAt).innerText())[0]!
   expect(channel.length).toBeGreaterThan(0)
   const byChannel = await listWhile(page, () => page.getByLabel(t.orders.filters.channel, { exact: true }).fill(channel))
   expect(byChannel.status).toBe(200)
   expect(byChannel.params.get('channel')).toBe(channel)
   await settledTable(page)
-  for (const cell of await table.getByRole('row').locator(`td:nth-child(${channelAt + 1})`).allInnerTexts()) expect(cell.trim()).toBe(channel)
+  for (const cell of await table.getByRole('row').locator(`td:nth-child(${channelAt + 1})`).allInnerTexts()) expect(lines(cell)[0]).toBe(channel)
   const cleared = await listWhile(page, () => page.getByRole('button', { name: t.orders.filters.reset }).click())
   expect(cleared.status).toBe(200)
   expect(cleared.params.get('channel')).toBeNull()
   await settledTable(page)
 
-  const providers = (await table.getByRole('row').locator(`td:nth-child(${providerAt + 1})`).allInnerTexts()).map((x) => x.trim()).filter((x) => x !== t.common.emptyValue && x !== '')
+  const providers = (await table.getByRole('row').locator(`td:nth-child(${channelAt + 1})`).allInnerTexts()).map((x) => lines(x)[1] ?? '').filter((x) => x !== '')
   if (providers.length > 0) {
     const byProvider = await listWhile(page, () => page.getByLabel(t.orders.filters.provider, { exact: true }).fill(providers[0]!))
     expect(byProvider.status).toBe(200)

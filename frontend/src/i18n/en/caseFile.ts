@@ -92,7 +92,7 @@ export const caseFile: typeof vi = {
       title: 'Two orders with conflicting links',
       note: 'These two orders received one payment, but the evidence says two different things. Someone has to choose the right link.',
       channel: 'Channel',
-      provider: 'Payment provider',
+      provider: 'Provider',
     },
   },
   evidence: {

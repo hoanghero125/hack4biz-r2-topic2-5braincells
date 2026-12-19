@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { Badge } from '../../components/Badge'
+import { EmptyState } from '../../components/EmptyState'
 import { formatTimestampDate } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { useSession } from '../../session'
@@ -29,7 +30,7 @@ export function AdviceTab({ merchantId }: { merchantId: string }) {
         )}
         <span>{interpolate(a.generated, { date: formatTimestampDate(rec.generatedAt) })}</span>
       </p>
-      {empty ? <p className="m-0 py-3 text-muted">{a.empty}</p> : <VerdictList verdicts={rec.verdicts} wholeBusiness={rec.merchantVerdicts} />}
+      {empty ? <EmptyState message={a.empty} /> : <VerdictList verdicts={rec.verdicts} wholeBusiness={rec.merchantVerdicts} />}
     </div>
   )
 }

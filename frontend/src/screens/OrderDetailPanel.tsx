@@ -6,7 +6,7 @@ import { CloseIcon } from '../components/Icons'
 import { Code } from '../components/Code'
 import { LabelChip, Money } from '../components/Money'
 import { Panel, PanelFrame } from '../components/Panel'
-import { formatDate, formatDateTime } from '../format'
+import { formatDate, formatDateTime, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { causeLabel } from './shared/causeLabel'
@@ -147,6 +147,9 @@ export function OrderDetailPanel({
         <dl className="m-0">
           <Field label={d.contractualNet}>
             <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} wrap />}</span>
+          </Field>
+          <Field label={d.orderTime}>
+            <span className="tnum">{formatTimestampDate(o.orderTime)}</span>
           </Field>
           <Field label={d.expectedPayoutDate}>
             <span className="tnum">{o.expectedPayoutDate ? formatDate(o.expectedPayoutDate) : dash}</span>

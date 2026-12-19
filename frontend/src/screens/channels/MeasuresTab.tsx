@@ -57,8 +57,12 @@ function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky
   return (
     <tr className="group hover:bg-tint">
       <Td className={`max-w-56 ${sticky}`}>{first}</Td>
-      <Td num>{row.orders}</Td>
-      <Td num>{row.dueOrders}</Td>
+      <Td num>
+        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} wrap />
+      </Td>
+      <Td num>
+        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} wrap />
+      </Td>
       <Td num className="whitespace-nowrap">
         <RateCell rate={row.moneyMatched} />
       </Td>
@@ -67,6 +71,12 @@ function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky
       </Td>
       <Td num className="whitespace-nowrap">
         {bps(row.effectiveFeeBps)}
+      </Td>
+      <Td num className="whitespace-nowrap">
+        {bps(row.settlement.onTimeRateBps)}
+      </Td>
+      <Td num className="whitespace-nowrap">
+        {row.settlement.medianDays === null ? dash : formatDecimal(row.settlement.medianDays, lang)}
       </Td>
       <Td num className="whitespace-nowrap">
         <span className="inline-flex items-center gap-x-2">
@@ -79,17 +89,9 @@ function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky
       <Td num className="whitespace-nowrap">
         {bps(row.totalDeductionRateBps)}
       </Td>
-      <Td num className="whitespace-nowrap">
-        {row.settlement.medianDays === null ? dash : formatDecimal(row.settlement.medianDays, lang)}
-      </Td>
-      <Td num className="whitespace-nowrap">
-        {bps(row.settlement.onTimeRateBps)}
-      </Td>
-      <Td num>
-        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} wrap />
-      </Td>
-      <Td num>
-        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} wrap />
+      <Td num className="whitespace-nowrap leading-4">
+        {row.orders}{' '}
+        <span className="block text-xs text-muted">{interpolate(t.channels.measures.columns.dueOf, { n: row.dueOrders })}</span>
       </Td>
     </tr>
   )
@@ -112,22 +114,21 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
   else {
     const c = m.columns
     body = (
-      <TableScroll plain label={m.tableLabel[group]}>
-        <table className="w-full border-collapse text-[13px] [&_td]:px-1.5 [&_th]:px-1.5 [&_th]:align-bottom [&_th]:leading-4">
+      <TableScroll plain shadow label={m.tableLabel[group]}>
+        <table className="w-full border-collapse text-[13px] [&_td]:px-1 [&_th]:px-1 [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4.25rem] [&_th]:leading-4">
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>
-              <Th align="right">{c.orders}</Th>
-              <Th align="right">{c.due}</Th>
+              <Th align="right">{c.owed}</Th>
+              <Th align="right">{c.held}</Th>
               <Th align="right">{c.money}</Th>
               <Th align="right">{c.full}</Th>
               <Th align="right">{c.effectiveFee}</Th>
+              <Th align="right">{c.onTime}</Th>
+              <Th align="right">{c.medianDays}</Th>
               <Th align="right">{c.contractFee}</Th>
               <Th align="right">{c.deduction}</Th>
-              <Th align="right">{c.medianDays}</Th>
-              <Th align="right">{c.onTime}</Th>
-              <Th align="right">{c.owed}</Th>
-              <Th align="right">{c.held}</Th>
+              <Th align="right">{c.orders}</Th>
             </tr>
           </thead>
           <tbody>
@@ -137,7 +138,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 row={row}
                 sticky={sticky}
                 first={
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold">
                       <Code value={row.key} />
                     </span>

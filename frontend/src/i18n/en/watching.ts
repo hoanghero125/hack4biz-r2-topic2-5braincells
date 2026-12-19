@@ -7,7 +7,7 @@ export const watching: typeof vi = {
   columns: {
     orderId: 'Order',
     channel: 'Channel',
-    provider: 'Payment provider',
+    provider: 'Provider',
     stillDue: 'Still due',
     expected: 'Expected',
     grace: 'Deadline',

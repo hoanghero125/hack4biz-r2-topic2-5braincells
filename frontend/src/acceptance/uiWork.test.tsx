@@ -226,7 +226,7 @@ describe('UI AC-27 on the way', () => {
     await openWork('watching')
     await watchingReady()
     expect(page()).toContain('Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.')
-    const link = within(screen.getByRole('navigation')).getByRole('link', { name: /^Đang trên đường về/ })
+    const link = within(screen.getByRole('navigation')).getByRole('link', { name: /^Tiền đang về/ })
     expect(link).toHaveAttribute('aria-current', 'page')
   })
 
