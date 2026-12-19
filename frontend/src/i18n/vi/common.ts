@@ -23,7 +23,7 @@ export const common = {
     EXCESS: 'Tiền của khách',
     LOSS: 'Còn thiếu',
     BOOKKEEPING: 'Sổ sai',
-    DELAY: 'Đang trên đường về',
+    DELAY: 'Tiền đang về',
     NONE: 'Khớp',
     NOT_ASSESSED: 'Chưa đánh giá',
   } satisfies Record<DifferenceType, string>,

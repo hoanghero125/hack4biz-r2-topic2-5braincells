@@ -1,5 +1,5 @@
 export const watching = {
-  title: 'Đang trên đường về',
+  title: 'Tiền đang về',
   note: 'Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.',
   tableLabel: 'Các đơn đang chờ tiền về',
   columns: {

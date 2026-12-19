@@ -149,7 +149,7 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
     expect(await actionButtons(page), name).toEqual([])
   }
 
-  await goTo(page, 'Đang trên đường về')
+  await goTo(page, 'Tiền đang về')
   const table = page.getByRole('main').getByRole('table')
   await expect(table).toBeVisible()
   await expect(page.getByText('Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.')).toBeVisible()

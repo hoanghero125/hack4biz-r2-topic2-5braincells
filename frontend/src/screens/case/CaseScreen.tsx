@@ -142,7 +142,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   const tab: TabId = TABS.find((id) => id === requested) ?? 'summary'
   const kind = order.differenceType ?? finding?.differenceType ?? null
   // A proposal's state shows once, in the proposal card; while the card asks a question, or there is no proposal, the header
-  // names the state. A waiting finding is named by its kind chip ("Đang trên đường về").
+  // names the state. A waiting finding is named by its kind chip ("Tiền đang về").
   const stateChip = proposal ? (
     needsAnswerOf(finding, proposal) ? <ProposalStateBadge state={proposal.state} /> : null
   ) : finding && finding.state !== 'WATCHING' ? (
