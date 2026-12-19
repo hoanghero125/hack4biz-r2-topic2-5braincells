@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { LANGS, dict, followNavEntry, signInMerchant, switchLanguage } from './helpers'
 
@@ -184,5 +184,63 @@ for (const [what, orderId] of Object.entries(PANEL_ORDERS)) {
         }
       })
     }
+  }
+}
+
+// ---- The drawer, the title and the labels ------------------------------------------------------------
+async function openPanel(page: Page, width: number, lang: (typeof LANGS)[number], orderId: string) {
+  await page.setViewportSize({ width, height: 800 })
+  await signInMerchant(page)
+  await followNavEntry(page, /^Đơn hàng/)
+  if (lang === 'en') await switchLanguage(page, 'en')
+  const region = page.getByRole('region', { name: dict[lang].orders.table.caption })
+  await expect(region.getByRole('row')).not.toHaveCount(1)
+  await region.getByRole('row').filter({ hasText: orderId }).getByRole('cell').nth(1).click()
+  const panel = width >= SIDE_BY_SIDE_FROM ? page.getByRole('complementary') : page.getByRole('dialog')
+  await expect(panel).toBeVisible()
+  return { panel, region }
+}
+
+for (const width of [1024, 1200]) {
+  for (const lang of LANGS) {
+    test(`Orders panel at ${width} ${lang}: a drawer on the right over a backdrop, which closes it`, async ({ page }) => {
+      const { panel } = await openPanel(page, width, lang, FIXTURE_IDS.exceptionOrderId)
+      const box = (await panel.boundingBox())!
+      expect(box.x).toBeGreaterThan(width / 2)
+      expect(Math.round(box.x + box.width)).toBe(width)
+      expect(Math.round(box.width)).toBeLessThanOrEqual(26 * 16)
+      const backdrop = page.locator('[data-panel-backdrop]')
+      await expect(backdrop).toHaveCount(1)
+      await expect(page.getByRole('region', { name: dict[lang].orders.table.caption })).toBeVisible()
+      await page.mouse.click(60, 400)
+      await expect(panel).toBeHidden()
+    })
+  }
+}
+
+for (const width of PANEL_WIDTHS) {
+  for (const lang of LANGS) {
+    for (const [what, orderId] of Object.entries(PANEL_ORDERS)) {
+      test(`Orders panel (${what}) at ${width} ${lang}: the id in the title is on one line`, async ({ page }) => {
+        const { panel } = await openPanel(page, width, lang, orderId)
+        const id = panel.locator('[data-order-id]')
+        const lines = await id.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))
+        expect(lines).toBeLessThan(1.5)
+      })
+    }
+  }
+}
+
+for (const width of [1024, 1920]) {
+  for (const lang of LANGS) {
+    test(`Orders panel at ${width} ${lang}: short and long labels stay on one line`, async ({ page }) => {
+      const { panel } = await openPanel(page, width, lang, FIXTURE_IDS.exceptionOrderId)
+      const d = dict[lang].orders.detail
+      for (const label of [d.channel, d.expectedPayoutDate]) {
+        const dt = panel.locator('dt', { hasText: new RegExp(`^${label}$`) })
+        const lines = await dt.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))
+        expect(lines, label).toBeLessThan(1.5)
+      }
+    })
   }
 }

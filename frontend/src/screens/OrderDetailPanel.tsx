@@ -16,9 +16,9 @@ type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-x-3 border-b border-rule py-1.5 last:border-b-0">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="m-0 min-w-0 break-words text-right text-[13px]">{children}</dd>
+    <div className="flex gap-x-3 border-b border-rule py-1.5 last:border-b-0">
+      <dt className="max-w-[60%] shrink-[4] text-[13px] text-muted">{label}</dt>
+      <dd className="m-0 min-w-min flex-[1_1_auto] break-words text-right text-[13px]">{children}</dd>
     </div>
   )
 }
@@ -120,7 +120,7 @@ export function OrderDetailPanel({
     <Panel
       title={
         <>
-          {d.title} {o.orderId}
+          {d.title} <span className="inline-block break-normal whitespace-nowrap" data-order-id>{o.orderId}</span>
         </>
       }
       closeLabel={d.close}
