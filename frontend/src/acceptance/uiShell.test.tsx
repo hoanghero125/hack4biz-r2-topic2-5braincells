@@ -234,24 +234,27 @@ describe('UI AC-4 orders: the code is a link, a separate control opens the panel
   it('UI AC-4 the order code is a link to /merchants/{id}/orders/{orderId}', async () => {
     await open(ORDERS)
     const table = await ordersTable()
-    const row = rowOf(table, 'T-ORD-0001')
-    const link = within(row).getByRole('link', { name: /T-ORD-0001/ })
-    expect(link).toHaveAttribute('href', `${ORDERS}/T-ORD-0001`)
+    const [first] = idsOf(bodyRows(table))
+    const row = rowOf(table, first!)
+    const link = within(row).getByRole('link', { name: new RegExp(first!) })
+    expect(link).toHaveAttribute('href', `${ORDERS}/${first}`)
   })
 
   it('UI AC-4 following the link goes to the case address', async () => {
     const app = await open(ORDERS)
     const table = await ordersTable()
-    await app.user.click(within(rowOf(table, 'T-ORD-0001')).getByRole('link', { name: /T-ORD-0001/ }))
-    await waitFor(() => expect(app.pathname()).toBe(`${ORDERS}/T-ORD-0001`))
+    const [first] = idsOf(bodyRows(table))
+    await app.user.click(within(rowOf(table, first!)).getByRole('link', { name: new RegExp(first!) }))
+    await waitFor(() => expect(app.pathname()).toBe(`${ORDERS}/${first}`))
   })
 
   it('UI AC-4 a separate named control opens the detail panel and does not leave Orders', async () => {
     const app = await open(ORDERS)
     const table = await ordersTable()
-    const name = t.orders.table.openDetail.replace('{orderId}', 'T-ORD-0002')
-    const button = within(rowOf(table, 'T-ORD-0002')).getByRole('button', { name })
-    expect(within(rowOf(table, 'T-ORD-0002')).queryAllByRole('link').every((a) => a !== button)).toBe(true)
+    const second = idsOf(bodyRows(table))[1]!
+    const name = t.orders.table.openDetail.replace('{orderId}', second)
+    const button = within(rowOf(table, second)).getByRole('button', { name })
+    expect(within(rowOf(table, second)).queryAllByRole('link').every((a) => a !== button)).toBe(true)
     await app.user.click(button)
     expect(await screen.findAllByText(t.orders.detail.feeBreakdown, { exact: false })).not.toHaveLength(0)
     expect(app.pathname()).toBe(ORDERS)

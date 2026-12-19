@@ -7,7 +7,6 @@ import {
   M1,
   ORDERS_PATH,
   bodyRows,
-  columnHeader,
   dict,
   findPanel,
   opener,
@@ -115,7 +114,8 @@ describe('AC-3 session lost or sign-out failing', () => {
 
 describe('AC-7 values the app does not know', () => {
   const labelled = FIXTURE_IDS.inWindowOrderId
-  const reasoned = FIXTURE_IDS.exceptionOrderId
+  // The blank reason shows under the dash of a blank amount, so the order that carries it is one with a blank amount.
+  const reasoned = FIXTURE_IDS.blankReasonOrderIds.NO_CAPTURE
 
   const injecting = (extra: (c: Call, body: unknown) => unknown) => async (c: Call) => {
     if (c.method !== 'GET') return undefined
@@ -135,14 +135,9 @@ describe('AC-7 values the app does not know', () => {
   it('AC-7 an unknown label and an unknown blank reason leave the table rendered with a fallback text', async () => {
     const { table } = await openOrders({ intercept: unknownValues })
     expect(bodyRows(table)).toHaveLength(25)
-    const cellText = (orderId: string, column: string) => {
-      const index = within(table).getAllByRole('columnheader').indexOf(columnHeader(table, column))
-      return (within(rowOf(table, orderId)).getAllByRole('cell')[index]?.textContent ?? '').trim()
-    }
-    expect(cellText(labelled, t.orders.table.columns.labels)).not.toBe('')
-    expect(cellText(labelled, t.orders.table.columns.labels)).not.toBe(t.common.emptyValue)
-    expect(cellText(reasoned, t.orders.table.columns.blankReason)).not.toBe('')
-    expect(cellText(reasoned, t.orders.table.columns.blankReason)).not.toBe(t.common.emptyValue)
+    // The label shows as a chip on the figure it qualifies; the reason shows under the dash of the blank amount.
+    expect(rowOf(table, labelled).textContent).toContain(t.orders.unknownLabel.label)
+    expect(rowOf(table, reasoned).textContent).toContain(t.orders.unknownBlankReason.label)
     expect(document.body.textContent).not.toMatch(/undefined|\[object/)
   })
 

@@ -37,11 +37,11 @@ const noRequestFailed = (app: App) => expect(app.calls.filter((c) => c.status >=
 const idsOnScreen = () => idsOf(bodyRows(screen.getByRole('table')))
 
 describe('API AC-2 first load', () => {
-  it('API AC-2 the first orders request is sortBy=orderTime with a contract sort order, and it answers 200', async () => {
+  it('API AC-2 the first orders request is sortBy=exposureVnd with a contract sort order (largest first), and it answers 200', async () => {
     const { app } = await open()
     const first = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`)[0]!
-    expect(first.params.get('sortBy')).toBe('orderTime')
-    expect(first.params.get('sortOrder') ?? 'ASC').toBe('ASC')
+    expect(first.params.get('sortBy')).toBe('exposureVnd')
+    expect(first.params.get('sortOrder')).toBe('DESC')
     expect(first.status).toBe(200)
     noRequestFailed(app)
   })
@@ -50,8 +50,8 @@ describe('API AC-2 first load', () => {
     const { table } = await open()
     const rows = bodyRows(table)
     expect(rows).toHaveLength(25)
-    const times = idsOf(rows).map((id) => makeWorld().orders[MERCHANT_A]!.find((o) => o.orderId === id)!.orderTime)
-    expect([...times].sort()).toEqual(times)
+    const exposures = idsOf(rows).map((id) => makeWorld().orders[MERCHANT_A]!.find((o) => o.orderId === id)!.exposureVnd ?? -Infinity)
+    expect([...exposures].sort((a, b) => b - a)).toEqual(exposures)
   })
 
   it('API AC-2 shows the pagination counts the API sent', async () => {
@@ -61,11 +61,13 @@ describe('API AC-2 first load', () => {
 })
 
 describe('API AC-2 the order date column', () => {
-  it('API AC-2 the default-sorted column is the order date: it shows orderTime as dd/MM/yyyy', async () => {
+  it('API AC-2 the default-sorted column carries aria-sort, and the order date column shows orderTime as dd/MM/yyyy', async () => {
     const { table } = await open()
-    const sorted = sortedHeader(table)
-    expect(sorted, 'the column of the default sort carries aria-sort').toBeDefined()
-    expect(sorted).toHaveAttribute('aria-sort', 'ascending')
+    const sortedBy = sortedHeader(table)
+    expect(sortedBy, 'the column of the default sort carries aria-sort').toBeDefined()
+    expect(sortedBy).toHaveAttribute('aria-sort', 'descending')
+    expect(sortedBy!.textContent).toContain(t.orders.table.columns.exposure)
+    const sorted = headers(table).find((h) => (h.textContent ?? '').includes(t.orders.table.columns.orderTime))!
     for (const row of bodyRows(table).slice(0, 5)) {
       const id = /T-ORD-\d{4}/.exec(row.textContent ?? '')![0]
       const order = makeWorld().orders[MERCHANT_A]!.find((o) => o.orderId === id)!
@@ -79,7 +81,7 @@ describe('API AC-2 the order date column', () => {
     const late = makeOrder(501, { orderTime: '2026-11-05T23:45:00+07:00', expectedPayoutDate: '2026-11-21' })
     world.orders[MERCHANT_A] = [early, late]
     const { table } = await open('vi', world)
-    const col = sortedHeader(table)!
+    const col = headers(table).find((h) => (h.textContent ?? '').includes(t.orders.table.columns.orderTime))!
     expect(cellAt(table, early.orderId, col)).toBe('05/11/2026')
     expect(cellAt(table, late.orderId, col)).toBe('05/11/2026')
   })

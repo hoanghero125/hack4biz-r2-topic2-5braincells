@@ -36,8 +36,9 @@ const INITIAL: Query = {
   isException: '',
   page: 1,
   pageSize: 25,
-  sortBy: 'orderTime',
-  sortOrder: 'ASC',
+  // The rows that need action come first: the largest exposure on top. The date sorts stay one click away.
+  sortBy: 'exposureVnd',
+  sortOrder: 'DESC',
 }
 
 const PAGE_SIZES = [25, 50, 100]
@@ -179,7 +180,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
 
         {(loaded === null || (refreshing && 'code' in loaded)) && (
           <div className="rounded-card border border-rule bg-sheet p-1">
-            <Loading shape="table" columns={6} rows={8} label={o.states.loading} />
+            <Loading shape="table" columns={7} rows={8} label={o.states.loading} />
           </div>
         )}
         {showError && (
@@ -206,28 +207,25 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             {/* The frame is as tall as its rows. With the panel open on a wide screen the table gives it room by dropping the columns of least value. */}
             <div className={`flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
               <TableScroll label={o.table.caption} ref={tableArea}>
-                <table className={`border-collapse text-[13px] ${beside ? 'w-full min-w-0' : 'w-max min-w-full'} ${refreshing ? 'opacity-60' : ''}`}>
+                <table className={`border-collapse text-[13px] ${beside ? 'w-full min-w-0' : 'w-full'} ${refreshing ? 'opacity-60' : ''}`}>
                   <caption className="sr-only">{o.table.caption}</caption>
                   <thead>
                     <tr>
-                      <Th className={fit('w-32')}>{o.table.columns.orderId}</Th>
-                      <Th className={fit('w-32')} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
-                        {o.table.columns.orderTime}
-                      </Th>
-                      <Th className={fit('w-40')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
-                        {o.table.columns.contractualNet}
-                      </Th>
-                      <Th className={fit('w-32')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
-                        {o.table.columns.expectedPayoutDate}
-                      </Th>
-                      <Th className={fit('w-40')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                      <Th className={fit('w-28')}>{o.table.columns.orderId}</Th>
+                      <Th>{o.table.columns.status}</Th>
+                      <Th className={fit('w-32')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                         {o.table.columns.exposure}
                       </Th>
-                      <Th className={beside ? '' : 'min-w-[15rem]'}>{o.table.columns.status}</Th>
-                      <Th className={`w-64 ${low}`}>{o.table.columns.channel}</Th>
-                      <Th className={`w-64 ${low}`}>{o.table.columns.provider}</Th>
-                      <Th className={`w-56 ${low}`}>{o.table.columns.blankReason}</Th>
-                      <Th className={low}>{o.table.columns.labels}</Th>
+                      <Th className={fit('w-36')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                        {o.table.columns.contractualNet}
+                      </Th>
+                      <Th className={fit('w-28')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
+                        {o.table.columns.expectedPayoutDate}
+                      </Th>
+                      <Th className={fit('w-28')} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                        {o.table.columns.orderTime}
+                      </Th>
+                      <Th className={`w-40 ${low}`}>{o.table.columns.channelProvider}</Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -327,6 +325,8 @@ function OrderRow({
   onOpen: (el: HTMLElement) => void
 }) {
   const { t } = useT()
+  // A matched order owes nothing: its exposure stays blank, where a zero on an exception row is a fact.
+  const noExposure = row.differenceType === 'NONE' && row.exposureVnd === 0
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
@@ -360,34 +360,45 @@ function OrderRow({
           {t.orders.table.detailShort}
         </button>
       </Td>
-      <Td className={`tnum ${nowrap} ${tight}`}>{formatTimestampDate(row.orderTime)}</Td>
-      {/* The label travels with the amount, so it is seen even when the Labels column is scrolled away. */}
-      <Td num className={`${nowrap} font-medium ${tight}`}>
-        {row.contractualNetVnd === null ? <Dash reason={reason} /> : <Money vnd={row.contractualNetVnd} labels={labels} wrap={panelOpen} />}
+      <Td className={tight}>
+        <span className="flex flex-wrap gap-1">
+          <StatusBadge order={row} compact={panelOpen} />
+          {/* A label rides on its figure; when no figure shows in the row it stays with the status. */}
+          {labels.length > 0 && row.contractualNetVnd === null && noExposure && labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}
+        </span>
       </Td>
-      <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
       {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
       <Td num className={`${nowrap} ${tight}`}>
         {row.exposureVnd === null ? (
           <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />
-        ) : (
+        ) : noExposure ? null : (
           <span className="inline-flex items-center justify-end gap-2">
             {row.exposureVnd < 0 && <span className="text-xs text-muted">{t.orders.table.heldForCustomer}</span>}
-            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} wrap={panelOpen} />
+            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} wrap />
           </span>
         )}
       </Td>
-      <Td className={tight}>
-        <span className="flex flex-wrap gap-1">
-          <StatusBadge order={row} compact={panelOpen} />
-        </span>
+      {/* The label travels with the amount; a blank amount says why right under its dash. */}
+      <Td num className={`${nowrap} font-medium ${tight}`}>
+        {row.contractualNetVnd === null ? (
+          <>
+            <Dash />
+            {reason && <span className="block whitespace-normal text-xs font-normal text-muted">{reason.label}</span>}
+          </>
+        ) : (
+          <Money vnd={row.contractualNetVnd} labels={labels} wrap />
+        )}
       </Td>
-      <Td className={`w-64 max-w-64 ${low}`}>
+      <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
+      <Td className={`tnum ${nowrap} ${tight}`}>{formatTimestampDate(row.orderTime)}</Td>
+      <Td className={`w-40 max-w-40 ${low}`}>
         <Code value={row.channel} />
+        {row.provider && (
+          <span className="block text-xs text-muted">
+            <Code value={row.provider} />
+          </span>
+        )}
       </Td>
-      <Td className={`w-64 max-w-64 ${low}`}>{row.provider ? <Code value={row.provider} /> : <Dash />}</Td>
-      <Td className={`w-56 ${low}`}>{reason ? reason.label : <Dash />}</Td>
-      <Td className={low}>{labels.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}</span>}</Td>
     </tr>
   )
 }

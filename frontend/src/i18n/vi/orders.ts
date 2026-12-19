@@ -15,6 +15,7 @@ export const orders = {
       status: 'Trạng thái',
       blankReason: 'Lý do để trống',
       labels: 'Nhãn',
+      channelProvider: 'Kênh · nhà cung cấp',
     },
     heldForCustomer: 'giữ hộ khách hàng',
     emptyValueReason: 'Để trống: {reason}',

@@ -175,7 +175,7 @@ for (const [what, orderId] of Object.entries(PANEL_ORDERS)) {
         } else {
           // behind the sheet the table keeps every column
           const columns = await region.evaluate((el) => [...el.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').length)
-          expect(columns).toBeGreaterThanOrEqual(10)
+          expect(columns).toBeGreaterThanOrEqual(7)
           // Escape closes the sheet and focus goes back to the row it was opened from
           await page.keyboard.press('Escape')
           await expect(panel).toBeHidden()

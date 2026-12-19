@@ -15,6 +15,7 @@ export const orders: typeof vi = {
       status: 'Status',
       blankReason: 'Blank reason',
       labels: 'Labels',
+      channelProvider: 'Channel · provider',
     },
     heldForCustomer: 'held for customer',
     emptyValueReason: 'Blank: {reason}',

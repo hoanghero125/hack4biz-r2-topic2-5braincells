@@ -52,3 +52,57 @@ for (const width of WIDTHS) {
     })
   }
 }
+
+// ---- Orders ---------------------------------------------------------------------------------------------
+
+for (const width of WIDTHS.filter((w) => w >= 768)) {
+  for (const lang of LANGS) {
+    test.describe(`Orders at ${width} ${lang}`, () => {
+      test.use({ viewport: { width, height: 800 } })
+
+      test('status and exposure follow the id, nothing is cut, labels stay with their figures', async ({ page }) => {
+        await signInMerchant(page)
+        await followNavEntry(page, /^Đơn hàng/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        const o = dict[lang].orders
+        const region = page.getByRole('region', { name: o.table.caption })
+        await expect(region.getByRole('row')).not.toHaveCount(1)
+        expect(await pageOverflow(page), 'the page does not scroll sideways').toBeLessThanOrEqual(0)
+        if (width >= 1280) {
+          const [client, scroll] = await region.evaluate((el) => [el.clientWidth, el.scrollWidth])
+          expect(scroll, 'no sideways scroll with the panel closed').toBeLessThanOrEqual(client!)
+        }
+        const heads = await region.getByRole('columnheader').allTextContents()
+        expect(heads[0]).toContain(o.table.columns.orderId)
+        expect(heads[1]).toContain(o.table.columns.status)
+        expect(heads[2]).toContain(o.table.columns.exposure)
+        expect(heads.some((h) => h.includes(o.table.columns.labels))).toBe(false)
+        const problems = await region.evaluate((el, matched) => {
+          const box = el.getBoundingClientRect()
+          const out: string[] = []
+          for (const row of el.querySelectorAll('tbody tr')) {
+            const cells = [...row.children]
+            // the id, status and exposure cells lie wholly inside the box
+            for (const cell of cells.slice(0, 3)) {
+              const r = cell.getBoundingClientRect()
+              if (r.left < box.left - 1 || r.right > box.right + 1) out.push(`out of view: ${cell.textContent}`)
+              for (const inner of cell.querySelectorAll('*')) {
+                const b = inner.getBoundingClientRect()
+                if (b.width > 0 && b.right > r.right + 1) out.push(`cut: ${inner.textContent}`)
+              }
+            }
+            // a matched order shows no zero exposure
+            if ((cells[1]!.textContent ?? '').includes(matched) && (cells[2]!.textContent ?? '').trim() !== '') out.push(`matched row shows exposure: ${cells[2]!.textContent}`)
+            // every money figure is whole VND with the sign last
+            for (const money of row.querySelectorAll('td span.tnum')) {
+              const text = money.textContent ?? ''
+              if (/₫/.test(text) && !/^\d{1,3}(\.\d{3})* ₫$/.test(text.trim())) out.push(`money not whole: ${text}`)
+            }
+          }
+          return out
+        }, o.status.matched)
+        expect(problems).toEqual([])
+      })
+    })
+  }
+}
