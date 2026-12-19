@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { FIXTURE_IDS, fixtureUsers } from '../src/api/fixtures/data'
+import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { fixtureFindings } from '../src/api/fixtures/overviewData'
-import { LANGS, dict, fill, followNavEntry, signInMerchant, switchLanguage } from './helpers'
+import { LANGS, dict, followNavEntry, signInMerchant, signInOwner, switchLanguage } from './helpers'
 
 // Each table that was reworked, at the widths a reader meets it: the page never scrolls sideways, nothing is cut,
 // the identifying column is in view, money is whole and a label stays with its figure.
@@ -235,9 +235,7 @@ for (const width of WIDTHS) {
       test.use({ viewport: { width, height: 800 } })
 
       test('every purpose shows its status and its button in view, and the page does not scroll sideways', async ({ page }) => {
-        await page.goto('/')
-        const owner = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.ownerUserId)!
-        await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: owner.displayName }) }).click()
+        await signInOwner(page)
         await expect(page.getByRole('main')).toBeVisible()
         await followNavEntry(page, /^Phân tích kênh/)
         if (lang === 'en') await switchLanguage(page, 'en')

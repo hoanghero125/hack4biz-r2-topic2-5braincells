@@ -17,6 +17,7 @@ export type Surface = 'signIn' | 'orders' | 'orderPanel' | 'bank'
 export const SURFACES: Surface[] = ['signIn', 'orders', 'orderPanel', 'bank']
 
 const accountant = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.accountantUserId)!
+const owner = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.ownerUserId)!
 // The user of the bank role: the page they land on is a plain list of the merchants (route /bank).
 const bankUser = fixtureUsers.find((u) => u.role === 'BANK_STAFF')!
 export const merchantOrders = fixtureOrderDetails(FIXTURE_IDS.merchant1)
@@ -66,6 +67,14 @@ export async function signInMerchant(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: dict.vi.signIn.title })).toBeVisible()
   await page.getByRole('button', { name: signInName(accountant) }).click()
+  await expect(page).toHaveURL(/\/merchants\/[^/]+\/(overview|orders)$/)
+}
+
+/** Signs the owner of the first fixture merchant in, in Vietnamese. */
+export async function signInOwner(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: dict.vi.signIn.title })).toBeVisible()
+  await page.getByRole('button', { name: signInName(owner) }).click()
   await expect(page).toHaveURL(/\/merchants\/[^/]+\/(overview|orders)$/)
 }
 
