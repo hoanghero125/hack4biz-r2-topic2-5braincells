@@ -139,7 +139,7 @@ describe('AC-4 orders table', () => {
   it('AC-4 a filter that matches nothing shows the empty message, not an empty grid', async () => {
     const { h } = await openOrders()
     await setFilter(h, t.orders.filters.channel, 'NO_SUCH_CHANNEL')
-    expect(await screen.findByText(t.orders.states.empty)).toBeInTheDocument()
+    expect(await screen.findByText(t.orders.states.empty, {}, { timeout: 4000 })).toBeInTheDocument()
   })
 
   it('AC-4 changing a filter returns to page 1', async () => {

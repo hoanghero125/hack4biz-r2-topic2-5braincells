@@ -4,7 +4,8 @@ import { ChevronIcon } from './Icons'
 /** A native select drawn like the text fields: the same height, border and radius, with our own arrow. */
 export function NativeSelect({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode }) {
   return (
-    <span className="relative inline-flex min-w-0">
+    // Its own width, not the column's: the arrow sits inside the box it belongs to.
+    <span className="relative inline-flex w-fit min-w-0 max-w-full">
       <select
         className={`min-h-8 min-w-0 appearance-none rounded-control border border-rule-strong bg-sheet py-0 pl-2 pr-8 text-[0.8125rem] text-text ${className}`}
         {...props}

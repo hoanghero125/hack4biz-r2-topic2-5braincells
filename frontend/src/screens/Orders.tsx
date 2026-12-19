@@ -546,10 +546,8 @@ function OrderCard({
         <span className={quiet}>{c.expectedPayoutDate}</span>
         <span className="tnum">
           {row.expectedPayoutDate === null ? (
-            <>
-              {t.common.emptyValue}
-              {reason && <span className={`ml-1.5 text-xs ${quiet}`}>{reason.label}</span>}
-            </>
+            // As in the table: the reason stands in the date's place; a dash only when there is none.
+            reason ? <span className={`text-xs ${quiet}`}>{reason.label}</span> : t.common.emptyValue
           ) : (
             formatDate(row.expectedPayoutDate)
           )}
