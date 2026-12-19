@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fixtureUsers } from '../api/fixtures/data'
 import { FIRST_RENDER_MS, interpolate, dict, setup, signInName } from './harness'
+import { MERCHANT_A, makeWorld, openApp } from './test/contractApi'
 
 const FIRST = { timeout: FIRST_RENDER_MS }
 const t = dict.vi
@@ -74,6 +75,22 @@ describe('the sign-in list', () => {
     expect(row.querySelector('span.rounded-full')).toBeNull()
     const bank = screen.getByRole('button', { name: signInName('FXT-USR-BANK') })
     expect(bank.textContent).toBe(t.common.roles.BANK_STAFF)
+  })
+
+  it('two accounts with one role in one business show the person\'s name as a second line and in the accessible name; a role alone stays plain', async () => {
+    const world = makeWorld()
+    world.users = [
+      { userId: 'T-USR-ACC1', displayName: 'Test Accountant One', role: 'MERCHANT_ACCOUNTANT', merchantId: MERCHANT_A },
+      { userId: 'T-USR-ACC2', displayName: 'Test Accountant Two', role: 'MERCHANT_ACCOUNTANT', merchantId: MERCHANT_A },
+      { userId: 'T-USR-OWN', displayName: 'Test Owner', role: 'MERCHANT_OWNER', merchantId: MERCHANT_A },
+    ]
+    await openApp({ path: '/sign-in', world })
+    const accountant = t.common.roles.MERCHANT_ACCOUNTANT
+    const two = await screen.findByRole('button', { name: `Đăng nhập: ${accountant}, ${MERCHANT_A}, Test Accountant Two` }, FIRST)
+    expect(two.textContent).toBe(`${accountant}Test Accountant Two`)
+    expect(screen.getByRole('button', { name: `Đăng nhập: ${accountant}, ${MERCHANT_A}, Test Accountant One` })).toBeInTheDocument()
+    const owner = screen.getByRole('button', { name: `Đăng nhập: ${t.common.roles.MERCHANT_OWNER}, ${MERCHANT_A}` })
+    expect(owner.textContent).toBe(t.common.roles.MERCHANT_OWNER)
   })
 
   it('the search box has a visible label', async () => {

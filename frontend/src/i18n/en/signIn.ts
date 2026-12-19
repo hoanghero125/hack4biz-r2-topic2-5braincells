@@ -8,6 +8,8 @@ export const signIn: typeof vi = {
   usersLabel: 'Demo users',
   signInAs: 'Sign in: {role}, {business}',
   signInAsBank: 'Sign in: {role}',
+  signInAsNamed: 'Sign in: {role}, {business}, {name}',
+  signInAsBankNamed: 'Sign in: {role}, {name}',
   signingIn: 'Signing in…',
   noUsers: 'There are no demo users yet.',
   loadingUsers: 'Loading demo users…',

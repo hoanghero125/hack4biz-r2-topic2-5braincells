@@ -6,6 +6,8 @@ export const signIn = {
   usersLabel: 'Người dùng mẫu',
   signInAs: 'Đăng nhập: {role}, {business}',
   signInAsBank: 'Đăng nhập: {role}',
+  signInAsNamed: 'Đăng nhập: {role}, {business}, {name}',
+  signInAsBankNamed: 'Đăng nhập: {role}, {name}',
   signingIn: 'Đang đăng nhập…',
   noUsers: 'Chưa có người dùng mẫu nào.',
   loadingUsers: 'Đang tải danh sách người dùng…',

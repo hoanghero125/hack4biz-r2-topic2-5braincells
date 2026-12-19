@@ -155,6 +155,8 @@ export function SignIn({
 
 function GroupCard({ title, users, busy, onChoose }: { title: string; users: DemoUser[]; busy: string | null; onChoose: (userId: string) => void }) {
   const headingId = useId()
+  // Two accounts with one role in one business look the same, so the person's name tells them apart.
+  const sameRole = (u: DemoUser) => users.filter((o) => o.role === u.role).length > 1
   return (
     <section aria-labelledby={headingId} className="min-w-0 overflow-hidden rounded-card border border-rule bg-sheet">
       <h3 id={headingId} className="m-0 border-b border-rule bg-band px-4 py-2 text-[13px] font-semibold">
@@ -162,7 +164,7 @@ function GroupCard({ title, users, busy, onChoose }: { title: string; users: Dem
       </h3>
       <ul className="m-0 list-none divide-y divide-rule p-0">
         {users.map((u) => (
-          <UserRow key={u.userId} user={u} busy={busy} onChoose={onChoose} />
+          <UserRow key={u.userId} user={u} named={sameRole(u)} busy={busy} onChoose={onChoose} />
         ))}
       </ul>
     </section>
@@ -171,10 +173,12 @@ function GroupCard({ title, users, busy, onChoose }: { title: string; users: Dem
 
 function UserRow({
   user,
+  named,
   busy,
   onChoose,
 }: {
   user: DemoUser
+  named: boolean
   busy: string | null
   onChoose: (userId: string) => void
 }) {
@@ -187,13 +191,20 @@ function UserRow({
       <button
         type="button"
         disabled={busy !== null}
-        aria-label={user.merchantId === null ? interpolate(t.signIn.signInAsBank, { role }) : interpolate(t.signIn.signInAs, { role, business: user.merchantId })}
+        aria-label={
+          user.merchantId === null
+            ? interpolate(named ? t.signIn.signInAsBankNamed : t.signIn.signInAsBank, { role, name: user.displayName })
+            : interpolate(named ? t.signIn.signInAsNamed : t.signIn.signInAs, { role, business: user.merchantId, name: user.displayName })
+        }
         aria-describedby={signingIn ? statusId : undefined}
         aria-busy={signingIn}
         onClick={() => onChoose(user.userId)}
         className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint disabled:opacity-60"
       >
-        <span className="min-w-0 break-words text-sm font-semibold">{role}</span>
+        <span className="min-w-0 break-words">
+          <span className="block text-sm font-semibold">{role}</span>
+          {named && <span className="block text-xs font-normal text-muted">{user.displayName}</span>}
+        </span>
         {signingIn && (
           <span id={statusId} className="shrink-0 text-xs text-muted">
             {t.signIn.signingIn}
