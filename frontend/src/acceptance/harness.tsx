@@ -1,4 +1,5 @@
 // Shared helpers for the acceptance tests: render the app the way main.tsx does, record API calls.
+import { installDialogPolyfill } from './test/ui'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
@@ -177,17 +178,25 @@ export async function findPanel(lang: Language = 'vi'): Promise<HTMLElement> {
   )
 }
 
-/** Clicks the language switch for `to`, whatever control kind it is (button, radio, tab, menu item, link). */
+/** Sets the language the supported way: through Settings when signed in, through the sign-in page's own switch when not. */
 export async function switchLanguage(h: Harness, to: Language, from: Language = 'vi') {
-  const name = to === 'en' ? dict[from].common.language.switchToEn : dict[from].common.language.switchToVi
-  for (const role of ['button', 'radio', 'tab', 'menuitem', 'link', 'option'] as const) {
-    const el = screen.queryAllByRole(role, { name })[0]
-    if (el) {
-      await h.user.click(el)
-      return
-    }
+  // jsdom has no modal dialog of its own.
+  if (typeof HTMLDialogElement.prototype.showModal !== 'function') installDialogPolyfill()
+  const settings = dict[from].settings
+  const gear = screen.queryByRole('button', { name: settings.open })
+  if (gear) {
+    // Signed in: the language is set in Settings, as a person does it, and the dialog is closed again.
+    await h.user.click(gear)
+    const dialog = await screen.findByRole('dialog', { name: settings.title })
+    await h.user.click(within(dialog).getByRole('tab', { name: settings.sections.language }))
+    await h.user.click(within(dialog).getByRole('radio', { name: dict[from].common.language[to] }))
+    await h.user.click(within(dialog).getByRole('button', { name: dict[to].settings.close }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: dict[to].settings.title })).not.toBeInTheDocument())
+    return
   }
-  throw new Error(`no language switch named "${name}"`)
+  // Not signed in: the chooser has one quiet language switch.
+  const name = to === 'en' ? dict[from].common.language.switchToEn : dict[from].common.language.switchToVi
+  await h.user.click(screen.getByRole('button', { name }))
 }
 
 export async function signInViaChooser(h: Harness, userId: string) {

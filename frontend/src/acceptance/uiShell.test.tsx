@@ -224,11 +224,13 @@ describe('UI AC-3 header', () => {
     ['Overview', OVERVIEW],
     ['Orders', ORDERS],
   ] as const) {
-    it(`UI AC-3 ${name} has the language switch`, async () => {
+    // Changed: the header no longer holds a language switch; the gear opens Settings, where the language is chosen.
+    it(`UI AC-3 ${name} has the gear for Settings and no language switch in the header`, async () => {
       await open(path)
       if (path === OVERVIEW) await overviewReady()
       await waitFor(() => expect(h1s()).toHaveLength(1))
-      expect(screen.getAllByRole('button', { name: t.common.language.switchToEn }).length).toBeGreaterThan(0)
+      expect(screen.queryAllByRole('button', { name: t.common.language.switchToEn })).toHaveLength(0)
+      expect(screen.getAllByRole('button', { name: t.settings.open }).length).toBeGreaterThan(0)
     })
   }
 })
