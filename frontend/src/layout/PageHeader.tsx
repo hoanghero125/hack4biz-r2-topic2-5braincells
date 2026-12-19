@@ -43,9 +43,9 @@ export function PageHeader({
       <div className="min-w-0 sm:max-w-[26rem]">
         <AiNote meta={meta} />
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+      <div className="flex min-w-0 flex-wrap items-center">
         {/* A page that has a way back puts it first on the line under the title, so the header has one shape on every page. */}
-        {title === null && <div ref={crumbRef} className="flex empty:hidden after:ml-2 after:text-muted after:content-['·']" />}
+        {title === null && <div ref={crumbRef} className="flex text-[13px] leading-[18px] empty:hidden after:whitespace-pre after:text-muted after:content-['_·_']" />}
         <p className="m-0 text-[13px] leading-[18px] text-muted">{context}</p>
       </div>
       <div className="self-start justify-self-start sm:justify-self-end">
