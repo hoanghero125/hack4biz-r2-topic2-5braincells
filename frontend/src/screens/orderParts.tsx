@@ -14,7 +14,7 @@ export function StatusBadge({ order }: { order: OrderSummary }) {
   const kind = order.differenceType
   if (kind === 'NONE') return <span className="text-[13px] text-muted">{s.matched}</span>
   if (kind === 'DELAY') {
-    return <Badge tone="wait">{interpolate(s.onTheWayUntil, { date: formatDate(order.graceEnds).slice(0, 5) })}</Badge>
+    return <Badge tone="neutral">{interpolate(s.onTheWayUntil, { date: formatDate(order.graceEnds).slice(0, 5) })}</Badge>
   }
   if (kind === 'LOSS' || kind === 'EXCESS' || kind === 'BOOKKEEPING') return <KindBadge kind={kind} />
   return (

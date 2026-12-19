@@ -16,6 +16,7 @@ import { useSession } from '../../session'
 import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { ProposalDecision } from '../shared/ProposalDecision'
+import { ProposalStateBadge } from '../shared/StateBadge'
 import { actionSentence } from '../shared/actionSentence'
 
 interface Loaded {
@@ -116,7 +117,7 @@ export function ProposalsScreen() {
             <li key={proposal.proposalId} className="flex flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{orderId ?? t.common.emptyValue}</span>
-                <span className="text-[13px] text-muted">{t.caseFile.proposalStates[proposal.state]}</span>
+                <ProposalStateBadge state={proposal.state} />
               </div>
               <span className="text-[13px]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
@@ -167,7 +168,7 @@ export function ProposalsScreen() {
                   <Td num className="tnum whitespace-nowrap">
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
                   </Td>
-                  <Td className={`whitespace-nowrap ${selected ? 'hidden' : ''}`}>{t.caseFile.proposalStates[proposal.state]}</Td>
+                  <Td className={`whitespace-nowrap ${selected ? 'hidden' : ''}`}><ProposalStateBadge state={proposal.state} /></Td>
                   <Td className={`tnum hidden whitespace-nowrap ${selected ? '' : 'md:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
                   <Td num className="whitespace-nowrap">
                     <Button

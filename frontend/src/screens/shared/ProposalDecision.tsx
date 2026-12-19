@@ -10,6 +10,7 @@ import { interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { useSession } from '../../session'
 import { actionSentence } from './actionSentence'
+import { ProposalStateBadge } from './StateBadge'
 
 const DECIDERS = ['MERCHANT_OWNER', 'MERCHANT_ACCOUNTANT', 'SECOND_APPROVER']
 
@@ -141,7 +142,9 @@ export function ProposalDecision({
       {proposal.approvalRuleText && <p className="m-0 text-[13px] text-muted">{proposal.approvalRuleText[lang]}</p>}
 
       <div ref={status} role="status" tabIndex={-1} className="focus-target flex flex-col gap-1 text-[13px]">
-        <p className="m-0 font-semibold">{t.caseFile.proposalStates[proposal.state]}</p>
+        <p className="m-0">
+          <ProposalStateBadge state={proposal.state} />
+        </p>
         {proposal.approvalsGiven.length === 0 ? (
           <p className="m-0 text-muted">{r.noApprovals}</p>
         ) : (
@@ -186,10 +189,10 @@ export function ProposalDecision({
           <div className="flex gap-2">
             {canDecide && (
               <>
-                <Button size="block" className="flex-1" disabled={!writes || busy} onClick={() => open('reject')}>
+                <Button size="block" variant="ghost" className="flex-1 hover:border-rule-strong" disabled={!writes || busy} onClick={() => open('reject')}>
                   {r.reject}
                 </Button>
-                <Button size="block" variant="primary" className="flex-1" disabled={!writes || busy} onClick={() => open('approve')}>
+                <Button size="block" variant="primary" className="flex-[2]" disabled={!writes || busy} onClick={() => open('approve')}>
                   {r.approve}
                 </Button>
               </>
