@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FIXTURE_IDS, fixtureUsers } from '../src/api/fixtures/data'
+import { fixtureFindings } from '../src/api/fixtures/overviewData'
 import { LANGS, dict, fill, followNavEntry, signInMerchant, switchLanguage } from './helpers'
 
 // Each table that was reworked, at the widths a reader meets it: the page never scrolls sideways, nothing is cut,
@@ -238,6 +239,53 @@ for (const width of WIDTHS) {
             expect(b.x + b.width).toBeLessThanOrEqual(Math.min(box.x + box.width, width) + 1)
           }
         }
+      })
+    })
+  }
+}
+
+// ---- Case file: the linked pair ---------------------------------------------------------------------------
+
+const [PAIR_A, PAIR_B] = fixtureFindings(FIXTURE_IDS.merchant1).flatMap((f) => (f.orderId === null ? [] : [f.orderId]))
+
+for (const width of WIDTHS) {
+  for (const lang of LANGS) {
+    test.describe(`Case file pair at ${width} ${lang}`, () => {
+      test.use({ viewport: { width, height: 800 } })
+
+      test('both orders can be read and reached by keyboard, with whole figures and their label', async ({ page }) => {
+        await signInMerchant(page)
+        await followNavEntry(page, /^Đơn hàng/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        await page.getByRole('link', { name: PAIR_A!, exact: true }).click()
+        const pair = dict[lang].caseFile.summary.pair
+        const section = page.locator('section', { has: page.getByRole('heading', { name: pair.title }) })
+        await expect(section).toBeVisible()
+        expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+        // each order id of the pair is a link inside the section, and nothing in the section scrolls sideways
+        await expect(section.getByRole('link', { name: PAIR_A!, exact: true })).toBeVisible()
+        await expect(section.getByRole('link', { name: PAIR_B!, exact: true })).toBeVisible()
+        const problems = await section.evaluate((el) => {
+          const out: string[] = []
+          const box = el.getBoundingClientRect()
+          for (const scroller of el.querySelectorAll('*')) {
+            if (getComputedStyle(scroller).overflowX !== 'visible' && scroller.scrollWidth > scroller.clientWidth + 1) out.push(`scrolls sideways: ${scroller.tagName}`)
+          }
+          for (const money of el.querySelectorAll('span.tnum')) {
+            const r = money.getBoundingClientRect()
+            if (r.right > box.right + 1 || r.left < box.left - 1) out.push(`cut: ${money.textContent}`)
+            if (!/^\d{1,3}(\.\d{3})* ₫$/.test((money.textContent ?? '').trim())) out.push(`money not whole: ${money.textContent}`)
+          }
+          return out
+        })
+        expect(problems).toEqual([])
+        // the label of the conflicting evidence stays with the figure it qualifies, for both orders
+        const chips = section.getByText(dict[lang].orders.labels.CONFLICTING_EVIDENCE.label)
+        expect(await chips.count()).toBeGreaterThanOrEqual(2)
+        // Tab reaches the second order's link
+        await section.getByRole('link', { name: PAIR_A!, exact: true }).focus()
+        await page.keyboard.press('Tab')
+        await expect(section.getByRole('link', { name: PAIR_B!, exact: true })).toBeFocused()
       })
     })
   }
