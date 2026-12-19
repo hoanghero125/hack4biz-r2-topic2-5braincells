@@ -335,3 +335,70 @@ test.describe('Tab stops on table boxes', () => {
     })
   }
 })
+
+const ORDERS_HEADER = 36
+
+// ---- Channel analysis: the tab list and the header band of the measures --------------------------------------
+
+for (const width of [1024, 1280, 1440]) {
+  for (const lang of LANGS) {
+    test.describe(`Channel analysis header at ${width} ${lang}`, () => {
+      test.use({ viewport: { width, height: 900 } })
+
+      test('no tab list has a vertical scroll bar', async ({ page }) => {
+        await signInMerchant(page)
+        await followNavEntry(page, /^Phân tích kênh/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        await expect(page.getByRole('tab').first()).toBeVisible()
+        const lists = await page.getByRole('tablist').evaluateAll((els) => els.map((el) => ({ name: el.getAttribute('aria-label'), scrollHeight: el.scrollHeight, clientHeight: el.clientHeight })))
+        expect(lists.length).toBeGreaterThan(0)
+        for (const l of lists) expect(l.scrollHeight, `tab list ${l.name}`).toBeLessThanOrEqual(l.clientHeight)
+      })
+
+      for (const group of ['CHANNEL', 'PROVIDER'] as const) {
+        test(`${group}: the header is one compact band like the Orders header, labels centred and on one line`, async ({ page }) => {
+          await signInMerchant(page)
+          await followNavEntry(page, /^Phân tích kênh/)
+          if (lang === 'en') await switchLanguage(page, 'en')
+          if (group === 'PROVIDER') await page.getByRole('button', { name: dict[lang].channels.measures.group.PROVIDER, exact: true }).click()
+          const table = page.getByRole('table').first()
+          await expect(table.getByRole('columnheader').first()).toHaveText(dict[lang].channels.measures.group[group])
+          const heads = await table.evaluate((t) =>
+            [...t.querySelectorAll('thead th')].map((th) => {
+              const cell = th.getBoundingClientRect()
+              const range = document.createRange()
+              range.selectNodeContents(th)
+              const rects = [...range.getClientRects()].filter((r) => r.width > 0)
+              const text = rects.length ? { top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) } : { top: cell.top, bottom: cell.bottom }
+              return {
+                label: th.textContent ?? '',
+                height: cell.height,
+                lines: new Set(rects.map((r) => Math.round(r.top))).size,
+                offCentre: Math.abs((text.top + text.bottom) / 2 - (cell.top + cell.bottom) / 2),
+                align: getComputedStyle(th).textAlign,
+              }
+            }),
+          )
+          heads.forEach((h, i) => {
+            expect(h.height, `${h.label} is under 40 px`).toBeLessThan(40)
+            expect(Math.abs(h.height - ORDERS_HEADER), `${h.label} is as tall as the Orders header (36 px, UI AC-5)`).toBeLessThanOrEqual(1)
+            // up to three words stay on one line; a longer label breaks once and still fits the band
+            const oneLine = h.label.split(' ').length <= 3
+            expect(h.lines, `${h.label} is on ${oneLine ? 'one line' : 'at most two lines'}`).toBeLessThanOrEqual(oneLine ? 1 : 2)
+            expect(h.offCentre, `${h.label} is vertically centred`).toBeLessThanOrEqual(2)
+            if (i > 0) expect(h.align, `${h.label} is right-aligned`).toBe('right')
+          })
+          // body rows are uniform: a row with a short name and no chip is as tall as the Orders rows, whatever its orders cell holds
+          const plain = await table.evaluate((t) =>
+            [...t.querySelectorAll('tbody tr')]
+              .filter((r) => !r.querySelector('[class*="border-dashed"]') && (r.children[0]?.textContent ?? '').length <= 20)
+              .map((r) => Math.round(r.getBoundingClientRect().height)),
+          )
+          // (every provider in the sample data has a chip or a long name, so only the channel list has such rows)
+          if (group === 'CHANNEL') expect(plain.length).toBeGreaterThan(0)
+          for (const h of plain) expect(h).toBe(40)
+        })
+      }
+    })
+  }
+}

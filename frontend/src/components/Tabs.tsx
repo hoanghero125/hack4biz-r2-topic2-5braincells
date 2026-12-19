@@ -10,9 +10,12 @@ export const panelId = (prefix: string): string => `${prefix}-panel`
 
 // One style for every set of tabs: an underline under the chosen one. The label is laid out in its bold
 // width from the start (an invisible copy in `before`), so choosing a tab never moves the ones beside it.
+// The rule under the list is an inset shadow, so the underline of the chosen tab sits on it without a negative
+// margin: that margin pushed the tab a pixel past the list and made the list scroll vertically. Sideways scrolling
+// stays for a narrow screen; the focus ring is drawn inside the tab so the list does not clip it.
 const style = {
-  list: 'flex gap-5 overflow-x-auto border-b border-rule',
-  tab: "-mb-px flex h-10 shrink-0 flex-col items-center justify-center whitespace-nowrap border-b-2 text-sm transition-colors duration-150 before:invisible before:h-0 before:overflow-hidden before:font-semibold before:content-[attr(data-label)]",
+  list: 'flex gap-5 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-rule)]',
+  tab: "flex h-10 shrink-0 flex-col items-center justify-center whitespace-nowrap border-b-2 text-sm transition-colors duration-150 focus-visible:outline-offset-[-2px] before:invisible before:h-0 before:overflow-hidden before:font-semibold before:content-[attr(data-label)]",
   on: 'border-accent font-semibold text-text',
   off: 'border-transparent font-medium text-muted hover:text-text',
 }
