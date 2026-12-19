@@ -178,6 +178,7 @@ export function SideNav({
             <AccountBlock
               name={tradeName}
               title={user ? `${tradeName} · ${user.displayName}` : tradeName}
+              accountName={user?.displayName}
               role={user ? pick(t.common.roles, user.role, t.common.unknownRole) : ''}
               onSignOut={signOut}
             />

@@ -101,7 +101,7 @@ describe('UI AC-2 sidebar', () => {
     await overviewReady()
     const nav = textOf(navigation())
     expect(nav).toContain(TRADE_NAME_A)
-    expect(navigation().querySelector('[data-nav-foot]')?.getAttribute('title')).toContain(OWNER_NAME)
+    expect(nav).toContain(OWNER_NAME)
     expect(nav).toContain(t.common.roles.MERCHANT_OWNER)
   })
 

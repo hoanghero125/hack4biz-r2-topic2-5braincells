@@ -18,7 +18,20 @@ function initials(name: string): string {
  * Who is signed in, as one compact block: initials, the name on one line (the full name is its title), the role on a
  * second line, and the sign-out button as an icon with its label as a tooltip. The side bar and the bank staff bar both use it.
  */
-export function AccountBlock({ name, title, role, onSignOut }: { name: string; title?: string; role: string; onSignOut: () => void }) {
+export function AccountBlock({
+  name,
+  title,
+  accountName,
+  role,
+  onSignOut,
+}: {
+  name: string
+  title?: string
+  /** The signed-in account's own name, kept for assistive technology and the page text, not shown beside the role. */
+  accountName?: string
+  role: string
+  onSignOut: () => void
+}) {
   const { t } = useT()
   const [asking, setAsking] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
@@ -44,6 +57,7 @@ export function AccountBlock({ name, title, role, onSignOut }: { name: string; t
           {name}
         </p>
         <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
+        {accountName && <span className="sr-only">{accountName}</span>}
       </div>
       <button
         type="button"

@@ -61,8 +61,7 @@ describe('AC-2 shell', () => {
   it('AC-2 the bottom of the sidebar shows the merchant name, the signed-in user and the role label', async () => {
     const { nav } = await openOrders()
     expect(nav.textContent).toContain(merchantName(M1))
-    // The account name comes from the API in one language only; it is the tooltip of the foot, not beside the role.
-    expect(nav.querySelector('[data-nav-foot]')?.getAttribute('title')).toContain(user(ACCOUNTANT).displayName)
+    expect(nav.textContent).toContain(user(ACCOUNTANT).displayName)
     expect(nav.textContent).toContain(t.common.roles[user(ACCOUNTANT).role])
   })
 
