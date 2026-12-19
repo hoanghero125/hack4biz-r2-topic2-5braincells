@@ -195,9 +195,10 @@ export function SummaryTab({ data }: { data: CaseData }) {
       {related && <PairView a={order} b={related} />}
 
       {(!related || hasDeductions) && (
-        <section>
+        // The two tables sit side by side only where each has room for its labels on one line; narrower, they stack.
+        <section className="@container">
           <SectionTitle>{related ? c.summary.deductionsTitle : c.summary.statementTitle}</SectionTitle>
-          <div className={`mt-2 grid items-start gap-x-8 gap-y-4 ${related ? '' : 'md:grid-cols-2'}`}>
+          <div className={`mt-2 grid items-start gap-x-8 gap-y-4 ${related ? '' : '@2xl:grid-cols-2'}`}>
             {!related && (
               <table className="w-full border-collapse text-left">
                 <Head first={c.summary.statementColumns.line} />

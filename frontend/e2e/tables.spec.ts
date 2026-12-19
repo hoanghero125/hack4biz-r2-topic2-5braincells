@@ -57,6 +57,18 @@ for (const width of WIDTHS) {
         expect(back).toBe(wide)
       })
 
+      test('Case file: the two money tables of the Summary have rows of one height', async ({ page }) => {
+        await signInMerchant(page)
+        await followNavEntry(page, /^Đơn hàng/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        await page.getByRole('link', { name: FIXTURE_IDS.movedForCutoffOrderId, exact: true }).click()
+        const panel = page.getByRole('tabpanel')
+        await expect(panel.getByRole('table')).not.toHaveCount(0)
+        const heights = await panel.evaluate((el) => [...el.querySelectorAll('table')].map((t) => [...t.querySelectorAll('tbody tr')].map((r) => Math.round(r.getBoundingClientRect().height * 2) / 2)))
+        expect(heights.length, 'two tables').toBe(2)
+        expect([...new Set(heights.flat())], JSON.stringify(heights)).toHaveLength(1)
+      })
+
       test('Channels: no column is cut and the rows are even', async ({ page }) => {
         await signInMerchant(page)
         await followNavEntry(page, /^Phân tích kênh/)
