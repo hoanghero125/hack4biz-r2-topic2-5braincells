@@ -168,6 +168,32 @@ describe('moving between pages', () => {
     }
   })
 
+  it('the page that is leaving is not mounted again while the cross-fade waits: same table, no new read', async () => {
+    const real = document.startViewTransition
+    const pending: (() => void)[] = []
+    document.startViewTransition = ((update: () => Promise<void> | void) => {
+      const done = new Promise<void>((resolve) => {
+        pending.push(() => void Promise.resolve(update()).then(resolve))
+      })
+      return { ready: done, finished: done, updateCallbackDone: done, skipTransition: () => undefined }
+    }) as unknown as typeof document.startViewTransition
+    window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia
+    try {
+      const app = await openApp({ path: `${BASE}/orders`, signedInAs: OWNER, world: worldWithOwed() })
+      const table = await ordersTable()
+      await new Promise((r) => setTimeout(r, 50))
+      app.calls.length = 0
+      await app.go(`${BASE}/overview`)
+      await new Promise((r) => setTimeout(r, 150))
+      expect(await ordersTable(), 'the same table node, not a new one').toBe(table)
+      expect(app.callsTo('GET', /\/orders$/).map((c) => c.url), 'no new read of the orders').toEqual([])
+      act(() => pending.forEach((p) => p()))
+      await screen.findByRole('heading', { level: 1, name: t.overview.title }, FIRST)
+    } finally {
+      document.startViewTransition = real
+    }
+  })
+
   it('moves the focus to the title of the page that opened, and starts at the top', async () => {
     const app = await openApp({ path: `${BASE}/overview`, signedInAs: OWNER, world: worldWithOwed() })
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, FIRST)

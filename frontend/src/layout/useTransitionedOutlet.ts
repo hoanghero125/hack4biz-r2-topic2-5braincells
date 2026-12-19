@@ -41,12 +41,12 @@ export function useTransitionedOutlet(): { outlet: ReactNode; pathname: string; 
     transition.finished.catch(() => undefined)
   }, [live, location.pathname, location.key])
 
-  if (live) return { outlet, pathname: location.pathname, key: location.key }
-  // The screen that is leaving keeps the address it was opened with, so it cannot read the query of the next one.
-  const frozen = { location: shown.location, navigationType: shown.navigationType }
+  // The screen on show always sits in the same wrapper, so a change from live to leaving never remounts it.
+  // The one that is leaving keeps the address it was opened with, so it cannot read the query of the next one.
+  const on = live ? { location, navigationType, outlet } : shown
   return {
-    outlet: createElement(UNSAFE_LocationContext.Provider, { value: frozen }, shown.outlet),
-    pathname: shown.location.pathname,
-    key: shown.location.key,
+    outlet: createElement(UNSAFE_LocationContext.Provider, { value: { location: on.location, navigationType: on.navigationType } }, on.outlet),
+    pathname: on.location.pathname,
+    key: on.location.key,
   }
 }

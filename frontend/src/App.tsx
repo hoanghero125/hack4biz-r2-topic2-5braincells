@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { matchPath, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { matchPath, Navigate, type NavigateFunction, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError, type ApiClient } from './api/client'
 import { guardSession } from './api/guard'
 import type { DemoUser, ErrorCode, Merchant, Meta } from './api/types'
@@ -31,6 +31,9 @@ type SessionState =
   | { status: 'in'; user: DemoUser; merchants: Merchant[] }
 
 /** Rendered inside a router and a LanguageProvider by the caller. */
+/** The router's `navigate` as of the last render, for a callback that must keep its identity across address changes. */
+let latestNavigate: NavigateFunction | null = null
+
 export function AppRoot({ client }: { client: ApiClient }) {
   const { t, lang } = useT()
   const navigate = useNavigate()
@@ -104,10 +107,15 @@ export function AppRoot({ client }: { client: ApiClient }) {
   }, [client, navigate])
 
   // A 401 on any call after the first load means the session is gone: back to the chooser.
+  // `navigate` is a new function at every address change; the client guard must not be, or every page that reads
+  // through the client would read again each time the address changes.
+  useEffect(() => {
+    latestNavigate = navigate
+  })
   const sessionLost = useCallback(() => {
     setState({ status: 'out' })
-    navigate('/sign-in', { replace: true })
-  }, [navigate])
+    latestNavigate?.('/sign-in', { replace: true })
+  }, [])
   const merchantId = matchPath('/merchants/:merchantId/*', pathname)?.params.merchantId
   const cache = useScopedCache({ userId: state.status === 'in' ? state.user.userId : null, merchantId, lang })
   // A page brought back from the browser's memory may hold what another tab has since changed.
