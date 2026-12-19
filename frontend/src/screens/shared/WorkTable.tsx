@@ -97,7 +97,8 @@ export function WorkTable({
           {orderId}
         </Link>
       )
-    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} />
+    // In the narrow Overview card a tag may go under its amount, leaving the cause its room.
+    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} wrap={compact} />
     const button =
       orderId === null ? null : (
         <Button

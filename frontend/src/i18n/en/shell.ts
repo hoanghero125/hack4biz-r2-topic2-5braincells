@@ -10,7 +10,7 @@ export const shell: typeof vi = {
     orders: 'Orders',
     work: 'To do',
     watching: 'Not yet due',
-    proposals: 'Proposals and approvals',
+    proposals: 'Proposals',
     channels: 'Channel analysis',
   },
   navGroups: {

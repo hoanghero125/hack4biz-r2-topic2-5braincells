@@ -151,7 +151,7 @@ async function approve(page: Page): Promise<void> {
 
 /** Approve from the Proposals list as the second approver or the other person. */
 async function approveFromProposals(page: Page, orderId: string): Promise<void> {
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   const row = main(page).getByRole('row').filter({ hasText: orderId }).first()
   await expect(row).toBeVisible()
   await row.getByRole('button', { name: /^Review and approve/ }).click()
@@ -202,7 +202,7 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await shot(page, 'shot-work-en')
   await goTo(page, 'Not yet due')
   await shot(page, 'shot-watching-en')
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-proposals-en')
 
@@ -264,7 +264,7 @@ test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH
   await shot(page, 'journey-2-first-approval')
   await signOut(page)
   await signIn(page, 'Second approver MCH-A')
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0008' }).first()).toBeVisible()
   await shot(page, 'journey-2-second-approver')
   await approveFromProposals(page, 'ORD-0008')
@@ -292,7 +292,7 @@ test('journey 4, books wrong, money right: ORD-0009 by two people (MCH-A)', asyn
   await signOut(page)
   await signIn(page, 'Second approver MCH-A')
   await approveFromProposals(page, 'ORD-0009')
-  await goTo(page, 'Proposals and approvals')
+  await goTo(page, 'Proposals')
   await tab(page, /^All/)
   await page.getByRole('combobox').selectOption('APPROVED')
   await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0009' }).first()).toBeVisible()

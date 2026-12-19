@@ -23,6 +23,8 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
   return (
     <div className="mt-3 border-t border-rule pt-2">
       <p className="sr-only">{c.composition}</p>
+      {/* "Of which" heads the rows on its own line, so every row is just an amount and its tag, aligned right. */}
+      {!withContract && <p className="m-0 mb-0.5 text-[0.8125rem] leading-5 text-muted">{c.within}</p>}
       <dl className="m-0 flex flex-col gap-1 text-[0.8125rem] leading-5">
         {withContract && (
           <div className={row}>
@@ -32,10 +34,10 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
             </dd>
           </div>
         )}
-        {labelled.map((part, i) => (
-          <div key={part.label} className={row}>
+        {labelled.map((part) => (
+          <div key={part.label} className="flex items-center justify-end">
             <dt className="text-muted">
-              {!withContract && i === 0 ? c.within : <span className="sr-only">{pick(t.orders.labels, part.label, t.orders.unknownLabel).label}</span>}
+              <span className="sr-only">{pick(t.orders.labels, part.label, t.orders.unknownLabel).label}</span>
             </dt>
             {/* At a large text size the tag goes under its amount rather than past the card's edge. */}
             <dd className="m-0 min-w-0 font-medium">
