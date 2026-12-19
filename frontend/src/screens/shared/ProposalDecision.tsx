@@ -146,7 +146,10 @@ export function ProposalDecision({
           <ProposalStateBadge state={proposal.state} />
         </p>
         {proposal.approvalsGiven.length === 0 ? (
-          <p className="m-0 text-muted">{r.noApprovals}</p>
+          // A proposal that waits for its first approval is already named by its badge; saying so again adds nothing.
+          proposal.state === 'PROPOSED' ? null : (
+            <p className="m-0 text-muted">{r.noApprovals}</p>
+          )
         ) : (
           <ul className="m-0 list-none p-0">
             {proposal.approvalsGiven.map((a, i) => (

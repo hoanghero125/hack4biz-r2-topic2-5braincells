@@ -1,0 +1,53 @@
+import { expect, test, type Page } from '@playwright/test'
+import { FIXTURE_IDS } from '../src/api/fixtures/data'
+import { LANGS, dict, followNavEntry, signInMerchant, switchLanguage, type Lang } from './helpers'
+
+// Part 3: the investigation tab, the overview and the sign-in page at the widths of the demo.
+const WIDTHS = [1024, 1280, 1440]
+
+/** Everything in `root` that runs past its right edge or the window's, as a short list of names. */
+async function spill(root: ReturnType<Page['locator']>) {
+  return root.evaluate((el) => {
+    const edge = el.getBoundingClientRect().right
+    const out: string[] = []
+    for (const child of el.querySelectorAll('*')) {
+      const r = child.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      if (r.right > edge + 1 && getComputedStyle(child).position !== 'fixed') out.push(`${(child.textContent ?? '').trim().slice(0, 30)} ends ${Math.round(r.right)} > ${Math.round(edge)}`)
+    }
+    if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push('the page scrolls sideways')
+    return out
+  })
+}
+
+async function openInvestigation(page: Page, width: number, lang: Lang) {
+  await page.setViewportSize({ width, height: 800 })
+  await signInMerchant(page)
+  await followNavEntry(page, /^Đơn hàng/)
+  if (lang === 'en') await switchLanguage(page, 'en')
+  await page.getByRole('link', { name: FIXTURE_IDS.exceptionOrderId, exact: true }).click()
+  await page.getByRole('tab', { name: dict[lang].caseFile.tabs.investigation }).click()
+  const panel = page.getByRole('tabpanel')
+  await expect(panel.getByRole('region', { name: dict[lang].caseFile.investigation.verdict })).toBeVisible()
+  return panel
+}
+
+for (const width of WIDTHS) {
+  for (const lang of LANGS) {
+    test(`Investigation tab at ${width} ${lang}: verdict before hypotheses, rejected ones collapsed, nothing cut`, async ({ page }) => {
+      const panel = await openInvestigation(page, width, lang)
+      const c = dict[lang].caseFile.investigation
+      const verdict = await panel.getByRole('region', { name: c.verdict }).boundingBox()
+      const hypotheses = await panel.getByRole('heading', { name: c.hypothesesTitle }).boundingBox()
+      expect(verdict!.y).toBeLessThan(hypotheses!.y)
+      // from 1280 the verdict and the start of the leading hypothesis are in the first screen; at 1024 the proposal card stacks above the tab
+      if (width >= 1280) expect(hypotheses!.y).toBeLessThan(500)
+      else expect(verdict!.y).toBeLessThan(800)
+      const toggle = panel.getByRole('button', { name: new RegExp(lang === 'vi' ? 'bác bỏ' : 'rejected') })
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      expect(await spill(panel)).toEqual([])
+    })
+  }
+}

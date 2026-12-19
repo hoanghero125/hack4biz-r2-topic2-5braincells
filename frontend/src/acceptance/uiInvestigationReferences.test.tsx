@@ -86,24 +86,27 @@ function world(): World {
   return w
 }
 
+/** One entry per evidence row: its cells (record, field, value) joined by " | ". */
 async function evidenceItems(): Promise<string[]> {
   await openApp({ path: casePath(N.loss, 'investigation'), signedInAs: OWNER_ID, world: world() })
   await screen.findByRole('heading', { level: 1, name: `Hồ sơ đơn ${code(N.loss)}` }, { timeout: 5000 })
   await waitFor(() => expect(page()).toContain('Giả thuyết thử nghiệm một.'), { timeout: 4000 })
   const panel = await screen.findByRole('tabpanel')
-  return within(panel).getAllByRole('listitem').map(textOf)
+  return within(panel)
+    .getAllByRole('row')
+    .map((row) => within(row).queryAllByRole('cell').map(textOf).join(' | '))
 }
 
 describe('investigation tab references', () => {
   it('a fact the API calls derived shows by its field name and the subjects the API names', async () => {
     const items = await evidenceItems()
-    expect(items.some((text) => text.startsWith('Thực nhận theo hợp đồng (T-ORD-5 · T-PAY-2): '))).toBe(true)
+    expect(items.some((text) => text.startsWith('T-ORD-5 · T-PAY-2 | Thực nhận theo hợp đồng | '))).toBe(true)
     cleanup()
   })
 
   it('a record the API does not call derived shows as a record, whatever its key looks like', async () => {
     const items = await evidenceItems()
-    expect(items.some((text) => text.startsWith('calc.T-REC-1 · cap_bps: '))).toBe(true)
+    expect(items.some((text) => text.startsWith('calc.T-REC-1 | ') && text.endsWith(' | 91%'))).toBe(true)
     cleanup()
   })
 
@@ -111,20 +114,20 @@ describe('investigation tab references', () => {
     const items = await evidenceItems()
     const line = items.find((text) => text.includes('T-DAY'))
     expect(line).toBeDefined()
-    expect(line).toContain('(T-DAY · T-O-1 · T-O-2 +18)')
+    expect(line).toContain('T-DAY · T-O-1 · T-O-2 +18 | ')
     expect(line).not.toContain('T-O-3')
     cleanup()
   })
 
   it('a ledger row not called derived still reads in words, with its order', async () => {
     const items = await evidenceItems()
-    expect(items.some((text) => text.startsWith('Phải thu theo hóa đơn (T-ORD-7): '))).toBe(true)
+    expect(items.some((text) => text.startsWith('T-ORD-7 | Phải thu theo hóa đơn | '))).toBe(true)
     cleanup()
   })
 
   it('a loaded record keeps the record line, and names its field in words when the dictionary has a name for it', async () => {
     const items = await evidenceItems()
-    expect(items.some((text) => text.startsWith('T-ORD-8 · Khách phải trả: '))).toBe(true)
+    expect(items.some((text) => text.startsWith('T-ORD-8 | Khách phải trả | '))).toBe(true)
     expect(items.some((text) => text.includes('customer_payable_vnd'))).toBe(false)
     cleanup()
   })

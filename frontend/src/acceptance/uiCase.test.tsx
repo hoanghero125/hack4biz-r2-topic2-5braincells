@@ -436,22 +436,24 @@ describe('UI AC-19 investigation', () => {
     expect(page()).not.toContain('Đơn T-ORD')
   })
 
-  it('UI AC-19 the hypotheses table: statement, status, evidence for and against, each as "record · field: value"', async () => {
-    await openCase(N.loss, 'investigation')
-    const table = await within(await tabPanel()).findByRole('table', { name: /.+/ }).catch(() => within(panel()).getAllByRole('table')[0]!)
-    const rows = within(table).getAllByRole('row').filter((r) => within(r).queryAllByRole('columnheader').length === 0)
-    const hypotheses = rows.filter((r) => textOf(r).includes('Giả thuyết thử nghiệm'))
-    expect(hypotheses).toHaveLength(2)
-    const first = textOf(hypotheses[0])
-    const second = textOf(hypotheses[1])
+  it('UI AC-19 the hypotheses: statement, status, evidence for and against, each reference as a row of record, field and value', async () => {
+    const app = await openCase(N.loss, 'investigation')
+    await pageHas('Giả thuyết thử nghiệm một.')
+    // the rejected hypothesis is one button away
+    await app.user.click(within(panel()).getByRole('button', { name: /giả thuyết bị bác bỏ/ }))
+    const [supported, rejected] = within(panel()).getAllByRole('article')
+    const first = textOf(supported)
+    const second = textOf(rejected)
     expect(first).toContain('Giả thuyết thử nghiệm một.')
-    expect(first).toContain(`${'T-SHP-801'} · Số tiền thu hộ: ${money(436_000)}`)
-    expect(first).toContain(`${code(N.loss)} · order_id: ${code(N.loss)}`)
+    const cellsOf = (card: HTMLElement) => within(card).getAllByRole('row').map((r) => within(r).queryAllByRole('cell').map(textOf))
+    expect(cellsOf(supported!)).toContainEqual(['T-SHP-801', 'Số tiền thu hộ', money(436_000)])
+    expect(cellsOf(supported!)).toContainEqual([code(N.loss), 'Order id', code(N.loss)])
     expect(second).toContain('Giả thuyết thử nghiệm hai.')
-    expect(second).toContain(`${code(N.loss)} · Giao hàng lúc: 03/09/2026`)
-    expect(first, 'supported and rejected read differently').not.toBe(second.replace('hai', 'một'))
-    const statusOf = (s: string) => s.replace(/Giả thuyết thử nghiệm \S+\./, '').replace(/T-\S+ · [^:]+: \S+( ₫)?/g, '')
-    expect(statusOf(first)).not.toBe(statusOf(second))
+    const delivered = cellsOf(rejected!).find((cells) => cells[1] === 'Giao hàng lúc')
+    expect(delivered?.[0]).toBe(code(N.loss))
+    expect(delivered?.[2]).toContain('03/09/2026')
+    expect(first, 'supported and rejected read differently').toContain('Được ủng hộ')
+    expect(second).toContain('Bị bác bỏ')
   })
 
   describe('references of every kind', () => {
@@ -507,7 +509,7 @@ describe('UI AC-19 investigation', () => {
     it('UI AC-19 a reference that names only a record shows the record id once and no dash', async () => {
       await openCase(N.loss, 'investigation', { world: referenceWorld() })
       await pageHas('Giả thuyết thử nghiệm một.')
-      const items = within(panel()).getAllByRole('listitem').filter((li) => textOf(li).includes('T-REC-77'))
+      const items = within(panel()).getAllByRole('row').filter((li) => textOf(li).includes('T-REC-77'))
       expect(items).toHaveLength(1)
       expect(textOf(items[0])).toBe('T-REC-77')
       expect(page().split('T-REC-77')).toHaveLength(2)

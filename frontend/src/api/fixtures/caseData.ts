@@ -38,11 +38,24 @@ export function fixtureCaseOrder(merchantId: string, order: OrderDetail): OrderD
 export function fixtureInvestigation(merchantId: string, investigationId: string): Investigation | null {
   const finding = fixtureFindings(merchantId).find((f) => investigationIdOf(f.findingId) === investigationId)
   if (!finding) return null
+  const orderId = finding.orderId ?? ''
+  const reference = (field: string, value: string | number, valueType: string) => ({
+    reference: `${orderId}.${field}`,
+    recordId: orderId,
+    table: 'orders',
+    field,
+    value,
+    valueType,
+    labels: [],
+    isDerived: false,
+    isNamedByField: false,
+    subjectIds: [],
+  })
   return {
     investigationId,
     orderId: finding.orderId ?? '',
     status: 'COMPLETED',
-    source: 'DETERMINISTIC',
+    source: 'LIVE',
     startedAt: '2026-12-10T08:00:00+07:00',
     completedAt: '2026-12-10T08:00:01+07:00',
     steps: [],
@@ -59,21 +72,34 @@ export function fixtureInvestigation(merchantId: string, investigationId: string
           cause: finding.rootCause,
           status: 'SUPPORTED',
           statement: { vi: 'Số tiền nhận được khác số tiền theo hợp đồng.', en: 'The money received differs from the contract amount.' },
-          evidenceFor: [],
+          evidenceFor: [`${orderId}.contractual_net_vnd`, `${orderId}.order_time`],
           evidenceAgainst: [],
+        },
+        {
+          cause: finding.rootCause,
+          status: 'REJECTED',
+          statement: { vi: 'Tiền vẫn còn trong hạn chi trả của hợp đồng.', en: 'The money is still inside the payout window of the contract.' },
+          evidenceFor: [],
+          evidenceAgainst: [`${orderId}.expected_payout_date`],
         },
       ],
       conclusionUnderAllHypotheses: null,
     },
-    checkReport: [
-      { rule: 'C1', passed: true, message: null, outcome: 'PASSED' },
-      { rule: 'C2', passed: false, message: null, outcome: 'FIRED' },
-    ],
-    agreement: 'NOT_COMPARED',
-    modelServed: null,
+    checkReport: Array.from({ length: 11 }, (_, i) => ({
+      rule: `C${i + 1}`,
+      passed: i !== 3,
+      message: null,
+      outcome: i === 3 ? ('NOT_APPLICABLE' as const) : ('PASSED' as const),
+    })),
+    agreement: 'AGREE',
+    modelServed: 'sample-model',
     promptVersion: 'fixtures-0',
     usage: null,
-    references: [],
+    references: [
+      reference('contractual_net_vnd', 1_012_828, 'vnd'),
+      reference('order_time', '2026-10-07T09:00:00+07:00', 'datetime'),
+      reference('expected_payout_date', '2026-11-19', 'date'),
+    ],
   }
 }
 

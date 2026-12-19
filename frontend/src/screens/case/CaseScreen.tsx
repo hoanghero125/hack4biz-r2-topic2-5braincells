@@ -97,6 +97,9 @@ function Rail({
                 })}
           </p>
         )}
+        <Link to={`/merchants/${encodeURIComponent(merchantId)}/work`} className="text-[13px] font-medium text-accent hover:underline">
+          {r.nothingNext}
+        </Link>
       </>
     )
   }
