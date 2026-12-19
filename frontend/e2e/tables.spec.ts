@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { LANGS, dict, followNavEntry, signInMerchant, switchLanguage } from './helpers'
 
-// The Orders table keeps its width when the detail panel opens, and the channel table fits without scrolling.
+// The Orders table makes room for the detail panel without cutting anything, and the channel table fits without scrolling.
 const WIDTHS = [1280, 1440]
 
 for (const width of WIDTHS) {
@@ -10,35 +10,51 @@ for (const width of WIDTHS) {
     test.describe(`tables at ${width} ${lang}`, () => {
       test.use({ viewport: { width, height: 800 } })
 
-      test('Orders: the open panel lies over the table, which keeps its width, its rows and its highlight', async ({ page }) => {
+      test('Orders: the open panel sits beside the table, which drops its low-value columns and cuts nothing', async ({ page }) => {
         await signInMerchant(page)
         await followNavEntry(page, /^Đơn hàng/)
         if (lang === 'en') await switchLanguage(page, 'en')
         const region = page.getByRole('region', { name: dict[lang].orders.table.caption })
         await expect(region.getByRole('row')).not.toHaveCount(1)
-        const before = await region.boundingBox()
+        const wide = await region.evaluate((el) => el.querySelectorAll('thead th').length)
         const id = FIXTURE_IDS.largeAmountLongCodesOrderId
         const row = region.getByRole('row').filter({ hasText: id })
         await row.getByRole('cell').nth(1).click()
         const panel = page.getByRole('complementary')
         await expect(panel).toBeVisible()
-        const after = await region.boundingBox()
-        expect(after!.width, 'the table is as wide as without the panel').toBe(before!.width)
-        // the panel sits inside the table frame, on its right edge
         const p = (await panel.boundingBox())!
-        expect(Math.round(p.x + p.width)).toBeLessThanOrEqual(Math.round(after!.x + after!.width))
-        // the highlight covers the whole row, and the id, the date and the amounts to the left of the panel are not cut
-        const cells = await row.getByRole('cell').evaluateAll((tds) => tds.map((td) => getComputedStyle(td.parentElement!).backgroundColor))
-        expect(new Set(cells).size).toBe(1)
-        const cut = await region.evaluate((el, panelLeft) => {
+        const r = (await region.boundingBox())!
+        expect(Math.round(r.x + r.width), 'the table ends before the panel starts, so nothing of the table lies under it').toBeLessThanOrEqual(Math.round(p.x))
+        // the columns left are the ones that matter: id, order date, contractual net, payout date, exposure, status
+        const shown = await region.evaluate((el) => [...el.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').map((th) => th.textContent))
+        expect(shown, `of ${wide} columns`).toHaveLength(6)
+        const o = dict[lang].orders.table.columns
+        for (const name of [o.orderId, o.orderTime, o.contractualNet, o.expectedPayoutDate, o.exposure, o.status]) {
+          expect(shown.some((text) => text?.includes(name)), name).toBe(true)
+        }
+        // no sideways scroll, no cell or header clipped, the highlight covers the whole row
+        const cut = await region.evaluate((el) => {
           const out: string[] = []
-          for (const td of el.querySelectorAll('tbody tr:nth-child(1) td')) {
-            const r = td.getBoundingClientRect()
-            if (r.right <= panelLeft && td.scrollWidth > td.clientWidth + 1) out.push(td.textContent ?? '')
+          if (el.scrollWidth > el.clientWidth + 1) out.push(`table scrolls: ${el.scrollWidth} > ${el.clientWidth}`)
+          for (const cell of el.querySelectorAll('th, td')) {
+            if (getComputedStyle(cell).display === 'none') continue
+            const box = cell.getBoundingClientRect()
+            if (box.right > el.getBoundingClientRect().right + 1) out.push(`past the edge: ${cell.textContent}`)
+            for (const inner of cell.querySelectorAll('*')) {
+              const b = inner.getBoundingClientRect()
+              if (b.width > 0 && b.right > box.right + 1) out.push(`cut: ${inner.textContent}`)
+            }
           }
           return out
-        }, p.x)
+        })
         expect(cut).toEqual([])
+        const cells = await row.getByRole('cell').evaluateAll((tds) => tds.map((td) => getComputedStyle(td.parentElement!).backgroundColor))
+        expect(new Set(cells).size).toBe(1)
+        // closing the panel brings every column back
+        await panel.getByRole('button', { name: dict[lang].orders.detail.close }).click()
+        await expect(panel).toBeHidden()
+        const back = await region.evaluate((el) => [...el.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').length)
+        expect(back).toBe(wide)
       })
 
       test('Channels: no column is cut and the rows are even', async ({ page }) => {

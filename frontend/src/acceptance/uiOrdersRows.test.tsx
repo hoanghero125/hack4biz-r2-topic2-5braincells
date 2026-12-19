@@ -1,5 +1,5 @@
 // The Orders rows: the row is the way in, the id is a link to the case file, and no per-row button shouts.
-import { waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ACCOUNTANT, ORDERS_PATH, bodyRows, dict, findPanel, interpolate, ordersTable, rowOf, setup } from './harness'
 import { FIXTURE_IDS } from '../api/fixtures/data'
@@ -50,5 +50,22 @@ describe('Orders rows', () => {
     await h.user.click(within(rowOf(table, id)).getAllByRole('cell')[1]!)
     await findPanel()
     expect(rowOf(table, id)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('typing in a filter never moves focus out of the field, even when the list empties and fills again with a panel open', async () => {
+    const { h, table } = await openOrders()
+    const id = FIXTURE_IDS.movedForCutoffOrderId
+    await h.user.click(within(rowOf(table, id)).getAllByRole('cell')[1]!)
+    await findPanel()
+    const field = screen.getByLabelText(t.orders.filters.channel, { exact: true }) as HTMLInputElement
+    await h.user.click(field)
+    await h.user.type(field, 'ZZZ')
+    await screen.findByText(t.orders.states.empty)
+    await h.user.clear(field)
+    await waitFor(() => expect(bodyRows(screen.getByRole('table')).length).toBeGreaterThan(0))
+    await new Promise((r) => setTimeout(r, 300))
+    expect(document.activeElement).toBe(field)
+    expect(screen.queryAllByRole('complementary')).toHaveLength(0)
+    expect(screen.queryAllByRole('dialog')).toHaveLength(0)
   })
 })

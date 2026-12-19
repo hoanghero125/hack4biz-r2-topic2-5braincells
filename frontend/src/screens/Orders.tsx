@@ -60,7 +60,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const [providerText, setProviderText] = useState('')
   const [reload, setReload] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [selected, setSelected] = useState<string | null>(null)
+  // The open order belongs to the list it was opened on: when the filters, sort or page change it closes.
+  const [picked, setPicked] = useState<{ orderId: string; list: string } | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const tableArea = useRef<HTMLDivElement>(null)
 
@@ -80,7 +81,11 @@ function OrdersView({ merchantId }: { merchantId: string }) {
     return () => clearTimeout(handle)
   }, [providerText])
 
-  const key = `${JSON.stringify(query)}#${reload}`
+  const list = JSON.stringify(query)
+  const key = `${list}#${reload}`
+  // Dropped during render, so coming back to the same list later does not bring the panel back.
+  if (picked !== null && picked.list !== list) setPicked(null)
+  const selected = picked !== null && picked.list === list ? picked.orderId : null
   useEffect(() => {
     let cancelled = false
     client
@@ -108,6 +113,9 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== ''
   const refreshing = loaded !== null && loaded.key !== key
   const emptyList = loaded !== null && 'rows' in loaded && loaded.rows.length === 0
+  // With the panel open on a wide screen: columns take the width they need, and the low-value ones go.
+  const fit = selected ? 'lg:w-auto lg:px-1.5' : ''
+  const low = selected ? 'lg:hidden' : ''
   const showError = loaded !== null && 'code' in loaded && !refreshing
 
   function sortBy(column: OrderSortBy) {
@@ -127,7 +135,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   }
 
   function close() {
-    setSelected(null)
+    setPicked(null)
     const el = opener.current
     // The row that opened the panel may have left the page; then focus goes to the table.
     if (el?.isConnected) el.focus()
@@ -191,31 +199,31 @@ function OrdersView({ merchantId }: { merchantId: string }) {
 
         {loaded && 'rows' in loaded && loaded.rows.length > 0 && (
           <>
-            {/* The frame is as tall as its rows, up to the screen; an open panel needs room for its own content. */}
-            <div className={`relative flex min-w-0 flex-col ${selected ? 'min-h-[32rem]' : 'min-h-0'}`} aria-busy={refreshing}>
+            {/* The frame is as tall as its rows. With the panel open on a wide screen the table gives it room by dropping the columns of least value. */}
+            <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start" aria-busy={refreshing}>
               <TableScroll label={o.table.caption} ref={tableArea}>
-                <table className={`w-max min-w-full border-collapse text-[13px] ${refreshing ? 'opacity-60' : ''}`}>
+                <table className={`w-max min-w-full border-collapse text-[13px] ${selected ? 'lg:w-full lg:min-w-0' : ''} ${refreshing ? 'opacity-60' : ''}`}>
                   <caption className="sr-only">{o.table.caption}</caption>
                   <thead>
                     <tr>
-                      <Th className="w-32">{o.table.columns.orderId}</Th>
-                      <Th className="w-32" sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                      <Th className={`w-32 ${fit}`}>{o.table.columns.orderId}</Th>
+                      <Th className={`w-32 ${fit}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                         {o.table.columns.orderTime}
                       </Th>
-                      <Th className="w-40" align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                      <Th className={`w-40 ${fit}`} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
                         {o.table.columns.contractualNet}
                       </Th>
-                      <Th className="w-32" sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
+                      <Th className={`w-32 ${fit}`} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                         {o.table.columns.expectedPayoutDate}
                       </Th>
-                      <Th className="w-40" align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                      <Th className={`w-40 ${fit}`} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                         {o.table.columns.exposure}
                       </Th>
-                      <Th className="min-w-[15rem]">{o.table.columns.status}</Th>
-                      <Th className="w-64">{o.table.columns.channel}</Th>
-                      <Th className="w-64">{o.table.columns.provider}</Th>
-                      <Th className="w-56">{o.table.columns.blankReason}</Th>
-                      <Th>{o.table.columns.labels}</Th>
+                      <Th className={`min-w-[15rem] ${selected ? 'lg:min-w-0' : ''}`}>{o.table.columns.status}</Th>
+                      <Th className={`w-64 ${low}`}>{o.table.columns.channel}</Th>
+                      <Th className={`w-64 ${low}`}>{o.table.columns.provider}</Th>
+                      <Th className={`w-56 ${low}`}>{o.table.columns.blankReason}</Th>
+                      <Th className={low}>{o.table.columns.labels}</Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -225,9 +233,10 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         row={row}
                         merchantId={merchantId}
                         selected={row.orderId === selected}
+                        panelOpen={selected !== null}
                         onOpen={(el) => {
                           opener.current = el
-                          setSelected(row.orderId)
+                          setPicked({ orderId: row.orderId, list })
                         }}
                       />
                     ))}
@@ -303,17 +312,22 @@ function OrderRow({
   row,
   merchantId,
   selected,
+  panelOpen,
   onOpen,
 }: {
   row: OrderSummary
   merchantId: string
   selected: boolean
+  /** Some row's panel is open: the cells of least value are dropped on a wide screen. */
+  panelOpen: boolean
   onOpen: (el: HTMLElement) => void
 }) {
   const { t } = useT()
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
+  const low = panelOpen ? 'lg:hidden' : ''
+  const tight = panelOpen ? 'lg:px-1.5' : ''
   return (
     <tr
       tabIndex={-1}
@@ -342,34 +356,34 @@ function OrderRow({
           {t.orders.table.detailShort}
         </button>
       </Td>
-      <Td className={`tnum ${nowrap}`}>{formatTimestampDate(row.orderTime)}</Td>
+      <Td className={`tnum ${nowrap} ${tight}`}>{formatTimestampDate(row.orderTime)}</Td>
       {/* The label travels with the amount, so it is seen even when the Labels column is scrolled away. */}
-      <Td num className={`${nowrap} font-medium`}>
-        {row.contractualNetVnd === null ? <Dash reason={reason} /> : <Money vnd={row.contractualNetVnd} labels={labels} />}
+      <Td num className={`${nowrap} font-medium ${tight}`}>
+        {row.contractualNetVnd === null ? <Dash reason={reason} /> : <Money vnd={row.contractualNetVnd} labels={labels} wrap={panelOpen} />}
       </Td>
-      <Td className={`tnum ${nowrap}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
+      <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
       {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
-      <Td num className={nowrap}>
+      <Td num className={`${nowrap} ${tight}`}>
         {row.exposureVnd === null ? (
           <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />
         ) : (
           <span className="inline-flex items-center justify-end gap-2">
             {row.exposureVnd < 0 && <span className="text-xs text-muted">{t.orders.table.heldForCustomer}</span>}
-            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} />
+            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} wrap={panelOpen} />
           </span>
         )}
       </Td>
-      <Td>
-        <span className="flex gap-1">
-          <StatusBadge order={row} />
+      <Td className={tight}>
+        <span className="flex flex-wrap gap-1">
+          <StatusBadge order={row} compact={panelOpen} />
         </span>
       </Td>
-      <Td className="w-64 max-w-64">
+      <Td className={`w-64 max-w-64 ${low}`}>
         <Code value={row.channel} />
       </Td>
-      <Td className="w-64 max-w-64">{row.provider ? <Code value={row.provider} /> : <Dash />}</Td>
-      <Td className="w-56">{reason ? reason.label : <Dash />}</Td>
-      <Td>{labels.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}</span>}</Td>
+      <Td className={`w-64 max-w-64 ${low}`}>{row.provider ? <Code value={row.provider} /> : <Dash />}</Td>
+      <Td className={`w-56 ${low}`}>{reason ? reason.label : <Dash />}</Td>
+      <Td className={low}>{labels.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}</span>}</Td>
     </tr>
   )
 }
