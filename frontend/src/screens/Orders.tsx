@@ -131,7 +131,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const narrow = useNarrow()
   const beside = selected !== null && !belowXl
   const fit = (width: string) => (beside ? 'px-1.5' : width)
-  const low = beside ? 'hidden' : ''
+  // The order-date and channel columns are the first to go when the frame is narrower than 66 rem (which a larger text size reaches at a wider window).
+  const channelCol = beside ? 'hidden' : 'hidden @min-[66rem]:table-cell'
   const showError = loaded !== null && 'code' in loaded && !refreshing
 
   function sortBy(column: OrderSortBy) {
@@ -281,10 +282,10 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         <Th className={fit('w-28')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                           {o.table.columns.expectedPayoutDate}
                         </Th>
-                        <Th className={`${fit('w-28')} ${low}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                        <Th className={`${fit('w-28')} ${channelCol}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                           {o.table.columns.orderTime}
                         </Th>
-                        <Th className={`w-40 ${low}`}>{o.table.columns.channelProvider}</Th>
+                        <Th className={`w-40 ${channelCol}`}>{o.table.columns.channelProvider}</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -390,7 +391,7 @@ function OrderRow({
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
-  const low = panelOpen ? 'hidden' : ''
+  const lowCol = panelOpen ? 'hidden' : 'hidden @min-[66rem]:table-cell'
   const tight = panelOpen ? 'px-1.5' : ''
   return (
     <tr
@@ -450,8 +451,8 @@ function OrderRow({
         )}
       </Td>
       <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
-      <Td className={`tnum ${nowrap} ${tight} ${low}`}>{formatTimestampDate(row.orderTime)}</Td>
-      <Td className={`w-40 max-w-40 ${low}`}>
+      <Td className={`tnum ${nowrap} ${tight} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
+      <Td className={`w-40 max-w-40 ${lowCol}`}>
         <Code value={row.channel} />
         {row.provider && (
           <span className="block text-xs text-muted">

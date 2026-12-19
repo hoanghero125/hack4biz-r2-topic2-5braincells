@@ -155,3 +155,30 @@ test('the order panel opens and nothing runs past the window at Extra large, at 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   }
 })
+
+test.describe('Orders table fits its box', () => {
+  for (const [size, width] of [['xlarge', 1280], ['large', 1280]] as const) {
+    test(`at ${size} and ${width}: no sideways scroll, the last column is not hidden behind one`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await storeAppearance(page, 'light', size)
+      await openScreen(page, 'orders', 'vi')
+      const table = page.getByRole('table')
+      await expect(table).toBeVisible()
+      const m = await table.evaluate((el) => {
+        let box: HTMLElement | null = el.parentElement
+        while (box && getComputedStyle(box).overflowX === 'visible') box = box.parentElement
+        return { table: Math.round(el.getBoundingClientRect().width), box: Math.round(box?.clientWidth ?? 0), over: box ? box.scrollWidth - box.clientWidth : 0 }
+      })
+      expect(m.over, `table ${m.table} px in a box of ${m.box} px`).toBeLessThanOrEqual(1)
+    })
+  }
+})
+
+test('Orders at Default and 1280 keeps all seven columns, as before', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await storeAppearance(page, 'light', 'default')
+  await openScreen(page, 'orders', 'vi')
+  const heads = page.getByRole('table').locator('thead th')
+  await expect(heads).toHaveCount(7)
+  for (const h of await heads.all()) await expect(h).toBeVisible()
+})
