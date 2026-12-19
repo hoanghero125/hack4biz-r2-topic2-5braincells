@@ -9,7 +9,7 @@
   .board { display: grid; grid-template-rows: auto 1fr auto; gap: 20px; }
   .r1 { display: grid; grid-template-columns: 560px 1fr; gap: 20px; }
   .r2 { display: grid; grid-template-columns: 756px 400px 1fr; gap: 20px; }
-  .shot { margin: 0; width: 756px; align-self: start; }
+  .shot { margin: 0; width: 756px; align-self: start; display: flex; flex-direction: column; gap: 8px; }
   .shot img { width: 756px; height: auto; display: block; }
   .ttable th, .ttable td { text-align: left; white-space: normal; vertical-align: top; }
   .ttable td:first-child, .ttable th:first-child { padding-left: 12px; }
@@ -53,7 +53,8 @@
 
     <div class="r2">
       <figure class="shot">
-        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Advice on the invented demo data set, merchant A</span></div><img src="../images/demo-advice-pos.png" alt="Advice for the POS channel: keep POS for now; the data supports no move; one provider-caused exception is in the action queue; a contracted rail would cost 0.88% less on VNPAY payments, but no cheaper provider has 5 settled orders"><img src="../images/demo-advice-shopee.png" alt="Advice for the Shopee channel: keep Shopee for now; the data supports no move; one provider-caused exception is in the action queue"></div>
+        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Advice on the invented demo data set, merchant B</span></div><img src="../images/demo-advice-add-account.png" alt="Advice for the whole business of demo merchant B, Add a way to collect: open a separate account for the business; the sales account received VND 5,000,000 in owner top-ups and VND 0 in other credits of unclear origin; way to collect to add: a separate business account"></div>
+        <figcaption class="src">The one change the product advises on the demo data: a separate business account. Every demo channel is kept or lacks the data for a move.</figcaption>
       </figure>
 
       <article class="panel">

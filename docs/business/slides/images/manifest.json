@@ -120,39 +120,21 @@
       }
     },
     {
-      "file": "demo-advice-pos.png",
+      "file": "demo-advice-add-account.png",
       "slide": 8,
-      "use": "Channel advice in one sentence: keep in-store (POS) for now, and why",
-      "user": "Owner MCH-A",
-      "path": "/merchants/MCH-A/channels",
+      "use": "The one change the product advises on the invented demo data set: add a separate business account",
+      "user": "Owner MCH-B",
+      "path": "/merchants/MCH-B/channels",
       "tab": "Advice",
       "viewport": [
         1100,
-        900
+        1400
       ],
       "clip": {
         "x": 304,
-        "y": 241,
+        "y": 905,
         "width": 748,
-        "height": 141
-      }
-    },
-    {
-      "file": "demo-advice-shopee.png",
-      "slide": 8,
-      "use": "Channel advice in one sentence: keep the Shopee channel for now, and why",
-      "user": "Owner MCH-A",
-      "path": "/merchants/MCH-A/channels",
-      "tab": "Advice",
-      "viewport": [
-        1100,
-        900
-      ],
-      "clip": {
-        "x": 304,
-        "y": 556,
-        "width": 748,
-        "height": 119
+        "height": 170
       }
     }
   ]

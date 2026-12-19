@@ -23,6 +23,7 @@ PNG_DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "out" / "
 MAX_SLIDES = 10
 TITLE = "REVIA, Project Overview"
 AUTHOR = "Team 5 braincells"
+BUILD = "REVIA deck build"
 SUBJECT = "Hack4Biz Season 1, Round 2, Topic 2: AI Merchant Revenue Assurance Agent"
 
 # The extended properties of the PPTX. The template that python-pptx starts from describes an empty
@@ -57,7 +58,8 @@ def build_pdf(slides):
     writer = PdfWriter()
     for n in slides:
         writer.append(str(PNG_DIR / f"slide-{n}.pdf"))
-    writer.add_metadata({"/Title": TITLE, "/Author": AUTHOR, "/Subject": SUBJECT})
+    # Producer and Creator name the build, not the libraries behind it.
+    writer.add_metadata({"/Title": TITLE, "/Author": AUTHOR, "/Subject": SUBJECT, "/Producer": BUILD, "/Creator": BUILD})
     target = HERE / "REVIA-deck.pdf"
     with target.open("wb") as handle:
         writer.write(handle)
