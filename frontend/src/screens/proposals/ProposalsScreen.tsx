@@ -253,7 +253,10 @@ export function ProposalsScreen() {
                 to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}`}
                 className="text-brand underline"
               >
-                {p.panel.openCase} {selected.orderId}
+                {p.panel.openCase}{' '}
+                <span className="inline-block break-normal whitespace-nowrap" data-order-id>
+                  {selected.orderId}
+                </span>
               </Link>
             </p>
           )}

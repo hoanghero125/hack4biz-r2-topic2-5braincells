@@ -293,8 +293,11 @@ for (const width of ALL_WIDTHS) {
         return out
       })
       expect(spill).toEqual([])
+      // the title and the link at the foot both carry the id, and it is one line in each
       const id = panel.locator('[data-order-id]')
-      expect(await id.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(1.5)
+      await expect(id).toHaveCount(2)
+      const lines = await id.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
+      for (const n of lines) expect(n).toBeLessThan(1.5)
 
       if (beside) {
         const cut = await page.getByRole('tabpanel').evaluate((el) => {
