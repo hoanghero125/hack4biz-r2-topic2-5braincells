@@ -5,10 +5,10 @@
 | Item | Detail |
 |---|---|
 | Title | REVIA: AI Merchant Revenue Assurance Agent. Business Requirements Document (BRD), Hack4Biz Round 2, Topic 2 |
-| Version | 1.1 |
-| Date | 18 December 2026 |
-| Status | Final. Approved by the product owner on 18 December 2026 |
-| Language | English. This is the submitted BRD; the business analyst's Vietnamese text is a working aid for the team and is not submitted (Appendix C, C28) |
+| Version | 1.2 |
+| Date | 19 December 2026 |
+| Status | Final. Approved by the product owner on 19 December 2026 |
+| Language | English. This is the detailed edition. The BRD handed in is the submission edition (`docs/brd/brd-submission.md`), written within the organisers' 20-page limit from this edition; the business analyst's Vietnamese text is a working aid for the team and is not submitted (Appendix C, C28) |
 | Figures | Frozen on 18 December 2026. The figures the product computes come from the generated files of the submission branch (`docs/generated/figures.md`, `rules.md` and `agent-eval.md`) or, where a figure is not printed there, from the pinned expectations of the data named beside it (`backend/tests/data_expectations.toml`); the business case comes from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026 |
 | Case sponsor | VPBank |
 | Submission deadline | 23:59, 23 December 2026 (Case §9) |
@@ -36,6 +36,7 @@
 | 0.3 | 18 December 2026 | Open points C28 to C33 confirmed by the business analyst; awaiting sign-off | The business analyst's answers of 17 December 2026 to C28 to C33 applied: the English BRD is the submitted one (document control); F17 merged into F02 with the whole consent process kept (Appendix D); F20 added to the roadmap and F18 to F20 kept out of the MVP (section 6.2, Appendix D.3); the own website named as one of the focus channels (section 1.5); the channel illustration for MCH-018 and MCH-011 given with its method and the product's figures (Appendix E.1, example 7). The business analyst's BPMN diagrams in sections 3.1 and 3.2, with the To-Be in four processes BP-01 to BP-04, and the tables rewritten to them. The business case inputs after the project manager's audit (section 7.3): the extra balance derived from the collections moved, the share of merchants who consent to advice, the days collections stay in the account and a cost-to-serve saving added, with defaults that leave every result unchanged. The agent's measured results: agreement with the rule engine (section 7.1), the share run on the stronger model and the cost beside the estimate (sections 5.2, 6.5, 7.4); the hard-case routing (R-31) and the agent-written channel advice marked as not built, and the rules' channel verdicts counted (BR-19, BR-20, R-41). Figures frozen on 18 December 2026 (document control). Points C13 and C24 settled |
 | 1.0 | 18 December 2026 | Approved | Content closed and approved by the product owner; points C16 and C22 settled, point C6 accepted as open, and the points Appendix C lists as open are accepted as open for this round. Point C23 reworded: reviewed on 17 December 2026 and confirmed by this approval. The glossary entry "Verified revenue statement" says the statement is not built (Appendix A). The screen statements brought to the product as built: the Case file, Proposals and approvals, On the way, the Advice and Sharing with the bank tabs of Channel analysis, and Businesses and Business summary are built, and each screen carries the name the product gives it (sections 2.1, 3.2, 4 and 7.1; Appendices C, D and E). The agent writes no channel advice: the Advice tab shows the rules' verdicts. Sections 6.3, 6.4 and 7.1 state what was built in place of what was planned |
 | 1.1 | 18 December 2026 | Approved | BR-37 and the row "The agent is unavailable" in Appendix E.2 changed: `GET /api/meta` answers `aiAvailable: true` when the workflow store holds at least one completed investigation written by the model, shown on a case of the run being served, and the note shows only when it does not. |
+| 1.2 | 19 December 2026 | Approved | The organisers capped the BRD at 20 pages, so a submission edition, `docs/brd/brd-submission.md`, is written from this one and is the BRD handed in; this document becomes the detailed edition (document control, Appendix C, C28). The evidence for the approval threshold corrected in BR-25, section 7.1 and Appendix E.2: the rule engine's test checks the boundary, the workflow store does not check the amount against it, and the workflow test T13 is not built |
 
 **Approvals**
 
@@ -43,7 +44,7 @@ The product owner approves the whole document, and that approval closes it. The 
 
 | Role | Covers | Name | Record | Decision | Date |
 |---|---|---|---|---|---|
-| Product owner | The whole document | Signed by role | This version | Approved | 18 December 2026 |
+| Product owner | The whole document | Signed by role | This version | Approved | 19 December 2026 |
 | Business analyst | Sections 2, 4, 5 and 6; Appendices D and E | Nguyễn Mỹ Dung | Answers to C28 to C33, issue 18; As-Is and To-Be BPMN diagrams, issue 28 | Reviewed | 17 December 2026 |
 | Project manager | Section 3 and its diagrams | Nguyễn Như An | First As-Is and To-Be diagrams, issue 28 (15 December 2026); review of the financial model (section 7.3), issue 32 (17 December 2026) | Covered by the product owner's approval | |
 | Product and marketing | Sections 1 and 7 | Vũ Thùy Linh | None | Covered by the product owner's approval | |
@@ -578,7 +579,7 @@ Priorities: **Must** (required by the case, or the product fails without it), **
 | BR-22 | Keep the ranking honest: a VPBank service ranked first rests on the same kind of evidence as any other | §6.3 | Must: required | Channel analysis | Screen 8 | Ranking uses only contract or published figures (R-42) |
 | BR-23 | The product proposes and never executes refunds, chargeback responses, journal entries, write-offs or claims | §6.4; Part C | Must: required protection; executing without approval materially reduces marks | Proposal and approval | Agent has read-only tools; actions end in an exported document | No route in the product writes a money movement or a book entry |
 | BR-24 | A named human approval for every action | §6.4 | Must: required protection | Proposal and approval | Screen 5 | No proposal leaves "proposed" without a named approver |
-| BR-25 | A second, different named approver for any action above VND 1,000,000 or any change to the books | §6.4 | Must: required protection | Proposal and approval | Screen 5, second-approver flow | Test T13 at the threshold boundary; the database refuses a second approval by the same person |
+| BR-25 | A second, different named approver for any action above VND 1,000,000 or any change to the books | §6.4 | Must: required protection | Proposal and approval | Screen 5, second-approver flow | The rule engine's test at the threshold boundary (`backend/tests/core/test_ac_policy_approval.py`: VND 1,000,000 gives one approval, VND 1,000,001 two, a change to the books two); the workflow store does not check the amount against the threshold, and the workflow test T13 is not built; the database refuses a second approval by the same person |
 | BR-26 | An audit trail links each finding and action to its source records and approvers | §6.4 | Must: required protection | Proposal and approval (the audit trail is F12) | Screen 4, History tab | Events cannot be updated or deleted; the chain can be recomputed |
 | BR-27 | Record the merchant's consent before verified revenue is used for financing or any other purpose | §6.4 | Must: required protection | Data intake (F02) | Screen 9 (Channel analysis, Sharing with the bank tab); screen 10 (Businesses and Business summary) | The consent is recorded per purpose. The bank's summary of a merchant opens only with the payment channel advice consent (`BANK_ADVISORY`) and is refused without it; the financing pre-check consent (`FINANCING_PRECHECK`) is only recorded and shares nothing |
 | BR-28 | Keep buyer personal data out of prompts, logs, screens and the video | §6.4 | Must: required protection | Data intake (F03), cross-cutting | Not loaded at all, so nothing to unmask | Test T11; the checker rejects output containing buyer data |
@@ -884,12 +885,12 @@ Each metric says how it is measured. The MVP metrics are measured on the organis
 | The MVP | Waiting orders given an action | Evaluation run | 0 | None |
 | The MVP | Agreement between agent and rule engine, per cause | Evaluation run; reported as agreement with the rule engine, not accuracy. Measured on the 367 exceptions (`docs/generated/agent-eval.md`): the first answer of the routine tier agrees on 335 of 360 cases (93.06%, 95% interval 89.95% to 95.25%); the latest answer, after at most one run on the upper tier, agrees on 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. Of the 367 agreeing latest answers, 11 were rejected by the checker (10 on both tiers, 1 on the upper tier) and are among the 34 not shown. Not measured: the 100 control orders, the comparison of models and repeated runs | Reported as measured: met | None |
 | The MVP | The four situations and two merchant views shown from the submitted commit | Video and README | All shown | None |
-| The MVP | Approval compliance | Check that every action has the number of valid approvals that R-27 requires (BR-25; test T13). Measurable today, in the rule engine's, the workflow store's and the API's tests of approvals | 100% | None |
+| The MVP | Approval compliance | Check that every action has the number of valid approvals that R-27 requires (BR-25). The amount threshold is tested in the rule engine (`backend/tests/core/test_ac_policy_approval.py`); the workflow store does not check the amount against it, and the workflow test T13 is not built. Measurable today, in the rule engine's, the workflow store's and the API's tests of approvals | 100% | None |
 | The MVP | Evidence traceability | Check each finding against the source records it names and the history of decisions behind it (BR-13, BR-26). Measurable: the findings carry the ids of their source records, and the History tab of screen 4 lists the events of the finding, its investigation and its proposal | 100% | None |
 | The MVP | Unauthorised execution | Count the actions carried out without the authority of an approval (BR-23, BR-24). Holds by construction today: no route of the product moves money or writes a book entry | 0 | None |
 | The MVP | Data leaking between merchants | Count the cases in which one merchant's data reaches another merchant (BR-29; test T10). Measurable today, in the tenant tests of the core, the workflow store and the API | 0 | None |
 
-The last four MVP metrics are acceptance targets. Each row says how this round checks it; the boundary test T13 of approval compliance is not built.
+The last four MVP metrics are acceptance targets. Each row says how this round checks it; the workflow boundary test T13 of approval compliance is not built, and the amount threshold is tested only in the rule engine.
 
 ### 7.2 Expected benefits
 
@@ -1228,7 +1229,7 @@ All were accessed on 15 December 2026. Titles are as recorded in the source list
 
 | # | Point | Who decides | Status for this round |
 |---|---|---|---|
-| C28 | Whether the business analyst's Vietnamese working text is meant as the submitted BRD or as the source text for this English BRD (D-05 sets English for documents) | Business analyst | Settled on 17 December 2026: only this English BRD is submitted; the Vietnamese text is a working aid that helps the team follow and read quickly (document control) |
+| C28 | Whether the business analyst's Vietnamese working text is meant as the submitted BRD or as the source text for this English BRD (D-05 sets English for documents) | Business analyst | Settled on 17 December 2026: only the English BRD is submitted; the Vietnamese text is a working aid that helps the team follow and read quickly (document control). Since 19 December 2026 the English BRD handed in is the submission edition (`docs/brd/brd-submission.md`), written within the organisers' 20-page limit from this detailed edition |
 | C29 | Whether a forecast of payout dates from each provider's observed behaviour (median and 90th percentile of the delay, on-time rate; F20 in the feature list) is a roadmap item or is dropped | Business analyst | Settled on 17 December 2026: F20 stays, as a roadmap item after the MVP (Appendix D.3; section 6.2). It is not built, and the contract date stays the basis of every finding and of F05 |
 | C30 | Whether the former consent feature F17 is merged into F02, and whether the roadmap features F18 to F20 keep their numbers | Business analyst | Settled on 17 December 2026: F17 is merged into F02 and the code is not used; the consent process it described is kept, because it ties directly to BR-27, R-44 and the To-Be processes BP-03 and BP-04 (Appendix D, F02). F18 to F20 keep their numbers |
 | C31 | Whether the channel focus is narrowed to the merchant's own website or keeps the cross-channel collection mix of decision D-21 | Business analyst, with product and marketing | Settled on 17 December 2026: the channel mix of D-21 stays; the merchant's own website is one of the focus channels, not the only one (section 1.5) |
@@ -1382,7 +1383,7 @@ The comparison with VPBank's services for MCH-018 is in Proposal §10. The illus
 
 | Case | Expected result | Where it is checked |
 |---|---|---|
-| Action amount of exactly VND 1,000,000, no change to the books | One approver | `backend/tests/core/test_ac_policy_approval.py`: `test_ac5_the_number_of_approvals_and_the_rule`; test T13 |
+| Action amount of exactly VND 1,000,000, no change to the books | One approver | `backend/tests/core/test_ac_policy_approval.py`: `test_ac5_the_number_of_approvals_and_the_rule`, in the rule engine; the workflow store does not check the amount against the threshold, and the workflow test T13 is not built |
 | Action amount of VND 1,000,001, no change to the books | Two different approvers | The same test |
 | A change to the books of VND 1 | Two different approvers | The same test |
 | The same person approves twice | The second approval is refused and the condition for two approvals is not met | `backend/tests/workflow/test_ac_approvals.py`: `test_ac4_the_same_user_approving_twice_is_refused_and_gives_no_second_approval` |

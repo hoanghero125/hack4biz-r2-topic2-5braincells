@@ -566,7 +566,7 @@ The order does not change. One case is added: if the other 16 causes are not don
 | No. | Deliverable | Comes from | Suggested owner | Ready |
 |---|---|---|---|---|
 | 1 | Project overview slides (at most 10) | Sections 1, 5, 7, 10 and 12 | Product and marketing | 21 Dec |
-| 2 | BRD (.docx), with all seven contents the case lists: market, segment and problem; stakeholders and user needs; As-Is and To-Be; business requirements and their priority; rules and parameters; scope, exclusions, assumptions and risks; success metrics and expected benefits | Research notes 08 and 09; sections 5, 8, 9 and 12; the generated rules table | Business analyst, with product and marketing | 21 Dec |
+| 2 | BRD (.docx; the file handed in is the submission edition, within the organisers' 20-page limit, and the detailed edition is `docs/brd/brd.md`), with all seven contents the case lists: market, segment and problem; stakeholders and user needs; As-Is and To-Be; business requirements and their priority; rules and parameters; scope, exclusions, assumptions and risks; success metrics and expected benefits | Research notes 08 and 09; sections 5, 8, 9 and 12; the generated rules table | Business analyst, with product and marketing | 21 Dec |
 | 3 | Business flow, As-Is and To-Be, showing where AI acts and where humans approve | Appendix C of the case; sections 6, 7 and 9 | Project manager | 16 Dec |
 | 4 | Use cases and user stories with acceptance criteria | Section 6; the worklist levels in section 8. Must include a "no action, wait" case: ORD-02186 | Business analyst | 18 Dec |
 | 5 | Wireframes | Section 6 screens, then replaced by the real screens | Product and marketing | 16 Dec, final 21 Dec |
@@ -640,4 +640,4 @@ Replies to help questions on the platform send no notification, so someone must 
 | The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |
 | Market research and its 65 sources | `docs/research/09-market-research.md` |
 | Market note on multi-channel SME retailers, 39 sources | `docs/research/11-market-sme-multichannel.md` |
-| The BRD | `docs/brd/brd.md` |
+| The BRD | `docs/brd/brd-submission.md` (the submission edition handed in, `REVIA-BRD-v1.2.docx`, within the organisers' 20-page limit); the detailed edition is `docs/brd/brd.md` (`REVIA-BRD-v1.2-detailed.docx`) |

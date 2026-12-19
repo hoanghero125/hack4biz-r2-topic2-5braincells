@@ -12,7 +12,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 FONT = "Times New Roman"
 MONO = "Courier New"
-ACCENT = "1F3864"   # one restrained dark accent for headings
+ACCENT = "024A3F"   # the brand green of the REVIA logo: the one accent, for headings and rules
 d = Document(sys.argv[1])
 names = [s.name for s in d.styles]
 
@@ -106,4 +106,24 @@ sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)  # A4 portrait
 sec.left_margin, sec.right_margin = Cm(3.0), Cm(2.0)
 sec.top_margin = sec.bottom_margin = Cm(2.5)
 sec.header_distance = sec.footer_distance = Cm(1.25)
+# styles that Word defines but this file does not use still carry its blue: give them the accent too
+for c in d.styles.element.iter(qn("w:color")):
+    if c.get(qn("w:themeColor")) == "accent1":
+        c.set(qn("w:val"), ACCENT)
+        for k in ("themeColor", "themeShade", "themeTint"):
+            c.attrib.pop(qn("w:" + k), None)
 d.save(sys.argv[2])
+
+# the theme palette (not used by any style here) carries Word's blues and orange: replace them with the accent
+import shutil, zipfile
+tmp = sys.argv[2] + ".tmp"
+with zipfile.ZipFile(sys.argv[2]) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        data = zin.read(item.filename)
+        if item.filename == "word/theme/theme1.xml":
+            text = data.decode("utf-8")
+            for old in ("0E2841", "156082", "E97132", "467886"):
+                text = text.replace(f'val="{old}"', f'val="{ACCENT}"')
+            data = text.encode("utf-8")
+        zout.writestr(item, data)
+shutil.move(tmp, sys.argv[2])
