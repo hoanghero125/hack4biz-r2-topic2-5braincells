@@ -16,7 +16,7 @@ type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] gap-x-3 border-b border-rule py-1.5 last:border-b-0">
+    <div className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-x-3 border-b border-rule py-1.5 last:border-b-0">
       <dt className="text-[13px] text-muted">{label}</dt>
       <dd className="m-0 min-w-0 break-words text-right text-[13px]">{children}</dd>
     </div>
@@ -76,7 +76,7 @@ export function OrderDetailPanel({
 
   if (!current) {
     return (
-      <PanelFrame label={d.loading} onClose={onClose}>
+      <PanelFrame label={d.loading} onClose={onClose} from="xl">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <p role="status" className="text-muted">
             {d.loading}
@@ -91,7 +91,7 @@ export function OrderDetailPanel({
 
   if ('code' in current) {
     return (
-      <PanelFrame label={t.orders.states.detailError} onClose={onClose}>
+      <PanelFrame label={t.orders.states.detailError} onClose={onClose} from="xl">
         <div className="flex items-start justify-between gap-2 px-4 py-3">
           <div role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
             <p className="font-semibold">{t.orders.states.detailError}</p>
@@ -125,6 +125,7 @@ export function OrderDetailPanel({
       }
       closeLabel={d.close}
       onClose={onClose}
+      from="xl"
     >
       <Block title={d.summary}>
         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -145,7 +146,7 @@ export function OrderDetailPanel({
         )}
         <dl className="m-0">
           <Field label={d.contractualNet}>
-            <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} />}</span>
+            <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} wrap />}</span>
           </Field>
           <Field label={d.expectedPayoutDate}>
             <span className="tnum">{o.expectedPayoutDate ? formatDate(o.expectedPayoutDate) : dash}</span>

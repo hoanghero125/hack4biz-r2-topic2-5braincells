@@ -3,7 +3,7 @@ import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { LANGS, dict, followNavEntry, signInMerchant, switchLanguage } from './helpers'
 
 // The Orders table makes room for the detail panel without cutting anything, and the channel table fits without scrolling.
-const WIDTHS = [1280, 1440]
+const WIDTHS = [1280, 1366, 1440]
 
 for (const width of WIDTHS) {
   for (const lang of LANGS) {
@@ -114,5 +114,75 @@ for (const width of WIDTHS) {
         expect(wrapped).toEqual([])
       })
     })
+  }
+}
+
+// ---- The order panel at every width -------------------------------------------------------------------
+// Beside the table from 1280 px up, a modal sheet below it; in both, nothing inside the panel runs past its edge.
+const SIDE_BY_SIDE_FROM = 1280
+const PANEL_WIDTHS = [1024, 1100, 1200, 1260, 1280, 1366, 1440, 1920]
+const PANEL_ORDERS = { 'assumed rail': FIXTURE_IDS.exceptionOrderId, 'long codes': FIXTURE_IDS.largeAmountLongCodesOrderId }
+
+for (const [what, orderId] of Object.entries(PANEL_ORDERS)) {
+  for (const width of PANEL_WIDTHS) {
+    for (const lang of LANGS) {
+      test(`Orders panel (${what}) at ${width} ${lang}: nothing is cut, and it is ${width >= SIDE_BY_SIDE_FROM ? 'beside the table' : 'a modal sheet'}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await signInMerchant(page)
+        await followNavEntry(page, /^Đơn hàng/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        const region = page.getByRole('region', { name: dict[lang].orders.table.caption })
+        await expect(region.getByRole('row')).not.toHaveCount(1)
+        await region.getByRole('row').filter({ hasText: orderId }).getByRole('cell').nth(1).click()
+        const beside = width >= SIDE_BY_SIDE_FROM
+        const panel = beside ? page.getByRole('complementary') : page.getByRole('dialog')
+        await expect(panel).toBeVisible()
+        await expect(panel.getByRole('heading', { level: 2 })).toContainText(orderId)
+
+        // nothing inside the panel extends past the panel's content box
+        const spill = await panel.evaluate((aside) => {
+          const scroller = aside.querySelector('.overflow-y-auto') as HTMLElement
+          const style = getComputedStyle(scroller)
+          const box = scroller.getBoundingClientRect()
+          const left = box.left + parseFloat(style.paddingLeft)
+          const right = box.right - parseFloat(style.paddingRight)
+          const out: string[] = []
+          for (const el of scroller.querySelectorAll('*')) {
+            const r = el.getBoundingClientRect()
+            if (r.width === 0 || r.height === 0) continue
+            if (r.right > right + 0.5 || r.left < left - 0.5) out.push(`${(el.textContent ?? '').trim().slice(0, 30)} [${Math.round(r.left)}..${Math.round(r.right)}] in [${Math.round(left)}..${Math.round(right)}]`)
+          }
+          return out
+        })
+        expect(spill).toEqual([])
+
+        if (beside) {
+          // the table keeps clear of the panel, scrolls nowhere, and no cell is cut
+          const r = (await region.boundingBox())!
+          const p = (await panel.boundingBox())!
+          expect(Math.round(r.x + r.width)).toBeLessThanOrEqual(Math.round(p.x))
+          const cut = await region.evaluate((el) => {
+            const out: string[] = []
+            if (el.scrollWidth > el.clientWidth + 1) out.push(`table scrolls: ${el.scrollWidth} > ${el.clientWidth}`)
+            for (const cell of el.querySelectorAll('th, td')) {
+              if (getComputedStyle(cell).display === 'none') continue
+              const box = cell.getBoundingClientRect()
+              if (box.right > el.getBoundingClientRect().right + 1) out.push(`past the edge: ${cell.textContent}`)
+            }
+            return out
+          })
+          expect(cut).toEqual([])
+        } else {
+          // behind the sheet the table keeps every column
+          const columns = await region.evaluate((el) => [...el.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').length)
+          expect(columns).toBeGreaterThanOrEqual(10)
+          // Escape closes the sheet and focus goes back to the row it was opened from
+          await page.keyboard.press('Escape')
+          await expect(panel).toBeHidden()
+          const focused = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.closest('tr')?.textContent ?? '')
+          expect(focused).toContain(orderId)
+        }
+      })
+    }
   }
 }

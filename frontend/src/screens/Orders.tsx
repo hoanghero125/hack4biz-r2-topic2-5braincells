@@ -1,3 +1,4 @@
+import { useBelowXl } from '../focus'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
@@ -114,8 +115,11 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const refreshing = loaded !== null && loaded.key !== key
   const emptyList = loaded !== null && 'rows' in loaded && loaded.rows.length === 0
   // With the panel open on a wide screen: columns take the width they need, and the low-value ones go.
-  const fit = selected ? 'lg:w-auto lg:px-1.5' : ''
-  const low = selected ? 'lg:hidden' : ''
+  // Beside the table only from `xl` up; below it the panel is a sheet over a table that keeps every column.
+  const belowXl = useBelowXl()
+  const beside = selected !== null && !belowXl
+  const fit = (width: string) => (beside ? 'px-1.5' : width)
+  const low = beside ? 'hidden' : ''
   const showError = loaded !== null && 'code' in loaded && !refreshing
 
   function sortBy(column: OrderSortBy) {
@@ -200,26 +204,26 @@ function OrdersView({ merchantId }: { merchantId: string }) {
         {loaded && 'rows' in loaded && loaded.rows.length > 0 && (
           <>
             {/* The frame is as tall as its rows. With the panel open on a wide screen the table gives it room by dropping the columns of least value. */}
-            <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start" aria-busy={refreshing}>
+            <div className={`flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
               <TableScroll label={o.table.caption} ref={tableArea}>
-                <table className={`w-max min-w-full border-collapse text-[13px] ${selected ? 'lg:w-full lg:min-w-0' : ''} ${refreshing ? 'opacity-60' : ''}`}>
+                <table className={`border-collapse text-[13px] ${beside ? 'w-full min-w-0' : 'w-max min-w-full'} ${refreshing ? 'opacity-60' : ''}`}>
                   <caption className="sr-only">{o.table.caption}</caption>
                   <thead>
                     <tr>
-                      <Th className={`w-32 ${fit}`}>{o.table.columns.orderId}</Th>
-                      <Th className={`w-32 ${fit}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                      <Th className={fit('w-32')}>{o.table.columns.orderId}</Th>
+                      <Th className={fit('w-32')} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                         {o.table.columns.orderTime}
                       </Th>
-                      <Th className={`w-40 ${fit}`} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                      <Th className={fit('w-40')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
                         {o.table.columns.contractualNet}
                       </Th>
-                      <Th className={`w-32 ${fit}`} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
+                      <Th className={fit('w-32')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                         {o.table.columns.expectedPayoutDate}
                       </Th>
-                      <Th className={`w-40 ${fit}`} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                      <Th className={fit('w-40')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                         {o.table.columns.exposure}
                       </Th>
-                      <Th className={`min-w-[15rem] ${selected ? 'lg:min-w-0' : ''}`}>{o.table.columns.status}</Th>
+                      <Th className={beside ? '' : 'min-w-[15rem]'}>{o.table.columns.status}</Th>
                       <Th className={`w-64 ${low}`}>{o.table.columns.channel}</Th>
                       <Th className={`w-64 ${low}`}>{o.table.columns.provider}</Th>
                       <Th className={`w-56 ${low}`}>{o.table.columns.blankReason}</Th>
@@ -233,7 +237,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         row={row}
                         merchantId={merchantId}
                         selected={row.orderId === selected}
-                        panelOpen={selected !== null}
+                        panelOpen={beside}
                         onOpen={(el) => {
                           opener.current = el
                           setPicked({ orderId: row.orderId, list })
@@ -326,8 +330,8 @@ function OrderRow({
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
-  const low = panelOpen ? 'lg:hidden' : ''
-  const tight = panelOpen ? 'lg:px-1.5' : ''
+  const low = panelOpen ? 'hidden' : ''
+  const tight = panelOpen ? 'px-1.5' : ''
   return (
     <tr
       tabIndex={-1}

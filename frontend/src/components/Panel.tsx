@@ -1,11 +1,16 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { trapTab, useBelowLg } from '../focus'
+import { trapTab, useBelowLg, useBelowXl } from '../focus'
 import { Button } from './Button'
 import { CloseIcon } from './Icons'
 
-const modalClass = 'fixed inset-0 z-30 flex flex-col bg-sheet'
-// Beside the table, taking width from it.
-const besideClass = 'lg:static lg:z-auto lg:w-[20rem] 2xl:w-[24rem] lg:shrink-0 lg:rounded-card lg:border lg:border-rule'
+// Over the whole screen. Where the side bar stays in view (from `lg`), the sheet has to sit above it.
+const MODAL = { lg: 'fixed inset-0 z-30 flex flex-col bg-sheet', xl: 'fixed inset-0 z-50 flex flex-col bg-sheet' }
+// Beside the table, taking width from it: from `lg` for a panel next to a narrow table, from `xl` where a wider one needs the room.
+const BESIDE = {
+  lg: 'lg:static lg:z-auto lg:w-[20rem] 2xl:w-[24rem] lg:shrink-0 lg:rounded-card lg:border lg:border-rule',
+  xl: 'xl:static xl:z-auto xl:w-[17rem] 2xl:w-[24rem] xl:shrink-0 xl:rounded-card xl:border xl:border-rule',
+}
+const HEADER = { lg: 'lg:rounded-t-card', xl: 'xl:rounded-t-card' }
 
 /**
  * The frame of the detail panel: a side panel next to the table on wide screens, a modal dialog over the
@@ -16,6 +21,7 @@ export function PanelFrame({
   labelledBy,
   onClose,
   focusTarget = 'frame',
+  from = 'lg',
   children,
 }: {
   /** Names the frame when nothing inside it does. */
@@ -23,9 +29,13 @@ export function PanelFrame({
   labelledBy?: string
   onClose: () => void
   focusTarget?: 'frame' | 'none'
+  /** The width from which the panel sits beside its table; below it, it is a modal sheet. */
+  from?: 'lg' | 'xl'
   children: ReactNode
 }) {
-  const modal = useBelowLg()
+  const belowLg = useBelowLg()
+  const belowXl = useBelowXl()
+  const modal = from === 'xl' ? belowXl : belowLg
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -44,7 +54,7 @@ export function PanelFrame({
         if (e.key === 'Escape') onClose()
         else if (modal && ref.current) trapTab(e, ref.current)
       }}
-      className={`${modalClass} ${besideClass} focus-target`}
+      className={`${MODAL[from]} ${BESIDE[from]} focus-target`}
     >
       {children}
     </aside>
@@ -55,11 +65,13 @@ export function Panel({
   title,
   closeLabel,
   onClose,
+  from = 'lg',
   children,
 }: {
   title: ReactNode
   closeLabel: string
   onClose: () => void
+  from?: 'lg' | 'xl'
   children: ReactNode
 }) {
   const headingId = useId()
@@ -70,8 +82,8 @@ export function Panel({
   }, [])
 
   return (
-    <PanelFrame labelledBy={headingId} onClose={onClose} focusTarget="none">
-      <div className="flex items-start justify-between gap-2 border-b border-rule bg-band px-4 py-2.5 lg:rounded-t-card">
+    <PanelFrame labelledBy={headingId} onClose={onClose} focusTarget="none" from={from}>
+      <div className={`flex items-start justify-between gap-2 border-b border-rule bg-band px-4 py-2.5 ${HEADER[from]}`}>
         <h2
           id={headingId}
           ref={headingRef}
