@@ -94,18 +94,16 @@ export function AccountBlock({
     </button>
   )
   return (
-    <div data-nav-foot title={title} className={inline ? 'flex items-center gap-2.5' : 'flex flex-col gap-2'}>
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
-        <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
-          {initials(name)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p title={name} className="m-0 truncate text-[0.8125rem] font-semibold leading-[1.125rem]">
-            {name}
-          </p>
-          <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
-          {accountName && <span className="sr-only">{accountName}</span>}
-        </div>
+    <div data-nav-foot title={title} className={inline ? 'flex items-center gap-2.5' : 'grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2'}>
+      <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
+        {initials(name)}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p title={name} className="m-0 truncate text-[0.8125rem] font-semibold leading-[1.125rem]">
+          {name}
+        </p>
+        <p className="m-0 truncate text-xs leading-4 text-muted">{role}</p>
+        {accountName && <span className="sr-only">{accountName}</span>}
       </div>
       {inline ? (
         <>
@@ -113,7 +111,7 @@ export function AccountBlock({
           {signOutButton}
         </>
       ) : (
-        <div className="flex gap-1">
+        <div className="col-span-2 flex gap-1">
           {gearButton}
           {signOutButton}
         </div>

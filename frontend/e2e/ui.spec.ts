@@ -57,6 +57,8 @@ for (const width of [360, 390, 1024, 1440]) {
         if (await opener.isVisible()) await opener.click()
         const control = page.getByRole('button', { name: dict.vi.settings.open })
         await expect(control).toBeVisible()
+        // The side bar slides in from the left; measure once it has come to rest.
+        await expect.poll(async () => (await control.boundingBox())!.x).toBeGreaterThanOrEqual(0)
         const box = (await control.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)
         expect(box.x + box.width).toBeLessThanOrEqual(width)
