@@ -80,7 +80,7 @@ for (const width of WIDTHS.filter((w) => w >= 768)) {
         expect(heads[0]).toContain(o.table.columns.orderId)
         expect(heads[1]).toContain(o.table.columns.status)
         expect(heads[2]).toContain(o.table.columns.exposure)
-        expect(heads.some((h) => h.includes(o.table.columns.labels))).toBe(false)
+        expect(heads.some((h) => /Nhãn|Labels/.test(h)), 'no Labels column').toBe(false)
         const problems = await region.evaluate((el, matched) => {
           const box = el.getBoundingClientRect()
           const out: string[] = []
@@ -167,6 +167,19 @@ test.describe('Advice figures keep their meaning for a screen reader when they s
     expect(count('row')).toBeGreaterThan(1)
     expect(count('cell')).toBeGreaterThan(2)
     expect(count('columnheader')).toBeGreaterThan(0)
+  })
+
+  test('the caption a stacked cell shows is not read a second time', async ({ page }) => {
+    await signInMerchant(page)
+    await followNavEntry(page, /^Phân tích kênh/)
+    await page.getByRole('tab', { name: dict.vi.channels.tabs.advice }).click()
+    const summaries = page.locator('main details > summary')
+    await expect(summaries.first()).toBeVisible()
+    for (const summary of await summaries.all()) await summary.click()
+    const contents = await page.locator('main details td[data-label]').evaluateAll((cells) => cells.map((c) => getComputedStyle(c, '::before').content))
+    expect(contents.length).toBeGreaterThan(0)
+    // generated text with an empty alternative: shown to the eye, skipped by a screen reader that already has the column header
+    for (const content of contents) expect(content).toMatch(/ \/ ""$/)
   })
 })
 

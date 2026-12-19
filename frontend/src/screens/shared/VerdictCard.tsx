@@ -15,7 +15,7 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
   // Below the width the four columns need, each provider stacks into a block: the name, then each figure with its
   // own label. The explicit roles keep the table for assistive technology when the rows stop being table rows.
   const block = '@max-[38rem]:block @max-[38rem]:h-auto @max-[38rem]:border-b-0 @max-[38rem]:px-0 @max-[38rem]:py-0.5'
-  const figure = `${block} @max-[38rem]:flex @max-[38rem]:justify-between @max-[38rem]:gap-3 @max-[38rem]:before:text-[13px] @max-[38rem]:before:font-normal @max-[38rem]:before:text-muted @max-[38rem]:before:content-[attr(data-label)]`
+  const figure = `${block} @max-[38rem]:flex @max-[38rem]:justify-between @max-[38rem]:gap-3 @max-[38rem]:before:text-[13px] @max-[38rem]:before:font-normal @max-[38rem]:before:text-muted @max-[38rem]:before:content-[attr(data-label)_/_'']`
   return (
     <>
       <p className="m-0 mb-1.5 text-[13px] text-muted">{p.owedNote}</p>
