@@ -1,6 +1,8 @@
 // Sample data of the case file: the links an exception order carries, its investigation, its proposal and its history.
-// Derived from the sample findings so every figure agrees with the overview and the work list.
+// Derived from the sample findings and the sample orders, so every figure and every cited value agrees with the overview,
+// the work list and the order itself.
 import type { AuditEvent, Investigation, OrderDetail, Proposal } from '../types'
+import { fixtureOrderDetails } from './data'
 import { fixtureFindings, fixtureProposals } from './overviewData'
 
 const investigationIdOf = (findingId: string): string => findingId.replace('FND', 'INV')
@@ -28,7 +30,7 @@ export function fixtureCaseOrder(merchantId: string, order: OrderDetail): OrderD
       investigationId: investigationIdOf(finding.findingId),
       orderId: order.orderId,
       status: 'COMPLETED',
-      source: 'DETERMINISTIC',
+      source: 'LIVE',
       reused: false,
     },
     proposal: finding.proposalId ? { proposalId: finding.proposalId, state: 'PROPOSED' } : null,
@@ -39,6 +41,7 @@ export function fixtureInvestigation(merchantId: string, investigationId: string
   const finding = fixtureFindings(merchantId).find((f) => investigationIdOf(f.findingId) === investigationId)
   if (!finding) return null
   const orderId = finding.orderId ?? ''
+  const order = fixtureOrderDetails(merchantId).find((o) => o.orderId === orderId)
   const reference = (field: string, value: string | number, valueType: string) => ({
     reference: `${orderId}.${field}`,
     recordId: orderId,
@@ -96,9 +99,9 @@ export function fixtureInvestigation(merchantId: string, investigationId: string
     promptVersion: 'fixtures-0',
     usage: null,
     references: [
-      reference('contractual_net_vnd', 1_012_828, 'vnd'),
-      reference('order_time', '2026-10-07T09:00:00+07:00', 'datetime'),
-      reference('expected_payout_date', '2026-11-19', 'date'),
+      reference('contractual_net_vnd', order?.contractualNetVnd ?? 0, 'vnd'),
+      reference('order_time', order?.orderTime ?? '', 'datetime'),
+      reference('expected_payout_date', order?.expectedPayoutDate ?? '', 'date'),
     ],
   }
 }
