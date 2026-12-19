@@ -6,7 +6,8 @@ import { formatDate, formatDateTime } from '../../format'
 import { counted, interpolate, useT, type Dictionary } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { useSession } from '../../session'
-import { causeName, type CaseData } from './caseData'
+import { causeLabel } from '../shared/causeLabel'
+import type { CaseData } from './caseData'
 import { PairView } from './PairView'
 import { SectionTitle } from './SectionTitle'
 
@@ -167,7 +168,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
         <Fact label={c.summary.facts.kind}>{kind ? t.common.kinds[kind] : dash}</Fact>
         <Fact label={c.summary.facts.priority}>{finding ? c.priorities[finding.priority] : dash}</Fact>
         <Fact label={c.summary.facts.cause}>
-          {causeCode === null ? dash : cause && causeName(cause, lang) !== causeCode ? `${causeName(cause, lang)} (${causeCode})` : causeCode}
+          {causeCode === null ? dash : <span title={causeCode}>{causeLabel(t, lang, causeCode, cause) ?? causeCode}</span>}
         </Fact>
         {investigation?.status === 'COMPLETED' && <Fact label={c.summary.facts.agreement}>{c.agreements[investigation.agreement]}</Fact>}
         {reason && (

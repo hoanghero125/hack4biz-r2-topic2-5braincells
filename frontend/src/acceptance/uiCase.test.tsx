@@ -192,11 +192,12 @@ describe('UI AC-17 summary', () => {
     expect(new Set(texts).size, 'six situations, six sentences').toBe(6)
   })
 
-  it('UI AC-17 the facts name the kind, the cause with its code, the priority and the agreement of the investigation', async () => {
+  it('UI AC-17 the facts name the kind, the cause by its name (the code is its tooltip), the priority and the agreement of the investigation', async () => {
     await openCase(N.loss)
     await pageHas('Nguyên nhân thử nghiệm A')
     const text = page()
-    expect(text).toContain('T_CAUSE_ALPHA')
+    expect(text).not.toContain('(T_CAUSE_ALPHA)')
+    expect(screen.getByTitle('T_CAUSE_ALPHA')).toHaveTextContent('Nguyên nhân thử nghiệm A')
     const kindFact = within(panel()).getByText('Loại chênh lệch:', { exact: false }).parentElement!
     expect(textOf(kindFact)).toBe(`Loại chênh lệch: ${KIND.LOSS}`)
     expect(text).toContain('Trung bình')
@@ -444,10 +445,10 @@ describe('UI AC-19 investigation', () => {
     const first = textOf(hypotheses[0])
     const second = textOf(hypotheses[1])
     expect(first).toContain('Giả thuyết thử nghiệm một.')
-    expect(first).toContain(`${'T-SHP-801'} · cod_amount_vnd: ${money(436_000)}`)
+    expect(first).toContain(`${'T-SHP-801'} · Số tiền thu hộ: ${money(436_000)}`)
     expect(first).toContain(`${code(N.loss)} · order_id: ${code(N.loss)}`)
     expect(second).toContain('Giả thuyết thử nghiệm hai.')
-    expect(second).toContain(`${code(N.loss)} · delivered_at: 03/09/2026`)
+    expect(second).toContain(`${code(N.loss)} · Giao hàng lúc: 03/09/2026`)
     expect(first, 'supported and rejected read differently').not.toBe(second.replace('hai', 'một'))
     const statusOf = (s: string) => s.replace(/Giả thuyết thử nghiệm \S+\./, '').replace(/T-\S+ · \S+: \S+( ₫)?/g, '')
     expect(statusOf(first)).not.toBe(statusOf(second))

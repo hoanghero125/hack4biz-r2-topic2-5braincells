@@ -7,14 +7,10 @@ import { Code } from '../components/Code'
 import { LabelChip, Money } from '../components/Money'
 import { Panel, PanelFrame } from '../components/Panel'
 import { formatDate, formatDateTime } from '../format'
-import { interpolate, useT, type Language } from '../i18n'
+import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { causeLabel } from './shared/causeLabel'
 import { StatusBadge } from './orderParts'
-
-/** The cause's name in the language shown; Vietnamese stands in when there is no English name. */
-function causeName(cause: RootCause, lang: Language): string {
-  return lang === 'en' ? (cause.nameEn ?? cause.nameVi) : cause.nameVi
-}
 
 type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code: ErrorCode }
 
@@ -116,7 +112,8 @@ export function OrderDetailPanel({
   const rootCauseText = (code: string | null): string => {
     if (code === null || causes === null) return dash
     const cause = causes.find((c) => c.code === code)
-    return cause ? causeName(cause, lang) : d.unknownRootCause
+    // Vietnamese stands in when nothing names the cause in English.
+    return causeLabel(t, lang, code, cause) ?? cause?.nameVi ?? d.unknownRootCause
   }
 
   return (
