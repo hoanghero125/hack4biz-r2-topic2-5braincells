@@ -40,7 +40,8 @@ function Composition({ parts }: { parts: ExposureBreakdown }) {
 
 /**
  * The four totals, with the money still owed leading: larger, and with what it is made of beside it. The
- * others are quieter and of one size. A figure links to the list of what it counts where such a list exists.
+ * others are quieter and of one size. No figure is a link: what a figure sums and what a list shows differ in
+ * scope, so the way on is a link worded as navigation.
  */
 export function OverviewCards({ overview, retry, merchantId }: { overview: Loaded<MerchantOverview>; retry: () => void; merchantId: string }) {
   const { t } = useT()
