@@ -7,6 +7,9 @@ export const overview = {
     received: { title: 'Đã nhận', sub: 'Tiền đã ghi nhận cho các đơn này' },
     owed: { title: 'Còn thiếu', sub: 'Tiền của bạn chưa về theo hợp đồng' },
     held: { title: 'Đang giữ hộ khách', sub: 'Tiền của khách đang ở chỗ bạn, cần trả lại' },
+    composition: 'Gồm',
+    contractual: 'Theo hợp đồng',
+    seeOpen: 'Xem việc đang mở',
     heldNone: 'Không có tiền của khách cần trả',
     error: 'Không tải được số liệu này.',
   },
@@ -28,6 +31,7 @@ export const overview = {
   },
   state: {
     title: 'Đơn theo tình trạng',
+    seeOnTheWay: 'Xem tiền đang về',
     unit: 'đơn',
     unitOne: 'đơn',
     ringLabel: '{n} đơn: {parts}',

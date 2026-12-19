@@ -1,6 +1,6 @@
 // UI AC-2 to AC-5, AC-7 and AC-8 of the shell restyle (S1), in the jsdom part. Browser-only checks are in e2e/ui.spec.ts.
 import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   MERCHANT_A,
   OWNER,
@@ -18,7 +18,9 @@ import {
   type App,
   type World,
 } from './test/contractApi'
-import { EN, VI, norm, statusTexts, textOf, navigation, waitForPageText } from './test/ui'
+import { EN, VI, confirmSignOut, installDialogPolyfill, norm, statusTexts, textOf, navigation, waitForPageText } from './test/ui'
+
+beforeAll(installDialogPolyfill)
 
 const ORDERS = `/merchants/${MERCHANT_A}/orders`
 const OVERVIEW = `/merchants/${MERCHANT_A}/overview`
@@ -109,6 +111,7 @@ describe('UI AC-2 sidebar', () => {
     expect(screen.getAllByRole('button', { name: VI.signOut })).toHaveLength(1)
     const button = within(navigation()).getByRole('button', { name: VI.signOut })
     await app.user.click(button)
+    await confirmSignOut(app.user)
     await waitFor(() => expect(app.callsTo('DELETE', '/api/session')).toHaveLength(1))
     await waitFor(() => expect(app.pathname()).toBe('/sign-in'))
     expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()

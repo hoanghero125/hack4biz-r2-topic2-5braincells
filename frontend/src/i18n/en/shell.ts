@@ -13,6 +13,20 @@ export const shell: typeof vi = {
     proposals: 'Proposals and approvals',
     channels: 'Channel analysis',
   },
+  navGroups: {
+    money: 'Money',
+    act: 'Act',
+    analyse: 'Analysis',
+  },
+  refreshFailed: {
+    message: 'Could not refresh. Showing the data loaded before.',
+    retry: 'Try again',
+  },
+  signOutAsk: {
+    title: 'Sign out of REVIA?',
+    confirm: 'Sign out',
+    stay: 'Stay',
+  },
   topBar: {
     signOut: 'Sign out',
     signOutFailed: 'Could not sign out.',

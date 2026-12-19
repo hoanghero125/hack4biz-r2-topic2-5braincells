@@ -102,7 +102,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
   const m = t.channels.measures
   const [group, setGroup] = useState<Group>('CHANNEL')
   const load = useCallback(() => client.getMeasures(merchantId, group), [client, merchantId, group])
-  const { state, retry } = useLoad(load)
+  const { state, retry } = useLoad(load, `measures:${merchantId}:${group}`)
 
   const sticky = 'sticky left-0 z-[1] bg-sheet group-hover:bg-tint'
   let body

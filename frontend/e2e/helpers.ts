@@ -21,6 +21,12 @@ const accountant = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.accountantU
 const bankUser = fixtureUsers.find((u) => u.role === 'BANK_STAFF')!
 export const merchantOrders = fixtureOrderDetails(FIXTURE_IDS.merchant1)
 
+/** The accessible name of an account's button in the sign-in list (Vietnamese): its role and its business. */
+function signInName(u: { role: keyof typeof dict.vi.common.roles; merchantId: string | null }): string {
+  const role = dict.vi.common.roles[u.role]
+  return u.merchantId === null ? fill(dict.vi.signIn.signInAsBank, { role }) : fill(dict.vi.signIn.signInAs, { role, business: u.merchantId })
+}
+
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m))
 }
@@ -59,7 +65,7 @@ export const OVERVIEW_TITLE = { vi: 'Tổng quan đối soát' }
 export async function signInMerchant(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: dict.vi.signIn.title })).toBeVisible()
-  await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: accountant.displayName }) }).click()
+  await page.getByRole('button', { name: signInName(accountant) }).click()
   await expect(page).toHaveURL(/\/merchants\/[^/]+\/(overview|orders)$/)
 }
 
@@ -91,7 +97,7 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: dict.vi.signIn.title })).toBeVisible()
   if (surface === 'bank') {
-    await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: bankUser.displayName }) }).click()
+    await page.getByRole('button', { name: signInName(bankUser) }).click()
     await expect(page).toHaveURL(/\/bank$/)
     await expect(page.getByRole('main')).toBeVisible()
     await expect(page.getByRole('main')).toContainText(fixtureMerchants[0]!.tradeName)
@@ -131,3 +137,22 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
   }
   await page.evaluate(() => document.fonts.ready)
 }
+
+/** The widths of the demo screens. */
+export const WIDTHS = [1024, 1280, 1440]
+
+/** Everything in `root` that runs past its right edge or the window's, as a short list of names. */
+export async function spill(root: ReturnType<Page['locator']>) {
+  return root.evaluate((el) => {
+    const edge = el.getBoundingClientRect().right
+    const out: string[] = []
+    for (const child of el.querySelectorAll('*')) {
+      const r = child.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      if (r.right > edge + 1 && getComputedStyle(child).position !== 'fixed') out.push(`${(child.textContent ?? '').trim().slice(0, 30)} ends ${Math.round(r.right)} > ${Math.round(edge)}`)
+    }
+    if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push('the page scrolls sideways')
+    return out
+  })
+}
+

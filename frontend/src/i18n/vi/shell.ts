@@ -11,6 +11,20 @@ export const shell = {
     proposals: 'Đề xuất và phê duyệt',
     channels: 'Phân tích kênh',
   },
+  navGroups: {
+    money: 'Dòng tiền',
+    act: 'Xử lý',
+    analyse: 'Phân tích',
+  },
+  refreshFailed: {
+    message: 'Chưa làm mới được dữ liệu. Đang hiển thị dữ liệu đã tải trước đó.',
+    retry: 'Thử lại',
+  },
+  signOutAsk: {
+    title: 'Đăng xuất khỏi REVIA?',
+    confirm: 'Đăng xuất',
+    stay: 'Ở lại',
+  },
   topBar: {
     signOut: 'Đăng xuất',
     signOutFailed: 'Chưa đăng xuất được.',

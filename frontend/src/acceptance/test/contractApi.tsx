@@ -1219,7 +1219,8 @@ export async function findPanel(lang: Language = 'vi'): Promise<HTMLElement> {
 
 export async function signInViaChooser(app: App, userId: string, lang: Language = 'vi') {
   const found = app.world.users.find((u) => u.userId === userId)!
-  const name = interpolate(dict[lang].signIn.signInAs, { name: found.displayName })
+  const role = dict[lang].common.roles[found.role as keyof (typeof dict)['vi']['common']['roles']]
+  const name = found.merchantId === null ? interpolate(dict[lang].signIn.signInAsBank, { role }) : interpolate(dict[lang].signIn.signInAs, { role, business: found.merchantId })
   await app.user.click(await screen.findByRole('button', { name }))
 }
 

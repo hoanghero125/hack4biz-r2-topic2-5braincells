@@ -1,152 +1,135 @@
-import type { Investigation, RuleOutcome } from '../../api/types'
-import { Badge } from '../../components/Badge'
-import { TableScroll, Td } from '../../components/Table'
+import { useId, useState } from 'react'
+import { Link } from 'react-router-dom'
+import type { Agreement, Investigation, RuleOutcome } from '../../api/types'
+import { Badge, type Tone } from '../../components/Badge'
 import { formatDateTime } from '../../format'
-import { useT } from '../../i18n'
-import { pick } from '../../i18n/lookup'
+import { interpolate, useT } from '../../i18n'
 import type { CaseData } from './caseData'
-import { RefText, useRefValue } from './RefText'
+import { Hypotheses } from './Hypotheses'
+import { RefText } from './RefText'
 import { SectionTitle } from './SectionTitle'
 
-/** The field name in words, for a derived fact the dictionary does not name. */
-const fieldInWords = (field: string): string => {
-  const words = field.replace(/_/g, ' ').trim()
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
+const AGREEMENT_TONE: Record<Agreement, Tone> = { AGREE: 'ok', PARTIAL: 'action', DISAGREE: 'action', NO_OPINION: 'neutral', NOT_COMPARED: 'neutral' }
+const OUTCOME_TONE: Record<RuleOutcome, Tone> = { PASSED: 'ok', FIRED: 'action', NOT_APPLICABLE: 'neutral', NOT_RUN: 'neutral' }
+/** Checks that need a look come before the ones that passed. */
+const OUTCOME_ORDER: Record<RuleOutcome, number> = { FIRED: 0, NOT_RUN: 1, NOT_APPLICABLE: 2, PASSED: 3 }
 
-/** How many subjects of a derived fact are named before the rest is counted. */
-const SUBJECTS_SHOWN = 3
-
-/** What a derived fact is about: the first few records it was worked out from, then how many more. */
-const subjectsOf = (ids: string[]): string =>
-  ids.slice(0, SUBJECTS_SHOWN).join(' · ') + (ids.length > SUBJECTS_SHOWN ? ` +${ids.length - SUBJECTS_SHOWN}` : '')
-
-function Evidence({ title, keys, investigation }: { title: string; keys: string[]; investigation: Investigation }) {
+/** How the rules' checks came out: one summary line, and the list (open when something needs a look, else one button away). */
+function Checks({ inv }: { inv: Investigation }) {
   const { t } = useT()
-  const value = useRefValue(investigation.references)
-  if (keys.length === 0) return null
-  const names = t.caseFile.investigation.derivedFields
+  const c = t.caseFile.investigation
+  const listId = useId()
+  const [shown, setShown] = useState(false)
+  const outcomeOf = (passed: boolean, outcome: RuleOutcome | null | undefined): RuleOutcome => outcome ?? (passed ? 'PASSED' : 'FIRED')
+  const checks = inv.checkReport
+    .map((check) => ({ ...check, result: outcomeOf(check.passed, check.outcome) }))
+    .sort((a, b) => OUTCOME_ORDER[a.result] - OUTCOME_ORDER[b.result])
+  const passed = checks.filter((check) => check.result === 'PASSED').length
+  const notApplicable = checks.filter((check) => check.result === 'NOT_APPLICABLE').length
+  // The total is the checks that apply here: one that did not apply is neither passed nor failed.
+  const applicable = checks.length - notApplicable
+  const nameOf = (rule: string) => (Object.hasOwn(c.checkNames, rule) ? c.checkNames[rule] : rule)
+  const failed = checks.filter((check) => check.result === 'FIRED').map((check) => nameOf(check.rule))
+  const notRun = checks.filter((check) => check.result === 'NOT_RUN').map((check) => nameOf(check.rule))
+  // Only a check that raised a warning, or did not run, opens the list by itself; passed and not-applicable ones wait behind the button.
+  const needsLook = checks.some((check) => check.result === 'FIRED' || check.result === 'NOT_RUN')
+  const open = needsLook || shown
   return (
-    <div className="mt-1.5">
-      <p className="m-0 text-xs font-semibold text-muted">{title}</p>
-      <ul className="m-0 list-none space-y-0.5 p-0 text-[13px]">
-        {keys.map((key) => {
-          const ref = investigation.references.find((r) => r.reference === key)
-          if (!ref) return <li key={key}>{t.common.emptyValue}</li>
-          // A whole record or block, named without a field and a value, shows once, by the id the API gives.
-          if (!ref.field && (ref.value === null || ref.value === undefined)) return <li key={key}>{ref.recordId ?? t.common.emptyValue}</li>
-          const field = ref.field ?? ''
-          if (!ref.isNamedByField) return <li key={key}>{`${ref.recordId ?? t.common.emptyValue} · ${pick(names, field, field)}: ${value(key)}`}</li>
-          const subject = subjectsOf(ref.subjectIds)
-          return (
-            <li key={key}>
-              {pick(names, field, fieldInWords(field))}
-              {subject && <span className="text-muted"> ({subject})</span>}
-              {`: ${value(key)}`}
+    <section>
+      <SectionTitle>{c.checksTitle}</SectionTitle>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="m-0 text-[13px] font-medium">
+          {interpolate(c.checksSummary, { passed, applicable })}
+          {notApplicable > 0 && <span className="text-muted"> · {interpolate(c.checksNotApplicable, { n: notApplicable })}</span>}
+        </p>
+        {failed.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[13px] font-semibold text-text">{interpolate(c.checksFailed, { names: failed.join(', ') })}</p>}
+        {notRun.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[13px] font-semibold text-text">{interpolate(c.checksNotRun, { names: notRun.join(', ') })}</p>}
+        {!needsLook && (
+          <button
+            type="button"
+            aria-expanded={shown}
+            aria-controls={listId}
+            onClick={() => setShown((v) => !v)}
+            className="rounded-control px-1 py-1 text-[13px] font-medium text-accent hover:underline"
+          >
+            {shown ? c.checksHide : c.checksShow}
+          </button>
+        )}
+      </div>
+      <ul id={listId} hidden={!open} aria-label={c.checksTitle} className="m-0 mt-1 list-none p-0">
+          {checks.map((check) => (
+            <li key={check.rule} className="flex items-start justify-between gap-3 border-t border-rule py-1.5 text-[13px]">
+              <span className="min-w-0">
+                {Object.hasOwn(c.checkNames, check.rule) ? c.checkNames[check.rule] : null}
+                <span className="ml-2 text-xs text-muted">{check.rule}</span>
+              </span>
+              <Badge tone={OUTCOME_TONE[check.result]}>{c.outcomes[check.result]}</Badge>
             </li>
-          )
-        })}
+          ))}
       </ul>
-    </div>
+    </section>
   )
 }
 
-/** What the AI found, in the language shown, and how the rules checked it. */
+/** What the AI found, in the language shown, and how the rules checked it: the verdict first. */
 export function InvestigationTab({ data }: { data: CaseData }) {
   const { t, lang } = useT()
   const c = t.caseFile.investigation
-  const dash = t.common.emptyValue
   const inv = data.investigation
-  if (!inv) return <p className="m-0 text-muted">{c.none}</p>
+  if (!inv)
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <p className="m-0 text-muted">{c.none}</p>
+        <Link to="?tab=summary" className="text-[13px] font-medium text-accent hover:underline">
+          {c.noneNext}
+        </Link>
+      </div>
+    )
   if (inv.status === 'RUNNING') return <p className="m-0 text-muted">{c.running}</p>
   if (inv.status === 'FAILED') return <p className="m-0 text-muted">{c.failed}</p>
 
   const result = inv.result
   const explanation = result ? (result.explanation?.[lang] ?? result.summary) : ''
-  const outcomeOf = (passed: boolean, outcome: RuleOutcome | null | undefined): RuleOutcome => outcome ?? (passed ? 'PASSED' : 'FIRED')
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px]">
-        <Badge tone="neutral">{c.sources[inv.source]}</Badge>
-        <span>{t.caseFile.agreements[inv.agreement]}</span>
+      <section aria-label={c.verdict} className="rounded-card border border-rule bg-band px-4 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={AGREEMENT_TONE[inv.agreement]}>{t.caseFile.agreements[inv.agreement]}</Badge>
+            <Badge tone="neutral">{c.sources[inv.source]}</Badge>
+          </div>
+          {result && (
+            <p className="m-0 text-[13px]">
+              <span className="text-muted">{c.confidence}: </span>
+              <span className="font-semibold">{t.caseFile.confidences[result.confidence]}</span>
+            </p>
+          )}
+        </div>
         {result && (
-          <span>
-            <span className="text-muted">{c.confidence}: </span>
-            {t.caseFile.confidences[result.confidence]}
-          </span>
-        )}
-        <span>
-          <span className="text-muted">{c.model}: </span>
-          {inv.modelServed ?? dash}
-        </span>
-        <span>
-          <span className="text-muted">{c.completedAt}: </span>
-          {inv.completedAt ? formatDateTime(inv.completedAt) : dash}
-        </span>
-      </div>
-
-      {result && (
-        <section>
-          <SectionTitle>{c.explanation}</SectionTitle>
-          <p className="mb-0 mt-2 whitespace-pre-line text-sm leading-6">
+          <p className="mb-0 mt-3 max-w-[70ch] whitespace-pre-line text-[15px] leading-6">
             <RefText text={explanation} references={inv.references} />
           </p>
-        </section>
-      )}
+        )}
+        <p className="mb-0 mt-2.5 text-xs text-muted">
+          {c.model} {inv.modelServed ?? t.common.emptyValue}
+          {' · '}
+          {c.completedAt} {inv.completedAt ? formatDateTime(inv.completedAt) : t.common.emptyValue}
+        </p>
+      </section>
 
-      {result && result.hypotheses.length > 0 && (
-        <section>
-          <SectionTitle>{c.hypothesesTitle}</SectionTitle>
-          <div className="mt-2">
-            <TableScroll label={c.hypothesesLabel} plain>
-              <table aria-label={c.hypothesesLabel} className="w-full border-collapse text-[13px]">
-                <tbody>
-                  {/* One row per hypothesis: its result in a fixed first column, then the statement with its evidence under it. */}
-                  {result.hypotheses.map((h, i) => (
-                    <tr key={i} className="align-top">
-                      <Td className="h-auto w-28 py-2.5 align-top text-muted sm:w-32">{pick(c.hypothesisStatus, h.status, h.status)}</Td>
-                      <Td className="h-auto py-2.5 align-top">
-                        <span className="font-medium">
-                          <RefText text={h.statement[lang]} references={inv.references} />
-                        </span>
-                        <Evidence title={c.columns.for} keys={h.evidenceFor} investigation={inv} />
-                        <Evidence title={c.columns.against} keys={h.evidenceAgainst} investigation={inv} />
-                      </Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TableScroll>
-          </div>
-        </section>
-      )}
+      {result && result.hypotheses.length > 0 && <Hypotheses hypotheses={result.hypotheses} investigation={inv} />}
 
       {result?.conclusionUnderAllHypotheses && (
         <section>
           <SectionTitle>{c.conclusionAll}</SectionTitle>
-          <p className="mb-0 mt-2 text-sm leading-6">
+          <p className="mb-0 mt-2 max-w-[70ch] text-sm leading-6">
             <RefText text={result.conclusionUnderAllHypotheses[lang]} references={inv.references} />
           </p>
         </section>
       )}
 
-      {inv.checkReport.length > 0 && (
-        <section>
-          <SectionTitle>{c.checksTitle}</SectionTitle>
-          <ul className="m-0 mt-2 list-none p-0">
-            {inv.checkReport.map((check) => (
-              <li key={check.rule} className="flex flex-wrap items-center justify-between gap-3 border-b border-rule py-1.5 text-[13px]">
-                <span>
-                  <span className="font-medium">{check.rule}</span>
-                  {Object.hasOwn(c.checkNames, check.rule) && <span className="text-muted"> {c.checkNames[check.rule]}</span>}
-                </span>
-                <span className="text-muted">{c.outcomes[outcomeOf(check.passed, check.outcome)]}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {inv.checkReport.length > 0 && <Checks inv={inv} />}
     </div>
   )
 }

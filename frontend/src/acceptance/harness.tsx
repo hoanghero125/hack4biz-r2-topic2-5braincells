@@ -99,6 +99,13 @@ export const ACCOUNTANT = 'FXT-USR-ACCT'
 export function merchantName(id: string): string {
   return fixtureMerchants.find((m) => m.merchantId === id)?.tradeName ?? ''
 }
+/** The accessible name of an account's button in the sign-in list: its role and its business, not its person's name. */
+export function signInName(userId: string, language: Language = 'vi'): string {
+  const u = user(userId)
+  const d = dict[language].signIn
+  const role = dict[language].common.roles[u.role]
+  return u.merchantId === null ? interpolate(d.signInAsBank, { role }) : interpolate(d.signInAs, { role, business: u.merchantId })
+}
 export function user(id: string) {
   const found = fixtureUsers.find((u) => u.userId === id)
   if (!found) throw new Error(`no fixture user ${id}`)
@@ -184,8 +191,7 @@ export async function switchLanguage(h: Harness, to: Language, from: Language = 
 }
 
 export async function signInViaChooser(h: Harness, userId: string) {
-  const name = interpolate(dict.vi.signIn.signInAs, { name: user(userId).displayName })
-  await h.user.click(await screen.findByRole('button', { name }))
+  await h.user.click(await screen.findByRole('button', { name: signInName(userId) }))
 }
 
 /** Order ids the fixture API returns for a request URL the app made (an independent session). */

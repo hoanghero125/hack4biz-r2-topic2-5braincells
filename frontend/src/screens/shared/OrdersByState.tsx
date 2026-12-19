@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import type { MerchantOverview, Pile } from '../../api/types'
 import { SectionCard } from '../../components/Card'
 import { Money, labelsOfParts } from '../../components/Money'
@@ -53,7 +54,18 @@ function Donut({ segments, total, centre, label }: { segments: Segment[]; total:
 }
 
 /** The orders split into the piles of the overview: matched, on the way, needing action, and (only when there are some) not assessed. */
-export function OrdersByState({ overview, retry, needsActionNote }: { overview: Loaded<MerchantOverview>; retry: () => void; needsActionNote?: string }) {
+export function OrdersByState({
+  overview,
+  retry,
+  needsActionNote,
+  seeOnTheWay,
+}: {
+  overview: Loaded<MerchantOverview>
+  retry: () => void
+  needsActionNote?: string
+  /** Where the money on the way is listed; a plain link under the piles, worded as navigation. */
+  seeOnTheWay?: string
+}) {
   const { t } = useT()
   const s = t.overview.state
 
@@ -87,8 +99,8 @@ export function OrdersByState({ overview, retry, needsActionNote }: { overview: 
         <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0">
           {entries.map((e) => {
             const detail = e.key === 'needsAction' ? (needsActionNote ?? s.needsActionNote) : e.amount ? <Money vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
-            return (
-              <li key={e.key} className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-2">
+            const inner = (
+              <>
                 <i className="mt-1 size-3 rounded-[3px]" style={{ background: `var(${e.colorVar})` }} />
                 <div>
                   <b className="block font-semibold">{s.piles[e.key]}</b>
@@ -97,10 +109,20 @@ export function OrdersByState({ overview, retry, needsActionNote }: { overview: 
                     {detail !== null && <> · {detail}</>}
                   </span>
                 </div>
+              </>
+            )
+            return (
+              <li key={e.key} className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-2">
+                {inner}
               </li>
             )
           })}
         </ul>
+        {seeOnTheWay && (
+          <Link to={seeOnTheWay} className="basis-full text-[13px] font-medium text-brand underline">
+            {s.seeOnTheWay}
+          </Link>
+        )}
       </div>
     )
   }

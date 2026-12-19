@@ -46,3 +46,60 @@ export function ChevronIcon({ direction, className }: IconProps & { direction: '
     </svg>
   )
 }
+
+/** The icons of the side bar: one per entry, drawn on the same 16 px grid and line weight as the rest. */
+export function OverviewIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z" />
+    </svg>
+  )
+}
+
+export function OrdersIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3.5 1.5h9v13l-2-1.2-2.5 1.2-2.5-1.2-2 1.2zM6 5.5h4M6 8.5h4" />
+    </svg>
+  )
+}
+
+export function WatchingIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM8 4.5V8l2.5 1.5" />
+    </svg>
+  )
+}
+
+export function WorkIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2.5 2.5h11v11h-11zM5.2 8.2l2 2 3.6-4" />
+    </svg>
+  )
+}
+
+export function ProposalsIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 1.5l5.5 2v4c0 3.2-2.3 5.6-5.5 7-3.2-1.4-5.5-3.8-5.5-7v-4zM5.7 8l1.8 1.8 3-3.3" />
+    </svg>
+  )
+}
+
+export function ChannelsIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2.5 13.5h11M4.5 13.5V8.5M8 13.5v-9M11.5 13.5V6.5" />
+    </svg>
+  )
+}
+
+export function SignOutIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M6.5 2.5h-3v11h3M10 5l3 3-3 3M13 8H6.5" />
+    </svg>
+  )
+}

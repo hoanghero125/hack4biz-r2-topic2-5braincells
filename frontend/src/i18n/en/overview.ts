@@ -9,6 +9,9 @@ export const overview: typeof vi = {
     received: { title: 'Received', sub: 'Money recorded for these orders' },
     owed: { title: 'Owed to you', sub: 'Your money has not arrived under the contract' },
     held: { title: 'Held for customers', sub: 'Customer money you hold and must return' },
+    composition: 'Made up of',
+    contractual: 'Under the contract',
+    seeOpen: 'See open items',
     heldNone: 'No customer money to return',
     error: 'Could not load this figure.',
   },
@@ -30,6 +33,7 @@ export const overview: typeof vi = {
   },
   state: {
     title: 'Orders by status',
+    seeOnTheWay: 'See money on the way',
     unit: 'orders',
     unitOne: 'order',
     ringLabel: '{n} orders: {parts}',

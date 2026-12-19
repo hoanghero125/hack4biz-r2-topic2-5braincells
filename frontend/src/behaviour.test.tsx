@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { FIXTURE_IDS } from './api/fixtures/data'
 import { createFixtureFetch } from './api/fixtures/fetch'
 import {
@@ -9,16 +9,19 @@ import {
   bodyRows,
   columnHeader,
   dict,
-  interpolate,
   opener,
   order,
   ordersTable,
   rowOf,
   setup,
+  signInName,
   signInViaChooser,
   user,
   vnd,
 } from './acceptance/harness'
+import { confirmSignOut, installDialogPolyfill } from './acceptance/test/ui'
+
+beforeAll(installDialogPolyfill)
 
 const t = dict.vi
 
@@ -79,6 +82,7 @@ describe('a screen that fails to render', () => {
       const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT, intercept: breakList })
       expect(await screen.findByText(t.common.errors.INTERNAL)).toBeInTheDocument()
       await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
+      await confirmSignOut(h.user)
       expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
       expect(h.pathname()).toBe('/sign-in')
     } finally {
@@ -157,10 +161,11 @@ describe('sign-in', () => {
     expect(h.calls.some((c) => /\/orders/.test(c.path))).toBe(false)
   })
 
-  it('announces the role of each user as the button description', async () => {
+  it('names the role and the business of each account as the button name, and shows the role as its text', async () => {
     await setup({ path: '/sign-in' })
-    const name = interpolate(t.signIn.signInAs, { name: user(ACCOUNTANT).displayName })
-    expect(await screen.findByRole('button', { name })).toHaveAccessibleDescription(t.common.roles[user(ACCOUNTANT).role])
+    const button = await screen.findByRole('button', { name: signInName(ACCOUNTANT) })
+    expect(button).toHaveTextContent(t.common.roles[user(ACCOUNTANT).role])
+    expect(button).not.toHaveTextContent(user(ACCOUNTANT).displayName)
   })
 })
 
@@ -170,18 +175,20 @@ describe('focus', () => {
     await signInViaChooser(h, ACCOUNTANT)
     // Changed (UI AC-9): sign-in lands on the Overview, which has no single orders table.
     await waitFor(() => expect(h.pathname()).toMatch(/\/overview$/))
-    await screen.findByRole('heading', { level: 1 })
-    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
+    // Changed: a page opens with the focus on its title, not on the whole content area.
+    const title = await screen.findByRole('heading', { level: 1, name: t.overview.title })
+    await waitFor(() => expect(title).toHaveFocus())
   })
 
-  it('goes to the chooser heading after signing out', async () => {
+  it('goes to the search box of the chooser after signing out', async () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
     await h.user.click(screen.getByRole('button', { name: t.shell.topBar.signOut }))
-    const heading = await screen.findByRole('heading', { name: t.signIn.title })
-    // The heading is focused by a mount effect, which React may run after the commit that put the
-    // heading on the page; on a busy machine the lookup can resolve in between. Wait for the focus.
-    await waitFor(() => expect(heading).toHaveFocus())
+    await confirmSignOut(h.user)
+    await screen.findByRole('heading', { name: t.signIn.title })
+    // The search box takes the focus once the list of accounts is there; wait for it.
+    const search = await screen.findByRole('searchbox')
+    await waitFor(() => expect(search).toHaveFocus())
   })
 
   it('goes to the table when the panel closes and its row is no longer on the page', async () => {
@@ -210,6 +217,8 @@ describe('focus', () => {
   it('moves to the main area from the skip link on the sign-in screen too', async () => {
     const h = await setup({ path: '/sign-in' })
     await screen.findByRole('heading', { name: t.signIn.title })
+    // The search box takes the focus once the accounts have loaded; only then move away from it.
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus())
     ;(document.activeElement as HTMLElement).blur()
     await h.user.tab()
     expect(screen.getByRole('link', { name: t.shell.skipToContent })).toHaveFocus()
@@ -223,6 +232,7 @@ describe('focus', () => {
     await h.user.click(screen.getByRole('button', { name: t.shell.openMenu }))
     await h.user.click(screen.getByRole('link', { name: /^Đơn hàng/ }))
     expect(h.pathname()).toBe(ORDERS_PATH)
-    expect(screen.getByRole('main')).toHaveFocus()
+    // Changed: the focus goes to the title of the page.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 })
