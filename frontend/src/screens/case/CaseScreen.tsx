@@ -77,7 +77,7 @@ function Rail({
     body = (
       <>
         <SectionTitle>{r.title}</SectionTitle>
-        <ProposalDecision proposal={proposal} merchantId={merchantId} onChanged={onProposal} />
+        <ProposalDecision proposal={proposal} labels={finding?.labels} merchantId={merchantId} onChanged={onProposal} />
       </>
     )
   } else {
