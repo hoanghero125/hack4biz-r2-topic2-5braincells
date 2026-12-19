@@ -22,7 +22,7 @@
 <section class="slide">
   <header class="head">
     <h1>Business case</h1>
-    <p class="claim">In the base case the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.</p>
+    <p class="claim">Base case: the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.</p>
   </header>
 
   <main class="board">
@@ -30,8 +30,8 @@
       <h2><span class="n">01</span>Cost and bank income, 3 years</h2>
       <div class="legend-row" id="lg"></div>
       <svg id="groups" class="chart"></svg>
-      <p>The bank's income is QR fees and balances, both from collections moved to VPBank: with nothing moved, it earns nothing.</p>
-      <p class="src push">VND bn. Financial model, Summary sheet; Proposal §12</p>
+      <p>Income comes only from collections moved to VPBank. On QR alone the product does not rank VPBank first against a 0% provider.</p>
+      <p class="src push">VND bn. Model, Summary, S6; Proposal §10, §12</p>
     </article>
 
     <article class="panel tall">
@@ -41,44 +41,44 @@
         <tbody>
           <tr><td>CapEx, once</td><td>3.0</td><td class="b">3.0</td><td>3.5</td></tr>
           <tr><td>Fixed OpEx a year</td><td>2.4</td><td class="b">3.0</td><td>4.0</td></tr>
-          <tr><td>Variable cost, 3 years</td><td>1.875</td><td class="b">6.0</td><td>18.975</td></tr>
-          <tr class="sum"><td>Cost, 3 years</td><td>12.075</td><td class="b">18.0</td><td>34.475</td></tr>
-          <tr><td>QR fees in income</td><td></td><td class="b">10.8</td><td></td></tr>
+          <tr><td>Variable cost, 3 years</td><td>1.9</td><td class="b">6.0</td><td>19.0</td></tr>
+          <tr class="sum"><td>Cost, 3 years</td><td>12.1</td><td class="b">18.0</td><td>34.5</td></tr>
+          <tr><td>QR fees in income</td><td>0.7</td><td class="b">10.8</td><td>81.0</td></tr>
           <tr class="sum"><td>Bank income, 3 years</td><td>1.8</td><td class="b">24.3</td><td>148.5</td></tr>
-          <tr><td>Deposits, year 3</td><td>20</td><td class="b">240</td><td>1,200</td></tr>
-          <tr class="sum"><td>ROI for the bank</td><td class="neg">−85%</td><td class="b">+35%</td><td>+331%</td></tr>
+          <tr><td>Extra balances, year 3</td><td>20.0</td><td class="b">240.0</td><td>1,200.0</td></tr>
+          <tr class="sum"><td>ROI</td><td class="neg">−85.1%</td><td class="b">+35.0%</td><td>+330.7%</td></tr>
           <tr class="sum"><td>NPV at 12%</td><td class="neg">−8.8</td><td class="b">+3.8</td><td>+85.9</td></tr>
         </tbody>
       </table>
-      <p>Merchants targeted: 5,000, 20,000 and 50,000, an assumption about reach. AI use is VND 54,000 of the base VND 200,000 variable cost per merchant a year.</p>
-      <p class="src push">Financial model, Summary and OpEx; BRD §7.4</p>
+      <p>Merchants targeted: 5,000, 20,000, 50,000 (assumed). QR fees leave out VPBank's 2026 Zero Fee QR offer.</p>
+      <p class="src push">Financial model, Summary; BRD §7.4; detailed BRD M21 (N31)</p>
     </article>
 
     <article class="panel">
       <h2><span class="n">03</span>The case's defaults</h2>
       <ul class="facts">
-        <li>3 years after go-live, 12% a year</li>
-        <li>1,760 hours per full-time employee</li>
+        <li>3 years after go-live, 12%</li>
+        <li>1,760 hours per FTE</li>
         <li>Adoption 20%, 50%, 80%</li>
-        <li>6 hours a week of reconciliation today</li>
+        <li>6 hours a week today</li>
       </ul>
-      <p class="src push">Case Appendix B; BRD §5.3. None changed</p>
+      <p class="src push">Case Appendix B; BRD §5.3</p>
     </article>
 
     <article class="panel">
-      <h2><span class="n">04</span>What moves the base NPV</h2>
+      <h2><span class="n">04</span>Base NPV (+3.8) becomes</h2>
       <table class="sens">
         <tbody>
-          <tr><td>Revenue 20% lower</td><td>+0.07</td></tr>
-          <tr><td>Half of merchants consent</td><td class="neg">−5.5</td></tr>
-          <tr><td>No margin on balances</td><td class="neg">−6.5</td></tr>
+          <tr><td>Merchant revenue 20% lower</td><td>→ +0.07</td></tr>
+          <tr><td>Half of merchants consent</td><td class="neg">→ −5.5</td></tr>
+          <tr><td>No margin on balances</td><td class="neg">→ −6.5</td></tr>
         </tbody>
       </table>
-      <p>It stays positive above about 14,600 merchants, a 16% moved share, a 27% share of the QR fee and a 1.9% margin on deposits.</p>
-      <p class="src push">VND bn. Financial model, Sensitivity; BRD §7.4</p>
+      <p>Positive above about 14,600 merchants, 16% moved, a 27% fee share and a 1.9% margin.</p>
+      <p class="src push">VND bn. Model, Sensitivity; BRD §7.4</p>
     </article>
 
-    <div class="banner"><div>The organisers' defaults, unchanged, and a losing case shown openly: the return depends on merchants acting on the advice.</div></div>
+    <div class="banner risk"><div>Defaults unchanged and a losing case shown: the return depends on merchants acting on the advice.</div></div>
   </main>
 
   <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">09 / 10</span></footer>
@@ -86,7 +86,7 @@
 <script>
   legend('#lg', [{ name: 'Cost', tone: 'ctx' }, { name: 'Bank income', tone: 'main' }]);
   drawGroups('#groups', {
-    width: 548, height: 420, max: 150, barW: 60,
+    width: 548, height: 388, max: 150, barW: 60,
     series: [{ key: 'cost', name: 'Cost', tone: 'ctx' }, { key: 'inc', name: 'Bank income', tone: 'main' }],
     groups: [
       { name: 'Low', under: 'NPV −8.8', values: { cost: [12.075, '12.1'], inc: [1.8, '1.8'] } },

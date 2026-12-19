@@ -1,8 +1,10 @@
 // Draws the deck's charts as SVG from the figures written in each slide.
 // Tones: 'main' is the series in focus, 'ctx' the series it is compared with, 'hl' the one value
-// to notice. Every bar carries its value as text, so no reading depends on colour alone.
+// to notice, 'value' the value to merchants. On slides 9 and 10 a series keeps its colour: cost
+// 'ctx', bank income 'main', value to merchants 'value'. Every bar carries its value as text, so
+// no reading depends on colour alone.
 
-const TONE = { main: '#3db878', ctx: '#8fa89b', hl: '#f0a12e' };
+const TONE = { main: '#3db878', ctx: '#8fa89b', hl: '#f0a12e', value: '#cfe6a6' };
 const INK = '#f3f7ec';
 const INK2 = '#d3e2d9';
 const INK3 = '#9fbcae';
@@ -35,17 +37,22 @@ window.drawHBars = function (selector, opts) {
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('width', width);
   svg.setAttribute('height', height);
+  // The reference line is drawn first, so that the bars and their values sit over it.
+  if (opts.ref) {
+    const x = labelW + (opts.ref.value / max) * plotW;
+    svg.append(el('line', { x1: x, x2: x, y1: 0, y2: rows.length * rowH + 4, stroke: INK, 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+  }
   rows.forEach((row, i) => {
     const y = i * rowH + (rowH - barH) / 2;
     svg.append(el('text', { x: 0, y: y + barH / 2 + 7, fill: row.tone === 'hl' ? INK : INK2, 'font-size': 21, 'font-weight': row.tone === 'hl' ? 650 : 400 }, row.label));
     const w = Math.max(2, (row.value / max) * plotW);
     svg.append(el('path', { d: barPath(labelW, y, w, barH, 4, false), fill: TONE[row.tone || 'main'] }));
-    svg.append(el('text', { x: labelW + w + 10, y: y + barH / 2 + 7, fill: row.tone === 'hl' ? TONE.hl : INK, 'font-size': 21, 'font-weight': 650 }, row.text));
+    // A halo in the panel's colour keeps a value readable where the reference line crosses it.
+    svg.append(el('text', { x: labelW + w + 10, y: y + barH / 2 + 7, fill: row.tone === 'hl' ? TONE.hl : INK, 'font-size': 21, 'font-weight': 650, stroke: '#05332a', 'stroke-width': 7, 'paint-order': 'stroke' }, row.text));
   });
   svg.append(el('line', { x1: labelW, x2: labelW, y1: 0, y2: rows.length * rowH, stroke: 'rgba(243,247,236,0.35)', 'stroke-width': 1.5 }));
   if (opts.ref) {
     const x = labelW + (opts.ref.value / max) * plotW;
-    svg.append(el('line', { x1: x, x2: x, y1: 0, y2: rows.length * rowH + 4, stroke: INK, 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
     svg.append(el('text', { x: Math.min(x, width - 4), y: rows.length * rowH + 28, fill: INK, 'font-size': 20, 'text-anchor': x > width - 260 ? 'end' : 'middle' }, opts.ref.label));
   }
 };
@@ -77,7 +84,9 @@ window.drawGroups = function (selector, opts) {
       svg.append(el('text', { x: x + barW / 2, y: baseY - h - 9, fill: tone === 'hl' ? TONE.hl : INK, 'font-size': 21, 'font-weight': 650, 'text-anchor': 'middle' }, text));
     });
     svg.append(el('text', { x: cx, y: baseY + 30, fill: INK, 'font-size': 22, 'font-weight': 700, 'text-anchor': 'middle' }, g.name));
-    if (g.under) svg.append(el('text', { x: cx, y: baseY + 60, fill: g.underTone === 'hl' ? TONE.hl : INK2, 'font-size': 21, 'font-weight': g.underTone === 'hl' ? 700 : 400, 'text-anchor': 'middle' }, g.under));
+    // underTone: 'hl' marks the figure to notice; 'strong' sets it in bold without colour.
+    const underFill = g.underTone === 'hl' ? TONE.hl : g.underTone === 'strong' ? INK : INK2;
+    if (g.under) svg.append(el('text', { x: cx, y: baseY + 60, fill: underFill, 'font-size': 21, 'font-weight': g.underTone ? 700 : 400, 'text-anchor': 'middle' }, g.under));
   });
   svg.append(el('line', { x1: 0, x2: width, y1: baseY, y2: baseY, stroke: 'rgba(243,247,236,0.35)', 'stroke-width': 1.5 }));
 };

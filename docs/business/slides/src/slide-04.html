@@ -16,6 +16,7 @@
   .quote { font-size: 26px; line-height: 1.32; font-weight: 500; color: var(--ink); }
   .then { display: flex; align-items: center; gap: 18px; }
   .then svg { flex: none; }
+  .legend-row { font-size: 21px; color: var(--ink-2); }
 </style>
 </head>
 <body>
@@ -29,7 +30,7 @@
     <article class="panel">
       <h2><span class="n">01</span>Customer and user</h2>
       <dl>
-        <dt>Customer</dt><dd>SME retailers selling on their own website, social channels, marketplaces, maybe a store. Household businesses second.</dd>
+        <dt>Customer</dt><dd>SME retail merchants selling on their own website, social channels, marketplaces, maybe a store. Household businesses second.</dd>
         <dt>User</dt><dd>The accountant who reconciles revenue. The owner approves and consents.</dd>
         <dt>Focus</dt><dd>Online sales paid by COD and payment providers; every order is still checked.</dd>
       </dl>
@@ -38,14 +39,15 @@
 
     <article class="panel">
       <h2><span class="n">02</span>How they sell and get paid</h2>
+      <div class="legend-row" id="lg"></div>
       <svg id="vecom" class="chart"></svg>
       <p class="src push">Share of responding enterprises, %. VECOM E-Business Index 2026, 27 May 2026 (BRD M39 to M41)</p>
     </article>
 
     <article class="panel">
       <h2><span class="n">03</span>How many</h2>
-      <div class="stat"><div class="hero green" style="font-size:64px">363,585</div><p>enterprises in wholesale and retail, end of 2025: <strong>a ceiling, not a market size</strong>. 97.4% are SMEs, 67.1% micro.</p></div>
-      <p>VPBank: about 200,000 SME customers; the multi-channel share is unknown.</p>
+      <div class="stat"><div class="hero green" style="font-size:58px">363,585</div><p>enterprises in wholesale, retail and vehicle repair, end of 2025: <strong>a ceiling, not a market size</strong>. Of all enterprises in 2024, 97.4% were SMEs and 67.1% micro.</p></div>
+      <p>VPBank: about 200,000 SME customers, multi-channel share unknown.</p>
       <p class="src push">Statistics Office, 6 Oct 2026 (M36, M37); VPBank Annual Report 2025 (M19)</p>
     </article>
 
@@ -55,7 +57,7 @@
         <ul class="facts">
           <li>Most small sellers are households: 74.11% in Sapo's survey.</li>
           <li>Micro firms may have no reconciliation accountant (inference).</li>
-          <li>No Vietnamese figure for the time or money lost.</li>
+          <li>No Vietnamese figure for the time or money at stake.</li>
         </ul>
         <p class="lead">Hence low, base and high cases; the owner can act as the user.</p>
         <p class="src push">BRD M48, M58, §1.2, §6.4</p>
@@ -72,14 +74,15 @@
       </article>
     </div>
 
-    <div class="banner"><div>A clear customer and user, and an open account of what the market evidence cannot show.</div></div>
+    <div class="banner risk"><div>The customer and user are clear; the market is bounded but not sized, so the business case runs low, base and high.</div></div>
   </main>
 
   <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">04 / 10</span></footer>
 </section>
 <script>
+  legend('#lg', [{ name: 'How they sell', tone: 'main' }, { name: 'How they get paid, keep books', tone: 'ctx' }]);
   drawHBars('#vecom', {
-    width: 600, labelW: 300, valueW: 70, rowH: 36, barH: 20, max: 100,
+    width: 600, labelW: 300, valueW: 70, rowH: 30, barH: 18, max: 100,
     rows: [
       { label: 'Sell on social networks', value: 52, text: '52%' },
       { label: 'Have their own website', value: 46, text: '46%' },

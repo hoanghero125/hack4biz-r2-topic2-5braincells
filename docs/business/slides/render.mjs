@@ -1,6 +1,7 @@
 // Renders the slides in src/ with Chromium: a PNG and a one-page PDF per slide, and the text of
 // each slide for the speaker notes. It also checks every slide and prints what it finds:
-// text under 20 px, text or panels that run outside their box, and panels over 120 words.
+// text under 20 px, text or panels that run outside their box, panels over 120 words, and a
+// screen of the product shown smaller than its own size (its text then falls under 14 px).
 //
 // Called by build_deck.py; it needs the front end's packages (npm run setup) and Playwright's
 // Chromium. Usage: node render.mjs <output folder>
@@ -39,6 +40,13 @@ function check() {
     if (r.width && (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)) {
       problems.push(`outside the slide: ${name(e)}`);
     }
+  }
+  // A screen is taken at twice the pixel density; shown at less than half its pixels, the product's
+  // 14 px text would be smaller than 14 px on the slide.
+  for (const img of slide.querySelectorAll('.screen img, .card img')) {
+    const r = img.getBoundingClientRect();
+    const scale = Math.min(r.width / (img.naturalWidth / 2), r.height / (img.naturalHeight / 2));
+    if (!img.naturalWidth || scale < 0.99) problems.push(`screen shown at ${Math.round(scale * 100)}% of its size: ${img.getAttribute('src')}`);
   }
   for (const p of slide.querySelectorAll('.panel, .banner > div, .claim, h1, td, th, .chip')) {
     // A display heading set tighter than its type size spills a little by design: check its width only.

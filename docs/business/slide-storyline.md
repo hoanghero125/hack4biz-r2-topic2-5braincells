@@ -2,22 +2,22 @@
 
 Ten slides for the Project Overview (Case §8, deliverable 1: problem, solution, workflow, system architecture, business value and financial metrics), the cover included. Each slide carries one claim, written beside its headline as a full sentence; read in order, the ten claims tell the whole story. The deck is built from HTML in `docs/business/slides/` (see its README); this file is the source of truth for what each slide says.
 
-Every figure has its source. In the tables below "Proposal" is `docs/proposal/proposal.md`, "BRD" is the detailed edition `docs/brd/brd.md`, "Note" is a research note in `docs/research/`, and "Model" is `docs/business/financial-model.xlsx` (sheet named). On the slides themselves, "BRD" is the submission edition `docs/brd/brd-submission.md`, the one handed in, and "detailed BRD" is `docs/brd/brd.md`. Figures from the organisers' data package describe the sandbox, not the market; the package says its exceptions are more frequent than in real life (Proposal §3). "Agent evaluation" is `docs/generated/agent-eval.md` and "Figures" is `docs/generated/figures.md`. The figures were frozen on 18 December 2026: they come from the generated files of the submission branch and from the financial model as recalculated on 17 December 2026.
+Every figure has its source. In the tables below "Proposal" is `docs/proposal/proposal.md`, "BRD" is the detailed edition `docs/brd/brd.md`, "Note" is a research note in `docs/research/`, and "Model" is `docs/business/financial-model.xlsx` (sheet named). On the slides themselves, "BRD" is the submission edition `docs/brd/brd-submission.md`, the one handed in, and "detailed BRD" is `docs/brd/brd.md`. Figures from the organisers' data package describe the sandbox, not the market; the package says its exceptions are more frequent than in real life (Proposal §3). "Agent evaluation" is `docs/generated/agent-eval.md` and "Figures" is `docs/generated/figures.md`. The figures were frozen on 18 December 2026: they come from the generated files of the submission branch and from the financial model as recalculated on 17 December 2026. The screens of the product on the slides come from the small invented data set in `backend/tests/fixtures/mini`, never from the organisers' data (`docs/design/README.md`): they show what the product looks like, and the case's own figures are written on the slides as text, with their sources. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
 
 ## The ten claims
 
 1. Cover: know which money has not arrived, why, and what to do next.
-2. REVIA tells a merchant which money is late and which is lost, explains why, and drafts the fix for a named person to approve.
-3. A merchant that sells on several channels cannot tell money that is late from money that is lost.
+2. REVIA tells a merchant which money is overdue and which is still on the way, explains why, and drafts the fix for a named person to approve.
+3. A merchant that sells on several channels cannot tell money that is overdue from money still on the way.
 4. The customer is the multi-channel SME retailer and the user its accountant: a segment the evidence can bound but cannot size.
 5. Rules compute every amount and date, an AI agent investigates, a checker screens what it writes, and a named person approves every action.
-6. One order for each kind of finding: a loss, customer money, a delay and a book error, plus a case where the evidence conflicts.
+6. One order for each kind of finding: overdue money, customer money, money on the way and a book error, plus a case where the evidence conflicts.
 7. Rules compute the money, an agent reads the evidence on its own, a checker screens it, and only the workflow writes; each merchant's data stays apart.
-8. REVIA wins merchants for the bank: it shows what each channel really costs and names VPBank only where its published fees support it.
-9. In the base case the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.
+8. REVIA is built to win merchants for the bank: it shows what each channel costs and names VPBank only where published fees support it.
+9. Base case: the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.
 10. Most of the value goes to merchants as time, about 185 hours a year each, so the bank offers REVIA free and earns as collections move.
 
-The cut changed on 19 December 2026: a cover and an executive summary come first; the former slides 3 and 4 (what the product computes, and how it works) became slide 5; the former slides 6 and 7 (the AI's cost, and the architecture) became slide 7. No figure changed.
+The cut changed on 19 December 2026: a cover and an executive summary come first; the former slides 3 and 4 (what the product computes, and how it works) became slide 5; the former slides 6 and 7 (the AI's cost, and the architecture) became slide 7. No figure changed. The same day, after review, the screens were retaken on the invented demo data set; money still inside its window is called "on the way" and money past its date "overdue", never "late" or "lost"; and slides 5 and 7 to 10 gained the figures named in their tables: the parts of the owed total, the AI budget in the model, today's 0% on VietQR in the sandbox, the QR fee income of the low and high cases, the revenue recovered per merchant and the count of Must requirements.
 
 ## Slide 1
 
@@ -34,7 +34,7 @@ Visual: the REVIA lockup and symbol from `docs/brand/`.
 
 ## Slide 2
 
-Claim: REVIA tells a merchant which money is late and which is lost, explains why, and drafts the fix for a named person to approve.
+Claim: REVIA tells a merchant which money is overdue and which is still on the way, explains why, and drafts the fix for a named person to approve.
 
 The executive summary previews every later slide in five panels (the problem, who it is for, what REVIA does, the evidence, the business case) and closes on the offer: free for merchants; the bank earns only when collections move to VPBank, and nothing moves without a named person. Each figure on it appears again, with its source, on the slide that covers it.
 
@@ -45,7 +45,7 @@ The executive summary previews every later slide in five panels (the problem, wh
 | The two readings are compared. Agreement means the evidence has been read twice. A disagreement or an agent with no opinion sends the case once more to the stronger model; if it still does not agree, the rules' finding stands with a rules-only draft. A person decides only where the rules send a finding to one, for example on conflicting evidence. Agreement is with the rule engine, not accuracy against an outside truth | First answer on the small model: 335 of 360 agree (93.06%, 95% interval 89.95% to 95.25%). Latest answer, after at most one run on the stronger model: 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%), the rules' on 34 | Agent evaluation; Proposal §7 |
 | Return for the bank, low, base and high | ROI −85%, +35%, +331%; NPV −VND 8.8bn, +3.8bn, +85.9bn | Proposal §12; Model, Summary |
 | Hours saved per merchant a year, over 44 working weeks (the year behind the case's 1,760 hours per FTE), and in year 3 as full-time staff | 132, 185, 211 hours; 300, 1,680, 4,800 FTEs | Proposal §12; Model, Summary |
-| In the base case the value to merchants is about seven times the bank's income, after the whole QR fee (0.3%, excl. VAT) they pay on moved collections; the fees they would stop paying on their current channels are not added back | 7.15 times in the base case; 14.5 in the low, 5.3 in the high | Proposal §12; Model, Cash flow and metrics |
+| In the base case the value to merchants is about seven times the bank's income, after the whole QR fee (0.3%, excl. VAT) they pay on moved collections; the fees they would stop paying on their current channels are not added back | 7.15× in the base case; 14.5× in the low, 5.3× in the high | Proposal §12; Model, Cash flow and metrics |
 
 Visual: none beyond the figures.
 
@@ -53,18 +53,18 @@ What a judge should remember: the whole case on one slide, with a pilot as the n
 
 ## Slide 3
 
-Claim: A merchant that sells on several channels cannot tell money that is late from money that is lost.
+Claim: A merchant that sells on several channels cannot tell money that is overdue from money still on the way.
 
 | Supporting point | Figure | Source |
 |---|---|---|
 | The merchant collects through cash, QR, wallets, cards, bank transfer, cash on delivery and marketplaces, and each pays on its own schedule, with its own fees and its own report | 7 collection routes | Proposal §1 |
 | Fees change under the merchant's feet: in May 2026 TikTok Shop raised its transaction fee and Lazada its processing fee, and Lazada added a fee per order. The Finance Ministry's magazine writes that a seller finds it hard to tell whether a payout gap comes from a return, a cost or withheld tax | 5% to 6%; 5% to 6% plus VND 3,000 per order | BRD §1.2, M42 and M45 |
 | The books alone do not show what is wrong: in the data package, many open receivables belong to orders that are only waiting, and many exceptions leave no open receivable at all | 220 of 451 open receivables are only waiting; 136 exceptions have none | Proposal §3 (dataset observation) |
-| The evidence on the size of the pain is thin. In the BRD's words, the research "found no Vietnamese measurement of reconciliation time or revenue leakage: the 6-hour default rests on an Australian vendor survey" | 6 hours a week; 435 Australian SMEs surveyed | BRD §1.8; BRD M29 |
+| The evidence on the size of the pain is thin. In the BRD's words, the research "found no Vietnamese measurement of reconciliation time or revenue leakage: the 6-hour default rests on an Australian vendor survey". The 6 hours a week is the case's default, backed only by that one vendor's survey | 6 hours a week; 435 Australian SMEs surveyed | BRD §1.8; BRD M29 |
 
-Visual: the eight stages of today's order-to-cash journey, who does each, and the two stages where money is found late (stage 4) or not recovered (stage 7), redrawn in the deck from `docs/diagrams/as-is-flow-slide.svg`. Beside them, two screens of the product on the organisers' data, business MCH-018: [`slides/images/order-lost.png`](slides/images/order-lost.png) (ORD-00047, lost, 79 days past due) and [`slides/images/order-late.png`](slides/images/order-late.png) (ORD-02186, late but inside its window). Both are cash on delivery on the shop's website with an open receivable; only the contract's date rule tells them apart (README, Testing).
+Visual: the eight stages of today's order-to-cash journey, who does each, and the two stages where money is found late (stage 4) or not recovered (stage 7), redrawn in the deck from `docs/diagrams/as-is-flow-slide.svg`. Beside them, as text, the case's own pair: ORD-00047 is 79 days past its date and ORD-02186 is still inside its window, both cash on delivery with an open receivable; only the contract's date rule tells them apart (BRD submission edition §3.3; README, Testing). Below it, the same pair of verdicts in the product on the invented demo data set: [`slides/images/demo-order-overdue.png`](slides/images/demo-order-overdue.png) (ORD-0043, "Overdue: past its date") and [`slides/images/demo-order-on-the-way.png`](slides/images/demo-order-on-the-way.png) (ORD-0028, "On the way: inside its window").
 
-What a judge should remember: today the accountant finds a missing payout late, if at all, and cannot tell a delay from a loss.
+What a judge should remember: today the accountant finds a missing payout late, if at all, and cannot tell money on the way from overdue money.
 
 ## Slide 4
 
@@ -73,14 +73,14 @@ Claim: The customer is the multi-channel SME retailer and the user its accountan
 | Supporting point | Figure | Source |
 |---|---|---|
 | The target customer is a small or medium retailer selling through its own website, social channels, marketplaces and possibly a store; household businesses with a similar process are the secondary segment. The primary user is the accountant who reconciles revenue; the owner or finance manager approves | agreed by the team on 14 December 2026 (D-21) | Proposal §5; BRD §1.5; Note 06 |
-| SMEs make up almost all enterprises, and the wholesale and retail section is the ceiling for the segment. The count still includes wholesale, vehicle repair, large firms and single-channel firms | 97.4% of enterprises are SMEs; at most 363,585 enterprises in wholesale and retail | BRD §1.2, M36 and M37; BRD §1.3 |
+| SMEs make up almost all enterprises, and the wholesale, retail and vehicle repair section is the ceiling for the segment. The count still includes wholesale, vehicle repair, large firms and single-channel firms. The SME and micro shares are of all enterprises with results in 2024, not of the section | 97.4% of all enterprises are SMEs, 67.1% micro; at most 363,585 enterprises in wholesale, retail and vehicle repair at the end of 2025 | BRD §1.2, M36 and M37; BRD §1.3 |
 | Among enterprises that answered VECOM's survey, about half sell through social networks or a website and a quarter on platforms; almost all accept transfers, most accept cash, and most use accounting software | 52% social, 46% website, 25% platforms; 91% transfer, 85% cash; 88% accounting software | BRD §1.2, M39 to M41 |
 | VPBank counts about 200,000 SME customers. How many of them are multi-channel retailers is unknown | about 200,000 | BRD §1.2, M19; BRD §1.5 |
 | What the evidence does not support, in the BRD's words: "The research found only a ceiling for the size of the target segment, no range." The BRD infers (RN11 Q4) that a dedicated reconciliation accountant "may be uncommon at the micro end" | 67.1% of enterprises are micro | BRD §1.8; BRD §1.3 and M37 |
 
 Visual: built in the deck, a bar chart of the VECOM shares from BRD M39 to M41: how enterprises sell (52%, 46%, 25%) and how they get paid and keep books (91%, 85%, 88%), with the ceiling of 363,585 enterprises beside it, labelled "a ceiling, not a market size". A further panel gives the bank's insight (row 6 of slide 8's table).
 
-What a judge should remember: the team chose a clear customer and user, and says openly what the market evidence cannot show.
+What a judge should remember: the customer and user are clear; the market is bounded but not sized, so the business case runs low, base and high.
 
 ## Slide 5
 
@@ -94,28 +94,30 @@ Claim: Rules compute every amount and date, an AI agent investigates, a checker 
 | The payout rules are read correctly: the product reproduces the organisers' practice set | 50 of 50 practice orders (one card order blank, as the practice set has it) | Proposal §1, §11 |
 | Every one of the 2,400 orders in the data package falls into one category: no difference, only waiting, or an exception | 1,813 clean; 220 waiting; 367 exceptions | Proposal §3 (dataset observation) |
 | The money at stake is kept in two totals that are never netted: what the merchant is owed and what it holds for customers | owed VND 62,569,719; held for customers VND 17,436,254 | Proposal §3; BRD §1.4 |
-| Each exception gets a cause from the organisers' catalogue, an amount, an owner and an approval path. Parts of the owed total that are not plain facts carry a label | 22 catalogue codes, 21 of them causes; VND 7,419,000 resting on conflicting evidence, VND 10,560,034 projected (shown "provisional"), VND 85,128 on an assumed card rail | Proposal §3, "Words used here"; BRD BR-12 |
-| A justified rule: without its one business day of grace, waiting orders would be flagged as overdue | 75 orders, VND 35,923,664 | Proposal §6; BRD §1.4 |
+| Each exception gets a cause from the organisers' catalogue, an amount, an owner and an approval path. Parts of the owed total that are not plain facts carry a label | 22 catalogue codes, 21 of them causes; of the owed total, VND 7,419,000 provisional, VND 10,560,034 projected and VND 85,128 on an assumed card rail | BRD submission edition §1.3; Proposal §3, "Words used here"; BRD BR-12 |
+| The case's grace day matters: without its one business day of grace, waiting orders would be flagged as overdue | 75 orders, VND 35,923,664 | Proposal §6; BRD §1.4 |
+| Only the owner grants consent, per purpose; the bank sees a merchant's data only with it | consent recorded before verified revenue is used | BRD submission edition §2.2, §3.2, BR-27 |
+| The requirements trace: every Must requirement is listed with its priority | 37 Must requirements | BRD submission edition §4 |
 
-Visual: the five steps of the to-be flow as built (forecast, match and classify, investigate, screen the text, approve), redrawn in the deck from `docs/diagrams/to-be-flow-slide.svg`, and a stacked bar of the 2,400 orders by status. Beside them a screen of the product, the Overview of business MCH-018 on the organisers' data: [`slides/images/overview.png`](slides/images/overview.png). It shows the cards "Owed to you", "Due under contract", "Received" and "Held for customers", the To do list with customer money first, and the orders by status.
+Visual: the five steps of the to-be flow as built (forecast, match and classify, investigate, screen the text, approve), redrawn in the deck from `docs/diagrams/to-be-flow-slide.svg`, and a stacked bar of the 2,400 orders by status. Beside them two screens of the product on the invented demo data set, merchant MCH-A: the "Owed to you" card, each part with its label ([`slides/images/demo-overview-owed.png`](slides/images/demo-overview-owed.png)), and the first rows of the To do list, customer money first ([`slides/images/demo-overview-todo.png`](slides/images/demo-overview-todo.png)).
 
-What a judge should remember: the AI proposes and explains, only people approve, and REVIA itself moves no money and posts nothing.
+What a judge should remember: the AI proposes, people approve, the bank sees data only with the owner's consent, and REVIA moves no money.
 
 ## Slide 6
 
-Claim: One order for each kind of finding: a loss, customer money, a delay and a book error, plus a case where the evidence conflicts.
+Claim: One order for each kind of finding: overdue money, customer money, money on the way and a book error, plus a case where the evidence conflicts.
 
 | Supporting point | Figure | Source |
 |---|---|---|
-| Loss: ORD-00047 (MCH-018). COD collected by the carrier on 3 September, expected 14 September, still unpaid; a claim after the carrier fee | claim VND 418,460 | Proposal §6 |
+| Overdue: ORD-00047 (MCH-018). COD collected by the carrier on 3 September, expected 14 September, still unpaid; a claim after the carrier fee | carrier holds VND 436,000; claim VND 418,460 after the VND 17,540 carrier fee | Proposal §6; README, Testing |
 | Excess: ORD-00373 (MCH-011). Two charges three minutes apart; the refund goes to the top of the queue, with two approvers because the books change | customer owed VND 931,000; merchant holds VND 922,807 too much | Proposal §6 |
-| Delay: ORD-02186 (MCH-018). COD in transit, expected 2 December with grace to 3 December; the product says to do nothing and look again after 3 December. Without the one-day grace, 75 waiting orders would be flagged wrongly | 75 orders, VND 35,923,664 | Proposal §6; BRD §1.4 |
+| On the way: ORD-02186 (MCH-018). COD in transit, expected 2 December with grace to 3 December; the product says to do nothing and look again after 3 December. Without the one-day grace, 75 waiting orders would be flagged wrongly | 75 orders, VND 35,923,664 | Proposal §6; BRD §1.4 |
 | Bookkeeping: ORD-02095 (MCH-030, a household business). MoMo charged the correct new rate and the books kept the old one; the rules propose "correct the books, do not claim", with two approvers | VND 25,170 charged; VND 18,458 booked; VND 6,712 open | Proposal §6 |
 | Edge case: ORD-01482 and ORD-01483. The gateway's order reference and the merchant's own system link the one payment to different orders, so the case goes to a person and no customer is contacted | one payment of VND 1,918,000 | Proposal §6 |
 
-Visual: for each situation, the proposal card of the product on the organisers' data: [`slides/images/proposal-claim.png`](slides/images/proposal-claim.png) (ORD-00047), [`slides/images/proposal-refund.png`](slides/images/proposal-refund.png) (ORD-00373), [`slides/images/proposal-wait.png`](slides/images/proposal-wait.png) (ORD-02186, "Nothing to do") and [`slides/images/proposal-books.png`](slides/images/proposal-books.png) (ORD-02095). The case fixes the first three orders; the fourth is the team's choice (BRD submission edition, §3.3).
+Visual: for each situation, the case order's figures as text, and under them what that kind of proposal card looks like in the product on the invented demo data set, not the case order's own card: [`slides/images/demo-proposal-claim.png`](slides/images/demo-proposal-claim.png) (claim from the carrier, one approver), [`slides/images/demo-proposal-refund.png`](slides/images/demo-proposal-refund.png) (refund the customer, two approvers), [`slides/images/demo-proposal-wait.png`](slides/images/demo-proposal-wait.png) ("Nothing to do") and [`slides/images/demo-proposal-books.png`](slides/images/demo-proposal-books.png) (correct the books, two approvers). The case fixes the first three orders; the fourth is the team's choice (BRD submission edition, §3.3).
 
-What a judge should remember: the product shows money in transit as waiting, never as a loss, and it stops a wrong claim against a provider.
+What a judge should remember: the product shows money on the way as waiting, never as overdue, and it stops a wrong claim against a provider.
 
 ## Slide 7
 
@@ -131,45 +133,46 @@ Claim: Rules compute the money, an agent reads the evidence on its own, a checke
 | Rules settle clean and waiting orders with no model at all | 2,033 of 2,400 orders (85%) | Note 10, I1; Proposal §7 |
 | Every exception starts on the smallest model; it is run once more on the strongest when the model refuses, the answer does not fit the schema or is rejected by the checker, or it agrees only in part with the rules, disagrees or gives no opinion. Sending hard cases straight to the strongest model is designed but not built | `claude-haiku-5-5` for all 367 exceptions; `claude-opus-5-5` for 140 of them (38.15%, against the 22% planned) | Agent evaluation, "Tiers"; Proposal §7; BRD R-31, R-32 |
 | Cost per exception, measured over the 367 exceptions, against the estimate and against the strongest model on everything | USD 0.0293 measured; USD 0.022 estimated; USD 0.090 for the strongest alone | Agent evaluation, "Cost, tokens and time"; Proposal §7; Note 10, I4 |
-| Per merchant a year in the base case, the AI costs part of the variable cost the business case allows, and running the strongest model on everything would exceed it | about VND 72,000, projected from the measured cost per exception over an assumed 94 exceptions a year (the model keeps the estimate of VND 54,000), of VND 200,000; VND 244,000 for the strongest model alone | BRD §7.4; Proposal §7, §12; Model, OpEx |
+| The model's base variable cost of VND 200,000 per merchant a year is VND 54,000 of AI use and VND 146,000 of onboarding and support. The measured cost, projected over an assumed 94 exceptions a year, is VND 18,000 over the AI budget; it fits the VND 200,000 total only if onboarding and support take VND 128,000 instead of 146,000. No source gives an NPV for that case | about VND 72,000 projected against the AI budget of VND 54,000; VND 244,000 for the strongest model alone | BRD §7.4; Proposal §7, §12; `docs/business/financial-model.md`, "of which AI model usage"; Model, OpEx |
 | The cost is measured on the data package, which was built to contain exceptions; the comparison of models was not run | one pass of 367 cases: USD 10.75 | Agent evaluation; BRD §7.4 |
 
-Visual: the system overview, redrawn in the deck from `docs/diagrams/system-overview-slide.svg`: loader, rule engine, agent (Claude, two tiers, six read-only tools) and checker in one row; web app, API (one merchant per scope) and the workflow, the only writer, in the other. Beside it, a chart from note 10, table I5, and the measurement: cost per merchant a year in the base case (all on the strongest model VND 244,000; measured and projected about VND 72,000; planned VND 54,000; all on the smallest model VND 6,000) against the VND 200,000 of variable cost allowed. Below, a screen of the AI investigation tab of ORD-00047 on the organisers' data: [`slides/images/ai-investigation.png`](slides/images/ai-investigation.png).
+Visual: the system overview, redrawn in the deck from `docs/diagrams/system-overview-slide.svg`: loader, rule engine, agent (Claude, two tiers, six read-only tools) and checker in one row; web app, API (one merchant per scope) and the workflow, the only writer (approvals, consent, audit trail), in the other. Beside it, a chart from note 10, table I5, and the measurement: cost per merchant a year in the base case (all on the strongest model VND 244,000; measured and projected about VND 72,000; planned in the business case VND 54,000) against a line at VND 54,000, the AI budget in the model. Below, a screen of the AI investigation tab in the product on the invented demo data set, where no model runs: the tab shows the rules' text, labelled "Rules only" ([`slides/images/demo-ai-investigation.png`](slides/images/demo-ai-investigation.png)).
 
-What a judge should remember: the safeguards the case requires are part of how the product is put together, the AI sits where a person would weigh evidence, and its running cost fits a product sold to small businesses.
+What a judge should remember: the safeguards the case requires are part of how the product is put together, the AI sits where a person would weigh evidence, and its measured running cost is VND 18,000 a merchant a year over the AI budget in the model.
 
 ## Slide 8
 
-Claim: REVIA wins merchants for the bank: it shows what each channel really costs and names VPBank only where its published fees support it.
+Claim: REVIA is built to win merchants for the bank: it shows what each channel costs and names VPBank only where published fees support it.
 
 | Supporting point | Figure | Source |
 |---|---|---|
 | VPBank's acceptance fees are public and dated, and the comparison uses them; the sandbox contracts' fees never stand in for VPBank's. VPBank does not publish its settlement times, any reconciliation file, or whether a QR carries an order reference that comes back in a statement or file; these are assumptions and never move VPBank up the ranking. Its QR Payment page does say dynamic QR can be made on NEOBiz | schedule effective 1 August 2026; VietQR Pay 0.3% excl. VAT; EcomPay domestic debit 0.7% plus VND 1,500, excl. VAT; 3 of 20 terms assumed | Proposal §4, §10; BRD M21, M22, §1.3, R-42, A-01 to A-03; `vpbank-terms.csv` |
-| For MCH-018, a VND 436,000 order paid by COD costs the carrier fee and is out of the merchant's hands for at least seven business days; the same order by VietQR Pay would cost far less. Two of its COD orders are overdue | VND 17,540 against VND 1,308; VND 1,161,970 at stake | Proposal §10 |
+| For MCH-018, a VND 436,000 order paid by COD costs the carrier fee and is out of the merchant's hands for at least seven business days; the same order by VietQR Pay at VPBank would cost far less, and by its current VietQR provider nothing. The bank earns only if the merchant picks VPBank's QR, at 0.3% against today's 0% in the sandbox. The product does not rank VPBank first on QR, so the reason to move is leaving COD, with its carrier fee and its wait | VND 17,540 by COD; VND 0 by VietQR today (sandbox contract); VND 1,308 by VPBank VietQR Pay | Proposal §10, §12; Model, Assumptions S6; `docs/business/financial-model.md` |
 | The comparison is honest: on VietQR, VPBank is not cheaper than the merchant's current provider; EcomPay is cheaper only above a break-even and only if the cards are domestic debit, which is an assumption | 0% (sandbox contract, synthetic) against 0.3% excl. VAT; break-even about VND 142,000 per order | Proposal §10 |
 | What is built: the rules give one verdict per listed channel, with the rule behind it and the VPBank block; an agent-written recommendation is not built. Over the 40 merchants, the VPBank block shows VPBank cheaper in 2 cases and dearer in 45, and leaves 248 unranked: the VPBank service is not a direct match, not every order could be priced, a term is an assumption, or the volume is low | 99 channels: keep 66, change provider 20, add 11, drop 2; separate business account advised to 4 merchants; 295 VPBank blocks | Verdicts: Figures, section 9; VPBank blocks: `backend/tests/data_expectations.toml`, `[recommendation]`, computed by `backend/src/mra/core/recommend.py`; BRD R-41 |
 | Banks already advertise reconciliation of the money that passes through their own accounts: OCB, and VPBank itself in Shop Thịnh Vượng Pro and on its QR Payment page; MB targets multi-channel sellers by name, without a named reconciliation feature. What the product adds, on the BRD's inference, is the money of the other channels and the reason for each difference | MB: over 1.5 million multi-channel business customers, by its own claim | BRD §1.8; BRD M46, M50, M56 |
+| Bank staff, the merchant-services user, see one merchant's summary only with the owner's consent | one consent-gated merchant page | BRD submission edition §2.1, §3.2, §6.1 |
 | The bank sees a payout when it lands, but not the orders behind it, nor the money while a carrier, e-wallet or marketplace holds it (the BRD's inference). So the product is pitched as a way to win merchants: moving what can move from COD to QR brings collections onto rails the bank can see, which matches VPBank's 2026 pillar of a modern merchant ecosystem and acquiring services | about 200,000 SME customers | BRD §1.8; Proposal §5, §10; BRD M19 |
 
-Visual: a bar chart of the fee on the VND 436,000 order (VND 17,540 by COD against VND 1,308 by VietQR Pay), the comparison table with the COD row boxed, and a screen of the product, the Advice tab of Channel analysis for MCH-018 on the organisers' data: [`slides/images/channel-advice.png`](slides/images/channel-advice.png). It shows the website channel's verdict, "Change provider", the rule behind it and its reason.
+Visual: a bar chart of the fee on the VND 436,000 order (VND 17,540 by COD, VND 0 by VietQR today in the sandbox, VND 1,308 by VPBank VietQR Pay), the comparison table with the COD row boxed, and two crops of the Advice tab of Channel analysis in the product on the invented demo data set, merchant MCH-A: one advice sentence per channel, with its rule ([`slides/images/demo-advice-pos.png`](slides/images/demo-advice-pos.png), [`slides/images/demo-advice-shopee.png`](slides/images/demo-advice-shopee.png)).
 
 What a judge should remember: the VPBank alternative uses real, dated fees and says plainly where VPBank is not the better choice.
 
 ## Slide 9
 
-Claim: In the base case the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.
+Claim: Base case: the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.
 
 | Supporting point | Figure | Source |
 |---|---|---|
 | The case's defaults are used unchanged: 3 years after go-live, 12% a year, 1,760 hours per FTE, adoption of 20%, 50% and 80%, 6 hours a week today | no default changed | Case Appendix B; BRD §5.3; Model, Assumptions |
 | What it costs, low, base and high: CapEx once, fixed OpEx a year, variable cost over three years, and the total over three years | CapEx VND 3.0bn, 3.0bn, 3.5bn; fixed OpEx VND 2.4bn, 3.0bn, 4.0bn a year; variable cost VND 1.875bn, 6.0bn, 18.975bn; total VND 12.075bn, 18.0bn, 34.475bn | Proposal §12; Model, Summary |
 | The base variable cost of VND 200,000 per merchant a year is split, not increased: AI model usage and the rest for onboarding and support. Every other input is labelled an assumption, with its reason on the Assumptions sheet; the high case keeps the base support rather than claim an economy of scale | VND 54,000 and VND 146,000; high VND 107,000 and VND 146,000 of VND 253,000 | Proposal §12; Model, OpEx and Assumptions |
-| Bank income over three years from QR fees and balances, and the additional deposits behind it. QR fees are 44% of the base income, and the model leaves out VPBank's 2026 "Zero Fee" programme for merchants registering for QR Payment | income VND 1.8bn, 24.3bn, 148.5bn; deposits in year 3 VND 20bn, 240bn, 1,200bn; QR fees VND 10.8bn of the base 24.3bn | Proposal §12; Model, Summary; BRD §7.3, M21 (N31) |
-| Return for the bank, low, base and high | ROI −85%, +35%, +331%; NPV −VND 8.8bn, +3.8bn, +85.9bn | Proposal §12; Model, Summary |
-| The base NPV depends on merchants acting on the advice: with half of them consenting, it is about −VND 5.5bn; with a revenue 20% lower, about +VND 0.07bn; with no margin on balances, about −VND 6.5bn | each with one input changed | `docs/business/financial-model.md`, "Sensitivity" |
+| Bank income over three years from QR fees and balances, and the extra balances behind it. Both come from collections moved to VPBank, and on QR alone the product does not rank VPBank first against a 0% provider. QR fee income leaves out VPBank's 2026 "Zero Fee" offer for merchants registering for QR Payment | income VND 1.8bn, 24.3bn, 148.5bn; extra balances in year 3 VND 20.0bn, 240.0bn, 1,200.0bn; QR fee income VND 0.7bn, 10.8bn, 81.0bn (exact 0.675bn, 10.8bn, 81bn) | Proposal §10, §12; Model, Summary ("QR fee income over 3 years") and Assumptions S6; BRD §7.3, M21 (N31) |
+| Return for the bank, low, base and high, to one decimal | ROI −85.1%, +35.0%, +330.7%; NPV −VND 8.8bn, +3.8bn, +85.9bn | Proposal §12; Model, Summary; `docs/business/financial-model.md`, "Proposal figures against the model" |
+| The base NPV of +VND 3.8bn depends on merchants acting on the advice. Each figure is the resulting base NPV with one input changed: merchant revenue 20% lower, about +VND 0.07bn; half of merchants consenting, about −VND 5.5bn; no margin on balances, about −VND 6.5bn | each with one input changed | `docs/business/financial-model.md`, "Sensitivity" |
 | The base NPV stays positive down to a target base of about 14,600 merchants and a moved share of about 16%; it turns negative if VPBank's share of the QR fee is below about 27% or its margin on SME deposits below about 1.9% | 14,600; 16%; 27%; 1.9% | `docs/business/financial-model.md`, "Sensitivity"; BRD submission edition §7.4 |
 
-Visual: built in the deck, a chart from the Summary sheet of `financial-model.xlsx`: cost and bank income over three years for the low, base and high scenarios side by side, with the NPV of each scenario under its name; beside it the cost and income table with the base column boxed, the case's defaults, and the sensitivity of the base NPV.
+Visual: built in the deck, a chart from the Summary sheet of `financial-model.xlsx`: cost and bank income over three years for the low, base and high scenarios side by side, with the NPV of each scenario under its name; beside it the cost and income table to one decimal with the base column boxed, the case's defaults, and what the base NPV becomes when one input changes. Cost keeps one colour and bank income another on slides 9 and 10.
 
 What a judge should remember: the case uses the organisers' defaults, and it shows a losing scenario on purpose: "a business case with no losing scenario is not believable" (Proposal §12).
 
@@ -180,11 +183,12 @@ Claim: Most of the value goes to merchants as time, about 185 hours a year each,
 | Supporting point | Figure | Source |
 |---|---|---|
 | Value to merchants over three years, from hours saved and revenue recovered, less the QR fee they pay on moved collections, low, base and high | VND 26bn; 174bn; 782bn (QR fee paid VND 1.35bn; 21.6bn; 162bn) | Proposal §12; Model, Summary |
+| Revenue recovered is an assumption of 0.15% of yearly revenue in the base case, counting only money that would not arrive without a claim | VND 1.8m a merchant a year (0.3m low, 7.2m high) | `docs/business/financial-model.md`, "Revenue recovered"; Model, Assumptions S5 |
 | Hours saved per merchant a year, over 44 working weeks (the year behind the case's 1,760 hours per FTE), and in year 3 as full-time staff | 132, 185, 211 hours; 300, 1,680, 4,800 FTEs | Proposal §12; Model, Summary |
-| In the base case the value to merchants is about seven times the bank's income, after the whole QR fee (0.3%, excl. VAT) they pay on moved collections; the fees they would stop paying on their current channels are not added back | 7.15 times in the base case; 14.5 in the low, 5.3 in the high | Proposal §12; Model, Cash flow and metrics |
-| The bank's income counts only QR fees and balances, and both come from collections moved to VPBank: the balance is derived from them, so with nothing moved the bank earns nothing. Lower churn, lower cost to serve and lending on verified revenue are not counted | 3 sources of value left out | Proposal §12; Model, Assumptions (S8, S18) |
+| In the base case the value to merchants is about seven times the bank's income, after the whole QR fee (0.3%, excl. VAT) they pay on moved collections; the fees they would stop paying on their current channels are not added back | 7.15× in the base case; 14.5× in the low, 5.3× in the high | Proposal §12; Model, Cash flow and metrics |
+| The bank's income counts only QR fees and balances, and both come from collections moved to VPBank: the balance is derived from them, so with nothing moved the bank earns nothing. Lower churn, lower cost to serve and lending on verified revenue are not counted; the cost to serve has an input set to 0 until measured | 3 sources of value left out | Proposal §12; Model, Assumptions S18 |
 | The inputs rest on assumptions, and the BRD says so: the target base is "an assumption about reach, not a measured segment", and the research found no public count of merchants using VPBank's acceptance services; no Vietnamese leakage figure exists; an hour is valued at the minimum wage, a floor | 20,000 merchants in the base case; VND 25,500 an hour | BRD §7.3; BRD §1.8, M24 |
-| The ask: a pilot with VPBank that measures, for the merchant, hours a week reconciling, days from overdue to flagged and claimed money recovered; for the customer, refunds proposed within 7 days; for the bank, collections moved to VPBank QR and the extra balance per merchant | baseline about 6 hours a week, base 70% saved; base 20% moved; base VND 15M | BRD submission edition §7.2 |
+| What the pilot measures, one metric each: hours a week reconciling; days from overdue to flagged; claimed money recovered; refunds proposed within 7 days; collections moved to VPBank QR | base 70% of the hours saved; base 20% moved | BRD submission edition §7.2 |
 | After the pilot, from the requirements not built in this round | BR-43 the bank's portfolio view; BR-44 live connections; BR-45 lending on verified revenue | BRD submission edition §4 |
 | The team, by name and role | 5 people | README, Team |
 

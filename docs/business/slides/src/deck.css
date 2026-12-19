@@ -58,6 +58,7 @@ body {
   right: var(--left);
   top: 44px;
   height: 128px;
+  isolation: isolate;
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: 56px;
@@ -72,8 +73,16 @@ h1 {
   letter-spacing: -0.025em;
   text-transform: uppercase;
   color: var(--ink);
-  text-shadow: 0 0 36px rgba(92, 214, 152, 0.28);
   white-space: nowrap;
+  position: relative;
+}
+/* A glow behind the heading, drawn as a shape so the PDF keeps one copy of the heading's text. */
+h1::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(farthest-side, rgba(92, 214, 152, 0.22), rgba(92, 214, 152, 0));
 }
 
 .claim {
@@ -202,6 +211,11 @@ strong, b { font-weight: 650; color: var(--ink); }
   clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
 }
 
+/* A banner that ends the slide on a risk: outlined, not filled. */
+.banner.risk::before { display: none; }
+.banner.risk > div { clip-path: none; background: rgba(2, 30, 25, 0.85); color: var(--ink); border: 2.5px solid var(--green-bright); border-radius: 12px; padding: 14px 40px; }
+.banner.risk > div b { color: var(--green-bright); }
+
 /* Arrows that carry the reader from evidence to conclusion. */
 .arrow { display: flex; align-items: center; justify-content: center; color: var(--green-bright); }
 .arrow svg { display: block; }
@@ -216,7 +230,7 @@ tr:last-child td { border-bottom: 0; }
 .col-hl { position: relative; }
 .amber-t { color: var(--amber) !important; font-weight: 700; }
 .green-t { color: var(--green-bright) !important; }
-.neg { color: var(--amber) !important; font-weight: 700; }
+.neg { color: #f2c1b8 !important; }
 
 /* A highlight box drawn over a table column or row. */
 .hl-box { position: absolute; border: 2.5px solid var(--amber); border-radius: 8px; pointer-events: none; box-shadow: 0 0 16px rgba(240, 161, 46, 0.35); }
