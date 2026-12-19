@@ -31,7 +31,10 @@ describe('Part 3 A: the investigation, verdict first', () => {
     expect(textOf(verdict)).toContain('Độ tin cậy: Cao')
     const meta = within(verdict).getByText(/test-model-9/).closest('p')!
     expect(textOf(meta)).toContain('09/12/2026')
-    expect(textOf(meta), 'model and time share one line').not.toContain('Hoàn tất lúc:')
+    // model and finish time are text a reader can read, labelled, not tooltips
+    expect(textOf(meta)).toContain('Mô hình test-model-9')
+    expect(textOf(meta)).toContain('Hoàn tất lúc')
+    expect(meta.querySelector('[title]')).toBeNull()
     expect(at('Cùng kết luận với bộ quy tắc')).toBeLessThan(at('Giả thuyết'))
     expect(at('Độ tin cậy')).toBeLessThan(at('Giả thuyết'))
   })
@@ -44,8 +47,13 @@ describe('Part 3 A: the investigation, verdict first', () => {
     expect(page(), 'a rejected hypothesis is not shown at first').not.toContain('Giả thuyết thử nghiệm hai.')
     const toggle = within(panel()).getByRole('button', { name: 'Xem 1 giả thuyết bị bác bỏ' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    // what the button controls is on the page, hidden while closed
+    const controlled = document.getElementById(toggle.getAttribute('aria-controls')!)
+    expect(controlled).not.toBeNull()
+    expect(controlled).toHaveAttribute('hidden')
     await app.user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(controlled).not.toHaveAttribute('hidden')
     const rejected = within(panel()).getByRole('article', { name: /Giả thuyết thử nghiệm hai\./ })
     expect(textOf(rejected)).toContain('Bị bác bỏ')
     expect(at('Giả thuyết thử nghiệm một.'), 'the supported one comes first').toBeLessThan(at('Giả thuyết thử nghiệm hai.'))
@@ -83,7 +91,9 @@ describe('Part 3 A: the investigation, verdict first', () => {
 
   it('the checks: the summary line leads, a warning or a not-applicable check comes before the passed ones, each with its name and result', async () => {
     await openCase(N.loss, 'investigation')
-    await pageHas('Đạt 1 trên 3 kiểm tra')
+    await pageHas('Đạt 1/2 kiểm tra áp dụng · 1 không áp dụng')
+    // a check that did not pass is named outright
+    await pageHas('Không đạt: Mọi dẫn chiếu đều có trong hồ sơ của lần điều tra này')
     const list = within(panel()).getByRole('list', { name: 'Kiểm tra của bộ quy tắc' })
     const items = within(list).getAllByRole('listitem').map((li) => textOf(li))
     expect(items).toHaveLength(3)
@@ -99,7 +109,7 @@ describe('Part 3 A: the investigation, verdict first', () => {
     const inv = world.investigations[investigationIdOf(N.loss)]!
     inv.checkReport = Array.from({ length: 11 }, (_, i) => ({ rule: `C${i + 1}`, passed: true, message: null, outcome: 'PASSED' as const }))
     const app = await openCase(N.loss, 'investigation', { world })
-    await pageHas('Đạt 11 trên 11 kiểm tra')
+    await pageHas('Đạt 11/11 kiểm tra áp dụng')
     expect(within(panel()).queryByRole('list', { name: 'Kiểm tra của bộ quy tắc' })).toBeNull()
     const toggle = within(panel()).getByRole('button', { name: 'Xem từng kiểm tra' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -117,13 +127,13 @@ describe('Part 3 A: the investigation, verdict first', () => {
       { rule: 'C3', passed: true, message: null, outcome: 'NOT_APPLICABLE' },
     ]
     await openCase(N.loss, 'investigation', { world })
-    await pageHas('Đạt 2 trên 3 kiểm tra · 1 không áp dụng')
+    await pageHas('Đạt 2/2 kiểm tra áp dụng · 1 không áp dụng')
     expect(within(panel()).queryByRole('list', { name: 'Kiểm tra của bộ quy tắc' })).toBeNull()
   })
 
   it('in English the same structure reads in English', async () => {
     await openCase(N.loss, 'investigation', { language: 'en' })
-    await pageHas('1 of 3 checks passed')
+    await pageHas('1 of 2 applicable checks passed · 1 not applicable')
     expect(within(panel()).getByRole('button', { name: 'Show 1 rejected hypothesis' })).toBeInTheDocument()
     expect(within(panel()).getByRole('heading', { name: 'Evidence for' })).toBeInTheDocument()
     expect(textOf(panel())).toContain('Confidence: High')

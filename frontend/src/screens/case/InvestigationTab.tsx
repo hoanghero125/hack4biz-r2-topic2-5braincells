@@ -26,6 +26,10 @@ function Checks({ inv }: { inv: Investigation }) {
     .sort((a, b) => OUTCOME_ORDER[a.result] - OUTCOME_ORDER[b.result])
   const passed = checks.filter((check) => check.result === 'PASSED').length
   const notApplicable = checks.filter((check) => check.result === 'NOT_APPLICABLE').length
+  // The total is the checks that apply here: one that did not apply is neither passed nor failed.
+  const applicable = checks.length - notApplicable
+  const nameOf = (rule: string) => (Object.hasOwn(c.checkNames, rule) ? c.checkNames[rule] : rule)
+  const failed = checks.filter((check) => check.result === 'FIRED').map((check) => nameOf(check.rule))
   // Only a check that raised a warning, or did not run, opens the list by itself; passed and not-applicable ones wait behind the button.
   const needsLook = checks.some((check) => check.result === 'FIRED' || check.result === 'NOT_RUN')
   const open = needsLook || shown
@@ -33,9 +37,11 @@ function Checks({ inv }: { inv: Investigation }) {
     <section>
       <SectionTitle>{c.checksTitle}</SectionTitle>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="m-0 text-[13px] font-medium">{interpolate(c.checksSummary, { passed, total: checks.length })}
+        <p className="m-0 text-[13px] font-medium">
+          {interpolate(c.checksSummary, { passed, applicable })}
           {notApplicable > 0 && <span className="text-muted"> · {interpolate(c.checksNotApplicable, { n: notApplicable })}</span>}
         </p>
+        {failed.length > 0 && <p className="m-0 text-[13px] font-semibold text-owed-text">{interpolate(c.checksFailed, { names: failed.join(', ') })}</p>}
         {!needsLook && (
           <button
             type="button"
@@ -48,8 +54,7 @@ function Checks({ inv }: { inv: Investigation }) {
           </button>
         )}
       </div>
-      {open && (
-        <ul id={listId} aria-label={c.checksTitle} className="m-0 mt-1 list-none p-0">
+      <ul id={listId} hidden={!open} aria-label={c.checksTitle} className="m-0 mt-1 list-none p-0">
           {checks.map((check) => (
             <li key={check.rule} className="flex items-start justify-between gap-3 border-t border-rule py-1.5 text-[13px]">
               <span className="min-w-0">
@@ -59,8 +64,7 @@ function Checks({ inv }: { inv: Investigation }) {
               <Badge tone={OUTCOME_TONE[check.result]}>{c.outcomes[check.result]}</Badge>
             </li>
           ))}
-        </ul>
-      )}
+      </ul>
     </section>
   )
 }
@@ -106,9 +110,9 @@ export function InvestigationTab({ data }: { data: CaseData }) {
           </p>
         )}
         <p className="mb-0 mt-2.5 text-xs text-muted">
-          <span title={c.model}>{inv.modelServed ?? t.common.emptyValue}</span>
+          {c.model} {inv.modelServed ?? t.common.emptyValue}
           {' · '}
-          <span title={c.completedAt}>{inv.completedAt ? formatDateTime(inv.completedAt) : t.common.emptyValue}</span>
+          {c.completedAt} {inv.completedAt ? formatDateTime(inv.completedAt) : t.common.emptyValue}
         </p>
       </section>
 
