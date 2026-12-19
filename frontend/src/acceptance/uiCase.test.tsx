@@ -1144,12 +1144,12 @@ describe('UI AC-25 waiting order', () => {
     expect(page()).toContain('12/12/2026')
   })
 
-  it('UI AC-25 the waiting state has one name on the case screen: the "Đang trên đường về" chip is not repeated', async () => {
+  it('UI AC-25 the waiting state has one name on the case screen: the "Tiền đang về" chip is not repeated', async () => {
     await openCase(N.watching)
     await pageHas('Không có việc cần làm.')
     // the sidebar link, the kind chip and the kind fact may name the kind; the state must not be a second name for it
     expect(page(), 'no second name for the waiting state').not.toContain('Đang chờ tiền về')
-    const chips = within(main()).queryAllByText(/^Đang trên đường về$/)
+    const chips = within(main()).queryAllByText(/^Tiền đang về$/)
     const stateChips = chips.filter((el) => el.className.includes('rounded-full'))
     expect(stateChips.length, 'one chip for the waiting order in the header').toBeLessThanOrEqual(1)
   })

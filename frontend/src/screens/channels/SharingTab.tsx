@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../api/client'
 import type { Consent, ConsentPurpose, ErrorCode } from '../../api/types'
 import { Button } from '../../components/Button'
+import { Badge } from '../../components/Badge'
 import { Dialog } from '../../components/Dialog'
-import { TableScroll, Td, Th } from '../../components/Table'
 import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
@@ -77,64 +77,61 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-[13px] text-muted">{s.intro}</p>
-      <TableScroll plain label={s.tableLabel}>
-        <table className="w-full min-w-[640px] border-collapse text-sm">
-          <thead>
-            <tr>
-              <Th>{s.columns.purpose}</Th>
-              <Th>{s.columns.shared}</Th>
-              <Th>{s.columns.status}</Th>
-              <Th>{s.columns.setBy}</Th>
-              <Th>{s.columns.date}</Th>
-              {mayDecide && <Th align="right">{s.columns.action}</Th>}
-            </tr>
-          </thead>
-          <tbody>
-            {consents.map((consent) => {
-              const purpose = pick(s.purposes, consent.purpose, null)
-              const name = purpose?.name ?? consent.purpose
-              return (
-                <tr key={consent.purpose}>
-                  <Td className="whitespace-nowrap font-semibold">{name}</Td>
-                  <Td className="max-w-[28rem] py-2 text-[13px] leading-[18px]">{purpose?.shared ?? t.common.emptyValue}</Td>
-                  <Td className="whitespace-nowrap">{pick(s.status, consent.status, consent.status)}</Td>
-                  {/* Who set it, as the API gives it; the signed-in person by their name. */}
-                  <Td className="whitespace-nowrap text-[13px]">
-                    {consent.userId === null ? t.common.emptyValue : consent.userId === user?.userId ? user.displayName : consent.userId}
-                  </Td>
-                  <Td className="tnum whitespace-nowrap">{formatDateTime(consent.recordedAt)}</Td>
-                  {mayDecide && (
-                    <Td num className="whitespace-nowrap">
-                      {consent.status === 'GRANTED' ? (
-                        <Button
-                          variant="outline"
-                          disabled={!writes || busy}
-                          aria-label={interpolate(s.withdrawFor, { purpose: name })}
-                          onClick={(e) => {
-                            opener.current = e.currentTarget
-                            void decide(consent.purpose, 'WITHDRAW')
-                          }}
-                        >
-                          {s.withdraw}
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="outline"
-                          disabled={!writes || busy}
-                          aria-label={interpolate(s.grantFor, { purpose: name })}
-                          onClick={() => ask(consent.purpose)}
-                        >
-                          {s.grant}
-                        </Button>
-                      )}
-                    </Td>
+      {/* Two purposes with a sentence each are a list of cards, not a grid: the status and the button stay in view at every width. */}
+      <ul aria-label={s.tableLabel} className="m-0 list-none p-0">
+        {consents.map((consent) => {
+          const purpose = pick(s.purposes, consent.purpose, null)
+          const name = purpose?.name ?? consent.purpose
+          const decided = consent.status !== 'NOT_ASKED' && consent.recordedAt !== null
+          return (
+            <li key={consent.purpose} className="flex flex-col gap-1.5 border-b border-rule py-3 first:pt-1 last:border-b-0">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="text-sm font-semibold">{name}</span>
+                <Badge tone={consent.status === 'GRANTED' ? 'ok' : 'neutral'}>{pick(s.status, consent.status, consent.status)}</Badge>
+              </div>
+              <p className="m-0 max-w-[60ch] text-[13px] leading-[18px]">
+                <span className="text-muted">{s.columns.shared}: </span>
+                {purpose?.shared ?? t.common.emptyValue}
+              </p>
+              {/* Who set it, as the API gives it (the signed-in person by their name), shown once a decision exists. */}
+              {decided && (
+                <p className="m-0 text-xs text-muted">
+                  <span>{s.columns.setBy}: </span>
+                  {consent.userId === null ? t.common.emptyValue : consent.userId === user?.userId ? user.displayName : consent.userId}
+                  {' · '}
+                  <span className="tnum">{formatDateTime(consent.recordedAt!)}</span>
+                </p>
+              )}
+              {mayDecide && (
+                <div className="flex justify-end">
+                  {consent.status === 'GRANTED' ? (
+                    <Button
+                      variant="outline"
+                      disabled={!writes || busy}
+                      aria-label={interpolate(s.withdrawFor, { purpose: name })}
+                      onClick={(e) => {
+                        opener.current = e.currentTarget
+                        void decide(consent.purpose, 'WITHDRAW')
+                      }}
+                    >
+                      {s.withdraw}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      disabled={!writes || busy}
+                      aria-label={interpolate(s.grantFor, { purpose: name })}
+                      onClick={() => ask(consent.purpose)}
+                    >
+                      {s.grant}
+                    </Button>
                   )}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </TableScroll>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
       {!mayDecide && <p className="m-0 text-[13px] text-muted">{s.ownerOnly}</p>}
       {mayDecide && !writes && <p className="m-0 text-[13px] text-muted">{s.sample}</p>}
       <p role="status" className="m-0 text-[13px] text-muted">

@@ -27,6 +27,9 @@ const t = dict.vi
 const LIST = new RegExp(`^/api/merchants/${M1}/orders$`)
 const DETAIL = (id: string) => `/api/merchants/${M1}/orders/${id}`
 const all = fixtureOrderDetails(M1)
+// The list opens with the largest exposure first (ties by order id, an order without an exposure last).
+const byExposure = (orders: typeof all) =>
+  [...orders].sort((a, b) => (a.exposureVnd === null ? 1 : b.exposureVnd === null ? -1 : b.exposureVnd - a.exposureVnd || a.orderId.localeCompare(b.orderId)))
 
 async function openOrders() {
   const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
@@ -40,7 +43,8 @@ describe('AC-4 orders table', () => {
     const { h, table } = await openOrders()
     expect(h.callsTo('GET', LIST).length).toBeGreaterThan(0)
     const c = t.orders.table.columns
-    for (const name of [c.orderId, c.channel, c.contractualNet, c.expectedPayoutDate, c.status, c.blankReason, c.labels]) {
+    // Channel and provider share one cell; a blank reason shows under the dash of its amount and a label on its figure.
+    for (const name of [c.orderId, c.channelProvider, c.contractualNet, c.expectedPayoutDate, c.status]) {
       expect(columnHeader(table, name)).toBeInTheDocument()
     }
   })
@@ -107,7 +111,7 @@ describe('AC-4 orders table', () => {
     const { h } = await openOrders()
     await setFilter(h, t.orders.filters.channel, 'MOBILE_APP')
     await waitFor(() => expect(lastList(h)!.params.get('channel')).toBe('MOBILE_APP'))
-    const want = all.filter((o) => o.channel === 'MOBILE_APP').map((o) => o.orderId).slice(0, 25)
+    const want = byExposure(all.filter((o) => o.channel === 'MOBILE_APP')).map((o) => o.orderId).slice(0, 25)
     await waitFor(() => expect(idsOf(bodyRows(screen.getByRole('table')))).toEqual(want))
   })
 
@@ -115,7 +119,7 @@ describe('AC-4 orders table', () => {
     const { h } = await openOrders()
     await setFilter(h, t.orders.filters.provider, 'WALLET_TWO')
     await waitFor(() => expect(lastList(h)!.params.get('provider')).toBe('WALLET_TWO'))
-    const want = all.filter((o) => o.provider === 'WALLET_TWO').map((o) => o.orderId).slice(0, 25)
+    const want = byExposure(all.filter((o) => o.provider === 'WALLET_TWO')).map((o) => o.orderId).slice(0, 25)
     await waitFor(() => expect(idsOf(bodyRows(screen.getByRole('table')))).toEqual(want))
   })
 
@@ -127,7 +131,7 @@ describe('AC-4 orders table', () => {
       await setFilter(h, t.orders.filters.exceptionsOnly, true)
     }
     await waitFor(() => expect(lastList(h)!.params.get('isException')).toBe('true'))
-    const want = all.filter((o) => o.isException).map((o) => o.orderId)
+    const want = byExposure(all.filter((o) => o.isException)).map((o) => o.orderId)
     expect(want).toHaveLength(11)
     await waitFor(() => expect(idsOf(bodyRows(screen.getByRole('table')))).toEqual(want))
   })

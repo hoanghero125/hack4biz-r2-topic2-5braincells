@@ -1,3 +1,4 @@
+import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { formatTimestampDate } from '../../format'
@@ -11,7 +12,7 @@ export function EvidenceTab({ data }: { data: CaseData }) {
   const c = t.caseFile.evidence
   const dash = t.common.emptyValue
   const records = data.order.evidence
-  if (records.length === 0) return <p className="m-0 text-muted">{c.empty}</p>
+  if (records.length === 0) return <EmptyState message={c.empty} />
   return (
     <TableScroll label={c.tableLabel} plain>
       <table className="w-full border-collapse text-[13px]">

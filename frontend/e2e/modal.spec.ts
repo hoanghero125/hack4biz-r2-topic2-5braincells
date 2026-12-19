@@ -37,7 +37,7 @@ for (const lang of LANGS) {
   test.describe(`AC-9 phone width ${lang} order panel`, () => {
     const id = FIXTURE_IDS.largeAmountLongCodesOrderId
     const openerOf = (page: Page, l: Lang) =>
-      page.getByRole('row').filter({ hasText: id }).getByRole('button', { name: fill(dict[l].orders.table.openDetail, { orderId: id }) })
+      page.getByRole('listitem').filter({ hasText: id }).getByRole('button', { name: fill(dict[l].orders.table.openDetail, { orderId: id }) })
 
     test('AC-9 the open panel is a modal dialog, or the content behind it is inert', async ({ page }) => {
       await openSurface(page, 'orderPanel', lang)

@@ -167,7 +167,7 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
 
   // on the way, in order of the expected date
-  await goTo(page, 'Đang trên đường về')
+  await goTo(page, 'Tiền đang về')
   const table = page.getByRole('main').getByRole('table')
   await expect(table).toBeVisible()
   await expect(page.getByText('Tiền của các đơn này còn trong hạn theo hợp đồng: chưa phải thất thoát, không cần đòi.')).toBeVisible()

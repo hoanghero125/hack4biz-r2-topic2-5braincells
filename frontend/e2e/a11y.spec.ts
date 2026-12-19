@@ -56,12 +56,17 @@ for (const size of SIZES) {
           test('AC-9 the table has column headers', async ({ page }) => {
             await openSurface(page, surface, lang)
             const c = dict[lang].orders.table.columns
+            // Below 560 px the orders are a list of cards, each with its own labelled lines, and there is no header row.
+            if (page.viewportSize()!.width < 560) {
+              await expect(page.getByRole('list', { name: dict[lang].orders.table.caption }).getByRole('listitem').first()).toBeVisible()
+              return
+            }
             const headers = page.getByRole('columnheader')
             await expect(headers.first()).toBeVisible()
-            // With the panel open on a wide screen the table drops channel, provider, blank reason and labels.
+            // With the panel open on a wide screen the table drops its channel and provider cell and its order date column.
             const open = surface === 'orderPanel' && page.viewportSize()!.width >= 1280
-            expect(await headers.count()).toBeGreaterThanOrEqual(open ? 6 : 7)
-            const names = open ? [c.orderId, c.contractualNet, c.expectedPayoutDate, c.status] : [c.orderId, c.channel, c.contractualNet, c.expectedPayoutDate, c.status, c.blankReason, c.labels]
+            expect(await headers.count()).toBeGreaterThanOrEqual(open ? 5 : 7)
+            const names = open ? [c.orderId, c.contractualNet, c.expectedPayoutDate, c.status] : [c.orderId, c.channelProvider, c.contractualNet, c.expectedPayoutDate, c.status]
             for (const name of names) {
               await expect(headers.filter({ hasText: name }).first()).toBeVisible()
             }

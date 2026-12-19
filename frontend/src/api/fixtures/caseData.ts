@@ -12,15 +12,19 @@ export function fixtureCaseOrder(merchantId: string, order: OrderDetail): OrderD
   const finding = fixtureFindings(merchantId).find((f) => f.orderId === order.orderId)
   if (!finding) return order
   const net = order.contractualNetVnd ?? 0
+  // The first two orders with a finding are one linked pair: one payment that could belong to either of them.
+  const [pairA, pairB] = fixtureFindings(merchantId).flatMap((f) => (f.orderId === null ? [] : [f.orderId]))
+  const partner = order.orderId === pairA ? pairB : order.orderId === pairB ? pairA : undefined
   return {
     ...order,
     findings: [finding],
+    relatedOrderIds: partner === undefined ? [] : [partner],
     moneyPosition: {
       entitlementVnd: net,
       basis: 'CONTRACTUAL_NET',
       moneyReceivedVnd: net - finding.exposureVnd,
       exposureVnd: finding.exposureVnd,
-      labels: order.labels,
+      labels: partner === undefined ? order.labels : [...new Set([...order.labels, 'CONFLICTING_EVIDENCE' as const])],
     },
     evidence: [
       { kind: 'ORDER', recordId: order.orderId, occurredAt: order.orderTime, amountVnd: null },

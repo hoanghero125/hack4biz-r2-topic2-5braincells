@@ -54,7 +54,7 @@ describe('status chips: one colour for one meaning', () => {
 
   it('money on its way is neutral', async () => {
     await openCase(N.watching)
-    expect(await toneOf('Đang trên đường về')).toBe('neutral')
+    expect(await toneOf('Tiền đang về')).toBe('neutral')
   })
 
   it('an approved proposal is green', async () => {

@@ -519,7 +519,7 @@ describe('UI AC-12 orders by state', () => {
     expect(item).toContain(money(5_000_501))
   })
 
-  it('UI AC-12 the legend shows the count and the amount of "Đang trên đường về"', async () => {
+  it('UI AC-12 the legend shows the count and the amount of "Tiền đang về"', async () => {
     await openOverview()
     const item = textOf(legendItem(await ringBlock(), VI.onTheWay))
     expect(item).toMatch(/(^|\D)7(\D|$)/)
@@ -715,7 +715,7 @@ describe('UI AC-14 payout calendar', () => {
       makeOrder(n, { differenceType: 'DELAY', expectedPayoutDate: null, graceEnds: null, contractualNetVnd: 77_700, insideWindow: true, isException: false, exposureVnd: 0 })
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld({ delay: undated.map(d) }) })
     await settled()
-    const note = `${count} đơn đang trên đường về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.`
+    const note = `${count} đơn có tiền đang về chưa có ngày nhận tiền dự kiến nên không hiện theo ngày.`
     const block = await waitFor(() => blockOf(VI.calendar, (el) => textOf(el).includes(note)))
     expect(textOf(block)).toContain(note)
     expect(textOf(block)).not.toContain(VI.emptyCalendar)
