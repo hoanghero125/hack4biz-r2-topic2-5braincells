@@ -95,11 +95,8 @@ export function SideNav({
         }`}
       >
         <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-4 pb-4 pt-5">
-          <div className="flex items-center justify-between gap-2 pb-5 pl-2">
-            <span className="flex items-center gap-2.5 text-lg font-semibold tracking-wide">
-              <BrandMark />
-              {t.common.appName}
-            </span>
+          <div className="flex items-center justify-between gap-2 pb-3">
+            <BrandMark />
             <button
               type="button"
               ref={closeButton}
@@ -121,7 +118,12 @@ export function SideNav({
                     className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
                   >
                     {t.shell.nav[entry.key]}
-                    {count(entry.key) !== null && <span className="text-xs font-semibold text-muted">{count(entry.key)}</span>}
+                    {count(entry.key) !== null && (
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+                        <span data-count-dot aria-hidden="true" className="size-2 rounded-full bg-amber" />
+                        {count(entry.key)}
+                      </span>
+                    )}
                   </NavLink>
                 ) : (
                   <span className={`${rowBase} ${rowIdle}`}>{t.shell.nav[entry.key]}</span>

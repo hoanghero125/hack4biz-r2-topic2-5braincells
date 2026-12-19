@@ -3,6 +3,7 @@ import { matchPath, Navigate, Outlet, Route, Routes, useLocation, useNavigate } 
 import { ApiError, type ApiClient } from './api/client'
 import { guardSession } from './api/guard'
 import type { DemoUser, ErrorCode, Merchant, Meta } from './api/types'
+import { BrandMark } from './components/BrandMark'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useT } from './i18n'
 import { LanguageSwitch } from './layout/LanguageSwitch'
@@ -121,7 +122,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
     return (
       <div className="flex h-dvh flex-col">
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-rule bg-sheet px-4 py-1.5">
-          <span className="text-lg font-semibold tracking-wide">{t.common.appName}</span>
+          <BrandMark />
           <LanguageSwitch />
         </header>
         <p role="status" className="p-6 text-muted">
