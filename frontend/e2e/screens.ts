@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { dict, followNavEntry, openSurface, signInMerchant, switchLanguage, type Lang } from './helpers'
 
-export const SCREENS = ['signIn', 'overview', 'orders', 'orderPanel', 'case', 'work', 'watching', 'proposals', 'channels', 'bank', 'signOut', 'settings'] as const
+export const SCREENS = ['signIn', 'overview', 'orders', 'orderPanel', 'case', 'work', 'watching', 'proposals', 'channels', 'bank', 'signOut', 'settings', 'settingsOrders'] as const
 export type Screen = (typeof SCREENS)[number]
 
 /** Stores the settings before the first page loads, as a returning visitor would have them. */
@@ -48,10 +48,17 @@ export async function openScreen(page: Page, screen: Screen, lang: Lang) {
   if (screen === 'overview') {
     await expect(page.getByRole('heading', { level: 1, name: t.overview.title })).toBeVisible()
     await expect(page.getByRole('main').getByText(/\d ₫/).first()).toBeVisible()
-  } else if (screen === 'settings') {
+  } else if (screen === 'settings' || screen === 'settingsOrders') {
+    // The dialog opens over the Overview, or over Orders; the screen behind stays where it is.
+    if (screen === 'settingsOrders') {
+      const pickOrders = lang === 'vi' ? /^Đơn hàng/ : /^Orders/
+      await openSideBarIfClosed(page, lang)
+      await page.getByRole('navigation', { name: t.shell.navigationLabel }).getByRole('link', { name: pickOrders }).click()
+      await expect(page.getByRole('table')).toBeVisible()
+    }
     await openSideBarIfClosed(page, lang)
-    await page.getByRole('navigation', { name: t.shell.navigationLabel }).getByRole('link', { name: t.settings.open }).click()
-    await expect(page.getByRole('heading', { level: 1, name: t.settings.title })).toBeVisible()
+    await page.getByRole('button', { name: t.settings.open }).click()
+    await expect(page.getByRole('dialog', { name: t.settings.title })).toBeVisible()
   } else if (screen === 'signOut') {
     await openSideBarIfClosed(page, lang)
     await page.getByRole('button', { name: t.shell.topBar.signOut }).click()

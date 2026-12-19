@@ -42,15 +42,20 @@ test.describe('UI AC-1 font', () => {
   })
 })
 
-// ---- UI AC-3 language switch at every width ---------------------------------------------------------
+// ---- UI AC-3 the way to the language (the gear for Settings) at every width ---------------------------------------------------------
 
 for (const width of [360, 390, 1024, 1440]) {
   test.describe(`UI AC-3 ${width}`, () => {
     test.use({ viewport: { width, height: 800 } })
     for (const screen of SCREENS) {
-      test(`UI AC-3 the language switch is visible, inside the screen, on ${screen}`, async ({ page }) => {
+      // Changed: the header has no language switch any more; the language is chosen in Settings, opened by the gear.
+      test(`UI AC-3 the gear for Settings is visible, inside the screen, on ${screen}, and the header has no language switch`, async ({ page }) => {
         await open(page, screen, 'vi')
-        const control = page.getByRole('button', { name: dict.vi.common.language.switchToEn }).first()
+        await expect(page.getByRole('button', { name: dict.vi.common.language.switchToEn })).toHaveCount(0)
+        // Under 1024 px the side bar sits behind the menu button.
+        const opener = page.getByRole('button', { name: dict.vi.shell.openMenu })
+        if (await opener.isVisible()) await opener.click()
+        const control = page.getByRole('button', { name: dict.vi.settings.open })
         await expect(control).toBeVisible()
         const box = (await control.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)

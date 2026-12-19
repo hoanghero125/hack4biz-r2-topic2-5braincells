@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
-import { LANGS, dict, spill } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { LANGS, dict } from './helpers'
 import { SCREENS, openScreen, storeAppearance, type Screen } from './screens'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -15,22 +15,91 @@ async function sidewaysOverflow(page: import('@playwright/test').Page) {
   })
 }
 
-test.describe('the Settings page', () => {
-  for (const width of [390, 1024, 1280, 1440]) {
+/** What the dialog holds back: it must sit inside the window, show its title and close button, and keep its content inside its own box. */
+async function dialogFits(page: Page) {
+  const dialog = page.locator('dialog[open]')
+  const box = (await dialog.boundingBox())!
+  const view = page.viewportSize()!
+  expect(box.x, 'left edge').toBeGreaterThanOrEqual(-0.5)
+  expect(box.y, 'top edge').toBeGreaterThanOrEqual(-0.5)
+  expect(box.x + box.width, 'right edge').toBeLessThanOrEqual(view.width + 0.5)
+  expect(box.y + box.height, 'bottom edge').toBeLessThanOrEqual(view.height + 0.5)
+  await expect(dialog.getByRole('heading', { name: /./ }).first()).toBeInViewport()
+  await expect(dialog.getByRole('button', { name: /^(Đóng cài đặt|Close settings)$/ })).toBeInViewport()
+  return dialog.evaluate((el) => {
+    const panel = el.querySelector<HTMLElement>('[role="tabpanel"]')!
+    const right = panel.getBoundingClientRect().right
+    const out: string[] = []
+    if (panel.scrollWidth > panel.clientWidth + 1) out.push('the panel scrolls sideways')
+    for (const child of panel.querySelectorAll('*')) {
+      const r = child.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      if (child.closest('.sr-only')) continue
+      if (r.right > right + 1) out.push(`${(child.textContent ?? '').trim().slice(0, 30)} ends ${Math.round(r.right)} > ${Math.round(right)}`)
+    }
+    return out
+  })
+}
+
+test.describe('the Settings dialog', () => {
+  for (const [width, height] of [[390, 844], [1024, 768], [1280, 720], [1440, 900]] as const) {
     for (const lang of LANGS) {
-      test(`at ${width} in ${lang}: heading, three groups, no sideways scroll`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 })
-        await openScreen(page, 'settings', lang)
-        const t = dict[lang].settings
-        for (const name of [t.theme.label, t.textSize.label, t.language.label]) {
-          await expect(page.getByRole('radiogroup', { name })).toBeVisible()
+      for (const theme of ['light', 'dark'] as const) {
+        for (const size of ['default', 'xlarge'] as const) {
+          test(`at ${width}x${height}, ${theme}, ${size}, ${lang}: opens over the screen, fits, nothing clipped`, async ({ page }) => {
+            await page.setViewportSize({ width, height })
+            await storeAppearance(page, theme, size)
+            await openScreen(page, 'settings', lang)
+            const t = dict[lang].settings
+            const dialog = page.locator('dialog[open]')
+            expect(page.url()).toMatch(/\/overview$/)
+            expect(await dialogFits(page)).toEqual([])
+            await expect(dialog.getByRole('radiogroup', { name: t.theme.label })).toBeVisible()
+            await dialog.getByRole('tab', { name: t.sections.language }).click()
+            await expect(dialog.getByRole('radiogroup', { name: t.language.label })).toBeVisible()
+            await dialog.getByRole('tab', { name: t.sections.appearance }).click()
+            // The last thing of the section is reached by scrolling inside the dialog, not by the page.
+            await dialog.getByRole('button', { name: t.reset.button }).scrollIntoViewIfNeeded()
+            await expect(dialog.getByRole('button', { name: t.reset.button })).toBeInViewport()
+            expect(await dialogFits(page)).toEqual([])
+            expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0)
+          })
         }
-        expect(await spill(page.locator('body'))).toEqual([])
-      })
+      }
     }
   }
 
-  test('colour mode and text size apply at once and stay after a reload', async ({ page }) => {
+  test('the screen behind stays where it is: same address, same heading, nothing reloaded', async ({ page }) => {
+    await openScreen(page, 'overview', 'vi')
+    const before = page.url()
+    await page.evaluate(() => ((window as unknown as { __kept: boolean }).__kept = true))
+    await page.getByRole('button', { name: dict.vi.settings.open }).click()
+    await expect(page.locator('dialog[open]')).toBeVisible()
+    expect(page.url()).toBe(before)
+    expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(true)
+    await expect(page.getByRole('heading', { level: 1, name: dict.vi.overview.title })).toBeAttached()
+  })
+
+  test('Escape, the close button and a click on the backdrop close it and the focus goes back to the gear', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openScreen(page, 'overview', 'vi')
+    const gear = page.getByRole('button', { name: dict.vi.settings.open })
+    const dialog = page.locator('dialog[open]')
+    await gear.click()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(gear).toBeFocused()
+    await gear.click()
+    await dialog.getByRole('button', { name: dict.vi.settings.close }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(gear).toBeFocused()
+    await gear.click()
+    await page.mouse.click(10, 10)
+    await expect(dialog).toHaveCount(0)
+    await expect(gear).toBeFocused()
+  })
+
+  test('colour mode and text size apply at once behind the dialog and stay after a reload', async ({ page }) => {
     await openScreen(page, 'settings', 'vi')
     const t = dict.vi.settings
     await page.getByRole('radio', { name: t.theme.options.dark }).check({ force: true })
@@ -48,11 +117,21 @@ test.describe('the Settings page', () => {
 
   test('System follows the device while the page is open', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
-    await openScreen(page, 'settings', 'vi')
+    await openScreen(page, 'overview', 'vi')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await page.emulateMedia({ colorScheme: 'dark' })
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]')!.getAttribute('content'))).not.toBe('#024a3f')
+  })
+
+  test('the language is chosen here, and the dialog and the screen change together', async ({ page }) => {
+    await openScreen(page, 'settings', 'vi')
+    const dialog = page.locator('dialog[open]')
+    await dialog.getByRole('tab', { name: dict.vi.settings.sections.language }).click()
+    await dialog.getByRole('radio', { name: 'English' }).check({ force: true })
+    await expect(page.getByRole('dialog', { name: dict.en.settings.title })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: dict.en.overview.title })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
 })
 
