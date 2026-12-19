@@ -156,7 +156,7 @@ function rate(numerator: number, denominator: number): Rate {
   return { numerator, denominator, sampleOrders: denominator, bps: null, lowVolume: false }
 }
 
-function measureRow(key: string, orders: OrderDetail[]): MeasureRow {
+function measureRow(key: string, orders: OrderDetail[], lowVolume = false): MeasureRow {
   const inTransit = orders.filter((o) => o.isException === false && o.insideWindow === true)
   const owing = orders.filter((o) => o.isException === true)
   const due = orders.length - inTransit.length
@@ -193,17 +193,22 @@ function measureRow(key: string, orders: OrderDetail[]): MeasureRow {
     ageing: [],
     oldestOwedDays: null,
     oldestHeldDays: null,
-    lowVolume: false,
+    lowVolume,
   }
 }
 
 export function fixtureMeasures(merchantId: string, groupBy: 'CHANNEL' | 'PROVIDER'): MeasureSheet {
   const orders = fixtureOrderDetails(merchantId)
   const keys = [...new Set(orders.map((o) => (groupBy === 'CHANNEL' ? o.channel : o.provider)).filter((k): k is string => k !== null))]
+  const fewest = Math.min(...keys.map((k) => orders.filter((o) => (groupBy === 'CHANNEL' ? o.channel : o.provider) === k).length))
   return {
     merchantId,
     groupBy,
-    rows: keys.map((k) => measureRow(k, orders.filter((o) => (groupBy === 'CHANNEL' ? o.channel : o.provider) === k))),
+    // The group with the fewest orders is the one with too little data to judge.
+    rows: keys.map((k) => {
+      const own = orders.filter((o) => (groupBy === 'CHANNEL' ? o.channel : o.provider) === k)
+      return measureRow(k, own, own.length === fewest)
+    }),
     total: measureRow('TOTAL', orders),
     credits: { salesCreditsVnd: 0, refundBatchesVnd: 0, chargebacksVnd: 0, bankInterestVnd: 0, ownerTopupsVnd: 0, otherCreditsVnd: 0 },
   }

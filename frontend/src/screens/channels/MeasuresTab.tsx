@@ -138,7 +138,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 row={row}
                 sticky={sticky}
                 first={
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold">
                       <Code value={row.key} />
                     </span>

@@ -14,11 +14,13 @@ for (const width of WIDTHS) {
     test.describe(`Measures at ${width} ${lang}`, () => {
       test.use({ viewport: { width, height: 800 } })
 
-      test('owed and held money sit right after the name, whole, with the table scroll showing', async ({ page }) => {
+      for (const group of ['CHANNEL', 'PROVIDER'] as const) test(`${group}: owed and held money sit right after the name, whole, with the table scroll showing`, async ({ page }) => {
         await signInMerchant(page)
         await followNavEntry(page, /^Phân tích kênh/)
         if (lang === 'en') await switchLanguage(page, 'en')
+        if (group === 'PROVIDER') await page.getByRole('button', { name: dict[lang].channels.measures.group.PROVIDER, exact: true }).click()
         const table = page.getByRole('table').first()
+        await expect(table.getByRole('columnheader').first()).toHaveText(dict[lang].channels.measures.group[group])
         await expect(table.getByRole('row').nth(1)).toBeVisible()
         expect(await pageOverflow(page), 'the page does not scroll sideways').toBeLessThanOrEqual(0)
         const c = dict[lang].channels.measures.columns
