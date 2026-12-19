@@ -34,12 +34,11 @@ async function overviewReady() {
 }
 
 describe('UI AC-2 sidebar', () => {
-  it('UI AC-2 the sidebar shows the "R" mark and the word REVIA', async () => {
+  it('UI AC-2 the sidebar shows the REVIA logo, one image named REVIA', async () => {
     await open(OVERVIEW)
     await overviewReady()
     const nav = navigation()
-    expect(within(nav).getByText('REVIA')).toBeInTheDocument()
-    expect(within(nav).getAllByText('R', { exact: true }).length, 'a mark that reads R').toBeGreaterThan(0)
+    expect(within(nav).getByRole('img', { name: 'REVIA' })).toBeInTheDocument()
   })
 
   it('UI AC-2 the entries are Tổng quan and Đơn hàng, in this order, and the old six groups are gone', async () => {

@@ -1,17 +1,20 @@
+import { useBelowXl } from '../focus'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
 import { Code } from '../components/Code'
+import { EmptyState } from '../components/EmptyState'
 import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
 import { LabelChip, Money } from '../components/Money'
-import { Select, TextField } from '../components/Select'
+import { NativeSelect, Select, TextField } from '../components/Select'
 import { TableScroll, Td, Th } from '../components/Table'
 import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { useSession } from '../session'
+import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
 import { StatusBadge } from './orderParts'
 
@@ -58,7 +61,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const [providerText, setProviderText] = useState('')
   const [reload, setReload] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [selected, setSelected] = useState<string | null>(null)
+  // The open order belongs to the filtered list it was opened on: when a filter changes it closes (paging and sorting keep it).
+  const [picked, setPicked] = useState<{ orderId: string; list: string } | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const tableArea = useRef<HTMLDivElement>(null)
 
@@ -79,6 +83,10 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   }, [providerText])
 
   const key = `${JSON.stringify(query)}#${reload}`
+  const list = `${query.channel}|${query.provider}|${query.isException}`
+  // Dropped during render, so coming back to the same list later does not bring the panel back.
+  if (picked !== null && picked.list !== list) setPicked(null)
+  const selected = picked !== null && picked.list === list ? picked.orderId : null
   useEffect(() => {
     let cancelled = false
     client
@@ -105,6 +113,13 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const o = t.orders
   const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== ''
   const refreshing = loaded !== null && loaded.key !== key
+  const emptyList = loaded !== null && 'rows' in loaded && loaded.rows.length === 0
+  // With the panel open on a wide screen: columns take the width they need, and the low-value ones go.
+  // Beside the table only from `xl` up; below it the panel is a sheet over a table that keeps every column.
+  const belowXl = useBelowXl()
+  const beside = selected !== null && !belowXl
+  const fit = (width: string) => (beside ? 'px-1.5' : width)
+  const low = beside ? 'hidden' : ''
   const showError = loaded !== null && 'code' in loaded && !refreshing
 
   function sortBy(column: OrderSortBy) {
@@ -124,7 +139,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   }
 
   function close() {
-    setSelected(null)
+    setPicked(null)
     const el = opener.current
     // The row that opened the panel may have left the page; then focus goes to the table.
     if (el?.isConnected) el.focus()
@@ -159,18 +174,13 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             <option value="true">{o.filters.exceptionsOnly}</option>
             <option value="false">{o.filters.withoutExceptions}</option>
           </Select>
-          {filtersActive && <Button onClick={resetFilters}>{o.filters.reset}</Button>}
+          {filtersActive && !emptyList && <Button onClick={resetFilters}>{o.filters.reset}</Button>}
         </fieldset>
 
-        {loaded === null && (
-          <p role="status" className="text-muted">
-            {o.states.loading}
-          </p>
-        )}
-        {refreshing && loaded && 'code' in loaded && (
-          <p role="status" className="text-muted">
-            {o.states.loading}
-          </p>
+        {(loaded === null || (refreshing && 'code' in loaded)) && (
+          <div className="rounded-card border border-rule bg-sheet p-1">
+            <Loading shape="table" columns={6} rows={8} label={o.states.loading} />
+          </div>
         )}
         {showError && (
           <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control bg-danger-bg px-3 py-2 text-danger">
@@ -184,41 +194,40 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           </div>
         )}
 
-        {loaded && 'rows' in loaded && loaded.rows.length === 0 && (
-          <p className="rounded-card border border-rule bg-sheet px-4 py-6 text-center text-muted">
-            {filtersActive ? o.states.empty : o.states.emptyNoFilter}
-          </p>
+        {emptyList && (
+          <EmptyState
+            message={filtersActive ? o.states.empty : o.states.emptyNoFilter}
+            action={filtersActive ? <Button onClick={resetFilters}>{o.filters.reset}</Button> : undefined}
+          />
         )}
 
         {loaded && 'rows' in loaded && loaded.rows.length > 0 && (
           <>
-            <div className="flex min-h-96 min-w-0 flex-1 flex-col" aria-busy={refreshing}>
+            {/* The frame is as tall as its rows. With the panel open on a wide screen the table gives it room by dropping the columns of least value. */}
+            <div className={`flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
               <TableScroll label={o.table.caption} ref={tableArea}>
-                <table className={`w-max min-w-full border-collapse text-[13px] ${refreshing ? 'opacity-60' : ''}`}>
+                <table className={`border-collapse text-[13px] ${beside ? 'w-full min-w-0' : 'w-max min-w-full'} ${refreshing ? 'opacity-60' : ''}`}>
                   <caption className="sr-only">{o.table.caption}</caption>
                   <thead>
                     <tr>
-                      <Th className="w-32">{o.table.columns.orderId}</Th>
-                      <Th className="w-32" sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                      <Th className={fit('w-32')}>{o.table.columns.orderId}</Th>
+                      <Th className={fit('w-32')} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                         {o.table.columns.orderTime}
                       </Th>
-                      <Th className="w-40" align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                      <Th className={fit('w-40')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
                         {o.table.columns.contractualNet}
                       </Th>
-                      <Th className="w-32" sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
+                      <Th className={fit('w-32')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                         {o.table.columns.expectedPayoutDate}
                       </Th>
-                      <Th className="w-40" align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                      <Th className={fit('w-40')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                         {o.table.columns.exposure}
                       </Th>
-                      <Th className="min-w-[15rem]">{o.table.columns.status}</Th>
-                      <Th className="w-64">{o.table.columns.channel}</Th>
-                      <Th className="w-64">{o.table.columns.provider}</Th>
-                      <Th className="w-56">{o.table.columns.blankReason}</Th>
-                      <Th>{o.table.columns.labels}</Th>
-                      <Th align="right" className="right-0">
-                        {o.table.columns.actions}
-                      </Th>
+                      <Th className={beside ? '' : 'min-w-[15rem]'}>{o.table.columns.status}</Th>
+                      <Th className={`w-64 ${low}`}>{o.table.columns.channel}</Th>
+                      <Th className={`w-64 ${low}`}>{o.table.columns.provider}</Th>
+                      <Th className={`w-56 ${low}`}>{o.table.columns.blankReason}</Th>
+                      <Th className={low}>{o.table.columns.labels}</Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -228,15 +237,17 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         row={row}
                         merchantId={merchantId}
                         selected={row.orderId === selected}
+                        panelOpen={beside}
                         onOpen={(el) => {
                           opener.current = el
-                          setSelected(row.orderId)
+                          setPicked({ orderId: row.orderId, list })
                         }}
                       />
                     ))}
                   </tbody>
                 </table>
               </TableScroll>
+              {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
             </div>
 
             <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
@@ -270,25 +281,22 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                 <label htmlFor="orders-page-size" className="text-muted">
                   {o.paging.pageSize}
                 </label>
-                <select
+                <NativeSelect
                   id="orders-page-size"
                   value={query.pageSize}
                   onChange={(e) => setQuery((q) => ({ ...q, pageSize: Number(e.target.value), page: 1 }))}
-                  className="min-h-8 rounded-control border border-rule-strong bg-sheet px-2"
                 >
                   {PAGE_SIZES.map((n) => (
                     <option key={n} value={n}>
                       {n}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </span>
             </div>
           </>
         )}
       </div>
-
-      {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
     </div>
   )
 }
@@ -308,19 +316,33 @@ function OrderRow({
   row,
   merchantId,
   selected,
+  panelOpen,
   onOpen,
 }: {
   row: OrderSummary
   merchantId: string
   selected: boolean
+  /** Some row's panel is open: the cells of least value are dropped on a wide screen. */
+  panelOpen: boolean
   onOpen: (el: HTMLElement) => void
 }) {
   const { t } = useT()
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
+  const low = panelOpen ? 'hidden' : ''
+  const tight = panelOpen ? 'px-1.5' : ''
   return (
-    <tr className={selected ? 'bg-accent-soft' : 'hover:bg-tint'}>
+    <tr
+      tabIndex={-1}
+      aria-current={selected ? 'true' : undefined}
+      onClick={(e) => {
+        // The order id is a link to the case file, and the keyboard control opens the panel itself.
+        if ((e.target as HTMLElement).closest('a, button')) return
+        onOpen(e.currentTarget)
+      }}
+      className={`cursor-pointer focus-target ${selected ? 'bg-accent-soft' : 'hover:bg-tint'}`}
+    >
       <Td className={nowrap}>
         <Link
           to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(row.orderId)}`}
@@ -328,45 +350,44 @@ function OrderRow({
         >
           {row.orderId}
         </Link>
+        {/* Clicking the row opens the panel with the mouse; this control is the same step for the keyboard and for a screen reader. */}
+        <button
+          type="button"
+          aria-label={interpolate(t.orders.table.openDetail, { orderId: row.orderId })}
+          onClick={(e) => onOpen(e.currentTarget)}
+          className="sr-only focus:not-sr-only focus:ml-2 focus:rounded-control focus:border focus:border-accent focus:bg-sheet focus:px-2 focus:text-xs focus:text-accent"
+        >
+          {t.orders.table.detailShort}
+        </button>
       </Td>
-      <Td className={`tnum ${nowrap}`}>{formatTimestampDate(row.orderTime)}</Td>
+      <Td className={`tnum ${nowrap} ${tight}`}>{formatTimestampDate(row.orderTime)}</Td>
       {/* The label travels with the amount, so it is seen even when the Labels column is scrolled away. */}
-      <Td num className={`${nowrap} font-medium`}>
-        {row.contractualNetVnd === null ? <Dash reason={reason} /> : <Money vnd={row.contractualNetVnd} labels={labels} />}
+      <Td num className={`${nowrap} font-medium ${tight}`}>
+        {row.contractualNetVnd === null ? <Dash reason={reason} /> : <Money vnd={row.contractualNetVnd} labels={labels} wrap={panelOpen} />}
       </Td>
-      <Td className={`tnum ${nowrap}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
+      <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
       {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
-      <Td num className={nowrap}>
+      <Td num className={`${nowrap} ${tight}`}>
         {row.exposureVnd === null ? (
           <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />
         ) : (
           <span className="inline-flex items-center justify-end gap-2">
             {row.exposureVnd < 0 && <span className="text-xs text-muted">{t.orders.table.heldForCustomer}</span>}
-            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} />
+            <Money vnd={Math.abs(row.exposureVnd)} labels={labels} wrap={panelOpen} />
           </span>
         )}
       </Td>
-      <Td>
-        <span className="flex gap-1">
-          <StatusBadge order={row} />
+      <Td className={tight}>
+        <span className="flex flex-wrap gap-1">
+          <StatusBadge order={row} compact={panelOpen} />
         </span>
       </Td>
-      <Td className="w-64 max-w-64">
+      <Td className={`w-64 max-w-64 ${low}`}>
         <Code value={row.channel} />
       </Td>
-      <Td className="w-64 max-w-64">{row.provider ? <Code value={row.provider} /> : <Dash />}</Td>
-      <Td className="w-56">{reason ? reason.label : <Dash />}</Td>
-      <Td>{labels.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}</span>}</Td>
-      <Td num className={`${nowrap} sticky right-0 bg-sheet`}>
-        <Button
-          variant="outline"
-          aria-label={interpolate(t.orders.table.openDetail, { orderId: row.orderId })}
-          aria-current={selected ? 'true' : undefined}
-          onClick={(e) => onOpen(e.currentTarget)}
-        >
-          {t.orders.table.detailShort}
-        </Button>
-      </Td>
+      <Td className={`w-64 max-w-64 ${low}`}>{row.provider ? <Code value={row.provider} /> : <Dash />}</Td>
+      <Td className={`w-56 ${low}`}>{reason ? reason.label : <Dash />}</Td>
+      <Td className={low}>{labels.length === 0 ? <Dash /> : <span className="flex flex-wrap gap-1">{labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}</span>}</Td>
     </tr>
   )
 }

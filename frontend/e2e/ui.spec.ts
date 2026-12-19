@@ -74,18 +74,35 @@ test.describe('UI AC-5 shapes at 1440', () => {
     expect(Math.abs(body.height - 40), `body row ${body.height}`).toBeLessThanOrEqual(1)
   })
 
-  test('UI AC-5 the rows of the Overview tables are 40 px and their headers 36 px', async ({ page }) => {
+  test('UI AC-5 the rows of the Overview tables are at least 40 px (a row with a wrapped chip may grow) and their headers 36 px', async ({ page }) => {
     await open(page, 'overview', 'vi')
     const sizes = await page.evaluate(() =>
       [...document.querySelectorAll('main table')].map((table) => ({
         head: [...table.querySelectorAll('thead tr')].map((r) => r.getBoundingClientRect().height),
-        body: [...table.querySelectorAll('tbody tr')].map((r) => r.getBoundingClientRect().height),
+        // A row has a wrapped chip when one of its cells holds content on more than one line (a chip under its figure).
+        body: [...table.querySelectorAll('tbody tr')].map((r) => {
+          const wrapped = [...r.querySelectorAll('td')].some((cell) => {
+            if (!cell.querySelector('[data-tone]')) return false
+            const range = document.createRange()
+            const tops: number[] = []
+            for (const node of cell.querySelectorAll('*')) {
+              if (node.children.length > 0 && !node.matches('[data-tone]')) continue
+              range.selectNodeContents(node)
+              for (const rect of range.getClientRects()) if (rect.height > 0) tops.push(rect.top)
+            }
+            return tops.length > 0 && Math.max(...tops) - Math.min(...tops) > 8
+          })
+          return { height: r.getBoundingClientRect().height, wrapped }
+        }),
       })),
     )
     expect(sizes.length, 'a table on the Overview').toBeGreaterThan(0)
     for (const table of sizes) {
       for (const h of table.head) expect(Math.abs(h - 36)).toBeLessThanOrEqual(1)
-      for (const h of table.body) expect(Math.abs(h - 40)).toBeLessThanOrEqual(1)
+      for (const row of table.body) {
+        expect(row.height, `row height (wrapped chip: ${row.wrapped})`).toBeGreaterThanOrEqual(39)
+        if (!row.wrapped) expect(Math.abs(row.height - 40), `row without a wrapped chip ${row.height}`).toBeLessThanOrEqual(1)
+      }
     }
   })
 
@@ -134,16 +151,13 @@ test.describe('UI AC-5 shapes at 1440', () => {
 
   test('UI AC-5 the chips of the work list are pills', async ({ page }) => {
     await open(page, 'overview', 'vi')
-    const chips = await page.evaluate(() => {
-      const kinds = ['Tiền của khách', 'Còn thiếu', 'Sổ sai']
-      return [...document.querySelectorAll<HTMLElement>('main *')]
-        .filter((el) => el.children.length === 0 && kinds.includes((el.textContent ?? '').trim()) && !el.closest('[role="tablist"]'))
-        .map((el) => {
-          const r = el.getBoundingClientRect()
-          const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius)
-          return { text: el.textContent, height: r.height, radius }
-        })
-    })
+    const chips = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('main [data-tone]')].map((el) => {
+        const r = el.getBoundingClientRect()
+        const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius)
+        return { text: el.textContent, height: r.height, radius }
+      }),
+    )
     expect(chips.length, 'a kind chip in the work list').toBeGreaterThan(0)
     for (const chip of chips) expect(chip.radius, chip.text ?? '').toBeGreaterThanOrEqual(chip.height / 2 - 1)
   })

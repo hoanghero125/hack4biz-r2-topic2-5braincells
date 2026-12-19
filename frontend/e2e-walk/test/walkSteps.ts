@@ -14,11 +14,21 @@ export async function signInAs(page: Page, displayName: string): Promise<void> {
 }
 
 export async function signOut(page: Page): Promise<void> {
+  await closeOpenPanel(page)
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeVisible()
 }
 
+/** Below 1440 px a side panel is a modal sheet over the page; a person closes it with its close button before going elsewhere. */
+export async function closeOpenPanel(page: Page): Promise<void> {
+  const dialog = page.getByRole('dialog')
+  if ((await dialog.count()) === 0) return
+  await dialog.last().getByRole('button', { name: /^Đóng/ }).click()
+  await expect(dialog, 'the panel is closed').toHaveCount(0)
+}
+
 export async function goTo(page: Page, entry: string): Promise<void> {
+  await closeOpenPanel(page)
   await page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${entry}`) }).click()
 }
 

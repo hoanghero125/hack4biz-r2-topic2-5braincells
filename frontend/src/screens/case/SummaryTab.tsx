@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import type { DifferenceType, Finding, OrderDetail } from '../../api/types'
+import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
 import { Td, Th } from '../../components/Table'
 import { formatDate, formatDateTime } from '../../format'
 import { counted, interpolate, useT, type Dictionary } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { useSession } from '../../session'
-import { causeName, type CaseData } from './caseData'
+import { causeLabel } from '../shared/causeLabel'
+import type { CaseData } from './caseData'
 import { PairView } from './PairView'
 import { SectionTitle } from './SectionTitle'
 
@@ -167,7 +169,22 @@ export function SummaryTab({ data }: { data: CaseData }) {
         <Fact label={c.summary.facts.kind}>{kind ? t.common.kinds[kind] : dash}</Fact>
         <Fact label={c.summary.facts.priority}>{finding ? c.priorities[finding.priority] : dash}</Fact>
         <Fact label={c.summary.facts.cause}>
-          {causeCode === null ? dash : cause && causeName(cause, lang) !== causeCode ? `${causeName(cause, lang)} (${causeCode})` : causeCode}
+          {causeCode === null ? (
+            dash
+          ) : (
+            <>
+              {causeLabel(t, lang, causeCode, cause) ?? <Code value={causeCode} />}
+              {causeLabel(t, lang, causeCode, cause) !== null && (
+                <>
+                  {' '}
+                  {/* The code and its brackets move as one: they stay on the line, or go whole to the next. Plain text: a <wbr> would let it break. */}
+                  <span data-cause-code className="inline-block break-normal whitespace-nowrap text-muted">
+                    ({causeCode})
+                  </span>
+                </>
+              )}
+            </>
+          )}
         </Fact>
         {investigation?.status === 'COMPLETED' && <Fact label={c.summary.facts.agreement}>{c.agreements[investigation.agreement]}</Fact>}
         {reason && (
@@ -181,9 +198,10 @@ export function SummaryTab({ data }: { data: CaseData }) {
       {related && <PairView a={order} b={related} />}
 
       {(!related || hasDeductions) && (
-        <section>
+        // The two tables sit side by side only where each has room for its labels on one line; narrower, they stack.
+        <section className="@container">
           <SectionTitle>{related ? c.summary.deductionsTitle : c.summary.statementTitle}</SectionTitle>
-          <div className={`mt-2 grid gap-x-8 gap-y-4 ${related ? '' : 'md:grid-cols-2'}`}>
+          <div className={`mt-2 grid items-start gap-x-8 gap-y-4 ${related ? '' : '@2xl:grid-cols-2'}`}>
             {!related && (
               <table className="w-full border-collapse text-left">
                 <Head first={c.summary.statementColumns.line} />

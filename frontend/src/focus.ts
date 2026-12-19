@@ -24,6 +24,8 @@ export function trapTab(event: ReactKeyboardEvent, root: HTMLElement) {
 }
 
 const LG_QUERY = '(max-width: 1023.98px)'
+const XL_QUERY = '(max-width: 1279.98px)'
+const WIDE_QUERY = '(max-width: 1439.98px)'
 const NARROW_QUERY = '(max-width: 559.98px)'
 
 function watch(query: string) {
@@ -39,6 +41,12 @@ function watch(query: string) {
 
 /** True below the `lg` breakpoint, where the panel and the menu cover the screen and so behave as dialogs. */
 export const useBelowLg = watch(LG_QUERY)
+
+/** True below the `xl` breakpoint (1280 px), where the order panel is a sheet over the screen, not beside the table. */
+export const useBelowXl = watch(XL_QUERY)
+
+/** True below 1440 px, where the proposals panel is a drawer, not beside its list. */
+export const useBelowWide = watch(WIDE_QUERY)
 
 /** True below 560 px, where a table of rows is shown as stacked rows. */
 export const useNarrow = watch(NARROW_QUERY)

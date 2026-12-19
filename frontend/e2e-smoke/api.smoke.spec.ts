@@ -285,7 +285,9 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   // a detail panel
   const openName = templateRegExp(t.orders.table.openDetail.replace('{orderId}', '{name}'))
   const detail = page.waitForResponse(isOrderDetail)
-  await table.getByRole('row').nth(1).getByRole('button', { name: openName }).click()
+  // The control is hidden until it has focus, so it is reached with the keyboard.
+  await table.getByRole('row').nth(1).getByRole('button', { name: openName }).focus()
+  await page.keyboard.press('Enter')
   expect((await detail).status()).toBe(200)
   const title = new RegExp(`^${t.orders.detail.title}`)
   const panel = page.getByRole('dialog', { name: title }).or(page.getByRole('complementary', { name: title })).or(page.getByRole('region', { name: title })).first()

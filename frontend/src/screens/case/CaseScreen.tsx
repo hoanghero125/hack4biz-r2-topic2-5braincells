@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { DeterminationResult, ErrorCode, Finding, Proposal } from '../../api/types'
-import { Badge } from '../../components/Badge'
+import { linkButtonClass } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { formatDate, formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
@@ -12,6 +13,7 @@ import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { DeterminationForm } from '../shared/DeterminationForm'
 import { KindBadge } from '../shared/KindBadge'
+import { FindingStateBadge, ProposalStateBadge } from '../shared/StateBadge'
 import { ProposalDecision } from '../shared/ProposalDecision'
 import type { CaseData } from './caseData'
 import { EvidenceTab } from './EvidenceTab'
@@ -39,6 +41,11 @@ function ordersPath(merchantId: string): string {
   return `/merchants/${encodeURIComponent(merchantId)}/orders`
 }
 
+/** A decision is asked of the person: the finding waits for an answer, or the proposal needs one. */
+function needsAnswerOf(finding: Finding | null, proposal: Proposal | null): boolean {
+  return finding !== null && (finding.state === 'AWAITING_DETERMINATION' || proposal?.state === 'NEEDS_DETERMINATION')
+}
+
 /** The right-hand block: the decision on the proposal, the question to answer, or the note that nothing is due. */
 function Rail({
   data,
@@ -56,7 +63,7 @@ function Rail({
   const { t } = useT()
   const r = t.caseFile.rail
   const { finding, proposal, order } = data
-  const needsAnswer = finding !== null && (finding.state === 'AWAITING_DETERMINATION' || proposal?.state === 'NEEDS_DETERMINATION')
+  const needsAnswer = finding !== null && needsAnswerOf(finding, proposal)
 
   let body
   if (needsAnswer) {
@@ -120,8 +127,13 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   const requested = params.get('tab')
   const tab: TabId = TABS.find((id) => id === requested) ?? 'summary'
   const kind = order.differenceType ?? finding?.differenceType ?? null
-  // A waiting finding is named by its kind chip ("Đang trên đường về"); a second chip would repeat it.
-  const state = proposal ? c.proposalStates[proposal.state] : finding && finding.state !== 'WATCHING' ? c.findingStates[finding.state] : null
+  // A proposal's state shows once, in the proposal card; while the card asks a question, or there is no proposal, the header
+  // names the state. A waiting finding is named by its kind chip ("Đang trên đường về").
+  const stateChip = proposal ? (
+    needsAnswerOf(finding, proposal) ? <ProposalStateBadge state={proposal.state} /> : null
+  ) : finding && finding.state !== 'WATCHING' ? (
+    <FindingStateBadge state={finding.state} />
+  ) : null
   const time = formatDateTime(order.orderTime)
 
   async function recorded(result: DeterminationResult) {
@@ -148,7 +160,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
       <CaseTitle orderId={order.orderId} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {kind && <KindBadge kind={kind} />}
-        {state && <Badge tone="neutral">{state}</Badge>}
+        {stateChip}
         <span className="text-[13px] text-muted">
           {order.provider
             ? interpolate(c.contextWithProvider, { channel: order.channel, provider: order.provider, time })
@@ -158,7 +170,6 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[18px] pt-1 xl:order-1">
           <Tabs
-            variant="line"
             label={c.tabsLabel}
             prefix={PREFIX}
             value={tab}
@@ -208,19 +219,22 @@ export function CaseScreen() {
   }, [client, merchantId, orderId])
   const { state, retry } = useLoad(load)
 
-  if (state.status === 'loading') return <Loading />
+  if (state.status === 'loading') return <Loading shape="case" />
   if (state.status === 'error') {
     if (state.code === 'NOT_FOUND')
       return (
-        <div className="flex flex-col gap-2">
+        <>
           <CaseTitle orderId={orderId} />
-          <p role="alert" className="m-0 text-sm font-semibold">
-            {t.caseFile.notFound}
-          </p>
-          <Link to={ordersPath(merchantId)} className="text-brand underline">
-            {t.caseFile.backToOrders}
-          </Link>
-        </div>
+          <EmptyState
+            alert
+            message={t.caseFile.notFound}
+            action={
+              <Link to={ordersPath(merchantId)} className={linkButtonClass}>
+                {t.caseFile.backToOrders}
+              </Link>
+            }
+          />
+        </>
       )
     return (
       <>

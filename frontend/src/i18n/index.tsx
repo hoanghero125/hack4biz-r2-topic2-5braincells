@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { en } from './en'
 import { vi } from './vi'
 
@@ -14,18 +14,39 @@ interface LanguageState {
 
 const LanguageContext = createContext<LanguageState | null>(null)
 
+const STORAGE_KEY = 'revia.language'
+
+/** The language the reader chose before, or `null` when none is stored, the value is not a language, or storage is closed. */
+function storedLanguage(): Language | null {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    return stored === 'vi' || stored === 'en' ? stored : null
+  } catch {
+    return null
+  }
+}
+
+/** The language starts as the one given, else the one the reader chose last time, else Vietnamese. */
 export function LanguageProvider({
-  initialLanguage = 'vi',
+  initialLanguage,
   children,
 }: {
   initialLanguage?: Language
   children: ReactNode
 }) {
-  const [lang, setLang] = useState<Language>(initialLanguage)
+  const [lang, setLanguage] = useState<Language>(() => initialLanguage ?? storedLanguage() ?? 'vi')
+  const setLang = useCallback((next: Language) => {
+    setLanguage(next)
+    try {
+      localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      // Storage is closed (a private window): the choice holds until the page is reloaded.
+    }
+  }, [])
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
-  const value = useMemo(() => ({ lang, setLang }), [lang])
+  const value = useMemo(() => ({ lang, setLang }), [lang, setLang])
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }
 

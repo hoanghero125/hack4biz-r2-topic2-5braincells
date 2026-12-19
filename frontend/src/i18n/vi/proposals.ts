@@ -17,9 +17,11 @@ export const proposals = {
   },
   approvalsOf: '{given}/{required}',
   view: 'Xem và duyệt',
+  viewShort: 'Xem',
   viewFor: 'Xem và duyệt đề xuất của đơn {orderId}',
   emptyMine: 'Không có đề xuất nào chờ bạn duyệt.',
   emptyAll: 'Không có đề xuất nào.',
+  seeAll: 'Xem tất cả đề xuất',
   error: 'Không tải được danh sách đề xuất.',
   panel: {
     title: 'Đề xuất của đơn {orderId}',

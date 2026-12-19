@@ -119,7 +119,13 @@ export async function openSurface(page: Page, surface: Surface, lang: Lang) {
     const row = page.getByRole('row').filter({ hasText: id })
     const name = fill(dict[lang].orders.table.openDetail, { orderId: id })
     const button = row.getByRole('button', { name })
-    await ((await button.count()) > 0 ? button : row).first().click()
+    // The control is hidden until it has focus (the row itself is what a pointer clicks), so it is reached with the keyboard.
+    if ((await button.count()) > 0) {
+      await button.first().focus()
+      await page.keyboard.press('Enter')
+    } else {
+      await row.first().click()
+    }
     await expect(panelLocator(page, lang)).toBeVisible()
     await expect(panelLocator(page, lang)).toContainText(vnd(merchantOrders.find((o) => o.orderId === id)!.contractualNetVnd!))
   }

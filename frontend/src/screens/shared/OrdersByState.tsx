@@ -58,14 +58,14 @@ export function OrdersByState({ overview, retry, needsActionNote }: { overview: 
   const s = t.overview.state
 
   let body
-  if (overview.status === 'loading') body = <Loading />
+  if (overview.status === 'loading') body = <Loading shape="donut" />
   else if (overview.status === 'error') body = <Failed message={s.error} code={overview.code} onRetry={retry} />
   else {
     const { piles } = overview.data
     const entries: { key: keyof typeof s.piles; pile: Pile; colorVar: string; amount: boolean }[] = [
       { key: 'matched', pile: piles.matched, colorVar: '--color-g-matched', amount: true },
       { key: 'onTheWay', pile: piles.onTheWay, colorVar: '--color-g-way', amount: true },
-      { key: 'needsAction', pile: piles.needsAction, colorVar: '--color-g-action', amount: false },
+      { key: 'needsAction', pile: piles.needsAction, colorVar: '--color-amber', amount: false },
     ]
     if (piles.notAssessed.orderCount > 0) {
       entries.push({ key: 'notAssessed', pile: piles.notAssessed, colorVar: '--color-rule-strong', amount: false })
@@ -79,7 +79,7 @@ export function OrdersByState({ overview, retry, needsActionNote }: { overview: 
       <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2">
         <Donut segments={segments} total={total} label={ringLabel} centre={
             <>
-              <span className="block text-[22px] font-semibold leading-6">{total}</span>{' '}
+              <span className="block font-display text-[22px] font-semibold leading-6">{total}</span>{' '}
               <span className="block text-xs font-medium leading-4 text-muted">{total === 1 ? s.unitOne : s.unit}</span>
             </>
           }

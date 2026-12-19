@@ -25,7 +25,7 @@ function ChannelsView({ merchantId }: { merchantId: string }) {
 
   return (
     <section className="min-w-0 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
-      <Tabs variant="line" items={items} value={tab} onChange={(id) => setParams({ tab: id })} label={t.channels.tabsLabel} prefix={prefix} />
+      <Tabs items={items} value={tab} onChange={(id) => setParams({ tab: id })} label={t.channels.tabsLabel} prefix={prefix} />
       <div role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, tab)} className="pt-3.5">
         {tab === 'measures' && <MeasuresTab merchantId={merchantId} />}
         {tab === 'advice' && <AdviceTab merchantId={merchantId} />}

@@ -36,7 +36,7 @@ function Evidence({ title, keys, investigation }: { title: string; keys: string[
           // A whole record or block, named without a field and a value, shows once, by the id the API gives.
           if (!ref.field && (ref.value === null || ref.value === undefined)) return <li key={key}>{ref.recordId ?? t.common.emptyValue}</li>
           const field = ref.field ?? ''
-          if (!ref.isNamedByField) return <li key={key}>{`${ref.recordId ?? t.common.emptyValue} · ${field}: ${value(key)}`}</li>
+          if (!ref.isNamedByField) return <li key={key}>{`${ref.recordId ?? t.common.emptyValue} · ${pick(names, field, field)}: ${value(key)}`}</li>
           const subject = subjectsOf(ref.subjectIds)
           return (
             <li key={key}>
@@ -137,7 +137,10 @@ export function InvestigationTab({ data }: { data: CaseData }) {
           <ul className="m-0 mt-2 list-none p-0">
             {inv.checkReport.map((check) => (
               <li key={check.rule} className="flex flex-wrap items-center justify-between gap-3 border-b border-rule py-1.5 text-[13px]">
-                <span className="font-medium">{check.rule}</span>
+                <span>
+                  <span className="font-medium">{check.rule}</span>
+                  {Object.hasOwn(c.checkNames, check.rule) && <span className="text-muted"> {c.checkNames[check.rule]}</span>}
+                </span>
                 <span className="text-muted">{c.outcomes[outcomeOf(check.passed, check.outcome)]}</span>
               </li>
             ))}

@@ -1,14 +1,27 @@
 import type { ErrorCode } from '../../api/types'
-import { Button } from '../../components/Button'
+import { Link } from 'react-router-dom'
+import { Button, linkButtonClass } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
+import { CaseShape, DonutShape, LinesShape, TableShape, TilesShape } from '../../components/Skeleton'
 import { useT } from '../../i18n'
 
-/** A block whose data is still on its way: a status line and no figure. */
-export function Loading() {
+type Shape = 'lines' | 'table' | 'tiles' | 'donut' | 'case'
+
+/**
+ * A block whose data is still on its way: a skeleton shaped like what will come, and a status that screen
+ * readers announce. No figure is shown, and no text that sighted readers would have to read.
+ */
+export function Loading({ shape = 'lines', columns, rows, label }: { shape?: Shape; columns?: number; rows?: number; label?: string }) {
   const { t } = useT()
   return (
-    <p role="status" className="m-0 py-3 text-[13px] text-muted">
-      {t.overview.loading}
-    </p>
+    <div role="status">
+      <span className="sr-only">{label ?? t.overview.loading}</span>
+      {shape === 'table' && <TableShape columns={columns} rows={rows} />}
+      {shape === 'lines' && <LinesShape lines={rows} />}
+      {shape === 'tiles' && <TilesShape rows={rows} />}
+      {shape === 'donut' && <DonutShape />}
+      {shape === 'case' && <CaseShape />}
+    </div>
   )
 }
 
@@ -23,5 +36,20 @@ export function Failed({ message, code, onRetry }: { message: string; code?: Err
       </div>
       <Button onClick={onRetry}>{t.common.retry}</Button>
     </div>
+  )
+}
+
+/** An empty block whose next step is the list of orders. */
+export function EmptyToOrders({ message, merchantId }: { message: string; merchantId: string }) {
+  const { t } = useT()
+  return (
+    <EmptyState
+      message={message}
+      action={
+        <Link to={`/merchants/${encodeURIComponent(merchantId)}/orders`} className={linkButtonClass}>
+          {t.common.seeOrders}
+        </Link>
+      }
+    />
   )
 }

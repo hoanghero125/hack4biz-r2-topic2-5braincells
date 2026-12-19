@@ -57,9 +57,11 @@ export function SignIn({
     <div className="h-dvh overflow-y-auto">
       <SkipLink />
       <main id="main" tabIndex={-1} className="focus-target mx-auto w-full max-w-2xl px-4 py-8 sm:px-7">
-        <div className="mb-6 flex items-center gap-2.5 pl-2 text-lg font-semibold tracking-wide">
-          <BrandMark />
-          {t.common.appName}
+        <div className="mb-6">
+          <div className="-ml-2.5">
+            <BrandMark size="lg" />
+          </div>
+          <p className="m-0 text-sm text-muted">{t.signIn.tagline}</p>
         </div>
         <PageHeader title={t.signIn.title} meta={meta} context={t.signIn.subtitle} headingRef={heading} />
         <p className="m-0 rounded-card border border-rule bg-band px-4 py-2.5 text-[13px] text-muted">{t.signIn.demoNotice}</p>

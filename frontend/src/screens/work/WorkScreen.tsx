@@ -107,7 +107,7 @@ export function WorkScreen() {
       />
     )
   } else if (list.state.status === 'loading' || references.state.status === 'loading') {
-    body = <Loading />
+    body = <Loading shape="table" columns={5} rows={6} />
   } else {
     const { rows, total } = list.state.data
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -157,7 +157,7 @@ export function WorkScreen() {
           <ul className="m-0 list-none p-0">
             {openRows.map((f) => (
               <li key={f.findingId} className="flex flex-wrap items-center justify-between gap-3 border-b border-rule py-2 text-sm last:border-b-0">
-                <span>{causeName(causes.find((c) => c.code === f.rootCause), lang, t.overview.work.unknownCause)}</span>
+                <span>{causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), t.overview.work.unknownCause)}</span>
                 <span className="text-[13px]">
                   <span className="text-muted">{w.open.explained}: </span>
                   {f.explainedAmountVnd === null ? t.common.emptyValue : <Money vnd={f.explainedAmountVnd} labels={f.labels} />}

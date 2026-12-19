@@ -28,7 +28,7 @@ const ENTRIES: Entry[] = [
   { key: 'channels', path: 'channels' },
 ]
 
-const rowBase = 'flex h-9 items-center justify-between rounded-control border px-2.5 text-sm transition-colors duration-150'
+const rowBase = 'flex h-9 items-center justify-between gap-2 rounded-control border px-2.5 text-sm transition-colors duration-150'
 const rowIdle = 'border-transparent font-medium text-text hover:bg-tint'
 const rowActive = 'border-accent-edge bg-accent-soft font-semibold text-brand'
 
@@ -94,12 +94,9 @@ export function SideNav({
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-        <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-4 pb-4 pt-5">
-          <div className="flex items-center justify-between gap-2 pb-5 pl-2">
-            <span className="flex items-center gap-2.5 text-lg font-semibold tracking-wide">
-              <BrandMark />
-              {t.common.appName}
-            </span>
+        <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-3 pb-4 pt-5">
+          <div className="flex items-center justify-between gap-2 pb-3">
+            <BrandMark />
             <button
               type="button"
               ref={closeButton}
@@ -121,7 +118,12 @@ export function SideNav({
                     className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
                   >
                     {t.shell.nav[entry.key]}
-                    {count(entry.key) !== null && <span className="text-xs font-semibold text-muted">{count(entry.key)}</span>}
+                    {count(entry.key) !== null && (
+                      <span className="flex items-center gap-1 text-xs font-semibold text-text">
+                        <span data-count-dot aria-hidden="true" className="size-1.5 rounded-full bg-amber" />
+                        {count(entry.key)}
+                      </span>
+                    )}
                   </NavLink>
                 ) : (
                   <span className={`${rowBase} ${rowIdle}`}>{t.shell.nav[entry.key]}</span>

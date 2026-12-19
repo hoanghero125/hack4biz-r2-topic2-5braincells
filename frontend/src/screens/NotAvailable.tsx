@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { linkButtonClass } from '../components/Button'
 import { useT } from '../i18n'
 
 export function NotAvailable() {
@@ -10,7 +11,7 @@ export function NotAvailable() {
       {merchantId && (
         <Link
           to={`/merchants/${encodeURIComponent(merchantId)}/orders`}
-          className="mt-4 inline-flex h-8 items-center rounded-control border border-accent bg-accent px-3 text-[13px] font-semibold text-white transition-colors duration-150 hover:border-brand hover:bg-brand"
+          className={`mt-4 ${linkButtonClass}`}
         >
           {t.notAvailable.backToOrders}
         </Link>

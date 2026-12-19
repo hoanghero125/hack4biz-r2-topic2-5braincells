@@ -68,10 +68,7 @@ export function Shell() {
           <Button ref={menuButton} variant="ghost" onClick={() => setMenuOpen(true)} aria-label={t.shell.openMenu} title={t.shell.openMenu}>
             <MenuIcon />
           </Button>
-          <span className="flex items-center gap-2.5 text-lg font-semibold tracking-wide">
-            <BrandMark />
-            {t.common.appName}
-          </span>
+          <BrandMark />
         </header>
         {signOutError && (
           <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[13px] text-danger">

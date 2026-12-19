@@ -122,9 +122,10 @@ describe('investigation tab references', () => {
     cleanup()
   })
 
-  it('a loaded record keeps the record line even when its field has a dictionary name', async () => {
+  it('a loaded record keeps the record line, and names its field in words when the dictionary has a name for it', async () => {
     const items = await evidenceItems()
-    expect(items.some((text) => text.startsWith('T-ORD-8 · customer_payable_vnd: '))).toBe(true)
+    expect(items.some((text) => text.startsWith('T-ORD-8 · Khách phải trả: '))).toBe(true)
+    expect(items.some((text) => text.includes('customer_payable_vnd'))).toBe(false)
     cleanup()
   })
 })

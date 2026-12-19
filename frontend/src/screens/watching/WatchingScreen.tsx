@@ -6,7 +6,7 @@ import { TableScroll, Td, Th } from '../../components/Table'
 import { formatDate } from '../../format'
 import { useT } from '../../i18n'
 import { useSession } from '../../session'
-import { Failed, Loading } from '../shared/states'
+import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 
 interface Row {
@@ -51,9 +51,9 @@ export function WatchingScreen() {
   const { state, retry } = useLoad(load)
 
   let body
-  if (state.status === 'loading') body = <Loading />
+  if (state.status === 'loading') body = <Loading shape="table" columns={5} rows={5} />
   else if (state.status === 'error') body = <Failed message={w.error} code={state.code} onRetry={retry} />
-  else if (state.data.length === 0) body = <p className="m-0 py-3 text-muted">{w.empty}</p>
+  else if (state.data.length === 0) body = <EmptyToOrders message={w.empty} merchantId={merchantId} />
   else {
     body = (
       <TableScroll plain label={w.tableLabel}>

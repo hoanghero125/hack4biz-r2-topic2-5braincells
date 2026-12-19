@@ -6,16 +6,16 @@ import { Button } from '../../components/Button'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { useNarrow } from '../../focus'
-import { interpolate, useT, type Language } from '../../i18n'
+import { interpolate, useT, type Dictionary, type Language } from '../../i18n'
 import { pick } from '../../i18n/lookup'
+import { causeLabel } from './causeLabel'
 import { KindBadge } from './KindBadge'
 import { leadAction } from './actionVerb'
 import { useLoad } from './useLoad'
 
-/** The cause's name in the language shown; the English screen shows the code when the catalogue has no English name. */
-export function causeName(cause: RootCause | undefined, lang: Language, fallback: string): string {
-  if (!cause) return fallback
-  return lang === 'en' ? (cause.nameEn ?? cause.code) : cause.nameVi
+/** The cause's name in the language shown; the code when the catalogue lists it but nothing names it, `fallback` when it is not listed. */
+export function causeName(t: Dictionary, lang: Language, code: string, cause: RootCause | undefined, fallback: string): string {
+  return causeLabel(t, lang, code, cause) ?? (cause ? code : fallback)
 }
 
 /** A cause shown in a narrow cell: a code may wrap only after an underscore, never inside a word. */
@@ -84,7 +84,7 @@ export function WorkTable({
         })()
     // customer money and losses show their size without a sign; the books show the gap
     const amount = f.differenceType === 'BOOKKEEPING' ? f.bookGapVnd : Math.abs(f.exposureVnd)
-    const cause = causeName(causes.find((c) => c.code === f.rootCause), lang, w.unknownCause)
+    const cause = causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), w.unknownCause)
     const orderId = f.orderId
     const link =
       orderId === null ? (

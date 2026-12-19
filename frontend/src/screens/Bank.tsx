@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { EmptyState } from '../components/EmptyState'
 import { useT } from '../i18n'
 import { PageHeader } from '../layout/PageHeader'
 import { useSession } from '../session'
@@ -11,7 +12,7 @@ export function BankScreen() {
     <div className="mx-auto w-full max-w-2xl">
       <PageHeader title={t.bank.title} meta={meta} />
       {merchants.length === 0 ? (
-        <p className="rounded-card border border-rule bg-sheet px-4 py-6 text-center text-muted">{t.bank.empty}</p>
+        <EmptyState message={t.bank.empty} action={<p className="m-0 text-[13px] text-muted">{t.bank.summaryNote}</p>} />
       ) : (
         <ul aria-label={t.bank.listLabel} className="m-0 list-none divide-y divide-rule overflow-hidden rounded-card border border-rule bg-sheet p-0">
           {merchants.map((m) => (
@@ -30,7 +31,7 @@ export function BankScreen() {
           ))}
         </ul>
       )}
-      <p className="mt-3 text-[13px] text-muted">{t.bank.summaryNote}</p>
+      {merchants.length > 0 && <p className="mt-3 text-[13px] text-muted">{t.bank.summaryNote}</p>}
     </div>
   )
 }

@@ -7,22 +7,18 @@ import { Code } from '../components/Code'
 import { LabelChip, Money } from '../components/Money'
 import { Panel, PanelFrame } from '../components/Panel'
 import { formatDate, formatDateTime } from '../format'
-import { interpolate, useT, type Language } from '../i18n'
+import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { causeLabel } from './shared/causeLabel'
 import { StatusBadge } from './orderParts'
-
-/** The cause's name in the language shown; Vietnamese stands in when there is no English name. */
-function causeName(cause: RootCause, lang: Language): string {
-  return lang === 'en' ? (cause.nameEn ?? cause.nameVi) : cause.nameVi
-}
 
 type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code: ErrorCode }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] gap-x-3 border-b border-rule py-1.5 last:border-b-0">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="m-0 min-w-0 break-words text-right text-[13px]">{children}</dd>
+    <div className="flex gap-x-3 border-b border-rule py-1.5 last:border-b-0">
+      <dt className="max-w-[60%] shrink-[4] text-[13px] text-muted">{label}</dt>
+      <dd className="m-0 min-w-min flex-[1_1_auto] break-words text-right text-[13px]">{children}</dd>
     </div>
   )
 }
@@ -80,7 +76,7 @@ export function OrderDetailPanel({
 
   if (!current) {
     return (
-      <PanelFrame label={d.loading} onClose={onClose}>
+      <PanelFrame label={d.loading} onClose={onClose} from="xl">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <p role="status" className="text-muted">
             {d.loading}
@@ -95,7 +91,7 @@ export function OrderDetailPanel({
 
   if ('code' in current) {
     return (
-      <PanelFrame label={t.orders.states.detailError} onClose={onClose}>
+      <PanelFrame label={t.orders.states.detailError} onClose={onClose} from="xl">
         <div className="flex items-start justify-between gap-2 px-4 py-3">
           <div role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
             <p className="font-semibold">{t.orders.states.detailError}</p>
@@ -116,18 +112,20 @@ export function OrderDetailPanel({
   const rootCauseText = (code: string | null): string => {
     if (code === null || causes === null) return dash
     const cause = causes.find((c) => c.code === code)
-    return cause ? causeName(cause, lang) : d.unknownRootCause
+    // Vietnamese stands in when nothing names the cause in English.
+    return causeLabel(t, lang, code, cause) ?? cause?.nameVi ?? d.unknownRootCause
   }
 
   return (
     <Panel
       title={
         <>
-          {d.title} {o.orderId}
+          {d.title} <span className="inline-block break-normal whitespace-nowrap" data-order-id>{o.orderId}</span>
         </>
       }
       closeLabel={d.close}
       onClose={onClose}
+      from="xl"
     >
       <Block title={d.summary}>
         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -148,7 +146,7 @@ export function OrderDetailPanel({
         )}
         <dl className="m-0">
           <Field label={d.contractualNet}>
-            <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} />}</span>
+            <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} wrap />}</span>
           </Field>
           <Field label={d.expectedPayoutDate}>
             <span className="tnum">{o.expectedPayoutDate ? formatDate(o.expectedPayoutDate) : dash}</span>
