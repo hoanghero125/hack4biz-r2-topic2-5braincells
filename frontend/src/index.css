@@ -178,6 +178,11 @@ h3 {
   outline-offset: 2px;
 }
 
+/* A control that fills a box with clipped corners draws its ring inside it, so the box cannot cut it. */
+.focus-inset:focus-visible {
+  outline-offset: -2px;
+}
+
 /* Containers that only receive focus from code (headings, main, panels) show no ring. */
 .focus-target:focus-visible {
   outline: none;

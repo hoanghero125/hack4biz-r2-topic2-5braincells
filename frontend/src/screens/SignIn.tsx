@@ -203,7 +203,7 @@ function UserRow({
         aria-describedby={signingIn ? statusId : undefined}
         aria-busy={signingIn}
         onClick={() => onChoose(user.userId)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint focus-visible:-outline-offset-2 disabled:opacity-60"
+        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint focus-inset disabled:opacity-60"
       >
         <span className="min-w-0 break-words">
           <span className="block text-sm font-semibold">{role}</span>
