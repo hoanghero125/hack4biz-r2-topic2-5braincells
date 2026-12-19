@@ -105,6 +105,10 @@ export function installDialogPolyfill(): void {
   proto.showModal = function (this: HTMLDialogElement) {
     opener.set(this, document.activeElement)
     this.setAttribute('open', '')
+    // Escape asks a modal dialog to close.
+    this.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.close()
+    })
   }
   proto.show = proto.showModal
   proto.close = function (this: HTMLDialogElement) {

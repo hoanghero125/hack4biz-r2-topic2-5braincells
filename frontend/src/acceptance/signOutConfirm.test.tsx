@@ -1,6 +1,6 @@
 // Signing out asks first: a modal question whose first focus is "Stay", so Enter never signs out by accident.
 import { screen, waitFor, within } from '@testing-library/react'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { BANK, MERCHANT_A, OWNER, dict, openApp, signInViaChooser } from './test/contractApi'
 import { installDialogPolyfill, navigation } from './test/ui'
 
@@ -64,5 +64,53 @@ describe('sign-out confirmation', () => {
     const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
     expect(within(dialog).getByRole('button', { name: t.shell.signOutAsk.stay })).toHaveFocus()
     expect(app.callsTo('DELETE', '/api/session')).toHaveLength(0)
+  })
+
+  describe('in the menu drawer below 1024 px', () => {
+    const real = window.matchMedia
+    afterEach(() => {
+      window.matchMedia = real
+    })
+    // A window 768 px wide: every "max-width" query at or above that width holds.
+    const at768 = () => {
+      window.matchMedia = ((q: string) => ({
+        matches: Number(/max-width:\s*([\d.]+)px/.exec(q)?.[1] ?? 0) >= 768,
+        media: q,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      })) as unknown as typeof window.matchMedia
+    }
+
+    async function inDrawer() {
+      at768()
+      const app = await openApp({ path: OVERVIEW, signedInAs: OWNER })
+      await screen.findByRole('heading', { level: 1 })
+      const t = dict.vi
+      await app.user.click(screen.getByRole('button', { name: t.shell.openMenu }))
+      const drawer = await screen.findByRole('dialog', { name: t.shell.navigationLabel })
+      const button = within(drawer).getByRole('button', { name: t.shell.topBar.signOut })
+      await app.user.click(button)
+      const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
+      return { app, t, button, dialog }
+    }
+
+    it('Escape closes the question only: the menu stays open and the focus is on the sign-out button', async () => {
+      const { app, t, button } = await inDrawer()
+      await app.user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: t.shell.signOutAsk.title })).not.toBeInTheDocument())
+      expect(screen.getByRole('dialog', { name: t.shell.navigationLabel })).toBeInTheDocument()
+      expect(button).toHaveFocus()
+    })
+
+    it('Tab is the dialog\'s own: from "Stay" to "Sign out", round to "Stay" again, and back with Shift', async () => {
+      const { app, t, dialog } = await inDrawer()
+      expect(within(dialog).getByRole('button', { name: t.shell.signOutAsk.stay })).toHaveFocus()
+      await app.user.tab()
+      expect(within(dialog).getByRole('button', { name: t.shell.signOutAsk.confirm })).toHaveFocus()
+      await app.user.tab()
+      expect(within(dialog).getByRole('button', { name: t.shell.signOutAsk.stay })).toHaveFocus()
+      await app.user.tab({ shift: true })
+      expect(within(dialog).getByRole('button', { name: t.shell.signOutAsk.confirm })).toHaveFocus()
+    })
   })
 })

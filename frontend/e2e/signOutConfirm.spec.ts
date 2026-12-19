@@ -35,3 +35,25 @@ for (const lang of LANGS) {
     await expect(page.getByRole('heading', { level: 1, name: dict[lang].signIn.title })).toBeVisible()
   })
 }
+
+test('in the menu drawer at 768 px Escape closes only the question, and Tab wraps inside it', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 })
+  await signInMerchant(page)
+  const t = dict.vi.shell
+  await page.getByRole('button', { name: t.openMenu }).click()
+  const drawer = page.getByRole('dialog', { name: t.navigationLabel })
+  await expect(drawer).toBeVisible()
+  const button = drawer.getByRole('button', { name: t.topBar.signOut })
+  await button.click()
+  const dialog = page.getByRole('dialog', { name: t.signOutAsk.title })
+  await expect(dialog.getByRole('button', { name: t.signOutAsk.stay })).toBeFocused()
+  // from "Sign out", the last button, Tab goes round to "Stay"
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: t.signOutAsk.confirm })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: t.signOutAsk.stay })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(drawer).toBeVisible()
+  await expect(button).toBeFocused()
+})
