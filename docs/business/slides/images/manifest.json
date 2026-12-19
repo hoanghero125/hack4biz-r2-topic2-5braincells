@@ -1,148 +1,158 @@
 {
-  "about": "Screens of the product used in the deck. Each is taken by capture.mjs from the running web app, in English, at a 1440 x 900 window and twice the pixel density, and cut to the clip below (CSS pixels of that window). The clip keeps out every order and business name that the committed documents do not already show.",
+  "about": "Screens of the product used in the deck, all on the small invented data set (backend/tests/fixtures/mini), never on the organisers' data. capture.mjs signs in as the demo user named, opens the page, and the tab named, and takes the clip at twice the pixel density. The clip is in CSS pixels of the window, 1440 x 900 unless viewport says otherwise. The slides use these screens only to show what the product looks like; the case's own figures are written on the slides as text, with their sources.",
   "shots": [
     {
-      "file": "order-lost.png",
+      "file": "demo-order-overdue.png",
       "slide": 3,
-      "use": "Two orders that look alike: the cash-on-delivery order whose deadline has passed",
-      "user": [
-        "MCH-018",
-        "Accountant"
-      ],
-      "path": "/merchants/MCH-018/orders/ORD-00047",
+      "use": "Two orders that look alike: a cash-on-delivery order whose deadline has passed (overdue)",
+      "user": "Accountant MCH-C",
+      "path": "/merchants/MCH-C/orders/ORD-0043",
       "clip": {
         "x": 284,
-        "y": 96,
-        "width": 720,
-        "height": 170
+        "y": 130,
+        "width": 606,
+        "height": 155
       }
     },
     {
-      "file": "order-late.png",
+      "file": "demo-order-on-the-way.png",
       "slide": 3,
-      "use": "Two orders that look alike: the cash-on-delivery order still inside its window",
-      "user": [
-        "MCH-018",
-        "Accountant"
-      ],
-      "path": "/merchants/MCH-018/orders/ORD-02186",
+      "use": "Two orders that look alike: an order still inside its payout window (on the way)",
+      "user": "Owner MCH-B",
+      "path": "/merchants/MCH-B/orders/ORD-0028",
       "clip": {
         "x": 284,
-        "y": 96,
-        "width": 720,
-        "height": 170
+        "y": 130,
+        "width": 606,
+        "height": 155
       }
     },
     {
-      "file": "overview.png",
+      "file": "demo-overview-owed.png",
       "slide": 5,
-      "use": "The Overview of one business: owed, received, held for customers, the to-do list",
-      "user": [
-        "MCH-018",
-        "Accountant"
-      ],
-      "path": "/merchants/MCH-018/overview",
+      "use": "The Owed to you card, with its labelled parts",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/overview",
       "clip": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 640
+        "x": 284,
+        "y": 134,
+        "width": 392,
+        "height": 256
       }
     },
     {
-      "file": "proposal-claim.png",
+      "file": "demo-overview-todo.png",
+      "slide": 5,
+      "use": "The first rows of the To do list, customer money first",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/overview",
+      "clip": {
+        "x": 303,
+        "y": 506,
+        "width": 654,
+        "height": 204
+      }
+    },
+    {
+      "file": "demo-proposal-claim.png",
       "slide": 6,
-      "use": "Situation 1, money at risk: the claim to the carrier",
-      "user": [
-        "MCH-018",
-        "Accountant"
-      ],
-      "path": "/merchants/MCH-018/orders/ORD-00047",
+      "use": "What the proposal card looks like: a claim from the carrier, one approver",
+      "user": "Accountant MCH-C",
+      "path": "/merchants/MCH-C/orders/ORD-0043",
       "clip": {
         "x": 1076,
-        "y": 138,
+        "y": 210,
         "width": 336,
-        "height": 358
+        "height": 236
       }
     },
     {
-      "file": "proposal-refund.png",
+      "file": "demo-proposal-refund.png",
       "slide": 6,
-      "use": "Situation 2, customer money: the refund that needs two approvers",
-      "user": [
-        "MCH-011",
-        "Accountant"
-      ],
-      "path": "/merchants/MCH-011/orders/ORD-00373",
+      "use": "What the proposal card looks like: a refund to the customer, two approvers",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/orders/ORD-0008",
       "clip": {
         "x": 1076,
-        "y": 138,
+        "y": 210,
         "width": 336,
-        "height": 358
+        "height": 236
       }
     },
     {
-      "file": "proposal-wait.png",
+      "file": "demo-proposal-wait.png",
       "slide": 6,
-      "use": "Situation 3, no loss, no chase: nothing to do, look again later",
-      "user": [
-        "MCH-018",
-        "Accountant"
-      ],
-      "path": "/merchants/MCH-018/orders/ORD-02186",
+      "use": "What the proposal card looks like: nothing to do, look again after the window",
+      "user": "Owner MCH-B",
+      "path": "/merchants/MCH-B/orders/ORD-0028",
       "clip": {
         "x": 1076,
-        "y": 138,
+        "y": 210,
         "width": 336,
-        "height": 170
+        "height": 127
       }
     },
     {
-      "file": "proposal-books.png",
+      "file": "demo-proposal-books.png",
       "slide": 6,
-      "use": "Situation 4, books wrong, money right: the book correction",
-      "user": [
-        "MCH-030",
-        "Business owner"
-      ],
-      "path": "/merchants/MCH-030/orders/ORD-02095",
+      "use": "What the proposal card looks like: correct the books, two approvers",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/orders/ORD-0009",
       "clip": {
         "x": 1076,
-        "y": 138,
+        "y": 210,
         "width": 336,
-        "height": 358
+        "height": 236
       }
     },
     {
-      "file": "ai-investigation.png",
+      "file": "demo-ai-investigation.png",
       "slide": 7,
-      "use": "The agent's own explanation, checked and shown beside the rules' finding",
-      "user": [
-        "MCH-018",
-        "Accountant"
-      ],
-      "path": "/merchants/MCH-018/orders/ORD-00047?tab=investigation",
+      "use": "The AI investigation tab in rules-only mode: the stand-in stored when no model is asked",
+      "user": "Accountant MCH-C",
+      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "tab": "AI investigation",
       "clip": {
         "x": 303,
-        "y": 198,
+        "y": 231,
         "width": 738,
-        "height": 212
+        "height": 141
       }
     },
     {
-      "file": "channel-advice.png",
+      "file": "demo-advice-pos.png",
       "slide": 8,
-      "use": "The rules' advice for one channel, with its reason",
-      "user": [
-        "MCH-018",
-        "Accountant"
+      "use": "Channel advice in one sentence: keep in-store (POS) for now, and why",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/channels",
+      "tab": "Advice",
+      "viewport": [
+        1100,
+        900
       ],
-      "path": "/merchants/MCH-018/channels?tab=advice",
       "clip": {
-        "x": 303,
-        "y": 500,
-        "width": 1090,
-        "height": 195
+        "x": 304,
+        "y": 241,
+        "width": 748,
+        "height": 141
+      }
+    },
+    {
+      "file": "demo-advice-shopee.png",
+      "slide": 8,
+      "use": "Channel advice in one sentence: keep the Shopee channel for now, and why",
+      "user": "Owner MCH-A",
+      "path": "/merchants/MCH-A/channels",
+      "tab": "Advice",
+      "viewport": [
+        1100,
+        900
+      ],
+      "clip": {
+        "x": 304,
+        "y": 556,
+        "width": 748,
+        "height": 119
       }
     }
   ]

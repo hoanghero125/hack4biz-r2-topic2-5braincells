@@ -1,12 +1,15 @@
 // Retakes the screens of the product that the deck shows, as listed in images/manifest.json.
 //
-// It reads the running web app and changes nothing: it signs in as a demo user, opens a page
-// and takes a picture. It never presses Approve, Reject or any consent control.
+// The screens come from the small invented data set (backend/tests/fixtures/mini), never from the organisers' data
+// (docs/design/README.md): the script refuses an API whose demo users are not those of the invented businesses
+// MCH-A, MCH-B and MCH-C. It reads the running web app and changes nothing: it signs in as a demo user, opens a page,
+// opens a tab where the manifest says so, and takes a picture. It never presses Approve, Reject
+// or any consent control.
 //
-// Needs the web app and the API running on the organisers' data package (README.md, "Getting
-// started"), the front end's packages (npm run setup) and Playwright's Chromium.
-// Run from the repository root:  node docs/business/slides/capture.mjs [base URL]
-// The base URL defaults to http://localhost:5173. Then rebuild the deck (README.md here).
+// Needs the web app and the API running in engine mode over the invented data set, on a store where the proposals
+// were created and the rules-only stand-in investigations stored (README.md here, "Retake the screens"), the front
+// end's packages (npm run setup) and Playwright's Chromium.
+// Run from the repository root:  node docs/business/slides/capture.mjs <base URL of the web app>
 
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
@@ -18,33 +21,36 @@ const repository = path.resolve(folder, '..', '..', '..');
 const requireFromFrontEnd = createRequire(path.join(repository, 'frontend', 'package.json'));
 const { chromium } = requireFromFrontEnd('@playwright/test');
 
-const base = (process.argv[2] ?? 'http://localhost:5173').replace(/\/$/, '');
+if (!process.argv[2]) throw new Error('give the base URL of the web app, for example http://localhost:5180');
+const base = process.argv[2].replace(/\/$/, '');
 const images = path.join(folder, 'images');
 const { shots } = JSON.parse(await readFile(path.join(images, 'manifest.json'), 'utf8'));
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 
-async function signIn([business, role]) {
-  await page.goto(`${base}/sign-in`, { waitUntil: 'networkidle' });
-  const english = page.getByRole('button', { name: 'Switch to English' });
-  if ((await english.getAttribute('aria-current')) !== 'true') await english.click();
-  await page.locator('input[type=search]').fill(business);
-  await page.locator('section', { hasText: business }).getByText(role, { exact: true }).click();
-  await page.waitForURL(/\/merchants\//);
-  await page.waitForLoadState('networkidle');
+const users = await (await fetch(`${base}/api/demo-users`)).json();
+const merchants = new Set(users.data.map((u) => u.merchantId).filter(Boolean));
+if ([...merchants].sort().join(',') !== 'MCH-A,MCH-B,MCH-C') {
+  await browser.close();
+  throw new Error('the API is not serving the invented data set; no screen is taken');
 }
 
-let signedInAs = '';
 for (const shot of shots) {
-  const user = shot.user.join(' ');
-  if (user !== signedInAs) {
-    await signIn(shot.user);
-    signedInAs = user;
-  }
+  const [width, height] = shot.viewport ?? [1440, 900];
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
+  await page.goto(`${base}/`, { waitUntil: 'networkidle' });
+  const english = page.getByRole('button', { name: 'Switch to English' });
+  if ((await english.getAttribute('aria-current')) !== 'true') await english.click();
+  await page.getByRole('searchbox').fill(shot.user);
+  await page.getByRole('button', { name: /^Sign in: / }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
   await page.goto(base + shot.path, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1000);
+  if (shot.tab) await page.getByRole('tab', { name: shot.tab }).first().click();
+  await page.waitForLoadState('networkidle');
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(800);
   await page.screenshot({ path: path.join(images, shot.file), clip: shot.clip });
-  console.log(`${shot.file}  slide ${shot.slide}  ${shot.path}`);
+  console.log(`${shot.file}  slide ${shot.slide}  ${shot.user}  ${shot.path}`);
+  await page.close();
 }
 await browser.close();
