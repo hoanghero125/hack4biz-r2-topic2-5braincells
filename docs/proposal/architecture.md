@@ -1240,7 +1240,7 @@ This is the risk plan of 15 December 2026, kept as a record. How the agent pass 
 |---|---|
 | The agent proposes and never executes | The agent has six read-only tools and no route that writes (section 4.3); proposals end at `EXPORTED`, a document (section 5.2); the output schema has no field for execution |
 | A named human approval for every action | Section 5.2; approvals table with the user; no proposal leaves `PROPOSED` without one |
-| A second named approver above VND 1,000,000 or for any change to the books | Section 5.2, computed by the core; unique constraint on (proposal, user); test T13 at the boundary |
+| A second named approver above VND 1,000,000 or for any change to the books | Section 5.2, computed by the core; unique constraint on (proposal, user); the threshold is tested in the rule engine (`backend/tests/core/test_ac_policy_approval.py`), the workflow store does not check the amount against it, and the workflow test T13 is not built |
 | An audit trail linking each finding and action to its source records and approvers | Section 5.3; evidence references on findings; history tab |
 | Consent recorded before verified revenue is used for financing or any other purpose | Section 5.4: two purposes; bank staff refused without the advisory consent; the financing purpose only recorded; audit events |
 | Buyer personal data kept out of prompts, logs and the video (not loaded at all) | Section 2.5; checker C8; test T11 |

@@ -4,7 +4,7 @@ What exists today, part by part, the deliverables and documents, who owns what, 
 
 ## Status
 
-State as of 18 December 2026. "Built" means merged on `develop`.
+State as of 19 December 2026. "Built" means merged on `develop`.
 
 ### In short
 
@@ -28,7 +28,7 @@ State as of 18 December 2026. "Built" means merged on `develop`.
 | API contract | Built and tested | Every route of the contract, described in `docs/api/openapi.json`, which a test keeps equal to the code |
 | API behind the contract | Built in part | In engine mode the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures, recommendation and bank summary answer from the engine, the policy and the store, and approvals, answers, consent and the export are stored. The investigation read serves stored investigations. Only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` in engine mode, and every write route answers `501` in sample mode. See [Limitations of the API and the web app](#limitations-of-the-api-and-the-web-app) |
 | Web app (`frontend/`) | Built | Screens 1 to 10 of BRD section 4, on the real API: Sign in, Overview, Orders with its detail panel, the Case file and its five tabs, To do, On the way, Proposals and approvals, Channel analysis and its three tabs, and for bank staff Businesses and Business summary. With real data the Businesses list is empty until a merchant grants consent. Screens 11 (rules and method) and 12 (Ask) are not built. What single user stories still lack is named in [`requirements/use-cases.md`](requirements/use-cases.md) |
-| Documents | Built | The proposal and design, the BRD (version 1.1, approved by the product owner on 18 December 2026), the requirements matrix (version 1.3) and the use cases and user stories (version 1.3), the wireframes and UI mockup (`docs/design/`), research notes 01 to 11 and the decision log, the business analyst's BPMN diagrams of the As-Is and the To-Be and four earlier diagrams, the API specification, the financial model, the slide storyline and the deck, the VPBank terms table, the team guide |
+| Documents | Built | The proposal and design, the BRD (version 1.2, approved by the product owner on 19 December 2026; the submission edition is the one handed in), the requirements matrix (version 1.3) and the use cases and user stories (version 1.3), the wireframes and UI mockup (`docs/design/`), research notes 01 to 11 and the decision log, the business analyst's BPMN diagrams of the As-Is and the To-Be and four earlier diagrams, the API specification, the financial model, the slide storyline and the deck, the VPBank terms table, the team guide |
 | Action policy (`backend/src/mra/core/policy.py`) | Built and tested | Decides the proposed action, its components, the number of approvals, the journal lines and the reference dates for a finding, or that it only waits |
 | Proposals (`backend/src/mra/proposals.py`, `mra proposals create`) | Built and tested | Turns the policy's plans into stored proposals and keeps each tied to the finding it rests on |
 | Wiring of the workflow routes to the store | Built | Consent, the audit list, proposals, approvals, answers to findings and the export pack run on the store in engine mode |
@@ -45,7 +45,7 @@ The 11 deliverables of the case. All are required.
 | No. | Deliverable | Where it is | State today |
 |---|---|---|---|
 | 1 | Project Overview (.pptx, at most 10 slides) | [`business/slide-storyline.md`](business/slide-storyline.md); [`business/slides/`](business/slides/) | Storyline written with the figures frozen on 18 December 2026; the deck, `REVIA-overview.pptx`, is built by `build_deck.py`, with screenshots of the product on slides 3, 5 and 8 from `docs/design/images/` |
-| 2 | BRD (.docx) | [`brd/brd.md`](brd/brd.md) and [`brd/REVIA-BRD-v1.1.docx`](brd/REVIA-BRD-v1.1.docx); the .docx is built by [`brd/export/export.sh`](brd/export/export.sh), then [`brd/export/update_contents.sh`](brd/export/update_contents.sh) | Version 1.1, approved by the product owner on 18 December 2026 |
+| 2 | BRD (.docx) | The BRD handed in is the submission edition, within the organisers' 20-page limit: [`brd/brd-submission.md`](brd/brd-submission.md) and [`brd/REVIA-BRD-v1.2.docx`](brd/REVIA-BRD-v1.2.docx). The detailed edition is [`brd/brd.md`](brd/brd.md) and [`brd/REVIA-BRD-v1.2-detailed.docx`](brd/REVIA-BRD-v1.2-detailed.docx). Both .docx files are built by [`brd/export/export.sh`](brd/export/export.sh), then [`brd/export/update_contents.sh`](brd/export/update_contents.sh) | Version 1.2, approved by the product owner on 19 December 2026 |
 | 3 | Business Flow Diagram, As-Is and To-Be | [`diagrams/`](diagrams/): `as-is-bpmn.pdf`, `to-be-bpmn.pdf` | The business analyst's BPMN diagrams, placed in BRD §3 with matching step tables |
 | 4 | Use Cases and User Stories | [`requirements/use-cases.md`](requirements/use-cases.md) | Version 1.3, final: 11 use cases and 48 stories, with the state of each |
 | 5 | Wireframe or UI Mockup | [`design/ui-mockup.md`](design/ui-mockup.md); images and the retake command in [`design/`](design/) | Complete: the design direction, a wireframe and a screenshot of every screen (the History tab and the Businesses list have a screenshot only), and the four situations and the edge case step by step. The screenshots were retaken after the last change to the screens |
@@ -68,8 +68,8 @@ The requirements traceability matrix, [`requirements/rtm.md`](requirements/rtm.m
 | Team product proposal, in [`proposal/`](proposal/) (the file ending `-de-xuat-nhom.md`) | The customer, users, problem and solution the team agreed on 14 December 2026, in Vietnamese. It wins over the solution proposal where the two differ on the product |
 | [`proposal/architecture.md`](proposal/architecture.md) | The detailed design: modules, pipeline, agent, approvals and audit, interfaces, testing |
 | [`proposal/agent-contracts.md`](proposal/agent-contracts.md) | The agent's request shape and output contracts |
-| [`brd/brd.md`](brd/brd.md) | The business requirements document, version 1.1, approved by the product owner on 18 December 2026 |
-| [`brd/REVIA-BRD-v1.1.docx`](brd/REVIA-BRD-v1.1.docx) | The Word version of the business requirements document, built from `brd/brd.md` by `brd/export/export.sh`, then `brd/export/update_contents.sh` |
+| [`brd/brd.md`](brd/brd.md) | The business requirements document, the detailed edition, version 1.2, approved by the product owner on 19 December 2026 |
+| [`brd/REVIA-BRD-v1.2.docx`](brd/REVIA-BRD-v1.2.docx) | The Word file of the business requirements document handed in, the submission edition (20 pages at most), built from `brd/brd-submission.md`; the detailed edition, `brd/REVIA-BRD-v1.2-detailed.docx`, is built from `brd/brd.md`, both by `brd/export/export.sh`, then `brd/export/update_contents.sh` |
 | [`requirements/rtm.md`](requirements/rtm.md) | The requirements traceability matrix, version 1.3: each requirement of Part B of the case traced to the BRD, features, screens or routes, tests, state and owner, with the gaps found while tracing |
 | [`requirements/use-cases.md`](requirements/use-cases.md) | Use cases and user stories, version 1.3: eleven use cases and 48 stories with acceptance criteria (25 built, 22 in part, 1 planned), including "No action, wait" (UC-07, ORD-02186) |
 | [`design/ui-mockup.md`](design/ui-mockup.md) | Deliverable 5: the design direction, the wireframes and screenshots of the screens, and the four situations and the edge case screen by screen |
