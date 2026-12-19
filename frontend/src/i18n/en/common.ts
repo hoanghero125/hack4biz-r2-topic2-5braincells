@@ -51,6 +51,8 @@ export const common: typeof vi = {
     WITHHOLDING_NOT_ACCRUED: 'Deduction at payout not booked',
     NONE: 'Matched',
     PAYOUT_NETTING: 'Penalty netted from payout although delivered on time',
+    BANK_INTEREST: 'Bank interest credited',
+    BANK_FEE: 'Bank account fee',
   } as Record<string, string>,
   actions: {
     CLAIM: 'Claim',

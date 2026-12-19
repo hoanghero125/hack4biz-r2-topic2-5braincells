@@ -51,6 +51,8 @@ export const common = {
     WITHHOLDING_NOT_ACCRUED: 'Chưa ghi khoản khấu trừ trên payout',
     NONE: 'Khớp',
     PAYOUT_NETTING: 'Bị phạt payout dù giao đúng hạn',
+    BANK_INTEREST: 'Lãi tiền gửi ngân hàng',
+    BANK_FEE: 'Phí tài khoản ngân hàng',
   } as Record<string, string>,
   actions: {
     CLAIM: 'Khiếu nại',

@@ -25,6 +25,8 @@ const CODES = [
   'COD_NOT_REMITTED', 'TRANSFER_UNMATCHED', 'DUPLICATE_CAPTURE', 'PARTIAL_PAYMENT', 'PLATFORM_SUBSIDY_MISSING',
   'COMMISSION_NOT_ACCRUED', 'PROVIDER_HOLD', 'SHIPPING_OMITTED', 'CHARGEBACK', 'CANCEL_NOT_REFUNDED',
   'ORDER_MAPPING_ERROR', 'FALSE_PAYMENT_SUCCESS', 'CASH_DRAWER_SHORT', 'WITHHOLDING_NOT_ACCRUED', 'PAYOUT_NETTING', 'NONE',
+  // the causes of records that belong to no order (bank lines)
+  'BANK_INTEREST', 'BANK_FEE',
 ]
 
 /** The catalogue as the real API gives it today: Vietnamese names and no English ones. */
