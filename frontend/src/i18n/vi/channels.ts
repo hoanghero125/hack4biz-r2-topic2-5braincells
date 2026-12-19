@@ -21,7 +21,6 @@ export const channels = {
     tableLabel: { CHANNEL: 'Số liệu theo kênh', PROVIDER: 'Số liệu theo nhà cung cấp' },
     columns: {
       orders: 'Số đơn',
-      due: 'Đơn đến hạn',
       dueOf: '{n} đến hạn',
       money: 'Tiền về đúng',
       full: 'Khớp đầy đủ',
@@ -144,12 +143,8 @@ export const channels = {
     intro: 'Dữ liệu chỉ được chia sẻ với ngân hàng khi chủ doanh nghiệp đồng ý, và có thể rút lại bất cứ lúc nào.',
     tableLabel: 'Các mục đích chia sẻ',
     columns: {
-      purpose: 'Mục đích',
       shared: 'Ngân hàng được xem',
-      status: 'Trạng thái',
       setBy: 'Người đặt',
-      date: 'Ngày',
-      action: 'Thao tác',
     },
     purposes: {
       BANK_ADVISORY: {

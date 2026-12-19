@@ -45,11 +45,10 @@ describe('Orders table', () => {
     expect(names[1]).toContain(t.orders.table.columns.status)
   })
 
-  it('has no Labels column and no blank-reason column', async () => {
+  it('has seven columns, with no Labels column and no blank-reason column', async () => {
     const { table } = await open()
-    const names = headers(table).map((h) => h.textContent ?? '')
-    expect(names.some((n) => n.includes(t.orders.table.columns.labels))).toBe(false)
-    expect(names.some((n) => n.includes(t.orders.table.columns.blankReason))).toBe(false)
+    const names = headers(table).map((h) => (h.textContent ?? '').trim())
+    expect(names).toEqual([c.orderId, c.status, c.exposure, c.contractualNet, c.expectedPayoutDate, c.orderTime, c.channelProvider])
   })
 
   it('shows channel on top and provider beneath in one cell', async () => {

@@ -114,7 +114,7 @@ describe('API AC-2 sorting offers exactly what the contract sorts by', () => {
   it('API AC-2 channel and provider are filters, not sort columns', async () => {
     const { table } = await open()
     const sortable = sortableHeaders(table).map((h) => h.textContent ?? '')
-    for (const name of [t.orders.table.columns.channel, t.orders.table.columns.provider, t.orders.table.columns.orderId]) {
+    for (const name of [t.orders.table.columns.channelProvider, t.orders.table.columns.orderId]) {
       expect(sortable.some((s) => s.includes(name)), `${name} is not sortable`).toBe(false)
     }
     expect(screen.getAllByLabelText(t.orders.filters.channel).length).toBeGreaterThan(0)

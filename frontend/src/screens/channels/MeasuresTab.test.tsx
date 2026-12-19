@@ -23,7 +23,7 @@ for (const language of ['vi', 'en'] as const) {
     it('keeps one header for orders and shows the number of orders due in the same cell', async () => {
       const table = await openMeasures(language)
       const heads = within(table).getAllByRole('columnheader').map((h) => h.textContent?.trim())
-      expect(heads).not.toContain(c.due)
+      expect(heads).not.toContain(language === 'vi' ? 'Đơn đến hạn' : 'Orders due')
       expect(heads.length).toBeGreaterThanOrEqual(11)
       const index = heads.indexOf(c.orders)
       const row = within(table).getAllByRole('row')[1]!

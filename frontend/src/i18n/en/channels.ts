@@ -11,7 +11,6 @@ export const channels: typeof vi = {
     tableLabel: { CHANNEL: 'Measures by channel', PROVIDER: 'Measures by provider' },
     columns: {
       orders: 'Orders',
-      due: 'Orders due',
       dueOf: '{n} due',
       money: 'Money right',
       full: 'Fully matched',
@@ -133,12 +132,8 @@ export const channels: typeof vi = {
     intro: 'Data is shared with the bank only when the business owner agrees, and the owner can take it back at any time.',
     tableLabel: 'Purposes of sharing',
     columns: {
-      purpose: 'Purpose',
       shared: 'What the bank may see',
-      status: 'Status',
       setBy: 'Set by',
-      date: 'Date',
-      action: 'Action',
     },
     purposes: {
       BANK_ADVISORY: {
