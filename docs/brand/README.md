@@ -21,32 +21,36 @@ The wordmark in every file is drawn as paths. Do not retype it in a font.
 
 ## Colours
 
-| Name | Hex | Use |
-|---|---|---|
-| REVIA green | `#024A3F` | Logo, primary button, selected item, dark backgrounds |
-| Secondary green | `#23784B` | Links; matched, received, approved |
-| Amber | `#F0A12E` | The dot in the logo; the mark for "needs action". Never as text on white. |
-| Amber text | `#82480E` | Text on the light amber background `#FBF0DE` |
-| Light | `#F3F7EC` | Page background; ring and text on green |
-| Text | `#14201A` | Body text |
-| Muted text | `#5B6B61` | Labels and notes |
-| Red | `#B42318` | Errors and overdue only |
+The brand colours, and where the web app uses each one (tokens are in `frontend/src/index.css`).
 
-One accent colour per screen. Green is not used for a problem.
+| Name | Hex | Token | Use in the web app |
+|---|---|---|---|
+| REVIA green | `#024A3F` | `--color-brand` | The logo; order links; text of the selected side bar item; the selected segment of the language switch; hover of the primary button |
+| Secondary green | `#23784B` | `--color-accent` | Primary and outline buttons, "See all" links, the focus ring, the bar before a page section title |
+| Amber | `#F0A12E` | `--color-amber` | The dot in the logo; the dot before the counts in the side bar; the "needs action" segment of the orders ring. Never text, never a background |
+| Amber text | `#82480E` | `--color-owed-text` | Text on the light amber `#FBF0DE` (`--color-owed-bg`): the "Còn thiếu" chip and labels of figures that rest on an assumption |
+| Page | `#EDF5E8` | `--color-page` | Page background |
+| Light | `#F3F7EC` | not a token | The ring and wordmark of the on-dark logo files; no screen of the web app uses it |
+| Text | `#14201A` | `--color-text` | Body text; text of the book-error chip |
+| Muted text | `#5B6B61` | `--color-muted` | Labels and notes |
+| Book-error chip | `#CFD8D3` | `--color-flag-bg` | Fill of the "Sổ sai" chip, with dark text (11.5:1). Not red and not green |
+| Red | `#B42318` | `--color-danger` | Error messages only |
+
+Green is not used for a problem. A chip always carries its words.
 
 ## Type
 
 | Role | Font |
 |---|---|
 | Logo | Lexend SemiBold, lowercase, outlined (use the files above) |
-| Page, section and card titles, large figures | Lexend SemiBold |
-| Body text, tables, labels | Inter, with tabular figures for numbers |
+| Page titles, section and card titles, large figures | Lexend (the `h1` to `h3` headings and the figures marked `font-display`); the weight follows the heading, mostly semibold |
+| Body text, tables, labels, the small label above a figure | Inter, with tabular figures for numbers |
 
 Lexend is licensed under the SIL Open Font License 1.1 (copyright The Lexend Project Authors). It may be used, embedded and redistributed, including in documents and the web app, as long as the licence text travels with the font file. The web app keeps it in `frontend/src/assets/fonts/OFL-Lexend.txt`.
 
 ## Rules
 
-- Clear space: at least the diameter of the amber dot on every side.
+- Clear space: at least the diameter of the amber dot on every side (about a sixth of the logo's height).
 - Minimum size: 20 px high for the horizontal lockup, 16 px for the symbol. At 32 px and below use `revia-symbol-small.svg`.
 - Backgrounds: white, light `#F3F7EC`, or REVIA green (use the `on-dark` files). On photos or other colours use the one-colour file.
 - Do not change the dot colour, rotate or flip the ring, stretch the logo, add a shadow or outline, or set "revia" in another font beside the symbol.
