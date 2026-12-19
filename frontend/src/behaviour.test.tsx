@@ -9,12 +9,12 @@ import {
   bodyRows,
   columnHeader,
   dict,
-  interpolate,
   opener,
   order,
   ordersTable,
   rowOf,
   setup,
+  signInName,
   signInViaChooser,
   user,
   vnd,
@@ -161,10 +161,11 @@ describe('sign-in', () => {
     expect(h.calls.some((c) => /\/orders/.test(c.path))).toBe(false)
   })
 
-  it('announces the role of each user as the button description', async () => {
+  it('names the role and the business of each account as the button name, and shows the role as its text', async () => {
     await setup({ path: '/sign-in' })
-    const name = interpolate(t.signIn.signInAs, { name: user(ACCOUNTANT).displayName })
-    expect(await screen.findByRole('button', { name })).toHaveAccessibleDescription(t.common.roles[user(ACCOUNTANT).role])
+    const button = await screen.findByRole('button', { name: signInName(ACCOUNTANT) })
+    expect(button).toHaveTextContent(t.common.roles[user(ACCOUNTANT).role])
+    expect(button).not.toHaveTextContent(user(ACCOUNTANT).displayName)
   })
 })
 
@@ -174,7 +175,7 @@ describe('focus', () => {
     await signInViaChooser(h, ACCOUNTANT)
     // Changed (UI AC-9): sign-in lands on the Overview, which has no single orders table.
     await waitFor(() => expect(h.pathname()).toMatch(/\/overview$/))
-    // Changed (part 3, E): a page opens with the focus on its title, not on the whole content area.
+    // Changed: a page opens with the focus on its title, not on the whole content area.
     const title = await screen.findByRole('heading', { level: 1, name: t.overview.title })
     await waitFor(() => expect(title).toHaveFocus())
   })
@@ -231,7 +232,7 @@ describe('focus', () => {
     await h.user.click(screen.getByRole('button', { name: t.shell.openMenu }))
     await h.user.click(screen.getByRole('link', { name: /^Đơn hàng/ }))
     expect(h.pathname()).toBe(ORDERS_PATH)
-    // Changed (part 3, E): the focus goes to the title of the page.
+    // Changed: the focus goes to the title of the page.
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 })

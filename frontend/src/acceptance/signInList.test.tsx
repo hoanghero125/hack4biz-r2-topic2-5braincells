@@ -1,8 +1,8 @@
-// Part 3, screen C: the sign-in list is grouped by business, searchable, and works from the keyboard.
+// The sign-in list is grouped by business, searchable, and works from the keyboard.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fixtureUsers } from '../api/fixtures/data'
-import { FIRST_RENDER_MS, interpolate, dict, setup } from './harness'
+import { FIRST_RENDER_MS, interpolate, dict, setup, signInName } from './harness'
 
 const FIRST = { timeout: FIRST_RENDER_MS }
 const t = dict.vi
@@ -10,12 +10,12 @@ const t = dict.vi
 async function chooser(language: 'vi' | 'en' = 'vi') {
   const h = await setup({ path: '/sign-in', language })
   const search = await screen.findByRole('searchbox', {}, FIRST)
-  await screen.findAllByRole('button', { name: /Đăng nhập với tên|Sign in as/ }, FIRST)
+  await screen.findAllByRole('button', { name: /Đăng nhập:|Sign in:/ }, FIRST)
   return { h, search }
 }
-const names = () => screen.getAllByRole('button', { name: /Đăng nhập với tên|Sign in as/ }).map((b) => b.getAttribute('aria-label'))
+const names = () => screen.getAllByRole('button', { name: /Đăng nhập:|Sign in:/ }).map((b) => b.getAttribute('aria-label'))
 
-describe('Part 3 C: the sign-in list', () => {
+describe('the sign-in list', () => {
   it('the search box has the focus on load', async () => {
     const { search } = await chooser()
     expect(search).toHaveFocus()
@@ -37,27 +37,27 @@ describe('Part 3 C: the sign-in list', () => {
   it('typing filters by account name, by role (without the accents) and by business', async () => {
     const { h, search } = await chooser()
     await h.user.type(search, 'minh')
-    expect(names()).toEqual([interpolate(t.signIn.signInAs, { name: 'Trần Văn Minh' })])
+    expect(names()).toEqual([signInName('FXT-USR-ACCT')])
     await h.user.clear(search)
     await h.user.type(search, 'ke toan')
     expect(names()).toHaveLength(fixtureUsers.filter((u) => u.role === 'MERCHANT_ACCOUNTANT').length)
     await h.user.clear(search)
     await h.user.type(search, 'MER-002')
-    expect(names()).toEqual([interpolate(t.signIn.signInAs, { name: 'Lê Hoàng Anh' })])
+    expect(names()).toEqual([signInName('FXT-USR-SECOND')])
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
   })
 
   it('a search that matches nothing says so, with the text searched', async () => {
     const { h, search } = await chooser()
     await h.user.type(search, 'zzz')
-    expect(screen.queryAllByRole('button', { name: /Đăng nhập với tên/ })).toHaveLength(0)
+    expect(screen.queryAllByRole('button', { name: /Đăng nhập:/ })).toHaveLength(0)
     expect(screen.getByText(interpolate(t.signIn.noMatch, { query: 'zzz' }))).toBeInTheDocument()
   })
 
   it('the arrow keys move between the search box and the accounts, and Enter signs in', async () => {
     const { h, search } = await chooser()
     await h.user.keyboard('{ArrowDown}')
-    const all = screen.getAllByRole('button', { name: /Đăng nhập với tên/ })
+    const all = screen.getAllByRole('button', { name: /Đăng nhập:/ })
     expect(all[0]).toHaveFocus()
     await h.user.keyboard('{ArrowDown}')
     expect(all[1]).toHaveFocus()
@@ -65,6 +65,22 @@ describe('Part 3 C: the sign-in list', () => {
     expect(search).toHaveFocus()
     await h.user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
     await waitFor(() => expect(h.callsTo('POST', '/api/session')).toHaveLength(1), FIRST)
+  })
+
+  it('a row shows the role in the language shown, not a chip and not the person; its name carries the role and the business', async () => {
+    await chooser()
+    const row = screen.getByRole('button', { name: signInName('FXT-USR-ACCT') })
+    expect(row.textContent).toBe(t.common.roles.MERCHANT_ACCOUNTANT)
+    expect(row.querySelector('span.rounded-full')).toBeNull()
+    const bank = screen.getByRole('button', { name: signInName('FXT-USR-BANK') })
+    expect(bank.textContent).toBe(t.common.roles.BANK_STAFF)
+  })
+
+  it('the search box has a visible label', async () => {
+    const { search } = await chooser()
+    const label = document.querySelector(`label[for="${search.id}"]`)!
+    expect(label.textContent).toBe(t.signIn.searchLabel)
+    expect(label.className).not.toContain('sr-only')
   })
 
   it('in English the headings, the search and the roles read in English', async () => {

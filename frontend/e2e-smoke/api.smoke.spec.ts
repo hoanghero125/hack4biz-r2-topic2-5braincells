@@ -79,7 +79,8 @@ async function signInWithRole(page: Page, roles: string[], lang: 'vi' | 'en' = '
   const pattern = new RegExp(roles.join('|'))
   const row = page.getByRole('listitem').filter({ hasText: pattern }).first()
   await expect(row, 'the chooser lists a user with the wanted role').toBeVisible()
-  await row.getByRole('button', { name: templateRegExp(lang === 'vi' ? t.signIn.signInAs : en.signIn.signInAs) }).click()
+  // A row's button is named by its role and business; whatever the role, the name starts with the same words.
+  await row.getByRole('button', { name: lang === 'vi' ? /^Đăng nhập: / : /^Sign in: / }).click()
 }
 
 async function switchLanguage(page: Page, to: 'vi' | 'en') {

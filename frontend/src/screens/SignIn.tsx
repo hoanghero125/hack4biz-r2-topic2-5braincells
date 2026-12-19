@@ -119,7 +119,7 @@ export function SignIn({
         {users.status === 'ready' && users.users.length === 0 && <p className="text-muted">{t.signIn.noUsers}</p>}
         {users.status === 'ready' && users.users.length > 0 && (
           <div onKeyDown={walk}>
-            <label htmlFor={searchId} className="sr-only">
+            <label htmlFor={searchId} className="mb-1 block text-[13px] font-semibold">
               {t.signIn.searchLabel}
             </label>
             <input
@@ -179,31 +179,26 @@ function UserRow({
   onChoose: (userId: string) => void
 }) {
   const { t } = useT()
-  const roleId = useId()
   const statusId = useId()
+  const role = pick(t.common.roles, user.role, t.common.unknownRole)
   const signingIn = busy === user.userId
   return (
     <li>
       <button
         type="button"
         disabled={busy !== null}
-        aria-label={interpolate(t.signIn.signInAs, { name: user.displayName })}
-        aria-describedby={signingIn ? `${roleId} ${statusId}` : roleId}
+        aria-label={user.merchantId === null ? interpolate(t.signIn.signInAsBank, { role }) : interpolate(t.signIn.signInAs, { role, business: user.merchantId })}
+        aria-describedby={signingIn ? statusId : undefined}
         aria-busy={signingIn}
         onClick={() => onChoose(user.userId)}
         className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint disabled:opacity-60"
       >
-        <span className="min-w-0 break-words text-sm font-semibold">{user.displayName}</span>
-        <span className="flex shrink-0 items-center gap-2">
-          {signingIn && (
-            <span id={statusId} className="text-xs text-muted">
-              {t.signIn.signingIn}
-            </span>
-          )}
-          <span id={roleId} className="inline-flex h-6 items-center rounded-full border border-rule-strong px-2.5 text-xs font-semibold text-muted">
-            {pick(t.common.roles, user.role, t.common.unknownRole)}
+        <span className="min-w-0 break-words text-sm font-semibold">{role}</span>
+        {signingIn && (
+          <span id={statusId} className="shrink-0 text-xs text-muted">
+            {t.signIn.signingIn}
           </span>
-        </span>
+        )}
       </button>
     </li>
   )

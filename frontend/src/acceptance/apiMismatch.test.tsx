@@ -72,7 +72,7 @@ describe('API AC-3 merchant name and meta', () => {
     world.users = [{ userId: 'T-USR-NOBODY', displayName: 'Test Nobody', role: 'MERCHANT_ACCOUNTANT', merchantId: null }]
     world.merchants = []
     const app = await openApp({ path: '/sign-in', world })
-    await app.user.click(await screen.findByRole('button', { name: interpolate(dict.vi.signIn.signInAs, { name: 'Test Nobody' }) }))
+    await app.user.click(await screen.findByRole('button', { name: interpolate(dict.vi.signIn.signInAsBank, { role: dict.vi.common.roles.MERCHANT_ACCOUNTANT }) }))
     await waitFor(() => expect(app.callsTo('POST', '/api/session')).toHaveLength(1))
     expect(document.body.textContent).not.toMatch(/undefined|\[object/)
     expect(screen.queryByRole('table')).not.toBeInTheDocument()

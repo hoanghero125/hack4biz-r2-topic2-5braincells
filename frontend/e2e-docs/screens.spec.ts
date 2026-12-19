@@ -89,14 +89,16 @@ async function signIn(page: Page, displayName: string): Promise<void> {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await english(page)
-  await page.getByRole('button', { name: `Sign in as ${displayName}`, exact: true }).click()
+  // A row shows the role, so the account is found by searching for its name.
+  await page.getByRole('searchbox').fill(displayName)
+  await page.getByRole('button', { name: /^Sign in: / }).click()
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
 }
 
 async function signOut(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click()
-  await expect(page.getByRole('button', { name: /^Sign in as / }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Sign in: / }).first()).toBeVisible()
 }
 
 async function goTo(page: Page, entry: string): Promise<void> {
@@ -141,9 +143,10 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await english(page)
-  await expect(page.getByRole('button', { name: /^Sign in as / }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Sign in: / }).first()).toBeVisible()
   await shot(page, 'shot-sign-in-en')
-  await page.getByRole('button', { name: 'Sign in as Owner MCH-A', exact: true }).click()
+  await page.getByRole('searchbox').fill('Owner MCH-A')
+  await page.getByRole('button', { name: /^Sign in: / }).click()
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
 
   await expect(main(page).getByRole('link', { name: 'ORD-0008', exact: true }).first()).toBeVisible()
