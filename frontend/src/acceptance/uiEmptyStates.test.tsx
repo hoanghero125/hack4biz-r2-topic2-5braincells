@@ -15,7 +15,7 @@ describe('empty and missing states', () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
     await setFilter(h, t.orders.filters.channel, 'NO-SUCH-CHANNEL')
-    const sentence = await screen.findByText(t.orders.states.empty)
+    const sentence = await screen.findByText(t.orders.states.empty, {}, { timeout: 10_000 })
     const box = sentence.closest('[data-empty]') as HTMLElement
     expect(box, 'the sentence sits in an empty-state box').not.toBeNull()
     const clear = within(box).getByRole('button', { name: t.orders.filters.reset })

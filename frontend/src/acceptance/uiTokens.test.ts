@@ -24,7 +24,6 @@ const TOKENS: Record<string, string> = {
   'accent-edge': '#78A376',
   'owed-bg': '#FBF0DE',
   'owed-text': '#82480E',
-  'books-text': '#3D5A1D',
   'wait-bg': '#E7EFE3',
   'wait-text': '#2F5A3E',
   danger: '#B42318',

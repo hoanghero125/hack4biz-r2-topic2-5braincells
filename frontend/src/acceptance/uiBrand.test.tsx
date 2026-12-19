@@ -20,7 +20,7 @@ describe('brand logo', () => {
     expect(container.textContent).toBe('')
   })
 
-  it('keeps clear space round it of at least the dot (a fifth of the height)', () => {
+  it('keeps clear space round it of at least the dot (about a sixth of the height)', () => {
     render(<LanguageProvider><BrandMark /></LanguageProvider>)
     const frame = screen.getByRole('img', { name: 'REVIA' }).parentElement as HTMLElement
     expect(frame.className).toMatch(/\bp-2\b/)

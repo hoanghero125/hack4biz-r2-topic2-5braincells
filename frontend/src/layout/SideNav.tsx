@@ -119,7 +119,7 @@ export function SideNav({
                   >
                     {t.shell.nav[entry.key]}
                     {count(entry.key) !== null && (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-muted">
+                      <span className="flex items-center gap-1 text-xs font-semibold text-text">
                         <span data-count-dot aria-hidden="true" className="size-1.5 rounded-full bg-amber" />
                         {count(entry.key)}
                       </span>

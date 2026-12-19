@@ -189,7 +189,7 @@ export function ProposalDecision({
           <div className="flex gap-2">
             {canDecide && (
               <>
-                <Button size="block" variant="ghost" className="flex-1 hover:border-rule-strong" disabled={!writes || busy} onClick={() => open('reject')}>
+                <Button size="block" variant="ghost" className="flex-1 border-rule-strong" disabled={!writes || busy} onClick={() => open('reject')}>
                   {r.reject}
                 </Button>
                 <Button size="block" variant="primary" className="flex-[2]" disabled={!writes || busy} onClick={() => open('approve')}>

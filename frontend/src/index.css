@@ -35,7 +35,6 @@
   --color-accent-edge: #78a376;
   --color-owed-bg: #fbf0de;
   --color-owed-text: #82480e;
-  --color-books-text: #3d5a1d;
   --color-wait-bg: #e7efe3;
   --color-wait-text: #2f5a3e;
   --color-danger: #b42318;
@@ -44,11 +43,10 @@
   --color-ok-text: #1d5a38;
   --color-held-bg: #e1e9f4;
   --color-held-text: #234469;
+  --color-flag-bg: #cfd8d3;
   --color-g-matched: #2f8757;
   --color-g-way: #7d9a70;
   --color-g-action: #c9812c;
-
-  --shadow-overlay: -10px 0 24px -14px rgb(20 32 26 / 0.35);
 
   --radius-card: 12px;
   --radius-control: 8px;

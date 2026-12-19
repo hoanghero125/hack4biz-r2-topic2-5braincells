@@ -28,6 +28,15 @@ describe('status chips: one colour for one meaning', () => {
     expect(tone).toBe('problem')
   })
 
+  it('a book error is neither red nor green: a filled grey chip with dark text', async () => {
+    await openCase(N.books)
+    await toneOf('Sổ sai')
+    const chip = (await screen.findAllByText('Sổ sai', { exact: true })).find((el) => el.hasAttribute('data-tone'))!
+    expect(chip.className).toMatch(/\bbg-flag-bg\b/)
+    expect(chip.className).toMatch(/\btext-text\b/)
+    expect(chip.className).not.toMatch(/danger|\bok-|accent/)
+  })
+
   it('money still owed is amber, the action tone', async () => {
     await openCase(N.loss)
     expect(await toneOf('Còn thiếu')).toBe('action')

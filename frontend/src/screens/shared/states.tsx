@@ -12,7 +12,7 @@ type Shape = 'lines' | 'table' | 'tiles' | 'donut' | 'case'
 export function Loading({ shape = 'lines', columns, rows, label }: { shape?: Shape; columns?: number; rows?: number; label?: string }) {
   const { t } = useT()
   return (
-    <div role="status" aria-busy="true">
+    <div role="status">
       <span className="sr-only">{label ?? t.overview.loading}</span>
       {shape === 'table' && <TableShape columns={columns} rows={rows} />}
       {shape === 'lines' && <LinesShape lines={rows} />}
