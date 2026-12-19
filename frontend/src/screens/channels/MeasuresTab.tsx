@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import type { MeasureGroupBy, MeasureRow, Rate } from '../../api/types'
 import { Badge } from '../../components/Badge'
+import { Code } from '../../components/Code'
 import { LabelChip, Money, labelsOfParts } from '../../components/Money'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { interpolate, useT } from '../../i18n'
@@ -38,11 +39,11 @@ function RateCell({ rate }: { rate: Rate }) {
   if (rate.denominator === 0) return <>{t.common.emptyValue}</>
   return (
     <>
-      <span className="block">{interpolate(t.channels.measures.ratioOf, { n: rate.numerator, m: rate.denominator })}</span>
+      <span>{interpolate(t.channels.measures.ratioOf, { n: rate.numerator, m: rate.denominator })}</span>
       {rate.bps !== null && (
         <>
           {' '}
-          <span className="block text-muted">{formatBps(rate.bps, lang)}</span>
+          <span className="ml-1 text-muted">{formatBps(rate.bps, lang)}</span>
         </>
       )}
     </>
@@ -55,13 +56,13 @@ function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky
   const bps = (value: number | null) => (value === null ? dash : formatBps(value, lang))
   return (
     <tr className="group hover:bg-tint">
-      <Td className={`whitespace-nowrap ${sticky}`}>{first}</Td>
+      <Td className={`max-w-56 ${sticky}`}>{first}</Td>
       <Td num>{row.orders}</Td>
       <Td num>{row.dueOrders}</Td>
-      <Td num>
+      <Td num className="whitespace-nowrap">
         <RateCell rate={row.moneyMatched} />
       </Td>
-      <Td num>
+      <Td num className="whitespace-nowrap">
         <RateCell rate={row.fullyMatched} />
       </Td>
       <Td num className="whitespace-nowrap">
@@ -112,7 +113,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain label={m.tableLabel[group]}>
-        <table className="w-full min-w-[960px] border-collapse text-sm">
+        <table className="w-full border-collapse text-[13px] [&_td]:px-1.5 [&_th]:px-1.5 [&_th]:align-bottom [&_th]:leading-4">
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>
@@ -137,7 +138,9 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 sticky={sticky}
                 first={
                   <span className="inline-flex items-center gap-2">
-                    <span className="font-semibold">{row.key}</span>
+                    <span className="font-semibold">
+                      <Code value={row.key} />
+                    </span>
                     {row.lowVolume && (
                       <Badge tone="neutral" title={m.lowVolumeHint}>
                         {m.lowVolume}
