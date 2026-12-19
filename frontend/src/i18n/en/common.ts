@@ -3,6 +3,7 @@ import type { common as vi } from '../vi/common'
 export const common: typeof vi = {
   appName: 'REVIA',
   retry: 'Try again',
+  seeOrders: 'See the list of orders',
   emptyValue: '–',
   language: {
     label: 'Language',

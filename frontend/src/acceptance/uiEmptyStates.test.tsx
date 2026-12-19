@@ -51,4 +51,17 @@ describe('empty and missing states', () => {
     await waitFor(() => expect(h.pathname() + '').toContain('/proposals'))
     await waitFor(() => expect(screen.getByRole('tab', { name: t.proposals.all })).toHaveAttribute('aria-selected', 'true'))
   })
+
+  it('nothing on the way points to the list of orders', async () => {
+    const empty = () => Response.json({ data: [], pagination: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } })
+    await setup({
+      path: `/merchants/${M1}/watching`,
+      signedInAs: ACCOUNTANT,
+      intercept: (call) => (call.path === `/api/merchants/${M1}/findings` || call.path === `/api/merchants/${M1}/orders` ? empty() : undefined),
+    })
+    const sentence = await screen.findByText(t.watching.empty)
+    const box = sentence.closest('[data-empty]') as HTMLElement
+    expect(box).not.toBeNull()
+    expect(within(box).getByRole('link', { name: t.common.seeOrders })).toHaveAttribute('href', `/merchants/${M1}/orders`)
+  })
 })

@@ -6,7 +6,7 @@ import { SectionCard } from '../../components/Card'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { counted, useT } from '../../i18n'
 import { WorkTable, useWorkReferences } from '../shared/WorkTable'
-import { Failed, Loading } from '../shared/states'
+import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 
 type Tab = 'ALL' | Extract<DifferenceType, 'EXCESS' | 'LOSS' | 'BOOKKEEPING'>
@@ -56,7 +56,7 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
     const rows = [...awaiting.data, ...proposed.data].slice(0, ROWS)
     body =
       rows.length === 0 ? (
-        <p className="m-0 py-3 text-muted">{w.empty}</p>
+        <EmptyToOrders message={w.empty} merchantId={merchantId} />
       ) : (
         <WorkTable merchantId={merchantId} rows={rows} proposals={references.state.data.proposals} causes={references.state.data.causes} lang={lang} />
       )

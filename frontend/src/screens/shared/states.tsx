@@ -1,5 +1,7 @@
 import type { ErrorCode } from '../../api/types'
-import { Button } from '../../components/Button'
+import { Link } from 'react-router-dom'
+import { Button, linkButtonClass } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { CaseShape, DonutShape, LinesShape, TableShape, TilesShape } from '../../components/Skeleton'
 import { useT } from '../../i18n'
 
@@ -34,5 +36,20 @@ export function Failed({ message, code, onRetry }: { message: string; code?: Err
       </div>
       <Button onClick={onRetry}>{t.common.retry}</Button>
     </div>
+  )
+}
+
+/** An empty block whose next step is the list of orders. */
+export function EmptyToOrders({ message, merchantId }: { message: string; merchantId: string }) {
+  const { t } = useT()
+  return (
+    <EmptyState
+      message={message}
+      action={
+        <Link to={`/merchants/${encodeURIComponent(merchantId)}/orders`} className={linkButtonClass}>
+          {t.common.seeOrders}
+        </Link>
+      }
+    />
   )
 }

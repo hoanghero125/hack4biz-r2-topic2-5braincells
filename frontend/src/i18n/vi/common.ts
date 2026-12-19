@@ -3,6 +3,7 @@ import type { ActionComponent, DifferenceType, ErrorCode, Role } from '../../api
 export const common = {
   appName: 'REVIA',
   retry: 'Thử lại',
+  seeOrders: 'Xem danh sách đơn hàng',
   emptyValue: '–',
   language: {
     label: 'Ngôn ngữ',

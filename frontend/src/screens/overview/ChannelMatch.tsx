@@ -4,7 +4,7 @@ import { SectionCard } from '../../components/Card'
 import { Money, labelsOfParts } from '../../components/Money'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { interpolate, useT } from '../../i18n'
-import { Failed, Loading } from '../shared/states'
+import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 
 /** How much of the money due was matched by itself, for each sales channel: one row per measures row. */
@@ -17,7 +17,7 @@ export function ChannelMatch({ client, merchantId }: { client: ApiClient; mercha
   let body
   if (state.status === 'loading') body = <Loading shape="table" columns={5} rows={3} />
   else if (state.status === 'error') body = <Failed message={c.error} code={state.code} onRetry={retry} />
-  else if (state.data.rows.length === 0) body = <p className="m-0 py-3 text-muted">{c.empty}</p>
+  else if (state.data.rows.length === 0) body = <EmptyToOrders message={c.empty} merchantId={merchantId} />
   else {
     body = (
       <TableScroll plain label={c.tableLabel}>

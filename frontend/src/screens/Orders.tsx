@@ -60,7 +60,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const [providerText, setProviderText] = useState('')
   const [reload, setReload] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  // The open order belongs to the list it was opened on: when the filters, sort or page change it closes.
+  // The open order belongs to the filtered list it was opened on: when a filter changes it closes (paging and sorting keep it).
   const [picked, setPicked] = useState<{ orderId: string; list: string } | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const tableArea = useRef<HTMLDivElement>(null)
@@ -81,8 +81,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
     return () => clearTimeout(handle)
   }, [providerText])
 
-  const list = JSON.stringify(query)
-  const key = `${list}#${reload}`
+  const key = `${JSON.stringify(query)}#${reload}`
+  const list = `${query.channel}|${query.provider}|${query.isException}`
   // Dropped during render, so coming back to the same list later does not bring the panel back.
   if (picked !== null && picked.list !== list) setPicked(null)
   const selected = picked !== null && picked.list === list ? picked.orderId : null
