@@ -28,7 +28,7 @@ const ENTRIES: Entry[] = [
   { key: 'channels', path: 'channels' },
 ]
 
-const rowBase = 'flex h-9 items-center justify-between rounded-control border px-2.5 text-sm transition-colors duration-150'
+const rowBase = 'flex h-9 items-center justify-between gap-2 rounded-control border px-2.5 text-sm transition-colors duration-150'
 const rowIdle = 'border-transparent font-medium text-text hover:bg-tint'
 const rowActive = 'border-accent-edge bg-accent-soft font-semibold text-brand'
 
@@ -94,7 +94,7 @@ export function SideNav({
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-        <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-4 pb-4 pt-5">
+        <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-3 pb-4 pt-5">
           <div className="flex items-center justify-between gap-2 pb-3">
             <BrandMark />
             <button
@@ -119,8 +119,8 @@ export function SideNav({
                   >
                     {t.shell.nav[entry.key]}
                     {count(entry.key) !== null && (
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-                        <span data-count-dot aria-hidden="true" className="size-2 rounded-full bg-amber" />
+                      <span className="flex items-center gap-1 text-xs font-semibold text-muted">
+                        <span data-count-dot aria-hidden="true" className="size-1.5 rounded-full bg-amber" />
                         {count(entry.key)}
                       </span>
                     )}
