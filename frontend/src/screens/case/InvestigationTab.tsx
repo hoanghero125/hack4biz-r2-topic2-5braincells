@@ -38,19 +38,19 @@ function Checks({ inv }: { inv: Investigation }) {
     <section>
       <SectionTitle>{c.checksTitle}</SectionTitle>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="m-0 text-[13px] font-medium">
+        <p className="m-0 text-[0.8125rem] font-medium">
           {interpolate(c.checksSummary, { passed, applicable })}
           {notApplicable > 0 && <span className="text-muted"> · {interpolate(c.checksNotApplicable, { n: notApplicable })}</span>}
         </p>
-        {failed.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[13px] font-semibold text-text">{interpolate(c.checksFailed, { names: failed.join(', ') })}</p>}
-        {notRun.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[13px] font-semibold text-text">{interpolate(c.checksNotRun, { names: notRun.join(', ') })}</p>}
+        {failed.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[0.8125rem] font-semibold text-text">{interpolate(c.checksFailed, { names: failed.join(', ') })}</p>}
+        {notRun.length > 0 && <p className="m-0 rounded-control bg-flag-bg px-2 py-0.5 text-[0.8125rem] font-semibold text-text">{interpolate(c.checksNotRun, { names: notRun.join(', ') })}</p>}
         {!needsLook && (
           <button
             type="button"
             aria-expanded={shown}
             aria-controls={listId}
             onClick={() => setShown((v) => !v)}
-            className="rounded-control px-1 py-1 text-[13px] font-medium text-accent hover:underline"
+            className="rounded-control px-1 py-1 text-[0.8125rem] font-medium text-accent hover:underline"
           >
             {shown ? c.checksHide : c.checksShow}
           </button>
@@ -58,7 +58,7 @@ function Checks({ inv }: { inv: Investigation }) {
       </div>
       <ul id={listId} hidden={!open} aria-label={c.checksTitle} className="m-0 mt-1 list-none p-0">
           {checks.map((check) => (
-            <li key={check.rule} className="flex items-start justify-between gap-3 border-t border-rule py-1.5 text-[13px]">
+            <li key={check.rule} className="flex items-start justify-between gap-3 border-t border-rule py-1.5 text-[0.8125rem]">
               <span className="min-w-0">
                 {Object.hasOwn(c.checkNames, check.rule) ? c.checkNames[check.rule] : null}
                 <span className="ml-2 text-xs text-muted">{check.rule}</span>
@@ -80,7 +80,7 @@ export function InvestigationTab({ data }: { data: CaseData }) {
     return (
       <div className="flex flex-col items-start gap-2">
         <p className="m-0 text-muted">{c.none}</p>
-        <Link to="?tab=summary" className="text-[13px] font-medium text-accent hover:underline">
+        <Link to="?tab=summary" className="text-[0.8125rem] font-medium text-accent hover:underline">
           {c.noneNext}
         </Link>
       </div>
@@ -100,14 +100,14 @@ export function InvestigationTab({ data }: { data: CaseData }) {
             <Badge tone="neutral">{c.sources[inv.source]}</Badge>
           </div>
           {result && (
-            <p className="m-0 text-[13px]">
+            <p className="m-0 text-[0.8125rem]">
               <span className="text-muted">{c.confidence}: </span>
               <span className="font-semibold">{t.caseFile.confidences[result.confidence]}</span>
             </p>
           )}
         </div>
         {result && (
-          <p className="mb-0 mt-3 max-w-[70ch] whitespace-pre-line text-[15px] leading-6">
+          <p className="mb-0 mt-3 max-w-[70ch] whitespace-pre-line text-[0.9375rem] leading-6">
             <RefText text={explanation} references={inv.references} />
           </p>
         )}

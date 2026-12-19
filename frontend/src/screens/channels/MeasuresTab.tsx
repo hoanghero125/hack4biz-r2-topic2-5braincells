@@ -24,7 +24,7 @@ function GroupToggle({ value, onChange }: { value: Group; onChange: (group: Grou
           type="button"
           aria-pressed={value === group}
           onClick={() => onChange(group)}
-          className={`px-3 text-[13px] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-white' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
+          className={`px-3 text-[0.8125rem] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-on-brand' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
         >
           {t.channels.measures.group[group]}
         </button>
@@ -113,7 +113,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain label={m.tableLabel[group]}>
-        <table className="w-full border-collapse text-[13px] [&_td]:px-1.5 [&_th]:px-1.5 [&_th]:align-bottom [&_th]:leading-4">
+        <table className="w-full border-collapse text-[0.8125rem] [&_td]:px-1.5 [&_th]:px-1.5 [&_th]:align-bottom [&_th]:leading-4">
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>

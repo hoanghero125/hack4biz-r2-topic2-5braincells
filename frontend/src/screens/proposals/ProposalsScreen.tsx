@@ -144,11 +144,11 @@ export function ProposalsScreen() {
                 <span className="font-semibold">{orderId ?? t.common.emptyValue}</span>
                 <ProposalStateBadge state={proposal.state} />
               </div>
-              <span className="text-[13px]">{actionSentence(t, proposal)}</span>
+              <span className="text-[0.8125rem]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">
                   <Money vnd={proposal.actionAmountVnd} />
-                  <span className="tnum ml-2 text-[13px] font-normal text-muted">
+                  <span className="tnum ml-2 text-[0.8125rem] font-normal text-muted">
                     {interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
                   </span>
                 </span>
@@ -217,7 +217,7 @@ export function ProposalsScreen() {
 
   return (
     <div className={`flex min-h-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`}>
-      <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+      <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0 flex-1">
             <Tabs items={items} value={everyone ? 'all' : 'mine'} onChange={choose} label={p.viewsLabel} prefix={prefix} />
@@ -252,7 +252,7 @@ export function ProposalsScreen() {
             draftTo={selected.orderId ? `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}?tab=proposal` : '?'}
           />
           {selected.orderId && (
-            <p className="mb-0 mt-3 text-[13px]">
+            <p className="mb-0 mt-3 text-[0.8125rem]">
               <Link
                 to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}`}
                 className="text-brand underline"

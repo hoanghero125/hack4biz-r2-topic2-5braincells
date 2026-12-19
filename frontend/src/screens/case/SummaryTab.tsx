@@ -38,7 +38,7 @@ function conclusionKey(order: OrderDetail, finding: Finding | null, kind: Differ
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 text-[13px] leading-5">
+    <div className="min-w-0 text-[0.8125rem] leading-5">
       <dt className="inline text-muted">{label}: </dt>
       <dd className="m-0 inline break-words">{children}</dd>
     </div>
@@ -106,7 +106,7 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
   return (
     <ol className="m-0 list-none p-0">
       {steps.map((step, i) => (
-        <li key={step.title} className="grid grid-cols-[1.5rem_9.5rem_minmax(0,1fr)] items-center gap-x-3 border-b border-rule py-2 text-[13px] last:border-b-0">
+        <li key={step.title} className="grid grid-cols-[1.5rem_9.5rem_minmax(0,1fr)] items-center gap-x-3 border-b border-rule py-2 text-[0.8125rem] last:border-b-0">
           <span
             aria-hidden="true"
             className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${

@@ -29,9 +29,9 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
   return (
     <section>
       <SectionTitle>{c.pair.title}</SectionTitle>
-      <p className="mb-2 mt-1 text-[13px] text-muted">{c.pair.note}</p>
+      <p className="mb-2 mt-1 text-[0.8125rem] text-muted">{c.pair.note}</p>
       <div className="overflow-x-auto">
-        <table aria-label={c.pair.title} className="w-full border-collapse text-left text-[13px]">
+        <table aria-label={c.pair.title} className="w-full border-collapse text-left text-[0.8125rem]">
           <thead>
             <tr>
               <Th>{c.statementColumns.line}</Th>
@@ -39,7 +39,7 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
                 <Th key={o.orderId}>
                   <Link
                     to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(o.orderId)}`}
-                    className="text-[13px] font-semibold text-brand underline"
+                    className="text-[0.8125rem] font-semibold text-brand underline"
                   >
                     {o.orderId}
                   </Link>

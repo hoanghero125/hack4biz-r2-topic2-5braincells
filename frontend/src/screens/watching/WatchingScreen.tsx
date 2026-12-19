@@ -97,7 +97,7 @@ export function WatchingScreen() {
                   </Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
-                  <Td className="tnum text-[13px]">
+                  <Td className="tnum text-[0.8125rem]">
                     {waiting?.recheckDate
                       ? formatDate(waiting.recheckDate)
                       : waiting?.noRecheckReason
@@ -114,7 +114,7 @@ export function WatchingScreen() {
   }
 
   return (
-    <section className="rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+    <section className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
       <p className="mb-3 mt-0 text-sm">{w.note}</p>
       {body}
     </section>

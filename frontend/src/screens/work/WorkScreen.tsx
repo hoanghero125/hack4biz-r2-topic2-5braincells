@@ -119,7 +119,7 @@ export function WorkScreen() {
       ) : (
         <>
           <WorkTable merchantId={merchantId} rows={rows} proposals={references.state.data.proposals} causes={references.state.data.causes} lang={lang} />
-          <div role="group" aria-label={w.pagerLabel} className="flex flex-wrap items-center justify-between gap-3 pt-3 text-[13px]">
+          <div role="group" aria-label={w.pagerLabel} className="flex flex-wrap items-center justify-between gap-3 pt-3 text-[0.8125rem]">
             <span className="text-muted">{counted(total, w.countOne, w.count)}</span>
             <div className="flex items-center gap-2">
               <Button disabled={page <= 1} onClick={() => go(page - 1)}>
@@ -140,7 +140,7 @@ export function WorkScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+      <section className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <div className="mb-2.5">
           <Tabs items={items} value={tab} onChange={choose} label={t.work.tabsLabel} prefix={prefix} />
         </div>
@@ -151,16 +151,16 @@ export function WorkScreen() {
 
       {open.state.status === 'error' && <Failed message={w.open.error} code={open.state.code} onRetry={open.retry} />}
       {openRows.length > 0 && (
-        <details className="rounded-card border border-rule bg-sheet px-[18px] py-3">
+        <details className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3">
           <summary className="cursor-pointer text-sm font-semibold">
             {w.open.title} · {counted(openRows.length, w.open.countOne, w.open.count)}
           </summary>
-          <p className="mb-2 mt-2 text-[13px] text-muted">{w.open.note}</p>
+          <p className="mb-2 mt-2 text-[0.8125rem] text-muted">{w.open.note}</p>
           <ul className="m-0 list-none p-0">
             {openRows.map((f) => (
               <li key={f.findingId} className="flex flex-wrap items-center justify-between gap-3 border-b border-rule py-2 text-sm last:border-b-0">
                 <span>{causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), t.overview.work.unknownCause)}</span>
-                <span className="text-[13px]">
+                <span className="text-[0.8125rem]">
                   <span className="text-muted">{w.open.explained}: </span>
                   {f.explainedAmountVnd === null ? t.common.emptyValue : <Money vnd={f.explainedAmountVnd} labels={f.labels} />}
                 </span>

@@ -30,7 +30,7 @@ export function BankShell({ children }: { children: ReactNode }) {
         )}
       </header>
       {signOutError && (
-        <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[13px] text-danger">
+        <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[0.8125rem] text-danger">
           <span className="font-semibold">{t.shell.topBar.signOutFailed}</span> <span>{t.common.errors[signOutError]}</span>
         </div>
       )}

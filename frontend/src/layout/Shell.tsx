@@ -114,7 +114,7 @@ export function Shell() {
           <BrandMark />
         </header>
         {signOutError && (
-          <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[13px] text-danger">
+          <div role="alert" className="bg-danger-bg px-4 py-1.5 text-[0.8125rem] text-danger">
             <span className="font-semibold">{t.shell.topBar.signOutFailed}</span> <span>{t.common.errors[signOutError]}</span>
           </div>
         )}
@@ -129,7 +129,7 @@ export function Shell() {
           {/* The header stays in place while the session loads and while a screen changes, so the language switch is one control. */}
           <ScreenHeader title={titleOf(t, pathname)} crumbRef={setCrumb} titleRef={setTitle} />
           {refreshFailed && (
-            <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[13px] text-muted">
+            <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[0.8125rem] text-muted">
               <span>{t.shell.refreshFailed.message}</span>
               <Button onClick={() => setAttempt((n) => n + 1)}>{t.shell.refreshFailed.retry}</Button>
             </p>

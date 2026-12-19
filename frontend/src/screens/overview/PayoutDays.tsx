@@ -55,7 +55,7 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
   else {
     const days = daysOf(state.data)
     const undated = state.data.length - days.reduce((sum, d) => sum + d.orders.length, 0)
-    const undatedNote = undated > 0 && <p className="m-0 mt-2 text-[13px] text-muted">{counted(undated, c.undatedOne, c.undated)}</p>
+    const undatedNote = undated > 0 && <p className="m-0 mt-2 text-[0.8125rem] text-muted">{counted(undated, c.undatedOne, c.undated)}</p>
     if (days.length === 0) body = undated > 0 ? <p className="m-0 py-3 text-muted">{counted(undated, c.undatedOne, c.undated)}</p> : <p className="m-0 py-3 text-muted">{c.empty}</p>
     else {
       // The cut-off day is pressed first when it has an order; otherwise the first day.
@@ -78,7 +78,7 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
                 <span className={`block text-xs font-medium leading-4 ${day.date === pressed.date ? '' : 'text-muted'}`}>
                   {c.weekdays[weekdayOf(day.date)]}
                 </span>{' '}
-                <span className="block text-xl font-semibold leading-[26px]">{day.date.slice(8, 10)}</span>{' '}
+                <span className="block text-xl font-semibold leading-[1.625rem]">{day.date.slice(8, 10)}</span>{' '}
                 <span className={`block text-xs leading-4 ${day.date === pressed.date ? '' : 'text-muted'}`}>
                   {counted(day.orders.length, c.ordersCountOne, c.ordersCount)}
                 </span>
@@ -100,7 +100,7 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
                 >
                   {order.orderId}
                 </Link>
-                <span className="min-w-0 flex-1 text-[13px] leading-4 text-muted">
+                <span className="min-w-0 flex-1 text-[0.8125rem] leading-4 text-muted">
                   {interpolate(c.rowDates, {
                     expected: dayAndMonth(order.expectedPayoutDate, dash),
                     grace: dayAndMonth(order.graceEnds, dash),
@@ -112,7 +112,7 @@ export function PayoutDays({ client, merchantId, cutoffDate }: { client: ApiClie
               </li>
             ))}
           </ul>
-          <p className="m-0 mt-2 text-[13px] text-muted">{c.hint}</p>
+          <p className="m-0 mt-2 text-[0.8125rem] text-muted">{c.hint}</p>
           {undatedNote}
         </>
       )

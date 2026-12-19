@@ -16,7 +16,7 @@ function Composition({ parts }: { parts: ExposureBreakdown }) {
   const c = t.overview.cards
   const labelled = labelledParts(parts)
   return (
-    <div className="min-w-[12rem] flex-1 text-[13px] leading-[18px]">
+    <div className="min-w-[12rem] flex-1 text-[0.8125rem] leading-[1.125rem]">
       <p className="m-0 text-muted">{c.composition}</p>
       <dl className="m-0 mt-1 flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-4">
@@ -92,10 +92,10 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
         <h2 className="m-0 font-sans text-sm font-semibold leading-5 text-text">{cards.owed.title}</h2>
         <div className="mt-2 flex flex-wrap items-end gap-x-8 gap-y-3">
           <div>
-            <div className="font-display text-[34px] font-semibold leading-10">{value('owed')}</div>
-            <div className="mt-1 text-[13px] leading-[18px] text-muted">{sub('owed')}</div>
+            <div className="font-display text-[2.125rem] font-semibold leading-10">{value('owed')}</div>
+            <div className="mt-1 text-[0.8125rem] leading-[1.125rem] text-muted">{sub('owed')}</div>
             {overview.status === 'ready' && (
-              <Link to={`${base}/work`} className="mt-2 inline-block text-[13px] font-medium text-brand underline">
+              <Link to={`${base}/work`} className="mt-2 inline-block text-[0.8125rem] font-medium text-brand underline">
                 {cards.seeOpen}
               </Link>
             )}

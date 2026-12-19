@@ -25,9 +25,9 @@ function Block({ block }: { block: VpbankBlock }) {
         </span>
       </div>
       <p className="m-0 mt-1 text-sm font-medium">{v.ranking[block.ranking]}</p>
-      {block.notRankedReasons.length > 0 && <p className="m-0 text-[13px] text-muted">{interpolate(v.notRanked, { reasons })}</p>}
+      {block.notRankedReasons.length > 0 && <p className="m-0 text-[0.8125rem] text-muted">{interpolate(v.notRanked, { reasons })}</p>}
       {block.comparison.length > 0 && <FigureTable figures={block.comparison} label={v.figuresLabel} />}
-      {block.betterIfText && <p className="m-0 mt-1.5 text-[13px] text-muted">{block.betterIfText[lang]}</p>}
+      {block.betterIfText && <p className="m-0 mt-1.5 text-[0.8125rem] text-muted">{block.betterIfText[lang]}</p>}
     </section>
   )
 }
@@ -39,7 +39,7 @@ export function VpbankSection({ blocks }: { blocks: VpbankBlock[] }) {
   if (blocks.length === 0) return null
   return (
     <Fold title={v.title} count={counted(blocks.length, v.servicesOne, v.services)}>
-      <p className="m-0 mb-2 text-[13px] text-muted">{v.note}</p>
+      <p className="m-0 mb-2 text-[0.8125rem] text-muted">{v.note}</p>
       <div className="flex flex-col gap-2.5">
         {blocks.map((block, index) => (
           <Block key={`${block.service}-${index}`} block={block} />

@@ -76,9 +76,9 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
   const consents = state.data.data.map((consent) => changed[consent.purpose] ?? consent)
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-[13px] text-muted">{s.intro}</p>
+      <p className="m-0 text-[0.8125rem] text-muted">{s.intro}</p>
       <TableScroll plain label={s.tableLabel}>
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+        <table className="w-full min-w-[40rem] border-collapse text-sm">
           <thead>
             <tr>
               <Th>{s.columns.purpose}</Th>
@@ -96,10 +96,10 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
               return (
                 <tr key={consent.purpose}>
                   <Td className="whitespace-nowrap font-semibold">{name}</Td>
-                  <Td className="max-w-[28rem] py-2 text-[13px] leading-[18px]">{purpose?.shared ?? t.common.emptyValue}</Td>
+                  <Td className="max-w-[28rem] py-2 text-[0.8125rem] leading-[1.125rem]">{purpose?.shared ?? t.common.emptyValue}</Td>
                   <Td className="whitespace-nowrap">{pick(s.status, consent.status, consent.status)}</Td>
                   {/* Who set it, as the API gives it; the signed-in person by their name. */}
-                  <Td className="whitespace-nowrap text-[13px]">
+                  <Td className="whitespace-nowrap text-[0.8125rem]">
                     {consent.userId === null ? t.common.emptyValue : consent.userId === user?.userId ? user.displayName : consent.userId}
                   </Td>
                   <Td className="tnum whitespace-nowrap">{formatDateTime(consent.recordedAt)}</Td>
@@ -135,9 +135,9 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
           </tbody>
         </table>
       </TableScroll>
-      {!mayDecide && <p className="m-0 text-[13px] text-muted">{s.ownerOnly}</p>}
-      {mayDecide && !writes && <p className="m-0 text-[13px] text-muted">{s.sample}</p>}
-      <p role="status" className="m-0 text-[13px] text-muted">
+      {!mayDecide && <p className="m-0 text-[0.8125rem] text-muted">{s.ownerOnly}</p>}
+      {mayDecide && !writes && <p className="m-0 text-[0.8125rem] text-muted">{s.sample}</p>}
+      <p role="status" className="m-0 text-[0.8125rem] text-muted">
         {recorded &&
           interpolate(s.recorded, {
             purpose: pick(s.purposes, recorded.purpose, null)?.name ?? recorded.purpose,

@@ -53,7 +53,7 @@ export function Dialog({
         e.stopPropagation()
         if (e.key === 'Tab') wrapTab(e, e.currentTarget)
       }}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card border border-rule bg-sheet p-0 text-text backdrop:bg-black/50"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card border border-rule bg-sheet p-0 text-text backdrop:bg-scrim"
     >
       <div className="flex flex-col gap-3 p-5">
         <h2 id={titleId} className="m-0 text-base font-semibold leading-6">

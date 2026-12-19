@@ -206,7 +206,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             {/* The frame is as tall as its rows. With the panel open on a wide screen the table gives it room by dropping the columns of least value. */}
             <div className={`flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
               <TableScroll label={o.table.caption} ref={tableArea}>
-                <table className={`border-collapse text-[13px] ${beside ? 'w-full min-w-0' : 'w-max min-w-full'} ${refreshing ? 'opacity-60' : ''}`}>
+                <table className={`border-collapse text-[0.8125rem] ${beside ? 'w-full min-w-0' : 'w-max min-w-full'} ${refreshing ? 'opacity-60' : ''}`}>
                   <caption className="sr-only">{o.table.caption}</caption>
                   <thead>
                     <tr>
@@ -250,7 +250,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
               {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
             </div>
 
-            <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+            <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem]">
               <span className="tnum text-muted">
                 {interpolate(o.paging.showing, {
                   from: (loaded.pagination.page - 1) * loaded.pagination.pageSize + 1,

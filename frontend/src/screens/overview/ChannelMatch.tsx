@@ -21,7 +21,7 @@ export function ChannelMatch({ client, merchantId }: { client: ApiClient; mercha
   else {
     body = (
       <TableScroll plain label={c.tableLabel}>
-        <table className="w-full min-w-[440px] border-collapse text-sm" aria-label={c.tableLabel}>
+        <table className="w-full min-w-[27.5rem] border-collapse text-sm" aria-label={c.tableLabel}>
           <thead>
             <tr>
               <Th>{c.columns.channel}</Th>

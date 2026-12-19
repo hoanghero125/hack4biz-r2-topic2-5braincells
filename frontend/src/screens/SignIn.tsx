@@ -105,7 +105,7 @@ export function SignIn({
           <p className="m-0 text-sm text-muted">{t.signIn.tagline}</p>
         </div>
         <PageHeader title={t.signIn.title} meta={meta} context={t.signIn.subtitle} />
-        <p className="m-0 rounded-card border border-rule bg-band px-4 py-2.5 text-[13px] text-muted">{t.signIn.demoNotice}</p>
+        <p className="m-0 rounded-card border border-rule bg-band px-4 py-2.5 text-[0.8125rem] text-muted">{t.signIn.demoNotice}</p>
 
         <h2 className="mb-2 mt-6 flex items-center gap-2 text-sm font-semibold before:h-4 before:w-[3px] before:rounded-[1px] before:bg-accent before:content-['']">
           {t.signIn.usersLabel}
@@ -119,7 +119,7 @@ export function SignIn({
         {users.status === 'ready' && users.users.length === 0 && <p className="text-muted">{t.signIn.noUsers}</p>}
         {users.status === 'ready' && users.users.length > 0 && (
           <div onKeyDown={walk}>
-            <label htmlFor={searchId} className="mb-1 block text-[13px] font-semibold">
+            <label htmlFor={searchId} className="mb-1 block text-[0.8125rem] font-semibold">
               {t.signIn.searchLabel}
             </label>
             <input
@@ -159,7 +159,7 @@ function GroupCard({ title, users, busy, onChoose }: { title: string; users: Dem
   const sameRole = (u: DemoUser) => users.filter((o) => o.role === u.role).length > 1
   return (
     <section aria-labelledby={headingId} className="min-w-0 overflow-hidden rounded-card border border-rule bg-sheet">
-      <h3 id={headingId} className="m-0 border-b border-rule bg-band px-4 py-2 text-[13px] font-semibold">
+      <h3 id={headingId} className="m-0 border-b border-rule bg-band px-4 py-2 text-[0.8125rem] font-semibold">
         {title}
       </h3>
       <ul className="m-0 list-none divide-y divide-rule p-0">

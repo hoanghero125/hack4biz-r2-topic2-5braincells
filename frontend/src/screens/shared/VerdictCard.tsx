@@ -14,7 +14,7 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
   const p = t.channels.advice.providers
   return (
     <TableScroll plain label={p.title}>
-      <table className="w-full min-w-[420px] border-collapse text-sm">
+      <table className="w-full min-w-[26.25rem] border-collapse text-sm">
         <thead>
           <tr>
             <Th>{p.columns.provider}</Th>
@@ -77,18 +77,18 @@ export function VerdictCard({ verdict, wholeBusiness = false }: { verdict: Chann
   if (verdict.addMethod) lines.push(interpolate(a.addMethodLine, { method: pick(a.addMethods, verdict.addMethod, verdict.addMethod) }))
 
   return (
-    <article aria-labelledby={titleId} className="min-w-0 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+    <article aria-labelledby={titleId} className="min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={titleId} className="m-0 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold leading-5">
           {wholeBusiness ? a.wholeBusiness : verdict.channel}
-          {(wholeBusiness || verdict.provider) && <span className="text-[13px] font-normal text-muted">{wholeBusiness ? verdict.channel : verdict.provider}</span>}
+          {(wholeBusiness || verdict.provider) && <span className="text-[0.8125rem] font-normal text-muted">{wholeBusiness ? verdict.channel : verdict.provider}</span>}
         </h2>
         <Badge tone="neutral">{pick(a.verdicts, verdict.verdict, verdict.verdict)}</Badge>
       </div>
-      <p className="m-0 mt-1 text-[13px] text-muted">
+      <p className="m-0 mt-1 text-[0.8125rem] text-muted">
         {interpolate(a.rule, { rule: pick(a.rules, verdict.rule, a.unknownRule) })}
       </p>
-      <p className="m-0 mt-2 text-sm leading-[22px]">{reason}</p>
+      <p className="m-0 mt-2 text-sm leading-[1.375rem]">{reason}</p>
       {lines.map((line) => (
         <p key={line} className="m-0 mt-1 text-sm font-medium">
           {line}

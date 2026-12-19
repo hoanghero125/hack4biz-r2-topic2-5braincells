@@ -52,7 +52,7 @@ export function PanelFrame({
   return (
     <>
       {modal && from !== 'lg' && (
-        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="fixed inset-0 z-50 hidden bg-black/40 sm:block" />
+        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="fixed inset-0 z-50 hidden bg-scrim sm:block" />
       )}
       <aside
         ref={ref}
@@ -100,7 +100,7 @@ export function Panel({
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="focus-target min-w-0 break-words text-[15px] font-semibold leading-snug"
+          className="focus-target min-w-0 break-words text-[0.9375rem] font-semibold leading-snug"
         >
           {title}
         </h2>

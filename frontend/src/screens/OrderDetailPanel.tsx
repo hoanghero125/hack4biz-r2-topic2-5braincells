@@ -17,8 +17,8 @@ type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex gap-x-3 border-b border-rule py-1.5 last:border-b-0">
-      <dt className="max-w-[60%] shrink-[4] text-[13px] text-muted">{label}</dt>
-      <dd className="m-0 min-w-min flex-[1_1_auto] break-words text-right text-[13px]">{children}</dd>
+      <dt className="max-w-[60%] shrink-[4] text-[0.8125rem] text-muted">{label}</dt>
+      <dd className="m-0 min-w-min flex-[1_1_auto] break-words text-right text-[0.8125rem]">{children}</dd>
     </div>
   )
 }
@@ -26,7 +26,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-4 first:mt-0">
-      <h3 className="mb-1 text-[13px] font-semibold">{title}</h3>
+      <h3 className="mb-1 text-[0.8125rem] font-semibold">{title}</h3>
       {children}
     </div>
   )
@@ -131,7 +131,7 @@ export function OrderDetailPanel({
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <StatusBadge order={o} />
         </div>
-        <p className="mb-2 text-[13px] text-muted">
+        <p className="mb-2 text-[0.8125rem] text-muted">
           {o.insideWindow === true
             ? t.orders.status.insideWindowHint
             : o.insideWindow === false
@@ -139,7 +139,7 @@ export function OrderDetailPanel({
               : t.orders.status.unknownHint}
         </p>
         {reason && (
-          <div className="mb-2 rounded-control border border-rule bg-band px-3 py-2 text-[13px]">
+          <div className="mb-2 rounded-control border border-rule bg-band px-3 py-2 text-[0.8125rem]">
             <p className="font-semibold">{reason.label}</p>
             <p className="text-muted">{reason.explanation}</p>
           </div>
@@ -178,7 +178,7 @@ export function OrderDetailPanel({
             </Field>
           </dl>
         ) : (
-          <p className="text-[13px] text-muted">{d.noFees}</p>
+          <p className="text-[0.8125rem] text-muted">{d.noFees}</p>
         )}
       </Block>
 
@@ -205,7 +205,7 @@ export function OrderDetailPanel({
           </Field>
         </dl>
         {o.baseDay && (
-          <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[13px]">
+          <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[0.8125rem]">
             {o.baseDayMovedByCutoff === true && (
               <li className="rounded-control bg-wait-bg px-2 py-1 text-wait-text">
                 {interpolate(d.movedForCutoff, { hour: o.cutoffHour ?? dash })}

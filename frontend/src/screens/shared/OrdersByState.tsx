@@ -21,7 +21,7 @@ interface Segment {
 function Donut({ segments, total, centre, label }: { segments: Segment[]; total: number; centre: ReactNode; label: string }) {
   let offset = 0
   return (
-    <div role="img" aria-label={label} className="relative size-[112px] flex-none">
+    <div role="img" aria-label={label} className="relative size-28 flex-none">
       <svg viewBox="0 0 132 132" aria-hidden="true" focusable="false" className="block size-full">
         <g transform="rotate(-90 66 66)" fill="none" strokeWidth="20">
           {total === 0 && <circle cx="66" cy="66" r={RADIUS} style={{ stroke: 'var(--color-tint)' }} />}
@@ -88,10 +88,10 @@ export function OrdersByState({
       parts: segments.map((seg) => `${seg.label} ${seg.value}`).join(', '),
     })
     body = (
-      <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-[1.125rem] gap-y-2">
         <Donut segments={segments} total={total} label={ringLabel} centre={
             <>
-              <span className="block font-display text-[22px] font-semibold leading-6">{total}</span>{' '}
+              <span className="block font-display text-[1.375rem] font-semibold leading-6">{total}</span>{' '}
               <span className="block text-xs font-medium leading-4 text-muted">{total === 1 ? s.unitOne : s.unit}</span>
             </>
           }
@@ -104,7 +104,7 @@ export function OrdersByState({
                 <i className="mt-1 size-3 rounded-[3px]" style={{ background: `var(${e.colorVar})` }} />
                 <div>
                   <b className="block font-semibold">{s.piles[e.key]}</b>
-                  <span className="block text-[13px] leading-[18px] text-muted">
+                  <span className="block text-[0.8125rem] leading-[1.125rem] text-muted">
                     {counted(e.pile.orderCount, s.countOne, s.count)}
                     {detail !== null && <> · {detail}</>}
                   </span>
@@ -112,14 +112,14 @@ export function OrdersByState({
               </>
             )
             return (
-              <li key={e.key} className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-2">
+              <li key={e.key} className="grid grid-cols-[0.75rem_minmax(0,1fr)] gap-x-2">
                 {inner}
               </li>
             )
           })}
         </ul>
         {seeOnTheWay && (
-          <Link to={seeOnTheWay} className="basis-full text-[13px] font-medium text-brand underline">
+          <Link to={seeOnTheWay} className="basis-full text-[0.8125rem] font-medium text-brand underline">
             {s.seeOnTheWay}
           </Link>
         )}

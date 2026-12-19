@@ -15,7 +15,7 @@ export function LanguageSwitch() {
           aria-current={lang === o.code ? 'true' : undefined}
           aria-label={o.name}
           onClick={() => setLang(o.code)}
-          className={`min-w-7 px-2.5 text-xs transition-colors duration-150 ${lang === o.code ? 'bg-brand font-semibold text-white' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
+          className={`min-w-7 px-2.5 text-xs transition-colors duration-150 ${lang === o.code ? 'bg-brand font-semibold text-on-brand' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
         >
           {o.text}
         </button>

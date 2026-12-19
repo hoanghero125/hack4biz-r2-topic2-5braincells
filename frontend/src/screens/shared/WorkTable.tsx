@@ -123,7 +123,7 @@ export function WorkTable({
               <span className="font-semibold">{link}</span>
               <KindBadge kind={f.differenceType} />
             </div>
-            <span className="text-[13px] leading-4 text-muted">{cause}</span>
+            <span className="text-[0.8125rem] leading-4 text-muted">{cause}</span>
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium">{money}</span>
               {button}
@@ -153,7 +153,7 @@ export function WorkTable({
               <Td className="whitespace-nowrap">
                 <KindBadge kind={f.differenceType} />
               </Td>
-              <Td className="hidden w-full min-w-[6rem] text-[13px] leading-4 md:table-cell">
+              <Td className="hidden w-full min-w-[6rem] text-[0.8125rem] leading-4 md:table-cell">
                 <BreakableCause text={cause} />
               </Td>
               <Td num className="font-medium">

@@ -40,7 +40,7 @@ export function TilesShape({ tiles = 4, rows = 3 }: { tiles?: number; rows?: num
     <div data-skeleton="tiles" aria-hidden="true" className="skeleton-delay flex flex-col gap-3">
       <div className="flex gap-2">
         {Array.from({ length: tiles }, (_, i) => (
-          <Bar key={i} className="h-[72px] flex-1" />
+          <Bar key={i} className="h-[4.5rem] flex-1" />
         ))}
       </div>
       {Array.from({ length: rows }, (_, i) => (
@@ -53,7 +53,7 @@ export function TilesShape({ tiles = 4, rows = 3 }: { tiles?: number; rows?: num
 /** A ring with a legend of three entries. */
 export function DonutShape() {
   return (
-    <div data-skeleton="donut" aria-hidden="true" className="skeleton-delay flex items-center gap-[18px]">
+    <div data-skeleton="donut" aria-hidden="true" className="skeleton-delay flex items-center gap-[1.125rem]">
       <span className="skeleton-bar block size-28 shrink-0 rounded-full border-[14px] border-rule" />
       <div className="flex flex-1 flex-col gap-3">
         {[0, 1, 2].map((i) => (
@@ -71,7 +71,7 @@ export function DonutShape() {
 export function CaseShape() {
   return (
     <div data-skeleton="case" aria-hidden="true" className="skeleton-delay grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="order-2 flex flex-col gap-5 rounded-card border border-rule bg-sheet px-[18px] py-4 xl:order-1">
+      <div className="order-2 flex flex-col gap-5 rounded-card border border-rule bg-sheet px-[1.125rem] py-4 xl:order-1">
         <div className="flex gap-5 border-b border-rule pb-3">
           {[0, 1, 2, 3, 4].map((i) => (
             <Bar key={i} className="h-3 w-16" />
@@ -81,7 +81,7 @@ export function CaseShape() {
         <TableShape columns={2} rows={3} />
         <TableShape columns={2} rows={4} />
       </div>
-      <div className="order-1 flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[18px] py-3.5 xl:order-2">
+      <div className="order-1 flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5 xl:order-2">
         <Bar className="h-3.5 w-20" />
         <Bar className="h-4 w-4/5" />
         <Bar className="h-8 w-40" />

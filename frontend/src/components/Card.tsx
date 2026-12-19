@@ -5,10 +5,10 @@ const bar = "flex items-center gap-2 before:h-4 before:w-[3px] before:rounded-[1
 /** A figure with its title and one line under it. Its title carries no bar: the bar marks sections of a page. */
 export function SummaryCard({ title, value, sub, quiet = false }: { title: string; value: ReactNode; sub?: ReactNode; quiet?: boolean }) {
   return (
-    <article className={`min-w-0 rounded-card border border-rule bg-sheet p-3 ${quiet ? 'sm:px-4 sm:py-3' : 'sm:px-[18px] sm:py-3.5'}`}>
-      <h2 className="m-0 font-sans text-[13px] font-medium leading-[18px] text-muted">{title}</h2>
-      <div className={`mt-1.5 font-display font-semibold ${quiet ? 'text-lg leading-6' : 'text-xl leading-7 sm:text-[22px]'}`}>{value}</div>
-      {sub && <div className="mt-1 text-[13px] leading-[18px] text-muted">{sub}</div>}
+    <article className={`min-w-0 rounded-card border border-rule bg-sheet p-3 ${quiet ? 'sm:px-4 sm:py-3' : 'sm:px-[1.125rem] sm:py-3.5'}`}>
+      <h2 className="m-0 font-sans text-[0.8125rem] font-medium leading-[1.125rem] text-muted">{title}</h2>
+      <div className={`mt-1.5 font-display font-semibold ${quiet ? 'text-lg leading-6' : 'text-xl leading-7 sm:text-[1.375rem]'}`}>{value}</div>
+      {sub && <div className="mt-1 text-[0.8125rem] leading-[1.125rem] text-muted">{sub}</div>}
     </article>
   )
 }
@@ -27,12 +27,12 @@ export function SectionCard({
 }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="min-w-0 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
+    <section aria-labelledby={id} className="min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
       <div className="mb-2.5 flex min-h-6 items-center justify-between gap-3">
         <h2 id={id} className={`${bar} text-sm font-semibold leading-5`}>
           {title}
         </h2>
-        {meta && <div className="text-[13px] text-muted">{meta}</div>}
+        {meta && <div className="text-[0.8125rem] text-muted">{meta}</div>}
       </div>
       {children}
       {footer && <div className="flex justify-end px-3 pt-2.5">{footer}</div>}
