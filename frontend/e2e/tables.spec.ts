@@ -321,3 +321,50 @@ for (const width of ALL_WIDTHS) {
     })
   }
 }
+
+// The Proposals list below 1280 px keeps State and the action, never scrolls sideways, and its Task text takes two lines at most,
+// with the panel closed and with the drawer open over it.
+for (const width of [1024, 1100, 1200]) {
+  for (const lang of LANGS) {
+    for (const open of [false, true]) {
+      test(`Proposals list at ${width} ${lang}, panel ${open ? 'open' : 'closed'}: no sideways scroll, whole id, two lines of task`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await signInMerchant(page)
+        await followNavEntry(page, /^Đề xuất/)
+        if (lang === 'en') await switchLanguage(page, 'en')
+        await page.getByRole('tab').nth(1).click()
+        const button = page.locator('[data-proposal]').first()
+        await expect(button).toBeVisible()
+        if (open) {
+          await button.click()
+          await expect(page.getByRole('dialog')).toBeVisible()
+        }
+        const problems = await page.getByRole('tabpanel').evaluate((el) => {
+          const out: string[] = []
+          const scroller = el.querySelector('table')!.parentElement!
+          const box = scroller.getBoundingClientRect()
+          if (scroller.scrollWidth > scroller.clientWidth + 1) out.push(`scrolls ${scroller.scrollWidth} > ${scroller.clientWidth}`)
+          if (scroller.scrollLeft !== 0) out.push(`scrolled to ${scroller.scrollLeft}`)
+          const heads = [...el.querySelectorAll('thead th')].filter((th) => th.getClientRects().length > 0).map((th) => th.textContent)
+          for (const row of el.querySelectorAll('tbody tr')) {
+            const cells = [...row.children].filter((c) => c.getClientRects().length > 0) as HTMLElement[]
+            const first = cells[0]!.getBoundingClientRect()
+            if (first.left < box.left - 1 || first.right > box.right + 1) out.push(`id cut: ${cells[0]!.textContent}`)
+            const task = cells[1]!
+            const style = getComputedStyle(task)
+            const text = task.getBoundingClientRect().height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+            if (text / parseFloat(style.lineHeight) > 2.5) out.push(`task on ${Math.round(text / parseFloat(style.lineHeight))} lines`)
+            const last = cells[cells.length - 1]!.getBoundingClientRect()
+            if (last.right > box.right + 1) out.push('action cut')
+            if (!row.querySelector('[data-proposal]') || !(row.querySelector('[data-proposal]') as HTMLElement).getClientRects().length) out.push('no action button')
+            if (cells.length < 4) out.push(`only ${cells.length} columns: ${heads.join('|')}`)
+          }
+          return [...new Set(out)]
+        })
+        expect(problems).toEqual([])
+        // State stays: the badge of the row is visible
+        await expect(page.getByRole('tabpanel').locator('thead th').filter({ hasText: dict[lang].proposals.columns.state })).toBeVisible()
+      })
+    }
+  }
+}

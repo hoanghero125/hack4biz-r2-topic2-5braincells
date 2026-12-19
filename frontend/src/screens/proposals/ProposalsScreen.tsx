@@ -169,7 +169,7 @@ export function ProposalsScreen() {
               <Th>{p.columns.orderId}</Th>
               <Th>{p.columns.task}</Th>
               <Th align="right">{p.columns.amount}</Th>
-              <Th align="right">{p.columns.approvals}</Th>
+              <Th align="right" className="hidden xl:table-cell">{p.columns.approvals}</Th>
               <Th>{p.columns.state}</Th>
               <Th className={`hidden ${beside ? '' : 'xl:table-cell'}`}>{p.columns.created}</Th>
               <Th align="right">{p.columns.action}</Th>
@@ -186,7 +186,7 @@ export function ProposalsScreen() {
                   <Td num className="whitespace-nowrap font-medium">
                     <Money vnd={proposal.actionAmountVnd} />
                   </Td>
-                  <Td num className="tnum whitespace-nowrap">
+                  <Td num className="tnum hidden whitespace-nowrap xl:table-cell">
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
                   </Td>
                   <Td className="whitespace-nowrap"><ProposalStateBadge state={proposal.state} /></Td>
@@ -198,7 +198,8 @@ export function ProposalsScreen() {
                       data-proposal={proposal.proposalId}
                       onClick={() => openPanel(proposal, orderId)}
                     >
-                      {p.view}
+                      <span className="xl:hidden">{p.viewShort}</span>
+                      <span className="hidden xl:inline">{p.view}</span>
                     </Button>
                   </Td>
                 </tr>

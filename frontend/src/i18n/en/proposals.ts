@@ -19,6 +19,7 @@ export const proposals: typeof vi = {
   },
   approvalsOf: '{given}/{required}',
   view: 'Review and approve',
+  viewShort: 'Review',
   viewFor: 'Review and approve the proposal of order {orderId}',
   emptyMine: 'No proposal is waiting for your approval.',
   seeAll: 'See all proposals',
