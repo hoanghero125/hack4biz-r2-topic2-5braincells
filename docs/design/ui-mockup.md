@@ -55,12 +55,12 @@ The same tokens carry a second palette, chosen in Settings (Light, Dark, or Syst
 | `--color-page` | `#EDF5E8` | `#0D1512` | Page background |
 | `--color-sheet` | `#FFFFFF` | `#141F1A` | Cards, side bar, dialogs |
 | `--color-band` / `--color-tint` | `#F5F8EF` / `#EEF4E6` | `#192520` / `#1F2D27` | Table header band, hover |
-| `--color-rule` / `--color-rule-strong` | `#D7DFD0` / `#7F9585` | `#2B3B34` / `#6D8A7A` | Dividers; borders of controls |
+| `--color-rule` / `--color-rule-strong` | `#D7DFD0` / `#758A7B` | `#2B3B34` / `#6D8A7A` | Dividers; borders of controls |
 | `--color-text` / `--color-muted` | `#14201A` / `#5B6B61` | `#E7F0EA` / `#A1B4A8` | Text |
 | `--color-brand` | `#024A3F` | `#7FD4AD` | Logo-green text, selected segment |
 | `--color-accent` | `#23784B` | `#4FB585` | Primary button, links, focus ring |
 | `--color-on-brand` | `#FFFFFF` | `#06201A` | Text on the two greens above |
-| `--color-accent-soft` / `--color-accent-edge` | `#E2EAB7` / `#78A376` | `#27402F` / `#4F7F5A` | Active side bar item, initials |
+| `--color-accent-soft` / `--color-accent-edge` | `#E2EAB7` / `#6F8A6D` | `#27402F` / `#5F9468` | Active side bar item, initials |
 | `--color-owed-bg` / `--color-owed-text` | `#FBF0DE` / `#82480E` | `#3B2A11` / `#F4C47C` | Owed chip, "assumed" and "reporting convention" labels |
 | `--color-wait-bg` / `--color-wait-text` | `#E7EFE3` / `#2F5A3E` | `#1F2F27` / `#A9D6B9` | Waiting chip |
 | `--color-ok-bg` / `--color-ok-text` | `#DCEFE1` / `#1D5A38` | `#173B2A` / `#93DFAE` | Matched chip |
@@ -70,6 +70,7 @@ The same tokens carry a second palette, chosen in Settings (Light, Dark, or Syst
 | `--color-g-matched` / `--color-g-way` / `--color-g-action` | `#2F8757` / `#7D9A70` / `#C9812C` | `#4FB27D` / `#6F9462` / `#E0A04A` | Segments of the ring |
 | `--color-amber` | `#F0A12E` | `#F0A12E` | Dot of the logo and of the counts |
 | `--color-scrim` | 50 % black | 66 % black | Behind a dialog or a drawer |
+| `--color-scroll-edge` | 16 % dark green | 18 % pale green | The shadow at the edge of a box that scrolls sideways (a pale edge reads on dark; black would not) |
 
 Text pairs keep at least 4.5:1 and meaningful borders and ring segments 3:1 in both themes; the test `tokenCoverage.test.ts` computes them from `index.css`. In dark the logo is the light-on-dark lockup from the brand folder. A figure that carries a dashed "assumed" or "reporting convention" label keeps it in every theme and size.
 

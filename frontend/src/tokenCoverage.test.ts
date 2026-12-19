@@ -38,6 +38,20 @@ describe('no raw colour in components', () => {
     expect(offenders).toEqual([])
   })
 
+  it('has no colour in index.css outside the three token blocks (hex, rgb, hsl, oklch, color-mix, named colours)', () => {
+    // The blocks that hold the values: @theme, the dark palette, and the palette of the light preview card.
+    const outside = css
+      .replace(/@theme\s*\{[^}]*\}/, '')
+      .replace(/:root\[data-theme='dark'\],\s*\[data-preview='dark'\]\s*\{[^}]*\}/, '')
+      .replace(/\[data-preview='light'\]\s*\{[^}]*\}/, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+    const functions = outside.match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color-mix|color)\(/g) ?? []
+    const named = 'white|black|red|green|blue|gray|grey|silver|maroon|purple|fuchsia|lime|olive|yellow|navy|teal|aqua|orange|pink|brown|gold|ivory|beige|tan|coral|salmon|khaki|crimson|indigo|violet|plum|orchid|azure|cyan|magenta'
+    const declarations = [...outside.matchAll(/(?:^|[;{\s])((?:[a-z-]*color|background|border[a-z-]*|outline[a-z-]*|fill|stroke|box-shadow|text-shadow|text-decoration)\s*:\s*[^;}]*)/g)].map((m) => m[1]!)
+    const namedHits = declarations.filter((d) => new RegExp(`(^|[\\s:,(])(?:${named})(?=[\\s;,)]|$)`, 'i').test(d.replace(/var\([^)]*\)/g, '')))
+    expect([...functions, ...namedHits]).toEqual([])
+  })
+
   it('uses no colour from the stock palette: white, black, slate, red and so on', () => {
     const stock = /\b(?:bg|text|border|ring|fill|stroke|from|to|via|divide|outline|decoration|shadow)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-\d)/
     const offenders = productFiles()
@@ -89,10 +103,10 @@ const TEXT_PAIRS: [string, string][] = [
   ['danger', 'sheet'], ['danger', 'page'], ['danger', 'danger-bg'],
 ]
 const NON_TEXT_PAIRS: [string, string][] = [
-  ['rule-strong', 'sheet'], ['g-matched', 'sheet'], ['g-way', 'sheet'], ['g-action', 'sheet'], ['accent', 'sheet'],
+  ['rule-strong', 'sheet'], ['rule-strong', 'page'], ['rule-strong', 'band'],
+  ['accent-edge', 'sheet'], ['accent-edge', 'accent-soft'],
+  ['g-matched', 'sheet'], ['g-way', 'sheet'], ['g-action', 'sheet'], ['accent', 'sheet'],
 ]
-/** Held in the dark theme only: the light theme's amber dot is decoration beside a count, and its page-edge border was set earlier. */
-const DARK_ONLY_NON_TEXT: [string, string][] = [['rule-strong', 'page'], ['amber', 'sheet']]
 
 for (const [name, palette_] of [['light', light], ['dark', dark]] as const) {
   describe(`contrast in the ${name} theme`, () => {
@@ -101,7 +115,7 @@ for (const [name, palette_] of [['light', light], ['dark', dark]] as const) {
         expect(contrast(palette_[fg]!, palette_[bg]!)).toBeGreaterThanOrEqual(4.5)
       })
     }
-    for (const [fg, bg] of name === 'dark' ? [...NON_TEXT_PAIRS, ...DARK_ONLY_NON_TEXT] : NON_TEXT_PAIRS) {
+    for (const [fg, bg] of NON_TEXT_PAIRS) {
       it(`${fg} against ${bg} is at least 3:1`, () => {
         expect(contrast(palette_[fg]!, palette_[bg]!)).toBeGreaterThanOrEqual(3)
       })

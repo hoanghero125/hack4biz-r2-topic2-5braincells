@@ -77,7 +77,7 @@ export function OrdersByState({
     const entries: { key: keyof typeof s.piles; pile: Pile; colorVar: string; amount: boolean }[] = [
       { key: 'matched', pile: piles.matched, colorVar: '--color-g-matched', amount: true },
       { key: 'onTheWay', pile: piles.onTheWay, colorVar: '--color-g-way', amount: true },
-      { key: 'needsAction', pile: piles.needsAction, colorVar: '--color-amber', amount: false },
+      { key: 'needsAction', pile: piles.needsAction, colorVar: '--color-g-action', amount: false },
     ]
     if (piles.notAssessed.orderCount > 0) {
       entries.push({ key: 'notAssessed', pile: piles.notAssessed, colorVar: '--color-rule-strong', amount: false })

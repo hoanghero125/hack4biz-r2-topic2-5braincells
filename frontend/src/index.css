@@ -25,14 +25,14 @@
   --color-band: #f5f8ef;
   --color-tint: #eef4e6;
   --color-rule: #d7dfd0;
-  --color-rule-strong: #7f9585;
+  --color-rule-strong: #758a7b;
   --color-text: #14201a;
   --color-muted: #5b6b61;
   --color-brand: #024a3f;
   --color-amber: #f0a12e;
   --color-accent: #23784b;
   --color-accent-soft: #e2eab7;
-  --color-accent-edge: #78a376;
+  --color-accent-edge: #6f8a6d;
   --color-owed-bg: #fbf0de;
   --color-owed-text: #82480e;
   --color-wait-bg: #e7efe3;
@@ -49,6 +49,7 @@
   --color-g-action: #c9812c;
   --color-on-brand: #ffffff;
   --color-scrim: rgb(0 0 0 / 0.5);
+  --color-scroll-edge: rgb(20 32 26 / 0.16);
 
   --radius-card: 12px;
   --radius-control: 8px;
@@ -79,7 +80,7 @@
   --color-amber: #f0a12e;
   --color-accent: #4fb585;
   --color-accent-soft: #27402f;
-  --color-accent-edge: #4f7f5a;
+  --color-accent-edge: #5f9468;
   --color-owed-bg: #3b2a11;
   --color-owed-text: #f4c47c;
   --color-wait-bg: #1f2f27;
@@ -96,6 +97,7 @@
   --color-g-action: #e0a04a;
   --color-on-brand: #06201a;
   --color-scrim: rgb(0 0 0 / 0.66);
+  --color-scroll-edge: rgb(231 240 234 / 0.18);
 }
 
 [data-preview='light'] {
@@ -105,14 +107,14 @@
   --color-band: #f5f8ef;
   --color-tint: #eef4e6;
   --color-rule: #d7dfd0;
-  --color-rule-strong: #7f9585;
+  --color-rule-strong: #758a7b;
   --color-text: #14201a;
   --color-muted: #5b6b61;
   --color-brand: #024a3f;
   --color-amber: #f0a12e;
   --color-accent: #23784b;
   --color-accent-soft: #e2eab7;
-  --color-accent-edge: #78a376;
+  --color-accent-edge: #6f8a6d;
   --color-owed-bg: #fbf0de;
   --color-owed-text: #82480e;
   --color-wait-bg: #e7efe3;
@@ -129,6 +131,7 @@
   --color-g-action: #c9812c;
   --color-on-brand: #ffffff;
   --color-scrim: rgb(0 0 0 / 0.5);
+  --color-scroll-edge: rgb(20 32 26 / 0.16);
 }
 
 /* Text size: everything sized in rem follows the root size. Default is 16 px. */
