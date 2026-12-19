@@ -181,8 +181,8 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
             : interpolate(c.context, { channel: order.channel, time })}
         </span>
       </div>
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 xl:order-1">
+      <div className="grid items-start gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[80rem]:order-1">
           <Tabs
             label={c.tabsLabel}
             prefix={PREFIX}
@@ -198,7 +198,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
             {tab === 'history' && <HistoryTab data={data} />}
           </div>
         </div>
-        <div className="order-1 min-w-0 xl:order-2">
+        <div className="order-1 min-w-0 @min-[80rem]:order-2">
           <Rail
             data={data}
             merchantId={merchantId}

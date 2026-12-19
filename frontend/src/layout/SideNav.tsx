@@ -109,7 +109,7 @@ export function SideNav({
 
   return (
     <>
-      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-scrim lg:hidden" />}
+      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-scrim @min-[64rem]:hidden" />}
       <div
         ref={drawer}
         role={dialog ? 'dialog' : undefined}
@@ -120,7 +120,7 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-transform duration-200 @min-[64rem]:static @min-[64rem]:visible @min-[64rem]:translate-x-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
@@ -133,7 +133,7 @@ export function SideNav({
               onClick={onClose}
               aria-label={t.shell.closeMenu}
               title={t.shell.closeMenu}
-              className="inline-flex size-8 items-center justify-center rounded-control text-muted hover:bg-tint lg:hidden"
+              className="inline-flex size-8 items-center justify-center rounded-control text-muted hover:bg-tint @min-[64rem]:hidden"
             >
               <CloseIcon />
             </button>

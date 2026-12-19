@@ -65,7 +65,7 @@ export function BankSummary() {
             </p>
           )}
           <Cards overview={overview} retry={retry} lines={b.cards} titles={b.cardTitles} />
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_26.25rem] xl:items-start">
+          <div className="grid gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_26.25rem] @min-[80rem]:items-start">
             <section aria-labelledby="bank-verdicts" className="min-w-0">
               <h2 id="bank-verdicts" className="mb-2 mt-0 text-sm font-semibold leading-5">
                 {b.verdicts}

@@ -47,7 +47,7 @@ export function Cards({
     heldNone: cards.heldNone,
   }
   return (
-    <section aria-label={t.overview.cardsLabel} className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label={t.overview.cardsLabel} className="mb-4 grid grid-cols-1 gap-4 @min-[40rem]:grid-cols-2 @min-[80rem]:grid-cols-4">
       {overview.status === 'loading' && (
         <p role="status" className="sr-only">
           {t.overview.loading}
