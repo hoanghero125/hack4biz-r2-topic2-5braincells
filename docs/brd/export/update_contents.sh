@@ -7,7 +7,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
-VER=$(sed -n 's/^| Version | \(.*\) |$/\1/p' "$ROOT/docs/brd/brd.md" | head -1)
+VER=$(sed -n 's/^| Version | \(.*\) |$/\1/p' "$ROOT/docs/brd/brd-submission.md" | head -1)
 FILE=$(realpath "${1:-$ROOT/docs/brd/REVIA-BRD-v$VER.docx}")
 TEAM=$(uv run --quiet --with python-docx python -c "import sys; from docx import Document; print(Document(sys.argv[1]).core_properties.author)" "$FILE")
 [ -n "$TEAM" ] || { echo "update_contents.sh: the file has no author (run export.sh first)" >&2; exit 1; }

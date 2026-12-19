@@ -1,36 +1,38 @@
 """Typesets the pandoc output of the BRD: Times New Roman throughout, tables, cover page, running header and footer,
 diagrams on landscape pages, plain text for links to other repository files, no author other than the team.
-Reads docs/brd/brd.md (Document control table) and README.md (competition line, team table) for the cover.
+Reads the Markdown source (Document control table) and README.md (competition line, team table) for the cover.
 Run from the repository root.
-Usage: python postprocess.py <in.docx> <out.docx> <team name>"""
+Usage: python postprocess.py <in.docx> <out.docx> <team name> <source.md>"""
 import copy, re, sys
 from xml.sax.saxutils import escape
 from docx import Document
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Pt
+from docx.shared import Pt, Cm
+from docx.text.paragraph import Paragraph
 
 FONT = "Times New Roman"
-ACCENT = "1F3864"
+ACCENT = "024A3F"
 GREY = "595959"
 RULE = "A6A6A6"
 TEAM = sys.argv[3].strip()
 if not TEAM: sys.exit("postprocess.py: no team name given")
+SOURCE = sys.argv[4]
 
 
 # ---------- facts for the cover, read from the repository ----------
 def fail(msg): sys.exit("postprocess.py: " + msg)
 
 control = {}
-for line in open("docs/brd/brd.md", encoding="utf8"):
+for line in open(SOURCE, encoding="utf8"):
     m = re.match(r"^\| (Version|Date|Status|Case sponsor) \| (.*) \|$", line.rstrip("\n"))
     if m and m.group(1) not in control: control[m.group(1)] = m.group(2).strip()
 for k in ("Version", "Date", "Status", "Case sponsor"):
-    if not control.get(k): fail(f"no {k} row in the Document control table of docs/brd/brd.md")
-first_line = open("docs/brd/brd.md", encoding="utf8").readline()
+    if not control.get(k): fail(f"no {k} row in the Document control table of {SOURCE}")
+first_line = open(SOURCE, encoding="utf8").readline()
 m = re.match(r"^# REVIA: (.+?)\. Business Requirements Document", first_line)
-if not m: fail("the first line of docs/brd/brd.md is not '# REVIA: <topic title>. Business Requirements Document …'")
+if not m: fail(f"the first line of {SOURCE} is not '# REVIA: <topic title>. Business Requirements Document …'")
 TOPIC_TITLE = m.group(1)
 readme = open("README.md", encoding="utf8").read().split("\n")
 parts = [x.strip() for x in readme[2].split("·")]
@@ -119,10 +121,10 @@ def cell_items(cell, fs, bold):
     space = 250 * fs * 20 / 1000
     gap = 0
     while i < n:
-        if chars[i][0].isspace():
+        if chars[i][0].isspace() and chars[i][0] != "\u00a0":   # a no-break space is part of a word
             i += 1; gap = space; continue
         j = i
-        while j < n and not chars[j][0].isspace(): j += 1
+        while j < n and not (chars[j][0].isspace() and chars[j][0] != "\u00a0"): j += 1
         tok = chars[i:j]; i = j
         txt = "".join(c for c, _ in tok)
         cuts = [0]
@@ -256,6 +258,9 @@ for ti, t in enumerate(d.tables):
         if body_cells and max(len(x) for x in body_cells) >= 4 and \
                 sum(bool(NUM.match(x)) for x in body_cells) >= 0.5 * len(body_cells):
             right.add(ci)
+        elif body_cells and all(p.alignment == WD_ALIGN_PARAGRAPH.RIGHT   # a column the Markdown declares right-aligned (---:)
+                                for r in t.rows[1:] for p in r.cells[ci].paragraphs if p.text.strip()):
+            right.add(ci)
     for ri, row in enumerate(t.rows):
         trpr = row._tr.get_or_add_trPr()
         if row_lines[ri] <= SPLIT_LINES and trpr.find(qn("w:cantSplit")) is None: sub(trpr, "w:cantSplit")  # a tall row may split across pages
@@ -264,7 +269,7 @@ for ti, t in enumerate(d.tables):
             tcpr = c._tc.get_or_add_tcPr()
             for e in tcpr.findall(qn("w:tcW")): tcpr.remove(e)
             tcw = OxmlElement("w:tcW"); tcw.set(qn("w:w"), str(widths[ci])); tcw.set(qn("w:type"), "dxa"); tcpr.insert(0, tcw)
-            if ri == 0: sub(tcpr, "w:shd", w_val="clear", w_color="auto", w_fill="E7ECF4")
+            if ri == 0: sub(tcpr, "w:shd", w_val="clear", w_color="auto", w_fill="E4EEEB")
             for p in c.paragraphs:
                 pf = p.paragraph_format
                 pf.space_before = Pt(1.5); pf.space_after = Pt(1.5); pf.line_spacing = 1.1
@@ -292,8 +297,18 @@ for tbl in body.findall(qn("w:tbl")):
 title = next(p for p in body.iter(qn("w:p")) if style_of(p) == "Title")
 for tag in ("Subtitle", "Date"):
     for p in [p for p in body.iter(qn("w:p")) if style_of(p) == tag]: p.getparent().remove(p)
-GAP_TOP, GAP_INFO, GAP_TEAM = 100, 105, 108  # points: top block to title, title to information, information to team
+# a line that follows the title in the Markdown before the first heading (for the submission edition: which edition
+# this is and where the other one is) moves from the page after the contents to the cover, under the title
+lead = None
+for el in title.itersiblings():
+    if el.tag == qn("w:p") and style_of(el) in ("FirstParagraph", "BodyText"): lead = el; break
+    if el.tag == qn("w:p") and style_of(el) in ("Heading1", "Heading2", "Heading3"): break
+LOGO = "docs/brd/export/assets/revia-horizontal.png"
+LOGO_WIDTH_CM = 4.6   # the logo is 3.68 times as wide as high, so it is 1.25 cm high; no other size or crop
+GAP_TOP, GAP_INFO, GAP_TEAM = 44, 84, 80  # points: top block to title, title to information, information to team
+logo_p = para_xml([], after=14)
 cover = [
+    logo_p,
     para_xml([run_xml(COMPETITION, 12, bold=True, color=ACCENT, spacing=10)], after=3),
     para_xml([run_xml(TOPIC_TITLE, 16, bold=True, color=ACCENT)], after=3),
     para_xml([run_xml("Case sponsor: " + control["Case sponsor"], 11, color=GREY)], after=0, bottom=(12, ACCENT, 8)),
@@ -302,6 +317,8 @@ cover = [
     para_xml([run_xml("Business Requirements Document", 26, bold=True, color="000000")], before=18, after=8),
 ]
 for p in cover: title.addprevious(p)
+Paragraph(logo_p, d._body).add_run().add_picture(LOGO, width=Cm(LOGO_WIDTH_CM))
+logo_pic = logo_p.find(".//" + qn("wp:docPr")); logo_pic.set("descr", "REVIA logo"); logo_pic.set("name", "REVIA logo")
 title.getparent().remove(title)  # the full title is in the file properties and in the Document control table
 info_tab = 1304  # 2.3 cm
 info = [para_xml([run_xml(k, 11, bold=True), run_xml("", 11, tab=True), run_xml(control[k], 11)],
@@ -315,6 +332,20 @@ for i, (name, role) in enumerate(team_rows):
     team_block.append(para_xml([run_xml(name, 10.5), run_xml("", 10.5, tab=True), run_xml(cover_role(role), 10.5, color=GREY)],
                                after=1, left=3969, hanging=3969, tabs=[3969]))
 anchor = cover[-1]
+if lead is not None:
+    lead.getparent().remove(lead)
+    ppr = lead.find(qn("w:pPr"))
+    for e in list(ppr): ppr.remove(e)
+    sub(ppr, "w:spacing", w_before=0, w_after=0); sub(ppr, "w:jc", w_val="left")
+    for rpr in lead.iter(qn("w:rPr")): pass
+    for r in lead.iter(qn("w:r")):
+        rpr = r.find(qn("w:rPr"))
+        if rpr is None:
+            rpr = OxmlElement("w:rPr"); r.insert(0, rpr)
+        for tag in ("w:color", "w:sz", "w:szCs"):
+            for e in rpr.findall(qn(tag)): rpr.remove(e)
+        sub(rpr, "w:color", w_val=GREY); sub(rpr, "w:sz", w_val=22); sub(rpr, "w:szCs", w_val=22)
+    anchor.addnext(lead); anchor = lead
 for p in info + team_block:
     anchor.addnext(p); anchor = p
 
@@ -375,7 +406,10 @@ fill(sec.footer.paragraphs[0], TEAM, ["Page ", field_runs("PAGE"), " of ", field
 
 # ---------- headings: chapters start on a new page ----------
 h1s = [p for p in body.findall(qn("w:p")) if style_of(p) == "Heading1"]
-for h in h1s: break_before(h)
+# the submission edition's summary follows Document control on the same page (the detailed edition's starts its page)
+NO_BREAK_HEADINGS = ("Summary of the solution",) if SOURCE.endswith("brd-submission.md") else ()
+for h in h1s:
+    if "".join(t.text or "" for t in h.iter(qn("w:t"))).strip() not in NO_BREAK_HEADINGS: break_before(h)
 
 # ---------- figures: each diagram on its own landscape page ----------
 # A diagram more than 4000 pixels wide goes on an A3 page, the others on A4: the dense ones are unreadable at A4.
