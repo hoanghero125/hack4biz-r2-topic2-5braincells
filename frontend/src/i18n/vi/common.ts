@@ -48,6 +48,7 @@ export const common = {
     FALSE_PAYMENT_SUCCESS: 'POS báo thành công nhưng không có tiền',
     CASH_DRAWER_SHORT: 'Tiền mặt cuối ca bị thiếu',
     WITHHOLDING_NOT_ACCRUED: 'Chưa ghi khoản khấu trừ trên payout',
+    NONE: 'Khớp',
     PAYOUT_NETTING: 'Bị phạt payout dù giao đúng hạn',
   } as Record<string, string>,
   actions: {

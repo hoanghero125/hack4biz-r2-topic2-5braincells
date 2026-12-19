@@ -1,4 +1,6 @@
 // The English screens carry no Vietnamese text and no raw code where the interface has a label.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -22,7 +24,7 @@ const CODES = [
   'IN_TRANSIT', 'FEE_NOT_ACCRUED', 'FEE_OVERCHARGE', 'STALE_FEE_SCHEDULE', 'SETTLEMENT_LATE', 'REFUND_NOT_SYNCED',
   'COD_NOT_REMITTED', 'TRANSFER_UNMATCHED', 'DUPLICATE_CAPTURE', 'PARTIAL_PAYMENT', 'PLATFORM_SUBSIDY_MISSING',
   'COMMISSION_NOT_ACCRUED', 'PROVIDER_HOLD', 'SHIPPING_OMITTED', 'CHARGEBACK', 'CANCEL_NOT_REFUNDED',
-  'ORDER_MAPPING_ERROR', 'FALSE_PAYMENT_SUCCESS', 'CASH_DRAWER_SHORT', 'WITHHOLDING_NOT_ACCRUED', 'PAYOUT_NETTING',
+  'ORDER_MAPPING_ERROR', 'FALSE_PAYMENT_SUCCESS', 'CASH_DRAWER_SHORT', 'WITHHOLDING_NOT_ACCRUED', 'PAYOUT_NETTING', 'NONE',
 ]
 
 /** The catalogue as the real API gives it today: Vietnamese names and no English ones. */
@@ -59,6 +61,18 @@ describe('English screens, with a catalogue that has no English names', () => {
     expect(norm(panel.textContent)).not.toMatch(VIETNAMESE)
   })
 
+  it('the panel of a matched order shows its cause in English, never the code NONE', async () => {
+    const matched = fixtureOrderDetails(M1).find((o) => o.rootCause === 'NONE')
+    expect(matched, 'a fixture order that matches').toBeDefined()
+    const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT, language: 'en', intercept })
+    const table = await ordersTable()
+    await h.user.click(within(rowOf(table, matched!.orderId)).getAllByRole('cell')[1]!)
+    const panel = await findPanel('en')
+    await waitFor(() => expect(panel.textContent).toContain(en.common.rootCauses.NONE!))
+    expect(norm(panel.textContent)).not.toMatch(VIETNAMESE)
+    expect(norm(panel.textContent)).not.toMatch(/\bNONE\b/)
+  })
+
   it('the to-do list shows causes in words, not codes', async () => {
     const rows: Finding[] = fixtureFindings(M1).slice(0, 3).map((f, i) => ({ ...f, rootCause: CODES[i]! }))
     const causes = catalogue()
@@ -84,5 +98,31 @@ describe('English case file', () => {
     await waitFor(() => expect(within(panel).getAllByText('C1', { exact: true })).not.toHaveLength(0), { timeout: 5000 })
     const row = within(panel).getAllByText('C1', { exact: true })[0]!.closest('li')!
     expect(norm(row.textContent)).toContain(en.caseFile.investigation.checkNames.C1)
+  })
+})
+
+describe('every field the agent may cite has a label', () => {
+  // The field names are read from the tools that build the evidence, so a new field without a label fails here.
+  const source = readFileSync(join(__dirname, '..', '..', '..', 'backend', 'src', 'mra', 'agent', 'tools.py'), 'utf8')
+  const fields = new Set([...source.matchAll(/"([a-z][a-z0-9_]*)":\s*\(/g)].map((m) => m[1]!))
+  // The three deduction kinds each give a booked, an on-payout and a difference field.
+  for (const kind of ['payment_fee', 'commission', 'withholding']) for (const part of ['booked_vnd', 'on_payout_vnd', 'difference_vnd']) fields.add(`${kind}_${part}`)
+  // Ids stay as ids: a label would add nothing to "order_id", "payment_id" and the like.
+  const IDS = new Set(['contract_id', 'journal_id', 'line_id', 'order_id', 'other_order_id', 'payment_id', 'refund_id', 'settlement_id', 'shipment_id', 'statement_line_id', 'tied_order_id'])
+
+  it('finds the field list', () => {
+    expect(fields.size).toBeGreaterThan(100)
+  })
+
+  for (const lang of ['en', 'vi'] as const) {
+    it(`has a ${lang} label for each field that is not an id`, () => {
+      const names = dictionaries[lang].caseFile.investigation.derivedFields as Record<string, string>
+      const missing = [...fields].filter((f) => !IDS.has(f) && !names[f])
+      expect(missing).toEqual([])
+    })
+  }
+
+  it('English labels carry no Vietnamese', () => {
+    for (const [field, label] of Object.entries(en.caseFile.investigation.derivedFields)) expect(label, field).not.toMatch(VIETNAMESE)
   })
 })

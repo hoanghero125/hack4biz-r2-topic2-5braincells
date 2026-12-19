@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { DifferenceType, Finding, OrderDetail } from '../../api/types'
+import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
 import { Td, Th } from '../../components/Table'
 import { formatDate, formatDateTime } from '../../format'
@@ -168,7 +169,19 @@ export function SummaryTab({ data }: { data: CaseData }) {
         <Fact label={c.summary.facts.kind}>{kind ? t.common.kinds[kind] : dash}</Fact>
         <Fact label={c.summary.facts.priority}>{finding ? c.priorities[finding.priority] : dash}</Fact>
         <Fact label={c.summary.facts.cause}>
-          {causeCode === null ? dash : <span title={causeCode}>{causeLabel(t, lang, causeCode, cause) ?? causeCode}</span>}
+          {causeCode === null ? (
+            dash
+          ) : (
+            <>
+              {causeLabel(t, lang, causeCode, cause) ?? <Code value={causeCode} />}
+              {causeLabel(t, lang, causeCode, cause) !== null && (
+                <span className="text-muted">
+                  {' '}
+                  (<Code value={causeCode} />)
+                </span>
+              )}
+            </>
+          )}
         </Fact>
         {investigation?.status === 'COMPLETED' && <Fact label={c.summary.facts.agreement}>{c.agreements[investigation.agreement]}</Fact>}
         {reason && (
