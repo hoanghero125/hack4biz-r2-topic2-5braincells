@@ -199,7 +199,9 @@ export function ProposalsScreen() {
     <div className="flex min-h-0 flex-col gap-4 lg:flex-row lg:items-start">
       <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
         <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
-          <Tabs items={items} value={everyone ? 'all' : 'mine'} onChange={choose} label={p.viewsLabel} prefix={prefix} />
+          <div className="min-w-0 flex-1">
+            <Tabs items={items} value={everyone ? 'all' : 'mine'} onChange={choose} label={p.viewsLabel} prefix={prefix} />
+          </div>
           {everyone && (
             <Select label={p.stateFilter} value={state ?? ''} onChange={(e) => chooseState(e.target.value)}>
               <option value="">{p.anyState}</option>
