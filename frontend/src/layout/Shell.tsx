@@ -61,6 +61,16 @@ export function Shell() {
     else main.current?.focus({ preventScroll: true })
   }
 
+  // The note and its button go away once "try again" has worked: the focus would be lost with them, so it goes to the title.
+  const hadFailure = useRef(false)
+  useEffect(() => {
+    if (refreshFailed) hadFailure.current = true
+    else if (hadFailure.current) {
+      hadFailure.current = false
+      focusTitle()
+    }
+  }, [refreshFailed])
+
   // A new screen starts with focus on its title, and at the top; going back to one finds it where it was left.
   useEffect(() => {
     focusTitle()

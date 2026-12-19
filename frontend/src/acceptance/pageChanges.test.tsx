@@ -119,6 +119,8 @@ describe('moving between pages', () => {
     await app.user.click(screen.getByRole('button', { name: t.shell.refreshFailed.retry }))
     await waitFor(() => expect(screen.queryByText(t.shell.refreshFailed.message)).not.toBeInTheDocument())
     expect(main().textContent).toContain('2.222.221')
+    // the button that was pressed is gone: the focus goes to the title of the page
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: t.overview.title })).toHaveFocus())
   })
 
   it('a refresh that is refused (403) shows the error and not the data held from before', async () => {
