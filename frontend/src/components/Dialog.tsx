@@ -36,6 +36,8 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // A click closes only when the press and the release were both on the backdrop, so a drag out of a control does not.
+  const downOnBackdrop = useRef(false)
 
   useEffect(() => {
     const el = ref.current
@@ -53,7 +55,8 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      onClick={large ? (e) => e.target === e.currentTarget && onClose() : undefined}
+      onPointerDown={large ? (e) => (downOnBackdrop.current = e.target === e.currentTarget) : undefined}
+      onClick={large ? (e) => e.target === e.currentTarget && downOnBackdrop.current && onClose() : undefined}
       onKeyDown={(e) => {
         e.stopPropagation()
         if (e.key === 'Tab') wrapTab(e, e.currentTarget)

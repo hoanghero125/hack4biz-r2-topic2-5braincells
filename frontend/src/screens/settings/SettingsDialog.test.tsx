@@ -1,6 +1,6 @@
 // Settings is a modal dialog over the screen the person is on: it opens from the gear, nothing navigates, and
 // every change applies at once behind it.
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { fixtureUsers } from '../../api/fixtures/data'
 import { ACCOUNTANT, M1, dict, setup, type Harness } from '../../acceptance/harness'
@@ -69,6 +69,19 @@ describe('the gear opens a dialog over the screen', () => {
     const dialog = await openSettings(app)
     await app.user.click(within(dialog).getByRole('radiogroup', { name: t.settings.theme.label }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('does not close when the press began inside and was let go over the backdrop', async () => {
+    const app = await openOverview()
+    const dialog = await openSettings(app)
+    // A drag from a control out to the backdrop ends in a click whose target is the dialog itself.
+    fireEvent.pointerDown(within(dialog).getByRole('radiogroup', { name: t.settings.theme.label }))
+    fireEvent.click(dialog)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    // A press and a release both on the backdrop still close it.
+    fireEvent.pointerDown(dialog)
+    fireEvent.click(dialog)
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('is in the bank staff bar too', async () => {
