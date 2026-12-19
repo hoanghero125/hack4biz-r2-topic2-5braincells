@@ -83,3 +83,14 @@ describe('the proposal state is shown once on the case file', () => {
     expect(main().textContent).toContain('Chờ quyết định')
   })
 })
+
+describe('the reject button', () => {
+  it('has a border at rest and is quieter than approve', async () => {
+    await openCase(N.loss)
+    const reject = await screen.findByRole('button', { name: 'Từ chối' })
+    const approve = screen.getByRole('button', { name: 'Duyệt' })
+    expect(reject.className).toMatch(/border-rule-strong/)
+    expect(reject.className).not.toMatch(/bg-accent/)
+    expect(approve.className).toMatch(/bg-accent/)
+  })
+})

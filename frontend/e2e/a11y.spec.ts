@@ -58,8 +58,11 @@ for (const size of SIZES) {
             const c = dict[lang].orders.table.columns
             const headers = page.getByRole('columnheader')
             await expect(headers.first()).toBeVisible()
-            expect(await headers.count()).toBeGreaterThanOrEqual(7)
-            for (const name of [c.orderId, c.channel, c.contractualNet, c.expectedPayoutDate, c.status, c.blankReason, c.labels]) {
+            // With the panel open on a wide screen the table drops channel, provider, blank reason and labels.
+            const open = surface === 'orderPanel' && page.viewportSize()!.width >= 1024
+            expect(await headers.count()).toBeGreaterThanOrEqual(open ? 6 : 7)
+            const names = open ? [c.orderId, c.contractualNet, c.expectedPayoutDate, c.status] : [c.orderId, c.channel, c.contractualNet, c.expectedPayoutDate, c.status, c.blankReason, c.labels]
+            for (const name of names) {
               await expect(headers.filter({ hasText: name }).first()).toBeVisible()
             }
           })

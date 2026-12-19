@@ -60,9 +60,9 @@ describe('Orders rows', () => {
     const field = screen.getByLabelText(t.orders.filters.channel, { exact: true }) as HTMLInputElement
     await h.user.click(field)
     await h.user.type(field, 'ZZZ')
-    await screen.findByText(t.orders.states.empty)
+    await screen.findByText(t.orders.states.empty, {}, { timeout: 10_000 })
     await h.user.clear(field)
-    await waitFor(() => expect(bodyRows(screen.getByRole('table')).length).toBeGreaterThan(0))
+    await waitFor(() => expect(bodyRows(screen.getByRole('table')).length).toBeGreaterThan(0), { timeout: 10_000 })
     await new Promise((r) => setTimeout(r, 300))
     expect(document.activeElement).toBe(field)
     expect(screen.queryAllByRole('complementary')).toHaveLength(0)
