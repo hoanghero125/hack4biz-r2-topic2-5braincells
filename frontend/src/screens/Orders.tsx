@@ -57,6 +57,9 @@ type Loaded =
   | { key: string; code: ErrorCode; status: number }
 
 /** Routes keep one list per merchant: the key resets filters, paging and the open order. */
+/** Hides a low-value column at the larger text sizes when the frame is too narrow for every column (the order panel shows what is hidden). */
+const BIG_TEXT_NARROW_HIDDEN = 'big-text:@max-[74rem]:hidden'
+
 export function OrdersScreen() {
   const { merchantId = '' } = useParams()
   return <OrdersView key={merchantId} merchantId={merchantId} />
@@ -131,8 +134,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const narrow = useNarrow()
   const beside = selected !== null && !belowXl
   const fit = (width: string) => (beside ? 'px-1.5' : width)
-  // The order-date and channel columns are the first to go when the frame is narrower than 66 rem (which a larger text size reaches at a wider window).
-  const channelCol = beside ? 'hidden' : 'hidden @min-[66rem]:table-cell'
+  // The order-date and channel columns are the first to go, only at the Large and Extra large text sizes and when the frame is narrower than 74 rem; at Default and Small every column stays and the table scrolls inside its box.
+  const channelCol = beside ? 'hidden' : BIG_TEXT_NARROW_HIDDEN
   const showError = loaded !== null && 'code' in loaded && !refreshing
 
   function sortBy(column: OrderSortBy) {
@@ -391,7 +394,7 @@ function OrderRow({
   const reason = row.blankReason ? pick(t.orders.blankReasons, row.blankReason, t.orders.unknownBlankReason) : undefined
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
-  const lowCol = panelOpen ? 'hidden' : 'hidden @min-[66rem]:table-cell'
+  const lowCol = panelOpen ? 'hidden' : BIG_TEXT_NARROW_HIDDEN
   const tight = panelOpen ? 'px-1.5' : ''
   return (
     <tr
