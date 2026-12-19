@@ -68,9 +68,22 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
   // the stored investigation, written by the model
   await tab(page, 'AI điều tra')
-  await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5', 'SHP-000003 · Số tiền thu hộ: 436.000 ₫'])
+  await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5'])
+  // the evidence is a table of record, field and value: the three cells of one row
+  const evidenceRow = page
+    .getByRole('tabpanel')
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'SHP-000003', exact: true }) })
+    .filter({ has: page.getByRole('cell', { name: 'Số tiền thu hộ', exact: true }) })
+    .filter({ has: page.getByRole('cell', { name: /^436\.000\s₫$/ }) })
+  await expect(evidenceRow.first(), 'SHP-000003, Số tiền thu hộ and 436.000 ₫ are the cells of one row').toBeVisible()
   await expectNoTemplateMarks(page)
-  expect(await page.getByRole('table', { name: 'Các giả thuyết và bằng chứng' }).getByRole('row').count(), 'one row per hypothesis').toBeGreaterThanOrEqual(3)
+  // one card per hypothesis; the rejected ones are one button away
+  const toggle = page.getByRole('tabpanel').getByRole('button', { name: /bác bỏ/ })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(await page.getByRole('tabpanel').getByRole('article').count(), 'one card per hypothesis').toBeGreaterThanOrEqual(3)
 
   // decide and hand over
   await tab(page, 'Đề xuất')
