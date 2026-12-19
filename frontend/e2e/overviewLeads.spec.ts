@@ -9,11 +9,11 @@ for (const width of WIDTHS) {
       if (lang === 'en') await switchLanguage(page, 'en')
       const cards = dict[lang].overview.cards
       const owed = page.getByRole('article').filter({ has: page.getByRole('heading', { name: cards.owed.title }) })
-      const figure = owed.getByRole('link').first()
+      const figure = owed.locator('.font-display').first()
       await expect(figure).toBeVisible()
       const sizeOf = (box: ReturnType<Page['locator']>) => box.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
       const other = page.getByRole('article').filter({ has: page.getByRole('heading', { name: cards.earned.title }) }).locator('.font-display')
-      expect(await sizeOf(figure.locator('xpath=..'))).toBeGreaterThan(await sizeOf(other))
+      expect(await sizeOf(figure)).toBeGreaterThan(await sizeOf(other))
       const first = page.getByRole('row').nth(1)
       const box = (await first.boundingBox())!
       expect(box.y + box.height).toBeLessThanOrEqual(720)
