@@ -223,6 +223,7 @@ for (const width of WIDTHS) {
         await page.goto('/')
         const owner = fixtureUsers.find((u) => u.userId === FIXTURE_IDS.ownerUserId)!
         await page.getByRole('button', { name: fill(dict.vi.signIn.signInAs, { name: owner.displayName }) }).click()
+        await expect(page.getByRole('main')).toBeVisible()
         await followNavEntry(page, /^Phân tích kênh/)
         if (lang === 'en') await switchLanguage(page, 'en')
         const s = dict[lang].channels.sharing

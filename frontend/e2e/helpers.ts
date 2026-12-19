@@ -66,6 +66,9 @@ export async function signInMerchant(page: Page) {
 /** Opens the sidebar when it sits behind a menu button (a narrow screen), then follows the entry of this name. */
 export async function followNavEntry(page: Page, entry: string | RegExp) {
   const opener = page.getByRole('button', { name: dict.vi.shell.openMenu })
+  const nav = page.getByRole('navigation', { name: dict.vi.shell.navigationLabel })
+  // The shell may still be drawing: wait for the menu button or the navigation before deciding which one to use.
+  await opener.or(nav.getByRole('link').first()).first().waitFor()
   if (await opener.isVisible()) await opener.click()
   await page
     .getByRole('navigation', { name: dict.vi.shell.navigationLabel })
