@@ -244,3 +244,80 @@ for (const width of [1024, 1920]) {
     })
   }
 }
+
+// ---- The Proposals panel --------------------------------------------------------------------------------
+// Beside the list from 1440 px up (the list's columns need about 740 px in English); a drawer over it below that.
+const PROPOSALS_BESIDE_FROM = 1440
+const ALL_WIDTHS = [1024, 1100, 1200, 1280, 1366, 1440, 1536, 1920]
+
+for (const width of ALL_WIDTHS) {
+  for (const lang of LANGS) {
+    test(`Proposals with a proposal open at ${width} ${lang}: whole tabs, no cut cell, drawer or side panel`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await signInMerchant(page)
+      await followNavEntry(page, /^Đề xuất/)
+      if (lang === 'en') await switchLanguage(page, 'en')
+      await page.getByRole('tab').nth(1).click()
+      const button = page.locator('[data-proposal]').first()
+      await expect(button).toBeVisible()
+      await button.click()
+      const beside = width >= PROPOSALS_BESIDE_FROM
+      const panel = beside ? page.getByRole('complementary') : page.getByRole('dialog')
+      await expect(panel).toBeVisible()
+
+      // the tab strip does not scroll and every tab is whole
+      const tabsCut = await page.getByRole('tablist').evaluate((list) => {
+        const out: string[] = []
+        if (list.scrollWidth > list.clientWidth + 1) out.push(`strip scrolls ${list.scrollWidth} > ${list.clientWidth}`)
+        for (const tab of list.querySelectorAll('[role=tab]')) {
+          if (tab.scrollWidth > tab.clientWidth + 1) out.push(`cut tab: ${tab.textContent}`)
+          if (tab.getBoundingClientRect().right > list.getBoundingClientRect().right + 1) out.push(`tab past the strip: ${tab.textContent}`)
+        }
+        return out
+      })
+      expect(tabsCut).toEqual([])
+
+      // nothing inside the panel passes its content box; the id in the title is one line
+      const spill = await panel.evaluate((aside) => {
+        const scroller = aside.querySelector('.overflow-y-auto') as HTMLElement
+        const style = getComputedStyle(scroller)
+        const box = scroller.getBoundingClientRect()
+        const left = box.left + parseFloat(style.paddingLeft)
+        const right = box.right - parseFloat(style.paddingRight)
+        const out: string[] = []
+        for (const el of scroller.querySelectorAll('*')) {
+          const r = el.getBoundingClientRect()
+          if (r.width === 0 || r.height === 0) continue
+          if (r.right > right + 0.5 || r.left < left - 0.5) out.push(`${(el.textContent ?? '').trim().slice(0, 30)} [${Math.round(r.left)}..${Math.round(r.right)}] in [${Math.round(left)}..${Math.round(right)}]`)
+        }
+        return out
+      })
+      expect(spill).toEqual([])
+      const id = panel.locator('[data-order-id]')
+      expect(await id.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(1.5)
+
+      if (beside) {
+        const cut = await page.getByRole('tabpanel').evaluate((el) => {
+          const out: string[] = []
+          const scroller = el.querySelector('table')!.parentElement!
+          if (scroller.scrollWidth > scroller.clientWidth + 1) out.push(`table scrolls: ${scroller.scrollWidth} > ${scroller.clientWidth}`)
+          const edge = scroller.getBoundingClientRect().right
+          for (const cell of el.querySelectorAll('th, td, button')) {
+            if (cell.getClientRects().length === 0) continue
+            if (cell.getBoundingClientRect().right > edge + 1) out.push(`past the edge: ${cell.textContent}`)
+          }
+          return out
+        })
+        expect(cut).toEqual([])
+      } else {
+        const box = (await panel.boundingBox())!
+        if (width >= 640) expect(box.x).toBeGreaterThan(width / 2)
+        await expect(page.locator('[data-panel-backdrop]')).toHaveCount(1)
+        await expect(page.getByRole('tabpanel').locator('table')).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(panel).toBeHidden()
+        await expect(page.locator('[data-proposal]').first()).toBeFocused()
+      }
+    })
+  }
+}

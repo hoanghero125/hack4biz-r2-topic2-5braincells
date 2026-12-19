@@ -9,7 +9,7 @@ import { Panel } from '../../components/Panel'
 import { Select } from '../../components/Select'
 import { TableScroll, Td, Th } from '../../components/Table'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
-import { useNarrow } from '../../focus'
+import { useBelowWide, useNarrow } from '../../focus'
 import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { useNavCounts } from '../../layout/NavCounts'
@@ -46,6 +46,8 @@ export function ProposalsScreen() {
   const [params, setParams] = useSearchParams()
   const counts = useNavCounts()
   const narrow = useNarrow()
+  // Beside the list only where its columns fit next to the panel; below that the panel is a drawer over the whole list.
+  const belowWide = useBelowWide()
   const prefix = useId()
   const p = t.proposals
   const [selected, setSelected] = useState<{ proposal: Proposal; orderId: string | null } | null>(null)
@@ -102,6 +104,19 @@ export function ProposalsScreen() {
     counts.refresh()
   }
 
+  const beside = selected !== null && !belowWide
+  // The order id in the title never breaks inside; it moves whole to the next line.
+  const [titleBefore = '', titleAfter = ''] = p.panel.title.split('{orderId}')
+  const panelTitle = (
+    <>
+      {titleBefore}
+      <span className="inline-block break-normal whitespace-nowrap" data-order-id>
+        {selected?.orderId ?? t.common.emptyValue}
+      </span>
+      {titleAfter}
+    </>
+  )
+
   let body
   if (loaded.status === 'loading') body = <Loading shape="table" columns={6} rows={5} />
   else if (loaded.status === 'error') body = <Failed message={p.error} code={loaded.code} onRetry={retry} />
@@ -155,8 +170,8 @@ export function ProposalsScreen() {
               <Th>{p.columns.task}</Th>
               <Th align="right">{p.columns.amount}</Th>
               <Th align="right">{p.columns.approvals}</Th>
-              <Th className={selected ? 'hidden' : ''}>{p.columns.state}</Th>
-              <Th className={`hidden ${selected ? '' : 'md:table-cell'}`}>{p.columns.created}</Th>
+              <Th>{p.columns.state}</Th>
+              <Th className={`hidden ${beside ? '' : 'xl:table-cell'}`}>{p.columns.created}</Th>
               <Th align="right">{p.columns.action}</Th>
             </tr>
           </thead>
@@ -167,15 +182,15 @@ export function ProposalsScreen() {
               return (
                 <tr key={proposal.proposalId} className="hover:bg-tint">
                   <Td className="whitespace-nowrap font-semibold">{orderId ?? t.common.emptyValue}</Td>
-                  <Td className="whitespace-nowrap">{actionSentence(t, proposal)}</Td>
+                  <Td className="min-w-[8rem]">{actionSentence(t, proposal)}</Td>
                   <Td num className="whitespace-nowrap font-medium">
                     <Money vnd={proposal.actionAmountVnd} />
                   </Td>
                   <Td num className="tnum whitespace-nowrap">
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
                   </Td>
-                  <Td className={`whitespace-nowrap ${selected ? 'hidden' : ''}`}><ProposalStateBadge state={proposal.state} /></Td>
-                  <Td className={`tnum hidden whitespace-nowrap ${selected ? '' : 'md:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
+                  <Td className="whitespace-nowrap"><ProposalStateBadge state={proposal.state} /></Td>
+                  <Td className={`tnum hidden whitespace-nowrap ${beside ? '' : 'xl:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
                   <Td num className="whitespace-nowrap">
                     <Button
                       variant="outline"
@@ -196,7 +211,7 @@ export function ProposalsScreen() {
   }
 
   return (
-    <div className="flex min-h-0 flex-col gap-4 lg:flex-row lg:items-start">
+    <div className={`flex min-h-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`}>
       <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[18px] py-3.5">
         <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -219,9 +234,10 @@ export function ProposalsScreen() {
       </section>
       {selected && (
         <Panel
-          title={interpolate(p.panel.title, { orderId: selected.orderId ?? t.common.emptyValue })}
+          title={panelTitle}
           closeLabel={p.panel.close}
           onClose={closePanel}
+          from="wide"
         >
           <ProposalDecision
             key={selected.proposal.proposalId}

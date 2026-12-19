@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { trapTab, useBelowLg, useBelowXl } from '../focus'
+import { trapTab, useBelowLg, useBelowWide, useBelowXl } from '../focus'
 import { Button } from './Button'
 import { CloseIcon } from './Icons'
 
@@ -8,13 +8,15 @@ import { CloseIcon } from './Icons'
 const MODAL = {
   lg: 'fixed inset-0 z-30 flex flex-col bg-sheet',
   xl: 'fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-sheet sm:w-[26rem] sm:max-w-[90%] sm:border-l sm:border-rule',
+  wide: 'fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-sheet sm:w-[26rem] sm:max-w-[90%] sm:border-l sm:border-rule',
 }
 // Beside the table, taking width from it: from `lg` for a panel next to a narrow table, from `xl` where a wider one needs the room.
 const BESIDE = {
   lg: 'lg:static lg:z-auto lg:w-[20rem] 2xl:w-[24rem] lg:shrink-0 lg:rounded-card lg:border lg:border-rule',
   xl: 'xl:static xl:z-auto xl:w-[17rem] xl:max-w-none 2xl:w-[24rem] xl:shrink-0 xl:rounded-card xl:border xl:border-rule',
+  wide: 'min-[1440px]:static min-[1440px]:z-auto min-[1440px]:w-[17rem]! min-[1440px]:max-w-none! min-[1440px]:shrink-0 min-[1440px]:rounded-card min-[1440px]:border min-[1440px]:border-rule 2xl:w-[24rem]!',
 }
-const HEADER = { lg: 'lg:rounded-t-card', xl: 'xl:rounded-t-card' }
+const HEADER = { lg: 'lg:rounded-t-card', xl: 'xl:rounded-t-card', wide: 'min-[1440px]:rounded-t-card' }
 
 /**
  * The frame of the detail panel: a side panel next to the table on wide screens, a modal dialog over the
@@ -34,12 +36,13 @@ export function PanelFrame({
   onClose: () => void
   focusTarget?: 'frame' | 'none'
   /** The width from which the panel sits beside its table; below it, it is a modal sheet. */
-  from?: 'lg' | 'xl'
+  from?: 'lg' | 'xl' | 'wide'
   children: ReactNode
 }) {
   const belowLg = useBelowLg()
   const belowXl = useBelowXl()
-  const modal = from === 'xl' ? belowXl : belowLg
+  const belowWide = useBelowWide()
+  const modal = from === 'wide' ? belowWide : from === 'xl' ? belowXl : belowLg
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function PanelFrame({
 
   return (
     <>
-      {modal && from === 'xl' && (
+      {modal && from !== 'lg' && (
         <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="fixed inset-0 z-50 hidden bg-black/40 sm:block" />
       )}
       <aside
@@ -80,7 +83,7 @@ export function Panel({
   title: ReactNode
   closeLabel: string
   onClose: () => void
-  from?: 'lg' | 'xl'
+  from?: 'lg' | 'xl' | 'wide'
   children: ReactNode
 }) {
   const headingId = useId()
