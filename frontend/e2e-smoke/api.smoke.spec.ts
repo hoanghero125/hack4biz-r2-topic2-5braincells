@@ -62,6 +62,10 @@ async function settledTable(page: Page): Promise<Locator> {
   const table = page.getByRole('table')
   await expect(table).toBeVisible()
   await expect(table.getByRole('row').nth(1)).toBeVisible()
+  // New rows replace the old ones inside a cross-fade that starts a frame or two after the answer arrives, so wait
+  // for those frames and for the fade to end before reading the rows.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))))
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   return table
 }
 const bodyRowCount = async (table: Locator) => (await table.getByRole('row').count()) - 1
@@ -248,9 +252,9 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   }
 
   // filters: channel and provider from what the first row shows; exceptions both ways
-  // One cell holds the channel on its first line and the provider, when there is one, on its second.
+  // One cell holds the channel, then " · " and the provider when there is one, on one line.
   const channelAt = await columnIndex(table, t.orders.table.columns.channelProvider)
-  const lines = (text: string) => text.split('\n').map((x) => x.trim()).filter((x) => x !== '')
+  const lines = (text: string) => text.split(/\n| · /).map((x) => x.trim()).filter((x) => x !== '')
   const row = table.getByRole('row').nth(1)
   const channel = lines(await row.getByRole('cell').nth(channelAt).innerText())[0]!
   expect(channel.length).toBeGreaterThan(0)

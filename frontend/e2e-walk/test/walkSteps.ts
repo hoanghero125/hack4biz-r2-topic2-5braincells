@@ -81,7 +81,7 @@ export function rowWith(page: Page, text: string): Locator {
 export async function openFromOverview(page: Page, orderId: string, verb: string): Promise<void> {
   const row = rowWith(page, orderId)
   await expect(row, `${orderId} is on the Overview work list`).toBeVisible()
-  await expect(row.getByRole('button')).toHaveText(new RegExp(`^${verb}`))
+  await expect(row.getByRole('button')).toHaveAccessibleName(new RegExp(`^${verb}`))
   await row.getByRole('button').click()
   await expect(page.getByRole('heading', { level: 1, name: `Hồ sơ đơn ${orderId}` })).toBeVisible()
 }
@@ -181,5 +181,8 @@ export async function listAllInState(page: Page, stateCode: string): Promise<str
   await all.first().click()
   await page.getByRole('combobox').selectOption(stateCode)
   await expect(page.getByRole('main').getByRole('table')).toBeVisible()
+  // The rows on show stay until the filtered ones arrive and then cross-fade in, so read the list once it has settled.
+  await page.waitForLoadState('networkidle')
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   return norm(await page.getByRole('main').innerText())
 }

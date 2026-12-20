@@ -209,7 +209,7 @@ export function ProposalsScreen() {
               <Th className="w-px whitespace-nowrap">{p.columns.orderId}</Th>
               <Th className={fillColumn}>{p.columns.task}</Th>
               <Th align="right" className="whitespace-nowrap">{p.columns.amount}</Th>
-              <Th align="right" className="hidden whitespace-nowrap @min-[80rem]:table-cell">{p.columns.approvals}</Th>
+              <Th align="right" className="whitespace-nowrap">{p.columns.approvals}</Th>
               <Th className="whitespace-nowrap">{p.columns.state}</Th>
               <Th className={`hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{p.columns.created}</Th>
               <Th className={actionColumn}>{p.columns.action}</Th>
@@ -229,7 +229,7 @@ export function ProposalsScreen() {
                   <Td num className="font-medium">
                     <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} />
                   </Td>
-                  <Td num className="hidden @min-[80rem]:table-cell">
+                  <Td num>
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
                   </Td>
                   <Td className="whitespace-nowrap"><ProposalStateBadge state={proposal.state} /></Td>
