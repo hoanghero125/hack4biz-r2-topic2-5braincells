@@ -110,7 +110,13 @@ export function SideNav({
 
   return (
     <>
-      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-scrim @min-[64rem]:hidden" />}
+      {/* The backdrop and the drawer come and go together: the drawer slides, the backdrop fades, both in 200 ms. */}
+      <div
+        aria-hidden="true"
+        data-scrim
+        onClick={onClose}
+        className={`fixed inset-0 z-30 bg-scrim transition-[opacity,visibility] duration-200 @min-[64rem]:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
+      />
       <div
         ref={drawer}
         role={dialog ? 'dialog' : undefined}
@@ -121,7 +127,7 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-transform duration-200 @min-[64rem]:static @min-[64rem]:visible @min-[64rem]:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-[translate,visibility] duration-200 ease-out @min-[64rem]:static @min-[64rem]:visible @min-[64rem]:translate-x-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
