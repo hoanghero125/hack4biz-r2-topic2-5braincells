@@ -101,7 +101,7 @@ test('rejected hypotheses ease open: the block passes through heights between sh
   const toggle = page.getByRole('button', { name: /bác bỏ/ }).first()
   await expect(toggle).toBeVisible()
   const id = await toggle.getAttribute('aria-controls')
-  const sampling = heightsOf(page, `[id="${id}"]`, null)
+  const sampling = heightsOf(page, `[id="${id}"]`, null, 900)
   await toggle.click()
   const heights = await sampling
   expect(Math.max(...heights)).toBeGreaterThan(40)
