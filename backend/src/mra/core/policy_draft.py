@@ -80,7 +80,7 @@ _APPROVAL: dict[str, dict[ApprovalRule, str]] = {
             "Số tiền vượt {threshold}, nên cần hai người phê duyệt có tên."
         ),
         ApprovalRule.CHANGES_BOOKS: (
-            "Hành động làm thay đổi sổ sách, nên cần hai người phê duyệt có tên."
+            "Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên."
         ),
     },
     "en": {
@@ -396,7 +396,7 @@ _TEXT: dict[str, dict[str, str]] = {
             "Còn {amount} chưa tới hạn thanh toán; chưa có ngày kiểm tra lại vì đơn hàng "
             "chưa được giao nên chưa có mốc nào bắt đầu tính thời hạn thanh toán."
         ),
-        "uncovered": "Hành động này không bao gồm các phát hiện sau, cần người xem xét: {items}.",
+        "uncovered": "Thao tác này không bao gồm các phát hiện sau, cần người xem xét: {items}.",
         "wait_uncovered": (
             "Khoản chờ này không bao gồm các phát hiện sau, cần một người xem xét: {items}."
         ),

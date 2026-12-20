@@ -115,7 +115,7 @@ test('D2 customer money: ORD-00373, held, refund, two different approvers', asyn
   expect(summary, 'held money has no minus sign').not.toMatch(/[-−–]\s?922\.807/)
 
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Hoàn tiền', money(931_000), '112', '642', '3387', money(922_807), money(8_193), '13/11/2026', 'Hành động làm thay đổi sổ sách, nên cần hai người phê duyệt có tên.'])
+  await expectAll(page, ['Hoàn tiền', money(931_000), '112', '642', '3387', money(922_807), money(8_193), '13/11/2026', 'Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên.'])
   await expectNoTemplateMarks(page)
 
   await decide(page, 'Duyệt')
