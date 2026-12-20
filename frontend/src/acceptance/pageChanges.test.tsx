@@ -1,6 +1,6 @@
 // Moving between pages. A return visit shows its data at once, a hover warms the next page,
 // a refresh that fails is said quietly, and a new page starts with the focus on its title and the scroll at the top.
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { MERCHANT_A, OWNER, breakdown, failure, makeOverview, makeWorld, openApp, ordersTable } from './test/contractApi'
 import { dict } from './test/contractApi'
@@ -66,7 +66,8 @@ describe('moving between pages', () => {
     const app = await openApp({ path: `${BASE}/orders`, signedInAs: OWNER, world: worldWithOwed() })
     await screen.findByRole('heading', { level: 1, name: t.orders.title }, FIRST)
     app.calls.length = 0
-    await app.user.hover(link(t.shell.nav.overview))
+    // Dispatched at once, so no time passes before the check that nothing was read on arrival.
+    fireEvent.mouseEnter(link(t.shell.nav.overview))
     expect(app.callsTo('GET', /\/overview$/)).toHaveLength(0)
     await waitFor(() => expect(app.callsTo('GET', /\/overview$/)).toHaveLength(1))
     expect(app.pathname()).toBe(`${BASE}/orders`)
@@ -78,8 +79,9 @@ describe('moving between pages', () => {
     const app = await openApp({ path: `${BASE}/orders`, signedInAs: OWNER, world: worldWithOwed() })
     await screen.findByRole('heading', { level: 1, name: t.orders.title }, FIRST)
     app.calls.length = 0
-    await app.user.hover(link(t.shell.nav.overview))
-    await app.user.unhover(link(t.shell.nav.overview))
+    // In and out with no time between them: the pointer never rests on the entry.
+    fireEvent.mouseEnter(link(t.shell.nav.overview))
+    fireEvent.mouseLeave(link(t.shell.nav.overview))
     await new Promise((r) => setTimeout(r, 250))
     expect(app.callsTo('GET', /\/overview$/)).toHaveLength(0)
   })

@@ -1143,7 +1143,8 @@ export async function openApp(options: {
   }
   render(
     <LanguageProvider initialLanguage={options.language ?? 'vi'}>
-      <MemoryRouter initialEntries={[options.path]}>
+      {/* As in main.tsx: an address change renders with the state change made beside it, not later as a transition. */}
+      <MemoryRouter initialEntries={[options.path]} useTransitions={false}>
         <Probe />
         <AppRoot client={client} />
       </MemoryRouter>
