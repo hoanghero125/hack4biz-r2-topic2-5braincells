@@ -158,6 +158,8 @@ function extract() {
         if (t) list.push({ text: t, ...runStyle(owner) });
       } else if (n.nodeType === 1 && n.tagName === 'BR') list.push({ text: '\n', ...runStyle(owner) });
       else if (n.nodeType === 1 && getComputedStyle(n).position !== 'absolute') {
+        // a margin before an inline piece (the unit after a big figure, "185 hours") reads as a space too
+        if (px(getComputedStyle(n).marginLeft) >= 4 && n.textContent.trim()) list.push({ text: ' ', ...runStyle(n) });
         for (const k of n.childNodes) visit(k, n);
         // a margin after an inline piece (a stage's number) reads as a space
         if (px(getComputedStyle(n).marginRight) >= 4 && n.textContent.trim()) list.push({ text: ' ', ...runStyle(n) });
