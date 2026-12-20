@@ -4,14 +4,14 @@ import type { ApiClient } from '../../api/client'
 import type { Finding, Proposal, RootCause } from '../../api/types'
 import { Button, IconButton } from '../../components/Button'
 import { Money } from '../../components/Money'
-import { TableScroll, Td, Th, actionColumn, fillColumn, tableClass } from '../../components/Table'
+import { TableScroll, Td, Th, actionColumn, fillColumn, share, tableClass } from '../../components/Table'
 import { OneLine } from '../../components/Tooltip'
 import { useNarrow } from '../../focus'
 import { interpolate, useT, type Dictionary, type Language } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { causeLabel } from './causeLabel'
 import { KIND_COLUMN, KindBadge } from './KindBadge'
-import { ACTION_ICONS, ACTION_ICON_CLASS, STEP_ICONS } from './actionIcon'
+import { ACTION_ICON_CLASS, STEP_ICONS } from './actionIcon'
 import { leadAction } from './actionVerb'
 import { useLoad } from './useLoad'
 
@@ -65,7 +65,6 @@ export function WorkTable({
     const awaiting = f.state === 'AWAITING_DETERMINATION'
     const lead = awaiting ? null : leadAction(proposals.find((p) => p.proposalId === f.proposalId))
     const action = awaiting ? w.decide : lead ? pick(t.common.actions, lead, w.openCase) : w.openCase
-    const Icon = awaiting ? STEP_ICONS.decide : lead && lead in ACTION_ICONS ? ACTION_ICONS[lead] : STEP_ICONS.openCase
     // customer money and losses show their size without a sign; the books show the gap
     const amount = f.differenceType === 'BOOKKEEPING' ? f.bookGapVnd : Math.abs(f.exposureVnd)
     const cause = causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), w.unknownCause)
@@ -80,20 +79,35 @@ export function WorkTable({
       )
     const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} />
     const target = orderId === null ? null : `${base}/orders/${encodeURIComponent(orderId)}${awaiting ? '' : '?tab=proposal'}`
-    const name = orderId === null ? action : interpolate(w.actionFor, { action, orderId })
-    // A decision waits on this person: the filled button. A proposed step only opens its case: the outlined one.
-    const button =
-      target === null ? null : (
-        <IconButton label={action} aria-label={name} primary={awaiting} icon={<Icon className={ACTION_ICON_CLASS} />} onClick={() => navigate(target)} />
-      )
-    // On a phone there is no pointer to rest on an icon, so the card keeps the words beside it.
-    const cardButton =
-      target === null ? null : (
-        <Button variant={awaiting ? 'primary' : 'outline'} aria-label={name} onClick={() => navigate(target)}>
-          <Icon className={ACTION_ICON_CLASS} />
-          {action}
-        </Button>
-      )
+    const caseTo = orderId === null ? null : `${base}/orders/${encodeURIComponent(orderId)}`
+    const proposalLabel = lead ? interpolate(w.viewProposalOf, { action }) : w.viewProposal
+    // The same three actions on every row and in every tab, in the same places: open the case, decide, view the
+    // proposal. One that does not apply to this row stays in its place, dimmed, and says why; a decision waiting on
+    // this person is the filled button.
+    const steps = [
+      { key: 'case', label: w.openCase, Icon: STEP_ICONS.openCase, primary: false, reason: caseTo ? undefined : w.unavailable.proposal, to: caseTo },
+      { key: 'decide', label: w.decide, Icon: STEP_ICONS.decide, primary: awaiting, reason: awaiting && caseTo ? undefined : w.unavailable.decision, to: caseTo },
+      { key: 'proposal', label: proposalLabel, Icon: STEP_ICONS.review, primary: false, reason: lead && caseTo ? undefined : w.unavailable.proposal, to: caseTo && `${caseTo}?tab=proposal` },
+    ]
+    const nameOf = (label: string) => (orderId === null ? label : interpolate(w.actionFor, { action: label, orderId }))
+    const button = (
+      <span className="inline-flex items-center gap-1.5">
+        {steps.map(({ key, label, Icon, primary, reason, to }) => (
+          <IconButton key={key} label={label} aria-label={nameOf(label)} primary={primary} unavailable={reason} icon={<Icon className={ACTION_ICON_CLASS} />} onClick={() => to && navigate(to)} />
+        ))}
+      </span>
+    )
+    // On a phone there is no pointer to rest on an icon, so the card shows the words beside each icon.
+    const cardButton = (
+      <span className="flex flex-wrap gap-1.5">
+        {steps.map(({ key, label, Icon, primary, reason, to }) => (
+          <Button key={key} variant={primary ? 'primary' : 'outline'} disabled={reason !== undefined} title={reason} aria-label={nameOf(label)} onClick={() => to && navigate(to)}>
+            <Icon className={ACTION_ICON_CLASS} />
+            {key === 'proposal' ? w.viewProposal : label}
+          </Button>
+        ))}
+      </span>
+    )
     return { f, cause, link, money, button, cardButton, target }
   })
 
@@ -112,10 +126,8 @@ export function WorkTable({
               <KindBadge kind={f.differenceType} />
             </div>
             <span className="text-[0.8125rem] leading-5 text-muted">{cause}</span>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">{money}</span>
-              {cardButton}
-            </div>
+            <span className="font-medium">{money}</span>
+            {cardButton}
           </li>
         ))}
       </ul>
@@ -127,10 +139,11 @@ export function WorkTable({
       <table className={tableClass}>
         <thead>
           <tr>
-            <Th className="w-px whitespace-nowrap">{w.columns.orderId}</Th>
-            <Th className={KIND_COLUMN}>{w.columns.kind}</Th>
+            {/* Each column has its share of the width, so the columns spread evenly across the table. */}
+            <Th className={`${share.l} whitespace-nowrap`}>{w.columns.orderId}</Th>
+            <Th className={`${KIND_COLUMN} ${share.xl}`}>{w.columns.kind}</Th>
             <Th className={fillColumn}>{w.columns.cause}</Th>
-            <Th align="right" className="whitespace-nowrap">{w.columns.amount}</Th>
+            <Th align="right" className={`${share.xl} whitespace-nowrap`}>{w.columns.amount}</Th>
             <Th className={actionColumn}>{w.columns.action}</Th>
           </tr>
         </thead>

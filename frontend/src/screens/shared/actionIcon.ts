@@ -1,42 +1,15 @@
 import type { ComponentType } from 'react'
-import type { ActionComponent } from '../../api/types'
-import {
-  ApproveIcon,
-  BankIcon,
-  BookIcon,
-  CollectIcon,
-  DecideIcon,
-  EyeIcon,
-  FlagIcon,
-  FolderOpenIcon,
-  LinkIcon,
-  RefundIcon,
-  ReplyIcon,
-  SearchIcon,
-  SendIcon,
-} from '../../components/Icons'
+import { ApproveIcon, CheckCircleIcon, CrossCircleIcon, DecideIcon, FolderOpenIcon } from '../../components/Icons'
 
 type Icon = ComponentType<{ className?: string }>
 
-/** One drawing per action, so the same action looks the same in every list. */
-export const ACTION_ICONS: Record<ActionComponent, Icon> = {
-  CLAIM: FlagIcon,
-  REFUND_CUSTOMER: RefundIcon,
-  BOOK_CORRECTION: BookIcon,
-  LINK_CORRECTION: LinkIcon,
-  INTERNAL_REVIEW: SearchIcon,
-  COLLECT_FROM_CUSTOMER: CollectIcon,
-  PROVIDE_DOCUMENTS: SendIcon,
-  DISPUTE_CHARGEBACK: ReplyIcon,
-  APPLY_BANK_CREDIT: BankIcon,
-  WAIT: EyeIcon,
-}
-
-/** The steps of a row that are not a proposal's action: decide a finding, open its case, review a proposal. */
+/** The actions every row of a list offers, one drawing each: open the case, decide a finding, view or review a proposal, approve, reject. */
 export const STEP_ICONS = {
   decide: DecideIcon,
   openCase: FolderOpenIcon,
   review: ApproveIcon,
+  approve: CheckCircleIcon,
+  reject: CrossCircleIcon,
 } satisfies Record<string, Icon>
 
 /** The icon size inside a row's icon button: it follows the text size, as the button does. */

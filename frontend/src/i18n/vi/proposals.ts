@@ -18,6 +18,18 @@ export const proposals = {
   approvalsOf: '{given}/{required}',
   view: 'Xem và duyệt',
   viewFor: 'Xem và duyệt đề xuất của đơn {orderId}',
+  rowActions: {
+    openCase: 'Mở hồ sơ',
+    approve: 'Duyệt',
+    reject: 'Từ chối',
+    for: '{action} đề xuất của đơn {orderId}',
+  },
+  unavailable: {
+    decided: 'đề xuất không còn chờ duyệt',
+    mine: 'bạn đã duyệt, cần một người khác duyệt lần hai',
+    role: 'vai trò của bạn không duyệt đề xuất',
+    noWrites: 'dữ liệu mẫu không lưu thao tác',
+  },
   emptyMine: 'Không có đề xuất nào chờ bạn duyệt.',
   emptyAll: 'Không có đề xuất nào.',
   seeAll: 'Xem tất cả đề xuất',

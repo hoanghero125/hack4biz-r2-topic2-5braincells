@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
 import type { Label, Proposal, ProposalState } from '../../api/types'
 import { Button, IconButton } from '../../components/Button'
@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
 import { Panel } from '../../components/Panel'
 import { Select } from '../../components/Select'
-import { TableScroll, Td, Th, actionColumn, fillColumn, tableClass } from '../../components/Table'
+import { TableScroll, Td, Th, actionColumn, fillColumn, share, tableClass } from '../../components/Table'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { OneLine } from '../../components/Tooltip'
 import { useBelowWide, useNarrow } from '../../focus'
@@ -18,7 +18,7 @@ import { Swap, SwapProvider, useSwapScope } from '../../motion'
 import { useSession } from '../../session'
 import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
-import { ProposalDecision } from '../shared/ProposalDecision'
+import { ProposalDecision, decisionBlock, type DecisionBlock } from '../shared/ProposalDecision'
 import { ProposalStateBadge } from '../shared/StateBadge'
 import { actionSentence } from '../shared/actionSentence'
 import { ACTION_ICON_CLASS, STEP_ICONS } from '../shared/actionIcon'
@@ -42,9 +42,52 @@ interface Loaded {
   labelsOf: Map<string, Label[]>
 }
 
-/** A proposal that still waits for an approval: its review is the step at hand, shown as the filled button. */
-function waitsForApproval(proposal: Proposal): boolean {
-  return proposal.state === 'PROPOSED' || proposal.state === 'AWAITING_SECOND'
+/**
+ * The same three actions on every row, in the same places: open the case, approve, reject. An action the person
+ * cannot take on this row stays in its place, dimmed, and says why. Approve and Reject open the proposal with its
+ * confirmation already asking, so every decision still goes through the same check and dialog.
+ */
+function RowActions({
+  proposal,
+  orderId,
+  block,
+  asCard,
+  onCase,
+  onAsk,
+}: {
+  proposal: Proposal
+  orderId: string | null
+  block: DecisionBlock | null
+  asCard: boolean
+  onCase: (() => void) | null
+  onAsk: (ask: 'approve' | 'reject') => void
+}) {
+  const { t } = useT()
+  const p = t.proposals
+  const a = p.rowActions
+  const why = block === null ? undefined : p.unavailable[block]
+  const name = (action: string) => interpolate(a.for, { action, orderId: orderId ?? t.common.emptyValue })
+  const items = [
+    { key: 'case', label: a.openCase, Icon: STEP_ICONS.openCase, primary: false, reason: onCase ? undefined : p.unavailable.decided, run: () => onCase?.() },
+    { key: 'approve', label: a.approve, Icon: STEP_ICONS.approve, primary: block === null, reason: why, run: () => onAsk('approve') },
+    { key: 'reject', label: a.reject, Icon: STEP_ICONS.reject, primary: false, reason: why, run: () => onAsk('reject') },
+  ]
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${asCard ? 'flex-wrap' : ''}`}>
+      {items.map(({ key, label, Icon, primary, reason, run }) => {
+        // The first button carries the proposal id, so focus comes back to its row when the panel closes.
+        const mark = key === 'case' ? { 'data-proposal': proposal.proposalId } : {}
+        return asCard ? (
+          <Button key={key} variant={primary ? 'primary' : 'outline'} disabled={reason !== undefined} title={reason} aria-label={name(label)} onClick={run} {...mark}>
+            <Icon className={ACTION_ICON_CLASS} />
+            {label}
+          </Button>
+        ) : (
+          <IconButton key={key} label={label} aria-label={name(label)} primary={primary} unavailable={reason} icon={<Icon className={ACTION_ICON_CLASS} />} onClick={run} {...mark} />
+        )
+      })}
+    </span>
+  )
 }
 
 /** The labels of every finding a proposal rests on, each once. */
@@ -70,7 +113,8 @@ async function readOrderCodes(client: ApiClient, merchantId: string): Promise<{ 
 /** The proposals waiting for this user, or all of them by state; a side panel decides one. */
 export function ProposalsScreen() {
   const { t } = useT()
-  const { client } = useSession()
+  const { client, user, meta } = useSession()
+  const navigate = useNavigate()
   const { merchantId = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const counts = useNavCounts()
@@ -79,15 +123,15 @@ export function ProposalsScreen() {
   const belowWide = useBelowWide()
   const prefix = useId()
   const p = t.proposals
-  const [selected, setSelected] = useState<{ proposal: Proposal; orderId: string | null; labels: Label[] } | null>(null)
+  const [selected, setSelected] = useState<{ proposal: Proposal; orderId: string | null; labels: Label[]; ask?: 'approve' | 'reject' } | null>(null)
   // The proposal whose button opened the panel. When the panel closes, focus goes back to that row's button; the
   // list may have reloaded meanwhile (a decision), so the button is looked up again once the list is back.
   const returnTo = useRef<string | null>(null)
   const tabPanel = useRef<HTMLDivElement>(null)
-  function openPanel(proposal: Proposal, orderId: string | null, labels: Label[]) {
+  function openPanel(proposal: Proposal, orderId: string | null, labels: Label[], ask?: 'approve' | 'reject') {
     returnTo.current = proposal.proposalId
     // Beside the list the panel takes width from it, so the change cross-fades; over the screen it is a sheet of its own.
-    besideRun(() => setSelected({ proposal, orderId, labels }))
+    besideRun(() => setSelected({ proposal, orderId, labels, ask }))
   }
   function closePanel() {
     besideRun(() => setSelected(null))
@@ -174,7 +218,8 @@ export function ProposalsScreen() {
         {proposals.map((proposal) => {
           const orderId = orderOf.get(proposal.findingIds[0] ?? '') ?? null
           return (
-            <li key={proposal.proposalId} className="flex flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
+            // A press on the card, not on a link or button in it, opens the proposal to read it.
+            <li key={proposal.proposalId} onClick={(e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest('a, button')) openPanel(proposal, orderId, proposalLabels(proposal, labelsOf)) }} className="flex cursor-pointer flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{orderLink(orderId)}</span>
                 <ProposalStateBadge state={proposal.state} />
@@ -187,16 +232,8 @@ export function ProposalsScreen() {
                     {interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
                   </span>
                 </span>
-                <Button
-                  variant={waitsForApproval(proposal) ? 'primary' : 'outline'}
-                  aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
-                  data-proposal={proposal.proposalId}
-                  onClick={() => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf))}
-                >
-                  <STEP_ICONS.review className={ACTION_ICON_CLASS} />
-                  {p.view}
-                </Button>
               </div>
+              <div className="flex flex-wrap gap-1.5 pt-0.5"><RowActions proposal={proposal} orderId={orderId} block={decisionBlock(proposal, user, meta?.availability.writesStored !== false)} asCard={true} onCase={orderId === null ? null : () => navigate(`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}?tab=proposal`)} onAsk={(ask) => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf), ask)} /></div>
             </li>
           )
         })}
@@ -206,11 +243,13 @@ export function ProposalsScreen() {
         <table className={tableClass}>
           <thead>
             <tr>
-              <Th className="w-px whitespace-nowrap">{p.columns.orderId}</Th>
+              {/* Each column has its share of the width, so the columns spread evenly across the table. */}
+              <Th className={`${share.m} whitespace-nowrap`}>{p.columns.orderId}</Th>
               <Th className={fillColumn}>{p.columns.task}</Th>
-              <Th align="right" className="whitespace-nowrap">{p.columns.amount}</Th>
-              <Th align="right" className="whitespace-nowrap">{p.columns.approvals}</Th>
-              <Th className="whitespace-nowrap">{p.columns.state}</Th>
+              <Th align="right" className={`${share.m} whitespace-nowrap`}>{p.columns.amount}</Th>
+              {/* In a narrow table box the state chip already says how far the approvals are; from 44 rem the count shows too. */}
+              <Th align="right" className={`${share.s} hidden whitespace-nowrap @min-[44rem]/table:table-cell`}>{p.columns.approvals}</Th>
+              <Th className={`${share.m} whitespace-nowrap`}>{p.columns.state}</Th>
               <Th className={`hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{p.columns.created}</Th>
               <Th className={actionColumn}>{p.columns.action}</Th>
             </tr>
@@ -221,7 +260,8 @@ export function ProposalsScreen() {
               const given = approved(proposal)
               const task = actionSentence(t, proposal)
               return (
-                <tr key={proposal.proposalId} className="hover:bg-tint">
+                // A press on the row, not on a link or button in it, opens the proposal to read it.
+                <tr key={proposal.proposalId} onClick={(e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest('a, button')) openPanel(proposal, orderId, proposalLabels(proposal, labelsOf)) }} className="cursor-pointer hover:bg-tint">
                   <Td className="whitespace-nowrap">{orderLink(orderId)}</Td>
                   <Td className={fillColumn}>
                     <OneLine text={task} />
@@ -229,20 +269,13 @@ export function ProposalsScreen() {
                   <Td num className="font-medium">
                     <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} />
                   </Td>
-                  <Td num>
+                  <Td num className="hidden @min-[44rem]/table:table-cell">
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
                   </Td>
                   <Td className="whitespace-nowrap"><ProposalStateBadge state={proposal.state} /></Td>
                   <Td className={`tnum hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
                   <Td className={actionColumn}>
-                    <IconButton
-                      label={p.view}
-                      aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
-                      primary={waitsForApproval(proposal)}
-                      icon={<STEP_ICONS.review className={ACTION_ICON_CLASS} />}
-                      data-proposal={proposal.proposalId}
-                      onClick={() => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf))}
-                    />
+                    <RowActions proposal={proposal} orderId={orderId} block={decisionBlock(proposal, user, meta?.availability.writesStored !== false)} asCard={false} onCase={orderId === null ? null : () => navigate(`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}?tab=proposal`)} onAsk={(ask) => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf), ask)} />
                   </Td>
                 </tr>
               )
@@ -291,6 +324,7 @@ export function ProposalsScreen() {
               labels={selected.labels}
               merchantId={merchantId}
               onChanged={decided}
+              ask={selected.ask}
               draftTo={selected.orderId ? `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}?tab=proposal` : '?'}
             />
           </Swap>

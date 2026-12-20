@@ -20,6 +20,18 @@ export const proposals: typeof vi = {
   approvalsOf: '{given}/{required}',
   view: 'Review and approve',
   viewFor: 'Review and approve the proposal of order {orderId}',
+  rowActions: {
+    openCase: 'Open case',
+    approve: 'Approve',
+    reject: 'Reject',
+    for: '{action} the proposal of order {orderId}',
+  },
+  unavailable: {
+    decided: 'the proposal no longer awaits approval',
+    mine: 'you approved it; a different person gives the second approval',
+    role: 'your role does not approve proposals',
+    noWrites: 'sample data: actions are not stored',
+  },
   emptyMine: 'No proposal is waiting for your approval.',
   seeAll: 'See all proposals',
   emptyAll: 'There is no proposal.',

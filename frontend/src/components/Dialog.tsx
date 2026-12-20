@@ -111,12 +111,13 @@ export function Dialog({
       }}
       className={`dialog-motion m-auto rounded-card border border-rule bg-sheet p-0 text-text shadow-dialog backdrop:bg-scrim ${
         large
-          ? 'dialog-large h-[min(37.5rem,calc(100dvh-2rem))] max-h-none w-[min(55rem,calc(100vw-2rem))] max-w-none overflow-hidden max-sm:h-dvh max-sm:w-screen max-sm:rounded-none max-sm:border-0'
+          ? 'dialog-large max-h-[calc(100dvh-2rem)] w-[min(44rem,calc(100vw-2rem))] max-w-none overflow-hidden max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:rounded-none max-sm:border-0'
           : 'w-[min(28rem,calc(100vw-2rem))]'
       }`}
     >
       {large ? (
-        <div className="flex h-full min-h-0 flex-col">
+        // As tall as its content, so nothing needs scrolling; only a window too short for it scrolls the body.
+        <div className="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col max-sm:h-full max-sm:max-h-none">
           <div className="flex flex-none items-center justify-between gap-3 border-b border-rule px-5 py-3">
             <h2 id={titleId} className="m-0 text-base font-semibold leading-6">
               {title}
@@ -131,7 +132,7 @@ export function Dialog({
               <CloseIcon />
             </button>
           </div>
-          <div className="min-h-0 flex-1">{children}</div>
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         </div>
       ) : (
         <div className="flex flex-col gap-3 p-5">

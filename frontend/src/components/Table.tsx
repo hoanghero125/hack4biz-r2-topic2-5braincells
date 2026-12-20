@@ -48,7 +48,7 @@ export function TableScroll({
       role="region"
       aria-label={label}
       tabIndex={scrolls ? 0 : -1}
-      className={`relative min-w-0 overflow-auto ${shadow ? 'scroll-shadow' : 'bg-sheet'} ${plain ? '' : 'min-h-0 flex-1 rounded-card border border-rule'}`}
+      className={`@container/table relative min-w-0 overflow-auto ${shadow ? 'scroll-shadow' : 'bg-sheet'} ${plain ? '' : 'min-h-0 flex-1 rounded-card border border-rule'}`}
     >
       {children}
     </div>
@@ -65,10 +65,20 @@ export const tableClass = 'w-full border-collapse text-[0.8125rem]'
 export const actionColumn = 'w-px whitespace-nowrap text-right'
 
 /**
- * A column of text that can run long (a cause, a task, a reason): it takes the width the other columns leave and
- * cuts its text to one line, the whole text in a tooltip (see `OneLine`). Every row keeps one height.
+ * A column of text that can run long (a cause, a task, a reason): it cuts its text to one line, the whole text in a
+ * tooltip (see `OneLine`), so every row keeps one height. In a table box of 48 rem or more it takes about a third of
+ * the table, and the rest is shared by the other columns, so they spread across the table instead of all standing at
+ * its right edge; in a narrower box it takes what the other columns leave, down to nothing.
  */
-export const fillColumn = 'w-full max-w-0'
+export const fillColumn = 'w-full max-w-0 @min-[48rem]/table:w-[36%]'
+
+/** A column's share of a wide table box (see `fillColumn`); in a narrower box the column is as wide as its content. */
+export const share = {
+  s: '@min-[48rem]/table:w-[10%]',
+  m: '@min-[48rem]/table:w-[13%]',
+  l: '@min-[48rem]/table:w-[15%]',
+  xl: '@min-[48rem]/table:w-[17%]',
+} as const
 
 export type SortDirection = 'asc' | 'desc'
 
