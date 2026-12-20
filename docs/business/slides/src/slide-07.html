@@ -9,7 +9,7 @@
   .edge, .banner { grid-column: 1 / 5; }
   .ids { font-weight: 600; color: var(--ink-3); font-size: 21px; margin-top: -6px; }
   .card { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-  .card img { display: block; width: 340px; height: auto; border-radius: 10px; border: 1.5px solid rgba(92, 214, 152, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .card img { display: block; width: 378px; height: auto; border-radius: 10px; border: 1.5px solid rgba(92, 214, 152, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
   .panel { gap: 10px; }
   .edge { flex-direction: row; align-items: center; gap: 28px; }
   .edge h2 { flex: none; }
@@ -31,7 +31,7 @@
       <p class="ids">ORD-00047, merchant MCH-018</p>
       <p>Cash on delivery; JNT holds VND 436,000, 79 days past its date. Claim VND 418,460, after the VND 17,540 carrier fee.</p>
       <div class="chips"><span class="chip amber"><span>Shortfall: claim, one approver</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-claim.png" alt="Demo proposal card: claim from the carrier JNT, 383.000 ₫, one approver required, awaiting approval"><figcaption class="src">Demo data, not this order</figcaption></figure>
+      <figure class="card push"><img src="../images/demo-proposal-claim.png" alt="Demo proposal card: claim from the carrier JNT, 383.000 ₫, one approver required, awaiting approval"></figure>
     </article>
 
     <article class="panel">
@@ -39,7 +39,7 @@
       <p class="ids">ORD-00373, merchant MCH-011</p>
       <p>Two VNPAY captures of VND 931,000, three minutes apart, both paid out. Refund VND 931,000 first.</p>
       <div class="chips"><span class="chip"><span>Overpayment: refund first</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-refund.png" alt="Demo proposal card: refund the customer 300.000 ₫, two named approvers required"><figcaption class="src">Demo data, not this order</figcaption></figure>
+      <figure class="card push"><img src="../images/demo-proposal-refund.png" alt="Demo proposal card: refund the customer 300.000 ₫, two named approvers required"></figure>
     </article>
 
     <article class="panel">
@@ -47,7 +47,7 @@
       <p class="ids">ORD-02186, merchant MCH-018</p>
       <p>Cash on delivery; GHTK holds VND 134,000, inside its window at the cut-off. Look again on 4 December.</p>
       <div class="chips"><span class="chip"><span>Not yet due: nothing to do</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-wait.png" alt="Demo proposal card: nothing to do; the money is within its window until 03/12/2026, look again on 04/12/2026"><figcaption class="src">Demo data, not this order</figcaption></figure>
+      <figure class="card push"><img src="../images/demo-proposal-wait.png" alt="Demo proposal card: nothing to do; the money is within its window until 03/12/2026, look again on 04/12/2026"></figure>
     </article>
 
     <article class="panel">
@@ -55,13 +55,13 @@
       <p class="ids">ORD-02095, merchant MCH-030</p>
       <p>A household business: MoMo charged the 150 bps contract fee; the books kept the old 110 bps. Correct them by VND 6,712.</p>
       <div class="chips"><span class="chip ghost"><span>Book error: correct, no claim</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-books.png" alt="Demo proposal card: correct the books, 1.600 ₫, two named approvers required"><figcaption class="src">Demo data, not this order</figcaption></figure>
+      <figure class="card push"><img src="../images/demo-proposal-books.png" alt="Demo proposal card: correct the books, 1.600 ₫, two named approvers required"></figure>
     </article>
 
     <article class="panel edge">
       <h2><span class="n">05</span>Edge case</h2>
       <p><strong>ORD-01482 and ORD-01483, MCH-031:</strong> one MoMo payment of VND 1,918,000, claimed by both orders. A person decides first.</p>
-      <p class="src">Case orders and figures: BRD §3.3; README, Testing. 1 to 3 are the case's, 4 the team's choice. Cards: the product on the invented demo data set.</p>
+      <p class="src">Case orders and figures: BRD §3.3; README, Testing. 1 to 3 are the case's, 4 the team's choice. Cards: the product on the invented demo data set, not these orders.</p>
     </article>
 
     <div class="banner"><div>REVIA shows money not yet due as waiting, never as overdue, and stops a wrong claim against a provider.</div></div>
