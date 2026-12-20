@@ -490,6 +490,8 @@ details:not([open])::details-content {
 .reveal {
   interpolate-size: allow-keywords;
   overflow: clip;
+  /* In a flex column the block would otherwise never be smaller than its content, and could not ease shut. */
+  min-block-size: 0;
   transition:
     block-size var(--dur-size) var(--ease-out),
     opacity var(--dur-size) ease-out,
