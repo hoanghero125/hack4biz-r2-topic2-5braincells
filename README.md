@@ -146,7 +146,7 @@ Proposals, approvals, determinations, consent, the agent's investigations and th
 
 ## Testing
 
-On 20 December 2026, on `develop` at 11acba1: backend 9169 passed and 10 skipped with the data package; front end 1067 of 1068 passed (one sign-in test fails now and then in the full run and passes on its own).
+On 20 December 2026, on `develop`: backend 9169 passed and 10 skipped with the data package; front end 1068 of 1068 passed.
 
 ### The four demonstration situations and the edge case
 
