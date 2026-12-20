@@ -281,7 +281,7 @@ The list of causes is generated from `reference/root_causes.csv` at start-up, wi
 |---|---|---|
 | `primary_cause`, `additional_causes` | The agent's reading | Agreement |
 | `hypotheses` | Every explanation tested, with the references that support and contradict it. At least the chosen cause and one alternative | C2, C10 |
-| `conclusion_under_all_hypotheses` | What is true whichever unresolved hypothesis holds. Required when evidence conflicts | Shown on the AI investigation tab |
+| `conclusion_under_all_hypotheses` | What is true whichever unresolved hypothesis holds. Required when evidence conflicts | Shown on the AI analysis tab |
 | `human_determination` | The question the agent would put to a person. Its text is checked; it routes nothing (only the rules' plan sends a finding to a person) | C2, C3, C8, C11 |
 | `explanation` | Two or three sentences the owner or finance manager can read when approving | C2, C3, C8, C11 |
 | `plain_summary` | The proposed action in one plain sentence | Same; checked, not served by the API |

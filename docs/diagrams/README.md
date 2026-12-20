@@ -160,7 +160,7 @@ One picture of the product, in a full version and a slide cut:
 - The agent reaching the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; the checked stand-in when no live answer can be shown; and what the model sees and never sees.
 - The workflow module as the only writer, into the stored state; its box lists proposals, investigations, approvals, determinations, consents and the audit trail.
 - The evaluation harness, outside the product: it reads the stored runs through the workflow store and calls no model.
-- The roles with their rights, and the screens of the web app (Sign in, Overview, Orders, To do, On the way, Proposals and approvals, Channel analysis; for bank staff, Businesses). The Case file opens from an order, and the Business summary from the list of businesses.
+- The roles with their rights, and the screens of the web app (Sign in, Overview, Orders, To do, Not yet due, Proposals and approvals, Channel analysis; for bank staff, Businesses). The Case file opens from an order, and the Business summary from the list of businesses.
 
 | Element | Source |
 |---|---|

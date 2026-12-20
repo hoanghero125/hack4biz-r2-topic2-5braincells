@@ -6,9 +6,10 @@ The Project Overview of the submission (deliverable 1): twelve slides, the cover
 
 | File | What it is |
 |---|---|
-| `src/slide-01.html` to `src/slide-10.html`, `src/deck.css`, `src/charts.js` | The source: one HTML file per slide, the shared styles, and the charts drawn as SVG from the figures written in each slide |
+| `src/slide-01.html` to `src/slide-12.html`, `src/deck.css`, `src/charts.js` | The source: one HTML file per slide, the shared styles, and the charts drawn as SVG from the figures written in each slide |
 | `REVIA-deck.pdf` | The deck as a vector PDF, fonts embedded, one page per slide |
-| `REVIA-deck.pptx` | The same deck for PowerPoint. **It is not editable text:** every slide is one full-size picture, and the slide's text is in its speaker notes. To change a slide, edit its HTML and rebuild |
+| `REVIA-deck.pptx` | The same deck for PowerPoint. **It is not editable text:** every slide is one full-size picture, rendered at twice the slide size (3840 × 2160) so that it stays sharp when zoomed or projected, and the slide's text is in its speaker notes. To change a slide, edit its HTML and rebuild |
+| `REVIA-deck-editable.pptx` | The deck rebuilt from native PowerPoint text boxes, shapes, tables and bar marks, grouped by panel, with the speaker notes; only the product screens and the logo are pictures. Rebuild it with `build_editable.py` (same command as below), which reads the laid-out slides through `layout.mjs` |
 | `images/` | Screens of the product used on slides 3, 5, 6, 7, 8 and 9, and `manifest.json`, which records for each one the page, the account and the area taken |
 | `src/fonts/` | Lexend, the typeface, under the SIL Open Font License (`OFL-Lexend.txt`) |
 

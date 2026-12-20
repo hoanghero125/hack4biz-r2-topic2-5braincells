@@ -2,7 +2,7 @@
 # Step 2 of 2, on a machine with Word (WSL on Windows): fills in the table of contents and page numbers, saves in
 # the current Word format, writes the real page count into the file properties and puts the team name (read from
 # the file before Word touched it) back as author and last editor, because Word writes the machine user's name,
-# and makes the fonts Word adds to the contents Times New Roman.
+# and makes the fonts Word adds to the contents Segoe UI.
 # Usage: docs/brd/export/update_contents.sh [file.docx]     (default: docs/brd/REVIA-BRD-v<version>.docx, as export.sh writes it)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -25,13 +25,15 @@ tmp = path + ".tmp"
 with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
     for item in zin.infolist():
         data = zin.read(item.filename)
-        if item.filename == "word/document.xml":  # Word gives the contents entries theme fonts: make them Times New Roman
-            tnr = b'<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/>'
+        if item.filename == "word/document.xml":  # Word gives the contents entries theme fonts: make them Segoe UI
+            tnr = b'<w:rFonts w:ascii="Segoe UI" w:hAnsi="Segoe UI" w:cs="Segoe UI" w:eastAsia="Segoe UI"/>'
             data = re.sub(rb"<w:rFonts [^>]*Theme[^>]*/>", tnr, data)
         if item.filename == "word/fontTable.xml":  # drop the fonts nothing uses any more
             data = re.sub(rb'<w:font w:name="Aptos[^"]*">.*?</w:font>', b"", data, flags=re.S)
+            data = re.sub(rb'<w:font w:name="Times New Roman">.*?</w:font>', b"", data, flags=re.S)  # Word's default entry; no run uses it
         if item.filename == "word/theme/theme1.xml":
-            data = re.sub(rb'(<a:(?:major|minor)Font><a:latin typeface=")[^"]*"', rb'\1Times New Roman"', data)
+            data = re.sub(rb'(<a:(?:major|minor)Font><a:latin typeface=")[^"]*"', rb'\1Segoe UI"', data)
+            data = data.replace(b'typeface="Times New Roman"', b'typeface="Segoe UI"')
         if item.filename == "docProps/app.xml":
             data = re.sub(rb"<Pages>\d+</Pages>", b"<Pages>" + pages.encode() + b"</Pages>", data)
         zout.writestr(item, data)

@@ -4,12 +4,9 @@
 <rect class="w" x="0" y="0" width="1440" height="900"/>
 <rect class="g" x="0" y="0" width="248" height="900"/>
 <rect class="w" x="24" y="24" width="32" height="32"/><text x="35" y="45" class="t">R</text><text x="68" y="45" class="t">REVIA</text>
-<text x="28" y="93">Overview</text><text x="28" y="131">Orders</text><text x="28" y="169">To do</text><text x="28" y="207">On the way</text><text x="28" y="245">Proposals and approvals</text><rect class="w" x="16" y="262" width="216" height="32"/><text x="28" y="283" class="t">Channel analysis</text>
-<line x1="16" y1="772" x2="232" y2="772"/><text x="24" y="800" class="t">Business name</text><text x="24" y="820">User name · role</text><rect class="w" x="16" y="840" width="100" height="32"/><text x="28" y="861">Sign out</text>
+<text x="28" y="93">Overview</text><text x="28" y="131">Orders</text><text x="28" y="169">To do</text><text x="28" y="207">Not yet due</text><text x="28" y="245">Proposals</text><rect class="w" x="16" y="262" width="216" height="32"/><text x="28" y="283" class="t">Channel analysis</text>
+<rect class="w d" x="16" y="724" width="216" height="26"/><text x="24" y="742">Chips: Sample data · AI off</text><line x1="16" y1="772" x2="232" y2="772"/><rect class="w" x="16" y="784" width="216" height="56"/><circle class="w" cx="40" cy="812" r="14"/><text x="64" y="806" class="t">Business name</text><text x="64" y="826">Role</text><text x="212" y="817">⌃</text><text x="24" y="870">Menu: Settings, Sign out</text>
 <text x="276" y="40" class="t">Heading: Channel analysis</text><text x="276" y="70">Business name · Data as of dd/mm/yyyy</text>
-<rect class="w" x="830" y="20" width="270" height="28"/><text x="842" y="39">Pill: AI only proposes</text>
-<rect class="w d" x="1110" y="20" width="190" height="28"/><text x="1120" y="39">Pill: AI off (if off)</text>
-<rect class="w" x="1312" y="54" width="100" height="30"/><text x="1324" y="74">VI | EN</text>
 <rect class="w" x="276" y="100" width="1136" height="790"/>
 <text x="296" y="130">Measures</text><text x="380" y="130" class="t">Tab: Advice</text><text x="500" y="130">Sharing with the bank</text><line x1="277" y1="144" x2="1411" y2="144"/>
 <rect class="w" x="296" y="158" width="130" height="26"/><text x="304" y="176">Chip: Rules only</text><text x="440" y="176">Created dd/mm/yyyy</text>

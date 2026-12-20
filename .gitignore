@@ -29,5 +29,6 @@ dist/
 /out/
 var/
 frontend/test-results/
+/test-results/
 frontend/playwright-report/
 *.tsbuildinfo

@@ -120,7 +120,7 @@ function words() {
 }
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
 await page.emulateMedia({ media: 'screen' });
 const notes = {};
 let found = 0;

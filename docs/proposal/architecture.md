@@ -417,7 +417,7 @@ A cash shortage belongs to a day, not to an order. So that every order still sit
 | Condition | Type | Shown as |
 |---|---|---|
 | No row of the entitlement table covers the order (for example a cash order with no drawer count, or two payments tied on time, where choosing one would rest on an identifier) | `NOT_ASSESSED` | Not assessed, never matched; label `NOT_YET_ASSESSED`, no exposure |
-| The cut-off is inside the window and money is still due, nothing received or a short payout | `DELAY` | On the way, not a loss; exposure 0 and an `IN_TRANSIT` finding for the part still due. Another finding on the order stays primary by the precedence list, with `IN_TRANSIT` under it |
+| The cut-off is inside the window and money is still due, nothing received or a short payout | `DELAY` | Not yet due, not a loss; exposure 0 and an `IN_TRANSIT` finding for the part still due. Another finding on the order stays primary by the precedence list, with `IN_TRANSIT` under it |
 | Exposure above 0 | `LOSS` | Owed to the merchant (at risk or realised, from the catalogue's loss stage) |
 | Exposure below 0, inside the window or outside it | `EXCESS` | Held for a customer |
 | Exposure 0 and the primary is not `NONE`, whatever the catalogue marks as an exception | `BOOKKEEPING` | Money right, books or link wrong; the book gap is shown beside it |
@@ -528,7 +528,7 @@ The model is told to write no digits. Every amount, date, count and identifier i
 - The web app replaces each reference with the value the API lists for it: amounts and dates in one format for both languages (`418.460 ₫`, `14/09/2026`), rates with the language's decimal mark; a reference is not a link (`frontend/src/screens/case/RefText.tsx`).
 - The checker rejects any text that still contains a digit once the references are removed, and any reference that is not in the registry.
 
-So a number on the screen is either the core's or absent. The alternative, letting the model write numbers and validating them afterwards, was rejected: Vietnamese and English number styles, rounding in prose and "about 0.4 million" make extraction unreliable in both directions. A known limit: a number spelled out in words would pass the checker. The prompt forbids it, and the agent's text is shown only on the AI investigation tab, never in a proposal.
+So a number on the screen is either the core's or absent. The alternative, letting the model write numbers and validating them afterwards, was rejected: Vietnamese and English number styles, rounding in prose and "about 0.4 million" make extraction unreliable in both directions. A known limit: a number spelled out in words would pass the checker. The prompt forbids it, and the agent's text is shown only on the AI analysis tab, never in a proposal.
 
 ### 4.5 Running over all exceptions: batching, caching, cost and time
 
@@ -989,7 +989,7 @@ Principle for every merchant screen: **the plain finding, with its evidence and 
 | 3 | Orders | Every order with what it should pay and when, and its status | Forecast on all orders |
 | 4 | Case file | Tabs Summary, Evidence, AI investigation, Proposal and History; a pair view for a mis-linked payment | The four situations and the edge case |
 | 5 | To do; Proposals and approvals | To do: the action queue, customer money first. Proposals and approvals: proposals by state; approve, or reject with a note; the second approver; export | Approvals |
-| 6 | On the way | Orders with money still due inside their window, with the date to look again, and the sentence that nothing should be chased | No action, wait |
+| 6 | Not yet due | Orders with money still due inside their window, with the date to look again, and the sentence that nothing should be chased | No action, wait |
 | 7 | Channel analysis, tab Measures | Measures per channel and provider: money right and fully matched, fee taken against the contract fee, total deductions, days to cash and on-time rate, owed and held | Analyze |
 | 8 | Channel analysis, tab Advice | A verdict per channel with its evidence and the reference comparison with VPBank, with status badges | Recommendation, section 6.3 of the case |
 | 9 | Channel analysis, tab Sharing with the bank | Purposes, what is shared, grant and withdraw | Consent |
@@ -1003,7 +1003,7 @@ Not built: 11 Rules and method; 12 Ask.
 |---|---|---|---|
 | 1. Money at risk | ORD-00047, MCH-018 | Overview → Case file | The holiday moves the base day; expected 14 September; past grace; carrier collected, nothing remitted; amount is the net after the carrier fee; claim to the carrier; one approver (below the threshold, no book change) |
 | 2. Customer money | ORD-00373, MCH-011 | Top of To do → Case file → second approver signs in | Two captures three minutes apart, both paid out; the merchant holds one net too many; refund proposal and book entry; two approvers because the books change; the payment-complaint clock with its source |
-| 3. No loss, no chase | ORD-02186, MCH-018 | On the way → Case file | Same surface as situation 1; expected 2 December, grace to 3 December; inside the window; no action; the checker rule that forbids anything else |
+| 3. No loss, no chase | ORD-02186, MCH-018 | Not yet due → Case file | Same surface as situation 1; expected 2 December, grace to 3 December; inside the window; no action; the checker rule that forbids anything else |
 | 4. Books wrong, money right | ORD-02095, MCH-030 (household, the secondary segment) | Case file → Proposals and approvals | The payout fee is right under the contract row in force; the books used the superseded rate; explanation in words with the journal lines beside it; internal correction, no claim to the provider; two approvers (owner and designated second approver) |
 | Edge case: two identifiers disagree | ORD-01482 / ORD-01483, MCH-031 | Case file, pair view | Two hypotheses with evidence for each; the conclusion that holds under both; nothing sent to either customer; a named person decides; then link and book correction with two approvers |
 | Merchant views | MCH-018, MCH-011 | Overview → Channel analysis (Measures, Advice) | Measures, verdict per channel, the VPBank block for both |

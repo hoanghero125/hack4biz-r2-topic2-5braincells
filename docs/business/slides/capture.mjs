@@ -39,8 +39,9 @@ for (const shot of shots) {
   const [width, height] = shot.viewport ?? [1440, 900];
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
-  const english = page.getByRole('button', { name: 'Switch to English' });
-  if ((await english.getAttribute('aria-current')) !== 'true') await english.click();
+  // The chooser has no language switch: the stored choice is set and the page reloaded.
+  await page.evaluate(() => localStorage.setItem('revia.language', 'en'));
+  await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('searchbox').fill(shot.user);
   // The list fades to the one matching account; click it once the others have gone.
   await page.waitForFunction(() => [...document.querySelectorAll('button')].filter((b) => /^Sign in: /.test(b.getAttribute('aria-label') ?? b.textContent ?? '')).length === 1);

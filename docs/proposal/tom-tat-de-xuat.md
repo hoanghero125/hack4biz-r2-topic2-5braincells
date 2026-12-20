@@ -11,7 +11,7 @@ Tên sản phẩm: **REVIA** (Revenue Intelligence Assistant, chốt ngày 17/12
 | Chậm | Tiền còn trong hạn tiền về theo hợp đồng | Chờ, không làm gì |
 | Mất hoặc có nguy cơ mất | Người bán đang thiếu tiền | Khiếu nại, có bằng chứng |
 | Thừa | Người bán đang giữ tiền của khách | Hoàn lại |
-| Sai sổ | Tiền đúng, sổ sai | Sửa sổ |
+| Sai lệch sổ sách | Tiền đúng, sổ sai | Điều chỉnh sổ |
 
 Với mỗi chênh lệch, sản phẩm nêu nguyên nhân, số tiền, ai nên xử lý và cần ai duyệt. Sản phẩm chỉ đề xuất, không tự chuyển tiền và không tự ghi sổ.
 
@@ -64,7 +64,7 @@ Trong số tiền còn thiếu có ba phần phải ghi nhãn: 7.419.000 là t�
 | 1 | ORD-00047 (bắt buộc) | Có nguy cơ mất | Hãng vận chuyển đã thu COD, quá hạn chưa nộp. Khiếu nại 418.460 ₫ sau phí. Một người duyệt |
 | 2 | ORD-00373 (bắt buộc) | Thừa, tiền của khách | Khách bị trừ hai lần 931.000 ₫. Đề xuất hoàn 931.000 ₫, ưu tiên cao nhất. Hai người duyệt vì có sửa sổ |
 | 3 | ORD-02186 (bắt buộc) | Chậm | COD còn trong hạn (dự kiến 02/12, ân hạn đến 03/12). Không làm gì, xem lại sau 03/12 |
-| 4 | ORD-02095 (nhóm chọn) | Sai sổ | Hộ kinh doanh (nhóm khách hàng thứ cấp), website riêng. MoMo thu đúng phí mới, sổ vẫn ghi phí cũ. Sửa sổ, không khiếu nại MoMo. Hai người duyệt |
+| 4 | ORD-02095 (nhóm chọn) | Sai lệch sổ sách | Hộ kinh doanh (nhóm khách hàng thứ cấp), website riêng. MoMo thu đúng phí mới, sổ vẫn ghi phí cũ. Điều chỉnh sổ, không khiếu nại MoMo. Hai người duyệt |
 
 Tình huống biên tiêu biểu: ORD-01482 và ORD-01483, một thanh toán mà hệ thống bán hàng và cổng thanh toán gắn vào hai đơn khác nhau. Sản phẩm nêu rõ bằng chứng mâu thuẫn, chuyển cho người quyết định và không đề xuất liên hệ khách nào trước khi có xác nhận.
 

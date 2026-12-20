@@ -5,7 +5,7 @@ Hack4Biz Season 1 · Round 2 · Topic 2 · Team 5 braincells · case sponsor VPB
 REVIA, short for Revenue Intelligence Assistant, is designed to tell a Vietnamese merchant what each order should have paid, and when, across cash, cards, QR codes, e-wallets, its own website, cash on delivery and marketplaces.
 It is designed to explain each difference and propose an action for named people to approve, and never to move money or change the books itself.
 
-- **Status:** the engine classifies every one of the 2,400 orders, the API runs on it, and the web app runs on the API (18 December 2026).
+- **Status:** the engine classifies every one of the 2,400 orders, the API runs on it, and the web app runs on the API (20 December 2026).
 
 ## Getting started
 
@@ -30,6 +30,18 @@ Start from [`.env.example`](.env.example). `MRA_DATA_DIR` is an absolute path. `
 Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)).
 
 Details: [`docs/running.md`](docs/running.md).
+
+### See the demo journey
+
+With `MRA_DATA_DIR` set as above, store the proposed actions once, then start the API:
+
+```bash
+uv run --project backend mra proposals create
+```
+
+Optional, the AI analysis tab: `uv sync --project backend --extra ai`, set `ANTHROPIC_API_KEY`, then run `uv run --project backend mra agent run --data "$MRA_DATA_DIR" --merchant MCH-018` (all 367 cases of the data package cost about USD 11).
+Sign in as the MCH-018 business owner.
+Without the data package every write action answers `501`. To try approvals on the invented mini data set, set `MRA_DATA_DIR="$PWD/backend/tests/fixtures/mini"` and a temporary `MRA_DB_PATH`, then run `uv run --project backend mra proposals create` and `npm run dev:api` ([`docs/running.md`](docs/running.md#front-end)).
 
 ## Competition
 
@@ -73,7 +85,7 @@ The protections the case requires:
 
 ## Status
 
-State of each part on 18 December 2026; "built" means merged on `develop`.
+State of each part on 20 December 2026; "built" means merged on `develop`.
 
 | Part | State | Detail |
 |---|---|---|
@@ -121,7 +133,7 @@ Details: [`docs/api/README.md`](docs/api/README.md); every other command: [`docs
 
 `npm run dev:api` and `npm run dev:web`, under [Getting started](#getting-started), run the API and the web app; the web app proxies `/api` to the API.
 `npm --prefix frontend run test:smoke` runs the end-to-end smoke against the real API.
-Screens are Vietnamese with an English switch. More commands: [`docs/running.md`](docs/running.md#front-end).
+Screens are Vietnamese; English is chosen in Settings. More commands: [`docs/running.md`](docs/running.md#front-end).
 
 ## Run the agent
 
@@ -134,14 +146,14 @@ Proposals, approvals, determinations, consent, the agent's investigations and th
 
 ## Testing
 
-On 18 December 2026: without the data package, backend 8715 passed and 447 skipped, front end 754 passed; with it, backend 9152 passed and 10 skipped.
+On 20 December 2026, on `develop` at 11acba1: backend 9169 passed and 10 skipped with the data package; front end 1067 of 1068 passed (one sign-in test fails now and then in the full run and passes on its own).
 
 ### The four demonstration situations and the edge case
 
 | Situation | Records | Finding | Why it is right | Proposed action |
 |---|---|---|---|---|
 | 1. Money at risk: ORD-00047, MCH-018 | Cash on delivery placed on a holiday; `JNT` holds VND 436,000 | `COD_NOT_REMITTED`, loss VND 418,460 | 79 days past its expected date; net of the carrier fee | Claim to the carrier, one approver |
-| 2. Customer money: ORD-00373, MCH-011 | Two `VNPAY` captures of VND 931,000, both paid | `DUPLICATE_CAPTURE`, excess, exposure −922,807 | One sale's net is VND 922,807; twice that arrived | Refund and book entry, two approvers |
+| 2. Customer money: ORD-00373, MCH-011 | Two `VNPAY` captures of VND 931,000, both paid | `DUPLICATE_CAPTURE`, excess, exposure −922,807 | One sale's net is VND 922,807; twice that arrived | Refund VND 931,000 (the second capture) and book entry, two approvers |
 | 3. No loss, no chase: ORD-02186, MCH-018 | Cash on delivery placed on a Saturday; `GHTK` holds VND 134,000 | `IN_TRANSIT`, delay, exposure 0 | Still inside its payout window at the cut-off | No action |
 | 4. Books wrong, money right (our choice): ORD-02095, MCH-030 | `MOMO` fee at the 150 bps contract rate; books at the superseded 110 bps | `STALE_FEE_SCHEDULE`, bookkeeping, exposure 0 | The provider charged what the contract allows; books off by VND 6,712 | Internal book correction, two approvers |
 | Edge case: ORD-01482 and ORD-01483, MCH-031 | One `MOMO` payment of VND 1,918,000; the gateway and the payout name ORD-01483, the merchant's system ORD-01482 | One `ORDER_MAPPING_ERROR` over both orders, `CONFLICTING_EVIDENCE` | The evidence conflicts, so a person decides before any customer is contacted | Determination, then link and book correction, two approvers |
@@ -153,8 +165,8 @@ The actions are the design in section 8.4 of [`docs/proposal/architecture.md`](d
 
 The verdicts are the channel recommendation, computed by rules, each with the closest VPBank service as the alternative.
 
-- MCH-018: 45 orders matched, 6 not yet due, 8 needing action (VND 1,853,890 owed); WEB is CHANGE_PROVIDER, POS is KEEP.
-- MCH-011: owed VND 1,838,585 and held for customers VND 1,720,047, never netted; WEB is CHANGE_PROVIDER, SHOPEE and TIKTOK are KEEP.
+- MCH-018: 45 orders matched, 6 not yet due, 8 needing action (VND 1,853,890 owed); WEB is CHANGE_PROVIDER, POS is KEEP; for the business as a whole, ADD a separate business account (`ADD_SEPARATE_BUSINESS_ACCOUNT`).
+- MCH-011: owed VND 1,838,585 and overpayments to refund VND 1,720,047, never netted; WEB is CHANGE_PROVIDER, SHOPEE and TIKTOK are KEEP.
 
 ### The agent
 
@@ -201,16 +213,16 @@ Details: [`docs/status.md`](docs/status.md#assumptions).
 | No. | Deliverable | State |
 |---|---|---|
 | 1 | [Project Overview](docs/business/slides/) (.pptx) | Built |
-| 2 | [BRD](docs/brd/brd-submission.md) ([.docx](docs/brd/REVIA-BRD-v1.3.docx)) | The BRD handed in is the submission edition, within the organisers' 20-page limit. The detailed edition is [`docs/brd/brd.md`](docs/brd/brd.md) ([.docx](docs/brd/REVIA-BRD-v1.3-detailed.docx)). Both .docx files are built by `docs/brd/export/export.sh`, then `docs/brd/export/update_contents.sh` |
+| 2 | [BRD](docs/brd/brd-submission.md), REVIA-BRD-v1.4 ([.pdf](docs/brd/REVIA-BRD-v1.4.pdf), [.docx](docs/brd/REVIA-BRD-v1.4.docx)) | The BRD handed in is the submission edition, within the organisers' 20-page limit. The detailed edition is [`docs/brd/brd.md`](docs/brd/brd.md) ([.docx](docs/brd/REVIA-BRD-v1.4-detailed.docx)). Both .docx files are built by `docs/brd/export/export.sh`, then `docs/brd/export/update_contents.sh` |
 | 3 | [Business Flow Diagram](docs/diagrams/), As-Is and To-Be | BPMN, in BRD §3 |
 | 4 | [Use Cases and User Stories](docs/requirements/use-cases.md) | Version 1.3, final |
 | 5 | [Wireframe or UI Mockup](docs/design/ui-mockup.md) | Complete |
 | 6 | [Sequence Diagram](docs/diagrams/) | Drawn |
 | 7 | [API Specification](docs/api/README.md) | Written, tested |
 | 8 | [Prompt Engineering Document](docs/generated/prompt-engineering.generated.md) | Generated |
-| 9 | Source code | In progress |
+| 9 | Source code | Submitted: tag `r2-submission` (hash in the submission form and the video) |
 | 10 | README | Written |
-| 11 | Video Demo (3 to 5 minutes) | Planned |
+| 11 | Video Demo (3 to 5 minutes) | Link added at submission; states the submitted hash |
 
 Details: [`docs/status.md`](docs/status.md#deliverables).
 

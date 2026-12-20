@@ -1,4 +1,4 @@
-"""Typesets the pandoc output of the BRD: Times New Roman throughout, tables, cover page, running header and footer,
+"""Typesets the pandoc output of the BRD: Segoe UI throughout (headings Segoe UI Semibold, from reference.docx), tables, cover page, running header and footer,
 diagrams on landscape pages, plain text for links to other repository files, no author other than the team.
 Reads the Markdown source (Document control table) and README.md (competition line, team table) for the cover.
 Run from the repository root.
@@ -12,7 +12,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt, Cm
 from docx.text.paragraph import Paragraph
 
-FONT = "Times New Roman"
+FONT = "Segoe UI"   # never Times New Roman (owner rule)
 ACCENT = "024A3F"
 GREY = "595959"
 RULE = "A6A6A6"
@@ -99,13 +99,15 @@ text_width_tw = int((sec.page_width - sec.left_margin - sec.right_margin) / 635)
 
 # ---------- tables ----------
 NUM = re.compile(r"^(VND\s)?[−–-]?\d[\d.,]*(\s?(%|bps|VND|days|orders))?$")
-ADV = {c: v for c, v in zip("abcdefghijklmnopqrstuvwxyz", (444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778, 500, 500, 500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444))}
-ADV.update({c: v for c, v in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722, 556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611))})
-ADV.update({"-": 333, ".": 250, ",": 250, "/": 278, "(": 333, ")": 333, ":": 278, ";": 278, "'": 180})
+# Segoe UI advance widths, per 1000 units of the em (read from segoeui.ttf)
+ADV = {c: v for c, v in zip("abcdefghijklmnopqrstuvwxyz", (509, 588, 462, 589, 523, 313, 589, 566, 242, 242, 497, 242, 861, 566, 586, 588, 589, 348, 424, 339, 566, 479, 723, 459, 484, 452))}
+ADV.update({c: v for c, v in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (645, 573, 619, 701, 506, 488, 686, 710, 266, 357, 580, 471, 898, 748, 754, 560, 754, 598, 531, 524, 687, 621, 934, 590, 553, 570))})
+ADV.update({"-": 400, ".": 217, ",": 217, "/": 390, "(": 302, ")": 302, ":": 217, ";": 217, "'": 230})
+ADV.update({c: 539 for c in "0123456789"})
 def char_twips(c, fs, code, bold):
-    """Advance width of a character in twips: Courier New for inline code, else Times New Roman."""
-    w = 600 if code else ADV.get(c, 500)
-    return w * fs * 20 / 1000 * (1.07 if bold and not code else 1.0)
+    """Advance width of a character in twips: Courier New for inline code, else Segoe UI."""
+    w = 600 if code else ADV.get(c, 560)
+    return w * fs * 20 / 1000 * (1.09 if bold and not code else 1.0)
 
 def cell_items(cell, fs, bold):
     """The cell text as a list of (width, gap) items: a word, or a piece of a long word that Word may break after a
@@ -118,7 +120,7 @@ def cell_items(cell, fs, bold):
             chars += [(c, code) for c in r.text]
         chars.append((" ", False))
     items, i, n = [], 0, len(chars)
-    space = 250 * fs * 20 / 1000
+    space = 274 * fs * 20 / 1000
     gap = 0
     while i < n:
         if chars[i][0].isspace() and chars[i][0] != "\u00a0":   # a no-break space is part of a word
@@ -186,7 +188,7 @@ A4_SHORT, A3_SHORT, A3_LONG = 11906, 16838, 23811  # page edges in twips
 A4_LONG = A3_SHORT
 LAND_TW = A4_LONG - int((sec.left_margin + sec.right_margin) / 635)   # text width of an A4 landscape page
 landscape_tables = []
-TABLE_PT = 10
+TABLE_PT = 9
 OVERFLOW_FIX_TW = 800   # a word wider than its column by up to this much (about 1.4 cm) widens the column
 SPLIT_LINES = 8   # a row taller than this many lines may split across pages
 MAX_CELL_LINES_CUT = 15   # and for a table in which a long word has to break inside its cell
@@ -208,7 +210,7 @@ for ti, t in enumerate(d.tables):
         sub(m, "w:" + side, w_w=w, w_type="dxa")
     ncols = len(t.columns)
     texts = [[row.cells[ci].text for row in t.rows] for ci in range(ncols)]
-    # column widths: every column is at least as wide as its longest unbreakable word (Times New Roman or Courier New
+    # column widths: every column is at least as wide as its longest unbreakable word (Segoe UI or Courier New
     # advance widths; a word wider than 40% of the table may break inside the cell), and the rest goes to the columns
     # where it shortens the rows most. A table whose words do not fit in portrait, or that keeps one very tall cell
     # even when balanced, goes on an A4 landscape page.
@@ -304,8 +306,12 @@ for el in title.itersiblings():
     if el.tag == qn("w:p") and style_of(el) in ("FirstParagraph", "BodyText"): lead = el; break
     if el.tag == qn("w:p") and style_of(el) in ("Heading1", "Heading2", "Heading3"): break
 LOGO = "docs/brd/export/assets/revia-horizontal.png"
-LOGO_WIDTH_CM = 4.6   # the logo is 3.68 times as wide as high, so it is 1.25 cm high; no other size or crop
-GAP_TOP, GAP_INFO, GAP_TEAM = 44, 84, 80  # points: top block to title, title to information, information to team
+LOGO_WIDTH_CM = 4.2   # the logo is 3.68 times as wide as high, so it is 1.14 cm high; no other size or crop
+# the partner strip: the competition and the case sponsor, right-aligned on the same baseline as the REVIA logo
+# (inline pictures sit on the baseline). Only these two: payment providers and carriers are market examples, never logos.
+PARTNERS = (("docs/brd/export/assets/hack4biz.png", 2.8, "Hack4Biz logo"),   # 279 px wide: at most 3 cm in print
+            ("docs/brd/export/assets/vpbank.png", 3.6, "VPBank logo, case sponsor"))
+GAP_TOP, GAP_INFO, GAP_TEAM = 36, 60, 56  # points: top block to title, title to information, information to team
 logo_p = para_xml([], after=14)
 cover = [
     logo_p,
@@ -317,8 +323,17 @@ cover = [
     para_xml([run_xml("Business Requirements Document", 26, bold=True, color="000000")], before=18, after=8),
 ]
 for p in cover: title.addprevious(p)
-Paragraph(logo_p, d._body).add_run().add_picture(LOGO, width=Cm(LOGO_WIDTH_CM))
-logo_pic = logo_p.find(".//" + qn("wp:docPr")); logo_pic.set("descr", "REVIA logo"); logo_pic.set("name", "REVIA logo")
+logo_ppr = logo_p.find(qn("w:pPr"))
+logo_ppr.insert(0, parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="4" w:space="8" w:color="{RULE}"/></w:pBdr>'))
+logo_ppr.insert(1, parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="right" w:pos="{text_width_tw}"/></w:tabs>'))
+logo_para = Paragraph(logo_p, d._body)
+logo_para.add_run().add_picture(LOGO, width=Cm(LOGO_WIDTH_CM))
+logo_para.add_run().add_tab()
+for i, (path, width, _) in enumerate(PARTNERS):
+    if i: logo_para.add_run("\u2003\u2003")
+    logo_para.add_run().add_picture(path, width=Cm(width))
+for pic, descr in zip(logo_p.iter(qn("wp:docPr")), ["REVIA logo"] + [x[2] for x in PARTNERS]):
+    pic.set("descr", descr); pic.set("name", descr)
 title.getparent().remove(title)  # the full title is in the file properties and in the Document control table
 info_tab = 1304  # 2.3 cm
 info = [para_xml([run_xml(k, 11, bold=True), run_xml("", 11, tab=True), run_xml(control[k], 11)],
@@ -358,7 +373,7 @@ break_before(toch)
 
 # ---------- contents styles (pandoc's output has none; Word would otherwise add its plain defaults) ----------
 styles_el = d.styles.element
-for sid, (size, bold, indent, before) in {"TOC1": (12, True, 0, 120), "TOC2": (11.5, False, 340, 20), "TOC3": (11, False, 680, 0)}.items():
+for sid, (size, bold, indent, before) in {"TOC1": (10.5, True, 0, 120), "TOC2": (10, False, 340, 20), "TOC3": (9.5, False, 680, 0)}.items():
     for old in styles_el.findall(qn("w:style")):
         if old.get(qn("w:styleId")) == sid: styles_el.remove(old)
     styles_el.append(parse_xml(
@@ -376,12 +391,12 @@ sec.first_page_footer.is_linked_to_previous = False
 
 def ptab():
     return parse_xml(f'<w:r {nsdecls("w")}><w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" w:cs="{FONT}" w:eastAsia="{FONT}"/>'
-                     '<w:sz w:val="20"/></w:rPr><w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/></w:r>')
+                     '<w:sz w:val="17"/></w:rPr><w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/></w:r>')
 
 def field_runs(instr):
     out = []
     for kind in ("begin", None, "separate", "1", "end"):
-        rpr = f'<w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" w:cs="{FONT}" w:eastAsia="{FONT}"/><w:color w:val="{GREY}"/><w:sz w:val="20"/></w:rPr>'
+        rpr = f'<w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" w:cs="{FONT}" w:eastAsia="{FONT}"/><w:color w:val="{GREY}"/><w:sz w:val="17"/></w:rPr>'
         if kind in ("begin", "separate", "end"): inner = f'<w:fldChar w:fldCharType="{kind}"/>'
         elif kind is None: inner = f'<w:instrText xml:space="preserve"> {instr} </w:instrText>'
         else: inner = "<w:t>1</w:t>"
@@ -394,10 +409,10 @@ def fill(paragraph, left_text, right_items, border):
     ppr = parse_xml(f'<w:pPr {nsdecls("w")}><w:pBdr><w:{border} w:val="single" w:sz="4" w:space="4" w:color="{RULE}"/></w:pBdr>'
                     '<w:spacing w:before="0" w:after="0"/></w:pPr>')
     p.append(ppr)
-    p.append(parse_xml(f'<w:r {nsdecls("w")}>' + run_xml(left_text, 10, color=GREY)[len("<w:r>"):]))
+    p.append(parse_xml(f'<w:r {nsdecls("w")}>' + run_xml(left_text, 8.5, color=GREY)[len("<w:r>"):]))
     p.append(ptab())
     for item in right_items:
-        if isinstance(item, str): p.append(parse_xml(f'<w:r {nsdecls("w")}>' + run_xml(item, 10, color=GREY)[len("<w:r>"):]))
+        if isinstance(item, str): p.append(parse_xml(f'<w:r {nsdecls("w")}>' + run_xml(item, 8.5, color=GREY)[len("<w:r>"):]))
         else:
             for r in item: p.append(r)
 
@@ -408,7 +423,10 @@ fill(sec.footer.paragraphs[0], TEAM, ["Page ", field_runs("PAGE"), " of ", field
 h1s = [p for p in body.findall(qn("w:p")) if style_of(p) == "Heading1"]
 # the submission edition's summary follows Document control on the same page (the detailed edition's starts its page)
 NO_BREAK_HEADINGS = ("Summary of the solution",) if SOURCE.endswith("brd-submission.md") else ()
-for h in h1s:
+# the submission edition (at most 20 pages) runs its chapters on after the first one; the detailed edition breaks each
+SUBMISSION = SOURCE.endswith("brd-submission.md")
+for i, h in enumerate(h1s):
+    if SUBMISSION and i > 0: continue
     if "".join(t.text or "" for t in h.iter(qn("w:t"))).strip() not in NO_BREAK_HEADINGS: break_before(h)
 
 # ---------- figures: each diagram on its own landscape page ----------
@@ -513,10 +531,12 @@ def pull_tail(start):
         el = el.getprevious()
     return first if acc < MIN_TAIL_CM and (el is None or el.tag != qn("w:tbl")) else start
 
-for tbl in body.findall(qn("w:tbl")):   # a paragraph before a table stays with it, and so does the header row
-    prev = tbl.getprevious()
+for tbl in body.findall(qn("w:tbl")):   # a paragraph before a table stays with it, and so does the header row;
+    prev = tbl.getprevious()               # a longer table also keeps its first three rows, so no page holds one row
     if prev is not None and prev.tag == qn("w:p"): keep(prev)
-    for p in tbl.findall(qn("w:tr"))[0].iter(qn("w:p")): keep(p)
+    trs = tbl.findall(qn("w:tr"))
+    for tr in trs[:4 if len(trs) >= 6 else 1]:
+        for p in tr.iter(qn("w:p")): keep(p)
 for fig in figs:
     prev = fig.getprevious()
     if prev is not None and prev.tag == qn("w:p"): keep(prev)
@@ -583,7 +603,7 @@ for p in body.iter(qn("w:p")):
         for e in ppr.findall(qn("w:jc")): ppr.remove(e)
         sub(ppr, "w:jc", w_val="both")
 
-# ---------- every direct font setting is Times New Roman (inline code keeps its character style) ----------
+# ---------- every direct font setting is Segoe UI (inline code keeps its character style) ----------
 for rpr in body.iter(qn("w:rPr")):
     if rpr.find(qn("w:rFonts")) is not None: set_fonts(rpr)
 
