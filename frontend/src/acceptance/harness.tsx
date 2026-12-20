@@ -74,7 +74,8 @@ export async function setup(options: {
   let navigateTo: (path: string) => void = () => undefined
   render(
     <LanguageProvider initialLanguage={options.language ?? 'vi'}>
-      <MemoryRouter initialEntries={[options.path]}>
+      {/* As in main.tsx: an address change renders with the state change made beside it, not later as a transition. */}
+      <MemoryRouter initialEntries={[options.path]} useTransitions={false}>
         <LocationProbe onChange={(p) => (pathname = p)} onNavigate={(go) => (navigateTo = go)} />
         <AppRoot client={client} />
       </MemoryRouter>

@@ -90,9 +90,12 @@ export const holdsTablist = (el: Element): boolean => el.querySelector('[role="t
 export const holdsPressedButton = (el: Element): boolean => el.querySelector('button[aria-pressed]') !== null
 export const holdsImg = (el: Element): boolean => el.querySelector('[role="img"], svg[role="img"]') !== null
 
-/** The card of one of the four summary figures: the smallest block with the title and a money figure. */
+/**
+ * The card of one of the four summary figures: the smallest block with the title and a money figure.
+ * Not a table nor a block inside one: a column header of the same name ("Thiếu hụt") is not the card.
+ */
 export function cardOf(title: string): HTMLElement {
-  return blockOf(title, (el) => holdsMoney(el) && el.querySelectorAll('[role="tablist"], table').length === 0)
+  return blockOf(title, (el) => holdsMoney(el) && el.closest('table') === null && el.querySelectorAll('[role="tablist"], table').length === 0)
 }
 
 /**
