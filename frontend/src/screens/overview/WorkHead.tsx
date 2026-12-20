@@ -58,7 +58,7 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
       rows.length === 0 ? (
         <EmptyToOrders message={w.empty} merchantId={merchantId} />
       ) : (
-        <WorkTable merchantId={merchantId} rows={rows} proposals={references.state.data.proposals} causes={references.state.data.causes} lang={lang} compact />
+        <WorkTable merchantId={merchantId} rows={rows} proposals={references.state.data.proposals} causes={references.state.data.causes} lang={lang} />
       )
   }
 

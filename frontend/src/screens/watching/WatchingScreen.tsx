@@ -2,9 +2,9 @@ import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
 import type { Finding, OrderSummary } from '../../api/types'
-import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
-import { TableScroll, Td, Th } from '../../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../../components/Table'
+import { OneLine } from '../../components/Tooltip'
 import { formatDate } from '../../format'
 import { useT } from '../../i18n'
 import { useSession } from '../../session'
@@ -15,6 +15,9 @@ interface Row {
   finding: Finding
   order: OrderSummary | undefined
 }
+
+/** The channel and provider column, as on Orders; below `md` it gives way to the figures and dates. */
+const CHANNEL_COLUMN = 'hidden md:table-cell'
 
 export const watchingKey = (merchantId: string) => `watching:${merchantId}`
 
@@ -64,25 +67,25 @@ export function WatchingScreen() {
   else {
     body = (
       <TableScroll plain label={w.tableLabel}>
-        <table className="w-full border-collapse text-sm">
+        <table className={tableClass}>
           <thead>
             <tr>
-              <Th>{w.columns.orderId}</Th>
-              <Th className="hidden md:table-cell">{w.columns.channel}</Th>
-              <Th className="hidden md:table-cell">{w.columns.provider}</Th>
+              <Th className="w-px whitespace-nowrap">{w.columns.orderId}</Th>
+              <Th className={`w-32 ${CHANNEL_COLUMN}`}>{t.orders.table.columns.channelProvider}</Th>
               <Th align="right">{w.columns.stillDue}</Th>
-              <Th>{w.columns.expected}</Th>
-              <Th>{w.columns.grace}</Th>
-              <Th>{w.columns.recheck}</Th>
+              <Th className="w-px">{w.columns.expected}</Th>
+              <Th className="w-px">{w.columns.grace}</Th>
+              <Th className="whitespace-nowrap">{w.columns.recheck}</Th>
             </tr>
           </thead>
           <tbody>
             {state.data.map(({ finding, order }) => {
               const orderId = finding.orderId
               const waiting = finding.waiting
+              const noRecheck = waiting?.noRecheckReason ? t.caseFile.rail.noRecheck[waiting.noRecheckReason] : null
               return (
                 <tr key={finding.findingId} className="hover:bg-tint">
-                  <Td className="whitespace-nowrap font-semibold">
+                  <Td className="whitespace-nowrap">
                     {orderId === null ? (
                       dash
                     ) : (
@@ -91,19 +94,28 @@ export function WatchingScreen() {
                       </Link>
                     )}
                   </Td>
-                  <Td className="hidden md:table-cell">{order ? <Code value={order.channel} /> : dash}</Td>
-                  <Td className="hidden md:table-cell">{order?.provider ? <Code value={order.provider} /> : dash}</Td>
-                  <Td num className="whitespace-nowrap font-medium">
+                  {/* As on Orders: one line, the channel then the provider in a quieter tone, the whole pair in a tooltip when cut. */}
+                  <Td className={CHANNEL_COLUMN}>
+                    {order ? (
+                      <OneLine text={order.provider ? `${order.channel} · ${order.provider}` : order.channel} className="max-w-32">
+                        {order.channel}
+                        {order.provider && <span className="text-muted"> · {order.provider}</span>}
+                      </OneLine>
+                    ) : (
+                      dash
+                    )}
+                  </Td>
+                  <Td num className="font-medium">
                     {waiting ? <Money vnd={waiting.stillDueVnd} labels={finding.labels} /> : dash}
                   </Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
-                  {/* A date reads like the two dates before it; a reason in its place is a quieter note. */}
+                  {/* A date reads like the two dates before it; a reason in its place is a quieter note on one line, whole in a tooltip. */}
                   <Td className="tnum">
                     {waiting?.recheckDate ? (
                       <span className="whitespace-nowrap">{formatDate(waiting.recheckDate)}</span>
-                    ) : waiting?.noRecheckReason ? (
-                      <span className="text-[0.8125rem] text-muted">{t.caseFile.rail.noRecheck[waiting.noRecheckReason]}</span>
+                    ) : noRecheck ? (
+                      <OneLine text={noRecheck} className="max-w-28 text-muted" />
                     ) : (
                       dash
                     )}

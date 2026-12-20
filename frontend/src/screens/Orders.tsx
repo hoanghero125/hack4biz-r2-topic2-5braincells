@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
-import { Code } from '../components/Code'
 import { EmptyState } from '../components/EmptyState'
 import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
 import { LabelChip, Money } from '../components/Money'
 import { NativeSelect, Select, TextField } from '../components/Select'
-import { TableScroll, Td, Th } from '../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../components/Table'
+import { OneLine } from '../components/Tooltip'
 import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
@@ -151,7 +151,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   // Below 560 px each order is a card: the table's columns would leave the money and the status out of view.
   const narrow = useNarrow()
   const beside = selected !== null && !belowXl
-  const fit = (width: string) => (beside ? 'px-1.5' : width)
+  const fit = (width: string) => (beside ? '' : width)
   // The order-date and channel columns are the first to go, only at the Large and Extra large text sizes and when the frame is narrower than 74 rem; at Default and Small every column stays and the table scrolls inside its box.
   const channelCol = beside ? 'hidden' : BIG_TEXT_NARROW_HIDDEN
   const showError = loaded !== null && 'code' in loaded && !refreshing
@@ -300,25 +300,25 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                 </div>
               ) : (
                 <TableScroll label={o.table.caption} ref={tableArea}>
-                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`border-collapse text-[0.8125rem] ${beside ? 'w-full min-w-0' : 'w-full'} ${refreshing ? 'opacity-60' : ''}`}>
+                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`${tableClass} ${beside ? 'min-w-0' : ''} ${refreshing ? 'opacity-60' : ''}`}>
                     <caption className="sr-only">{o.table.caption}</caption>
                     <thead>
                       <tr>
-                        <Th className={fit('w-28')}>{o.table.columns.orderId}</Th>
-                        <Th>{o.table.columns.status}</Th>
-                        <Th className={fit('w-32')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                        <Th tight={beside} className={fit('w-28')}>{o.table.columns.orderId}</Th>
+                        <Th tight={beside}>{o.table.columns.status}</Th>
+                        <Th tight={beside} className={fit('w-32')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                           {o.table.columns.exposure}
                         </Th>
-                        <Th className={fit('w-36')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                        <Th tight={beside} className={fit('w-36')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
                           {o.table.columns.contractualNet}
                         </Th>
-                        <Th className={fit('w-28')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
+                        <Th tight={beside} className={fit('w-32')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                           {o.table.columns.expectedPayoutDate}
                         </Th>
                         <Th className={`${fit('w-28')} ${channelCol}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                           {o.table.columns.orderTime}
                         </Th>
-                        <Th className={`w-40 ${channelCol}`}>{o.table.columns.channelProvider}</Th>
+                        <Th className={`w-32 ${channelCol}`}>{o.table.columns.channelProvider}</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -425,7 +425,6 @@ function OrderRow({
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
   const lowCol = panelOpen ? 'hidden' : BIG_TEXT_NARROW_HIDDEN
-  const tight = panelOpen ? 'px-1.5' : ''
   return (
     <tr
       tabIndex={-1}
@@ -437,7 +436,7 @@ function OrderRow({
       }}
       className={`cursor-pointer focus-target ${selected ? 'bg-accent-soft' : 'hover:bg-tint'}`}
     >
-      <Td className={nowrap}>
+      <Td tight={panelOpen} className={nowrap}>
         <Link
           to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(row.orderId)}`}
           className="min-h-6 rounded-sm font-semibold text-brand underline-offset-2 hover:underline"
@@ -454,42 +453,41 @@ function OrderRow({
           {t.orders.table.detailShort}
         </button>
       </Td>
-      <Td className={tight}>
-        <span className="flex flex-wrap gap-1">
-          <StatusBadge order={row} compact={panelOpen} />
-          {/* A label rides on its figure; when no figure shows in the row it stays with the status. */}
-          {labels.length > 0 && row.contractualNetVnd === null && (noExposure || row.exposureVnd === null) && labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}
-        </span>
+      {/* The status is one chip in a column of its own (see KindBadge for the rule). */}
+      <Td tight={panelOpen} className={nowrap}>
+        <StatusBadge order={row} compact />
       </Td>
-      {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
-      <Td num className={`${nowrap} ${tight}`}>
-        {row.exposureVnd === null ? (
-          <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />
-        ) : noExposure ? null : (
+      {/* Label tags sit before the amount they qualify (see Money). With no figure in the row they keep the same
+          place, before the blank, so a tag is always in the amount column and never beside the status. */}
+      <Td num tight={panelOpen}>
+        {row.exposureVnd === null || noExposure ? (
+          <span className="inline-flex items-center justify-end gap-x-1.5">
+            {row.contractualNetVnd === null && [...new Set(labels)].map((label) => <LabelChip key={label} label={label} />)}
+            {row.exposureVnd === null && <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />}
+          </span>
+        ) : (
           <span className="inline-flex items-center justify-end gap-2">
             {row.exposureVnd < 0 && <span className="text-xs text-muted">{t.orders.table.heldForCustomer}</span>}
             <Money vnd={Math.abs(row.exposureVnd)} labels={labels} />
           </span>
         )}
       </Td>
-      {/* The label travels with the amount; a blank amount says why right under its dash. */}
-      <Td num className={`${nowrap} font-medium ${tight}`}>
+      <Td num tight={panelOpen} className="font-medium">
         {row.contractualNetVnd === null ? (
-          // A blank amount says why in its place, on one line; with no reason it is a dash.
-          reason ? <span className="inline-block max-w-[9.5rem] whitespace-normal text-right text-xs font-normal leading-4 text-muted">{reason.label}</span> : <Dash />
+          // A blank amount says why in its place, on one line (the whole reason in a tooltip); with no reason it is a dash.
+          reason ? <OneLine text={reason.label} className="ml-auto max-w-[9.5rem] font-normal text-muted" /> : <Dash />
         ) : (
           <Money vnd={row.contractualNetVnd} labels={labels} />
         )}
       </Td>
-      <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
-      <Td className={`tnum ${nowrap} ${tight} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
-      <Td className={`w-40 max-w-40 ${lowCol}`}>
-        <Code value={row.channel} />
-        {row.provider && (
-          <span className="block text-xs text-muted">
-            <Code value={row.provider} />
-          </span>
-        )}
+      <Td tight={panelOpen} className={`tnum ${nowrap}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
+      <Td className={`tnum ${nowrap} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
+      {/* One line: the channel, then the provider in a quieter tone; a long code ends in an ellipsis, the whole pair in a tooltip. */}
+      <Td className={`w-32 ${lowCol}`}>
+        <OneLine text={row.provider ? `${row.channel} · ${row.provider}` : row.channel} className="max-w-32">
+          {row.channel}
+          {row.provider && <span className="text-muted"> · {row.provider}</span>}
+        </OneLine>
       </Td>
     </tr>
   )
