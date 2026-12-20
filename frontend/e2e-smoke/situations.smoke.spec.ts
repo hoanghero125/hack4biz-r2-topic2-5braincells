@@ -116,7 +116,7 @@ test('D2 mirror: ORD-0008, a duplicate capture: held money, refund, two differen
   expect(summary).not.toMatch(/[-−–]\s?297\.360/)
 
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Hoàn tiền', money(300_000), '112', '642', '3387', money(297_360), money(2_640), '07/11/2026', 'Hành động làm thay đổi sổ sách, nên cần hai người phê duyệt có tên.'])
+  await expectAll(page, ['Hoàn tiền', money(300_000), '112', '642', '3387', money(297_360), money(2_640), '07/11/2026', 'Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên.'])
   await decide(page, 'Duyệt')
   await expect(page.getByText(WAITING)).toBeVisible()
   expect(await actionButtons(page)).not.toContain('Duyệt')

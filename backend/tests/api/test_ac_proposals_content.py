@@ -102,7 +102,9 @@ def test_ac51_a_double_capture_proposal_shows_the_plan_the_policy_gave(
     )
     rule_text = body["approvalRuleText"]
     assert rule_text["en"] == body["explanation"]
-    assert rule_text["vi"] == "Hành động làm thay đổi sổ sách, nên cần hai người phê duyệt có tên."
+    assert rule_text["vi"] == (
+        "Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên."
+    )
     assert body["draft"]["en"] == plan.draft_en
     assert body["draft"]["vi"] == plan.draft_vi
     assert "ORD-0008" in body["draft"]["en"]
