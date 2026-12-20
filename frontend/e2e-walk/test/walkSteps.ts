@@ -81,8 +81,10 @@ export function rowWith(page: Page, text: string): Locator {
 export async function openFromOverview(page: Page, orderId: string, verb: string): Promise<void> {
   const row = rowWith(page, orderId)
   await expect(row, `${orderId} is on the Overview work list`).toBeVisible()
-  await expect(row.getByRole('button')).toHaveAccessibleName(new RegExp(`^${verb}`))
-  await row.getByRole('button').click()
+  // The row has its three actions: "Quyết định" where a finding awaits one, otherwise "Xem đề xuất", named with the verb.
+  const action = verb === 'Quyết định' ? row.getByRole('button', { name: /^Quyết định/ }) : row.getByRole('button', { name: new RegExp(`^Xem đề xuất: ${verb}`) })
+  await expect(action).toBeVisible()
+  await action.click()
   await expect(page.getByRole('heading', { level: 1, name: `Hồ sơ đơn ${orderId}` })).toBeVisible()
 }
 
@@ -100,7 +102,7 @@ export async function openFromWork(page: Page, orderId: string, tabName?: string
     await expect(page.getByRole('main').getByRole('row').nth(1)).toBeVisible()
     const row = rowWith(page, orderId)
     if ((await row.count()) > 0) {
-      await row.getByRole('button').click()
+      await row.getByRole('button', { name: /^Mở hồ sơ/ }).click()
       await expect(page.getByRole('heading', { level: 1, name: `Hồ sơ đơn ${orderId}` })).toBeVisible()
       return
     }
@@ -160,18 +162,23 @@ export async function openProposals(page: Page): Promise<void> {
   await expect(page.getByRole('tab', { name: /^Chờ tôi duyệt/ }).or(page.getByRole('button', { name: /^Chờ tôi duyệt/ }))).toBeVisible()
 }
 
-/** In the Proposals list, opens a row's panel with "Xem và duyệt", and presses Duyệt there. */
+/** In the Proposals list, presses a row's "Duyệt", confirms, and closes the proposal if it opened over the list. */
 export async function approveFromProposals(page: Page, orderId: string): Promise<void> {
   await openProposals(page)
   const row = rowWith(page, orderId)
   await expect(row, `${orderId} waits for this person`).toBeVisible()
-  await row.getByRole('button', { name: /Xem và duyệt/ }).click()
-  await page.getByRole('button', { name: 'Duyệt', exact: true }).click()
-  const dialog = page.getByRole('dialog').last()
-  await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: /^(Xác nhận|Duyệt)/ }).click()
+  await row.getByRole('button', { name: /^Duyệt/ }).click()
+  const confirm = page.getByRole('button', { name: /^Xác nhận duyệt/ })
+  await expect(confirm).toBeVisible()
+  await confirm.click()
   await expectLoaded(page)
   await expect(rowWith(page, orderId)).toHaveCount(0)
+  // On a narrow window the proposal opens as a sheet over the list; close it so the side bar can be used again.
+  const backdrop = page.locator('[data-panel-backdrop]')
+  if (await backdrop.isVisible()) {
+    await backdrop.click({ position: { x: 10, y: 400 } })
+    await expect(backdrop).toBeHidden()
+  }
 }
 
 /** Reads the state of an order's proposal back from the Proposals screen: "Tất cả", then the state. */

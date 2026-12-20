@@ -382,52 +382,67 @@ describe('UI AC-11 work list head', () => {
     expect(textOf(rowsOf(block).find((r) => r.textContent?.includes(code(506))) as HTMLElement).toLowerCase()).toContain(LABEL_TEXT.PROJECTION)
   })
 
-  it('UI AC-11 each row has exactly one button: the verb of the first component of its proposal', async () => {
+  // Changed: every row has the same three actions in the same places (open the case, decide, view the proposal), on
+  // every tab; one that does not apply stays in its place, dimmed, and says why. They were one button per row.
+  const rowButtons = (block: HTMLElement, n: number) => within(rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement).getAllByRole('button')
+  const nameOf = (button: HTMLElement) => button.getAttribute('aria-label') ?? ''
+
+  it('UI AC-11 each row has the same three actions in the same order; the proposal names its verb', async () => {
     await openOverview()
     const block = await workBlock()
-    const buttons = (n: number) => within(rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement).getAllByRole('button')
-    for (const row of rowsOf(block)) expect(within(row).getAllByRole('button'), textOf(row)).toHaveLength(1)
-    // Changed: the action is an icon button; its words lead its accessible name and show in its tooltip.
-    const name = (n: number) => buttons(n)[0]!.getAttribute('aria-label')
-    expect(name(503)).toMatch(/^Khiếu nại/)
-    expect(name(504)).toMatch(/^Hoàn tiền/)
-    expect(name(505)).toMatch(/^Điều chỉnh sổ/)
+    for (const row of rowsOf(block)) {
+      const names = within(row).getAllByRole('button').map(nameOf)
+      expect(names, textOf(row)).toHaveLength(3)
+      expect(names[0]).toMatch(new RegExp(`^${VI.openCase}`))
+      expect(names[1]).toMatch(new RegExp(`^${VI.decide}`))
+      expect(names[2]).toMatch(new RegExp(`^${VI.viewProposal}`))
+    }
+    expect(nameOf(rowButtons(block, 503)[2]!)).toMatch(/^Xem đề xuất: Khiếu nại/)
+    expect(nameOf(rowButtons(block, 504)[2]!)).toMatch(/^Xem đề xuất: Hoàn tiền/)
+    expect(nameOf(rowButtons(block, 505)[2]!)).toMatch(/^Xem đề xuất: Điều chỉnh sổ/)
   })
 
-  it('UI AC-11 a finding that awaits a decision has the button "Quyết định"', async () => {
+  it('UI AC-11 "Quyết định" is available where a finding awaits a decision, and dimmed with its reason elsewhere', async () => {
     await openOverview()
     const block = await workBlock()
-    for (const n of [501, 502]) {
-      const button = within(rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement).getByRole('button')
-      // Changed: an icon button, named by its words.
-      expect(button.getAttribute('aria-label')).toMatch(new RegExp(`^${VI.decide}`))
-    }
+    for (const n of [501, 502]) expect(rowButtons(block, n)[1]).not.toHaveAttribute('aria-disabled')
+    const proposed = rowButtons(block, 503)[1]!
+    expect(proposed).toHaveAttribute('aria-disabled', 'true')
+    expect(nameOf(proposed)).toContain('không có gì cần quyết định')
+    // a finding awaiting a decision has no proposal yet
+    expect(rowButtons(block, 501)[2]).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('UI AC-11 the name of each row button contains the order code', async () => {
     await openOverview()
     const block = await workBlock()
     for (const row of rowsOf(block)) {
-      const button = within(row).getByRole('button')
       const c = /T-ORD-\d{4}/.exec(row.textContent ?? '')![0]
-      expect(button.getAttribute('aria-label') ?? button.textContent).toContain(c)
+      for (const button of within(row).getAllByRole('button')) expect(nameOf(button)).toContain(c)
     }
   })
 
-  it('UI AC-11 the button of a proposed finding opens the case on its Đề xuất tab', async () => {
+  it('UI AC-11 "Xem đề xuất" of a proposed finding opens the case on its Đề xuất tab', async () => {
     const app = await openOverview()
     const block = await workBlock()
-    await app.user.click(within(rowsOf(block).find((r) => r.textContent?.includes(code(503))) as HTMLElement).getByRole('button'))
+    await app.user.click(rowButtons(block, 503)[2]!)
     await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${code(503)}`))
     expect(app.search()).toContain('tab=proposal')
   })
 
-  it('UI AC-11 the button of a finding awaiting a decision opens the case on its summary', async () => {
+  it('UI AC-11 "Quyết định" of a finding awaiting a decision opens the case on its summary', async () => {
     const app = await openOverview()
     const block = await workBlock()
-    await app.user.click(within(rowsOf(block).find((r) => r.textContent?.includes(code(501))) as HTMLElement).getByRole('button'))
+    await app.user.click(rowButtons(block, 501)[1]!)
     await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${code(501)}`))
     expect(app.search()).not.toMatch(/tab=(proposal|evidence|investigation|history)/)
+  })
+
+  it('UI AC-11 a dimmed action does nothing when pressed', async () => {
+    const app = await openOverview()
+    const block = await workBlock()
+    await app.user.click(rowButtons(block, 503)[1]!)
+    expect(app.pathname()).toBe(OVERVIEW)
   })
 
   it('UI AC-11 the proposals are read once to name the verbs', async () => {
@@ -883,8 +898,15 @@ describe('UI AC-8 the Overview in English', () => {
     await screen.findByRole('navigation', { name: dict.en.shell.navigationLabel })
     const link = await screen.findByRole('link', { name: code(503) })
     const row = climb(link, (el) => ['TR', 'LI'].includes(el.tagName)) as HTMLElement
-    const button = within(row).getByRole('button')
-    expect(norm(button.getAttribute('aria-label') ?? button.textContent)).toContain(code(503))
-    expect(norm(button.getAttribute('aria-label') ?? button.textContent)).not.toMatch(/Khiếu nại/)
+    // Changed: the row has its three actions; each is named in English and names its order.
+    const names = within(row).getAllByRole('button').map((b) => norm(b.getAttribute('aria-label') ?? b.textContent))
+    expect(names).toHaveLength(3)
+    expect(names[0]).toMatch(/^Open case/)
+    expect(names[1]).toMatch(/^Decide/)
+    expect(names[2]).toMatch(/^View proposal/)
+    for (const name of names) {
+      expect(name).toContain(code(503))
+      expect(name).not.toMatch(/Khiếu nại|Mở hồ sơ|Quyết định/)
+    }
   })
 })

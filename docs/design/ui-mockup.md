@@ -40,7 +40,7 @@ The mockup names the money still owed to the merchant "Còn được nhận"; th
 | "Export file" | Left out of the Overview | The only export is the case file of an approved proposal, from the case or the proposals list |
 | Cards "Revenue" and "Orders sold" with a change against the previous period | Replaced by "Due under contract" and "Received" | There is no previous period, so no comparison |
 | Cards "Money arrived and matched" and "Money on its way" | Replaced by "Owed to you" and "Held for customers" | The two piles' amounts move to the legend of the ring, so each figure appears once. Labelled parts ("provisional", "assumed", "conflicting evidence", "reporting convention") are listed under the figure with a dashed label |
-| Work list columns, with "Deadline" | Cause replaces Deadline | A finding carries a cause from the catalogue, not a deadline. The kind chips and one action per row are kept |
+| Work list columns, with "Deadline" | Cause replaces Deadline | A finding carries a cause from the catalogue, not a deadline. The kind chips are kept, and every row carries the same three actions (open the case, decide, view the proposal) |
 | "Cash flow summary" donut with percentages | Replaced by "Orders by status" | The ring is drawn by the number of orders in each pile and shows no percentage, because that would be computed on the screen |
 | "Load and automatic matching status", with load times | Replaced by "Automatic matching by sales channel" | No load status or time exists. The table comes from the measures by channel |
 | Status dots | Left out | A coding with no legend |

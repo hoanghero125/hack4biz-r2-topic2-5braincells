@@ -17,6 +17,16 @@ const DECIDERS = ['MERCHANT_OWNER', 'MERCHANT_ACCOUNTANT', 'SECOND_APPROVER']
 
 type Asking = null | 'approve' | 'reject'
 
+/** Why a person cannot approve or reject a proposal now, or null when they can. The rail and the lists use this one rule. */
+export type DecisionBlock = 'role' | 'mine' | 'decided' | 'noWrites'
+export function decisionBlock(proposal: Proposal, user: { userId: string; role: string } | null, writesStored: boolean): DecisionBlock | null {
+  if (user === null || !DECIDERS.includes(user.role)) return 'role'
+  const mine = proposal.approvalsGiven.some((a) => a.userId === user.userId && a.decision === 'APPROVE')
+  if (proposal.state === 'AWAITING_SECOND' && mine) return 'mine'
+  if (proposal.state !== 'PROPOSED' && proposal.state !== 'AWAITING_SECOND') return 'decided'
+  return writesStored ? null : 'noWrites'
+}
+
 function errorCode(e: unknown): ErrorCode {
   return e instanceof ApiError ? e.code : 'INTERNAL'
 }
@@ -31,6 +41,7 @@ export function ProposalDecision({
   merchantId,
   onChanged,
   draftTo = '?tab=proposal',
+  ask,
 }: {
   proposal: Proposal
   /** The labels of the finding the amount rests on. */
@@ -39,6 +50,8 @@ export function ProposalDecision({
   onChanged: (next: Proposal) => void
   /** Where the link to the draft goes; by default the proposal tab of the case being shown. */
   draftTo?: string
+  /** Opened from a list's Approve or Reject: the confirmation asks at once. */
+  ask?: 'approve' | 'reject'
 }) {
   const { t, lang } = useT()
   const { client, user, meta } = useSession()
@@ -82,6 +95,14 @@ export function ProposalDecision({
     setNote('')
     setAsking(kind)
   }
+
+  // A list's Approve or Reject opens the confirmation straight away, once, when the person may decide.
+  const askedOnce = useRef(false)
+  useEffect(() => {
+    if (!ask || askedOnce.current || !canDecide || !writes) return
+    askedOnce.current = true
+    open(ask)
+  })
 
   // The page is inert while the modal dialog is open, so focus goes back to the opener only after the
   // dialog has left the page; a decision that worked moves focus to the status line instead.

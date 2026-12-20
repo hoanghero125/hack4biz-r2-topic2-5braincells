@@ -34,6 +34,8 @@ export const VI = {
   emptyCalendar: 'Không có khoản phải thu nào trong hạn.',
   loading: 'Đang tải',
   decide: 'Quyết định',
+  openCase: 'Mở hồ sơ',
+  viewProposal: 'Xem đề xuất',
 }
 export const EN = { navOverview: 'Overview', navOrders: 'Orders' }
 

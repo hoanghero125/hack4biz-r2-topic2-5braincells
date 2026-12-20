@@ -48,20 +48,42 @@ export function IconButton({
   label,
   icon,
   primary = false,
+  unavailable,
   className = '',
   type = 'button',
+  onClick,
+  'aria-label': ariaLabel,
   ...props
-}: Omit<ComponentProps<'button'>, 'children'> & { label: string; icon: ReactNode; primary?: boolean }) {
+}: Omit<ComponentProps<'button'>, 'children'> & {
+  label: string
+  icon: ReactNode
+  primary?: boolean
+  /** Why the action cannot be taken on this row now. The button stays in its place, dimmed, still reachable by
+   * pointer and keyboard so its tip can say why; a click does nothing. */
+  unavailable?: string
+}) {
+  const name = ariaLabel ?? label
   return (
-    <Tooltip label={label}>
+    <Tooltip label={unavailable ? `${label}: ${unavailable}` : label}>
       <button
         type={type}
-        aria-label={props['aria-label'] ?? label}
+        aria-label={unavailable ? `${name}. ${unavailable}` : name}
+        aria-disabled={unavailable ? true : undefined}
         className={`inline-flex size-8 flex-none items-center justify-center rounded-control border transition-colors duration-150 ${
-          primary
-            ? 'border-accent bg-accent text-on-brand hover:border-brand hover:bg-brand'
-            : 'border-rule-strong bg-sheet text-accent hover:border-accent hover:bg-tint'
+          unavailable
+            ? 'cursor-default border-rule bg-sheet text-muted opacity-45'
+            : primary
+              ? 'border-accent bg-accent text-on-brand hover:border-brand hover:bg-brand'
+              : 'border-rule-strong bg-sheet text-accent hover:border-accent hover:bg-tint'
         } ${className}`}
+        onClick={(e) => {
+          if (unavailable) {
+            e.preventDefault()
+            e.stopPropagation()
+            return
+          }
+          onClick?.(e)
+        }}
         {...props}
       >
         {icon}

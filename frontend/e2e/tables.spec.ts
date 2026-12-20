@@ -292,7 +292,8 @@ for (const width of ALL_WIDTHS) {
       await page.getByRole('tab').nth(1).click()
       const button = page.locator('[data-proposal]').first()
       await expect(button).toBeVisible()
-      await button.click()
+      // Changed: a press on the row opens the proposal; the row's first button now opens the case.
+      await page.getByRole('tabpanel').getByRole('row').nth(1).getByRole('cell').nth(1).click()
       const beside = width >= PROPOSALS_BESIDE_FROM
       const panel = beside ? page.getByRole('complementary') : page.getByRole('dialog')
       await expect(panel).toBeVisible()
@@ -371,7 +372,8 @@ for (const width of [1024, 1100, 1200]) {
         const button = page.locator('[data-proposal]').first()
         await expect(button).toBeVisible()
         if (open) {
-          await button.click()
+          // Changed: a press on the row opens the proposal; the row's first button now opens the case.
+          await page.getByRole('tabpanel').getByRole('row').nth(1).getByRole('cell').nth(1).click()
           await expect(page.getByRole('dialog')).toBeVisible()
         }
         const problems = await page.getByRole('tabpanel').evaluate((el) => {

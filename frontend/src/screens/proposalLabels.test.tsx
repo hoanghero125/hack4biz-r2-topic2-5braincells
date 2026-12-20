@@ -50,7 +50,8 @@ describe('proposal amounts carry the labels of their finding', () => {
   it('panel: the amount in the panel shows the chip', async () => {
     const app = await openApp({ path: `${BASE}/proposals`, signedInAs: OWNER_ID, world: labelledWorld() })
     await waitFor(() => expect(within(main()).getAllByRole('row').length).toBeGreaterThan(2), { timeout: 5000 })
-    await app.user.click(within(rowFor(N.loss)).getByRole('button'))
+    // A press on the row's task opens the proposal (its buttons now open the case, approve and reject).
+    await app.user.click(within(rowFor(N.loss)).getAllByRole('cell')[1]!)
     const panel = await screen.findByRole('complementary', {}, { timeout: 5000 }).catch(() => screen.getAllByRole('dialog').at(-1)!)
     expect(panel.textContent).toContain('giả định')
   })

@@ -11,7 +11,7 @@ Every figure has its source. In the tables below "Proposal" is `docs/proposal/pr
 3. A merchant that sells on several channels cannot tell money that is overdue from money not yet due.
 4. The customer is the multi-channel SME retailer and the user its accountant: a segment the evidence can bound but cannot size.
 5. Rules compute every amount and date, an AI agent investigates, a checker screens what it writes, and a named person approves every action.
-6. The built product on the invented demo data set: what is owed, the work in order, and one action for each row.
+6. The built product on the invented demo data set: what is owed, the work in order, and the same actions on every row.
 7. One order for each kind of finding: overdue money, customer money, money not yet due and a book error, plus a case where the evidence conflicts.
 8. Rules compute the money, an agent reads the evidence without being told the rules' answer, a checker screens it, and only the workflow writes; each merchant's data stays apart.
 9. REVIA is built to win merchants for the bank: it shows what each channel costs and ranks VPBank first only where its published fees support it.
@@ -108,12 +108,12 @@ What a judge should remember: the AI proposes, people approve, the bank sees dat
 
 ## Slide 6
 
-Claim: The built product on the invented demo data set: what is owed, the work in order, and one action for each row.
+Claim: The built product on the invented demo data set: what is owed, the work in order, and the same actions on every row.
 
 | Supporting point | Figure | Source |
 |---|---|---|
 | The overview leads with the shortfall past its contractual date, each part with its label, then what is due under contract, what was received and the overpayments to refund | four cards | The product; BRD submission edition §3.2 |
-| The work list has one row per order with its kind, cause and amount; each row's action is an icon button whose name shows on hover and keyboard focus | one action per row | The product |
+| The work list has one row per order with its kind, cause and amount, and the same three actions on every row (open the case, decide, view the proposal), each an icon button whose name shows on hover and keyboard focus | three actions per row | The product |
 | A case file holds the conclusion, the amounts under the contract, the timeline, the evidence and the AI's investigation | five tabs | The product; Proposal §7 |
 | A named person approves; a second, different person above VND 1,000,000 or for any change to the books. The product sends nothing: the case file is exported and the merchant sends it | VND 1,000,000 | Proposal §6, §9 |
 

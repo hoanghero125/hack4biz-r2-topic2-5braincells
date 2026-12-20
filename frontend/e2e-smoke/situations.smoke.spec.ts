@@ -60,9 +60,10 @@ async function openCase(page: Page, orderId: string, verb: string, workTab?: str
   await expect(page.getByRole('main').getByRole('row').nth(1)).toBeVisible()
   const row = rowWith(page, orderId)
   if ((await row.count()) > 0) {
-    // The row's action is an icon button: its name is the action's words and the order.
-    await expect(row.getByRole('button')).toHaveAccessibleName(new RegExp(`^${verb}`))
-    await row.getByRole('button').click()
+    // The row has its three actions: "Quyết định" where a finding awaits one, otherwise "Xem đề xuất", named with the verb.
+    const action = verb === 'Quyết định' ? row.getByRole('button', { name: /^Quyết định/ }) : row.getByRole('button', { name: new RegExp(`^Xem đề xuất: ${verb}`) })
+    await expect(action).toBeVisible()
+    await action.click()
     await expect(page.getByRole('heading', { level: 1, name: `Hồ sơ đơn ${orderId}` })).toBeVisible()
   } else {
     await openFromWork(page, orderId, workTab)
@@ -226,8 +227,7 @@ test('Edge mirror: ORD-0036 and ORD-0037, a pair that needs a person before anyt
   await signInAs(page, 'Accountant MCH-B')
   await approveFromProposals(page, 'ORD-0036')
   expect(await listAllInState(page, 'APPROVED')).toContain('ORD-0036')
-  await rowWith(page, 'ORD-0036').getByRole('button').click()
-  await page.locator('a[href$="/orders/ORD-0036"]').last().click()
+  await rowWith(page, 'ORD-0036').getByRole('button', { name: /^Mở hồ sơ/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Hồ sơ đơn ORD-0036' })).toBeVisible()
   await tab(page, 'Đề xuất')
   await page.getByRole('button', { name: 'Xuất hồ sơ' }).click()
