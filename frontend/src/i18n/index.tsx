@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { en } from './en'
 import { vi } from './vi'
-import { swapWindow } from '../motion'
 
 export type Language = 'vi' | 'en'
 export type Dictionary = typeof vi
@@ -27,6 +26,22 @@ function storedLanguage(): Language | null {
   }
 }
 
+let settling: number | undefined
+
+/**
+ * For a moment after the language changes, the words fade up (`lang-switching` in index.css) instead of jumping. The
+ * choice itself takes effect at once: a control that shows it (a radio in Settings) never shows the old one meanwhile.
+ */
+function easeWords() {
+  const html = document.documentElement
+  html.classList.remove('lang-switching')
+  // Read layout so the animation starts again when the language changes twice in a row.
+  void html.offsetWidth
+  html.classList.add('lang-switching')
+  window.clearTimeout(settling)
+  settling = window.setTimeout(() => html.classList.remove('lang-switching'), 260)
+}
+
 /** The language starts as the one given, else the one the reader chose last time, else Vietnamese. */
 export function LanguageProvider({
   initialLanguage,
@@ -37,8 +52,8 @@ export function LanguageProvider({
 }) {
   const [lang, setLanguage] = useState<Language>(() => initialLanguage ?? storedLanguage() ?? 'vi')
   const setLang = useCallback((next: Language) => {
-    // Every word on the window changes at once: the window cross-fades into the other language.
-    swapWindow(() => setLanguage(next))
+    setLanguage(next)
+    easeWords()
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {

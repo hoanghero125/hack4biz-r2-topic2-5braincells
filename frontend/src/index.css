@@ -251,7 +251,7 @@ h3 {
   view-transition-name: page;
 }
 
-/* The rest of the window stays still, except when the whole window changes (signing in or out, another language). */
+/* The rest of the window stays still, except when the whole window changes (signing in or out). */
 :root:not(:active-view-transition-type(window))::view-transition-old(root),
 :root:not(:active-view-transition-type(window))::view-transition-new(root) {
   animation: none;
@@ -525,7 +525,22 @@ details:not([open])::details-content {
   animation: fade-in var(--dur-in) var(--ease-out);
 }
 
+/* Another language: the words fade up for a moment; the class is on <html> for a moment only. */
+@keyframes words-in {
+  from {
+    opacity: 0.35;
+  }
+}
+html.lang-switching #root,
+html.lang-switching dialog[open] > * {
+  animation: words-in 220ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html.lang-switching #root,
+  html.lang-switching dialog[open] > * {
+    animation: none;
+  }
   .panel-in,
   .backdrop-in {
     animation: none;

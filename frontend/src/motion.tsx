@@ -86,7 +86,7 @@ export function Swap({ className, children }: { className?: string; children: Re
 }
 
 /**
- * A change of the whole window (signing in or out, another language): the old window cross-fades into the new one.
+ * A change of the whole window (signing in or out, a sheet that leaves): the old window cross-fades into the new one.
  * The page-level transition between screens uses the same document transition; this one is never started while the
  * reader asked for less motion.
  */
