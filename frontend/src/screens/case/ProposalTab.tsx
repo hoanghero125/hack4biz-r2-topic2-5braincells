@@ -46,10 +46,10 @@ export function ProposalTab({ data }: { data: CaseData }) {
               <table aria-label={c.journalLabel} className={tableClass}>
                 <thead>
                   <tr>
-                    <Th>{c.journalColumns.account}</Th>
-                    <Th align="right">{c.journalColumns.debit}</Th>
-                    <Th align="right">{c.journalColumns.credit}</Th>
-                    <Th>{c.journalColumns.order}</Th>
+                    <Th className="@min-[32rem]/table:w-[30%]">{c.journalColumns.account}</Th>
+                    <Th align="right" className="@min-[32rem]/table:w-[22%]">{c.journalColumns.debit}</Th>
+                    <Th align="right" className="@min-[32rem]/table:w-[22%]">{c.journalColumns.credit}</Th>
+                    <Th className="@min-[32rem]/table:w-[26%]">{c.journalColumns.order}</Th>
                   </tr>
                 </thead>
                 <tbody>

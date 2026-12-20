@@ -408,7 +408,7 @@ describe('UI AC-11 work list head', () => {
     for (const n of [501, 502]) expect(rowButtons(block, n)[1]).not.toHaveAttribute('aria-disabled')
     const proposed = rowButtons(block, 503)[1]!
     expect(proposed).toHaveAttribute('aria-disabled', 'true')
-    expect(nameOf(proposed)).toContain('không có gì cần quyết định')
+    expect(nameOf(proposed)).toContain('không có nội dung cần quyết định')
     // a finding awaiting a decision has no proposal yet
     expect(rowButtons(block, 501)[2]).toHaveAttribute('aria-disabled', 'true')
   })

@@ -2,22 +2,21 @@ export const settings = {
   title: 'Cài đặt',
   open: 'Cài đặt',
   close: 'Đóng cài đặt',
-  savedHere: 'Cài đặt được lưu trên trình duyệt này và áp dụng ngay.',
   theme: {
     label: 'Chế độ màu',
-    help: 'Sáng, tối, hoặc theo cài đặt của thiết bị.',
+    help: 'Giao diện sáng, tối hoặc theo cài đặt của thiết bị.',
     options: { light: 'Sáng', dark: 'Tối', system: 'Theo hệ thống' },
   },
   textSize: {
     label: 'Cỡ chữ',
-    help: 'Chữ trên mọi màn hình to lên hoặc nhỏ đi theo cỡ này.',
+    help: 'Áp dụng cho chữ trên mọi màn hình.',
     options: { small: 'Nhỏ', default: 'Mặc định', large: 'Lớn', xlarge: 'Rất lớn' },
     sampleLabel: 'Xem thử',
-    sampleText: 'Số tiền sau đối soát hiển thị như thế này.',
+    sampleText: 'Văn bản mẫu ở cỡ chữ đã chọn.',
   },
   language: {
     label: 'Ngôn ngữ giao diện',
-    help: 'Ngôn ngữ của toàn bộ giao diện.',
+    help: 'Áp dụng cho toàn bộ giao diện.',
   },
   reset: {
     label: 'Đặt lại mặc định',

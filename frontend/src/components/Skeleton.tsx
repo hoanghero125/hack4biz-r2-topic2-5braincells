@@ -94,3 +94,109 @@ export function CaseShape() {
     </div>
   )
 }
+
+/** The sign-in list: a search box, then a scrolling box of businesses, each a band heading over account rows. */
+export function AccountsShape({ groups = 4, rows = 2 }: { groups?: number; rows?: number }) {
+  return (
+    <div data-skeleton="accounts" aria-hidden="true" className="skeleton-delay">
+      <Bar className="mb-1.5 h-3 w-28" />
+      <Bar className="mb-5 h-10 w-full" />
+      <div className="gap-3 sm:columns-2">
+        {Array.from({ length: groups }, (_, g) => (
+          <div key={g} className="mb-3 break-inside-avoid overflow-hidden rounded-card border border-rule bg-sheet">
+            <div className="flex h-8 items-center border-b border-rule bg-band px-4">
+              <Bar className="h-2.5 w-32" />
+            </div>
+            {Array.from({ length: rows }, (_, r) => (
+              <div key={r} className="flex min-h-11 items-center border-b border-rule px-4 last:border-b-0">
+                <Bar className={`h-3 ${r % 2 === 0 ? 'w-40' : 'w-28'}`} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** The body of the order detail panel: blocks of label and value rows (the panel's own header stays real). */
+export function DetailShape() {
+  return (
+    <div data-skeleton="detail" aria-hidden="true" className="skeleton-delay flex flex-col px-4 pb-3">
+      {[2, 4, 3].map((rows, b) => (
+        <div key={b} className="mt-4 first:mt-0">
+          <Bar className="mb-2 h-3 w-24" />
+          {b === 0 && <Bar className="mb-2 h-5 w-28 rounded-full" />}
+          {Array.from({ length: rows }, (_, r) => (
+            <div key={r} className="flex h-7 items-center justify-between gap-4">
+              <Bar className="h-3 w-32" />
+              <Bar className="h-3 w-20" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Verdict cards: a title and a badge, a few lines of reasons, and a small table of providers. */
+export function VerdictsShape({ cards = 2 }: { cards?: number }) {
+  return (
+    <div data-skeleton="verdicts" aria-hidden="true" className="skeleton-delay flex flex-col gap-4">
+      {Array.from({ length: cards }, (_, i) => (
+        <div key={i} className="flex min-w-0 flex-col gap-3 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <Bar className="h-4 w-48" />
+            <Bar className="h-5 w-20 rounded-full" />
+          </div>
+          <Bar className="h-3 w-full" />
+          <Bar className="h-3 w-3/5" />
+          <TableShape columns={4} rows={2} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The sharing list: an intro line, then one entry per purpose with its name, status badge, a line and a button. */
+export function ConsentsShape({ items = 2 }: { items?: number }) {
+  return (
+    <div data-skeleton="consents" aria-hidden="true" className="skeleton-delay flex flex-col gap-3">
+      <Bar className="h-3 w-3/4" />
+      <div>
+        {Array.from({ length: items }, (_, i) => (
+          <div key={i} className="flex flex-col gap-1.5 border-b border-rule py-3 first:pt-1 last:border-b-0">
+            <div className="flex items-center justify-between gap-3">
+              <Bar className="h-3.5 w-40" />
+              <Bar className="h-5 w-24 rounded-full" />
+            </div>
+            <Bar className="h-3 w-4/5 max-w-[60ch]" />
+            <div className="flex justify-end">
+              <Bar className="h-9 w-28" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** A screen still being opened: a row of summary cards over a table. */
+export function PageShape() {
+  return (
+    <div data-skeleton="page" aria-hidden="true" className="skeleton-delay flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex flex-col gap-2 rounded-card border border-rule bg-sheet px-4 py-3.5">
+            <Bar className="h-3 w-24" />
+            <Bar className="h-7 w-32" />
+            <Bar className="h-3 w-3/4" />
+          </div>
+        ))}
+      </div>
+      <div className="rounded-card border border-rule bg-sheet px-4 py-3">
+        <TableShape columns={5} rows={5} />
+      </div>
+    </div>
+  )
+}

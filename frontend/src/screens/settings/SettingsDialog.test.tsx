@@ -226,15 +226,12 @@ describe('language control', () => {
     expect(screen.queryByRole('group', { name: t.common.language.label })).not.toBeInTheDocument()
   })
 
-  it('is one quiet switch on the sign-in page, which has no gear', async () => {
-    const app = await setup({ path: '/sign-in' })
+  // Changed: the sign-in page has no language switch; the language is chosen in Settings after sign-in.
+  it('is not on the sign-in page, which has no gear either', async () => {
+    await setup({ path: '/sign-in' })
     await screen.findByRole('heading', { name: t.signIn.title })
     expect(queryAccountButton()).toBeNull()
-    const group = screen.getByRole('group', { name: t.common.language.label })
-    expect(group).toHaveTextContent('Tiếng Việt')
-    expect(group).toHaveTextContent('English')
-    await app.user.click(within(group).getByRole('button', { name: t.common.language.switchToEn }))
-    expect(await screen.findByRole('heading', { name: dict.en.signIn.title })).toBeInTheDocument()
-    expect(document.documentElement.lang).toBe('en')
+    expect(screen.queryByRole('button', { name: t.common.language.switchToEn })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: t.common.language.label })).not.toBeInTheDocument()
   })
 })

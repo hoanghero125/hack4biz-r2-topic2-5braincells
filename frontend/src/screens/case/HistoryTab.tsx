@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import type { AuditEvent, AuditEventsQuery } from '../../api/types'
 import { EmptyState } from '../../components/EmptyState'
-import { TableScroll, Td, Th, fillColumn, tableClass } from '../../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine } from '../../components/Tooltip'
 import { formatDateTime } from '../../format'
 import { useT } from '../../i18n'
@@ -45,10 +45,10 @@ export function HistoryTab({ data }: { data: CaseData }) {
       <table aria-label={c.tableLabel} className={tableClass}>
         <thead>
           <tr>
-            <Th className="whitespace-nowrap">{c.columns.time}</Th>
-            <Th className="whitespace-nowrap">{c.columns.actor}</Th>
-            <Th className="whitespace-nowrap">{c.columns.role}</Th>
-            <Th className={fillColumn}>{c.columns.event}</Th>
+            <Th className="whitespace-nowrap @min-[32rem]/table:w-[18%]">{c.columns.time}</Th>
+            <Th className="whitespace-nowrap @min-[32rem]/table:w-[20%]">{c.columns.actor}</Th>
+            <Th className="whitespace-nowrap @min-[32rem]/table:w-[18%]">{c.columns.role}</Th>
+            <Th className="w-full max-w-0 @min-[32rem]/table:w-[44%]">{c.columns.event}</Th>
           </tr>
         </thead>
         <tbody>
@@ -57,7 +57,7 @@ export function HistoryTab({ data }: { data: CaseData }) {
               <Td className="tnum whitespace-nowrap">{formatDateTime(e.occurredAt)}</Td>
               <Td className="whitespace-nowrap">{e.actorDisplayName}</Td>
               <Td className="whitespace-nowrap">{e.actorRole ? pick(t.common.roles, e.actorRole, t.common.unknownRole) : pick(c.actorKinds, e.actorKind, dash)}</Td>
-              <Td className={fillColumn}>
+              <Td className="max-w-0">
                 <OneLine text={pick(c.events, e.eventType, e.eventType)} />
               </Td>
             </tr>

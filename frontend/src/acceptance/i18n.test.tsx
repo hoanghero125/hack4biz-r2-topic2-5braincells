@@ -99,10 +99,9 @@ describe('AC-5 two languages', () => {
     expect(document.documentElement.lang).toBe('vi')
   })
 
-  it('AC-5 the language switch changes the sign-in screen to English, with no Vietnamese string left', async () => {
-    const h = await setup({ path: '/sign-in' })
-    await screen.findByRole('heading', { name: dict.vi.signIn.title })
-    await switchLanguage(h, 'en')
+  // Changed: the sign-in page has no language switch any more; the language chosen in Settings is kept for it.
+  it('AC-5 the sign-in screen in English has no Vietnamese string left', async () => {
+    await setup({ path: '/sign-in', language: 'en' })
     expect(await screen.findByRole('heading', { name: dict.en.signIn.title })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
     expect(leftovers()).toEqual([])
@@ -141,12 +140,12 @@ describe('AC-5 two languages', () => {
   })
 
   it('AC-5 switching back returns the screen to Vietnamese', async () => {
-    const h = await setup({ path: '/sign-in' })
-    await screen.findByRole('heading', { name: dict.vi.signIn.title })
+    const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
+    await ordersTable()
     await switchLanguage(h, 'en')
-    await screen.findByRole('heading', { name: dict.en.signIn.title })
+    await screen.findByRole('heading', { name: dict.en.orders.title })
     await switchLanguage(h, 'vi', 'en')
-    expect(await screen.findByRole('heading', { name: dict.vi.signIn.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: dict.vi.orders.title })).toBeInTheDocument()
   })
 
   it('AC-5 the scan for leftovers can see a Vietnamese string (guards against a vacuous pass)', async () => {

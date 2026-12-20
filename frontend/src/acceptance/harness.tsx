@@ -179,7 +179,7 @@ export async function findPanel(lang: Language = 'vi'): Promise<HTMLElement> {
   )
 }
 
-/** Sets the language the supported way: through Settings when signed in, through the sign-in page's own switch when not. */
+/** Sets the language the supported way: through Settings, which needs a signed-in visitor (the sign-in page has no switch; use `setup({ language })`). */
 export async function switchLanguage(h: Harness, to: Language, from: Language = 'vi') {
   // jsdom has no modal dialog of its own.
   if (typeof HTMLDialogElement.prototype.showModal !== 'function') installDialogPolyfill()
@@ -193,9 +193,7 @@ export async function switchLanguage(h: Harness, to: Language, from: Language = 
     await waitFor(() => expect(screen.queryByRole('dialog', { name: dict[to].settings.title })).not.toBeInTheDocument())
     return
   }
-  // Not signed in: the chooser has one quiet language switch.
-  const name = to === 'en' ? dict[from].common.language.switchToEn : dict[from].common.language.switchToVi
-  await h.user.click(screen.getByRole('button', { name }))
+  throw new Error('switchLanguage needs a signed-in visitor: the sign-in page has no language switch')
 }
 
 export async function signInViaChooser(h: Harness, userId: string) {

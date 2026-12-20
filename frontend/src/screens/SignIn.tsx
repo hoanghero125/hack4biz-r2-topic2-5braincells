@@ -4,10 +4,11 @@ import type { DemoUser, ErrorCode, Meta } from '../api/types'
 import { BrandMark } from '../components/BrandMark'
 import { counted, interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
-import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { PageHeader } from '../layout/PageHeader'
 import { SkipLink } from '../layout/SkipLink'
 import { useSwapScope } from '../motion'
+import { Loading } from './shared/states'
+import { SignInPattern } from './signInPattern'
 
 /** Letters without accents, lower case, so a search for "ke toan" finds "Kế toán". */
 const fold = (s: string): string =>
@@ -105,26 +106,32 @@ export function SignIn({
       <SkipLink />
       <div className="grid min-h-full xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* The product, said once, on the brand colour; on a narrow screen the logo and the line sit above the form instead. */}
-        <aside className="relative hidden overflow-hidden bg-brand px-12 py-12 text-on-brand xl:flex xl:flex-col xl:justify-between">
-          <div className="-ml-2.5">
+        {/* The panel keeps the deep brand green in both themes, so the white logo and the lime ticks always sit on it. */}
+        <aside data-preview="light" className="relative hidden overflow-hidden bg-brand px-12 py-12 text-on-brand xl:flex xl:flex-col xl:justify-between">
+          <SignInPattern />
+          <div className="relative -ml-2.5">
             <BrandMark size="lg" onDark />
           </div>
           <div className="relative max-w-md">
             <p className="m-0 font-display text-[1.75rem] leading-9">{t.signIn.tagline}</p>
             <ul className="m-0 mt-8 list-none space-y-4 p-0">
               {t.signIn.points.map((point) => (
-                <li key={point} className="flex gap-3 text-[0.9375rem] leading-6 opacity-90">
-                  <span aria-hidden className="mt-2.5 size-1.5 flex-none rounded-full bg-amber" />
+                <li key={point} className="flex gap-3 text-[0.9375rem] leading-6">
+                  {/* A tick on a lime disc: the point reads as done, clear against the green. */}
+                  <span aria-hidden className="mt-0.5 grid size-5 flex-none place-items-center rounded-full bg-accent-soft text-brand">
+                    <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2.5 6.25 5 8.5 9.5 3.5" />
+                    </svg>
+                  </span>
                   {point}
                 </li>
               ))}
             </ul>
           </div>
-          <span aria-hidden className="pointer-events-none absolute -bottom-40 -right-40 size-[28rem] rounded-full border-[3.5rem] border-on-brand/5" />
         </aside>
 
         <main id="main" tabIndex={-1} className="focus-target flex min-w-0 flex-col px-4 py-8 sm:px-10 xl:py-12">
-          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
+          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
             <div className="mb-6 xl:hidden">
               <div className="-ml-2.5">
                 <BrandMark size="lg" />
@@ -136,7 +143,7 @@ export function SignIn({
 
             <h2 className="sr-only">{t.signIn.usersLabel}</h2>
             <div ref={usersRef} className="mt-5">
-              {users.status === 'loading' && <p role="status" className="text-muted">{t.signIn.loadingUsers}</p>}
+              {users.status === 'loading' && <Loading shape="accounts" label={t.signIn.loadingUsers} />}
               {users.status === 'error' && (
                 <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
                   {t.common.errors[users.code]}
@@ -160,7 +167,7 @@ export function SignIn({
                     }}
                     placeholder={t.signIn.searchPlaceholder}
                     autoComplete="off"
-                    className="mb-3 h-10 w-full rounded-control border border-rule-strong bg-sheet px-3 text-sm"
+                    className="mb-5 h-10 w-full rounded-control border border-rule-strong bg-sheet px-3 text-sm"
                   />
                   <p role="status" className="sr-only">
                     {filter.trim() !== '' && counted(shown, t.signIn.matchesOne, t.signIn.matches)}
@@ -169,8 +176,8 @@ export function SignIn({
                   {shown === 0 ? (
                     <p className="text-muted">{interpolate(t.signIn.noMatch, { query: filter.trim() })}</p>
                   ) : (
-                    // One list that scrolls in its own box, each business under a heading that stays in view while its accounts pass.
-                    <div ref={list} className="relative max-h-[min(30rem,calc(100dvh-24rem))] min-h-60 overflow-y-auto rounded-card border border-rule bg-sheet">
+                    // Each business is a card, packed in two columns that read down then across; the page itself scrolls when there are many.
+                    <div ref={list} className="gap-3 sm:columns-2">
                       {groups.map((g) => (
                         <GroupCard key={g.key} title={g.title} users={g.users} busy={busy} onChoose={(id) => void choose(id)} />
                       ))}
@@ -185,9 +192,6 @@ export function SignIn({
                 </p>
               )}
             </div>
-            <div className="mt-auto flex justify-center pt-8">
-              <LanguageSwitch />
-            </div>
           </div>
         </main>
       </div>
@@ -200,8 +204,8 @@ function GroupCard({ title, users, busy, onChoose }: { title: string; users: Dem
   // Two accounts with one role in one business look the same, so the person's name tells them apart.
   const sameRole = (u: DemoUser) => users.filter((o) => o.role === u.role).length > 1
   return (
-    <section aria-labelledby={headingId} className="min-w-0 border-b border-rule last:border-b-0">
-      <h3 id={headingId} className="sticky top-0 z-[1] m-0 border-b border-rule bg-band px-4 py-1.5 text-xs font-semibold text-muted">
+    <section aria-labelledby={headingId} className="mb-3 min-w-0 break-inside-avoid overflow-hidden rounded-card border border-rule bg-sheet">
+      <h3 id={headingId} className="m-0 border-b border-rule bg-band px-4 py-2 text-xs font-semibold text-muted">
         {title}
       </h3>
       <ul className="m-0 list-none divide-y divide-rule p-0">
@@ -229,7 +233,7 @@ function UserRow({
   const role = pick(t.common.roles, user.role, t.common.unknownRole)
   const signingIn = busy === user.userId
   return (
-    <li className="scroll-mt-8">
+    <li>
       <button
         type="button"
         disabled={busy !== null}
@@ -241,16 +245,20 @@ function UserRow({
         aria-describedby={signingIn ? statusId : undefined}
         aria-busy={signingIn}
         onClick={() => onChoose(user.userId)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint focus-inset disabled:opacity-60"
+        className="group flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5 text-left transition-colors duration-150 hover:bg-tint focus-visible:bg-tint focus-inset disabled:opacity-60"
       >
         <span className="min-w-0 break-words">
           <span className="block text-sm font-semibold">{role}</span>
           {named && <span className="block text-xs font-normal text-muted">{user.displayName}</span>}
         </span>
-        {signingIn && (
+        {signingIn ? (
           <span id={statusId} className="shrink-0 text-xs text-muted">
             {t.signIn.signingIn}
           </span>
+        ) : (
+          <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-brand motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3.5 10.5 8 6 12.5" />
+          </svg>
         )}
       </button>
     </li>

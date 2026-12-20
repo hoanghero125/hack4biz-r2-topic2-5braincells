@@ -48,17 +48,19 @@ export async function pressAccountItem(page: Page, name: string) {
 
 /**
  * Sets the language the supported way: in the Settings dialog when signed in (opened from the account menu, behind the
- * menu button on a narrow screen), with the sign-in page's own switch when not.
+ * menu button on a narrow screen), on the sign-in page (which has no switch) through the stored choice and a reload.
  */
 export async function switchLanguage(page: Page, to: Lang) {
   const from: Lang = to === 'en' ? 'vi' : 'en'
   const account = accountButton(page)
   const opener = page.getByRole('button', { name: dict[from].shell.openMenu })
-  const signInSwitch = page.getByRole('button', { name: to === 'en' ? dict[from].common.language.switchToEn : dict[from].common.language.switchToVi })
-  // Once the page has loaded it has the account button, the menu button that hides the side bar, or the chooser's switch.
-  await account.or(opener).or(signInSwitch).first().waitFor({ state: 'attached' })
-  if ((await signInSwitch.count()) > 0) {
-    await signInSwitch.click()
+  const signInSearch = page.getByRole('searchbox')
+  // Once the page has loaded it has the account button, the menu button that hides the side bar, or the chooser's search.
+  await account.or(opener).or(signInSearch).first().waitFor({ state: 'attached' })
+  if ((await account.count()) === 0 && (await opener.count()) === 0) {
+    // The chooser has no language switch: the stored choice Settings would write is set and the page loaded again.
+    await page.evaluate((lang) => localStorage.setItem('revia.language', lang), to)
+    await page.reload()
     await settled(page)
     return
   }

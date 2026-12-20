@@ -16,7 +16,7 @@ export function AdviceTab({ merchantId }: { merchantId: string }) {
   const load = useCallback(() => client.getRecommendation(merchantId), [client, merchantId])
   const { state, retry } = useLoad(load, `advice:${merchantId}`)
 
-  if (state.status === 'loading') return <Loading />
+  if (state.status === 'loading') return <Loading shape="verdicts" />
   if (state.status === 'error') return <Failed message={a.error} code={state.code} onRetry={retry} />
   const rec = state.data
   const empty = rec.verdicts.length === 0 && rec.merchantVerdicts.length === 0

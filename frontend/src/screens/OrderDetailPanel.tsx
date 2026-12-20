@@ -9,7 +9,9 @@ import { Panel } from '../components/Panel'
 import { formatDate, formatDateTime, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { Bar } from '../components/Skeleton'
 import { causeLabel } from './shared/causeLabel'
+import { Loading } from './shared/states'
 import { StatusBadge } from './orderParts'
 import { useSwap } from '../motion'
 
@@ -81,13 +83,12 @@ export function OrderDetailPanel({
     return (
       <Panel label={d.loading} closeLabel={d.close} onClose={onClose} from="xl">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
-          <p role="status" className="text-muted">
-            {d.loading}
-          </p>
+          <Bar className="h-4 w-44" />
           <Button variant="ghost" onClick={onClose} aria-label={d.close} title={d.close}>
             <CloseIcon />
           </Button>
         </div>
+        <Loading shape="detail" label={d.loading} />
       </Panel>
     )
   }

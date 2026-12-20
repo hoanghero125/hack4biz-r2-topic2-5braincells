@@ -30,7 +30,7 @@ import {
   tab,
 } from '../e2e-walk/test/walkSteps'
 
-const WAITING = 'Bạn đã duyệt. Cần một người khác duyệt.'
+const WAITING = 'Bạn đã duyệt. Cần người phê duyệt thứ hai.'
 const dataDir = process.env.MRA_DATA_DIR ?? ''
 const dbPath = process.env.MRA_DB_PATH ?? ''
 const envReason = !dataDir || !dbPath ? 'the situations walk needs MRA_DATA_DIR and a fresh MRA_DB_PATH in the environment of the run' : ''
@@ -90,8 +90,8 @@ test('D1 mirror: ORD-0043, a COD the carrier never remitted, claim, approve, exp
 
   await tab(page, 'Bằng chứng')
   await expectAll(page, ['ORD-0043', 'PAY-0043', 'SHP-0001'])
-  await tab(page, 'AI điều tra')
-  await expectAll(page, ['Chưa có điều tra AI cho đơn này. Kết luận trên trang do bộ quy tắc tính.'])
+  await tab(page, 'Phân tích AI')
+  await expectAll(page, ['Chưa có phân tích AI cho đơn này. Kết luận hiện tại do bộ quy tắc đối soát xác định.'])
 
   await tab(page, 'Đề xuất')
   await expectAll(page, ['Khiếu nại', 'JNT', money(383_000), 'Cần một người phê duyệt.'])
@@ -147,7 +147,7 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
   expect(steps[2]).toContain('02/12/2026')
   expect(steps[3]).toContain('03/12/2026')
   expect(steps[4]).toContain('trước hạn thanh toán')
-  for (const name of ['Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']) {
+  for (const name of ['Bằng chứng', 'Phân tích AI', 'Đề xuất', 'Nhật ký']) {
     await tab(page, name)
     expect(await actionButtons(page), name).toEqual([])
   }

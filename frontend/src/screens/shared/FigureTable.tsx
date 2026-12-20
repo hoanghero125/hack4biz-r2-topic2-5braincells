@@ -84,9 +84,9 @@ export function FigureTable({ figures, label }: { figures: Figure[]; label: stri
         <table role="table" aria-label={label} className="w-full border-collapse text-sm @max-[36rem]:block">
           <thead role="rowgroup" className="@max-[36rem]:sr-only">
             <tr role="row">
-              <Th>{e.figure}</Th>
-              <Th align="right">{e.value}</Th>
-              <Th>{e.source}</Th>
+              <Th className="@min-[48rem]/table:w-[40%]">{e.figure}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[28%]">{e.value}</Th>
+              <Th className="@min-[48rem]/table:w-[32%]">{e.source}</Th>
             </tr>
           </thead>
           <tbody role="rowgroup" className="@max-[36rem]:block">

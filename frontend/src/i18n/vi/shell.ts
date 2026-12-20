@@ -24,15 +24,14 @@ export const shell = {
   signOutAsk: {
     title: 'Đăng xuất khỏi REVIA?',
     confirm: 'Đăng xuất',
-    stay: 'Ở lại',
+    stay: 'Hủy',
   },
   topBar: {
     signOut: 'Đăng xuất',
     signOutFailed: 'Chưa đăng xuất được.',
   },
   aiNote: {
-    principle: 'AI chỉ đề xuất · người duyệt có tên mới thực hiện',
-    off: 'Trợ lý AI đang tắt · số liệu do bộ quy tắc tính',
+    off: 'Trợ lý AI đang tắt · số liệu tính theo quy tắc đối soát',
     sample: 'Dữ liệu mẫu · thao tác không được lưu',
   },
   context: '{tradeName} · Dữ liệu đến {date}',

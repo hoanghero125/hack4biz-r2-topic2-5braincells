@@ -2,18 +2,18 @@ import type { work as vi } from '../vi/work'
 
 export const work: typeof vi = {
   title: 'To do',
-  tabsLabel: 'Filter the work by kind',
+  tabsLabel: 'Filter by difference type',
   count: '{n} items',
   countOne: '{n} item',
   pagerLabel: 'Move between pages of the work list',
-  empty: 'There is nothing to do.',
+  empty: 'No items require action.',
   error: 'The work list could not be loaded.',
   open: {
-    title: 'Records of the whole business',
+    title: 'Business-level records',
     count: '{n} records',
     countOne: '{n} record',
-    note: 'These records belong to no single order, so there is nothing to do here.',
-    explained: 'Explained',
-    error: 'The records of the whole business could not be loaded.',
+    note: 'These records are not linked to a specific order, so they create no action items.',
+    explained: 'Cause identified',
+    error: 'The business-level records could not be loaded.',
   },
 }

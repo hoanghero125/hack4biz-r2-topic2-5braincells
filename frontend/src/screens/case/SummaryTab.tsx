@@ -69,7 +69,7 @@ function Head({ first }: { first: string }) {
   return (
     <thead>
       <tr>
-        <Th>{first}</Th>
+        <Th className="w-[60%]">{first}</Th>
         <Th align="right">{t.caseFile.summary.statementColumns.amount}</Th>
       </tr>
     </thead>
@@ -206,7 +206,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
           <SectionTitle>{related ? c.summary.deductionsTitle : c.summary.statementTitle}</SectionTitle>
           <div className={`mt-2 grid items-start gap-x-8 gap-y-4 ${related ? '' : '@2xl:grid-cols-2'}`}>
             {!related && (
-              <table className="w-full border-collapse text-left">
+              <table className="w-full table-fixed border-collapse text-left">
                 <Head first={c.summary.statementColumns.line} />
                 <tbody>
                   <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} /> : dash}</Row>
@@ -220,7 +220,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
               </table>
             )}
             {hasDeductions && (
-              <table className="w-full border-collapse text-left">
+              <table className="w-full table-fixed border-collapse text-left">
                 <Head first={c.summary.deductionsTitle} />
                 <tbody>
                   {feeLines.map((line) => (

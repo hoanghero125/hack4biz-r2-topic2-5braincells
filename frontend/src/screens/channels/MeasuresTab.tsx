@@ -38,20 +38,16 @@ function GroupToggle({ value, onChange }: { value: Group; onChange: (group: Grou
   )
 }
 
-/** `n/m` with the percentage the API computed; a dash when nothing was due. */
+/** `n/m` on one line, so every row keeps one height; the percentage the API computed is read out and shown on hover. */
 function RateCell({ rate }: { rate: Rate }) {
   const { t, lang } = useT()
   if (rate.denominator === 0) return <>{t.common.emptyValue}</>
+  const percent = rate.bps !== null ? formatBps(rate.bps, lang) : null
   return (
-    <>
-      <span>{interpolate(t.channels.measures.ratioOf, { n: rate.numerator, m: rate.denominator })}</span>
-      {rate.bps !== null && (
-        <>
-          {' '}
-          <span className="ml-1 text-muted">{formatBps(rate.bps, lang)}</span>
-        </>
-      )}
-    </>
+    <span title={percent ?? undefined}>
+      {interpolate(t.channels.measures.ratioOf, { n: rate.numerator, m: rate.denominator })}
+      {percent && <span className="sr-only"> ({percent})</span>}
+    </span>
   )
 }
 
@@ -125,20 +121,20 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1.5 [&_th:not(:first-child)]:px-1.5'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4rem] [&_th]:leading-4`}>
+        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1.5 [&_th:not(:first-child)]:px-1.5'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[3.75rem] [&_th]:leading-4`}>
           <thead>
             <tr>
-              <Th className="left-0 z-20">{m.group[group]}</Th>
-              <Th align="right">{c.owed}</Th>
-              <Th align="right">{c.held}</Th>
-              <Th align="right" className="min-w-[4.75rem]!">{c.money}</Th>
-              <Th align="right">{c.full}</Th>
-              <Th align="right">{c.effectiveFee}</Th>
-              <Th align="right">{c.onTime}</Th>
-              <Th align="right" className="min-w-[4.75rem]!">{c.medianDays}</Th>
-              <Th align="right">{c.contractFee}</Th>
-              <Th align="right">{c.deduction}</Th>
-              <Th align="right">{c.orders}</Th>
+              <Th className={`left-0 z-20 ${'@min-[48rem]/table:w-[15%]'}`}>{m.group[group]}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[11%]">{c.owed}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[8%]">{c.held}</Th>
+              <Th align="right" className="min-w-[4.25rem]! @min-[48rem]/table:w-[8%]">{c.money}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[8%]">{c.full}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[8%]">{c.effectiveFee}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[8%]">{c.onTime}</Th>
+              <Th align="right" className="min-w-[4.25rem]! @min-[48rem]/table:w-[9%]">{c.medianDays}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[8%]">{c.contractFee}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[9%]">{c.deduction}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[8%]">{c.orders}</Th>
             </tr>
           </thead>
           <tbody>
@@ -160,7 +156,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                     </span>
                   ) : (
                     // One line: the name, cut with an ellipsis when long (whole in a tooltip), then its low-data tag.
-                    <span className="flex max-w-36 min-w-0 items-center gap-2">
+                    <span className="flex max-w-40 min-w-0 items-center gap-2">
                       <OneLine text={row.key} className="font-semibold" />
                       {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
                     </span>
