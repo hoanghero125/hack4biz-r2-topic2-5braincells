@@ -8,6 +8,7 @@ import { counted, useT } from '../../i18n'
 import { WorkTable, useWorkReferences } from '../shared/WorkTable'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
+import { useSwapScope } from '../../motion'
 
 type Tab = 'ALL' | Extract<DifferenceType, 'EXCESS' | 'LOSS' | 'BOOKKEEPING'>
 /** The head of the list shows this many rows; the work screen shows the rest. */
@@ -27,7 +28,9 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
       client.getFindings(merchantId, { state: 'PROPOSED', differenceType, pageSize: ROWS }),
     ])
   }, [client, merchantId, tab])
-  const findings = useLoad(loadFindings, `work-head:${merchantId}:${tab}`)
+  // A tab keeps the rows on show until the next ones are there, then the card cross-fades to them and eases to its new height.
+  const [cardRef, swapCard] = useSwapScope()
+  const findings = useLoad(loadFindings, `work-head:${merchantId}:${tab}`, { keepPrevious: true, swap: swapCard })
   const references = useWorkReferences(client, merchantId)
 
   const items = [
@@ -63,6 +66,7 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
   }
 
   return (
+    <div ref={cardRef} className="min-w-0">
     <SectionCard
       title={w.title}
       meta={count}
@@ -73,11 +77,12 @@ export function WorkHead({ client, merchantId }: { client: ApiClient; merchantId
       }
     >
       <div className="mb-2.5">
-        <Tabs items={items} value={tab} onChange={(id) => setTab(id as Tab)} label={w.tabsLabel} prefix={prefix} />
+        <Tabs items={items} value={tab} onChange={(id) => swapCard(() => setTab(id as Tab), 'rise')} label={w.tabsLabel} prefix={prefix} />
       </div>
-      <div role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, tab)}>
+      <div role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, tab)} aria-busy={findings.stale} className="busy-dim">
         {body}
       </div>
     </SectionCard>
+    </div>
   )
 }

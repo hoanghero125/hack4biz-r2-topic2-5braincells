@@ -8,6 +8,7 @@ import { interpolate, useT } from '../../i18n'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
+import { useSwap } from '../../motion'
 import { formatBps, formatDecimal } from '../shared/formatRate'
 
 type Group = NonNullable<MeasureGroupBy>
@@ -104,7 +105,9 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
   const m = t.channels.measures
   const [group, setGroup] = useState<Group>('CHANNEL')
   const load = useCallback(() => client.getMeasures(merchantId, group), [client, merchantId, group])
-  const { state, retry } = useLoad(load, `measures:${merchantId}:${group}`)
+  // Channels or providers: the table on show stays until the other one is there, then cross-fades to it.
+  const run = useSwap()
+  const { state, retry, stale } = useLoad(load, `measures:${merchantId}:${group}`, { keepPrevious: true })
 
   const sticky = 'sticky left-0 z-[1] bg-sheet group-hover:bg-tint'
   let body
@@ -161,9 +164,11 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <GroupToggle value={group} onChange={setGroup} />
+        <GroupToggle value={group} onChange={(next) => run(() => setGroup(next))} />
       </div>
-      {body}
+      <div aria-busy={stale} className="busy-dim">
+        {body}
+      </div>
     </div>
   )
 }

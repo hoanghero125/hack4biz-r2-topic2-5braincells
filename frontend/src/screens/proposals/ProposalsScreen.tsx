@@ -13,6 +13,7 @@ import { useBelowWide, useNarrow } from '../../focus'
 import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { useNavCounts } from '../../layout/NavCounts'
+import { Swap, SwapProvider, useSwapScope } from '../../motion'
 import { useSession } from '../../session'
 import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
@@ -78,10 +79,11 @@ export function ProposalsScreen() {
   const tabPanel = useRef<HTMLDivElement>(null)
   function openPanel(proposal: Proposal, orderId: string | null, labels: Label[]) {
     returnTo.current = proposal.proposalId
-    setSelected({ proposal, orderId, labels })
+    // Beside the list the panel takes width from it, so the change cross-fades; over the screen it is a sheet of its own.
+    besideRun(() => setSelected({ proposal, orderId, labels }))
   }
   function closePanel() {
-    setSelected(null)
+    besideRun(() => setSelected(null))
   }
 
   const everyone = params.get('view') === 'all'
@@ -89,7 +91,10 @@ export function ProposalsScreen() {
   const state: ProposalState | null = everyone ? (Object.keys(t.caseFile.proposalStates).find((s) => s === asked) as ProposalState | undefined) ?? null : null
 
   const load = useCallback(() => loadProposals(client, merchantId, everyone, state), [client, merchantId, everyone, state])
-  const { state: loaded, retry } = useLoad(load, proposalsKey(merchantId, everyone, state))
+  // The list and its panel are one block: a view or a state filter keeps the rows on show until the next ones are there, then cross-fades.
+  const [areaRef, swapArea] = useSwapScope()
+  const besideRun = (update: () => void) => (belowWide ? update() : swapArea(update))
+  const { state: loaded, retry, stale } = useLoad(load, proposalsKey(merchantId, everyone, state), { keepPrevious: true, swap: swapArea })
 
   // After the panel closed and the list is on screen: the row's button, or the tab panel when the row is gone
   // (a decided proposal leaves the "waiting for me" list).
@@ -108,10 +113,10 @@ export function ProposalsScreen() {
   ]
 
   function choose(id: string) {
-    setParams(id === 'all' ? { view: 'all' } : {})
+    swapArea(() => setParams(id === 'all' ? { view: 'all' } : {}), 'rise')
   }
   function chooseState(value: string) {
-    setParams(value === '' ? { view: 'all' } : { view: 'all', state: value })
+    swapArea(() => setParams(value === '' ? { view: 'all' } : { view: 'all', state: value }))
   }
   function decided(next: Proposal) {
     setSelected((s) => (s ? { ...s, proposal: next } : s))
@@ -239,7 +244,8 @@ export function ProposalsScreen() {
   }
 
   return (
-    <div className={`flex min-h-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`}>
+    <div ref={areaRef} className={`flex min-h-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`}>
+      <SwapProvider run={swapArea}>
       <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -256,7 +262,7 @@ export function ProposalsScreen() {
             </Select>
           )}
         </div>
-        <div ref={tabPanel} tabIndex={-1} className="focus-target" role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, everyone ? 'all' : 'mine')}>
+        <div ref={tabPanel} tabIndex={-1} aria-busy={stale} className="focus-target busy-dim" role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, everyone ? 'all' : 'mine')}>
           {body}
         </div>
       </section>
@@ -267,14 +273,17 @@ export function ProposalsScreen() {
           onClose={closePanel}
           from="wide"
         >
-          <ProposalDecision
-            key={selected.proposal.proposalId}
-            proposal={selected.proposal}
-            labels={selected.labels}
-            merchantId={merchantId}
-            onChanged={decided}
-            draftTo={selected.orderId ? `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}?tab=proposal` : '?'}
-          />
+          {/* A decision changes the panel in place; the panel may be a sheet over the screen, so it is a block of its own. */}
+          <Swap>
+            <ProposalDecision
+              key={selected.proposal.proposalId}
+              proposal={selected.proposal}
+              labels={selected.labels}
+              merchantId={merchantId}
+              onChanged={decided}
+              draftTo={selected.orderId ? `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(selected.orderId)}?tab=proposal` : '?'}
+            />
+          </Swap>
           {selected.orderId && (
             <p className="mb-0 mt-3 text-[0.8125rem]">
               <Link
@@ -290,6 +299,7 @@ export function ProposalsScreen() {
           )}
         </Panel>
       )}
+      </SwapProvider>
     </div>
   )
 }
