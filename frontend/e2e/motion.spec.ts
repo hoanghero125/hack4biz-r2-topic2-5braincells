@@ -113,7 +113,7 @@ test('a <details> block eases open', async ({ page }) => {
   await go(page, `/merchants/${FIXTURE_IDS.merchant1}/channels?tab=advice`)
   const summary = page.locator('main details summary').first()
   await expect(summary).toBeVisible()
-  const sampling = heightsOf(page, 'main details', '::details-content')
+  const sampling = heightsOf(page, 'main details', '::details-content', 900)
   await summary.click()
   const heights = await sampling
   expect(between(heights), `heights seen: ${heights.join(' ')}`).toBeGreaterThan(1)
