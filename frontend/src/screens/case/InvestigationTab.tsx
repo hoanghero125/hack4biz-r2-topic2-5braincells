@@ -4,6 +4,7 @@ import type { Agreement, Investigation, RuleOutcome } from '../../api/types'
 import { Badge, type Tone } from '../../components/Badge'
 import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
+import { Reveal } from '../../motion'
 import type { CaseData } from './caseData'
 import { Hypotheses } from './Hypotheses'
 import { RefText } from './RefText'
@@ -56,7 +57,8 @@ function Checks({ inv }: { inv: Investigation }) {
           </button>
         )}
       </div>
-      <ul id={listId} hidden={!open} aria-label={c.checksTitle} className="m-0 mt-1 list-none p-0">
+      <Reveal id={listId} open={open}>
+      <ul aria-label={c.checksTitle} className="m-0 mt-1 list-none p-0">
           {checks.map((check) => (
             <li key={check.rule} className="flex items-start justify-between gap-3 border-t border-rule py-1.5 text-[0.8125rem]">
               <span className="min-w-0">
@@ -67,6 +69,7 @@ function Checks({ inv }: { inv: Investigation }) {
             </li>
           ))}
       </ul>
+      </Reveal>
     </section>
   )
 }

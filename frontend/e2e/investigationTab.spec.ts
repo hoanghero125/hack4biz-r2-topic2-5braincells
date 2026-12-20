@@ -29,6 +29,8 @@ for (const width of WIDTHS) {
       await expect(toggle).toHaveAttribute('aria-expanded', 'false')
       await toggle.click()
       await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      // The block eases open; what is cut is measured once it is open.
+      await page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
       expect(await spill(panel)).toEqual([])
     })
   }

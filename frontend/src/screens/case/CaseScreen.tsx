@@ -8,6 +8,7 @@ import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { formatDate, formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { InHeader } from '../../layout/HeaderSlots'
+import { SwapProvider, useSwapScope } from '../../motion'
 import { useSession } from '../../session'
 import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
@@ -40,7 +41,8 @@ function CaseTitle({ orderId }: { orderId: string }) {
       <h1
         ref={heading}
         tabIndex={-1}
-        className="focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8"
+        // It sits in the page header, outside the block the case cross-fades in, so it comes in on its own.
+        className="title-in focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8"
       >
         {interpolate(t.caseFile.title, { orderId })}
       </h1>
@@ -137,6 +139,10 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   const data: CaseData = { ...initial, finding, proposal }
   const { order } = data
   const c = t.caseFile
+  // The card of tabs is one block: a tab change cross-fades its panel and eases the card to the panel's height.
+  const [tabsRef, swapTabs] = useSwapScope()
+  // So is the card on the right: an answer or a decision changes it in place (its state, who approved, the buttons).
+  const [railRef, swapRail] = useSwapScope()
 
   const requested = params.get('tab')
   const tab: TabId = TABS.find((id) => id === requested) ?? 'summary'
@@ -151,13 +157,16 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   const time = formatDateTime(order.orderTime)
 
   async function recorded(result: DeterminationResult) {
-    setRailError(null)
-    setFinding((f) => (f ? { ...f, state: result.findingState, proposalId: result.proposal?.proposalId ?? f.proposalId } : f))
+    swapRail(() => {
+      setRailError(null)
+      setFinding((f) => (f ? { ...f, state: result.findingState, proposalId: result.proposal?.proposalId ?? f.proposalId } : f))
+    })
     if (!result.proposal) return
     try {
-      setProposal(await client.getProposal(merchantId, result.proposal.proposalId))
+      const next = await client.getProposal(merchantId, result.proposal.proposalId)
+      swapRail(() => setProposal(next))
     } catch (e) {
-      setRailError(e instanceof ApiError ? e.code : 'INTERNAL')
+      swapRail(() => setRailError(e instanceof ApiError ? e.code : 'INTERNAL'))
     }
   }
 
@@ -182,30 +191,34 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
         </span>
       </div>
       <div className="grid items-start gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[80rem]:order-1">
+        <div ref={tabsRef} className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[80rem]:order-1">
           <Tabs
             label={c.tabsLabel}
             prefix={PREFIX}
             value={tab}
-            onChange={(id) => setParams({ tab: id })}
+            onChange={(id) => swapTabs(() => setParams({ tab: id }), 'rise')}
             items={TABS.map((id) => ({ id, label: c.tabs[id] }))}
           />
           <div role="tabpanel" id={panelId(PREFIX)} aria-labelledby={tabId(PREFIX, tab)} className="py-4">
-            {tab === 'summary' && <SummaryTab data={data} />}
-            {tab === 'evidence' && <EvidenceTab data={data} />}
-            {tab === 'investigation' && <InvestigationTab data={data} />}
-            {tab === 'proposal' && <ProposalTab data={data} />}
-            {tab === 'history' && <HistoryTab data={data} />}
+            <SwapProvider run={swapTabs}>
+              {tab === 'summary' && <SummaryTab data={data} />}
+              {tab === 'evidence' && <EvidenceTab data={data} />}
+              {tab === 'investigation' && <InvestigationTab data={data} />}
+              {tab === 'proposal' && <ProposalTab data={data} />}
+              {tab === 'history' && <HistoryTab data={data} />}
+            </SwapProvider>
           </div>
         </div>
-        <div className="order-1 min-w-0 @min-[80rem]:order-2">
-          <Rail
-            data={data}
-            merchantId={merchantId}
-            onProposal={(next) => setProposal(next)}
-            onRecorded={(result) => void recorded(result)}
-            error={railError}
-          />
+        <div ref={railRef} className="order-1 min-w-0 @min-[80rem]:order-2">
+          <SwapProvider run={swapRail}>
+            <Rail
+              data={data}
+              merchantId={merchantId}
+              onProposal={(next) => setProposal(next)}
+              onRecorded={(result) => void recorded(result)}
+              error={railError}
+            />
+          </SwapProvider>
         </div>
       </div>
     </div>

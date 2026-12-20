@@ -59,8 +59,11 @@ export async function switchLanguage(page: Page, to: Lang) {
   await account.or(opener).or(signInSwitch).first().waitFor({ state: 'attached' })
   if ((await signInSwitch.count()) > 0) {
     await signInSwitch.click()
+    await settled(page)
     return
   }
+  // The menu may still be sliding shut after a link in it was followed: let it settle before reading whether it is open.
+  await settled(page)
   const menuWasShut = !(await account.isVisible()) && (await opener.isVisible())
   if (menuWasShut) await opener.click()
   await pressAccountItem(page, dict[from].settings.open)
@@ -69,6 +72,13 @@ export async function switchLanguage(page: Page, to: Lang) {
   await dialog.getByRole('button', { name: dict[to].settings.close }).click()
   await expect(dialog).toHaveCount(0)
   if (menuWasShut) await page.getByRole('button', { name: dict[to].shell.closeMenu }).first().click()
+  await settled(page)
+}
+
+/** Waits until the side menu has stopped sliding and the words of a new language have faded up, so what follows measures still things. */
+export async function settled(page: Page) {
+  await page.evaluate(() => Promise.all(document.querySelector('nav')?.parentElement?.getAnimations().map((a) => a.finished) ?? []))
+  await expect(page.locator('html.lang-switching')).toHaveCount(0)
 }
 
 export function panelLocator(page: Page, lang: Lang): Locator {

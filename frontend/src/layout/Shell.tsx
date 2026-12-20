@@ -14,6 +14,7 @@ import { SideNav } from './SideNav'
 import { SkipLink } from './SkipLink'
 import { useDataCache, useRefreshFailed } from '../dataCache'
 import { useTransitionedOutlet } from './useTransitionedOutlet'
+import { Swap } from '../motion'
 
 /** The title of the screen an address opens: the overview, the orders list, or the note that a screen is not ready. */
 function titleOf(t: Dictionary, pathname: string): string | null {
@@ -135,15 +136,18 @@ export function Shell() {
             </p>
           )}
           <HeaderSlotsProvider value={slots}>
-            <ErrorBoundary key={`${pathname}#${attempt}`}>
-              {user ? (
-                outlet
-              ) : (
-                <p role="status" className="text-muted">
-                  {t.shell.loadingSession}
-                </p>
-              )}
-            </ErrorBoundary>
+            {/* What arrives for the screen (rows in place of placeholders, an error, an empty state) cross-fades in this block, unless a block inside has its own. */}
+            <Swap className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <ErrorBoundary key={`${pathname}#${attempt}`}>
+                {user ? (
+                  outlet
+                ) : (
+                  <p role="status" className="text-muted">
+                    {t.shell.loadingSession}
+                  </p>
+                )}
+              </ErrorBoundary>
+            </Swap>
           </HeaderSlotsProvider>
         </main>
       </div>

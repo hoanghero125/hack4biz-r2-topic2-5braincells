@@ -71,6 +71,9 @@ test('with reduced motion no view transition starts; without it each page change
       if (original) document.startViewTransition = ((cb: never) => { w.__vt += 1; return original(cb) }) as typeof document.startViewTransition
     })
     await signInMerchant(page)
+    // Signing in cross-fades the whole window in a transition of its own; only the page changes below are counted.
+    await page.waitForTimeout(300)
+    await page.evaluate(() => Object.assign(window, { __vt: 0 }))
     await page.getByRole('navigation').getByRole('link', { name: /^Đơn hàng/ }).click()
     await expect(page.getByRole('heading', { level: 1, name: dict.vi.orders.title })).toBeVisible()
     await page.getByRole('navigation').getByRole('link', { name: /^Tổng quan/ }).click()

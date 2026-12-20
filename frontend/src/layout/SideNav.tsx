@@ -110,7 +110,13 @@ export function SideNav({
 
   return (
     <>
-      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-scrim @min-[calc(72rem_-_272px)]:hidden" />}
+      {/* The backdrop and the drawer come and go together: the drawer slides, the backdrop fades, both in 200 ms. */}
+      <div
+        aria-hidden="true"
+        data-scrim
+        onClick={onClose}
+        className={`fixed inset-0 z-30 bg-scrim transition-[opacity,visibility] duration-200 @min-[calc(72rem_-_272px)]:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
+      />
       {/* The side bar is fixed from calc(72rem - 272px): 1024 px at the default 18 px text, 1312 px at Extra large, so large text keeps room for the content. */}
       <div
         ref={drawer}
@@ -122,8 +128,9 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-transform duration-200 @min-[calc(72rem_-_272px)]:static @min-[calc(72rem_-_272px)]:visible @min-[calc(72rem_-_272px)]:translate-x-0 ${
-          open ? 'visible translate-x-0' : 'invisible -translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet duration-200 ease-out @min-[calc(72rem_-_272px)]:static @min-[calc(72rem_-_272px)]:visible @min-[calc(72rem_-_272px)]:translate-x-0 ${
+          // It is visible from the first frame of opening, so the focus can move into it; on closing it stays drawn until it has slid out.
+          open ? 'visible translate-x-0 transition-[translate]' : 'invisible -translate-x-full transition-[translate,visibility]'
         }`}
       >
         <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-2 pb-4 pt-5">
