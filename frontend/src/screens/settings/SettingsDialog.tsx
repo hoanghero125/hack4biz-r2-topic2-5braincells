@@ -33,11 +33,11 @@ function Sections() {
   const [message, setMessage] = useState('')
 
   return (
-    <div data-settings-body className="@container h-full min-h-0 min-w-0 overflow-y-auto px-6 pb-5 [scrollbar-gutter:stable] max-sm:px-4">
+    <div data-settings-body className="@container min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 max-sm:px-4">
       <p role="status" aria-live="polite" data-settings-live className="sr-only">
         {message}
       </p>
-      <div className="mx-auto max-w-2xl">
+      <div>
         <div className="divide-y divide-rule">
           <RadioGroup
             variant="cards"
@@ -80,7 +80,7 @@ function Sections() {
               setMessage(interpolate(dictionaries[value].settings.announce.language, { value: dictionaries[value].common.language[value] }))
             }}
           />
-          <div className="flex flex-col items-start gap-3 py-4 @xl:flex-row @xl:items-center @xl:justify-between @xl:gap-8">
+          <div className="flex flex-col items-start gap-3 py-3.5 @xl:flex-row @xl:items-center @xl:justify-between @xl:gap-8">
             <div className="min-w-0">
               <p className="m-0 text-sm font-semibold leading-5">{s.reset.label}</p>
               <p id="settings-reset-help" className="m-0 mt-0.5 text-[0.8125rem] leading-[1.125rem] text-muted">
@@ -98,7 +98,7 @@ function Sections() {
             </Button>
           </div>
         </div>
-        <p className="m-0 mt-2 text-[0.8125rem] text-muted">{s.savedHere}</p>
+        <p className="m-0 mt-1 text-[0.8125rem] text-muted">{s.savedHere}</p>
       </div>
     </div>
   )

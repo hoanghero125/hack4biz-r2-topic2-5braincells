@@ -34,7 +34,7 @@ export function RadioGroup<V extends string>({
   const labelId = `${name}-label`
   const helpId = `${name}-help`
   return (
-    <div className={`flex flex-col gap-3 py-4 @xl:grid @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @xl:items-start @xl:gap-8`}>
+    <div className={`flex flex-col gap-3 py-3.5 @xl:grid @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @xl:items-start @xl:gap-8`}>
       <div>
         <p id={labelId} className="m-0 text-sm font-semibold leading-5">
           {label}
