@@ -61,6 +61,8 @@ export async function switchLanguage(page: Page, to: Lang) {
     await signInSwitch.click()
     return
   }
+  // The menu may still be sliding shut after a link in it was followed: let it settle before reading whether it is open.
+  await page.evaluate(() => Promise.all(document.querySelector('nav')?.parentElement?.getAnimations().map((a) => a.finished) ?? []))
   const menuWasShut = !(await account.isVisible()) && (await opener.isVisible())
   if (menuWasShut) await opener.click()
   await pressAccountItem(page, dict[from].settings.open)
