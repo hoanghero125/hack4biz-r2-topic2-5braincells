@@ -20,7 +20,7 @@ from pypdf import PdfWriter
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 PNG_DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "out" / "slides"
-MAX_SLIDES = 10
+MAX_SLIDES = 12
 TITLE = "REVIA, Project Overview"
 AUTHOR = "Team 5 braincells"
 BUILD = "REVIA deck build"

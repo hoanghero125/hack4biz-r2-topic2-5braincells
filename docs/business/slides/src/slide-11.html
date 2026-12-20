@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: value</title>
+<link rel="stylesheet" href="deck.css">
+<script src="charts.js"></script>
+<style>
+  .board { display: grid; grid-template-columns: 900px 1fr; grid-template-rows: 1fr 1fr auto; gap: 20px; }
+  .tall { grid-row: 1 / 3; }
+  .banner { grid-column: 1 / 3; }
+  .legend-row { font-size: 21px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>Value</h1>
+    <p class="claim">Most of the value goes to merchants as time, about 185 hours a year each, so the bank offers REVIA free and earns as collections move.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel tall">
+      <h2><span class="n">01</span>Who gains, 3 years</h2>
+      <div class="legend-row" id="lg"></div>
+      <svg id="groups" class="chart"></svg>
+      <p>Value to merchants is hours saved plus revenue recovered, an assumed 0.15% of revenue or VND 1.8m a merchant a year in the base case, less the whole QR fee they pay.</p>
+      <p class="src push">VND bn; under each, value ÷ bank income. Financial model, Summary and Assumptions S5; Proposal §12</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>Time back</h2>
+      <div class="stat"><div class="hero">185<small>hours</small></div><p>a year per merchant in the base case (132 low, 211 high); the hours of 1,680 full-time staff in year 3.</p></div>
+      <p>Each hour is valued at VND 25,500, the Region I minimum wage, so this is a floor.</p>
+      <p class="src push">Proposal §12; financial model, Summary; BRD §7.4</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">03</span>Not in these figures</h2>
+      <ul class="facts">
+        <li>Customers get their money first, never netted against what the merchant is owed</li>
+        <li>For VPBank: lower merchant churn and a lower cost to serve</li>
+        <li>With consent, verified revenue for a financing conversation</li>
+      </ul>
+      <p class="src push">BRD §7.3: only the merchants' time and recovered revenue are sized, by assumption; Proposal §12</p>
+    </article>
+
+    <div class="banner"><div>In every scenario merchants gain between 5.3 and 14.5 times what the bank earns.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">11 / 12</span></footer>
+</section>
+<script>
+  legend('#lg', [{ name: 'Value to merchants', tone: 'value' }, { name: 'Bank income', tone: 'main' }]);
+  drawGroups('#groups', {
+    width: 848, height: 380, max: 800, barW: 84,
+    series: [{ key: 'val', name: 'Value to merchants', tone: 'value' }, { key: 'inc', name: 'Bank income', tone: 'main' }],
+    groups: [
+      { name: 'Low', under: '14.5×', values: { val: [26, '26'], inc: [1.8, '1.8'] } },
+      { name: 'Base', under: '7.15×', underTone: 'strong', values: { val: [174, '174'], inc: [24.3, '24.3'] } },
+      { name: 'High', under: '5.3×', values: { val: [782, '782'], inc: [148.5, '148.5'] } },
+    ],
+  });
+</script>
+</body>
+</html>
