@@ -140,10 +140,10 @@
     {
       "file": "demo-ai-investigation.png",
       "slide": 8,
-      "use": "The AI investigation tab in rules-only mode: the stand-in stored when no model is asked",
+      "use": "The AI analysis tab in rules-only mode: the stand-in stored when no model is asked",
       "user": "Accountant MCH-C",
       "path": "/merchants/MCH-C/orders/ORD-0043",
-      "tab": "AI investigation",
+      "tab": "AI analysis",
       "clip": {
         "x": 341,
         "y": 206,
