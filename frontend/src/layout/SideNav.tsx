@@ -127,8 +127,9 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-[translate,visibility] duration-200 ease-out @min-[64rem]:static @min-[64rem]:visible @min-[64rem]:translate-x-0 ${
-          open ? 'visible translate-x-0' : 'invisible -translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet duration-200 ease-out @min-[64rem]:static @min-[64rem]:visible @min-[64rem]:translate-x-0 ${
+          // It is visible from the first frame of opening, so the focus can move into it; on closing it stays drawn until it has slid out.
+          open ? 'visible translate-x-0 transition-[translate]' : 'invisible -translate-x-full transition-[translate,visibility]'
         }`}
       >
         <nav aria-label={t.shell.navigationLabel} className="flex h-full flex-col px-2 pb-4 pt-5">
