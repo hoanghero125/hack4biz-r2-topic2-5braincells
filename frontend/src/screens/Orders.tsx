@@ -13,6 +13,7 @@ import { TableScroll, Td, Th } from '../components/Table'
 import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { SwapProvider, swapWindow, useSwapScope } from '../motion'
 import { useSession } from '../session'
 import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
@@ -53,7 +54,7 @@ const SORT_COLUMNS = [
 const FILTER_DELAY_MS = 300
 
 type Loaded =
-  | { key: string; rows: OrderSummary[]; pagination: Pagination }
+  | { key: string; query: Query; rows: OrderSummary[]; pagination: Pagination }
   | { key: string; code: ErrorCode; status: number }
 
 /** Routes keep one list per merchant: the key resets filters, paging and the open order. */
@@ -77,6 +78,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const [picked, setPicked] = useState<{ orderId: string; list: string } | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const tableArea = useRef<HTMLDivElement>(null)
+  // The rows, their states and the panel beside them are one block: what arrives cross-fades into it (see src/motion.tsx).
+  const [resultsRef, swapResults] = useSwapScope()
 
   // The channels and providers this business has, offered as suggestions under the two text filters. Typing stays
   // free (a code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
@@ -129,16 +132,16 @@ function OrdersView({ merchantId }: { merchantId: string }) {
         sortBy: query.sortBy,
         sortOrder: query.sortOrder,
       })
-      .then((r) => !cancelled && setLoaded({ key, rows: r.data, pagination: r.pagination }))
-      .catch((e: unknown) => !cancelled && setLoaded(
+      .then((r) => !cancelled && swapResults(() => setLoaded({ key, query, rows: r.data, pagination: r.pagination })))
+      .catch((e: unknown) => !cancelled && swapResults(() => setLoaded(
           e instanceof ApiError
             ? { key, code: e.code, status: e.status }
             : { key, code: 'INTERNAL', status: 0 },
-        ))
+        )))
     return () => {
       cancelled = true
     }
-  }, [client, merchantId, query, key])
+  }, [client, merchantId, query, key, swapResults])
 
   const o = t.orders
   const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== ''
@@ -167,9 +170,10 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   function sortTo(column: OrderSortBy, order: SortOrder) {
     setQuery((q) => ({ ...q, sortBy: column, sortOrder: order, page: 1 }))
   }
-  // What the exposure order means in words; shown only while it is the order in force.
+  // What the exposure order means in words; shown only while it is the order of the rows on show, so it changes with them.
+  const shownQuery = loaded !== null && 'query' in loaded ? loaded.query : query
   const sortNote =
-    query.sortBy !== 'exposureVnd' ? null : query.sortOrder === 'DESC' ? o.sort.exposureDescending : o.sort.exposureAscending
+    shownQuery.sortBy !== 'exposureVnd' ? null : shownQuery.sortOrder === 'DESC' ? o.sort.exposureDescending : o.sort.exposureAscending
   const sortState = (column: OrderSortBy) => (query.sortBy === column ? (query.sortOrder === 'ASC' ? 'asc' : 'desc') : null)
 
   function resetFilters() {
@@ -178,8 +182,15 @@ function OrdersView({ merchantId }: { merchantId: string }) {
     setQuery((q) => ({ ...q, channel: '', provider: '', isException: '', page: 1 }))
   }
 
+  /** Beside the list (from `xl`) the panel takes width from the table, so the change cross-fades in the block; over the screen it is a sheet. */
+  function showPanel(next: { orderId: string; list: string } | null) {
+    if (!belowXl) swapResults(() => setPicked(next))
+    else if (next === null) swapWindow(() => setPicked(null))
+    else setPicked(next)
+  }
+
   function close() {
-    setPicked(null)
+    showPanel(null)
     const el = opener.current
     // The row that opened the panel may have left the page; then focus goes to the table.
     if (el?.isConnected) el.focus()
@@ -248,6 +259,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           </Select>
         )}
 
+        <div ref={resultsRef} className="flex min-w-0 flex-col gap-3">
         {(loaded === null || (refreshing && 'code' in loaded)) && (
           <div className="rounded-card border border-rule bg-sheet p-1">
             <Loading shape="table" columns={7} rows={8} label={o.states.loading} />
@@ -280,7 +292,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                 {sortNote}
               </p>
             )}
-            <div className={`flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
+            <div className={`busy-dim flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
               {narrow ? (
                 <div ref={tableArea} tabIndex={-1} className="focus-target min-w-0 flex-1">
                   <ul aria-label={o.table.caption} className={`m-0 list-none rounded-card border border-rule bg-sheet p-0 ${refreshing ? 'opacity-60' : ''}`}>
@@ -292,7 +304,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         selected={row.orderId === selected}
                         onOpen={(el) => {
                           opener.current = el
-                          setPicked({ orderId: row.orderId, list })
+                          showPanel({ orderId: row.orderId, list })
                         }}
                       />
                     ))}
@@ -331,7 +343,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                           panelOpen={beside}
                           onOpen={(el) => {
                             opener.current = el
-                            setPicked({ orderId: row.orderId, list })
+                            showPanel({ orderId: row.orderId, list })
                           }}
                         />
                       ))}
@@ -339,7 +351,12 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                   </table>
                 </TableScroll>
               )}
-              {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
+              {selected && (
+                // What arrives in the panel cross-fades with the block beside the table (over the screen it changes at once, see src/motion.tsx).
+                <SwapProvider run={swapResults}>
+                  <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />
+                </SwapProvider>
+              )}
             </div>
 
             <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem]">
@@ -388,6 +405,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   )

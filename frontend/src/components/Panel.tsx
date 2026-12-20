@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { trapTab, useBelowLg, useBelowWide, useBelowXl } from '../focus'
 import { Button } from './Button'
 import { CloseIcon } from './Icons'
@@ -17,6 +17,9 @@ const BESIDE = {
   wide: '@min-[90rem]:static @min-[90rem]:z-auto @min-[90rem]:w-[17rem]! @min-[90rem]:max-w-none! @min-[90rem]:shrink-0 @min-[90rem]:rounded-card @min-[90rem]:border @min-[90rem]:border-rule @min-[96rem]:w-[24rem]!',
 }
 const HEADER = { lg: '@min-[64rem]:rounded-t-card', xl: '@min-[80rem]:rounded-t-card', wide: '@min-[90rem]:rounded-t-card' }
+
+// Frames on show. A frame that replaces another at once (the loading frame becoming the detail) does not come in again.
+let framesOnShow = 0
 
 /**
  * The frame of the detail panel: a side panel next to the table on wide screens, a modal dialog over the
@@ -44,6 +47,14 @@ export function PanelFrame({
   const belowWide = useBelowWide()
   const modal = from === 'wide' ? belowWide : from === 'xl' ? belowXl : belowLg
   const ref = useRef<HTMLElement>(null)
+  // Over the screen the panel slides in from its edge and its backdrop fades in (`.panel-in` in index.css).
+  const [entering] = useState(() => framesOnShow === 0)
+  useLayoutEffect(() => {
+    framesOnShow += 1
+    return () => {
+      framesOnShow -= 1
+    }
+  }, [])
 
   useEffect(() => {
     if (focusTarget === 'frame') ref.current?.focus()
@@ -52,7 +63,7 @@ export function PanelFrame({
   return (
     <>
       {modal && from !== 'lg' && (
-        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="fixed inset-0 z-50 hidden bg-scrim @min-[40rem]:block" />
+        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className={`fixed inset-0 z-50 hidden bg-scrim @min-[40rem]:block ${entering ? 'backdrop-in' : ''}`} />
       )}
       <aside
         ref={ref}
@@ -65,7 +76,7 @@ export function PanelFrame({
           if (e.key === 'Escape') onClose()
           else if (modal && ref.current) trapTab(e, ref.current)
         }}
-        className={`${MODAL[from]} ${BESIDE[from]} focus-target`}
+        className={`${MODAL[from]} ${BESIDE[from]} focus-target ${modal && entering ? 'panel-in' : ''}`}
       >
         {children}
       </aside>
