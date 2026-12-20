@@ -13,6 +13,8 @@ import { useLoad } from '../shared/useLoad'
 import { formatBps, formatDecimal } from '../shared/formatRate'
 
 type Group = NonNullable<MeasureGroupBy>
+/** On a phone the figure columns pad a little less, so the name and both money columns are seen together. */
+const PHONE_PADDING = '[&_td:not(:first-child)]:px-1 [&_th:not(:first-child)]:px-1 [&_th:first-child]:pl-3!'
 const GROUPS: Group[] = ['CHANNEL', 'PROVIDER']
 
 /** The grouping toggle: two buttons, the pressed one is the current view. */
@@ -58,7 +60,7 @@ function Row({ row, first, sticky, narrow }: { row: MeasureRow; first: ReactNode
   const bps = (value: number | null) => (value === null ? dash : formatBps(value, lang))
   return (
     <tr className="group hover:bg-tint">
-      <Td tight={narrow} className={sticky}>{first}</Td>
+      <Td tight={narrow} className={`${sticky} ${narrow ? 'first:pl-3!' : ''}`}>{first}</Td>
       <Td num>
         <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} wrap={narrow} />
       </Td>
@@ -120,7 +122,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className={`${tableClass} [&_td:not(:first-child)]:px-1.5 [&_th:not(:first-child)]:px-1.5 [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4rem] [&_th]:leading-4`}>
+        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1.5 [&_th:not(:first-child)]:px-1.5'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4rem] [&_th]:leading-4`}>
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>
