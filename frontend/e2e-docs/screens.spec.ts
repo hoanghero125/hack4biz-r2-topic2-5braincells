@@ -70,6 +70,13 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.waitForLoadState('networkidle')
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)
+  // Every finite animation has ended, or at most two seconds have passed (a paused animation never ends).
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))),
+      new Promise((done) => setTimeout(done, 2000)),
+    ]),
+  )
   await page.screenshot({ path: resolve(IMAGES, `${name}.png`) })
 }
 
@@ -103,6 +110,8 @@ async function signIn(page: Page, displayName: string): Promise<void> {
   await english(page)
   // A row shows the role, so the account is found by searching for its name.
   await page.getByRole('searchbox').fill(displayName)
+  // The list fades to the one matching account; click it once the others have gone.
+  await expect(page.getByRole('button', { name: /^Sign in: / })).toHaveCount(1)
   await page.getByRole('button', { name: /^Sign in: / }).click()
   await expect(accountButton(page)).toBeVisible()
 }
@@ -157,6 +166,12 @@ async function approveFromProposals(page: Page, orderId: string): Promise<void> 
   await page.getByRole('button', { name: 'Approve', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: /^Confirm approval/ }).click()
   await expect(main(page).getByRole('row').filter({ hasText: orderId })).toHaveCount(0)
+  // Below 1620 px the proposal opens as a sheet over the list; close it so the side bar can be used again.
+  const backdrop = page.locator('[data-panel-backdrop]')
+  if (await backdrop.isVisible()) {
+    await backdrop.click({ position: { x: 10, y: 400 } })
+    await expect(backdrop).toBeHidden()
+  }
 }
 
 test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {

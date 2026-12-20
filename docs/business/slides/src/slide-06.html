@@ -2,71 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>REVIA: the four situations</title>
+<title>REVIA: the product</title>
 <link rel="stylesheet" href="deck.css">
 <style>
-  .board { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr auto auto; gap: 20px; }
-  .edge, .banner { grid-column: 1 / 5; }
-  .ids { font-weight: 600; color: var(--ink-3); font-size: 21px; margin-top: -6px; }
-  .card { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-  .card img { display: block; width: 340px; height: auto; border-radius: 10px; border: 1.5px solid rgba(92, 214, 152, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
-  .panel { gap: 10px; }
-  .edge { flex-direction: row; align-items: center; gap: 28px; }
-  .edge h2 { flex: none; }
-  .edge p { flex: 1; }
-  .edge .src { flex: none; width: 780px; }
+  .board { display: grid; grid-template-columns: 1fr 1353px; gap: 20px; }
+  .journey { display: flex; flex-direction: column; gap: 16px; }
+  .journey li { list-style: none; }
+  .journey ol { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .journey b { display: block; font-size: 22px; color: var(--ink); }
+  .journey .k { color: var(--green-bright); font-weight: 850; margin-right: 8px; }
+  .journey p { margin: 2px 0 0; }
+  .showcase { display: flex; flex-direction: column; gap: 8px; margin: 0; align-self: start; }
+  .showcase img { width: 1350px; height: auto; }
 </style>
 </head>
 <body>
 <section class="slide">
   <header class="head">
-    <h1>Four situations</h1>
-    <p class="claim">One order for each kind of finding: overdue money, customer money, money not yet due and a book error, plus a case where the evidence conflicts.</p>
+    <h1>The product</h1>
+    <p class="claim">The built product on the invented demo data set: what is owed, the work in order, and one action for each row.</p>
   </header>
 
   <main class="board">
-    <article class="panel">
-      <h2><span class="n">01</span>Money at risk</h2>
-      <p class="ids">ORD-00047, merchant MCH-018</p>
-      <p>Cash on delivery; JNT holds VND 436,000, 79 days past its date. Claim VND 418,460, after the VND 17,540 carrier fee.</p>
-      <div class="chips"><span class="chip amber"><span>Overdue: claim, one approver</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-claim.png" alt="Demo proposal card: claim from the carrier JNT, 383.000 ₫, one approver required, awaiting approval"><figcaption class="src">Demo data: what this card looks like</figcaption></figure>
+    <article class="panel journey">
+      <h2><span class="n">01</span>A working day</h2>
+      <ol>
+        <li><b><span class="k">1</span>See what is owed</b><p>The overview leads with the shortfall past its contractual date, then what is due, received and to be refunded.</p></li>
+        <li><b><span class="k">2</span>Work in order</b><p>One row per order with its kind, cause and amount; an icon starts the action, its name shown on hover.</p></li>
+        <li><b><span class="k">3</span>Open the case</b><p>The conclusion, the amounts under the contract, the timeline, the evidence and the AI's investigation.</p></li>
+        <li><b><span class="k">4</span>Approve, then export</b><p>A named person approves; two above VND 1,000,000 or for any change to the books. REVIA sends nothing: you export the case file.</p></li>
+      </ol>
+      <p class="src push">BRD §3.2; Proposal §6, §7</p>
     </article>
 
-    <article class="panel">
-      <h2><span class="n">02</span>Customer money</h2>
-      <p class="ids">ORD-00373, merchant MCH-011</p>
-      <p>Two VNPAY captures of VND 931,000, three minutes apart, both paid out. Refund VND 931,000 first.</p>
-      <div class="chips"><span class="chip"><span>Excess: refund, two approvers</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-refund.png" alt="Demo proposal card: refund the customer 300.000 ₫, two named approvers required"><figcaption class="src">Demo data: what this card looks like</figcaption></figure>
-    </article>
-
-    <article class="panel">
-      <h2><span class="n">03</span>Not yet due</h2>
-      <p class="ids">ORD-02186, merchant MCH-018</p>
-      <p>Cash on delivery; GHTK holds VND 134,000, inside its window at the cut-off. Look again on 4 December.</p>
-      <div class="chips"><span class="chip"><span>Not yet due: nothing to do</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-wait.png" alt="Demo proposal card: nothing to do; the money is within its window until 03/12/2026, look again on 04/12/2026"><figcaption class="src">Demo data: what this card looks like</figcaption></figure>
-    </article>
-
-    <article class="panel">
-      <h2><span class="n">04</span>Books, not money</h2>
-      <p class="ids">ORD-02095, MCH-030, household</p>
-      <p>MoMo charged the 150 bps contract fee; the books kept the old 110 bps. Correct them by VND 6,712.</p>
-      <div class="chips"><span class="chip ghost"><span>Books: correct, no claim</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-books.png" alt="Demo proposal card: correct the books, 1.600 ₫, two named approvers required"><figcaption class="src">Demo data: what this card looks like</figcaption></figure>
-    </article>
-
-    <article class="panel edge">
-      <h2><span class="n">05</span>Edge case</h2>
-      <p><strong>ORD-01482 and ORD-01483, MCH-031:</strong> one MoMo payment of VND 1,918,000, claimed by both orders. A person decides first.</p>
-      <p class="src">Case orders and figures: BRD §3.3; README, Testing. 1 to 3 are the case's, 4 the team's choice. Cards: the product on the invented demo data set.</p>
-    </article>
-
-    <div class="banner"><div>REVIA shows money not yet due as waiting, never as overdue, and stops a wrong claim against a provider.</div></div>
+    <figure class="showcase">
+      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Reconciliation overview, demo merchant A</span></div><img src="../images/demo-product-overview.png" alt="The REVIA reconciliation overview for demo shop A: the side bar with Overview, Orders, Not yet due, To do, Proposals and Channel analysis; a Shortfall card of 283.020 ₫ past the contractual payment date, made up of 75.000 ₫ under the contract, 178.020 ₫ provisional and 30.000 ₫ allocated; cards for 4.381.038 ₫ due under contract, 4.722.474 ₫ received and 842.520 ₫ of overpayments to refund; and the To do list with ORD-0017, an overpayment where the customer was charged twice, and its action button"></div>
+      <figcaption class="src">The product at its default text size, on the invented demo data set. Amounts read 283.020 ₫ for VND 283,020</figcaption>
+    </figure>
   </main>
 
-  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">06 / 10</span></footer>
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">06 / 12</span></footer>
 </section>
 </body>
 </html>

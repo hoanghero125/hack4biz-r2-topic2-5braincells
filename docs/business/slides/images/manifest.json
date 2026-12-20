@@ -8,13 +8,13 @@
       "user": "Accountant MCH-C",
       "path": "/merchants/MCH-C/orders/ORD-0043",
       "clip": {
-        "x": 282,
-        "y": 122,
-        "width": 606,
-        "height": 144
+        "x": 319,
+        "y": 134,
+        "width": 693,
+        "height": 164
       },
       "viewport": [
-        1280,
+        1440,
         900
       ]
     },
@@ -25,111 +25,139 @@
       "user": "Owner MCH-B",
       "path": "/merchants/MCH-B/orders/ORD-0028",
       "clip": {
-        "x": 282,
-        "y": 122,
-        "width": 606,
-        "height": 144
+        "x": 319,
+        "y": 134,
+        "width": 693,
+        "height": 164
       },
       "viewport": [
-        1280,
+        1440,
         900
       ]
     },
     {
-      "file": "demo-overview-owed.png",
+      "file": "demo-case-timeline.png",
       "slide": 5,
-      "use": "The Shortfall card, with its labelled parts",
-      "user": "Owner MCH-A",
-      "path": "/merchants/MCH-A/overview",
+      "use": "How the rules date an order: the timeline of a case file, grace days included",
+      "user": "Accountant MCH-C",
+      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "viewport": [
+        1440,
+        1100
+      ],
       "clip": {
-        "x": 280,
-        "y": 84,
-        "width": 339,
-        "height": 229
+        "x": 330,
+        "y": 780,
+        "width": 673,
+        "height": 298
       }
     },
     {
-      "file": "demo-overview-todo.png",
-      "slide": 5,
-      "use": "The first rows of the To do list, customer money first",
+      "file": "demo-product-overview.png",
+      "slide": 6,
+      "use": "The product as a window: the reconciliation overview of a merchant, with the work list and its row actions",
       "user": "Owner MCH-A",
       "path": "/merchants/MCH-A/overview",
+      "viewport": [
+        1350,
+        900
+      ],
       "clip": {
-        "x": 302,
-        "y": 422,
-        "width": 716,
-        "height": 200
+        "x": 0,
+        "y": 14,
+        "width": 1350,
+        "height": 710
       }
     },
     {
       "file": "demo-proposal-claim.png",
-      "slide": 6,
+      "slide": 7,
       "use": "What the proposal card looks like: a claim from the carrier, one approver",
       "user": "Accountant MCH-C",
       "path": "/merchants/MCH-C/orders/ORD-0043",
       "clip": {
-        "x": 1076,
-        "y": 166,
-        "width": 336,
-        "height": 236
-      }
+        "x": 1031,
+        "y": 184,
+        "width": 378,
+        "height": 268
+      },
+      "viewport": [
+        1440,
+        900
+      ]
     },
     {
       "file": "demo-proposal-refund.png",
-      "slide": 6,
+      "slide": 7,
       "use": "What the proposal card looks like: a refund to the customer, two approvers",
       "user": "Owner MCH-A",
       "path": "/merchants/MCH-A/orders/ORD-0008",
       "clip": {
-        "x": 1076,
-        "y": 166,
-        "width": 336,
-        "height": 236
-      }
+        "x": 1031,
+        "y": 184,
+        "width": 378,
+        "height": 268
+      },
+      "viewport": [
+        1440,
+        900
+      ]
     },
     {
       "file": "demo-proposal-wait.png",
-      "slide": 6,
+      "slide": 7,
       "use": "What the proposal card looks like: nothing to do, look again after the window",
       "user": "Owner MCH-B",
       "path": "/merchants/MCH-B/orders/ORD-0028",
       "clip": {
-        "x": 1076,
-        "y": 166,
-        "width": 336,
-        "height": 123
-      }
+        "x": 1031,
+        "y": 184,
+        "width": 378,
+        "height": 140
+      },
+      "viewport": [
+        1440,
+        900
+      ]
     },
     {
       "file": "demo-proposal-books.png",
-      "slide": 6,
+      "slide": 7,
       "use": "What the proposal card looks like: correct the books, two approvers",
       "user": "Owner MCH-A",
       "path": "/merchants/MCH-A/orders/ORD-0009",
       "clip": {
-        "x": 1076,
-        "y": 166,
-        "width": 336,
-        "height": 236
-      }
+        "x": 1031,
+        "y": 184,
+        "width": 378,
+        "height": 268
+      },
+      "viewport": [
+        1440,
+        900
+      ]
     },
     {
       "file": "demo-ai-investigation.png",
-      "slide": 7,
+      "slide": 8,
       "use": "The AI investigation tab in rules-only mode: the stand-in stored when no model is asked",
       "user": "Accountant MCH-C",
       "path": "/merchants/MCH-C/orders/ORD-0043",
       "tab": "AI investigation",
       "clip": {
-        "x": 303,
-        "y": 184,
-        "width": 738,
-        "height": 141
-      }
+        "x": 341,
+        "y": 206,
+        "width": 651,
+        "height": 152
+      },
+      "viewport": [
+        1440,
+        900
+      ]
     },
     {
       "file": "demo-advice-add-account.png",
-      "slide": 8,
+      "slide": 9,
       "use": "The one change the product advises on the invented demo data set: add a separate business account",
       "user": "Owner MCH-B",
       "path": "/merchants/MCH-B/channels",
@@ -139,10 +167,10 @@
         1400
       ],
       "clip": {
-        "x": 303,
-        "y": 859,
-        "width": 750,
-        "height": 172
+        "x": 341,
+        "y": 1039,
+        "width": 707,
+        "height": 196
       }
     }
   ]

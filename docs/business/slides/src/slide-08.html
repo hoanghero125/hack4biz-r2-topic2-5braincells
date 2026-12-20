@@ -2,94 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>REVIA: for VPBank</title>
+<title>REVIA: architecture and evidence</title>
 <link rel="stylesheet" href="deck.css">
 <script src="charts.js"></script>
 <style>
-  .board { display: grid; grid-template-rows: auto 1fr auto; gap: 20px; }
-  .r1 { display: grid; grid-template-columns: 560px 1fr; gap: 20px; }
-  .r2 { display: grid; grid-template-columns: 756px 400px 1fr; gap: 20px; }
-  .shot { margin: 0; width: 756px; align-self: start; display: flex; flex-direction: column; gap: 8px; }
-  .shot img { width: 756px; height: auto; display: block; }
-  .ttable th, .ttable td { text-align: left; white-space: normal; vertical-align: top; }
-  .ttable td:first-child, .ttable th:first-child { padding-left: 12px; }
-  .ttable td:first-child { font-weight: 700; white-space: nowrap; }
-  .ttable td:nth-child(3) { white-space: nowrap; }
-  .ttable .hl-row { outline: 2.5px solid var(--green-bright); outline-offset: -2px; }
-  .split { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; }
-  .split .v { font-weight: 850; font-size: 30px; }
+  .board { display: grid; grid-template-columns: 1fr 1fr 750px; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .arch { grid-column: 1 / 3; }
+  .wide { grid-column: 2 / 4; flex-direction: row; gap: 26px; }
+  .wide .txt { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .banner { grid-column: 1 / 4; }
+  .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; flex: none; width: 744px; }
+  .shot img { width: 651px; height: auto; display: block; }
+  .shot .screen { width: 654px; }
+  .map { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 34px; row-gap: 32px; }
+  .map .node { position: relative; font-size: 21px; line-height: 1.25; padding: 8px 12px 10px; }
+  .map .node b { font-size: 22px; color: var(--ink); }
+  .map .api { grid-column: 2 / 4; }
+  .map .to::after { content: ''; position: absolute; right: -26px; top: 50%; width: 14px; height: 14px; border-top: 3.5px solid var(--green-bright); border-right: 3.5px solid var(--green-bright); transform: translateY(-50%) rotate(45deg); }
+  .map .down::before { content: ''; position: absolute; left: 50%; bottom: -26px; width: 14px; height: 14px; border-right: 3.5px solid var(--green-bright); border-bottom: 3.5px solid var(--green-bright); transform: translateX(-50%) rotate(45deg); }
 </style>
 </head>
 <body>
 <section class="slide">
   <header class="head">
-    <h1>For VPBank</h1>
-    <p class="claim">REVIA is built to win merchants for the bank: it shows what each channel costs and names VPBank only where published fees support it.</p>
+    <h1>Architecture</h1>
+    <p class="claim">Rules compute the money, an agent reads the evidence without being told the rules' answer, a checker screens it, and only the workflow writes; each merchant's data stays apart.</p>
   </header>
 
   <main class="board">
-    <div class="r1">
-    <article class="panel">
-      <h2><span class="n">01</span>Fee on one VND 436,000 order</h2>
-      <svg id="fee" class="chart"></svg>
-      <p>Why move: COD's carrier fee and its wait of seven business days or more.</p>
-      <p class="src push">MCH-018; sandbox contracts. Proposal §10, §12; model S6</p>
+    <article class="panel arch">
+      <h2><span class="n">01</span>As built</h2>
+      <div class="map">
+        <div class="node to"><span class="tag code">Data package</span><b>Loader</b>No buyer personal field</div>
+        <div class="node to"><span class="tag code">Rules</span><b>Rule engine</b>Amounts, dates, causes</div>
+        <div class="node ai to"><span class="tag ai">AI agent</span><b>Claude, two tiers</b>Six read-only tools</div>
+        <div class="node down"><span class="tag code">No model</span><b>Checker</b>11 rules per draft</div>
+        <div class="node to"><b>Web app</b>Vietnamese and English</div>
+        <div class="node api to"><b>API</b>One merchant per scope: another's data answers 403, another's order 404</div>
+        <div class="node person"><span class="tag person">Only writer</span><b>Workflow</b>Approvals, consent, audit trail</div>
+      </div>
+      <p class="src push">With no model, a labelled rules-only mode. Architecture §2.1; Proposal §11; detailed BRD M32</p>
     </article>
 
     <article class="panel">
-      <h2><span class="n">02</span>An honest comparison</h2>
-      <table class="ttable">
-        <colgroup><col style="width:230px"><col style="width:300px"><col style="width:200px"><col></colgroup>
-        <thead><tr><th>Used now</th><th>Closest VPBank service</th><th>VPBank fee</th><th>Verdict</th></tr></thead>
-        <tbody>
-          <tr><td>VietQR</td><td>MerchantQR, VietQR Pay</td><td>0.3%</td><td>Not cheaper than today's 0% (sandbox)</td></tr>
-          <tr><td>Cards online</td><td>EcomPay</td><td>0.7% + VND 1,500</td><td>Cheaper above about VND 142,000 if domestic debit (assumed)</td></tr>
-          <tr class="hl-row"><td>Cash on delivery</td><td>MerchantQR at delivery</td><td><strong>0.3%</strong></td><td>Far cheaper where buyers pay by QR</td></tr>
-        </tbody>
-      </table>
-      <p class="src push">VPBank's published fees of 1 August 2026, excl. VAT (BRD M21, M22); 3 of 20 terms assumed, never raising its rank</p>
+      <h2><span class="n">02</span>AI cost per merchant a year</h2>
+      <svg id="cost" class="chart"></svg>
+      <p>140 of 367 cases (38.15%) ran again on the stronger model, against 22% planned: VND 18,000 a merchant a year over the AI budget. The measured cost fits the VND 200,000 total only if onboarding and support take 128,000 instead of 146,000.</p>
+      <p class="src push">VND, base, 94 exceptions. Research note 10 (model cost); BRD §7.4; model, Assumptions</p>
     </article>
-    </div>
 
-    <div class="r2">
+    <article class="panel">
+      <h2><span class="n">03</span>The agent agrees</h2>
+      <div class="stat"><div class="hero green">93.06%</div><p>of first answers match the rules, 335 of 360 (95% interval 89.95% to 95.25%)</p></div>
+      <p class="src push">BRD §7.1; agent evaluation report</p>
+    </article>
+
+    <article class="panel wide">
       <figure class="shot">
-        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Advice on the invented demo data set, merchant B</span></div><img src="../images/demo-advice-add-account.png" alt="Advice for the whole business of demo merchant B, Add a way to collect: open a separate account for the business; the sales account received VND 5,000,000 in owner top-ups and VND 0 in other credits of unclear origin; way to collect to add: a separate business account"></div>
-        <figcaption class="src">The one change the product advises on the demo data: a separate business account. Every demo channel is kept or lacks the data for a move.</figcaption>
+        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>AI investigation tab, demo ORD-0043</span></div><img src="../images/demo-ai-investigation.png" alt="The AI investigation tab in rules-only mode: labelled Rules only and Not compared with the rules; the records point to cash on delivery the carrier has not handed over"></div>
+        <figcaption class="src">The product on the invented demo data set, in rules-only mode</figcaption>
       </figure>
-
-      <article class="panel">
-        <h2><span class="n">03</span>Over 40 merchants</h2>
-        <div class="split">
-          <span class="v">99</span><span>channel verdicts: keep 66, change 20, add 11, drop 2</span>
-          <span class="v">295</span><span>VPBank blocks: 2 cheaper, 45 dearer, 248 not ranked</span>
-        </div>
-        <p class="src push">Proposal §10; dataset observation</p>
-      </article>
-
-    <article class="panel">
-      <h2><span class="n">04</span>What banks offer now</h2>
-      <ul class="facts">
-        <li>OCB and VPBank's Shop Thịnh Vượng Pro advertise own-account reconciliation.</li>
-        <li>MB claims over 1.5 million multi-channel sellers.</li>
-      </ul>
-      <p class="lead">REVIA adds other channels' money and the reason for each gap. Bank staff see one merchant's summary only with consent.</p>
-      <p class="src push">Detailed BRD M46, M50, M56; BRD §2.1, §3.2</p>
+      <div class="txt">
+        <h2><span class="n">04</span>Every draft checked</h2>
+        <p>The checker rejected <strong>141 of 507</strong> live runs. The agent's own answer is shown for 333 of 367 exceptions; the other 34 show the rules' text, labelled.</p>
+        <p class="src push">BRD §7.1; agent evaluation report</p>
+      </div>
     </article>
-    </div>
 
-    <div class="banner risk"><div>The bank earns only if a merchant picks VPBank's QR at 0.3% over today's 0% (sandbox); the reason to move is COD.</div></div>
+    <div class="banner risk"><div>Rules compute every amount; the AI's measured cost runs VND 18,000 a merchant a year over its budget.</div></div>
   </main>
 
-  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">08 / 10</span></footer>
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">08 / 12</span></footer>
 </section>
 <script>
-  drawHBars('#fee', {
-    width: 508, labelW: 272, valueW: 80, rowH: 33, barH: 20, max: 18000,
+  drawHBars('#cost', {
+    width: 698, labelW: 310, valueW: 100, rowH: 32, barH: 20, max: 250000,
     rows: [
-      { label: 'Cash on delivery', value: 17540, text: '17,540', tone: 'ctx' },
-      { label: 'VietQR today (sandbox)', value: 0, text: '0', tone: 'ctx' },
-      { label: 'VPBank VietQR Pay', value: 1308, text: '1,308', tone: 'hl' },
+      { label: 'First design, all Opus', value: 244000, text: '244,000', tone: 'ctx' },
+      { label: 'Measured, projected', value: 72000, text: '72,000', tone: 'hl' },
+      { label: 'Planned, in the business case', value: 54000, text: '54,000' },
     ],
+    ref: { value: 54000, label: 'AI budget in the model' },
   });
 </script>
 </body>
