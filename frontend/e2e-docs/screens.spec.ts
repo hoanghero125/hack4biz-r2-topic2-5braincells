@@ -85,10 +85,9 @@ async function setLanguage(page: Page, to: 'en' | 'vi'): Promise<void> {
     await expect(page.getByRole('button', { name: switchName })).toHaveAttribute('aria-current', 'true')
     return
   }
-  const from = to === 'en' ? { settings: 'Cài đặt', language: 'Ngôn ngữ', close: 'Close settings' } : { settings: 'Settings', language: 'Language', close: 'Đóng cài đặt' }
+  const from = to === 'en' ? { settings: 'Cài đặt', close: 'Close settings' } : { settings: 'Settings', close: 'Đóng cài đặt' }
   await pressAccountItem(page, from.settings)
   const dialog = page.locator('dialog[open]')
-  await dialog.getByRole('tab', { name: from.language }).click()
   await dialog.getByRole('radio', { name: to === 'en' ? 'English' : 'Tiếng Việt' }).check({ force: true })
   await dialog.getByRole('button', { name: from.close }).click()
   await expect(dialog).toHaveCount(0)

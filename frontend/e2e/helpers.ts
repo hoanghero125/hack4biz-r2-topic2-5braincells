@@ -65,7 +65,6 @@ export async function switchLanguage(page: Page, to: Lang) {
   if (menuWasShut) await opener.click()
   await pressAccountItem(page, dict[from].settings.open)
   const dialog = page.locator('dialog[open]')
-  await dialog.getByRole('tab', { name: dict[from].settings.sections.language }).click()
   await dialog.getByRole('radio', { name: dict[from].common.language[to] }).check({ force: true })
   await dialog.getByRole('button', { name: dict[to].settings.close }).click()
   await expect(dialog).toHaveCount(0)

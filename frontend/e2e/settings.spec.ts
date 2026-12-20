@@ -55,10 +55,9 @@ test.describe('the Settings dialog', () => {
             expect(page.url()).toMatch(/\/overview$/)
             expect(await dialogFits(page)).toEqual([])
             await expect(dialog.getByRole('radiogroup', { name: t.theme.label })).toBeVisible()
-            await dialog.getByRole('tab', { name: t.sections.language }).click()
+            await dialog.getByRole('radiogroup', { name: t.language.label }).scrollIntoViewIfNeeded()
             await expect(dialog.getByRole('radiogroup', { name: t.language.label })).toBeVisible()
-            await dialog.getByRole('tab', { name: t.sections.appearance }).click()
-            // The last thing of the section is reached by scrolling inside the dialog, not by the page.
+            // The last thing of the page is reached by scrolling inside the dialog, not by the page.
             await dialog.getByRole('button', { name: t.reset.button }).scrollIntoViewIfNeeded()
             await expect(dialog.getByRole('button', { name: t.reset.button })).toBeInViewport()
             expect(await dialogFits(page)).toEqual([])
@@ -108,7 +107,7 @@ test.describe('the Settings dialog', () => {
     const html = page.locator('html')
     await expect(html).toHaveAttribute('data-theme', 'dark')
     await expect(html).toHaveAttribute('data-text-size', 'xlarge')
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20px')
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('22px')
     // The fixture session lives in memory, so a reload ends at the chooser: it honours the settings too.
     await page.reload()
     await expect(html).toHaveAttribute('data-theme', 'dark')
@@ -128,7 +127,6 @@ test.describe('the Settings dialog', () => {
   test('the language is chosen here, and the dialog and the screen change together', async ({ page }) => {
     await openScreen(page, 'settings', 'vi')
     const dialog = page.locator('dialog[open]')
-    await dialog.getByRole('tab', { name: dict.vi.settings.sections.language }).click()
     await dialog.getByRole('radio', { name: 'English' }).check({ force: true })
     await expect(page.getByRole('dialog', { name: dict.en.settings.title })).toBeVisible()
     await expect(page.getByRole('heading', { level: 1, name: dict.en.overview.title })).toBeVisible()

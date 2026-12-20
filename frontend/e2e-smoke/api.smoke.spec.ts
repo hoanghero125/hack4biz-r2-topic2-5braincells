@@ -94,7 +94,6 @@ async function switchLanguage(page: Page, to: 'vi' | 'en') {
   const from = to === 'en' ? vi : en
   await pressAccountItem(page, from.settings.open)
   const dialog = page.locator('dialog[open]')
-  await dialog.getByRole('tab', { name: from.settings.sections.language }).click()
   await dialog.getByRole('radio', { name: from.common.language[to] }).check({ force: true })
   await dialog.getByRole('button', { name: (to === 'en' ? en : vi).settings.close }).click()
   await expect(dialog).toHaveCount(0)

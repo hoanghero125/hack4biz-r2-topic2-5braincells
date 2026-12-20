@@ -120,10 +120,9 @@ test.describe('keyboard focus is visible on segmented controls and in cards with
     await ringShows(rows.last())
   })
 
-  test('the text-size tiles, the colour cards and the section tabs in Settings', async ({ page }) => {
+  test('the text-size tiles, the colour cards and the language rows in Settings', async ({ page }) => {
     await openScreen(page, 'settings', 'vi')
     const dialog = page.locator('dialog[open]')
-    for (const tab of await dialog.getByRole('tab').all()) await ringShows(tab)
     // The radios are hidden inputs drawn as boxes: the ring is on the box beside the focused input.
     const radios = dialog.getByRole('radio')
     const count = await radios.count()

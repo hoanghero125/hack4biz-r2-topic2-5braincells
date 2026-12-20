@@ -136,18 +136,21 @@
   --color-scroll-edge: rgb(20 32 26 / 0.16);
 }
 
-/* Text size: everything sized in rem follows the root size. Default is 16 px. */
+/* Text size: everything sized in rem follows the root size. Default is 18 px; Small is the browser's own 16 px. */
 /* The two larger text sizes, for rules that apply only there. */
 @custom-variant big-text (html[data-text-size='large'] &, html[data-text-size='xlarge'] &);
 
-html[data-text-size='small'] {
-  font-size: 87.5%;
-}
-html[data-text-size='large'] {
+html {
   font-size: 112.5%;
 }
-html[data-text-size='xlarge'] {
+html[data-text-size='small'] {
+  font-size: 100%;
+}
+html[data-text-size='large'] {
   font-size: 125%;
+}
+html[data-text-size='xlarge'] {
+  font-size: 137.5%;
 }
 
 html,

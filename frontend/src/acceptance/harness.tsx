@@ -188,7 +188,6 @@ export async function switchLanguage(h: Harness, to: Language, from: Language = 
     // Signed in: the language is set in Settings, opened from the account menu as a person does it, and the dialog is closed again.
     await pressAccountItem(h.user, settings.open)
     const dialog = await screen.findByRole('dialog', { name: settings.title })
-    await h.user.click(within(dialog).getByRole('tab', { name: settings.sections.language }))
     await h.user.click(within(dialog).getByRole('radio', { name: dict[from].common.language[to] }))
     await h.user.click(within(dialog).getByRole('button', { name: dict[to].settings.close }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: dict[to].settings.title })).not.toBeInTheDocument())
