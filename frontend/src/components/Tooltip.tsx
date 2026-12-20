@@ -83,6 +83,8 @@ export function Tooltip({
   return (
     <span
       ref={trigger}
+      // The text of the tip, readable before it shows: a check can tell a cut text that offers its whole text from one that does not.
+      data-tooltip-label={label}
       className={className || 'inline-flex'}
       onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
       onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}
