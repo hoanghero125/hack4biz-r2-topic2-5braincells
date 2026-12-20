@@ -41,7 +41,8 @@ function CaseTitle({ orderId }: { orderId: string }) {
       <h1
         ref={heading}
         tabIndex={-1}
-        className="focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8"
+        // It sits in the page header, outside the block the case cross-fades in, so it comes in on its own.
+        className="title-in focus-target m-0 text-xl font-semibold leading-7 sm:text-2xl sm:leading-8"
       >
         {interpolate(t.caseFile.title, { orderId })}
       </h1>

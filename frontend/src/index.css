@@ -511,6 +511,11 @@ details:not([open])::details-content {
   }
 }
 
+/* A title that arrives with its page's data (the case file) fades in where it stands, without moving. */
+.title-in {
+  animation: fade-in var(--dur-content) ease-out;
+}
+
 /* A detail panel over the screen slides in from the right edge; its backdrop fades in. It leaves by cross-fading. */
 @keyframes panel-in {
   from {
@@ -542,7 +547,8 @@ html.lang-switching dialog[open] > * {
     animation: none;
   }
   .panel-in,
-  .backdrop-in {
+  .backdrop-in,
+  .title-in {
     animation: none;
   }
   details::details-content,
