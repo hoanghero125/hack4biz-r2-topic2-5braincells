@@ -198,6 +198,8 @@ async function openPanel(page: Page, width: number, lang: (typeof LANGS)[number]
   await region.getByRole('row').filter({ hasText: orderId }).getByRole('cell').nth(1).click()
   const panel = width >= SIDE_BY_SIDE_FROM ? page.getByRole('complementary') : page.getByRole('dialog')
   await expect(panel).toBeVisible()
+  // A sheet slides in from its edge; it is measured once it is in place.
+  await panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   return { panel, region }
 }
 

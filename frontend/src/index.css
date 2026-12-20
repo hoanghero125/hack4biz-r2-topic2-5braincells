@@ -247,7 +247,9 @@ h3 {
 }
 
 /* Moving between pages: the content area cross-fades; the side bar and the rest of the frame stay still. */
-.page-area {
+/* Named only while a page transition runs: a name at rest makes the area a layer of its own, which kept a sheet's
+   backdrop inside it under the side bar. */
+:root:active-view-transition .page-area {
   view-transition-name: page;
 }
 
