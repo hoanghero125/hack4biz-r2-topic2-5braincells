@@ -1,6 +1,6 @@
 # REVIA overview deck
 
-The Project Overview of the submission (deliverable 1): ten slides, the cover included, whose claims, figures and visuals follow [`docs/business/slide-storyline.md`](../slide-storyline.md). Each slide cites its sources in small italics.
+The Project Overview of the submission (deliverable 1): twelve slides, the cover and the closing slide included (the organisers allow at most twelve, counting both), whose claims, figures and visuals follow [`docs/business/slide-storyline.md`](../slide-storyline.md). Each slide cites its sources in small italics.
 
 ## The files
 
@@ -9,7 +9,7 @@ The Project Overview of the submission (deliverable 1): ten slides, the cover in
 | `src/slide-01.html` to `src/slide-10.html`, `src/deck.css`, `src/charts.js` | The source: one HTML file per slide, the shared styles, and the charts drawn as SVG from the figures written in each slide |
 | `REVIA-deck.pdf` | The deck as a vector PDF, fonts embedded, one page per slide |
 | `REVIA-deck.pptx` | The same deck for PowerPoint. **It is not editable text:** every slide is one full-size picture, and the slide's text is in its speaker notes. To change a slide, edit its HTML and rebuild |
-| `images/` | Screens of the product used on slides 3, 5, 6, 7 and 8, and `manifest.json`, which records for each one the page, the account and the area taken |
+| `images/` | Screens of the product used on slides 3, 5, 6, 7, 8 and 9, and `manifest.json`, which records for each one the page, the account and the area taken |
 | `src/fonts/` | Lexend, the typeface, under the SIL Open Font License (`OFL-Lexend.txt`) |
 
 ## Rebuild
@@ -36,6 +36,6 @@ The script refuses an API that does not serve the invented businesses MCH-A, MCH
 
 ## What the slides show
 
-- The diagrams of `docs/diagrams/` are redrawn in the deck's style on slides 3, 5 and 7, each with a pointer to its source, so that their text stays at 20 px or more.
-- The figures are those frozen on 18 December 2026; the model figures on slides 9 and 10 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026.
+- The diagrams of `docs/diagrams/` are redrawn in the deck's style on slides 3, 5 and 8, each with a pointer to its source, so that their text stays at 20 px or more.
+- The figures are those frozen on 18 December 2026; the model figures on slides 10, 11 and 12 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026.
 - On the slides, "BRD" is the submission edition, `docs/brd/brd-submission.md`, and "detailed BRD" is `docs/brd/brd.md`.
