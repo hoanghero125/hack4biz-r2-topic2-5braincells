@@ -77,16 +77,20 @@ describe('Orders table', () => {
     expect(net.textContent).not.toContain(t.common.emptyValue)
   })
 
-  it('shows a label on the figure it qualifies, and in the status cell when no amount shows', async () => {
+  // Changed: a label tag always sits in the amount column, before the amount or, with no amount shown, before the
+  // blank; the status cell holds the status chip only. The label is still shown in the row in every case.
+  it('shows a label on the figure it qualifies, and in the amount column when no amount shows', async () => {
     const { table } = await open()
     const label = t.orders.labels
     expect(cell(table, labelled, c.exposure).textContent).toContain(label.REPORTING_CONVENTION.label)
-    expect(cell(table, labelledBlank, c.status).textContent).toContain(label.ASSUMED_CARD_RAIL.label)
+    expect(cell(table, labelledBlank, c.exposure).textContent).toContain(label.ASSUMED_CARD_RAIL.label)
+    expect(cell(table, labelledBlank, c.status).textContent).not.toContain(label.ASSUMED_CARD_RAIL.label)
   })
 
-  it('keeps a label with the status when both the net amount and the exposure are blank', async () => {
+  it('keeps a label in the amount column when both the net amount and the exposure are blank', async () => {
     const { table } = await open()
-    expect(cell(table, labelledNothing, c.status).textContent).toContain(t.orders.labels.REPORTING_CONVENTION.label)
+    expect(cell(table, labelledNothing, c.exposure).textContent).toContain(t.orders.labels.REPORTING_CONVENTION.label)
+    expect(cell(table, labelledNothing, c.status).textContent).not.toContain(t.orders.labels.REPORTING_CONVENTION.label)
   })
 
   it('says in words what the exposure order is, and the header marks the same direction', async () => {

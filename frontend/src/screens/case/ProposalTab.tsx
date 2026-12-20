@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Money } from '../../components/Money'
-import { TableScroll, Td, Th } from '../../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDate } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
@@ -43,7 +43,7 @@ export function ProposalTab({ data }: { data: CaseData }) {
           <SectionTitle>{c.journalTitle}</SectionTitle>
           <div className="mt-2">
             <TableScroll label={c.journalLabel} plain>
-              <table aria-label={c.journalLabel} className="w-full border-collapse text-[0.8125rem]">
+              <table aria-label={c.journalLabel} className={tableClass}>
                 <thead>
                   <tr>
                     <Th>{c.journalColumns.account}</Th>
@@ -55,10 +55,10 @@ export function ProposalTab({ data }: { data: CaseData }) {
                 <tbody>
                   {p.journalLines.map((line, i) => (
                     <tr key={i}>
-                      <Td>{line.account}</Td>
+                      <Td className="whitespace-nowrap">{line.account}</Td>
                       <Td num>{line.debitVnd === 0 ? dash : <Money vnd={line.debitVnd} />}</Td>
                       <Td num>{line.creditVnd === 0 ? dash : <Money vnd={line.creditVnd} />}</Td>
-                      <Td>{line.orderId ?? dash}</Td>
+                      <Td className="whitespace-nowrap">{line.orderId ?? dash}</Td>
                     </tr>
                   ))}
                 </tbody>

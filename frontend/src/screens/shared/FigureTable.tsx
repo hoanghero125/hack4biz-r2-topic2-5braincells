@@ -105,9 +105,10 @@ export function FigureTable({ figures, label }: { figures: Figure[]; label: stri
                   </Td>
                   <Td role="cell" className="py-2 text-right @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:text-left">
                     <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1 @max-[36rem]:justify-start">
-                      <span className="tnum whitespace-nowrap font-medium">{value ?? t.common.emptyValue}</span>
+                      {/* The tags come before the value, as with every amount (see Money), so values keep one right edge. */}
                       {value !== null && figure.excludesVat && <Badge tone="neutral">{t.channels.figure.excludesVat}</Badge>}
-                      {value !== null && [...new Set(figure.labels)].map((l) => <LabelChip key={l} label={l} />)}
+                      {value !== null && [...new Set(figure.labels)].map((l) => <LabelChip key={l} label={l} />)}{' '}
+                      <span className="tnum whitespace-nowrap font-medium">{value ?? t.common.emptyValue}</span>
                     </span>
                   </Td>
                   <Td role="cell" className="py-2 text-[0.8125rem] text-muted @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:last:pr-0">

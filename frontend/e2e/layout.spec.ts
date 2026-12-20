@@ -19,7 +19,8 @@ function findClippedText(): string[] {
     }
     if (!truncating) return false
     for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
-      const name = `${a.getAttribute('title') ?? ''}|${a.getAttribute('aria-label') ?? ''}`
+      // Changed: a tooltip of the app's own (data-tooltip-label) offers the whole text as a title does.
+      const name = `${a.getAttribute('title') ?? ''}|${a.getAttribute('aria-label') ?? ''}|${a.getAttribute('data-tooltip-label') ?? ''}`
       if (full && name.includes(full)) return true
     }
     return false

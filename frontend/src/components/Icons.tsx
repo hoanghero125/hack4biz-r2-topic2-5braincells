@@ -121,3 +121,125 @@ export function UpDownIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+/*
+ * The icons of row actions: one per action, on the same 16 px grid and line weight as the rest. Each is shown in an
+ * icon button whose name and tooltip carry the action's words; the drawing only helps the eye find it again.
+ */
+
+/** Decide: a balance, the case waits for a person to weigh it. */
+export function DecideIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 2.5v11M5 13.5h6M3 4.5h10M3 4.5 1.5 8.5M3 4.5l1.5 4M13 4.5l-1.5 4M13 4.5l1.5 4M1.5 8.5a1.5 1.5 0 003 0zM11.5 8.5a1.5 1.5 0 003 0z" />
+    </svg>
+  )
+}
+
+/** Open the case file: an open folder. */
+export function FolderOpenIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2 12.5v-9h4l1.5 1.5h5v2M2 12.5l2-5.5h10l-2 5.5z" />
+    </svg>
+  )
+}
+
+/** Claim from the provider: a flag raised. */
+export function FlagIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3.5 14.5v-12M3.5 2.5h8.5l-2 3 2 3H3.5" />
+    </svg>
+  )
+}
+
+/** Refund the customer: money goes back. */
+export function RefundIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5.5 3.5l-3 3 3 3M2.5 6.5H10a3.5 3.5 0 010 7H7" />
+    </svg>
+  )
+}
+
+/** Correct the books: an open ledger. */
+export function BookIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 4.5C6.5 3.5 4.5 3 2 3v9.5c2.5 0 4.5.5 6 1.5 1.5-1 3.5-1.5 6-1.5V3c-2.5 0-4.5.5-6 1.5zM8 4.5V14" />
+    </svg>
+  )
+}
+
+/** Correct the link between records: a chain link. */
+export function LinkIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M6.5 9.5l3-3M7.5 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M8.5 11.5l-1 1A2.5 2.5 0 014 9l1-1" />
+    </svg>
+  )
+}
+
+/** Review inside the business: a magnifier. */
+export function SearchIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M7 2.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zM10.3 10.3l3.7 3.7" />
+    </svg>
+  )
+}
+
+/** Collect from the customer: money comes into the tray. */
+export function CollectIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 2v7M5 6l3 3 3-3M2.5 9.5v4h11v-4" />
+    </svg>
+  )
+}
+
+/** Send documents: a paper plane. */
+export function SendIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M14 2L7 9M14 2l-4.5 12L7 9 2 6.5z" />
+    </svg>
+  )
+}
+
+/** Answer a dispute: a speech bubble. */
+export function ReplyIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2.5 3h11v7.5H7l-3 2.5v-2.5H2.5zM5 6h6M5 8h3.5" />
+    </svg>
+  )
+}
+
+/** Record a bank credit: a bank. */
+export function BankIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M1.5 6L8 2.5 14.5 6zM3 6.5v5M6.3 6.5v5M9.7 6.5v5M13 6.5v5M1.5 13.5h13" />
+    </svg>
+  )
+}
+
+/** Monitor: an eye that keeps watch. */
+export function EyeIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 6a2 2 0 100 4 2 2 0 000-4z" />
+    </svg>
+  )
+}
+
+/** Review and approve a proposal: a clipboard with a tick. */
+export function ApproveIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5.5 2h5v2.5h-5zM5.5 3.25h-2V14h9V3.25h-2M5.8 9.2l1.7 1.7 3-3.3" />
+    </svg>
+  )
+}

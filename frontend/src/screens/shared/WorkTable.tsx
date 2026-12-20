@@ -2,39 +2,22 @@ import { useCallback, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
 import type { Finding, Proposal, RootCause } from '../../api/types'
-import { Button } from '../../components/Button'
+import { Button, IconButton } from '../../components/Button'
 import { Money } from '../../components/Money'
-import { TableScroll, Td, Th } from '../../components/Table'
+import { TableScroll, Td, Th, actionColumn, fillColumn, tableClass } from '../../components/Table'
+import { OneLine } from '../../components/Tooltip'
 import { useNarrow } from '../../focus'
 import { interpolate, useT, type Dictionary, type Language } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { causeLabel } from './causeLabel'
-import { KindBadge } from './KindBadge'
+import { KIND_COLUMN, KindBadge } from './KindBadge'
+import { ACTION_ICONS, ACTION_ICON_CLASS, STEP_ICONS } from './actionIcon'
 import { leadAction } from './actionVerb'
 import { useLoad } from './useLoad'
 
 /** The cause's name in the language shown; the code when the catalogue lists it but nothing names it, `fallback` when it is not listed. */
 export function causeName(t: Dictionary, lang: Language, code: string, cause: RootCause | undefined, fallback: string): string {
   return causeLabel(t, lang, code, cause) ?? (cause ? code : fallback)
-}
-
-/** A cause shown in a narrow cell: a code may wrap only after an underscore, never inside a word. */
-export function BreakableCause({ text }: { text: string }) {
-  const parts = text.split('_')
-  return (
-    <>
-      {parts.map((part, i) => (
-        <span key={i}>
-          {part}
-          {i < parts.length - 1 && (
-            <>
-              _<wbr />
-            </>
-          )}
-        </span>
-      ))}
-    </>
-  )
 }
 
 /** What each work row needs to name its action and its cause: the proposals and the catalogue of causes. */
@@ -54,6 +37,10 @@ export function useWorkReferences(client: ApiClient, merchantId: string) {
 /**
  * Findings that wait for a person, one row each, with the one action that opens the case. Below 560 px the
  * rows stack: the code and kind on top, the cause under them, the amount and the action at the bottom.
+ *
+ * The same columns on the Overview and on the To do page: the kind chip has a column of its own at one width, so
+ * every cause starts at the same edge; the cause takes the rest of the width on one line (the whole cause in a
+ * tooltip when it is cut); the amount is right-aligned with its label tags before it; the action is an icon button.
  */
 export function WorkTable({
   merchantId,
@@ -61,15 +48,12 @@ export function WorkTable({
   proposals,
   causes,
   lang,
-  compact = false,
 }: {
   merchantId: string
   rows: Finding[]
   proposals: Proposal[]
   causes: RootCause[]
   lang: Language
-  /** In a narrow card (the Overview): the kind and the cause share one cell. A full-width page gives each its column. */
-  compact?: boolean
 }) {
   const { t } = useT()
   const navigate = useNavigate()
@@ -79,12 +63,9 @@ export function WorkTable({
 
   const items = rows.map((f) => {
     const awaiting = f.state === 'AWAITING_DETERMINATION'
-    const action = awaiting
-      ? w.decide
-      : (() => {
-          const lead = leadAction(proposals.find((p) => p.proposalId === f.proposalId))
-          return lead ? pick(t.common.actions, lead, w.openCase) : w.openCase
-        })()
+    const lead = awaiting ? null : leadAction(proposals.find((p) => p.proposalId === f.proposalId))
+    const action = awaiting ? w.decide : lead ? pick(t.common.actions, lead, w.openCase) : w.openCase
+    const Icon = awaiting ? STEP_ICONS.decide : lead && lead in ACTION_ICONS ? ACTION_ICONS[lead] : STEP_ICONS.openCase
     // customer money and losses show their size without a sign; the books show the gap
     const amount = f.differenceType === 'BOOKKEEPING' ? f.bookGapVnd : Math.abs(f.exposureVnd)
     const cause = causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), w.unknownCause)
@@ -97,20 +78,23 @@ export function WorkTable({
           {orderId}
         </Link>
       )
-    // In the narrow Overview card a tag may go under its amount, leaving the cause its room.
-    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} wrap={compact} />
+    const money = amount === null ? t.common.emptyValue : <Money vnd={amount} labels={f.labels} />
+    const target = orderId === null ? null : `${base}/orders/${encodeURIComponent(orderId)}${awaiting ? '' : '?tab=proposal'}`
+    const name = orderId === null ? action : interpolate(w.actionFor, { action, orderId })
+    // A decision waits on this person: the filled button. A proposed step only opens its case: the outlined one.
     const button =
-      orderId === null ? null : (
-        <Button
-          variant="outline"
-          aria-label={interpolate(w.actionFor, { action, orderId })}
-          onClick={() => navigate(`${base}/orders/${encodeURIComponent(orderId)}${awaiting ? '' : '?tab=proposal'}`)}
-        >
+      target === null ? null : (
+        <IconButton label={action} aria-label={name} primary={awaiting} icon={<Icon className={ACTION_ICON_CLASS} />} onClick={() => navigate(target)} />
+      )
+    // On a phone there is no pointer to rest on an icon, so the card keeps the words beside it.
+    const cardButton =
+      target === null ? null : (
+        <Button variant={awaiting ? 'primary' : 'outline'} aria-label={name} onClick={() => navigate(target)}>
+          <Icon className={ACTION_ICON_CLASS} />
           {action}
         </Button>
       )
-    const target = orderId === null ? null : `${base}/orders/${encodeURIComponent(orderId)}${awaiting ? '' : '?tab=proposal'}`
-    return { f, cause, link, money, button, target }
+    return { f, cause, link, money, button, cardButton, target }
   })
 
   /** A click on the row, not on a link or button inside it, opens the case like the button does. */
@@ -121,16 +105,16 @@ export function WorkTable({
   if (narrow) {
     return (
       <ul aria-label={w.tableLabel} className="m-0 list-none p-0">
-        {items.map(({ f, cause, link, money, button, target }) => (
-          <li key={f.findingId} onClick={openRow(target)} className="flex cursor-pointer flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
+        {items.map(({ f, cause, link, money, cardButton, target }) => (
+          <li key={f.findingId} onClick={openRow(target)} className="flex cursor-pointer flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{link}</span>
               <KindBadge kind={f.differenceType} />
             </div>
-            <span className="text-[0.8125rem] leading-4 text-muted">{cause}</span>
+            <span className="text-[0.8125rem] leading-5 text-muted">{cause}</span>
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium">{money}</span>
-              {button}
+              {cardButton}
             </div>
           </li>
         ))}
@@ -140,48 +124,30 @@ export function WorkTable({
 
   return (
     <TableScroll plain label={w.tableLabel}>
-      <table className="w-full border-collapse text-sm">
+      <table className={tableClass}>
         <thead>
           <tr>
-            <Th>{w.columns.orderId}</Th>
-            {!compact && <Th>{w.columns.kind}</Th>}
-            <Th>{w.columns.cause}</Th>
-            <Th align="right">{w.columns.amount}</Th>
-            <Th align="right">{w.columns.action}</Th>
+            <Th className="w-px whitespace-nowrap">{w.columns.orderId}</Th>
+            <Th className={KIND_COLUMN}>{w.columns.kind}</Th>
+            <Th className={fillColumn}>{w.columns.cause}</Th>
+            <Th align="right" className="whitespace-nowrap">{w.columns.amount}</Th>
+            <Th className={actionColumn}>{w.columns.action}</Th>
           </tr>
         </thead>
         <tbody>
           {items.map(({ f, cause, link, money, button, target }) => (
             <tr key={f.findingId} onClick={openRow(target)} className="cursor-pointer hover:bg-tint">
-              <Td className="whitespace-nowrap font-semibold">{link}</Td>
-              {compact ? (
-                // The kind of work and its cause are one fact: what this item is. One cell, the badge then the cause.
-                <Td className="w-full min-w-[12rem] text-[0.8125rem] leading-4">
-                  <span className="flex items-center gap-2.5">
-                    <span className="flex-none">
-                      <KindBadge kind={f.differenceType} />
-                    </span>
-                    <span className="min-w-0">
-                      <BreakableCause text={cause} />
-                    </span>
-                  </span>
-                </Td>
-              ) : (
-                <>
-                  <Td className="whitespace-nowrap">
-                    <KindBadge kind={f.differenceType} />
-                  </Td>
-                  <Td className="w-full min-w-[10rem] text-[0.8125rem] leading-4">
-                    <BreakableCause text={cause} />
-                  </Td>
-                </>
-              )}
+              <Td className="whitespace-nowrap">{link}</Td>
+              <Td className="whitespace-nowrap">
+                <KindBadge kind={f.differenceType} />
+              </Td>
+              <Td className={fillColumn}>
+                <OneLine text={cause} />
+              </Td>
               <Td num className="font-medium">
                 {money}
               </Td>
-              <Td num className="whitespace-nowrap">
-                {button}
-              </Td>
+              <Td className={actionColumn}>{button}</Td>
             </tr>
           ))}
         </tbody>

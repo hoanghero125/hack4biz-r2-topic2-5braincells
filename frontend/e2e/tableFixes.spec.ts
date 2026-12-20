@@ -41,7 +41,12 @@ for (const width of WIDTHS) {
                 if (b.width > 0 && (b.right > r.right + 1 || b.left < r.left - 1)) problems.push(`cut: ${inner.textContent}`)
               }
             }
-            for (const cell of [cells[1]!, cells[2]!]) if (!/^\s*-?\d[\d.]* ₫/.test(cell.textContent ?? '')) problems.push(`money not whole: ${cell.textContent}`)
+            // Changed: a label tag now comes before its amount (one rule for every table), so the amount is read from its
+            // own figure, not from the start of the cell.
+            for (const cell of [cells[1]!, cells[2]!]) {
+              const figure = cell.querySelector('span.tnum')?.textContent ?? ''
+              if (!/^-?\d[\d.]* ₫$/.test(figure.trim())) problems.push(`money not whole: ${cell.textContent}`)
+            }
           }
           return problems
         })
@@ -72,7 +77,9 @@ for (const width of WIDTHS.filter((w) => w >= 768)) {
         const region = page.getByRole('region', { name: o.table.caption })
         await expect(region.getByRole('row')).not.toHaveCount(1)
         expect(await pageOverflow(page), 'the page does not scroll sideways').toBeLessThanOrEqual(0)
-        if (width >= 1280) {
+        // Changed: from 1440 px (it was 1280 px). At the 18 px default root all seven columns stay at every width, as
+        // the text-size rules require, and they need about 1090 px; narrower, the table scrolls inside its box.
+        if (width >= 1440) {
           const [client, scroll] = await region.evaluate((el) => [el.clientWidth, el.scrollWidth])
           expect(scroll, 'no sideways scroll with the panel closed').toBeLessThanOrEqual(client!)
         }
@@ -336,7 +343,10 @@ test.describe('Tab stops on table boxes', () => {
   }
 })
 
-const ORDERS_HEADER = 36
+// Changed: the Orders header band and its rows are 2.25 rem and 2.5 rem, so they follow the root size (18 px by
+// default: 40.5 px and 45 px, where they were 36 px and 40 px at 16 px). The checks read the page's own root size.
+const ORDERS_HEADER_REM = 2.25
+const ROW_REM = 2.5
 
 // ---- Channel analysis: the tab list and the header band of the measures --------------------------------------
 
@@ -363,6 +373,8 @@ for (const width of [1024, 1280, 1440]) {
           if (group === 'PROVIDER') await page.getByRole('button', { name: dict[lang].channels.measures.group.PROVIDER, exact: true }).click()
           const table = page.getByRole('table').first()
           await expect(table.getByRole('columnheader').first()).toHaveText(dict[lang].channels.measures.group[group])
+          const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
+          const header = ORDERS_HEADER_REM * rem
           const heads = await table.evaluate((t) =>
             [...t.querySelectorAll('thead th')].map((th) => {
               const cell = th.getBoundingClientRect()
@@ -380,23 +392,20 @@ for (const width of [1024, 1280, 1440]) {
             }),
           )
           heads.forEach((h, i) => {
-            expect(h.height, `${h.label} is under 40 px`).toBeLessThan(40)
-            expect(Math.abs(h.height - ORDERS_HEADER), `${h.label} is as tall as the Orders header (36 px, UI AC-5)`).toBeLessThanOrEqual(1)
-            // a label breaks at most once: two lines fit the 36 px band
+            expect(h.height, `${h.label} is shorter than a body row`).toBeLessThan(ROW_REM * rem)
+            expect(Math.abs(h.height - header), `${h.label} is as tall as the Orders header (2.25 rem, UI AC-5)`).toBeLessThanOrEqual(1)
+            // a label breaks at most once: two lines fit the 2.25 rem band
             expect(h.lines, `${h.label} is on at most two lines`).toBeLessThanOrEqual(2)
             expect(h.offCentre, `${h.label} is vertically centred`).toBeLessThanOrEqual(2)
             if (i > 0) expect(h.align, `${h.label} is right-aligned`).toBe('right')
           })
-          // body rows are uniform: a row with a short name and no chip is as tall as the Orders rows, whatever its orders cell holds
-          const plain = await table.evaluate((t) =>
-            [...t.querySelectorAll('tbody tr')]
-              .filter((r) => !r.querySelector('[data-tone="label"]') && (r.children[0]?.textContent ?? '').length <= 20)
-              .map((r) => Math.round(r.getBoundingClientRect().height)),
-          )
-          // (every provider in the sample data has a chip or a long name, so only the channel list has such rows)
-          if (group === 'CHANNEL') expect(plain.length).toBeGreaterThan(0)
-          // 40 px, give or take the half pixel the collapsed borders add to the first row
-          for (const h of plain) expect(Math.abs(h - 40)).toBeLessThanOrEqual(1)
+          // body rows are uniform: every row is as tall as the Orders rows, whatever its orders cell holds.
+          // Changed: every row is checked, where only rows with a short name and no tag were. A long name now ends in an
+          // ellipsis and a tag sits on the name's line, so no row has a reason to grow.
+          const plain = await table.evaluate((t) => [...t.querySelectorAll('tbody tr')].map((r) => Math.round(r.getBoundingClientRect().height)))
+          expect(plain.length).toBeGreaterThan(0)
+          // 2.5 rem, give or take the half pixel the collapsed borders add to the first row
+          for (const h of plain) expect(Math.abs(h - ROW_REM * rem)).toBeLessThanOrEqual(1)
         })
       }
     })

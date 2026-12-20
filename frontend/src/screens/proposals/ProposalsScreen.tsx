@@ -2,13 +2,14 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
 import type { Label, Proposal, ProposalState } from '../../api/types'
-import { Button } from '../../components/Button'
+import { Button, IconButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
 import { Panel } from '../../components/Panel'
 import { Select } from '../../components/Select'
-import { TableScroll, Td, Th } from '../../components/Table'
+import { TableScroll, Td, Th, actionColumn, fillColumn, tableClass } from '../../components/Table'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
+import { OneLine } from '../../components/Tooltip'
 import { useBelowWide, useNarrow } from '../../focus'
 import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
@@ -19,6 +20,7 @@ import { useLoad } from '../shared/useLoad'
 import { ProposalDecision } from '../shared/ProposalDecision'
 import { ProposalStateBadge } from '../shared/StateBadge'
 import { actionSentence } from '../shared/actionSentence'
+import { ACTION_ICON_CLASS, STEP_ICONS } from '../shared/actionIcon'
 
 export const proposalsKey = (merchantId: string, everyone: boolean, state: ProposalState | null) => `proposals:${merchantId}:${everyone ? 'all' : 'mine'}:${state ?? ''}`
 
@@ -37,6 +39,11 @@ interface Loaded {
   orderOf: Map<string, string>
   /** Labels by finding id: the amount of a proposal carries the labels of its findings. */
   labelsOf: Map<string, Label[]>
+}
+
+/** A proposal that still waits for an approval: its review is the step at hand, shown as the filled button. */
+function waitsForApproval(proposal: Proposal): boolean {
+  return proposal.state === 'PROPOSED' || proposal.state === 'AWAITING_SECOND'
 }
 
 /** The labels of every finding a proposal rests on, each once. */
@@ -170,17 +177,18 @@ export function ProposalsScreen() {
               <span className="text-[0.8125rem]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">
-                  <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} wrap />
+                  <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} />
                   <span className="tnum ml-2 text-[0.8125rem] font-normal text-muted">
                     {interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
                   </span>
                 </span>
                 <Button
-                  variant="outline"
+                  variant={waitsForApproval(proposal) ? 'primary' : 'outline'}
                   aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
                   data-proposal={proposal.proposalId}
                   onClick={() => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf))}
                 >
+                  <STEP_ICONS.review className={ACTION_ICON_CLASS} />
                   {p.view}
                 </Button>
               </div>
@@ -190,44 +198,46 @@ export function ProposalsScreen() {
       </ul>
     ) : (
       <TableScroll plain label={p.tableLabel}>
-        <table className="w-full border-collapse text-sm">
+        <table className={tableClass}>
           <thead>
             <tr>
-              <Th>{p.columns.orderId}</Th>
-              <Th>{p.columns.task}</Th>
-              <Th align="right">{p.columns.amount}</Th>
-              <Th align="right" className="hidden @min-[80rem]:table-cell">{p.columns.approvals}</Th>
-              <Th>{p.columns.state}</Th>
-              <Th className={`hidden ${beside ? '' : '@min-[80rem]:table-cell'}`}>{p.columns.created}</Th>
-              <Th align="right">{p.columns.action}</Th>
+              <Th className="w-px whitespace-nowrap">{p.columns.orderId}</Th>
+              <Th className={fillColumn}>{p.columns.task}</Th>
+              <Th align="right" className="whitespace-nowrap">{p.columns.amount}</Th>
+              <Th align="right" className="hidden whitespace-nowrap @min-[80rem]:table-cell">{p.columns.approvals}</Th>
+              <Th className="whitespace-nowrap">{p.columns.state}</Th>
+              <Th className={`hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{p.columns.created}</Th>
+              <Th className={actionColumn}>{p.columns.action}</Th>
             </tr>
           </thead>
           <tbody>
             {proposals.map((proposal) => {
               const orderId = orderOf.get(proposal.findingIds[0] ?? '') ?? null
               const given = approved(proposal)
+              const task = actionSentence(t, proposal)
               return (
                 <tr key={proposal.proposalId} className="hover:bg-tint">
-                  <Td className="whitespace-nowrap font-semibold">{orderLink(orderId)}</Td>
-                  <Td className="min-w-[8rem]">{actionSentence(t, proposal)}</Td>
-                  <Td num className="whitespace-nowrap font-medium">
-                    <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} wrap />
+                  <Td className="whitespace-nowrap">{orderLink(orderId)}</Td>
+                  <Td className={fillColumn}>
+                    <OneLine text={task} />
                   </Td>
-                  <Td num className="tnum hidden whitespace-nowrap @min-[80rem]:table-cell">
+                  <Td num className="font-medium">
+                    <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} />
+                  </Td>
+                  <Td num className="hidden @min-[80rem]:table-cell">
                     {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
                   </Td>
                   <Td className="whitespace-nowrap"><ProposalStateBadge state={proposal.state} /></Td>
                   <Td className={`tnum hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
-                  <Td num className="whitespace-nowrap">
-                    <Button
-                      variant="outline"
+                  <Td className={actionColumn}>
+                    <IconButton
+                      label={p.view}
                       aria-label={interpolate(p.viewFor, { orderId: orderId ?? t.common.emptyValue })}
+                      primary={waitsForApproval(proposal)}
+                      icon={<STEP_ICONS.review className={ACTION_ICON_CLASS} />}
                       data-proposal={proposal.proposalId}
                       onClick={() => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf))}
-                    >
-                      <span className="@min-[80rem]:hidden">{p.viewShort}</span>
-                      <span className="hidden @min-[80rem]:inline">{p.view}</span>
-                    </Button>
+                    />
                   </Td>
                 </tr>
               )

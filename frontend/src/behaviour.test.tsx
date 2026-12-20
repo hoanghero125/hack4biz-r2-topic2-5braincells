@@ -67,10 +67,13 @@ describe('assumed card rail label', () => {
 })
 
 describe('a screen that fails to render', () => {
+  // Changed: the labels of each order are a number, which the Orders list cannot spread into its tags. (A null list no
+  // longer breaks it: the tags are read through a Set, which takes null.) Only the Orders list's own request is broken,
+  // so the other screens still draw.
   const breakList = (c: { method: string; path: string; url: string }) =>
-    c.method === 'GET' && c.path === `/api/merchants/${M1}/orders`
+    c.method === 'GET' && c.path === `/api/merchants/${M1}/orders` && c.url.includes('sortBy=exposureVnd')
       ? fetchFixture(c.url).then((body: { data: Record<string, unknown>[] }) =>
-          new Response(JSON.stringify({ ...body, data: body.data.map((o) => ({ ...o, labels: null })) }), {
+          new Response(JSON.stringify({ ...body, data: body.data.map((o) => ({ ...o, labels: 5 })) }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
           }),
