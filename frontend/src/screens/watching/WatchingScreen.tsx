@@ -16,8 +16,8 @@ interface Row {
   order: OrderSummary | undefined
 }
 
-/** The channel and provider column, as on Orders; below `md` it gives way to the figures and dates. */
-const CHANNEL_COLUMN = 'hidden md:table-cell'
+/** The channel and provider column, as on Orders: the width the figures leave, at least 8 rem; below `md` it gives way. */
+const CHANNEL_COLUMN = 'hidden w-full min-w-32 max-w-0 md:table-cell'
 
 export const watchingKey = (merchantId: string) => `watching:${merchantId}`
 
@@ -71,7 +71,7 @@ export function WatchingScreen() {
           <thead>
             <tr>
               <Th className="w-px whitespace-nowrap">{w.columns.orderId}</Th>
-              <Th className={`w-32 ${CHANNEL_COLUMN}`}>{t.orders.table.columns.channelProvider}</Th>
+              <Th className={CHANNEL_COLUMN}>{t.orders.table.columns.channelProvider}</Th>
               <Th align="right">{w.columns.stillDue}</Th>
               <Th className="w-px">{w.columns.expected}</Th>
               <Th className="w-px">{w.columns.grace}</Th>
@@ -97,7 +97,7 @@ export function WatchingScreen() {
                   {/* As on Orders: one line, the channel then the provider in a quieter tone, the whole pair in a tooltip when cut. */}
                   <Td className={CHANNEL_COLUMN}>
                     {order ? (
-                      <OneLine text={order.provider ? `${order.channel} · ${order.provider}` : order.channel} className="max-w-32">
+                      <OneLine text={order.provider ? `${order.channel} · ${order.provider}` : order.channel}>
                         {order.channel}
                         {order.provider && <span className="text-muted"> · {order.provider}</span>}
                       </OneLine>

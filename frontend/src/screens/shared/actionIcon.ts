@@ -40,4 +40,4 @@ export const STEP_ICONS = {
 } satisfies Record<string, Icon>
 
 /** The icon size inside a row's icon button: it follows the text size, as the button does. */
-export const ACTION_ICON_CLASS = 'size-4'
+export const ACTION_ICON_CLASS = 'size-4 shrink-0'

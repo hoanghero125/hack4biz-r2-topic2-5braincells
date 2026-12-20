@@ -59,6 +59,8 @@ type Loaded =
 /** Routes keep one list per merchant: the key resets filters, paging and the open order. */
 /** Hides a low-value column at the larger text sizes when the frame is too narrow for every column (the order panel shows what is hidden). */
 const BIG_TEXT_NARROW_HIDDEN = 'big-text:@max-[74rem]:hidden'
+/** The channel and provider take the width the figures leave, never less than 8 rem; what does not fit ends in an ellipsis. */
+const CHANNEL_CELL = 'w-full min-w-32 max-w-0'
 
 export function OrdersScreen() {
   const { merchantId = '' } = useParams()
@@ -318,7 +320,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         <Th className={`${fit('w-28')} ${channelCol}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                           {o.table.columns.orderTime}
                         </Th>
-                        <Th className={`w-32 ${channelCol}`}>{o.table.columns.channelProvider}</Th>
+                        <Th className={`${CHANNEL_CELL} ${channelCol}`}>{o.table.columns.channelProvider}</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -483,8 +485,8 @@ function OrderRow({
       <Td tight={panelOpen} className={`tnum ${nowrap}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
       <Td className={`tnum ${nowrap} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
       {/* One line: the channel, then the provider in a quieter tone; a long code ends in an ellipsis, the whole pair in a tooltip. */}
-      <Td className={`w-32 ${lowCol}`}>
-        <OneLine text={row.provider ? `${row.channel} · ${row.provider}` : row.channel} className="max-w-32">
+      <Td className={`${CHANNEL_CELL} ${lowCol}`}>
+        <OneLine text={row.provider ? `${row.channel} · ${row.provider}` : row.channel}>
           {row.channel}
           {row.provider && <span className="text-muted"> · {row.provider}</span>}
         </OneLine>
