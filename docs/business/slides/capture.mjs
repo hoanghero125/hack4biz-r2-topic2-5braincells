@@ -42,6 +42,8 @@ for (const shot of shots) {
   const english = page.getByRole('button', { name: 'Switch to English' });
   if ((await english.getAttribute('aria-current')) !== 'true') await english.click();
   await page.getByRole('searchbox').fill(shot.user);
+  // The list fades to the one matching account; click it once the others have gone.
+  await page.waitForFunction(() => [...document.querySelectorAll('button')].filter((b) => /^Sign in: /.test(b.getAttribute('aria-label') ?? b.textContent ?? '')).length === 1);
   await page.getByRole('button', { name: /^Sign in: / }).click();
   // Signed in: the account button (it opens the menu with Settings and Sign out) is on the page.
   await page.locator('[data-nav-foot] button[aria-haspopup="menu"]').first().waitFor();
