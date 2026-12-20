@@ -209,12 +209,12 @@ export function SummaryTab({ data }: { data: CaseData }) {
               <table className="w-full border-collapse text-left">
                 <Head first={c.summary.statementColumns.line} />
                 <tbody>
-                  <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} wrap /> : dash}</Row>
+                  <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} /> : dash}</Row>
                   <Row label={position && position.moneyReceivedVnd < 0 ? c.summary.receivedNet : c.summary.received}>
                     {position ? <Money vnd={position.moneyReceivedVnd} /> : dash}
                   </Row>
                   <Row label={difference?.label ?? c.summary.difference} total>
-                    {difference ? <Money vnd={difference.vnd} labels={labels} wrap /> : dash}
+                    {difference ? <Money vnd={difference.vnd} labels={labels} /> : dash}
                   </Row>
                 </tbody>
               </table>

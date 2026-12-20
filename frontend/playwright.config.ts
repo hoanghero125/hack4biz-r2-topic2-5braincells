@@ -1,18 +1,22 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// PW_PORT runs the suite on another port, so it can run while the app is open on 5173.
+const port = Number(process.env.PW_PORT ?? 5173)
+const url = `http://localhost:${port}`
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: url,
     ...devices['Desktop Chrome'],
     headless: true,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run dev:fixtures',
-    url: 'http://localhost:5173',
+    command: `npx vite --port ${port} --strictPort --mode fixtures`,
+    url,
     reuseExistingServer: false,
     timeout: 60_000,
   },

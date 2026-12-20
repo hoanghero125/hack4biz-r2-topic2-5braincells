@@ -60,7 +60,8 @@ async function openCase(page: Page, orderId: string, verb: string, workTab?: str
   await expect(page.getByRole('main').getByRole('row').nth(1)).toBeVisible()
   const row = rowWith(page, orderId)
   if ((await row.count()) > 0) {
-    await expect(row.getByRole('button')).toHaveText(new RegExp(`^${verb}`))
+    // The row's action is an icon button: its name is the action's words and the order.
+    await expect(row.getByRole('button')).toHaveAccessibleName(new RegExp(`^${verb}`))
     await row.getByRole('button').click()
     await expect(page.getByRole('heading', { level: 1, name: `Hồ sơ đơn ${orderId}` })).toBeVisible()
   } else {

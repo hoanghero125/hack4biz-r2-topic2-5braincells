@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
-import { LANGS, dict, fill, openSurface, panelLocator, type Lang } from './helpers'
+import { LANGS, dict, fill, openSurface, panelLocator, type Lang, settled } from './helpers'
 
 test.use({ viewport: { width: 390, height: 844 } })
 
@@ -68,6 +68,8 @@ for (const lang of LANGS) {
       await openSurface(page, 'orders', lang)
       await page.getByRole('button', { name: dict[lang].shell.openMenu }).click()
       await expect(page.getByRole('navigation', { name: dict[lang].shell.navigationLabel })).toBeVisible()
+      // The menu slides in; check it once it is open.
+      await settled(page)
     }
 
     test('AC-9 the open menu is a modal dialog, or the content behind it is inert', async ({ page }) => {

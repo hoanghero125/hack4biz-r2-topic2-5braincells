@@ -20,7 +20,7 @@ export const channels: typeof vi = {
       medianDays: 'Median days',
       onTime: 'On time',
       owed: 'Shortfall',
-      held: 'Overpayments to refund',
+      held: 'Overpaid',
     },
     total: 'Whole business',
     lowVolume: 'Low data',

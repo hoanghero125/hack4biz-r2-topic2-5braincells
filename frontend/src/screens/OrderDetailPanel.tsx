@@ -5,12 +5,13 @@ import { Button } from '../components/Button'
 import { CloseIcon } from '../components/Icons'
 import { Code } from '../components/Code'
 import { LabelChip, Money } from '../components/Money'
-import { Panel, PanelFrame } from '../components/Panel'
+import { Panel } from '../components/Panel'
 import { formatDate, formatDateTime, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { causeLabel } from './shared/causeLabel'
 import { StatusBadge } from './orderParts'
+import { useSwap } from '../motion'
 
 type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code: ErrorCode }
 
@@ -46,6 +47,8 @@ export function OrderDetailPanel({
 }) {
   const { t, lang } = useT()
   const [result, setResult] = useState<Result | null>(null)
+  // The detail replaces the loading line through the transition of the block the panel sits in.
+  const run = useSwap()
   // The catalogue of cause names; until it arrives, or when it cannot be loaded, the cause shows the dash.
   const [causes, setCauses] = useState<RootCause[] | null>(null)
 
@@ -64,19 +67,19 @@ export function OrderDetailPanel({
     let cancelled = false
     client
       .getOrder(merchantId, orderId)
-      .then((detail) => !cancelled && setResult({ orderId, detail }))
-      .catch((e: unknown) => !cancelled && setResult({ orderId, code: e instanceof ApiError ? e.code : 'INTERNAL' }))
+      .then((detail) => !cancelled && run(() => setResult({ orderId, detail })))
+      .catch((e: unknown) => !cancelled && run(() => setResult({ orderId, code: e instanceof ApiError ? e.code : 'INTERNAL' })))
     return () => {
       cancelled = true
     }
-  }, [client, merchantId, orderId])
+  }, [client, merchantId, orderId, run])
 
   const current = result?.orderId === orderId ? result : null
   const d = t.orders.detail
 
   if (!current) {
     return (
-      <PanelFrame label={d.loading} onClose={onClose} from="xl">
+      <Panel label={d.loading} closeLabel={d.close} onClose={onClose} from="xl">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <p role="status" className="text-muted">
             {d.loading}
@@ -85,13 +88,13 @@ export function OrderDetailPanel({
             <CloseIcon />
           </Button>
         </div>
-      </PanelFrame>
+      </Panel>
     )
   }
 
   if ('code' in current) {
     return (
-      <PanelFrame label={t.orders.states.detailError} onClose={onClose} from="xl">
+      <Panel label={t.orders.states.detailError} closeLabel={d.close} onClose={onClose} from="xl">
         <div className="flex items-start justify-between gap-2 px-4 py-3">
           <div role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
             <p className="font-semibold">{t.orders.states.detailError}</p>
@@ -101,7 +104,7 @@ export function OrderDetailPanel({
             <CloseIcon />
           </Button>
         </div>
-      </PanelFrame>
+      </Panel>
     )
   }
 

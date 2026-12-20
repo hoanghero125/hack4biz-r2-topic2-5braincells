@@ -107,29 +107,13 @@ describe('the gear opens a dialog over the screen', () => {
   })
 })
 
-describe('the sections are vertical tabs', () => {
-  it('lists Appearance and Language, marks the current one, and moves with the arrow keys, Home and End', async () => {
+describe('one page of settings', () => {
+  it('shows colour mode, text size and language together, with no section tabs', async () => {
     const app = await openOverview()
     const dialog = await openSettings(app)
-    const list = within(dialog).getByRole('tablist', { name: t.settings.sectionsLabel })
-    expect(list).toHaveAttribute('aria-orientation', 'vertical')
-    const [appearance, language] = within(list).getAllByRole('tab')
-    expect(appearance).toHaveTextContent(t.settings.sections.appearance)
-    expect(language).toHaveTextContent(t.settings.sections.language)
-    expect(appearance).toHaveAttribute('aria-selected', 'true')
-    expect(appearance).toHaveFocus()
-    expect(within(dialog).getByRole('tabpanel')).toContainElement(within(dialog).getByRole('radiogroup', { name: t.settings.theme.label }))
-    await app.user.keyboard('{ArrowDown}')
-    expect(language).toHaveAttribute('aria-selected', 'true')
-    expect(language).toHaveFocus()
-    expect(within(dialog).getByRole('radiogroup', { name: t.settings.language.label })).toBeInTheDocument()
-    expect(within(dialog).queryByRole('radiogroup', { name: t.settings.theme.label })).not.toBeInTheDocument()
-    await app.user.keyboard('{ArrowUp}')
-    expect(appearance).toHaveAttribute('aria-selected', 'true')
-    await app.user.keyboard('{End}')
-    expect(language).toHaveAttribute('aria-selected', 'true')
-    await app.user.keyboard('{Home}')
-    expect(appearance).toHaveAttribute('aria-selected', 'true')
+    expect(within(dialog).queryByRole('tablist')).not.toBeInTheDocument()
+    for (const label of [t.settings.theme.label, t.settings.textSize.label, t.settings.language.label])
+      expect(within(dialog).getByRole('radiogroup', { name: label })).toBeInTheDocument()
   })
 })
 
@@ -139,7 +123,6 @@ describe('the settings in the dialog', () => {
     const dialog = await openSettings(app)
     expect(within(dialog).getByRole('radiogroup', { name: t.settings.theme.label })).toHaveAccessibleDescription(t.settings.theme.help)
     expect(within(dialog).getByRole('radiogroup', { name: t.settings.textSize.label })).toHaveAccessibleDescription(t.settings.textSize.help)
-    await app.user.click(within(dialog).getByRole('tab', { name: t.settings.sections.language }))
     expect(within(dialog).getByRole('radiogroup', { name: t.settings.language.label })).toHaveAccessibleDescription(t.settings.language.help)
   })
 
@@ -152,7 +135,6 @@ describe('the settings in the dialog', () => {
     const dialog = await openSettings(app)
     expect(within(dialog).getByRole('radio', { name: t.settings.theme.options.system })).toBeChecked()
     expect(within(dialog).getByRole('radio', { name: t.settings.textSize.options.default })).toBeChecked()
-    await app.user.click(within(dialog).getByRole('tab', { name: t.settings.sections.language }))
     expect(within(dialog).getByRole('radio', { name: t.common.language.vi })).toBeChecked()
   })
 
@@ -192,14 +174,12 @@ describe('the settings in the dialog', () => {
   it('changes the language of the screen behind and of the dialog itself, and names each language in its own language', async () => {
     const app = await openOverview()
     const dialog = await openSettings(app)
-    await app.user.click(within(dialog).getByRole('tab', { name: t.settings.sections.language }))
     expect(within(dialog).getByRole('radio', { name: 'Tiếng Việt' })).toBeInTheDocument()
     await app.user.click(within(dialog).getByRole('radio', { name: 'English' }))
     expect(document.documentElement.lang).toBe('en')
     expect(localStorage.getItem('revia.language')).toBe('en')
     expect(screen.getByRole('dialog', { name: dict.en.settings.title })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: dict.en.overview.title })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: dict.en.settings.sections.language })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('resets colour mode and text size, and leaves the language', async () => {

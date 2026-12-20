@@ -7,6 +7,7 @@ import { BrandMark } from './components/BrandMark'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { DataCacheContext, clearActiveCache, useScopedCache } from './dataCache'
 import { useT } from './i18n'
+import { swapWindow } from './motion'
 import { BankShell } from './layout/BankShell'
 import { Shell } from './layout/Shell'
 import { BankScreen } from './screens/Bank'
@@ -77,15 +78,14 @@ export function AppRoot({ client }: { client: ApiClient }) {
       const user = await client.signIn(userId)
       setSignOutError(null)
       const { data } = await client.getMerchants()
-      setState({ status: 'in', user, merchants: data })
-      if (user.role === 'BANK_STAFF') {
-        navigate(BANK_PATH, { replace: true })
-        return true
-      }
       const first = data[0]
-      if (!first) return false
-      navigate(`/merchants/${encodeURIComponent(first.merchantId)}/overview`, { replace: true })
-      return true
+      // The chooser cross-fades into the signed-in window.
+      swapWindow(() => {
+        setState({ status: 'in', user, merchants: data })
+        if (user.role === 'BANK_STAFF') navigate(BANK_PATH, { replace: true })
+        else if (first) navigate(`/merchants/${encodeURIComponent(first.merchantId)}/overview`, { replace: true })
+      })
+      return user.role === 'BANK_STAFF' || first !== undefined
     },
     [client, navigate],
   )
@@ -98,10 +98,12 @@ export function AppRoot({ client }: { client: ApiClient }) {
         // Already signed out on the server: nothing left to undo. Any other failure leaves the session alive.
         if (!(e instanceof ApiError && e.code === 'NOT_SIGNED_IN')) throw e
       })
-      .then(() => {
-        setState({ status: 'out' })
-        navigate('/sign-in', { replace: true })
-      })
+      .then(() =>
+        swapWindow(() => {
+          setState({ status: 'out' })
+          navigate('/sign-in', { replace: true })
+        }),
+      )
       .catch((e: unknown) => setSignOutError(e instanceof ApiError ? e.code : 'INTERNAL'))
   }, [client, navigate])
 

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../api/client'
 import { FRESH_MS, useDataCache } from '../../dataCache'
 import type { ErrorCode } from '../../api/types'
+import { useSwap, type Run } from '../../motion'
 
 export type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; code: ErrorCode }
 
@@ -12,11 +13,28 @@ export type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | {
  *
  * With a `key` the result is also kept in the data cache: the next visit starts from it, with no loading state,
  * and `load` still runs to refresh it quietly (a failed refresh leaves what was shown).
+ *
+ * An answer that replaces a placeholder, an error or kept rows comes in through the transition of the nearest block
+ * that has one (src/motion.tsx), or of `swap` when the caller owns the block, so it cross-fades instead of popping in.
+ *
+ * With `keepPrevious`, a change of `load` (another tab, page or view) keeps the last result on show, marked `stale`,
+ * until the new one is there, so the block changes once, from the old rows to the new, and never through a placeholder.
+ * Kept rows are dropped after an error and after any clear of the cache (a write, a 403, another person or language):
+ * a row that was decided, or may no longer be seen, is never shown from memory.
  */
-export function useLoad<T>(load: () => Promise<T>, key?: string): { state: Loaded<T>; retry: () => void } {
+export function useLoad<T>(
+  load: () => Promise<T>,
+  key?: string,
+  options: { keepPrevious?: boolean; swap?: Run } = {},
+): { state: Loaded<T>; retry: () => void; stale: boolean } {
   const cache = useDataCache()
+  const nearest = useSwap()
+  const run = options.swap ?? nearest
   const [attempt, setAttempt] = useState(0)
-  const [done, setDone] = useState<{ load: () => Promise<T>; attempt: number; result: Loaded<T> } | null>(null)
+  const [done, setDone] = useState<{ load: () => Promise<T>; attempt: number; generation: number | undefined; result: Loaded<T> } | null>(null)
+  const [last, setLast] = useState<{ data: T; generation: number | undefined } | null>(null)
+  // Whether fresh data is on show: then an answer only refreshes it, with no transition.
+  const settled = useRef(false)
 
   useEffect(() => {
     // An entry read a moment ago is shown as it is; only a hand-made retry reads again at once.
@@ -30,7 +48,9 @@ export function useLoad<T>(load: () => Promise<T>, key?: string): { state: Loade
           cache?.set(key, data, generation)
           cache?.markFailed(key, false)
         }
-        setDone({ load, attempt, result: { status: 'ready', data } })
+        const result: Loaded<T> = { status: 'ready', data }
+        if (settled.current) setDone({ load, attempt, generation, result })
+        else run(() => setDone({ load, attempt, generation, result }))
       })
       .catch((e: unknown) => {
         if (key !== undefined && cache && isAccessError(e)) {
@@ -45,17 +65,30 @@ export function useLoad<T>(load: () => Promise<T>, key?: string): { state: Loade
           cache.markFailed(key, true)
           return
         }
-        setDone({ load, attempt, result: { status: 'error', code: e instanceof ApiError ? e.code : 'INTERNAL' } })
+        const result: Loaded<T> = { status: 'error', code: e instanceof ApiError ? e.code : 'INTERNAL' }
+        run(() => setDone({ load, attempt, generation, result }))
       })
     return () => {
       cancelled = true
     }
-  }, [load, attempt, key, cache])
+  }, [load, attempt, key, cache, run])
 
   const current = done !== null && done.load === load && done.attempt === attempt ? done.result : null
   const earlier = key !== undefined ? cache?.get<T>(key) : undefined
-  const state: Loaded<T> = current ?? (earlier !== undefined ? { status: 'ready', data: earlier } : { status: 'loading' })
-  return { state, retry: () => setAttempt((n) => n + 1) }
+  const own: Loaded<T> = current ?? (earlier !== undefined ? { status: 'ready', data: earlier } : { status: 'loading' })
+
+  // The last result on show, for `keepPrevious`: noted while rendering, as it is a copy of what is shown. What was read
+  // before the last clear of the cache is still shown as it is, but is not kept for later.
+  const generation = cache?.generation
+  const ownGeneration = current ? done?.generation : generation
+  if (options.keepPrevious && own.status === 'ready' && ownGeneration === generation && (last?.data !== own.data || last.generation !== generation)) setLast({ data: own.data, generation })
+  else if (last !== null && (own.status === 'error' || last.generation !== generation)) setLast(null)
+  const keep = !!options.keepPrevious && own.status === 'loading' && last !== null && last.generation === generation
+  const state: Loaded<T> = keep ? { status: 'ready', data: last.data } : own
+  useEffect(() => {
+    settled.current = state.status === 'ready' && !keep
+  })
+  return { state, retry: () => setAttempt((n) => n + 1), stale: keep }
 }
 
 /** The person may not see this (403), it is not there (404), or sharing was withdrawn (consent). */

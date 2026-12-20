@@ -1,16 +1,21 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import type { MeasureGroupBy, MeasureRow, Rate } from '../../api/types'
-import { Badge } from '../../components/Badge'
+import { Tag } from '../../components/Badge'
 import { Code } from '../../components/Code'
 import { LabelChip, Money, labelsOfParts } from '../../components/Money'
-import { TableScroll, Td, Th } from '../../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../../components/Table'
+import { OneLine } from '../../components/Tooltip'
 import { interpolate, useT } from '../../i18n'
+import { useNarrow } from '../../focus'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
+import { useSwap } from '../../motion'
 import { formatBps, formatDecimal } from '../shared/formatRate'
 
 type Group = NonNullable<MeasureGroupBy>
+/** On a phone the figure columns pad a little less, so the name and both money columns are seen together. */
+const PHONE_PADDING = '[&_td:not(:first-child)]:px-1 [&_th:not(:first-child)]:px-1 [&_th:first-child]:pl-3!'
 const GROUPS: Group[] = ['CHANNEL', 'PROVIDER']
 
 /** The grouping toggle: two buttons, the pressed one is the current view. */
@@ -50,18 +55,18 @@ function RateCell({ rate }: { rate: Rate }) {
   )
 }
 
-function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky: string }) {
+function Row({ row, first, sticky, narrow }: { row: MeasureRow; first: ReactNode; sticky: string; narrow: boolean }) {
   const { t, lang } = useT()
   const dash = t.common.emptyValue
   const bps = (value: number | null) => (value === null ? dash : formatBps(value, lang))
   return (
     <tr className="group hover:bg-tint">
-      <Td className={`max-w-56 ${sticky}`}>{first}</Td>
+      <Td tight={narrow} className={`${sticky} ${narrow ? 'first:pl-3!' : ''}`}>{first}</Td>
       <Td num>
-        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} wrap />
+        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} wrap={narrow} />
       </Td>
       <Td num>
-        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} wrap />
+        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} wrap={narrow} />
       </Td>
       <Td num className="whitespace-nowrap">
         <RateCell rate={row.moneyMatched} />
@@ -79,17 +84,19 @@ function Row({ row, first, sticky }: { row: MeasureRow; first: ReactNode; sticky
         {row.settlement.medianDays === null ? dash : formatDecimal(row.settlement.medianDays, lang)}
       </Td>
       <Td num className="whitespace-nowrap">
-        <span className="inline-flex items-center gap-x-2">
-          {bps(row.contractFeeBps)}
+        {/* As with an amount, the label tags come before the figure, which keeps the column's right edge. */}
+        <span className="inline-flex items-center gap-x-1.5">
           {[...new Set(row.contractFeeLabels)].map((label) => (
             <LabelChip key={label} label={label} />
-          ))}
+          ))}{' '}
+          {bps(row.contractFeeBps)}
         </span>
       </Td>
       <Td num className="whitespace-nowrap">
         {bps(row.totalDeductionRateBps)}
       </Td>
-      <Td num className="whitespace-nowrap leading-4">
+      {/* The orders over how many of them were due: two short lines in every row, so the rows stay even. */}
+      <Td num className="leading-4">
         {row.orders}{' '}
         <span className="block text-xs text-muted">{interpolate(t.channels.measures.columns.dueOf, { n: row.dueOrders })}</span>
       </Td>
@@ -102,9 +109,12 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
   const { t } = useT()
   const { client } = useSession()
   const m = t.channels.measures
+  const narrow = useNarrow()
   const [group, setGroup] = useState<Group>('CHANNEL')
   const load = useCallback(() => client.getMeasures(merchantId, group), [client, merchantId, group])
-  const { state, retry } = useLoad(load, `measures:${merchantId}:${group}`)
+  // Channels or providers: the table on show stays until the other one is there, then cross-fades to it.
+  const run = useSwap()
+  const { state, retry, stale } = useLoad(load, `measures:${merchantId}:${group}`, { keepPrevious: true })
 
   const sticky = 'sticky left-0 z-[1] bg-sheet group-hover:bg-tint'
   let body
@@ -115,17 +125,17 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className="w-full border-collapse text-[0.8125rem] [&_td]:px-1 [&_th]:px-1 [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4.25rem] [&_th]:leading-4">
+        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1.5 [&_th:not(:first-child)]:px-1.5'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[4rem] [&_th]:leading-4`}>
           <thead>
             <tr>
               <Th className="left-0 z-20">{m.group[group]}</Th>
               <Th align="right">{c.owed}</Th>
               <Th align="right">{c.held}</Th>
-              <Th align="right">{c.money}</Th>
+              <Th align="right" className="min-w-[4.75rem]!">{c.money}</Th>
               <Th align="right">{c.full}</Th>
               <Th align="right">{c.effectiveFee}</Th>
               <Th align="right">{c.onTime}</Th>
-              <Th align="right">{c.medianDays}</Th>
+              <Th align="right" className="min-w-[4.75rem]!">{c.medianDays}</Th>
               <Th align="right">{c.contractFee}</Th>
               <Th align="right">{c.deduction}</Th>
               <Th align="right">{c.orders}</Th>
@@ -137,21 +147,28 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 key={row.key}
                 row={row}
                 sticky={sticky}
+                narrow={narrow}
                 first={
-                  <span className="inline-flex flex-col items-start gap-0.5 @min-[40rem]:flex-row @min-[40rem]:items-center @min-[40rem]:gap-2">
-                    <span className="font-semibold">
-                      <Code value={row.key} />
+                  narrow ? (
+                    // On a phone the name and the two money columns must be seen together, so here, and only here, the
+                    // name wraps after an underscore with its tag under it, and a tag goes above its amount.
+                    <span className="flex flex-col items-start gap-0.5">
+                      <span className="font-semibold">
+                        <Code value={row.key} />
+                      </span>
+                      {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
                     </span>
-                    {row.lowVolume && (
-                      <Badge tone="neutral" title={m.lowVolumeHint}>
-                        {m.lowVolume}
-                      </Badge>
-                    )}
-                  </span>
+                  ) : (
+                    // One line: the name, cut with an ellipsis when long (whole in a tooltip), then its low-data tag.
+                    <span className="flex max-w-36 min-w-0 items-center gap-2">
+                      <OneLine text={row.key} className="font-semibold" />
+                      {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
+                    </span>
+                  )
                 }
               />
             ))}
-            <Row row={state.data.total} sticky={sticky} first={<span className="font-semibold">{m.total}</span>} />
+            <Row row={state.data.total} sticky={sticky} narrow={narrow} first={<span className={`font-semibold ${narrow ? '' : 'whitespace-nowrap'}`}>{m.total}</span>} />
           </tbody>
         </table>
       </TableScroll>
@@ -161,9 +178,11 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <GroupToggle value={group} onChange={setGroup} />
+        <GroupToggle value={group} onChange={(next) => run(() => setGroup(next))} />
       </div>
-      {body}
+      <div aria-busy={stale} className="busy-dim">
+        {body}
+      </div>
     </div>
   )
 }

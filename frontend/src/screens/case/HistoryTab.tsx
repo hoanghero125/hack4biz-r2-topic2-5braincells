@@ -2,7 +2,8 @@ import { useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import type { AuditEvent, AuditEventsQuery } from '../../api/types'
 import { EmptyState } from '../../components/EmptyState'
-import { TableScroll, Td, Th } from '../../components/Table'
+import { TableScroll, Td, Th, fillColumn, tableClass } from '../../components/Table'
+import { OneLine } from '../../components/Tooltip'
 import { formatDateTime } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
@@ -41,22 +42,24 @@ export function HistoryTab({ data }: { data: CaseData }) {
 
   return (
     <TableScroll label={c.tableLabel} plain>
-      <table aria-label={c.tableLabel} className="w-full border-collapse text-[0.8125rem]">
+      <table aria-label={c.tableLabel} className={tableClass}>
         <thead>
           <tr>
-            <Th>{c.columns.time}</Th>
-            <Th>{c.columns.actor}</Th>
-            <Th>{c.columns.role}</Th>
-            <Th>{c.columns.event}</Th>
+            <Th className="whitespace-nowrap">{c.columns.time}</Th>
+            <Th className="whitespace-nowrap">{c.columns.actor}</Th>
+            <Th className="whitespace-nowrap">{c.columns.role}</Th>
+            <Th className={fillColumn}>{c.columns.event}</Th>
           </tr>
         </thead>
         <tbody>
           {state.data.map((e) => (
             <tr key={e.sequence}>
-              <Td className="tnum">{formatDateTime(e.occurredAt)}</Td>
-              <Td>{e.actorDisplayName}</Td>
-              <Td>{e.actorRole ? pick(t.common.roles, e.actorRole, t.common.unknownRole) : pick(c.actorKinds, e.actorKind, dash)}</Td>
-              <Td>{pick(c.events, e.eventType, e.eventType)}</Td>
+              <Td className="tnum whitespace-nowrap">{formatDateTime(e.occurredAt)}</Td>
+              <Td className="whitespace-nowrap">{e.actorDisplayName}</Td>
+              <Td className="whitespace-nowrap">{e.actorRole ? pick(t.common.roles, e.actorRole, t.common.unknownRole) : pick(c.actorKinds, e.actorKind, dash)}</Td>
+              <Td className={fillColumn}>
+                <OneLine text={pick(c.events, e.eventType, e.eventType)} />
+              </Td>
             </tr>
           ))}
         </tbody>

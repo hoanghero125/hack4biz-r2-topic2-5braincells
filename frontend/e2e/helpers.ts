@@ -59,17 +59,26 @@ export async function switchLanguage(page: Page, to: Lang) {
   await account.or(opener).or(signInSwitch).first().waitFor({ state: 'attached' })
   if ((await signInSwitch.count()) > 0) {
     await signInSwitch.click()
+    await settled(page)
     return
   }
+  // The menu may still be sliding shut after a link in it was followed: let it settle before reading whether it is open.
+  await settled(page)
   const menuWasShut = !(await account.isVisible()) && (await opener.isVisible())
   if (menuWasShut) await opener.click()
   await pressAccountItem(page, dict[from].settings.open)
   const dialog = page.locator('dialog[open]')
-  await dialog.getByRole('tab', { name: dict[from].settings.sections.language }).click()
   await dialog.getByRole('radio', { name: dict[from].common.language[to] }).check({ force: true })
   await dialog.getByRole('button', { name: dict[to].settings.close }).click()
   await expect(dialog).toHaveCount(0)
   if (menuWasShut) await page.getByRole('button', { name: dict[to].shell.closeMenu }).first().click()
+  await settled(page)
+}
+
+/** Waits until the side menu has stopped sliding and the words of a new language have faded up, so what follows measures still things. */
+export async function settled(page: Page) {
+  await page.evaluate(() => Promise.all(document.querySelector('nav')?.parentElement?.getAnimations().map((a) => a.finished) ?? []))
+  await expect(page.locator('html.lang-switching')).toHaveCount(0)
 }
 
 export function panelLocator(page: Page, lang: Lang): Locator {
@@ -115,6 +124,17 @@ export async function followNavEntry(page: Page, entry: string | RegExp) {
   // The content area cross-fades: until the swap the screen that is leaving is still in `main`. Its title
   // is the one of the entry, and it changes in the same swap as the screen.
   await expect(page.getByRole('main').getByRole('heading', { level: 1 }), 'the screen of the entry has replaced the previous one').toHaveText(entry)
+  // Its data then arrives and cross-fades in; wait for the answers and for every finite animation, so what follows
+  // measures the screen at rest.
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  )
 }
 
 /** The Overview of the merchant, in the language, once its first request has been answered. */

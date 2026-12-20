@@ -14,6 +14,7 @@ import { SideNav } from './SideNav'
 import { SkipLink } from './SkipLink'
 import { useDataCache, useRefreshFailed } from '../dataCache'
 import { useTransitionedOutlet } from './useTransitionedOutlet'
+import { Swap } from '../motion'
 
 /** The title of the screen an address opens: the overview, the orders list, or the note that a screen is not ready. */
 function titleOf(t: Dictionary, pathname: string): string | null {
@@ -107,7 +108,7 @@ export function Shell() {
       <SkipLink />
       <SideNav merchantId={merchantId} open={menuOpen} modal={modal} onClose={closeMenu} onNavigate={followLink} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3 @min-[64rem]:hidden">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3 @min-[calc(72rem_-_272px)]:hidden">
           <Button ref={menuButton} variant="ghost" onClick={() => setMenuOpen(true)} aria-label={t.shell.openMenu} title={t.shell.openMenu}>
             <MenuIcon />
           </Button>
@@ -135,15 +136,18 @@ export function Shell() {
             </p>
           )}
           <HeaderSlotsProvider value={slots}>
-            <ErrorBoundary key={`${pathname}#${attempt}`}>
-              {user ? (
-                outlet
-              ) : (
-                <p role="status" className="text-muted">
-                  {t.shell.loadingSession}
-                </p>
-              )}
-            </ErrorBoundary>
+            {/* What arrives for the screen (rows in place of placeholders, an error, an empty state) cross-fades in this block, unless a block inside has its own. */}
+            <Swap className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <ErrorBoundary key={`${pathname}#${attempt}`}>
+                {user ? (
+                  outlet
+                ) : (
+                  <p role="status" className="text-muted">
+                    {t.shell.loadingSession}
+                  </p>
+                )}
+              </ErrorBoundary>
+            </Swap>
           </HeaderSlotsProvider>
         </main>
       </div>
