@@ -6,8 +6,7 @@
 <rect class="w" x="28" y="12" width="32" height="32"/><text x="39" y="33" class="t">R</text><text x="72" y="33" class="t">REVIA</text>
 <text x="1080" y="25" class="t">Bank staff</text><text x="1080" y="45">Role</text><rect class="w" x="1200" y="13" width="212" height="30"/><text x="1212" y="33">Menu: Settings, Sign out</text>
 <text x="120" y="100" class="t">Heading: business name</text>
-<rect class="w" x="740" y="78" width="290" height="28"/><text x="752" y="97">Pill: AI only proposes</text>
-<rect class="w d" x="1040" y="78" width="280" height="28"/><text x="1050" y="97">Pill: AI off (if off)</text>
+<rect class="w d" x="1040" y="78" width="280" height="28"/><text x="1050" y="97">Chips: Sample data · AI off</text>
 <text x="120" y="134">Data as of dd/mm/yyyy</text>
 <text x="120" y="176">Link: List of businesses</text>
 <text x="120" y="208">Text: the business agreed to share on (date); the summary holds only the totals and the verdict for each channel</text>

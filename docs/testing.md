@@ -100,7 +100,7 @@ The case asks for the merchant view and the channel recommendation, with the VPB
 The merchant view is built: the Overview and the Measures and Advice tabs of Channel analysis show it, on `GET …/overview`, `GET …/measures` and `GET …/recommendation`, which answer from the engine, and `docs/generated/figures.md` holds both merchants' measures by channel and by provider.
 
 - MCH-018: 45 orders matched, 6 on the way, 8 needing action (VND 1,853,890 owed); money matched 46 of 53 due orders (86.79%).
-- MCH-011: owed VND 1,838,585 and held for customers VND 1,720,047, never netted.
+- MCH-011: owed VND 1,838,585 and overpayments to refund VND 1,720,047, never netted.
 
 The tests are `backend/tests/core/test_ac_measures_data.py` and `backend/tests/api/test_ac_routes_measures.py` (the figures of the package need it).
 

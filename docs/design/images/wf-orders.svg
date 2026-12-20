@@ -5,7 +5,7 @@
 <rect class="g" x="0" y="0" width="248" height="900"/>
 <rect class="w" x="24" y="24" width="32" height="32"/><text x="35" y="45" class="t">R</text><text x="68" y="45" class="t">REVIA</text>
 <text x="28" y="93">Overview</text><rect class="w" x="16" y="110" width="216" height="32"/><text x="28" y="131" class="t">Orders</text><text x="28" y="169">To do</text><text x="28" y="207">Not yet due</text><text x="28" y="245">Proposals</text><text x="28" y="283">Channel analysis</text>
-<rect class="w d" x="16" y="700" width="216" height="26"/><text x="24" y="718">Note: AI off (if off)</text><text x="24" y="752">Note: AI only proposes</text><line x1="16" y1="772" x2="232" y2="772"/><rect class="w" x="16" y="784" width="216" height="56"/><circle class="w" cx="40" cy="812" r="14"/><text x="64" y="806" class="t">Business name</text><text x="64" y="826">Role</text><text x="212" y="817">⌃</text><text x="24" y="870">Menu: Settings, Sign out</text>
+<rect class="w d" x="16" y="724" width="216" height="26"/><text x="24" y="742">Chips: Sample data · AI off</text><line x1="16" y1="772" x2="232" y2="772"/><rect class="w" x="16" y="784" width="216" height="56"/><circle class="w" cx="40" cy="812" r="14"/><text x="64" y="806" class="t">Business name</text><text x="64" y="826">Role</text><text x="212" y="817">⌃</text><text x="24" y="870">Menu: Settings, Sign out</text>
 <text x="276" y="40" class="t">Heading: Orders</text><text x="276" y="70">Business name · Data as of dd/mm/yyyy</text>
 <text x="276" y="108">Filter: Sales channel</text><rect class="w" x="276" y="116" width="240" height="32"/><text x="288" y="137">Input</text>
 <text x="528" y="108">Filter: Payment provider</text><rect class="w" x="528" y="116" width="240" height="32"/><text x="540" y="137">Input</text>
@@ -18,6 +18,6 @@
 <line x1="277" y1="286" x2="1411" y2="286"/><text x="290" y="308">Order link</text><rect class="w" x="372" y="292" width="70" height="26"/><text x="380" y="310">Details</text>
 <line x1="277" y1="326" x2="1411" y2="326"/><text x="290" y="350">Table · rows of 40 px, amounts right-aligned, the order code is a link to the case</text>
 <line x1="277" y1="556" x2="1411" y2="556"/>
-<text x="290" y="586">Showing a-b of n orders</text><rect class="w" x="640" y="566" width="110" height="30"/><text x="652" y="586">Button: Back</text><text x="770" y="586">Page 1 of n</text><rect class="w" x="870" y="566" width="110" height="30"/><text x="882" y="586">Button: Next</text><text x="1190" y="586">Rows per page</text><rect class="w" x="1300" y="566" width="100" height="30"/><text x="1312" y="586">Select: 25</text>
+<text x="290" y="586">Showing a-b of n orders</text><rect class="w" x="620" y="566" width="170" height="30"/><text x="632" y="586">Button: Previous page</text><text x="806" y="586">Page 1 of n</text><rect class="w" x="900" y="566" width="150" height="30"/><text x="912" y="586">Button: Next page</text><text x="1190" y="586">Rows per page</text><rect class="w" x="1300" y="566" width="100" height="30"/><text x="1312" y="586">Select: 25</text>
 <rect class="w d" x="276" y="636" width="1136" height="230"/><text x="292" y="664" class="t">Side panel (opens on the right when Details is pressed): Order details</text><text x="292" y="692">Figures, fee breakdown and dates of one order, with the same wording as the case file</text>
 </svg>
