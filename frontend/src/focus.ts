@@ -25,7 +25,7 @@ export function trapTab(event: ReactKeyboardEvent, root: HTMLElement) {
 }
 
 /** The root font size of each text-size setting, in px: a breakpoint written in rem follows it, as the layout does. */
-const ROOT_PX: Record<TextSize, number> = { small: 14, default: 16, large: 18, xlarge: 20 }
+const ROOT_PX: Record<TextSize, number> = { small: 16, default: 18, large: 20, xlarge: 22 }
 
 /**
  * A hook that is true while the window is narrower than `rem` rem. The layout's breakpoints are in rem and measured
@@ -57,14 +57,14 @@ function watchBelow(rem: number) {
   }
 }
 
-/** True below the `lg` breakpoint (64 rem, 1024 px at the default size), where the panel and the menu cover the screen and so behave as dialogs. */
+/** True below the `lg` breakpoint (64 rem, 1152 px at the default size), where the panel and the menu cover the screen and so behave as dialogs. */
 export const useBelowLg = watchBelow(64)
 
-/** True below the `xl` breakpoint (80 rem, 1280 px at the default size), where the order panel is a sheet over the screen, not beside the table. */
+/** True below the `xl` breakpoint (80 rem, 1440 px at the default size), where the order panel is a sheet over the screen, not beside the table. */
 export const useBelowXl = watchBelow(80)
 
-/** True below 90 rem (1440 px at the default size), where the proposals panel is a drawer, not beside its list. */
+/** True below 90 rem (1620 px at the default size), where the proposals panel is a drawer, not beside its list. */
 export const useBelowWide = watchBelow(90)
 
-/** True below 35 rem (560 px at the default size), where a table of rows is shown as stacked rows. */
+/** True below 35 rem (630 px at the default size), where a table of rows is shown as stacked rows. */
 export const useNarrow = watchBelow(35)
