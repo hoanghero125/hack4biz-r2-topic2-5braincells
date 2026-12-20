@@ -16,6 +16,7 @@
   .money tr.sum td { font-weight: 700; color: var(--ink); }
   .money td:first-child { white-space: normal; }
   .sens td:first-child { white-space: normal; }
+  th, td { padding-top: 5px; padding-bottom: 5px; }
 </style>
 </head>
 <body>
@@ -31,7 +32,7 @@
       <div class="legend-row" id="lg"></div>
       <svg id="groups" class="chart"></svg>
       <p>Income comes only from collections moved to VPBank. On QR alone the product does not rank VPBank first against a 0% provider.</p>
-      <p class="src push">VND bn. Model, Summary, S6; Proposal §10, §12</p>
+      <p class="src push">VND bn. Model, Summary and Assumptions S6; Proposal §10, §12</p>
     </article>
 
     <article class="panel tall">
@@ -40,17 +41,18 @@
         <thead><tr><th></th><th>Low</th><th class="b">Base</th><th>High</th></tr></thead>
         <tbody>
           <tr><td>CapEx, once</td><td>3.0</td><td class="b">3.0</td><td>3.5</td></tr>
-          <tr><td>Fixed OpEx a year</td><td>2.4</td><td class="b">3.0</td><td>4.0</td></tr>
+          <tr><td>Fixed OpEx, 3 years</td><td>7.2</td><td class="b">9.0</td><td>12.0</td></tr>
           <tr><td>Variable cost, 3 years</td><td>1.9</td><td class="b">6.0</td><td>19.0</td></tr>
           <tr class="sum"><td>Cost, 3 years</td><td>12.1</td><td class="b">18.0</td><td>34.5</td></tr>
-          <tr><td>QR fees in income</td><td>0.7</td><td class="b">10.8</td><td>81.0</td></tr>
+          <tr><td>QR fee income</td><td>0.7</td><td class="b">10.8</td><td>81.0</td></tr>
+          <tr><td>Margin on balances</td><td>1.1</td><td class="b">13.5</td><td>67.5</td></tr>
           <tr class="sum"><td>Bank income, 3 years</td><td>1.8</td><td class="b">24.3</td><td>148.5</td></tr>
           <tr><td>Extra balances, year 3</td><td>20.0</td><td class="b">240.0</td><td>1,200.0</td></tr>
           <tr class="sum"><td>ROI</td><td class="neg">−85.1%</td><td class="b">+35.0%</td><td>+330.7%</td></tr>
           <tr class="sum"><td>NPV at 12%</td><td class="neg">−8.8</td><td class="b">+3.8</td><td>+85.9</td></tr>
         </tbody>
       </table>
-      <p>Merchants targeted: 5,000, 20,000, 50,000 (assumed). QR fees leave out VPBank's 2026 Zero Fee QR offer.</p>
+      <p>Merchants targeted: 5,000, 20,000, 50,000 (assumed). VPBank's 2026 Zero Fee QR offer is not modelled; it would lower QR fee income.</p>
       <p class="src push">Financial model, Summary; BRD §7.4; detailed BRD M21 (N31)</p>
     </article>
 
@@ -74,8 +76,8 @@
           <tr><td>No margin on balances</td><td class="neg">→ −6.5</td></tr>
         </tbody>
       </table>
-      <p>Positive above about 14,600 merchants, 16% moved, a 27% fee share and a 1.9% margin.</p>
-      <p class="src push">VND bn. Model, Sensitivity; BRD §7.4</p>
+      <p>Each alone, other inputs at base: positive above about 14,600 merchants, 16% of collections moved, a 27% bank share of the QR fee or a 1.9% margin.</p>
+      <p class="src push">VND bn, one input changed at a time. Financial model notes, Sensitivity; BRD §7.4</p>
     </article>
 
     <div class="banner risk"><div>Defaults unchanged and a losing case shown: the return depends on merchants acting on the advice.</div></div>

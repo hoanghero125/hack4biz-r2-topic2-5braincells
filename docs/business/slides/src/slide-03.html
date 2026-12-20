@@ -15,7 +15,7 @@
   .stage b { font-weight: 650; }
   .stage .who { display: block; font-size: 20px; color: var(--ink-3); margin-top: 2px; }
   .stage.money { border: 2.5px solid var(--amber); box-shadow: 0 0 16px rgba(240, 161, 46, 0.3); }
-  .stage.money .who { color: var(--amber); font-weight: 600; }
+  .stage .loss { display: block; font-size: 20px; color: var(--amber); font-weight: 600; }
   .stage:not(:nth-child(4n))::after { content: ''; position: absolute; right: -24px; top: 50%; width: 16px; height: 16px; border-top: 3px solid var(--green-bright); border-right: 3px solid var(--green-bright); transform: translateY(-50%) rotate(45deg); }
   .pair { display: flex; flex-direction: column; gap: 14px; }
   .screen .bar { justify-content: flex-start; }
@@ -40,13 +40,13 @@
           <div class="stage"><span class="k">1</span><b>Sell and collect</b><span class="who">Cashier</span></div>
           <div class="stage"><span class="k">2</span><b>Daily close</b><span class="who">Cashier, owner</span></div>
           <div class="stage"><span class="k">3</span><b>Reconcile</b><span class="who">Accountant</span></div>
-          <div class="stage money"><span class="k">4</span><b>Detect differences</b><span class="who">Money found late</span></div>
+          <div class="stage money"><span class="k">4</span><b>Detect differences</b><span class="who">Cashier, accountant</span></div>
           <div class="stage"><span class="k">5</span><b>Find the cause</b><span class="who">Accountant</span></div>
           <div class="stage"><span class="k">6</span><b>Remediate</b><span class="who">Accountant, owner</span></div>
-          <div class="stage money"><span class="k">7</span><b>Track and close</b><span class="who">Money not recovered</span></div>
+          <div class="stage money"><span class="k">7</span><b>Track and close</b><span class="who">Accountant, owner</span></div>
           <div class="stage"><span class="k">8</span><b>Report and tax</b><span class="who">Accountant, owner</span></div>
         </div>
-        <p class="src">At 4, money not yet due is taken for overdue; at 7, cases close before the money is back. BRD §3.1</p>
+        <p class="src">Amber: where money is lost, found late at 4 and not recovered at 7. BRD §3.1; Case Appendix C</p>
       </article>
 
       <div class="lower">
@@ -56,10 +56,10 @@
           <p class="src push">Proposal §3, dataset observation</p>
         </article>
         <article class="panel">
-          <h2><span class="n">03</span>Moving fees, no measure</h2>
+          <h2><span class="n">03</span>Rising fees, no measure</h2>
           <ul class="facts">
-            <li>May 2026: TikTok Shop's transaction fee 5% to 6%; Lazada's processing fee 5% to 6%, plus VND 3,000 an order.</li>
-            <li>No Vietnamese study measures the time or money at stake. The 6 hours a week is the case's default, backed only by one vendor's survey of 435 Australian SMEs.</li>
+            <li>In May 2026 TikTok Shop and Lazada raised their fees from 5% to 6%; Lazada added VND 3,000 an order.</li>
+            <li>No Vietnamese study measures the time or money at stake; the only support we found for the case's 6 hours a week is one vendor's survey of 435 Australian SMEs.</li>
           </ul>
           <p class="src push">Detailed BRD M42, M29, §1.8</p>
         </article>

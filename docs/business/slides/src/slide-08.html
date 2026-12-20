@@ -25,14 +25,14 @@
 <section class="slide">
   <header class="head">
     <h1>Architecture</h1>
-    <p class="claim">Rules compute the money, an agent reads the evidence on its own, a checker screens it, and only the workflow writes; each merchant's data stays apart.</p>
+    <p class="claim">Rules compute the money, an agent reads the evidence without being told the rules' answer, a checker screens it, and only the workflow writes; each merchant's data stays apart.</p>
   </header>
 
   <main class="board">
     <article class="panel arch">
       <h2><span class="n">01</span>As built</h2>
       <div class="map">
-        <div class="node to"><span class="tag code">Data package</span><b>Loader</b>No personal field</div>
+        <div class="node to"><span class="tag code">Data package</span><b>Loader</b>No buyer personal field</div>
         <div class="node to"><span class="tag code">Rules</span><b>Rule engine</b>Amounts, dates, causes</div>
         <div class="node ai to"><span class="tag ai">AI agent</span><b>Claude, two tiers</b>Six read-only tools</div>
         <div class="node down"><span class="tag code">No model</span><b>Checker</b>11 rules per draft</div>
@@ -46,8 +46,8 @@
     <article class="panel">
       <h2><span class="n">02</span>AI cost per merchant a year</h2>
       <svg id="cost" class="chart"></svg>
-      <p>38.15% of cases re-ran on the stronger model, not 22%: VND 18,000 over the AI budget. The measured cost fits the VND 200,000 total only if onboarding and support take 128,000 instead of 146,000.</p>
-      <p class="src push">VND, base, 94 exceptions. Note 10; BRD §7.4; model, Assumptions</p>
+      <p>140 of 367 cases (38.15%) ran again on the stronger model, against 22% planned: VND 18,000 a merchant a year over the AI budget. The measured cost fits the VND 200,000 total only if onboarding and support take 128,000 instead of 146,000.</p>
+      <p class="src push">VND, base, 94 exceptions. Research note 10 (model cost); BRD §7.4; model, Assumptions</p>
     </article>
 
     <article class="panel">
@@ -68,7 +68,7 @@
       </div>
     </article>
 
-    <div class="banner risk"><div>AI where judgement helps, rules where money is computed; the measured AI cost runs VND 18,000 over its budget.</div></div>
+    <div class="banner risk"><div>Rules compute every amount; the AI's measured cost runs VND 18,000 a merchant a year over its budget.</div></div>
   </main>
 
   <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">08 / 12</span></footer>
