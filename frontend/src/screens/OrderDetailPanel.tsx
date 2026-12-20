@@ -5,7 +5,7 @@ import { Button } from '../components/Button'
 import { CloseIcon } from '../components/Icons'
 import { Code } from '../components/Code'
 import { LabelChip, Money } from '../components/Money'
-import { Panel, PanelFrame } from '../components/Panel'
+import { Panel } from '../components/Panel'
 import { formatDate, formatDateTime, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
@@ -79,7 +79,7 @@ export function OrderDetailPanel({
 
   if (!current) {
     return (
-      <PanelFrame label={d.loading} onClose={onClose} from="xl">
+      <Panel label={d.loading} closeLabel={d.close} onClose={onClose} from="xl">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <p role="status" className="text-muted">
             {d.loading}
@@ -88,13 +88,13 @@ export function OrderDetailPanel({
             <CloseIcon />
           </Button>
         </div>
-      </PanelFrame>
+      </Panel>
     )
   }
 
   if ('code' in current) {
     return (
-      <PanelFrame label={t.orders.states.detailError} onClose={onClose} from="xl">
+      <Panel label={t.orders.states.detailError} closeLabel={d.close} onClose={onClose} from="xl">
         <div className="flex items-start justify-between gap-2 px-4 py-3">
           <div role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
             <p className="font-semibold">{t.orders.states.detailError}</p>
@@ -104,7 +104,7 @@ export function OrderDetailPanel({
             <CloseIcon />
           </Button>
         </div>
-      </PanelFrame>
+      </Panel>
     )
   }
 

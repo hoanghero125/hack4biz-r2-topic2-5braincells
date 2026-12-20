@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { trapTab, useBelowLg, useBelowWide, useBelowXl } from '../focus'
 import { Button } from './Button'
 import { CloseIcon } from './Icons'
@@ -17,9 +17,6 @@ const BESIDE = {
   wide: '@min-[90rem]:static @min-[90rem]:z-auto @min-[90rem]:w-[17rem]! @min-[90rem]:max-w-none! @min-[90rem]:shrink-0 @min-[90rem]:rounded-card @min-[90rem]:border @min-[90rem]:border-rule @min-[96rem]:w-[24rem]!',
 }
 const HEADER = { lg: '@min-[64rem]:rounded-t-card', xl: '@min-[80rem]:rounded-t-card', wide: '@min-[90rem]:rounded-t-card' }
-
-// Frames on show. A frame that replaces another at once (the loading frame becoming the detail) does not come in again.
-let framesOnShow = 0
 
 /**
  * The frame of the detail panel: a side panel next to the table on wide screens, a modal dialog over the
@@ -47,15 +44,6 @@ export function PanelFrame({
   const belowWide = useBelowWide()
   const modal = from === 'wide' ? belowWide : from === 'xl' ? belowXl : belowLg
   const ref = useRef<HTMLElement>(null)
-  // Over the screen the panel slides in from its edge and its backdrop fades in (`.panel-in` in index.css).
-  const [entering] = useState(() => framesOnShow === 0)
-  useLayoutEffect(() => {
-    framesOnShow += 1
-    return () => {
-      framesOnShow -= 1
-    }
-  }, [])
-
   useEffect(() => {
     if (focusTarget === 'frame') ref.current?.focus()
   }, [focusTarget])
@@ -63,7 +51,7 @@ export function PanelFrame({
   return (
     <>
       {modal && from !== 'lg' && (
-        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className={`fixed inset-0 z-50 hidden bg-scrim @min-[40rem]:block ${entering ? 'backdrop-in' : ''}`} />
+        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="backdrop-in fixed inset-0 z-50 hidden bg-scrim @min-[40rem]:block" />
       )}
       <aside
         ref={ref}
@@ -76,7 +64,8 @@ export function PanelFrame({
           if (e.key === 'Escape') onClose()
           else if (modal && ref.current) trapTab(e, ref.current)
         }}
-        className={`${MODAL[from]} ${BESIDE[from]} focus-target ${modal && entering ? 'panel-in' : ''}`}
+        // Over the screen the panel slides in from its edge and its backdrop fades in (`.panel-in` in index.css).
+        className={`${MODAL[from]} ${BESIDE[from]} focus-target ${modal ? 'panel-in' : ''}`}
       >
         {children}
       </aside>
@@ -84,14 +73,21 @@ export function PanelFrame({
   )
 }
 
+/**
+ * The panel with its title and close button. Without a title (while what it shows is read, or when that failed) it is
+ * the bare frame named by `label`, holding `children` as they are; the frame stays the same element when the title
+ * comes, so the panel does not come in a second time.
+ */
 export function Panel({
   title,
+  label,
   closeLabel,
   onClose,
   from = 'lg',
   children,
 }: {
-  title: ReactNode
+  title?: ReactNode
+  label?: string
   closeLabel: string
   onClose: () => void
   from?: 'lg' | 'xl' | 'wide'
@@ -99,10 +95,18 @@ export function Panel({
 }) {
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const titled = title !== undefined
 
   useEffect(() => {
-    headingRef.current?.focus()
-  }, [])
+    if (titled) headingRef.current?.focus()
+  }, [titled])
+
+  if (!titled)
+    return (
+      <PanelFrame label={label} onClose={onClose} from={from}>
+        {children}
+      </PanelFrame>
+    )
 
   return (
     <PanelFrame labelledBy={headingId} onClose={onClose} focusTarget="none" from={from}>
