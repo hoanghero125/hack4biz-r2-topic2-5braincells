@@ -6,6 +6,7 @@ import { Button } from '../../components/Button'
 import { Money } from '../../components/Money'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { counted, interpolate, useT } from '../../i18n'
+import { useSwapScope } from '../../motion'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
@@ -74,8 +75,10 @@ export function WorkScreen() {
   const asked = Number(params.get('page'))
   const page = Number.isInteger(asked) && asked >= 1 ? asked : 1
 
+  // The card of the list is one block: a tab or a page keeps the rows on show until the next ones are there, then cross-fades to them.
+  const [cardRef, swapCard] = useSwapScope<HTMLElement>()
   const load = useCallback(() => loadPage(client, merchantId, kind, page), [client, merchantId, kind, page])
-  const list = useLoad(load, workKey(merchantId, kind, page))
+  const list = useLoad(load, workKey(merchantId, kind, page), { keepPrevious: true, swap: swapCard })
   const references = useWorkReferences(client, merchantId)
   const loadOpen = useCallback(() => client.getFindings(merchantId, { state: 'OPEN', pageSize: 100 }), [client, merchantId])
   const open = useLoad(loadOpen, `work-open:${merchantId}`)
@@ -87,12 +90,12 @@ export function WorkScreen() {
   const tab = kind ?? 'ALL'
 
   function choose(id: string) {
-    setParams(id === 'ALL' ? {} : { kind: id })
+    swapCard(() => setParams(id === 'ALL' ? {} : { kind: id }), 'rise')
   }
   function go(next: number) {
     const copy = new URLSearchParams(params)
     copy.set('page', String(next))
-    setParams(copy)
+    swapCard(() => setParams(copy))
   }
 
   let body
@@ -140,11 +143,11 @@ export function WorkScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
+      <section ref={cardRef} className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <div className="mb-2.5">
           <Tabs items={items} value={tab} onChange={choose} label={t.work.tabsLabel} prefix={prefix} />
         </div>
-        <div role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, tab)}>
+        <div role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, tab)} aria-busy={list.stale} className="busy-dim">
           {body}
         </div>
       </section>

@@ -1,4 +1,5 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { Tooltip } from './Tooltip'
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost'
 type Size = 'default' | 'block'
@@ -34,5 +35,37 @@ export function Button({
       className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-control text-[0.8125rem] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${height} ${sizes[size]} ${variants[variant]} ${className}`}
       {...props}
     />
+  )
+}
+
+/**
+ * A row action shown as its icon: a 2 rem square (32 px at the smallest text size), the action's words in a tooltip on
+ * hover and on keyboard focus. `label` is those words; the accessible name is `aria-label` when given (the label with
+ * what it acts on, such as the order), else the label itself. `primary` is filled, for the step that waits on this
+ * person; the others are outlined.
+ */
+export function IconButton({
+  label,
+  icon,
+  primary = false,
+  className = '',
+  type = 'button',
+  ...props
+}: Omit<ComponentProps<'button'>, 'children'> & { label: string; icon: ReactNode; primary?: boolean }) {
+  return (
+    <Tooltip label={label}>
+      <button
+        type={type}
+        aria-label={props['aria-label'] ?? label}
+        className={`inline-flex size-8 flex-none items-center justify-center rounded-control border transition-colors duration-150 ${
+          primary
+            ? 'border-accent bg-accent text-on-brand hover:border-brand hover:bg-brand'
+            : 'border-rule-strong bg-sheet text-accent hover:border-accent hover:bg-tint'
+        } ${className}`}
+        {...props}
+      >
+        {icon}
+      </button>
+    </Tooltip>
   )
 }

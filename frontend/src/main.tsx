@@ -12,7 +12,10 @@ async function start() {
   let fetchImpl: typeof fetch | undefined
   if (import.meta.env.VITE_API_MODE === 'fixtures') {
     const { createFixtureFetch } = await import('./api/fixtures/fetch')
-    fetchImpl = createFixtureFetch()
+    const answer = createFixtureFetch()
+    // The browser tests set how long an answer takes, to see the screens as they are on a slow line.
+    const latency = Number(sessionStorage.getItem('apiLatencyMs') ?? 0)
+    fetchImpl = latency > 0 ? async (input, init) => (await new Promise((r) => setTimeout(r, latency)), answer(input, init)) : answer
   }
   const client = createApiClient(fetchImpl)
 

@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { OrderDetail } from '../../api/types'
 import { Money } from '../../components/Money'
-import { Td, Th } from '../../components/Table'
+import { Td, Th, tableClass } from '../../components/Table'
 import { useT } from '../../i18n'
 import { SectionTitle } from './SectionTitle'
 
@@ -41,6 +41,7 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
   const headingPrefix = useId()
   const linkTo = (o: OrderDetail) => `/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(o.orderId)}`
 
+  // `wrap` lets a long tag go above its amount in the narrow stacked blocks; the two-column table has the room for one line.
   const lines: { label: string; cell: (o: OrderDetail) => ReactNode }[] = [
     { label: c.pair.channel, cell: (o) => o.channel },
     { label: c.pair.provider, cell: (o) => o.provider ?? dash },
@@ -82,7 +83,7 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
             ))}
           </div>
         ) : (
-          <table aria-label={c.pair.title} className="w-full border-collapse text-left text-[0.8125rem]">
+          <table aria-label={c.pair.title} className={`${tableClass} text-left`}>
             <thead>
               <tr>
                 <Th>{c.statementColumns.line}</Th>
@@ -98,7 +99,7 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
             <tbody>
               {lines.map((line) => (
                 <tr key={line.label}>
-                  <th scope="row" className="h-10 whitespace-nowrap border-b border-rule px-2.5 text-left align-middle font-normal text-muted first:rounded-l-control first:pl-3">
+                  <th scope="row" className="h-10 whitespace-nowrap border-b border-rule px-3 text-left align-middle font-normal text-muted first:rounded-l-control first:pl-4">
                     {line.label}
                   </th>
                   {orders.map((o) => (

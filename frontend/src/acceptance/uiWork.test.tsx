@@ -141,11 +141,14 @@ describe('UI AC-26 work', () => {
       const c = /T-ORD-\d{4}/.exec(row.textContent ?? '')![0]
       expect(buttons[0]!.getAttribute('aria-label') ?? buttons[0]!.textContent).toContain(c)
     }
+    // Changed: the action is an icon button; its words lead its accessible name and show in its tooltip.
     const first = rowsOf()[0]!
-    expect(textOf(within(first).getByRole('button'))).toMatch(/^Quyết định/)
+    expect(within(first).getByRole('button').getAttribute('aria-label')).toMatch(/^Quyết định/)
   })
 
-  it('UI AC-26 the cause cell does not clamp its lines, and a cause code keeps its text whole around the break opportunities', async () => {
+  // Changed: so that every row keeps one height, the cause is one line, cut with an ellipsis when it does not fit and
+  // shown whole in a tooltip. It is never clamped to some lines, and its whole text stays in the page for a screen reader.
+  it('UI AC-26 the cause cell is one line that keeps its whole text in the page, never a clamp of lines', async () => {
     const world = workWorld()
     world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) => (f.orderId === code(901) ? { ...f, rootCause: 'T_CAUSE_NO_ENGLISH' } : f))
     await openApp({ path: `${BASE}/work`, signedInAs: OWNER_ID, world, language: 'en' })
@@ -153,8 +156,9 @@ describe('UI AC-26 work', () => {
     const row = rowsOf().find((r) => r.textContent?.includes(code(901)))!
     const heads = within(main()).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
     const cell = within(row).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!
-    // English shows the code when the catalogue has no English name; the break opportunities add no characters
+    // English shows the code when the catalogue has no English name
     expect(cell.textContent).toBe('T_CAUSE_NO_ENGLISH')
+    expect(cell.querySelector('.truncate')?.textContent).toBe('T_CAUSE_NO_ENGLISH')
     expect([cell, ...cell.querySelectorAll('*')].filter((el) => /(^|\s)line-clamp/.test(el.getAttribute('class') ?? ''))).toEqual([])
     for (const other of rowsOf()) {
       const c = within(other).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!

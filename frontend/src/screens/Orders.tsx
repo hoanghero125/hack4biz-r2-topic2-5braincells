@@ -3,16 +3,17 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
-import { Code } from '../components/Code'
 import { EmptyState } from '../components/EmptyState'
 import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
 import { LabelChip, Money } from '../components/Money'
 import { NativeSelect, Select, TextField } from '../components/Select'
-import { TableScroll, Td, Th } from '../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../components/Table'
+import { OneLine } from '../components/Tooltip'
 import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
+import { SwapProvider, swapWindow, useSwapScope } from '../motion'
 import { useSession } from '../session'
 import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
@@ -53,12 +54,14 @@ const SORT_COLUMNS = [
 const FILTER_DELAY_MS = 300
 
 type Loaded =
-  | { key: string; rows: OrderSummary[]; pagination: Pagination }
+  | { key: string; query: Query; rows: OrderSummary[]; pagination: Pagination }
   | { key: string; code: ErrorCode; status: number }
 
 /** Routes keep one list per merchant: the key resets filters, paging and the open order. */
 /** Hides a low-value column at the larger text sizes when the frame is too narrow for every column (the order panel shows what is hidden). */
 const BIG_TEXT_NARROW_HIDDEN = 'big-text:@max-[74rem]:hidden'
+/** The channel and provider take the width the figures leave, never less than 8 rem; what does not fit ends in an ellipsis. */
+const CHANNEL_CELL = 'w-full min-w-32 max-w-0'
 
 export function OrdersScreen() {
   const { merchantId = '' } = useParams()
@@ -77,6 +80,8 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const [picked, setPicked] = useState<{ orderId: string; list: string } | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const tableArea = useRef<HTMLDivElement>(null)
+  // The rows, their states and the panel beside them are one block: what arrives cross-fades into it (see src/motion.tsx).
+  const [resultsRef, swapResults] = useSwapScope()
 
   // The channels and providers this business has, offered as suggestions under the two text filters. Typing stays
   // free (a code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
@@ -129,16 +134,16 @@ function OrdersView({ merchantId }: { merchantId: string }) {
         sortBy: query.sortBy,
         sortOrder: query.sortOrder,
       })
-      .then((r) => !cancelled && setLoaded({ key, rows: r.data, pagination: r.pagination }))
-      .catch((e: unknown) => !cancelled && setLoaded(
+      .then((r) => !cancelled && swapResults(() => setLoaded({ key, query, rows: r.data, pagination: r.pagination })))
+      .catch((e: unknown) => !cancelled && swapResults(() => setLoaded(
           e instanceof ApiError
             ? { key, code: e.code, status: e.status }
             : { key, code: 'INTERNAL', status: 0 },
-        ))
+        )))
     return () => {
       cancelled = true
     }
-  }, [client, merchantId, query, key])
+  }, [client, merchantId, query, key, swapResults])
 
   const o = t.orders
   const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== ''
@@ -151,7 +156,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   // Below 560 px each order is a card: the table's columns would leave the money and the status out of view.
   const narrow = useNarrow()
   const beside = selected !== null && !belowXl
-  const fit = (width: string) => (beside ? 'px-1.5' : width)
+  const fit = (width: string) => (beside ? '' : width)
   // The order-date and channel columns are the first to go, only at the Large and Extra large text sizes and when the frame is narrower than 74 rem; at Default and Small every column stays and the table scrolls inside its box.
   const channelCol = beside ? 'hidden' : BIG_TEXT_NARROW_HIDDEN
   const showError = loaded !== null && 'code' in loaded && !refreshing
@@ -167,9 +172,10 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   function sortTo(column: OrderSortBy, order: SortOrder) {
     setQuery((q) => ({ ...q, sortBy: column, sortOrder: order, page: 1 }))
   }
-  // What the exposure order means in words; shown only while it is the order in force.
+  // What the exposure order means in words; shown only while it is the order of the rows on show, so it changes with them.
+  const shownQuery = loaded !== null && 'query' in loaded ? loaded.query : query
   const sortNote =
-    query.sortBy !== 'exposureVnd' ? null : query.sortOrder === 'DESC' ? o.sort.exposureDescending : o.sort.exposureAscending
+    shownQuery.sortBy !== 'exposureVnd' ? null : shownQuery.sortOrder === 'DESC' ? o.sort.exposureDescending : o.sort.exposureAscending
   const sortState = (column: OrderSortBy) => (query.sortBy === column ? (query.sortOrder === 'ASC' ? 'asc' : 'desc') : null)
 
   function resetFilters() {
@@ -178,8 +184,15 @@ function OrdersView({ merchantId }: { merchantId: string }) {
     setQuery((q) => ({ ...q, channel: '', provider: '', isException: '', page: 1 }))
   }
 
+  /** Beside the list (from `xl`) the panel takes width from the table, so the change cross-fades in the block; over the screen it is a sheet. */
+  function showPanel(next: { orderId: string; list: string } | null) {
+    if (!belowXl) swapResults(() => setPicked(next))
+    else if (next === null) swapWindow(() => setPicked(null))
+    else setPicked(next)
+  }
+
   function close() {
-    setPicked(null)
+    showPanel(null)
     const el = opener.current
     // The row that opened the panel may have left the page; then focus goes to the table.
     if (el?.isConnected) el.focus()
@@ -248,6 +261,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           </Select>
         )}
 
+        <div ref={resultsRef} className="flex min-w-0 flex-col gap-3">
         {(loaded === null || (refreshing && 'code' in loaded)) && (
           <div className="rounded-card border border-rule bg-sheet p-1">
             <Loading shape="table" columns={7} rows={8} label={o.states.loading} />
@@ -280,7 +294,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                 {sortNote}
               </p>
             )}
-            <div className={`flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
+            <div className={`busy-dim flex min-w-0 gap-4 ${beside ? 'items-start' : 'flex-col'}`} aria-busy={refreshing}>
               {narrow ? (
                 <div ref={tableArea} tabIndex={-1} className="focus-target min-w-0 flex-1">
                   <ul aria-label={o.table.caption} className={`m-0 list-none rounded-card border border-rule bg-sheet p-0 ${refreshing ? 'opacity-60' : ''}`}>
@@ -292,7 +306,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                         selected={row.orderId === selected}
                         onOpen={(el) => {
                           opener.current = el
-                          setPicked({ orderId: row.orderId, list })
+                          showPanel({ orderId: row.orderId, list })
                         }}
                       />
                     ))}
@@ -300,25 +314,25 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                 </div>
               ) : (
                 <TableScroll label={o.table.caption} ref={tableArea}>
-                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`border-collapse text-[0.8125rem] ${beside ? 'w-full min-w-0' : 'w-full'} ${refreshing ? 'opacity-60' : ''}`}>
+                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`${tableClass} ${beside ? 'min-w-0' : ''} ${refreshing ? 'opacity-60' : ''}`}>
                     <caption className="sr-only">{o.table.caption}</caption>
                     <thead>
                       <tr>
-                        <Th className={fit('w-28')}>{o.table.columns.orderId}</Th>
-                        <Th>{o.table.columns.status}</Th>
-                        <Th className={fit('w-32')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                        <Th tight={beside} className={fit('w-28')}>{o.table.columns.orderId}</Th>
+                        <Th tight={beside}>{o.table.columns.status}</Th>
+                        <Th tight={beside} className={fit('w-32')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                           {o.table.columns.exposure}
                         </Th>
-                        <Th className={fit('w-36')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                        <Th tight={beside} className={fit('w-36')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
                           {o.table.columns.contractualNet}
                         </Th>
-                        <Th className={fit('w-28')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
+                        <Th tight={beside} className={fit('w-32')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                           {o.table.columns.expectedPayoutDate}
                         </Th>
                         <Th className={`${fit('w-28')} ${channelCol}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                           {o.table.columns.orderTime}
                         </Th>
-                        <Th className={`w-40 ${channelCol}`}>{o.table.columns.channelProvider}</Th>
+                        <Th className={`${CHANNEL_CELL} ${channelCol}`}>{o.table.columns.channelProvider}</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -331,7 +345,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                           panelOpen={beside}
                           onOpen={(el) => {
                             opener.current = el
-                            setPicked({ orderId: row.orderId, list })
+                            showPanel({ orderId: row.orderId, list })
                           }}
                         />
                       ))}
@@ -339,7 +353,12 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                   </table>
                 </TableScroll>
               )}
-              {selected && <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />}
+              {selected && (
+                // What arrives in the panel cross-fades with the block beside the table (over the screen it changes at once, see src/motion.tsx).
+                <SwapProvider run={swapResults}>
+                  <OrderDetailPanel client={client} merchantId={merchantId} orderId={selected} onClose={close} />
+                </SwapProvider>
+              )}
             </div>
 
             <div role="group" aria-label={o.paging.label} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem]">
@@ -388,6 +407,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   )
@@ -425,7 +445,6 @@ function OrderRow({
   const labels = row.labels
   const nowrap = 'whitespace-nowrap'
   const lowCol = panelOpen ? 'hidden' : BIG_TEXT_NARROW_HIDDEN
-  const tight = panelOpen ? 'px-1.5' : ''
   return (
     <tr
       tabIndex={-1}
@@ -437,7 +456,7 @@ function OrderRow({
       }}
       className={`cursor-pointer focus-target ${selected ? 'bg-accent-soft' : 'hover:bg-tint'}`}
     >
-      <Td className={nowrap}>
+      <Td tight={panelOpen} className={nowrap}>
         <Link
           to={`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(row.orderId)}`}
           className="min-h-6 rounded-sm font-semibold text-brand underline-offset-2 hover:underline"
@@ -454,42 +473,41 @@ function OrderRow({
           {t.orders.table.detailShort}
         </button>
       </Td>
-      <Td className={tight}>
-        <span className="flex flex-wrap gap-1">
-          <StatusBadge order={row} compact={panelOpen} />
-          {/* A label rides on its figure; when no figure shows in the row it stays with the status. */}
-          {labels.length > 0 && row.contractualNetVnd === null && (noExposure || row.exposureVnd === null) && labels.map((label, i) => <LabelChip key={`${label}-${i}`} label={label} />)}
-        </span>
+      {/* The status is one chip in a column of its own (see KindBadge for the rule). */}
+      <Td tight={panelOpen} className={nowrap}>
+        <StatusBadge order={row} compact />
       </Td>
-      {/* The label follows the figure into the exposure, so it is seen when the other columns are scrolled away. */}
-      <Td num className={`${nowrap} ${tight}`}>
-        {row.exposureVnd === null ? (
-          <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />
-        ) : noExposure ? null : (
+      {/* Label tags sit before the amount they qualify (see Money). With no figure in the row they keep the same
+          place, before the blank, so a tag is always in the amount column and never beside the status. */}
+      <Td num tight={panelOpen}>
+        {row.exposureVnd === null || noExposure ? (
+          <span className="inline-flex items-center justify-end gap-x-1.5">
+            {row.contractualNetVnd === null && [...new Set(labels)].map((label) => <LabelChip key={label} label={label} />)}
+            {row.exposureVnd === null && <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />}
+          </span>
+        ) : (
           <span className="inline-flex items-center justify-end gap-2">
             {row.exposureVnd < 0 && <span className="text-xs text-muted">{t.orders.table.heldForCustomer}</span>}
             <Money vnd={Math.abs(row.exposureVnd)} labels={labels} />
           </span>
         )}
       </Td>
-      {/* The label travels with the amount; a blank amount says why right under its dash. */}
-      <Td num className={`${nowrap} font-medium ${tight}`}>
+      <Td num tight={panelOpen} className="font-medium">
         {row.contractualNetVnd === null ? (
-          // A blank amount says why in its place, on one line; with no reason it is a dash.
-          reason ? <span className="inline-block max-w-[9.5rem] whitespace-normal text-right text-xs font-normal leading-4 text-muted">{reason.label}</span> : <Dash />
+          // A blank amount says why in its place, on one line (the whole reason in a tooltip); with no reason it is a dash.
+          reason ? <OneLine text={reason.label} className="ml-auto max-w-[9.5rem] font-normal text-muted" /> : <Dash />
         ) : (
           <Money vnd={row.contractualNetVnd} labels={labels} />
         )}
       </Td>
-      <Td className={`tnum ${nowrap} ${tight}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
-      <Td className={`tnum ${nowrap} ${tight} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
-      <Td className={`w-40 max-w-40 ${lowCol}`}>
-        <Code value={row.channel} />
-        {row.provider && (
-          <span className="block text-xs text-muted">
-            <Code value={row.provider} />
-          </span>
-        )}
+      <Td tight={panelOpen} className={`tnum ${nowrap}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
+      <Td className={`tnum ${nowrap} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
+      {/* One line: the channel, then the provider in a quieter tone; a long code ends in an ellipsis, the whole pair in a tooltip. */}
+      <Td className={`${CHANNEL_CELL} ${lowCol}`}>
+        <OneLine text={row.provider ? `${row.channel} · ${row.provider}` : row.channel}>
+          {row.channel}
+          {row.provider && <span className="text-muted"> · {row.provider}</span>}
+        </OneLine>
       </Td>
     </tr>
   )

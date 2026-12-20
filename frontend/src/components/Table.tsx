@@ -55,6 +55,21 @@ export function TableScroll({
   )
 }
 
+/** The look every data table shares: full width, collapsed rules, one text size. */
+export const tableClass = 'w-full border-collapse text-[0.8125rem]'
+
+/**
+ * The column of row actions: as narrow as its icon buttons, right-aligned, its buttons on one line.
+ * Put it on both the header cell and the body cells.
+ */
+export const actionColumn = 'w-px whitespace-nowrap text-right'
+
+/**
+ * A column of text that can run long (a cause, a task, a reason): it takes the width the other columns leave and
+ * cuts its text to one line, the whole text in a tooltip (see `OneLine`). Every row keeps one height.
+ */
+export const fillColumn = 'w-full max-w-0'
+
 export type SortDirection = 'asc' | 'desc'
 
 export function Th({
@@ -62,10 +77,13 @@ export function Th({
   align = 'left',
   sort,
   onSort,
+  tight = false,
   className = '',
 }: {
   children: ReactNode
   align?: 'left' | 'right'
+  /** Half the side padding, for a table that has given room to a panel beside it. */
+  tight?: boolean
   /** `undefined`: not sortable. `null`: sortable, not the sorted column. */
   sort?: SortDirection | null
   onSort?: () => void
@@ -76,7 +94,7 @@ export function Th({
     <th
       scope="col"
       aria-sort={ariaSort}
-      className={`sticky top-0 z-10 h-9 bg-band px-2.5 text-xs font-semibold text-muted first:rounded-l-control first:pl-3 last:rounded-r-control last:pr-3 ${
+      className={`sticky top-0 z-10 h-9 bg-band ${tight ? 'px-1.5' : 'px-3'} text-xs font-semibold text-muted first:rounded-l-control first:pl-4 last:rounded-r-control last:pr-4 ${
         align === 'right' ? 'text-right' : 'text-left'
       } ${className}`}
     >
@@ -97,11 +115,15 @@ export function Th({
   )
 }
 
-/** A body cell: 40 px rows, a 1 px rule between them; `num` right-aligns a figure. */
-export function Td({ num = false, className = '', children, ...props }: ComponentProps<'td'> & { num?: boolean }) {
+/**
+ * A body cell: rows 2.5 rem tall (one line of text with room above and below), a 1 px rule between them; `num`
+ * right-aligns a figure and keeps it on one line. Cells pad 0.75 rem on each side, 1 rem at the outer edges, so
+ * neighbouring columns never run together; `tight` halves the side padding where a panel takes part of the width.
+ */
+export function Td({ num = false, tight = false, className = '', children, ...props }: ComponentProps<'td'> & { num?: boolean; tight?: boolean }) {
   return (
     <td
-      className={`h-10 border-b border-rule px-2.5 align-middle first:pl-3 last:pr-3 ${num ? 'tnum text-right' : ''} ${className}`}
+      className={`h-10 border-b border-rule ${tight ? 'px-1.5' : 'px-3'} align-middle first:pl-4 last:pr-4 ${num ? 'tnum whitespace-nowrap text-right' : ''} ${className}`}
       {...props}
     >
       {/* A space of its own keeps a figure from running into the cell before it when the page text is read as one string. */}

@@ -2,12 +2,7 @@ export const settings = {
   title: 'Cài đặt',
   open: 'Cài đặt',
   close: 'Đóng cài đặt',
-  sectionsLabel: 'Các mục cài đặt',
   savedHere: 'Cài đặt được lưu trên trình duyệt này và áp dụng ngay.',
-  sections: {
-    appearance: 'Giao diện',
-    language: 'Ngôn ngữ',
-  },
   theme: {
     label: 'Chế độ màu',
     help: 'Sáng, tối, hoặc theo cài đặt của thiết bị.',

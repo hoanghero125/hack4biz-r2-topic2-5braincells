@@ -77,8 +77,8 @@ describe('AC-2 shell', () => {
     expect(control).toHaveLength(0)
     await pressAccountItem(userEvent.setup(), t.settings.open)
     const dialog = await screen.findByRole('dialog', { name: t.settings.title })
-    await userEvent.setup().click(within(dialog).getByRole('tab', { name: t.settings.sections.language }))
-    expect(within(dialog).getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['vi', 'en'])
+    const languages = within(dialog).getByRole('radiogroup', { name: t.settings.language.label })
+    expect(within(languages).getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['vi', 'en'])
   })
 
   // Changed (UI AC-3): the AI banner bar became status pills; the texts are those of the new design.

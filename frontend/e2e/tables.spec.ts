@@ -2,15 +2,24 @@ import { expect, test, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { LANGS, dict, followNavEntry, signInMerchant, switchLanguage } from './helpers'
 
-// The Orders table makes room for the detail panel without cutting anything, and the channel table fits without scrolling.
-const WIDTHS = [1280, 1366, 1440]
+// The Orders table makes room for the detail panel without cutting anything, and the channel table fits without scrolling
+// where it has the room.
+// Changed: 1536 joins the widths. With the 18 px default root the panel sits beside the table from the `xl` breakpoint,
+// 80 rem = 1440 px (it was 1280 px at 16 px), and the eleven columns of the channel measures need more than 1440 px in
+// English; below that they scroll inside their own box.
+const WIDTHS = [1280, 1366, 1440, 1536]
+/** The window width from which the order panel sits beside the table: the `xl` breakpoint, 80 rem of the 18 px default root. */
+const SIDE_BY_SIDE_FROM = 1440
+/** From this width the channel measures fit their box in both languages without scrolling. */
+const MEASURES_FIT_FROM = 1536
 
 for (const width of WIDTHS) {
   for (const lang of LANGS) {
     test.describe(`tables at ${width} ${lang}`, () => {
       test.use({ viewport: { width, height: 800 } })
 
-      test('Orders: the open panel sits beside the table, which drops its low-value columns and cuts nothing', async ({ page }) => {
+      // Below xl the panel is a sheet over the table; the panel tests further down cover it there.
+      if (width >= SIDE_BY_SIDE_FROM) test('Orders: the open panel sits beside the table, which drops its low-value columns and cuts nothing', async ({ page }) => {
         await signInMerchant(page)
         await followNavEntry(page, /^Đơn hàng/)
         if (lang === 'en') await switchLanguage(page, 'en')
@@ -98,7 +107,25 @@ for (const width of WIDTHS) {
         await expect(table.getByRole('row').nth(1)).toBeVisible()
         const region = page.getByRole('region').filter({ has: table })
         const [client, scroll] = await region.first().evaluate((el) => [el.clientWidth, el.scrollWidth])
-        expect(scroll, 'the table needs no sideways scroll').toBeLessThanOrEqual(client!)
+        if (width >= MEASURES_FIT_FROM) {
+          expect(scroll, 'the table needs no sideways scroll').toBeLessThanOrEqual(client!)
+        } else if (scroll > client! + 1) {
+          // Changed: narrower, the table scrolls inside its box. Scrolled to its end, the name column stays in view
+          // and nothing is cut at the box's right edge.
+          const cut = await region.first().evaluate((el) => {
+            el.scrollLeft = el.scrollWidth
+            const box = el.getBoundingClientRect()
+            const out: string[] = []
+            for (const row of el.querySelectorAll('tbody tr')) {
+              const name = (row.children[0] as HTMLElement).getBoundingClientRect()
+              if (name.left < box.left - 1) out.push(`name scrolled away: ${row.children[0]!.textContent}`)
+              const last = (row.lastElementChild as HTMLElement).getBoundingClientRect()
+              if (last.right > box.right + 1) out.push(`last column cut: ${row.lastElementChild!.textContent}`)
+            }
+            return out
+          })
+          expect(cut).toEqual([])
+        }
         // "23/23 100%" is one line in every row
         const wrapped = await table.locator('tbody td').evaluateAll((tds) =>
           tds
@@ -118,8 +145,8 @@ for (const width of WIDTHS) {
 }
 
 // ---- The order panel at every width -------------------------------------------------------------------
-// Beside the table from 1280 px up, a modal sheet below it; in both, nothing inside the panel runs past its edge.
-const SIDE_BY_SIDE_FROM = 1280
+// Beside the table from xl (1440 px at the 18 px default root) up, a modal sheet below it; in both, nothing inside the
+// panel runs past its edge.
 const PANEL_WIDTHS = [1024, 1100, 1200, 1260, 1280, 1366, 1440, 1920]
 const PANEL_ORDERS = { 'assumed rail': FIXTURE_IDS.exceptionOrderId, 'long codes': FIXTURE_IDS.largeAmountLongCodesOrderId }
 
@@ -173,7 +200,7 @@ for (const [what, orderId] of Object.entries(PANEL_ORDERS)) {
           })
           expect(cut).toEqual([])
         } else {
-          // behind the sheet the table keeps every column
+          // behind the sheet the table keeps every column (at the default text size every column is shown)
           const columns = await region.evaluate((el) => [...el.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').length)
           expect(columns).toBeGreaterThanOrEqual(7)
           // Escape closes the sheet and focus goes back to the row it was opened from
@@ -198,6 +225,8 @@ async function openPanel(page: Page, width: number, lang: (typeof LANGS)[number]
   await region.getByRole('row').filter({ hasText: orderId }).getByRole('cell').nth(1).click()
   const panel = width >= SIDE_BY_SIDE_FROM ? page.getByRole('complementary') : page.getByRole('dialog')
   await expect(panel).toBeVisible()
+  // A sheet slides in from its edge; it is measured once it is in place.
+  await panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   return { panel, region }
 }
 
@@ -208,7 +237,9 @@ for (const width of [1024, 1200]) {
       const box = (await panel.boundingBox())!
       expect(box.x).toBeGreaterThan(width / 2)
       expect(Math.round(box.x + box.width)).toBe(width)
-      expect(Math.round(box.width)).toBeLessThanOrEqual(26 * 16)
+      // Changed: the drawer is 26 rem at most, measured in the page's own root size (18 px by default, no longer 16).
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
+      expect(Math.round(box.width)).toBeLessThanOrEqual(Math.round(26 * rem))
       const backdrop = page.locator('[data-panel-backdrop]')
       await expect(backdrop).toHaveCount(1)
       await expect(page.getByRole('region', { name: dict[lang].orders.table.caption })).toBeVisible()
@@ -246,9 +277,10 @@ for (const width of [1024, 1920]) {
 }
 
 // ---- The Proposals panel --------------------------------------------------------------------------------
-// Beside the list from 1440 px up (the list's columns need about 740 px in English); a drawer over it below that.
-const PROPOSALS_BESIDE_FROM = 1440
-const ALL_WIDTHS = [1024, 1100, 1200, 1280, 1366, 1440, 1536, 1920]
+// Beside the list from 90 rem up; a drawer over it below that.
+// Changed: 90 rem is 1620 px at the 18 px default root (it was 1440 px at 16 px).
+const PROPOSALS_BESIDE_FROM = 1620
+const ALL_WIDTHS = [1024, 1100, 1200, 1280, 1366, 1440, 1536, 1620, 1920]
 
 for (const width of ALL_WIDTHS) {
   for (const lang of LANGS) {

@@ -1235,7 +1235,6 @@ export async function switchTo(app: App, to: Language, from: Language = to === '
     // Signed in: the language is set in Settings, opened from the account menu as a person does it, and the dialog is closed again.
     await pressAccountItem(app.user, settings.open)
     const dialog = await screen.findByRole('dialog', { name: settings.title })
-    await app.user.click(within(dialog).getByRole('tab', { name: settings.sections.language }))
     await app.user.click(within(dialog).getByRole('radio', { name: dict[from].common.language[to] }))
     await app.user.click(within(dialog).getByRole('button', { name: dict[to].settings.close }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: dict[to].settings.title })).not.toBeInTheDocument())

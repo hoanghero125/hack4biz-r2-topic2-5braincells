@@ -44,7 +44,6 @@ export function PanelFrame({
   const belowWide = useBelowWide()
   const modal = from === 'wide' ? belowWide : from === 'xl' ? belowXl : belowLg
   const ref = useRef<HTMLElement>(null)
-
   useEffect(() => {
     if (focusTarget === 'frame') ref.current?.focus()
   }, [focusTarget])
@@ -52,7 +51,7 @@ export function PanelFrame({
   return (
     <>
       {modal && from !== 'lg' && (
-        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="fixed inset-0 z-50 hidden bg-scrim @min-[40rem]:block" />
+        <div aria-hidden="true" onClick={onClose} data-panel-backdrop className="backdrop-in fixed inset-0 z-50 hidden bg-scrim @min-[40rem]:block" />
       )}
       <aside
         ref={ref}
@@ -65,7 +64,8 @@ export function PanelFrame({
           if (e.key === 'Escape') onClose()
           else if (modal && ref.current) trapTab(e, ref.current)
         }}
-        className={`${MODAL[from]} ${BESIDE[from]} focus-target`}
+        // Over the screen the panel slides in from its edge and its backdrop fades in (`.panel-in` in index.css).
+        className={`${MODAL[from]} ${BESIDE[from]} focus-target ${modal ? 'panel-in' : ''}`}
       >
         {children}
       </aside>
@@ -73,14 +73,21 @@ export function PanelFrame({
   )
 }
 
+/**
+ * The panel with its title and close button. Without a title (while what it shows is read, or when that failed) it is
+ * the bare frame named by `label`, holding `children` as they are; the frame stays the same element when the title
+ * comes, so the panel does not come in a second time.
+ */
 export function Panel({
   title,
+  label,
   closeLabel,
   onClose,
   from = 'lg',
   children,
 }: {
-  title: ReactNode
+  title?: ReactNode
+  label?: string
   closeLabel: string
   onClose: () => void
   from?: 'lg' | 'xl' | 'wide'
@@ -88,10 +95,18 @@ export function Panel({
 }) {
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const titled = title !== undefined
 
   useEffect(() => {
-    headingRef.current?.focus()
-  }, [])
+    if (titled) headingRef.current?.focus()
+  }, [titled])
+
+  if (!titled)
+    return (
+      <PanelFrame label={label} onClose={onClose} from={from}>
+        {children}
+      </PanelFrame>
+    )
 
   return (
     <PanelFrame labelledBy={headingId} onClose={onClose} focusTarget="none" from={from}>
@@ -108,7 +123,10 @@ export function Panel({
           <CloseIcon />
         </Button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">{children}</div>
+      {/* The body scrolls on its own when the panel is taller than the window; it takes the keyboard focus so it can be scrolled without a mouse. */}
+      <div role="region" aria-labelledby={headingId} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-4 py-3 focus-visible:outline-offset-[-2px]">
+        {children}
+      </div>
     </PanelFrame>
   )
 }

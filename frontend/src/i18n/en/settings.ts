@@ -4,12 +4,7 @@ export const settings: typeof vi = {
   title: 'Settings',
   open: 'Settings',
   close: 'Close settings',
-  sectionsLabel: 'Settings sections',
   savedHere: 'Settings are kept in this browser and apply at once.',
-  sections: {
-    appearance: 'Appearance',
-    language: 'Language',
-  },
   theme: {
     label: 'Colour mode',
     help: 'Light, dark, or follow the device setting.',

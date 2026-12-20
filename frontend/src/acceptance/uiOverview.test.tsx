@@ -387,9 +387,11 @@ describe('UI AC-11 work list head', () => {
     const block = await workBlock()
     const buttons = (n: number) => within(rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement).getAllByRole('button')
     for (const row of rowsOf(block)) expect(within(row).getAllByRole('button'), textOf(row)).toHaveLength(1)
-    expect(textOf(buttons(503)[0])).toMatch(/^Khiếu nại/)
-    expect(textOf(buttons(504)[0])).toMatch(/^Hoàn tiền/)
-    expect(textOf(buttons(505)[0])).toMatch(/^Điều chỉnh sổ/)
+    // Changed: the action is an icon button; its words lead its accessible name and show in its tooltip.
+    const name = (n: number) => buttons(n)[0]!.getAttribute('aria-label')
+    expect(name(503)).toMatch(/^Khiếu nại/)
+    expect(name(504)).toMatch(/^Hoàn tiền/)
+    expect(name(505)).toMatch(/^Điều chỉnh sổ/)
   })
 
   it('UI AC-11 a finding that awaits a decision has the button "Quyết định"', async () => {
@@ -397,7 +399,8 @@ describe('UI AC-11 work list head', () => {
     const block = await workBlock()
     for (const n of [501, 502]) {
       const button = within(rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement).getByRole('button')
-      expect(textOf(button)).toMatch(new RegExp(`^${VI.decide}`))
+      // Changed: an icon button, named by its words.
+      expect(button.getAttribute('aria-label')).toMatch(new RegExp(`^${VI.decide}`))
     }
   })
 

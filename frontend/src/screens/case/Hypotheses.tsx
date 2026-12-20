@@ -3,6 +3,7 @@ import type { Investigation, InvestigationHypothesis } from '../../api/types'
 import { Badge, type Tone } from '../../components/Badge'
 import { counted, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
+import { Reveal } from '../../motion'
 import { RefText, useRefValue } from './RefText'
 import { SectionTitle } from './SectionTitle'
 
@@ -130,9 +131,11 @@ export function Hypotheses({ hypotheses, investigation }: { hypotheses: Investig
             >
               {showRejected ? c.rejectedHide : counted(rejected.length, c.rejectedShowOne, c.rejectedShow)}
             </button>
-            <div id={listId} hidden={!showRejected} className="flex flex-col gap-3">
-              {showRejected && rejected.map((h, i) => <HypothesisCard key={i} hypothesis={h} investigation={investigation} />)}
-            </div>
+            <Reveal id={listId} open={showRejected}>
+              <div className="flex flex-col gap-3">
+                {rejected.map((h, i) => <HypothesisCard key={i} hypothesis={h} investigation={investigation} />)}
+              </div>
+            </Reveal>
           </>
         )}
       </div>

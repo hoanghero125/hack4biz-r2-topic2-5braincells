@@ -14,6 +14,9 @@ type Key = 'earned' | 'received' | 'owed' | 'held'
  * What a figure is made of when some of it rests on something other than the contract, as rows under a rule: the
  * contract's part first on the lead card ("of which" on the others), then each labelled part with its tag.
  */
+// While the lead card spans the row (a container from 40 to 80 rem), its parts stand in a column to the right of the figure.
+const BESIDE = '@min-[40rem]:@max-[80rem]:mt-0 @min-[40rem]:@max-[80rem]:border-t-0 @min-[40rem]:@max-[80rem]:border-l @min-[40rem]:@max-[80rem]:pt-0 @min-[40rem]:@max-[80rem]:pl-6' 
+
 function Composition({ parts, withContract }: { parts: ExposureBreakdown; withContract: boolean }) {
   const { t } = useT()
   const c = t.overview.cards
@@ -21,7 +24,7 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
   if (labelled.length === 0) return null
   const row = 'flex items-center justify-between gap-3'
   return (
-    <div className="mt-3 border-t border-rule pt-2">
+    <div className={`mt-3 border-t border-rule pt-2 ${withContract ? BESIDE : ''}`}>
       <p className="sr-only">{c.composition}</p>
       {/* "Of which" heads the rows on its own line, so every row is just an amount and its tag, aligned right. */}
       {!withContract && <p className="m-0 mb-0.5 text-[0.8125rem] leading-5 text-muted">{c.within}</p>}
@@ -96,12 +99,16 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
             </Link>
           )}
         </div>
-        {/* The money still owed leads: its figure is the largest on the page. */}
-        <div className={`tnum mt-1.5 font-display font-semibold ${lead ? 'text-[1.75rem] leading-9' : 'text-[1.5rem] leading-8'}`}>{value(key)}</div>
-        <div className="mt-1 min-h-9 text-[0.8125rem] leading-[1.125rem] text-muted">
-          {overview.status === 'error' ? <Button onClick={retry}>{t.common.retry}</Button> : note(key)}
+        <div className={lead ? '@min-[40rem]:@max-[80rem]:grid @min-[40rem]:@max-[80rem]:grid-cols-2 @min-[40rem]:@max-[80rem]:items-start @min-[40rem]:@max-[80rem]:gap-6' : undefined}>
+          <div>
+            {/* The money still owed leads: its figure is the largest on the page. */}
+            <div className={`tnum mt-1.5 font-display font-semibold ${lead ? 'text-[1.75rem] leading-9' : 'text-[1.5rem] leading-8'}`}>{value(key)}</div>
+            <div className="mt-1 min-h-9 text-[0.8125rem] leading-[1.125rem] text-muted">
+              {overview.status === 'error' ? <Button onClick={retry}>{t.common.retry}</Button> : note(key)}
+            </div>
+          </div>
+          {p && <Composition parts={p} withContract={lead} />}
         </div>
-        {p && <Composition parts={p} withContract={lead} />}
       </article>
     )
   }

@@ -8,6 +8,7 @@ import { Money } from '../../components/Money'
 import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
+import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { actionSentence } from './actionSentence'
 import { ProposalStateBadge } from './StateBadge'
@@ -41,6 +42,7 @@ export function ProposalDecision({
 }) {
   const { t, lang } = useT()
   const { client, user, meta } = useSession()
+  const run = useSwap()
   const r = t.caseFile.rail
   const noteId = useId()
   const status = useRef<HTMLDivElement>(null)
@@ -102,13 +104,16 @@ export function ProposalDecision({
     try {
       const result = await client.postApproval(merchantId, proposal.proposalId, decision === 'REJECT' ? { decision, note: note.trim() } : { decision })
       const approvalsGiven: ApprovalRecord[] = [...proposal.approvalsGiven, result.approval]
-      setAsking(null)
-      onChanged({ ...proposal, state: result.state, approvalsGiven })
-      setFocusStatus((n) => n + 1)
+      // The card changes in place: its new state cross-fades in as the dialog leaves.
+      run(() => {
+        setAsking(null)
+        onChanged({ ...proposal, state: result.state, approvalsGiven })
+        setFocusStatus((n) => n + 1)
+      })
     } catch (e) {
       returnFocus.current = true
       setAsking(null)
-      setError(errorCode(e))
+      run(() => setError(errorCode(e)))
     } finally {
       setBusy(false)
     }
@@ -119,11 +124,14 @@ export function ProposalDecision({
     setError(null)
     try {
       exporting.current = true
-      setPack(await client.postExport(merchantId, proposal.proposalId))
-      onChanged({ ...proposal, state: 'EXPORTED' })
-      setFocusStatus((n) => n + 1)
+      const next = await client.postExport(merchantId, proposal.proposalId)
+      run(() => {
+        setPack(next)
+        onChanged({ ...proposal, state: 'EXPORTED' })
+        setFocusStatus((n) => n + 1)
+      })
     } catch (e) {
-      setError(errorCode(e))
+      run(() => setError(errorCode(e)))
     } finally {
       setBusy(false)
     }

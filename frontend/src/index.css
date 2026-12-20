@@ -136,18 +136,21 @@
   --color-scroll-edge: rgb(20 32 26 / 0.16);
 }
 
-/* Text size: everything sized in rem follows the root size. Default is 16 px. */
+/* Text size: everything sized in rem follows the root size. Default is 18 px; Small is the browser's own 16 px. */
 /* The two larger text sizes, for rules that apply only there. */
 @custom-variant big-text (html[data-text-size='large'] &, html[data-text-size='xlarge'] &);
 
-html[data-text-size='small'] {
-  font-size: 87.5%;
-}
-html[data-text-size='large'] {
+html {
   font-size: 112.5%;
 }
-html[data-text-size='xlarge'] {
+html[data-text-size='small'] {
+  font-size: 100%;
+}
+html[data-text-size='large'] {
   font-size: 125%;
+}
+html[data-text-size='xlarge'] {
+  font-size: 137.5%;
 }
 
 html,
@@ -225,34 +228,44 @@ h3 {
   }
 }
 
+/* Once due, it fades in rather than popping, so an answer that comes just after the delay cross-fades from almost nothing. */
 .skeleton-delay {
-  animation: skeleton-appear 0.01s linear 150ms backwards;
+  animation: skeleton-appear 200ms ease-out 150ms backwards;
 }
 
 .skeleton-bar {
   animation:
     skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite,
-    skeleton-appear 0.01s linear 150ms backwards;
+    skeleton-appear 200ms ease-out 150ms backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .skeleton-delay,
   .skeleton-bar {
     animation: skeleton-appear 0.01s linear 150ms backwards;
   }
 }
 
 /* Moving between pages: the content area cross-fades; the side bar and the rest of the frame stay still. */
-.page-area {
+/* Named only while a page transition runs: a name at rest makes the area a layer of its own, which kept a sheet's
+   backdrop inside it under the side bar. */
+:root:active-view-transition .page-area {
   view-transition-name: page;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+/* The rest of the window stays still, except when the whole window changes (signing in or out). */
+:root:not(:active-view-transition-type(window))::view-transition-old(root),
+:root:not(:active-view-transition-type(window))::view-transition-new(root) {
   animation: none;
 }
 
-::view-transition-old(page),
-::view-transition-new(page) {
+:root:active-view-transition-type(window)::view-transition-group(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+:root::view-transition-old(page),
+:root::view-transition-new(page) {
   animation-duration: 160ms;
   animation-timing-function: ease-out;
 }
@@ -396,5 +409,155 @@ html.theme-switching * {
   html.theme-switching,
   html.theme-switching * {
     transition: none !important;
+  }
+}
+
+/*
+ * In-page changes (src/motion.tsx): a tab, a sort, a filter, rows that arrive, a decision. The transition is scoped to
+ * the block that changes, so only that block cross-fades; its frame eases to its new size; it never takes a click
+ * (the controls under it keep working) and never interrupts the page-level transition. A panel that replaces
+ * another (a tab) also comes up 6 px. The old look is almost gone before the new one starts to arrive, so two layouts
+ * are never read on top of each other; both are drawn at their own size, never stretched while the frame eases.
+ */
+:root {
+  --dur-content: 160ms;
+  --dur-content-out: 100ms;
+  --delay-content-in: 80ms;
+  --dur-size: 220ms;
+}
+
+:not(:root)::view-transition {
+  pointer-events: none;
+}
+
+:not(:root)::view-transition-group(root) {
+  animation-duration: var(--dur-size);
+  animation-timing-function: var(--ease-out);
+}
+
+:not(:root)::view-transition-old(root),
+:not(:root)::view-transition-new(root) {
+  inline-size: auto;
+  mix-blend-mode: plus-lighter;
+  animation-duration: var(--dur-content);
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+:not(:root)::view-transition-old(root) {
+  animation-name: fade-out;
+  animation-duration: var(--dur-content-out);
+}
+
+:not(:root)::view-transition-new(root) {
+  animation-name: fade-in;
+  animation-delay: var(--delay-content-in);
+}
+
+:not(:root):active-view-transition-type(rise)::view-transition-new(root) {
+  animation-name: rise-in;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Rows that are being read again stay on show; they dim only if the answer takes longer than a moment. */
+.busy-dim :is(table, ul) {
+  transition: opacity 160ms ease-out;
+}
+.busy-dim[aria-busy='true'] :is(table, ul) {
+  opacity: 0.6;
+  transition-delay: 150ms;
+}
+
+/* Disclosures open and close by easing their height; the content fades in a little after it starts to show. */
+details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+  transition:
+    block-size var(--dur-size) var(--ease-out),
+    opacity var(--dur-size) ease-out,
+    content-visibility var(--dur-size) allow-discrete;
+}
+
+details:not([open])::details-content {
+  block-size: 0;
+  opacity: 0;
+}
+
+/* The same for a block shown and hidden by a button (`hidden`): it stays drawn until it has closed. */
+.reveal {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  /* In a flex column the block would otherwise never be smaller than its content, and could not ease shut. */
+  min-block-size: 0;
+  transition:
+    block-size var(--dur-size) var(--ease-out),
+    opacity var(--dur-size) ease-out,
+    display var(--dur-size) allow-discrete;
+}
+
+.reveal[hidden] {
+  display: none;
+  block-size: 0;
+  opacity: 0;
+}
+
+@starting-style {
+  .reveal:not([hidden]) {
+    block-size: 0;
+    opacity: 0;
+  }
+}
+
+/* A title that arrives with its page's data (the case file) fades in where it stands, without moving. */
+.title-in {
+  animation: fade-in var(--dur-content) ease-out;
+}
+
+/* A detail panel over the screen slides in from the right edge; its backdrop fades in. It leaves by cross-fading. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.panel-in {
+  animation: panel-in var(--dur-in) var(--ease-out);
+}
+.backdrop-in {
+  animation: fade-in var(--dur-in) var(--ease-out);
+}
+
+/* Another language: the words fade up for a moment; the class is on <html> for a moment only. */
+@keyframes words-in {
+  from {
+    opacity: 0.35;
+  }
+}
+html.lang-switching #root,
+html.lang-switching dialog[open] > * {
+  animation: words-in 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lang-switching #root,
+  html.lang-switching dialog[open] > * {
+    animation: none;
+  }
+  .panel-in,
+  .backdrop-in,
+  .title-in {
+    animation: none;
+  }
+  details::details-content,
+  .reveal,
+  .busy-dim :is(table, ul) {
+    transition: none;
   }
 }
