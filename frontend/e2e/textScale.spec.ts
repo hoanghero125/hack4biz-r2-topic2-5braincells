@@ -132,7 +132,9 @@ test.describe('keyboard focus is visible on segmented controls and in cards with
         ;(el as HTMLElement).blur()
         ;(el as HTMLElement).focus({ focusVisible: true } as FocusOptions)
       })
-      const box = radios.nth(i).locator('xpath=following-sibling::span[1]')
+      // A radio drawn as a box (cards, tiles) shows the ring on the box beside it; a plain radio (the language rows) shows its own.
+      const drawn = await radios.nth(i).evaluate((el) => el.classList.contains('sr-only'))
+      const box = drawn ? radios.nth(i).locator('xpath=following-sibling::span[1]') : radios.nth(i)
       const ring = await box.evaluate((el) => {
         const cs = getComputedStyle(el)
         return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) }

@@ -110,7 +110,8 @@ export function SideNav({
 
   return (
     <>
-      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-scrim @min-[64rem]:hidden" />}
+      {open && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-scrim @min-[calc(72rem_-_272px)]:hidden" />}
+      {/* The side bar is fixed from calc(72rem - 272px): 1024 px at the default 18 px text, 1312 px at Extra large, so large text keeps room for the content. */}
       <div
         ref={drawer}
         role={dialog ? 'dialog' : undefined}
@@ -121,7 +122,7 @@ export function SideNav({
           if (e.key === 'Escape') onClose()
           else if (drawer.current) trapTab(e, drawer.current)
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-transform duration-200 @min-[64rem]:static @min-[64rem]:visible @min-[64rem]:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-rule bg-sheet transition-transform duration-200 @min-[calc(72rem_-_272px)]:static @min-[calc(72rem_-_272px)]:visible @min-[calc(72rem_-_272px)]:translate-x-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
@@ -134,12 +135,13 @@ export function SideNav({
               onClick={onClose}
               aria-label={t.shell.closeMenu}
               title={t.shell.closeMenu}
-              className="inline-flex size-8 items-center justify-center rounded-control text-muted hover:bg-tint @min-[64rem]:hidden"
+              className="inline-flex size-8 items-center justify-center rounded-control text-muted hover:bg-tint @min-[calc(72rem_-_272px)]:hidden"
             >
               <CloseIcon />
             </button>
           </div>
-          <div className="flex flex-col gap-4">
+          {/* On a short window with large text the entries scroll here, so the account at the foot always stays in reach. */}
+          <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1 [scrollbar-width:thin]">
             {GROUPS.map((group) => (
               <NavGroup key={group.key} title={t.shell.navGroups[group.key]}>
                 {group.entries.map((entry) => (
@@ -176,7 +178,7 @@ export function SideNav({
             ))}
           </div>
           {/* The foot's dot and avatar start on the icons' left edge: the same 8 px inset as an entry. */}
-          <div className="mt-auto pt-3">
+          <div className="shrink-0 pt-3">
             <AiNote meta={meta} stacked />
             <div className="border-t border-rule pt-2">
               <AccountBlock

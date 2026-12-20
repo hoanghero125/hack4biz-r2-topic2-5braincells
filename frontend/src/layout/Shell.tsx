@@ -107,7 +107,7 @@ export function Shell() {
       <SkipLink />
       <SideNav merchantId={merchantId} open={menuOpen} modal={modal} onClose={closeMenu} onNavigate={followLink} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3 @min-[64rem]:hidden">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3 @min-[calc(72rem_-_272px)]:hidden">
           <Button ref={menuButton} variant="ghost" onClick={() => setMenuOpen(true)} aria-label={t.shell.openMenu} title={t.shell.openMenu}>
             <MenuIcon />
           </Button>

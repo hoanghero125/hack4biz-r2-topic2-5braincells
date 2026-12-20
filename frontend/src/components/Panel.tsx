@@ -108,7 +108,10 @@ export function Panel({
           <CloseIcon />
         </Button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">{children}</div>
+      {/* The body scrolls on its own when the panel is taller than the window; it takes the keyboard focus so it can be scrolled without a mouse. */}
+      <div role="region" aria-labelledby={headingId} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-4 py-3 focus-visible:outline-offset-[-2px]">
+        {children}
+      </div>
     </PanelFrame>
   )
 }

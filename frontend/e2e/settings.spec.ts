@@ -27,7 +27,7 @@ async function dialogFits(page: Page) {
   await expect(dialog.getByRole('heading', { name: /./ }).first()).toBeInViewport()
   await expect(dialog.getByRole('button', { name: /^(Đóng cài đặt|Close settings)$/ })).toBeInViewport()
   return dialog.evaluate((el) => {
-    const panel = el.querySelector<HTMLElement>('[role="tabpanel"]')!
+    const panel = el.querySelector<HTMLElement>('[data-settings-body]')!
     const right = panel.getBoundingClientRect().right
     const out: string[] = []
     if (panel.scrollWidth > panel.clientWidth + 1) out.push('the panel scrolls sideways')

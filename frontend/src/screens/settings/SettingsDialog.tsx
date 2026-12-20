@@ -33,7 +33,7 @@ function Sections() {
   const [message, setMessage] = useState('')
 
   return (
-    <div className="@container h-full min-h-0 min-w-0 overflow-y-auto px-6 pb-5 [scrollbar-gutter:stable] max-sm:px-4">
+    <div data-settings-body className="@container h-full min-h-0 min-w-0 overflow-y-auto px-6 pb-5 [scrollbar-gutter:stable] max-sm:px-4">
       <p role="status" aria-live="polite" data-settings-live className="sr-only">
         {message}
       </p>
