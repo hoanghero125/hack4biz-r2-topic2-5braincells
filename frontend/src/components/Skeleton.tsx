@@ -95,23 +95,24 @@ export function CaseShape() {
   )
 }
 
-/** The sign-in list: a search box, then a scrolling box of businesses, each a band heading over account rows. */
-export function AccountsShape({ groups = 4, rows = 2 }: { groups?: number; rows?: number }) {
+/** The sign-in list: a search box, then one sheet with a line per business, its name and a button per account. */
+export function AccountsShape({ groups = 8, rows = 2 }: { groups?: number; rows?: number }) {
   return (
     <div data-skeleton="accounts" aria-hidden="true" className="skeleton-delay">
       <Bar className="mb-1.5 h-3 w-28" />
       <Bar className="mb-5 h-10 w-full" />
-      <div className="gap-3 sm:columns-2">
+      <div className="divide-y divide-rule overflow-hidden rounded-card border border-rule bg-sheet">
+        <div className="hidden h-8 items-center bg-band px-4 sm:flex">
+          <Bar className="h-2.5 w-20" />
+        </div>
         {Array.from({ length: groups }, (_, g) => (
-          <div key={g} className="mb-3 break-inside-avoid overflow-hidden rounded-card border border-rule bg-sheet">
-            <div className="flex h-8 items-center border-b border-rule bg-band px-4">
-              <Bar className="h-2.5 w-32" />
+          <div key={g} className="flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+            <Bar className="h-3 w-24 sm:w-28 sm:flex-none" />
+            <div className="flex flex-1 gap-2">
+              {Array.from({ length: rows }, (_, r) => (
+                <Bar key={r} className={`h-9 rounded-full ${r % 2 === 0 ? 'w-40' : 'w-48'}`} />
+              ))}
             </div>
-            {Array.from({ length: rows }, (_, r) => (
-              <div key={r} className="flex min-h-11 items-center border-b border-rule px-4 last:border-b-0">
-                <Bar className={`h-3 ${r % 2 === 0 ? 'w-40' : 'w-28'}`} />
-              </div>
-            ))}
           </div>
         ))}
       </div>
