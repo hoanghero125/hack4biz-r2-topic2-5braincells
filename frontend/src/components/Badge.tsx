@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { InfoIcon } from './Icons'
+import { Tooltip } from './Tooltip'
 
 /**
  * One tone, one meaning. ok: matched, received or approved (the only green). action: money still to
@@ -36,17 +38,25 @@ export function Badge({ tone, title, dot = false, children }: { tone: Tone; titl
 }
 
 /**
- * A small, quiet tag for a figure that rests on an assumption: a grey pill, lighter than a status chip,
- * and it never breaks over two lines. Its explanation is its title.
+ * A note on a figure that rests on an assumption, read like a footnote: a small info mark and a word with a dotted
+ * underline, in the quiet text colour, never over two lines. It is not a status, so it is not a pill. Its explanation
+ * shows in a tip while the pointer rests on it, and a screen reader hears it as the note's description.
  */
 export function Tag({ title, children }: { title?: string; children: ReactNode }) {
-  return (
+  const note = (
     <span
       data-tone="label"
-      title={title}
-      className="inline-flex h-5 flex-none items-center whitespace-nowrap rounded-full border border-rule bg-band px-2 font-sans text-[0.6875rem] font-medium leading-4 text-muted"
+      aria-description={title}
+      className={`inline-flex flex-none items-center gap-1 whitespace-nowrap font-sans text-[0.6875rem] font-medium leading-4 text-muted ${title ? 'cursor-help' : ''}`}
     >
-      {children}
+      <InfoIcon className="size-3 flex-none" />
+      <span className="underline decoration-dotted decoration-1 underline-offset-2">{children}</span>
     </span>
+  )
+  if (!title) return note
+  return (
+    <Tooltip label={title} heading={typeof children === 'string' ? children : undefined}>
+      {note}
+    </Tooltip>
   )
 }

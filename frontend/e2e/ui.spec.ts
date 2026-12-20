@@ -161,10 +161,11 @@ test.describe('UI AC-5 shapes at 1440', () => {
     })
   }
 
+  // A label note is a footnote under its figure, not a chip, so it is left out.
   test('UI AC-5 the chips of the work list are pills', async ({ page }) => {
     await open(page, 'overview', 'vi')
     const chips = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('main [data-tone]')].map((el) => {
+      [...document.querySelectorAll<HTMLElement>('main [data-tone]:not([data-tone="label"])')].map((el) => {
         const r = el.getBoundingClientRect()
         const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius)
         return { text: el.textContent, height: r.height, radius }

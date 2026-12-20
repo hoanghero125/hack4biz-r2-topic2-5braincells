@@ -150,7 +150,7 @@ export function OrderDetailPanel({
         )}
         <dl className="m-0">
           <Field label={d.contractualNet}>
-            <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} wrap />}</span>
+            <span className="font-semibold">{o.contractualNetVnd === null ? dash : <Money vnd={o.contractualNetVnd} labels={o.labels} />}</span>
           </Field>
           <Field label={d.orderTime}>
             <span className="tnum">{formatTimestampDate(o.orderTime)}</span>

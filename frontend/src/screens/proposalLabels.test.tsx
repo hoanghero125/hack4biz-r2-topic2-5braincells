@@ -28,8 +28,8 @@ describe('proposal amounts carry the labels of their finding', () => {
     await openApp({ path: `${BASE}/proposals`, signedInAs: OWNER_ID, world: labelledWorld() })
     await waitFor(() => expect(within(main()).getAllByRole('row').length).toBeGreaterThan(2), { timeout: 5000 })
     expect(rowFor(N.loss).textContent).toContain('giả định')
-    expect(rowFor(N.excess).textContent).toContain('phân bổ')
-    expect(rowFor(N.noInvestigation).textContent).not.toMatch(/giả định|phân bổ/)
+    expect(rowFor(N.excess).textContent).toContain('quy ước báo cáo')
+    expect(rowFor(N.noInvestigation).textContent).not.toMatch(/giả định|quy ước báo cáo/)
   })
 
   it('stacked list: the chip stays with the amount', async () => {

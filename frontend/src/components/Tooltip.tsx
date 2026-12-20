@@ -17,11 +17,14 @@ const HIDE_DELAY_MS = 80
  */
 export function Tooltip({
   label,
+  heading,
   children,
   when,
   className = '',
 }: {
   label: string
+  /** A first line in bold above the text, for a tip that explains a term. */
+  heading?: string
   children: ReactNode
   when?: (trigger: HTMLElement) => boolean
   className?: string
@@ -105,6 +108,7 @@ export function Tooltip({
             style={place ? { left: place.left, top: place.top } : { left: 0, top: 0, visibility: 'hidden' }}
             className="fixed z-50 max-w-[20rem] rounded-control bg-text px-2.5 py-1.5 text-xs font-medium leading-4 text-sheet shadow-menu transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
           >
+            {heading && <span className="mb-0.5 block font-semibold">{heading}</span>}
             {label}
           </div>,
           document.body,

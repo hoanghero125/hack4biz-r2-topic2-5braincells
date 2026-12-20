@@ -5,7 +5,7 @@ import { interpolate, useT } from '../i18n'
 import { KindBadge } from './shared/KindBadge'
 
 /**
- * Where an order stands, as one chip from the kind of difference. A matched order reads as quiet text,
+ * Where an order stands, as one chip from the kind of difference. A matched order is a green chip,
  * a delay says by when it should arrive, and an order not assessed yet says so.
  */
 /** `compact` shows the short chip where width is scarce; the deadline stays in the chip's tooltip and for screen readers. */
@@ -13,7 +13,8 @@ export function StatusBadge({ order, compact = false }: { order: OrderSummary; c
   const { t } = useT()
   const s = t.orders.status
   const kind = order.differenceType
-  if (kind === 'NONE') return <span className="text-[0.8125rem] text-muted">{s.matched}</span>
+  // Every state is a chip, the matched one included, so the column reads as one kind of thing.
+  if (kind === 'NONE') return <Badge tone="ok">{s.matched}</Badge>
   if (kind === 'DELAY') {
     const full = interpolate(s.onTheWayUntil, { date: formatDate(order.graceEnds).slice(0, 5) })
     if (compact) {

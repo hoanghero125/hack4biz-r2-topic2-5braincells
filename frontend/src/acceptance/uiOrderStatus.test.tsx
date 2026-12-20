@@ -44,10 +44,12 @@ describe('UI AC-4 status of an order', () => {
     expect(text).toMatch(/Trong hạn đến 11\/12/)
   })
 
-  it('UI AC-4 a matched order shows "Đã khớp" as plain text, not as a chip', async () => {
+  // Changed: every state is a chip, the matched one included (the green of "matched or received").
+  it('UI AC-4 a matched order shows "Đã khớp" as a green chip', async () => {
     const row = await statusOf(N.matched)
-    const quiet = within(row).getByText('Đã khớp')
-    expect(quiet.className).not.toMatch(/rounded-full/)
+    const chip = within(row).getByText('Đã khớp')
+    expect(chip.className).toMatch(/rounded-full/)
+    expect(chip.getAttribute('data-tone')).toBe('ok')
   })
 
   it('UI AC-4 an order not assessed yet shows "Chưa đánh giá" as a neutral chip', async () => {
