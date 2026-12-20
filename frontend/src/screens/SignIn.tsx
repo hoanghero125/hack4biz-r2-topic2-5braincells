@@ -7,6 +7,7 @@ import { pick } from '../i18n/lookup'
 import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { PageHeader } from '../layout/PageHeader'
 import { SkipLink } from '../layout/SkipLink'
+import { useSwapScope } from '../motion'
 
 /** Letters without accents, lower case, so a search for "ke toan" finds "Kế toán". */
 const fold = (s: string): string =>
@@ -34,6 +35,10 @@ export function SignIn({
   const [busy, setBusy] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  // The list follows the search box through a cross-fade; the box itself shows each key at once.
+  const [filter, setFilter] = useState('')
+  const [usersRef, swapUsers] = useSwapScope()
+  const [listRef, swapList] = useSwapScope()
   const search = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const searchId = useId()
@@ -47,12 +52,12 @@ export function SignIn({
     let cancelled = false
     client
       .getDemoUsers()
-      .then((list) => !cancelled && setUsers({ status: 'ready', users: list.data }))
-      .catch((e: unknown) => !cancelled && setUsers({ status: 'error', code: e instanceof ApiError ? e.code : 'INTERNAL' }))
+      .then((list) => !cancelled && swapUsers(() => setUsers({ status: 'ready', users: list.data })))
+      .catch((e: unknown) => !cancelled && swapUsers(() => setUsers({ status: 'error', code: e instanceof ApiError ? e.code : 'INTERNAL' })))
     return () => {
       cancelled = true
     }
-  }, [client])
+  }, [client, swapUsers])
 
   // The bank staff first, then each business in the order the API lists it; a search keeps what matches the business, the name or the role.
   const groups = useMemo(() => {
@@ -64,12 +69,12 @@ export function SignIn({
       byKey.get(key)!.users.push(u)
     }
     const all = [...byKey.values()].sort((a, b) => Number(a.key !== '') - Number(b.key !== ''))
-    const q = fold(query.trim())
+    const q = fold(filter.trim())
     if (q === '') return all
     return all
       .map((g) => (fold(g.title).includes(q) ? g : { ...g, users: g.users.filter((u) => fold(`${u.displayName} ${pick(t.common.roles, u.role, t.common.unknownRole)}`).includes(q)) }))
       .filter((g) => g.users.length > 0)
-  }, [users, query, t])
+  }, [users, filter, t])
   const shown = groups.reduce((n, g) => n + g.users.length, 0)
 
   /** Arrow keys walk the search box and the accounts in one line. */
@@ -130,7 +135,7 @@ export function SignIn({
             <p className="m-0 text-[0.8125rem] text-muted">{t.signIn.demoNotice}</p>
 
             <h2 className="sr-only">{t.signIn.usersLabel}</h2>
-            <div className="mt-5">
+            <div ref={usersRef} className="mt-5">
               {users.status === 'loading' && <p role="status" className="text-muted">{t.signIn.loadingUsers}</p>}
               {users.status === 'error' && (
                 <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-danger">
@@ -148,16 +153,21 @@ export function SignIn({
                     ref={search}
                     type="search"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      const next = e.target.value
+                      setQuery(next)
+                      swapList(() => setFilter(next))
+                    }}
                     placeholder={t.signIn.searchPlaceholder}
                     autoComplete="off"
                     className="mb-3 h-10 w-full rounded-control border border-rule-strong bg-sheet px-3 text-sm"
                   />
                   <p role="status" className="sr-only">
-                    {query.trim() !== '' && counted(shown, t.signIn.matchesOne, t.signIn.matches)}
+                    {filter.trim() !== '' && counted(shown, t.signIn.matchesOne, t.signIn.matches)}
                   </p>
+                  <div ref={listRef}>
                   {shown === 0 ? (
-                    <p className="text-muted">{interpolate(t.signIn.noMatch, { query: query.trim() })}</p>
+                    <p className="text-muted">{interpolate(t.signIn.noMatch, { query: filter.trim() })}</p>
                   ) : (
                     // One list that scrolls in its own box, each business under a heading that stays in view while its accounts pass.
                     <div ref={list} className="relative max-h-[min(30rem,calc(100dvh-24rem))] min-h-60 overflow-y-auto rounded-card border border-rule bg-sheet">
@@ -166,6 +176,7 @@ export function SignIn({
                       ))}
                     </div>
                   )}
+                  </div>
                 </div>
               )}
               {problem && (

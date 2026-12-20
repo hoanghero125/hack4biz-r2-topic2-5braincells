@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { en } from './en'
 import { vi } from './vi'
+import { swapWindow } from '../motion'
 
 export type Language = 'vi' | 'en'
 export type Dictionary = typeof vi
@@ -36,7 +37,8 @@ export function LanguageProvider({
 }) {
   const [lang, setLanguage] = useState<Language>(() => initialLanguage ?? storedLanguage() ?? 'vi')
   const setLang = useCallback((next: Language) => {
-    setLanguage(next)
+    // Every word on the window changes at once: the window cross-fades into the other language.
+    swapWindow(() => setLanguage(next))
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {
