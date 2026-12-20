@@ -124,6 +124,17 @@ export async function followNavEntry(page: Page, entry: string | RegExp) {
   // The content area cross-fades: until the swap the screen that is leaving is still in `main`. Its title
   // is the one of the entry, and it changes in the same swap as the screen.
   await expect(page.getByRole('main').getByRole('heading', { level: 1 }), 'the screen of the entry has replaced the previous one').toHaveText(entry)
+  // Its data then arrives and cross-fades in; wait for the answers and for every finite animation, so what follows
+  // measures the screen at rest.
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  )
 }
 
 /** The Overview of the merchant, in the language, once its first request has been answered. */

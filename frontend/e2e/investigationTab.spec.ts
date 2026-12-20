@@ -22,8 +22,9 @@ for (const width of WIDTHS) {
       const verdict = await panel.getByRole('region', { name: c.verdict }).boundingBox()
       const hypotheses = await panel.getByRole('heading', { name: c.hypothesesTitle }).boundingBox()
       expect(verdict!.y).toBeLessThan(hypotheses!.y)
-      // from 1280 the verdict and the start of the leading hypothesis are in the first screen; at 1024 the proposal card stacks above the tab
-      if (width >= 1280) expect(hypotheses!.y).toBeLessThan(500)
+      // Changed: from 1440 (it was 1280). At the 18 px default text the proposal card sits beside the tab from 1440, where the
+      // verdict and the start of the leading hypothesis are in the first screen; narrower, the card stacks above the tab.
+      if (width >= 1440) expect(hypotheses!.y).toBeLessThan(500)
       else expect(verdict!.y).toBeLessThan(800)
       const toggle = panel.getByRole('button', { name: new RegExp(lang === 'vi' ? 'bác bỏ' : 'rejected') })
       await expect(toggle).toHaveAttribute('aria-expanded', 'false')

@@ -416,12 +416,13 @@ html.theme-switching * {
  * In-page changes (src/motion.tsx): a tab, a sort, a filter, rows that arrive, a decision. The transition is scoped to
  * the block that changes, so only that block cross-fades; its frame eases to its new size; it never takes a click
  * (the controls under it keep working) and never interrupts the page-level transition. A panel that replaces
- * another (a tab) also comes up 6 px. The old look leaves faster than the new one arrives, so two layouts are on show
- * together only for a moment; both are drawn at their own size, never stretched while the frame eases.
+ * another (a tab) also comes up 6 px. The old look is almost gone before the new one starts to arrive, so two layouts
+ * are never read on top of each other; both are drawn at their own size, never stretched while the frame eases.
  */
 :root {
-  --dur-content: 180ms;
-  --dur-content-out: 110ms;
+  --dur-content: 160ms;
+  --dur-content-out: 100ms;
+  --delay-content-in: 80ms;
   --dur-size: 220ms;
 }
 
@@ -450,6 +451,7 @@ html.theme-switching * {
 
 :not(:root)::view-transition-new(root) {
   animation-name: fade-in;
+  animation-delay: var(--delay-content-in);
 }
 
 :not(:root):active-view-transition-type(rise)::view-transition-new(root) {
