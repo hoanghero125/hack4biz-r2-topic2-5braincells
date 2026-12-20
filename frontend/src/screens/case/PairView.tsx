@@ -47,12 +47,12 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
     { label: c.pair.provider, cell: (o) => o.provider ?? dash },
     {
       label: c.entitlement,
-      cell: (o) => (o.moneyPosition ? <Money vnd={o.moneyPosition.entitlementVnd} labels={o.moneyPosition.labels} wrap /> : dash),
+      cell: (o) => (o.moneyPosition ? <Money vnd={o.moneyPosition.entitlementVnd} labels={o.moneyPosition.labels} /> : dash),
     },
     { label: c.received, cell: (o) => (o.moneyPosition ? <Money vnd={o.moneyPosition.moneyReceivedVnd} /> : dash) },
     {
       label: c.difference,
-      cell: (o) => (o.moneyPosition ? <Money vnd={Math.abs(o.moneyPosition.exposureVnd)} labels={o.moneyPosition.labels} wrap /> : dash),
+      cell: (o) => (o.moneyPosition ? <Money vnd={Math.abs(o.moneyPosition.exposureVnd)} labels={o.moneyPosition.labels} /> : dash),
     },
   ]
 

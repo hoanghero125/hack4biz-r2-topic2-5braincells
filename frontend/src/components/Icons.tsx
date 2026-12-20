@@ -182,3 +182,14 @@ export function CrossCircleIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+/** "There is an explanation": an i in a circle, on the 16 px grid. */
+export function InfoIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="8" cy="8" r="6.25" />
+      <path d="M8 7.25v3.75" />
+      <path d="M8 5h.01" strokeWidth="2" />
+    </svg>
+  )
+}

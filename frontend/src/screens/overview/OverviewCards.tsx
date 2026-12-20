@@ -2,10 +2,9 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { ExposureBreakdown, MerchantOverview } from '../../api/types'
 import { Button } from '../../components/Button'
-import { Money, labelledParts } from '../../components/Money'
+import { LabelChip, Money, labelledParts } from '../../components/Money'
 import { Bar } from '../../components/Skeleton'
 import { useT } from '../../i18n'
-import { pick } from '../../i18n/lookup'
 import type { Loaded } from '../shared/useLoad'
 
 type Key = 'earned' | 'received' | 'owed' | 'held'
@@ -38,13 +37,13 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
           </div>
         )}
         {labelled.map((part) => (
-          <div key={part.label} className="flex items-center justify-end">
-            <dt className="text-muted">
-              <span className="sr-only">{pick(t.orders.labels, part.label, t.orders.unknownLabel).label}</span>
+          // A part reads like the line above it: its note where the term goes, its amount on the right.
+          <div key={part.label} className={row}>
+            <dt>
+              <LabelChip label={part.label} />
             </dt>
-            {/* At a large text size the tag goes under its amount rather than past the card's edge. */}
             <dd className="m-0 min-w-0 font-medium">
-              <Money vnd={part.vnd} labels={[part.label]} wrap />
+              <Money vnd={part.vnd} />
             </dd>
           </div>
         ))}

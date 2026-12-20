@@ -80,8 +80,8 @@ export const orders: typeof vi = {
       explanation: 'The money is being held, so this amount and date are an estimate under the contract rules, not a settled figure.',
     },
     REPORTING_CONVENTION: {
-      label: 'allocated',
-      explanation: 'The whole day\'s difference is booked on one order by the data package\'s reporting convention; this order alone did not cause it.',
+      label: 'reporting convention',
+      explanation: 'The day\'s cash fell short of the cash orders\' total. By the data package\'s reporting convention the whole day\'s shortfall is booked on one order, so this order alone did not cause it.',
     },
     CONFLICTING_EVIDENCE: {
       label: 'conflicting records',

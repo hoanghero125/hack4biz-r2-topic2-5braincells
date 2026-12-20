@@ -80,8 +80,8 @@ export const orders = {
       explanation: 'Khoản tiền đang được giữ lại nên số tiền và ngày này là ước tính theo quy tắc của hợp đồng, chưa phải số đã chốt.',
     },
     REPORTING_CONVENTION: {
-      label: 'phân bổ',
-      explanation: 'Khoản chênh lệch của cả ngày được ghi vào một đơn hàng theo quy ước báo cáo của gói dữ liệu, không phải do riêng đơn này gây ra.',
+      label: 'quy ước báo cáo',
+      explanation: 'Tiền mặt của cả ngày thiếu so với tổng các đơn tiền mặt. Theo quy ước báo cáo của gói dữ liệu, cả khoản thiếu của ngày được ghi vào một đơn, nên đây không phải khoản do riêng đơn này gây ra.',
     },
     CONFLICTING_EVIDENCE: {
       label: 'chứng từ mâu thuẫn',

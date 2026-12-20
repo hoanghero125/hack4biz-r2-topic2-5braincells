@@ -59,10 +59,10 @@ function Row({ row, first, sticky, narrow }: { row: MeasureRow; first: ReactNode
     <tr className="group hover:bg-tint">
       <Td tight={narrow} className={`${sticky} ${narrow ? 'first:pl-3!' : ''}`}>{first}</Td>
       <Td num>
-        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} wrap={narrow} />
+        <Money vnd={row.openOwed.totalVnd} labels={labelsOfParts(row.openOwed)} />
       </Td>
       <Td num>
-        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} wrap={narrow} />
+        <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} />
       </Td>
       <Td num className="whitespace-nowrap">
         <RateCell rate={row.moneyMatched} />

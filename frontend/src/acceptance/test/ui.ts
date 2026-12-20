@@ -43,7 +43,7 @@ export const LABEL_TEXT = {
   PROJECTION: 'tạm tính',
   ASSUMED_CARD_RAIL: 'giả định',
   CONFLICTING_EVIDENCE: 'chứng từ mâu thuẫn',
-  REPORTING_CONVENTION: 'phân bổ',
+  REPORTING_CONVENTION: 'quy ước báo cáo',
 } as const
 
 /** The kind chips: the tab names of the work list. */

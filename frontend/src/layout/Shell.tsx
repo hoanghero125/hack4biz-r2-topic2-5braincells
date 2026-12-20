@@ -138,7 +138,7 @@ export function Shell() {
           )}
           <HeaderSlotsProvider value={slots}>
             {/* What arrives for the screen (rows in place of placeholders, an error, an empty state) cross-fades in this block, unless a block inside has its own. */}
-            <Swap className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <Swap className="flex min-w-0 flex-[1_0_auto] flex-col">
               <ErrorBoundary key={`${pathname}#${attempt}`}>
                 {user ? (
                   outlet
