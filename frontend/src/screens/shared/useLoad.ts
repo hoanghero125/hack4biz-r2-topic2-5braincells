@@ -4,6 +4,10 @@ import { FRESH_MS, useDataCache } from '../../dataCache'
 import type { ErrorCode } from '../../api/types'
 import { useSwap, type Run } from '../../motion'
 
+/** A skeleton appears this long after a call goes out (the CSS delay in index.css), and once shown stays at least MIN_SHOWN_MS. */
+const SKELETON_DELAY_MS = 100
+const MIN_SHOWN_MS = 300
+
 export type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; code: ErrorCode }
 
 /**
@@ -35,22 +39,38 @@ export function useLoad<T>(
   const [last, setLast] = useState<{ data: T; generation: number | undefined } | null>(null)
   // Whether fresh data is on show: then an answer only refreshes it, with no transition.
   const settled = useRef(false)
+  // Whether a placeholder is on show, so an answer that lands just after it appeared waits out its minimum time.
+  const placeholder = useRef(false)
 
   useEffect(() => {
     // An entry read a moment ago is shown as it is; only a hand-made retry reads again at once.
     if (attempt === 0 && key !== undefined && (cache?.age(key) ?? Infinity) < FRESH_MS) return
     let cancelled = false
     const generation = cache?.generation
+    const started = performance.now()
+    // An answer that lands after the skeleton appeared but before it was on show for MIN_SHOWN_MS waits the rest, so it does not flicker.
+    const hold = () => {
+      const elapsed = performance.now() - started
+      const until = SKELETON_DELAY_MS + MIN_SHOWN_MS
+      return placeholder.current && elapsed > SKELETON_DELAY_MS && elapsed < until
+        ? new Promise<void>((resolve) => setTimeout(resolve, until - elapsed))
+        : null
+    }
     load()
       .then((data) => {
-        if (cancelled) return
-        if (key !== undefined) {
-          cache?.set(key, data, generation)
-          cache?.markFailed(key, false)
+        const show = () => {
+          if (cancelled) return
+          if (key !== undefined) {
+            cache?.set(key, data, generation)
+            cache?.markFailed(key, false)
+          }
+          const result: Loaded<T> = { status: 'ready', data }
+          if (settled.current) setDone({ load, attempt, generation, result })
+          else run(() => setDone({ load, attempt, generation, result }))
         }
-        const result: Loaded<T> = { status: 'ready', data }
-        if (settled.current) setDone({ load, attempt, generation, result })
-        else run(() => setDone({ load, attempt, generation, result }))
+        const wait = hold()
+        if (wait) void wait.then(show)
+        else show()
       })
       .catch((e: unknown) => {
         if (key !== undefined && cache && isAccessError(e)) {
@@ -87,6 +107,7 @@ export function useLoad<T>(
   const state: Loaded<T> = keep ? { status: 'ready', data: last.data } : own
   useEffect(() => {
     settled.current = state.status === 'ready' && !keep
+    placeholder.current = state.status === 'loading'
   })
   return { state, retry: () => setAttempt((n) => n + 1), stale: keep }
 }

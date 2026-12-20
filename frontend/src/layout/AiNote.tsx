@@ -1,29 +1,38 @@
-import type { ReactNode } from 'react'
 import type { Meta } from '../api/types'
 import { useT } from '../i18n'
 
-function Line({ warn = false, children }: { warn?: boolean; children: ReactNode }) {
+/** A compact status chip: the first phrase shows, the rest is read out and shown on hover. */
+function Chip({ text }: { text: string }) {
+  const [head, ...rest] = text.split(' · ')
+  const tail = rest.join(' · ')
   return (
-    <p role="status" className={`m-0 flex items-start gap-1.5 text-xs leading-4 ${warn ? 'font-medium text-owed-text' : 'text-muted'}`}>
-      <span aria-hidden="true" className={`mt-[0.3125rem] size-1.5 flex-none rounded-full ${warn ? 'bg-amber' : 'bg-accent'}`} />
-      <span className="min-w-0">{children}</span>
-    </p>
+    <span
+      role="status"
+      title={text}
+      className="inline-flex h-6 cursor-help items-center whitespace-nowrap rounded-full bg-owed-bg px-2.5 text-xs font-semibold leading-4 text-owed-text"
+    >
+      <span aria-hidden="true" className="mr-1.5 size-1.5 flex-none rounded-full bg-amber" />
+      {head}
+      {tail && <span className="sr-only"> · {tail}</span>}
+    </span>
   )
 }
 
 /**
- * What the assistant may do and where the data comes from (GET /api/meta), as quiet status lines: in the side bar
- * above the account on a business's pages, at the right of the title where there is no side bar. The principle is
- * always there; the other two only when the meta says so.
+ * Where the data comes from and whether the assistant is on (GET /api/meta), as small chips: in the side bar above
+ * the account on a business's pages, at the right of the title where there is no side bar. Nothing shows when the
+ * data is the engine's and the assistant is on.
  */
 export function AiNote({ meta, stacked = false }: { meta: Meta | null; stacked?: boolean }) {
   const { t } = useT()
   const n = t.shell.aiNote
+  const sample = meta?.dataSource === 'SAMPLE'
+  const off = meta !== null && !meta.aiAvailable
+  if (!sample && !off) return null
   return (
-    <div className={stacked ? 'flex flex-col gap-1.5 px-2 pb-3' : 'flex flex-wrap items-center justify-end gap-x-4 gap-y-1'}>
-      {meta?.dataSource === 'SAMPLE' && <Line warn>{n.sample}</Line>}
-      {meta && !meta.aiAvailable && <Line warn>{n.off}</Line>}
-      <Line>{n.principle}</Line>
+    <div className={`flex flex-wrap items-center gap-1.5 ${stacked ? 'px-2 pb-3' : 'justify-end'}`}>
+      {sample && <Chip text={n.sample} />}
+      {off && <Chip text={n.off} />}
     </div>
   )
 }

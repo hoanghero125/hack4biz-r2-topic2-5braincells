@@ -24,7 +24,7 @@ export const channels: typeof vi = {
     },
     total: 'Whole business',
     lowVolume: 'Low data',
-    lowVolumeHint: 'Too few orders for the rates to be reliable.',
+    lowVolumeHint: 'Order volume is too low for the rates to be reliable.',
     ratioOf: '{n}/{m}',
     empty: 'No measures to show yet.',
     error: 'The measures could not be loaded.',
@@ -33,26 +33,26 @@ export const channels: typeof vi = {
     error: 'The channel advice could not be loaded.',
     empty: 'No advice yet.',
     rulesOnly: 'Rules only',
-    rulesOnlyHint: 'The advice is computed by the rule set, with no AI part.',
+    rulesOnlyHint: 'The recommendation is determined by the rules, without AI.',
     generated: 'Created {date}',
     cardsLabel: 'Verdicts by channel',
     wholeBusiness: 'Whole business',
     verdicts: {
       KEEP: 'Keep',
       CHANGE_PROVIDER: 'Change provider',
-      ADD: 'Add a way to collect',
-      DROP: 'Drop',
+      ADD: 'Add a collection method',
+      DROP: 'Discontinue',
       NOT_ENOUGH_DATA: 'Not enough data',
     },
     rule: 'Rule: {rule}',
     rules: {
-      KEEP_SOUND: 'the channel is sound',
+      KEEP_SOUND: 'the channel operates soundly',
       KEEP_NO_SUPPORTED_ALTERNATIVE: 'no alternative with enough support',
-      CHANGE_PROVIDER_CHEAPER_RAIL: 'a cheaper payment rail exists',
+      CHANGE_PROVIDER_CHEAPER_RAIL: 'a lower-cost payment method is available',
       CHANGE_PROVIDER_COD_TO_PREPAID: 'move cash on delivery to prepaid',
       CHANGE_PROVIDER_FEWER_EXCEPTIONS: 'another provider has fewer exceptions',
-      DROP_SMALL_AND_COSTLY: 'small channel that costs money',
-      NOT_ENOUGH_DATA_LOW_VOLUME: 'too few orders to conclude',
+      DROP_SMALL_AND_COSTLY: 'small channel with high costs',
+      NOT_ENOUGH_DATA_LOW_VOLUME: 'not enough orders to conclude',
       ADD_PREPAID_AT_CHECKOUT: 'add prepayment at checkout',
       ADD_ORDER_REFERENCE_QR: 'add a QR code for each order',
       ADD_SEPARATE_BUSINESS_ACCOUNT: 'separate the business account',
@@ -60,7 +60,7 @@ export const channels: typeof vi = {
     unknownRule: 'other',
     switchTo: 'Move to {to}',
     switchFromTo: 'Move {from} to {to}',
-    addMethodLine: 'Way to collect to add: {method}',
+    addMethodLine: 'Proposed additional collection method: {method}',
     addMethods: {
       PREPAID_AT_CHECKOUT: 'prepayment at checkout',
       DYNAMIC_QR_PER_ORDER: 'a QR code for each order',
@@ -90,7 +90,7 @@ export const channels: typeof vi = {
   },
   vpbank: {
     title: 'Reference comparison with VPBank',
-    note: 'For reference only: this is not an offer or a commitment by VPBank, and the product sends nothing to the bank.',
+    note: 'For reference only: this is not an offer or a commitment by VPBank, and REVIA does not send any data to the bank.',
     figuresLabel: 'Figures in the comparison',
     services: '{n} services',
     servicesOne: '{n} service',
@@ -111,7 +111,7 @@ export const channels: typeof vi = {
       NOT_DIRECT: 'not the same kind of service',
       NOT_ALL_PRICED: 'not every item is priced',
       RESTS_ON_ASSUMPTION: 'an item rests on an assumption',
-      LOW_VOLUME: 'few orders',
+      LOW_VOLUME: 'not enough orders',
       MONTHLY_FEES_NOT_COMPUTED: 'monthly fees not computed',
     },
     covered: {
@@ -133,7 +133,7 @@ export const channels: typeof vi = {
     tableLabel: 'Purposes of sharing',
     columns: {
       shared: 'What the bank may see',
-      setBy: 'Set by',
+      setBy: 'Updated by',
     },
     purposes: {
       BANK_ADVISORY: {
@@ -146,7 +146,7 @@ export const channels: typeof vi = {
       FINANCING_PRECHECK: {
         name: 'Financing pre-check',
         shared:
-          'The verified revenue statement (period, sales credits verified against payouts, receivables not yet due, open differences), prepared for a financing conversation. For now the product only records the agreement: the bank cannot see any data for this purpose.',
+          'The verified revenue statement (period, sales credits verified against payouts, receivables not yet due, open differences), prepared for a financing conversation. For now REVIA only records the agreement: the bank cannot see any data for this purpose.',
         consentText:
           'I agree that the verified revenue statement of this business (period, sales credits verified against payouts, receivables not yet due, open differences) may be prepared for a financing conversation with the bank. The product does not lend. I can take this back at any time.',
       },

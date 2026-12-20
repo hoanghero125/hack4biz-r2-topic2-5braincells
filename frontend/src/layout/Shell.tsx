@@ -14,6 +14,7 @@ import { SideNav } from './SideNav'
 import { SkipLink } from './SkipLink'
 import { useDataCache, useRefreshFailed } from '../dataCache'
 import { useTransitionedOutlet } from './useTransitionedOutlet'
+import { Loading } from '../screens/shared/states'
 import { Swap } from '../motion'
 
 /** The title of the screen an address opens: the overview, the orders list, or the note that a screen is not ready. */
@@ -142,9 +143,7 @@ export function Shell() {
                 {user ? (
                   outlet
                 ) : (
-                  <p role="status" className="text-muted">
-                    {t.shell.loadingSession}
-                  </p>
+                  <Loading shape="page" label={t.shell.loadingSession} />
                 )}
               </ErrorBoundary>
             </Swap>

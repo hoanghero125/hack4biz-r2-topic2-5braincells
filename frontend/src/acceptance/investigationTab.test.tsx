@@ -93,12 +93,12 @@ describe('the investigation tab, verdict first', () => {
     await openCase(N.loss, 'investigation')
     await pageHas('Đạt 1/2 kiểm tra áp dụng · 1 không áp dụng')
     // a check that did not pass is named outright
-    await pageHas('Không đạt: Mọi dẫn chiếu đều có trong hồ sơ của lần điều tra này')
+    await pageHas('Không đạt: Mọi dẫn chiếu đều có trong hồ sơ của lần phân tích này')
     const list = within(panel()).getByRole('list', { name: 'Kiểm tra của bộ quy tắc' })
     const items = within(list).getAllByRole('listitem').map((li) => textOf(li))
     expect(items).toHaveLength(3)
     expect(items[0]).toContain('C2')
-    expect(items[0]).toContain('Mọi dẫn chiếu đều có trong hồ sơ của lần điều tra này')
+    expect(items[0]).toContain('Mọi dẫn chiếu đều có trong hồ sơ của lần phân tích này')
     expect(items[0]).toContain('Có cảnh báo')
     expect(items[1]).toContain('Không áp dụng')
     expect(items[2]).toContain('Đạt')
@@ -159,7 +159,7 @@ describe('the investigation tab, verdict first', () => {
 describe('the case file: empty states and the proposal card', () => {
   it('no investigation: the sentence stays and a link leads to the summary by the rules', async () => {
     await openCase(N.noInvestigation, 'investigation')
-    await pageHas('Chưa có điều tra AI cho đơn này. Kết luận trên trang do bộ quy tắc tính.')
+    await pageHas('Chưa có phân tích AI cho đơn này. Kết luận hiện tại do bộ quy tắc đối soát xác định.')
     const link = within(panel()).getByRole('link', { name: 'Xem kết luận của bộ quy tắc' })
     expect(link.getAttribute('href')).toContain('tab=summary')
   })
@@ -169,14 +169,14 @@ describe('the case file: empty states and the proposal card', () => {
     const rail = await screen.findByRole('complementary', { name: 'Đề xuất' })
     const text = textOf(rail)
     expect(text.split('Chờ duyệt')).toHaveLength(2)
-    expect(text).not.toContain('Chưa ai duyệt')
+    expect(text).not.toContain('Chưa có lượt duyệt')
   })
 
   it('no proposal: the card says there is nothing to do and links to the other work waiting', async () => {
     await openCase(N.matched)
     const rail = await screen.findByRole('complementary', { name: 'Đề xuất' })
     expect(textOf(rail)).toContain('Không có việc cần làm.')
-    expect(within(rail).getByRole('link', { name: 'Xem các việc khác đang chờ' }).getAttribute('href')).toMatch(/\/work$/)
+    expect(within(rail).getByRole('link', { name: 'Xem các khoản khác cần xử lý' }).getAttribute('href')).toMatch(/\/work$/)
   })
 })
 

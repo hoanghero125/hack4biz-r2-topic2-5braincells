@@ -30,7 +30,7 @@ export function BankSummary() {
     state.status === 'ready' ? { status: 'ready', data: asOverview(state.data) } : state
 
   let verdicts
-  if (state.status === 'loading') verdicts = <Loading />
+  if (state.status === 'loading') verdicts = <Loading shape="verdicts" />
   else if (state.status === 'error') verdicts = null
   else {
     const rec = state.data.recommendation

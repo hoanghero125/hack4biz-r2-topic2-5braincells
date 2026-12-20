@@ -1,6 +1,6 @@
 import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
-import { TableScroll, Td, Th, fillColumn, tableClass } from '../../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine } from '../../components/Tooltip'
 import { formatTimestampDate } from '../../format'
 import { useT } from '../../i18n'
@@ -19,17 +19,17 @@ export function EvidenceTab({ data }: { data: CaseData }) {
       <table className={tableClass}>
         <thead>
           <tr>
-            <Th className="whitespace-nowrap">{c.columns.kind}</Th>
-            <Th className={fillColumn}>{c.columns.recordId}</Th>
-            <Th className="whitespace-nowrap">{c.columns.time}</Th>
-            <Th align="right">{c.columns.amount}</Th>
+            <Th className="whitespace-nowrap @min-[32rem]/table:w-[20%]">{c.columns.kind}</Th>
+            <Th className="w-full max-w-0 @min-[32rem]/table:w-[36%]">{c.columns.recordId}</Th>
+            <Th className="whitespace-nowrap @min-[32rem]/table:w-[20%]">{c.columns.time}</Th>
+            <Th align="right" className="@min-[32rem]/table:w-[24%]">{c.columns.amount}</Th>
           </tr>
         </thead>
         <tbody>
           {records.map((r) => (
             <tr key={`${r.kind}-${r.recordId}`}>
               <Td className="whitespace-nowrap">{pick(c.kinds, r.kind, r.kind)}</Td>
-              <Td className={fillColumn}>
+              <Td className="max-w-0">
                 <OneLine text={r.recordId} />
               </Td>
               <Td className="tnum whitespace-nowrap">{r.occurredAt ? formatTimestampDate(r.occurredAt) : dash}</Td>

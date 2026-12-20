@@ -3,7 +3,7 @@ import type { orders as vi } from '../vi/orders'
 export const orders: typeof vi = {
   title: 'Orders',
   table: {
-    caption: 'Orders, contractual net amount and expected payout date',
+    caption: 'Orders, amount due under contract and expected payout date',
     columns: {
       orderId: 'Order',
       orderTime: 'Order date',
@@ -19,10 +19,10 @@ export const orders: typeof vi = {
     detailShort: 'Details',
   },
   status: {
-    insideWindow: 'Inside window',
-    insideWindowHint: 'Not yet past its settlement window, so not a loss.',
-    pastWindow: 'Past window',
-    pastWindowHint: 'The contract grace period has ended.',
+    insideWindow: 'Within payment term',
+    insideWindowHint: 'Not yet past the contractual payment due date.',
+    pastWindow: 'Past due',
+    pastWindowHint: 'Past the contractual payment due date.',
     unknown: 'Not determined',
     unknownHint: 'The due date could not be worked out for this order.',
     exception: 'Exception',
@@ -77,7 +77,7 @@ export const orders: typeof vi = {
     },
     PROJECTION: {
       label: 'provisional',
-      explanation: 'The money is being held, so this amount and date are an estimate from the same rules, not a settled figure.',
+      explanation: 'The money is being held, so this amount and date are an estimate under the contract rules, not a settled figure.',
     },
     REPORTING_CONVENTION: {
       label: 'allocated',
@@ -85,7 +85,7 @@ export const orders: typeof vi = {
     },
     CONFLICTING_EVIDENCE: {
       label: 'conflicting records',
-      explanation: 'Two records link this payment to different orders, so the amount is provisional until a person confirms which order it belongs to.',
+      explanation: 'Two records link this payment to different orders, so the amount is provisional until it is confirmed which order it belongs to.',
     },
     NOT_YET_ASSESSED: {
       label: 'Not assessed yet',
@@ -93,7 +93,7 @@ export const orders: typeof vi = {
     },
     CAUSE_PENDING: {
       label: 'Cause not found yet',
-      explanation: 'The money on this order differs from what it is owed, and no known cause fits the records yet. A person needs to look at it before any action.',
+      explanation: 'The amount on this order differs from the amount due under contract, and no known cause matches the records yet. An authorised person must review it before any action.',
     },
   },
   filters: {
@@ -131,7 +131,7 @@ export const orders: typeof vi = {
     contractualNet: 'Contractual net',
     expectedPayoutDate: 'Expected payout date',
     orderTime: 'Order date',
-    graceEnds: 'Grace period ends',
+    graceEnds: 'Payment due',
     feeBreakdown: 'Deductions',
     processingFee: 'Payment processing fee',
     commission: 'Channel commission',

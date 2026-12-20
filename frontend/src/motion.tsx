@@ -11,7 +11,7 @@ import { flushSync } from 'react-dom'
  * simply made.
  */
 
-/** `rise`: the new content also comes up a few pixels, for a panel that replaces another (a tab). */
+/** `rise`: a panel that replaces another (a tab). It cross-fades in place like `fade`, so the card around it stays still. */
 export type SwapKind = 'fade' | 'rise'
 export type Run = (update: () => void, kind?: SwapKind) => void
 

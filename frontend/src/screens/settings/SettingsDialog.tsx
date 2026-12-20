@@ -98,7 +98,6 @@ function Sections() {
             </Button>
           </div>
         </div>
-        <p className="m-0 mt-1 text-[0.8125rem] text-muted">{s.savedHere}</p>
       </div>
     </div>
   )

@@ -70,7 +70,7 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
     setAsking(purpose)
   }
 
-  if (state.status === 'loading') return <Loading />
+  if (state.status === 'loading') return <Loading shape="consents" />
   if (state.status === 'error') return <Failed message={s.error} code={state.code} onRetry={retry} />
 
   const consents = state.data.data.map((consent) => changed[consent.purpose] ?? consent)

@@ -147,7 +147,6 @@ async function checkOverview(page: Page, answers: OverviewAnswers) {
   // header: the context line holds the cut-off date, the pills follow meta
   await expect(page.getByText(`Dữ liệu đến ${dmy(meta.cutoffDate)}`, { exact: false })).toBeVisible()
   const pills = page.getByRole('status')
-  await expect(pills.filter({ hasText: 'AI chỉ đề xuất · người duyệt có tên mới thực hiện' })).toBeVisible()
   await expect(pills.filter({ hasText: 'Trợ lý AI đang tắt' })).toHaveCount(meta.aiAvailable ? 0 : 1)
   await expect(pills.filter({ hasText: 'Dữ liệu mẫu · thao tác không được lưu' })).toHaveCount(meta.dataSource === 'SAMPLE' ? 1 : 0)
 

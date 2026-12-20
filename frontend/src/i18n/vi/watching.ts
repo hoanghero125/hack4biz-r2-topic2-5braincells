@@ -9,7 +9,7 @@ export const watching = {
     stillDue: 'Số tiền phải thu',
     expected: 'Ngày thu dự kiến',
     grace: 'Hạn thanh toán',
-    recheck: 'Rà soát lại',
+    recheck: 'Ngày rà soát lại',
   },
   noDate: 'Chưa có ngày',
   empty: 'Không có khoản phải thu nào trong hạn.',

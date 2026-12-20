@@ -318,18 +318,18 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                     <caption className="sr-only">{o.table.caption}</caption>
                     <thead>
                       <tr>
-                        <Th tight={beside} className={fit('w-28')}>{o.table.columns.orderId}</Th>
-                        <Th tight={beside}>{o.table.columns.status}</Th>
-                        <Th tight={beside} className={fit('w-32')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
+                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[12%]')}>{o.table.columns.orderId}</Th>
+                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[12%]')}>{o.table.columns.status}</Th>
+                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[14%]')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                           {o.table.columns.exposure}
                         </Th>
-                        <Th tight={beside} className={fit('w-36')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[14%]')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
                           {o.table.columns.contractualNet}
                         </Th>
-                        <Th tight={beside} className={fit('w-32')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
+                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[13%]')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
                           {o.table.columns.expectedPayoutDate}
                         </Th>
-                        <Th className={`${fit('w-28')} ${channelCol}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
+                        <Th className={`${fit('@min-[48rem]/table:w-[11%]')} ${channelCol}`} sort={sortState('orderTime')} onSort={() => sortBy('orderTime')}>
                           {o.table.columns.orderTime}
                         </Th>
                         <Th className={`${CHANNEL_CELL} ${channelCol}`}>{o.table.columns.channelProvider}</Th>

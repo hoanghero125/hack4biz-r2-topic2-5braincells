@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type { ApiClient } from '../../api/client'
 import { SectionCard } from '../../components/Card'
 import { Money, labelsOfParts } from '../../components/Money'
-import { TableScroll, Td, Th, fillColumn, tableClass } from '../../components/Table'
+import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine } from '../../components/Tooltip'
 import { interpolate, useT } from '../../i18n'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
@@ -25,17 +25,17 @@ export function ChannelMatch({ client, merchantId }: { client: ApiClient; mercha
         <table className={`${tableClass} min-w-[27.5rem]`} aria-label={c.tableLabel}>
           <thead>
             <tr>
-              <Th className={fillColumn}>{c.columns.channel}</Th>
-              <Th align="right" className="whitespace-nowrap">{c.columns.orders}</Th>
-              <Th align="right" className="whitespace-nowrap">{c.columns.matched}</Th>
-              <Th align="right" className="whitespace-nowrap">{c.columns.inTransit}</Th>
-              <Th align="right" className="whitespace-nowrap">{c.columns.owed}</Th>
+              <Th className="w-full max-w-0 @min-[48rem]/table:w-[30%]">{c.columns.channel}</Th>
+              <Th align="right" className="whitespace-nowrap @min-[48rem]/table:w-[17.5%]">{c.columns.orders}</Th>
+              <Th align="right" className="whitespace-nowrap @min-[48rem]/table:w-[17.5%]">{c.columns.matched}</Th>
+              <Th align="right" className="whitespace-nowrap @min-[48rem]/table:w-[17.5%]">{c.columns.inTransit}</Th>
+              <Th align="right" className="whitespace-nowrap @min-[48rem]/table:w-[17.5%]">{c.columns.owed}</Th>
             </tr>
           </thead>
           <tbody>
             {state.data.rows.map((row) => (
               <tr key={row.key} className="hover:bg-tint">
-                <Td className={`${fillColumn} font-semibold`}>
+                <Td className="max-w-0 font-semibold">
                   <OneLine text={row.key} />
                 </Td>
                 <Td num>{row.orders}</Td>

@@ -2,10 +2,10 @@ import type { ErrorCode } from '../../api/types'
 import { Link } from 'react-router-dom'
 import { Button, linkButtonClass } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
-import { CaseShape, DonutShape, LinesShape, TableShape, TilesShape } from '../../components/Skeleton'
+import { AccountsShape, CaseShape, ConsentsShape, DetailShape, DonutShape, LinesShape, PageShape, TableShape, TilesShape, VerdictsShape } from '../../components/Skeleton'
 import { useT } from '../../i18n'
 
-type Shape = 'lines' | 'table' | 'tiles' | 'donut' | 'case'
+type Shape = 'lines' | 'table' | 'tiles' | 'donut' | 'case' | 'accounts' | 'detail' | 'verdicts' | 'consents' | 'page'
 
 /**
  * A block whose data is still on its way: a skeleton shaped like what will come, and a status that screen
@@ -21,6 +21,11 @@ export function Loading({ shape = 'lines', columns, rows, label }: { shape?: Sha
       {shape === 'tiles' && <TilesShape rows={rows} />}
       {shape === 'donut' && <DonutShape />}
       {shape === 'case' && <CaseShape />}
+      {shape === 'accounts' && <AccountsShape />}
+      {shape === 'detail' && <DetailShape />}
+      {shape === 'verdicts' && <VerdictsShape />}
+      {shape === 'consents' && <ConsentsShape />}
+      {shape === 'page' && <PageShape />}
     </div>
   )
 }

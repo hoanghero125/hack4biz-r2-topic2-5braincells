@@ -25,10 +25,10 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
           <table role="table" className="w-full border-collapse text-sm @max-[38rem]:block">
             <thead role="rowgroup" className="@max-[38rem]:sr-only">
               <tr role="row">
-                <Th>{p.columns.provider}</Th>
-                <Th align="right">{p.columns.settled}</Th>
-                <Th align="right">{p.columns.exceptions}</Th>
-                <Th align="right">{p.columns.owed}</Th>
+                <Th className="@min-[48rem]/table:w-[34%]">{p.columns.provider}</Th>
+                <Th align="right" className="@min-[48rem]/table:w-[22%]">{p.columns.settled}</Th>
+                <Th align="right" className="@min-[48rem]/table:w-[22%]">{p.columns.exceptions}</Th>
+                <Th align="right" className="@min-[48rem]/table:w-[22%]">{p.columns.owed}</Th>
               </tr>
             </thead>
             <tbody role="rowgroup" className="@max-[38rem]:block">

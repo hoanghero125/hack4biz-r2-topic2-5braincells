@@ -3,7 +3,7 @@ import type { BlankReason, Label } from '../../api/types'
 export const orders = {
   title: 'Đơn hàng',
   table: {
-    caption: 'Danh sách đơn hàng, số thực thu theo hợp đồng và ngày thu dự kiến',
+    caption: 'Danh sách đơn hàng, số phải thu theo hợp đồng và ngày thu dự kiến',
     columns: {
       orderId: 'Mã đơn',
       orderTime: 'Ngày đặt hàng',
@@ -19,10 +19,10 @@ export const orders = {
     detailShort: 'Chi tiết',
   },
   status: {
-    insideWindow: 'Trong thời hạn',
-    insideWindowHint: 'Chưa quá hạn thanh toán, chưa phải khoản thất thoát.',
-    pastWindow: 'Quá thời hạn',
-    pastWindowHint: 'Đã qua thời hạn ân hạn của hợp đồng.',
+    insideWindow: 'Trong hạn thanh toán',
+    insideWindowHint: 'Chưa quá hạn thanh toán theo hợp đồng.',
+    pastWindow: 'Quá hạn thanh toán',
+    pastWindowHint: 'Đã quá hạn thanh toán theo hợp đồng.',
     unknown: 'Chưa xác định',
     unknownHint: 'Chưa tính được hạn thanh toán cho đơn hàng này.',
     exception: 'Ngoại lệ',
@@ -77,7 +77,7 @@ export const orders = {
     },
     PROJECTION: {
       label: 'tạm tính',
-      explanation: 'Khoản tiền đang được giữ lại nên số tiền và ngày này là ước tính theo cùng quy tắc, chưa phải số đã chốt.',
+      explanation: 'Khoản tiền đang được giữ lại nên số tiền và ngày này là ước tính theo quy tắc của hợp đồng, chưa phải số đã chốt.',
     },
     REPORTING_CONVENTION: {
       label: 'phân bổ',
@@ -85,7 +85,7 @@ export const orders = {
     },
     CONFLICTING_EVIDENCE: {
       label: 'chứng từ mâu thuẫn',
-      explanation: 'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi có người xác nhận khoản tiền thuộc đơn nào.',
+      explanation: 'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi xác nhận được khoản tiền thuộc đơn nào.',
     },
     NOT_YET_ASSESSED: {
       label: 'Chưa đánh giá',
@@ -93,7 +93,7 @@ export const orders = {
     },
     CAUSE_PENDING: {
       label: 'Chưa rõ nguyên nhân',
-      explanation: 'Số tiền của đơn hàng khác với số được hưởng nhưng chưa có nguyên nhân nào khớp với chứng từ. Cần một người xem xét trước khi xử lý.',
+      explanation: 'Số tiền của đơn hàng khác với số phải thu theo hợp đồng nhưng chưa có nguyên nhân nào khớp với chứng từ. Cần người có thẩm quyền xem xét trước khi xử lý.',
     },
   } satisfies Record<Label, { label: string; explanation: string }>,
   filters: {
@@ -131,7 +131,7 @@ export const orders = {
     contractualNet: 'Phải thu theo hợp đồng',
     expectedPayoutDate: 'Ngày thu dự kiến',
     orderTime: 'Ngày đặt hàng',
-    graceEnds: 'Hết thời hạn ân hạn',
+    graceEnds: 'Hạn thanh toán',
     feeBreakdown: 'Các khoản trừ',
     processingFee: 'Phí xử lý thanh toán',
     commission: 'Hoa hồng kênh bán',

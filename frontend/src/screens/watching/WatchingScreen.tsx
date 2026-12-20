@@ -17,7 +17,7 @@ interface Row {
 }
 
 /** The channel and provider column, as on Orders: the width the figures leave, at least 8 rem; below `md` it gives way. */
-const CHANNEL_COLUMN = 'hidden w-full min-w-32 max-w-0 md:table-cell'
+const CHANNEL_COLUMN = 'hidden w-full min-w-32 max-w-0 md:table-cell @min-[48rem]/table:w-[30%]'
 
 export const watchingKey = (merchantId: string) => `watching:${merchantId}`
 
@@ -70,12 +70,12 @@ export function WatchingScreen() {
         <table className={tableClass}>
           <thead>
             <tr>
-              <Th className="w-px whitespace-nowrap">{w.columns.orderId}</Th>
+              <Th className="@min-[48rem]/table:w-[12%] whitespace-nowrap">{w.columns.orderId}</Th>
               <Th className={CHANNEL_COLUMN}>{t.orders.table.columns.channelProvider}</Th>
-              <Th align="right">{w.columns.stillDue}</Th>
-              <Th className="w-px">{w.columns.expected}</Th>
-              <Th className="w-px">{w.columns.grace}</Th>
-              <Th className="whitespace-nowrap">{w.columns.recheck}</Th>
+              <Th align="right" className="@min-[48rem]/table:w-[14%]">{w.columns.stillDue}</Th>
+              <Th className="@min-[48rem]/table:w-[14%]">{w.columns.expected}</Th>
+              <Th className="@min-[48rem]/table:w-[14%]">{w.columns.grace}</Th>
+              <Th className="whitespace-nowrap @min-[48rem]/table:w-[16%]">{w.columns.recheck}</Th>
             </tr>
           </thead>
           <tbody>
@@ -110,12 +110,15 @@ export function WatchingScreen() {
                   </Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
                   <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
-                  {/* A date reads like the two dates before it; a reason in its place is a quieter note on one line, whole in a tooltip. */}
+                  {/* A date reads like the two dates before it; without one the cell says so in the same words as the other date columns, and the reason is its tooltip. */}
                   <Td className="tnum">
                     {waiting?.recheckDate ? (
                       <span className="whitespace-nowrap">{formatDate(waiting.recheckDate)}</span>
                     ) : noRecheck ? (
-                      <OneLine text={noRecheck} className="max-w-28 text-muted" />
+                      <span title={noRecheck} className="cursor-help whitespace-nowrap text-muted underline decoration-dotted underline-offset-4">
+                        {w.noDate}
+                        <span className="sr-only">: {noRecheck}</span>
+                      </span>
                     ) : (
                       dash
                     )}

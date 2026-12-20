@@ -65,14 +65,14 @@ describe('UI AC-4 status of an order', () => {
     ['EXCESS', N.excess],
     ['BOOKKEEPING exception', N.booksException],
     ['not assessed', N.unassessed],
-  ])('UI AC-4 the row of a %s order has no "Quá thời hạn", no "Trong thời hạn" and no "Ngoại lệ" chip', async (_name, n) => {
+  ])('UI AC-4 the row of a %s order has no "Quá hạn thanh toán", no "Trong hạn thanh toán" and no "Ngoại lệ" chip', async (_name, n) => {
     const text = textOf(await statusOf(n))
     expect(text).not.toContain(dict.vi.orders.status.pastWindow)
     expect(text).not.toContain(dict.vi.orders.status.insideWindow)
     expect(text).not.toContain(dict.vi.orders.status.exception)
   })
 
-  it('UI AC-4 in English the rows carry no "Past window" and no "Exception" chip either, and a matched order reads as matched', async () => {
+  it('UI AC-4 in English the rows carry no "Past due" and no "Exception" chip either, and a matched order reads as matched', async () => {
     const table = await open('en')
     for (const n of Object.values(N)) {
       const text = textOf(rowOf(table, id(n)))

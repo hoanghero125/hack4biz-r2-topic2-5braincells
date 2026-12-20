@@ -4,32 +4,31 @@ export const settings: typeof vi = {
   title: 'Settings',
   open: 'Settings',
   close: 'Close settings',
-  savedHere: 'Settings are kept in this browser and apply at once.',
   theme: {
     label: 'Colour mode',
-    help: 'Light, dark, or follow the device setting.',
+    help: 'Light, dark or the device setting.',
     options: { light: 'Light', dark: 'Dark', system: 'System' },
   },
   textSize: {
     label: 'Text size',
-    help: 'Text on every screen grows or shrinks with this size.',
+    help: 'Applies to text on every screen.',
     options: { small: 'Small', default: 'Default', large: 'Large', xlarge: 'Extra large' },
     sampleLabel: 'Preview',
-    sampleText: 'Money after reconciliation looks like this.',
+    sampleText: 'Sample text at the selected size.',
   },
   language: {
     label: 'Interface language',
-    help: 'The language of the whole interface.',
+    help: 'Applies to the whole interface.',
   },
   reset: {
     label: 'Reset to defaults',
-    help: 'Puts colour mode and text size back to their defaults. The language stays.',
+    help: 'Restores colour mode and text size to their defaults. The language is unchanged.',
     button: 'Reset to defaults',
   },
   announce: {
     theme: 'Colour mode: {value}',
     textSize: 'Text size: {value}',
     language: 'Language: {value}',
-    reset: 'Colour mode and text size are back to their defaults.',
+    reset: 'Colour mode and text size have been reset to their defaults.',
   },
 }

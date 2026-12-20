@@ -85,14 +85,12 @@ describe('AC-2 shell', () => {
   it('AC-2 the AI note says the assistant is off when GET /api/meta says so', async () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await waitFor(() => expect(statusTexts()).toContain(VI.aiOff))
-    expect(statusTexts()).toContain(VI.principle)
     await waitFor(() => expect(h.callsTo('GET', '/api/meta').length).toBeGreaterThan(0))
   })
 
   it('AC-2 the AI note also shows on the sign-in screen', async () => {
     await setup({ path: '/sign-in' })
-    await waitFor(() => expect(statusTexts()).toContain(VI.principle))
-    expect(statusTexts()).toContain(VI.aiOff)
+    await waitFor(() => expect(statusTexts()).toContain(VI.aiOff))
   })
 
   it('AC-2 the shell has a main landmark holding the screen', async () => {

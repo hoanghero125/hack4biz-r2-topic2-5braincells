@@ -29,6 +29,8 @@ export const common = {
   } satisfies Record<DifferenceType, string>,
   // The catalogue gives Vietnamese names only; these are the names of its codes in this language.
   rootCauses: {
+    // Not a catalogue code: the engine's mark for a difference a person still has to explain (core/policy.py).
+    CAUSE_PENDING: 'Chưa rõ nguyên nhân',
     IN_TRANSIT: 'Tiền đang trong hạn quyết toán',
     FEE_NOT_ACCRUED: 'Chưa hạch toán phí cổng',
     FEE_OVERCHARGE: 'Phí cao hơn hợp đồng',
@@ -70,20 +72,20 @@ export const common = {
   actionsTo: {
     CLAIM: 'Khiếu nại {to}',
     REFUND_CUSTOMER: 'Hoàn tiền {to}',
-    BOOK_CORRECTION: 'Sửa sổ {to}',
+    BOOK_CORRECTION: 'Điều chỉnh sổ {to}',
     LINK_CORRECTION: 'Sửa liên kết {to}',
     INTERNAL_REVIEW: 'Kiểm tra {to}',
-    COLLECT_FROM_CUSTOMER: 'Đòi khách {to}',
+    COLLECT_FROM_CUSTOMER: 'Thu bổ sung từ {to}',
     PROVIDE_DOCUMENTS: 'Gửi chứng từ {to}',
     DISPUTE_CHARGEBACK: 'Phản hồi tranh chấp {to}',
-    APPLY_BANK_CREDIT: 'Ghi nhận tiền {to}',
+    APPLY_BANK_CREDIT: 'Ghi nhận khoản thu {to}',
     WAIT: 'Theo dõi {to}',
   } satisfies Record<ActionComponent, string>,
   errors: {
     NOT_SIGNED_IN: 'Bạn chưa đăng nhập. Vui lòng chọn một người dùng để tiếp tục.',
     FORBIDDEN_MERCHANT: 'Bạn không có quyền mở dữ liệu của doanh nghiệp này.',
     CONSENT_REQUIRED: 'Doanh nghiệp chưa đồng ý chia sẻ dữ liệu này.',
-    ROLE_NOT_ALLOWED: 'Vai trò của bạn không được thực hiện thao tác này. Vui lòng nhờ chủ doanh nghiệp.',
+    ROLE_NOT_ALLOWED: 'Vai trò của bạn không được thực hiện thao tác này. Vui lòng liên hệ chủ doanh nghiệp.',
     NOT_FOUND: 'Không tìm thấy dữ liệu được yêu cầu.',
     METHOD_NOT_ALLOWED: 'Thao tác này không được hỗ trợ.',
     INVALID_STATE: 'Thao tác này không còn phù hợp với trạng thái hiện tại.',
@@ -93,6 +95,6 @@ export const common = {
     DETERMINATION_REQUIRED: 'Cần ghi nhận kết luận trước khi tiếp tục.',
     VALIDATION_ERROR: 'Yêu cầu không hợp lệ. Vui lòng kiểm tra lại các lựa chọn.',
     INTERNAL: 'Hệ thống gặp lỗi. Vui lòng thử lại sau.',
-    NOT_AVAILABLE_YET: 'Phần này chưa có trong phiên bản hiện tại. Các phần khác vẫn dùng được bình thường.',
+    NOT_AVAILABLE_YET: 'Phần này chưa có trong phiên bản hiện tại. Các phần khác vẫn sử dụng bình thường.',
   } satisfies Record<ErrorCode, string>,
 }

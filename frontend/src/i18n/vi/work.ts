@@ -7,11 +7,11 @@ export const work = {
   empty: 'Không có việc nào cần làm.',
   error: 'Không tải được danh sách việc cần làm.',
   open: {
-    title: 'Ghi nhận của cả doanh nghiệp',
+    title: 'Khoản ghi nhận cấp doanh nghiệp',
     count: '{n} khoản',
     countOne: '{n} khoản',
-    note: 'Các khoản này không gắn với một đơn nào, nên không có việc để làm ở đây.',
-    explained: 'Đã giải thích',
-    error: 'Không tải được các khoản của cả doanh nghiệp.',
+    note: 'Các khoản này không gắn với đơn hàng cụ thể nên không phát sinh việc cần xử lý.',
+    explained: 'Đã xác định nguyên nhân',
+    error: 'Không tải được các khoản ghi nhận cấp doanh nghiệp.',
   },
 }

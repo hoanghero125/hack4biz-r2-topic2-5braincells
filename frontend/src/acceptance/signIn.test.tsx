@@ -84,7 +84,7 @@ describe('AC-3 sign-in', () => {
     await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     await h.go(ORDERS_PATH)
-    expect(await screen.findByRole('heading', { name: t.signIn.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: t.signIn.title }, FIRST_RENDER)).toBeInTheDocument()
     await waitFor(() => expect(h.pathname()).toBe('/sign-in'))
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })

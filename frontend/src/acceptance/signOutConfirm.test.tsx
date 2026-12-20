@@ -28,7 +28,7 @@ describe('sign-out confirmation', () => {
     await ask()
     const dialog = await screen.findByRole('dialog', { name: t.shell.signOutAsk.title })
     expect(t.shell.signOutAsk.title).toBe('Đăng xuất khỏi REVIA?')
-    expect(within(dialog).getByRole('button', { name: 'Ở lại' })).toHaveFocus()
+    expect(within(dialog).getByRole('button', { name: 'Hủy' })).toHaveFocus()
     expect(within(dialog).getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
     expect(app.callsTo('DELETE', '/api/session')).toHaveLength(0)
   })
@@ -57,7 +57,7 @@ describe('sign-out confirmation', () => {
     const { t, ask } = await ready('en')
     await ask()
     const dialog = await screen.findByRole('dialog', { name: 'Sign out of REVIA?' })
-    expect(within(dialog).getByRole('button', { name: 'Stay' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: t.shell.topBar.signOut })).toBeInTheDocument()
   })
 

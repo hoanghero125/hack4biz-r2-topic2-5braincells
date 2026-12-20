@@ -75,7 +75,6 @@ describe('API AC-6 the AI note', () => {
       expect(() => renderNote(meta)).not.toThrow()
       const texts = screen.getAllByRole('status').map((s) => s.textContent)
       expect(texts).toContain(VI.aiOff)
-      expect(texts).toContain(VI.principle)
     })
   }
 

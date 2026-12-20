@@ -14,27 +14,26 @@ export const shell: typeof vi = {
     channels: 'Channel analysis',
   },
   navGroups: {
-    money: 'Money',
-    act: 'Act',
+    money: 'Cash flow',
+    act: 'Actions',
     analyse: 'Analysis',
   },
   refreshFailed: {
-    message: 'Could not refresh. Showing the data loaded before.',
+    message: 'Could not refresh the data. Showing the previously loaded data.',
     retry: 'Try again',
   },
   accountMenu: 'Account',
   signOutAsk: {
     title: 'Sign out of REVIA?',
     confirm: 'Sign out',
-    stay: 'Stay',
+    stay: 'Cancel',
   },
   topBar: {
     signOut: 'Sign out',
     signOutFailed: 'Could not sign out.',
   },
   aiNote: {
-    principle: 'AI only proposes · only a named approver acts',
-    off: 'AI assistant is off · figures come from the rules',
+    off: 'AI assistant is off · figures follow the reconciliation rules',
     sample: 'Sample data · actions are not stored',
   },
   context: '{tradeName} · Data as of {date}',

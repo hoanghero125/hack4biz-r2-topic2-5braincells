@@ -62,9 +62,9 @@ describe('status chips: one colour for one meaning', () => {
     expect(await toneOf('Đã duyệt')).toBe('ok')
   })
 
-  it('a proposal waiting for approval is neutral', async () => {
+  it('a proposal waiting for approval is amber, the action tone: a person has to act', async () => {
     await openCase(N.loss)
-    expect(await toneOf('Chờ duyệt')).toBe('neutral')
+    expect(await toneOf('Chờ duyệt')).toBe('action')
   })
 })
 

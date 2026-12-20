@@ -21,6 +21,7 @@ import { ProposalsScreen } from './screens/proposals/ProposalsScreen'
 import { SignIn } from './screens/SignIn'
 import { WatchingScreen } from './screens/watching/WatchingScreen'
 import { WorkScreen } from './screens/work/WorkScreen'
+import { Loading } from './screens/shared/states'
 import { SessionContext } from './session'
 
 const BANK_PATH = '/bank'
@@ -149,9 +150,9 @@ export function AppRoot({ client }: { client: ApiClient }) {
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-rule bg-sheet px-4 py-1.5">
           <BrandMark />
         </header>
-        <p role="status" className="p-6 text-muted">
-          {t.shell.loadingSession}
-        </p>
+        <div className="p-6">
+          <Loading shape="page" label={t.shell.loadingSession} />
+        </div>
       </div>
     )
   }

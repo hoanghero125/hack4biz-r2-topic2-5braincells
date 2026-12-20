@@ -387,7 +387,7 @@ describe('UI AC-28 proposals', () => {
     await openWork('proposals', buildCaseWorld(), ACCOUNTANT_ID)
     await proposalsReady()
     const heads = within(screen.getByRole('table')).getAllByRole('columnheader').map((h) => textOf(h))
-    for (const h of ['Mã đơn', 'Việc', 'Số tiền', 'Đã duyệt', 'Trạng thái', 'Tạo lúc']) expect(heads, h).toContain(h)
+    for (const h of ['Mã đơn', 'Nội dung', 'Số tiền', 'Đã duyệt', 'Trạng thái', 'Ngày tạo']) expect(heads, h).toContain(h)
     const loss = textOf(proposalRow(N.loss))
     expect(loss).toContain(code(N.loss))
     expect(loss).toMatch(/Khiếu nại/)
@@ -433,7 +433,7 @@ describe('UI AC-28 proposals', () => {
     for (const action of ['Duyệt', 'Từ chối'] as const) {
       const button = rowButton(N.approved, action)
       expect(button).toHaveAttribute('aria-disabled', 'true')
-      expect(button.getAttribute('aria-label')).toContain('đề xuất không còn chờ duyệt')
+      expect(button.getAttribute('aria-label')).toContain('đề xuất đã được xử lý')
     }
     await app.user.click(rowButton(N.approved, 'Duyệt'))
     expect(screen.queryAllByRole('dialog')).toHaveLength(0)

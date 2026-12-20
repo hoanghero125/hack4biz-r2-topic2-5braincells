@@ -100,7 +100,7 @@ async function evidenceItems(): Promise<string[]> {
 describe('investigation tab references', () => {
   it('a fact the API calls derived shows by its field name and the subjects the API names', async () => {
     const items = await evidenceItems()
-    expect(items.some((text) => text.startsWith('T-ORD-5 · T-PAY-2 | Thực nhận theo hợp đồng | '))).toBe(true)
+    expect(items.some((text) => text.startsWith('T-ORD-5 · T-PAY-2 | Phải thu theo hợp đồng | '))).toBe(true)
     cleanup()
   })
 

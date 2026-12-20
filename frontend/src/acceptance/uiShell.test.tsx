@@ -173,23 +173,21 @@ describe('UI AC-3 header', () => {
     expect(document.body.textContent).not.toMatch(/undefined|NaN|garbage/)
   })
 
-  it('UI AC-3 the status pill always says the assistant only proposes and a named approver acts', async () => {
+  it('UI AC-3 with engine data and the assistant on, no status chip shows', async () => {
     await open(ORDERS, { world: makeWorld({}, { aiAvailable: true, dataSource: 'ENGINE' }) })
     await ordersTable()
-    expect(statusTexts()).toContain(VI.principle)
+    expect(statusTexts().filter((s) => s === VI.aiOff || s === VI.sample)).toEqual([])
   })
 
   it('UI AC-3 when aiAvailable is false a second pill says AI is off and the figures come from the rules', async () => {
     await open(ORDERS, { world: makeWorld({}, { aiAvailable: false, dataSource: 'ENGINE' }) })
     await ordersTable()
-    expect(statusTexts()).toContain(VI.principle)
     expect(statusTexts()).toContain(VI.aiOff)
   })
 
   it('UI AC-3 when aiAvailable is true there is no "AI is off" pill', async () => {
     await open(ORDERS, { world: makeWorld({}, { aiAvailable: true, dataSource: 'ENGINE' }) })
     await ordersTable()
-    expect(statusTexts()).toContain(VI.principle)
     expect(statusTexts()).not.toContain(VI.aiOff)
   })
 
@@ -217,7 +215,6 @@ describe('UI AC-3 header', () => {
     await open(ORDERS, { world: makeWorld({}, { dataSource: 'SAMPLE' }) })
     await ordersTable()
     expect(statusTexts().filter((s) => s === VI.sample)).toHaveLength(1)
-    expect(statusTexts().filter((s) => s === VI.principle)).toHaveLength(1)
   })
 
   for (const [name, path] of [
@@ -311,7 +308,7 @@ describe('UI AC-8 two languages', () => {
     await screen.findByRole('heading', { name: dict.en.orders.title })
     expect(within(navigation('en')).getByRole('link', { name: new RegExp(`^${EN.navOverview}`) })).toBeInTheDocument()
     const text = norm(document.body.textContent)
-    for (const vi of [VI.principle, VI.aiOff, VI.sample, 'Dữ liệu đến', VI.signOut, VI.navOverview]) {
+    for (const vi of [VI.aiOff, VI.sample, 'Dữ liệu đến', VI.signOut, VI.navOverview]) {
       expect(text, vi).not.toContain(vi)
     }
     expect(h1s()).toHaveLength(1)
@@ -323,7 +320,7 @@ describe('UI AC-8 two languages', () => {
     await switchTo(app, 'en')
     await screen.findByRole('heading', { name: dict.en.orders.title })
     const pills = statusTexts()
-    expect(pills.length).toBeGreaterThanOrEqual(3)
+    expect(pills.length).toBeGreaterThanOrEqual(2)
     for (const pill of pills) expect(pill).not.toMatch(/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]/i)
   })
 })

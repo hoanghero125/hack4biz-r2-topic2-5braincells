@@ -30,12 +30,12 @@ describe('API AC-3 the contract lists are read from the contract', () => {
 
 const APPROVED_ERRORS = {
   vi: {
-    ROLE_NOT_ALLOWED: 'Vai trò của bạn không được thực hiện thao tác này. Vui lòng nhờ chủ doanh nghiệp.',
-    NOT_AVAILABLE_YET: 'Phần này chưa có trong phiên bản hiện tại. Các phần khác vẫn dùng được bình thường.',
+    ROLE_NOT_ALLOWED: 'Vai trò của bạn không được thực hiện thao tác này. Vui lòng liên hệ chủ doanh nghiệp.',
+    NOT_AVAILABLE_YET: 'Phần này chưa có trong phiên bản hiện tại. Các phần khác vẫn sử dụng bình thường.',
   },
   en: {
-    ROLE_NOT_ALLOWED: 'Your role does not allow this action. Please ask the business owner.',
-    NOT_AVAILABLE_YET: 'This part is not available in this version yet. The other parts work as usual.',
+    ROLE_NOT_ALLOWED: 'Your role does not allow this action. Please contact the business owner.',
+    NOT_AVAILABLE_YET: 'This part is not available in this version yet. Other sections remain available.',
   },
 } as const
 const APPROVED_LABELS = {
@@ -43,7 +43,7 @@ const APPROVED_LABELS = {
     CONFLICTING_EVIDENCE: {
       label: 'chứng từ mâu thuẫn',
       explanation:
-        'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi có người xác nhận khoản tiền thuộc đơn nào.',
+        'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi xác nhận được khoản tiền thuộc đơn nào.',
     },
     NOT_YET_ASSESSED: {
       label: 'Chưa đánh giá',
@@ -52,14 +52,14 @@ const APPROVED_LABELS = {
     CAUSE_PENDING: {
       label: 'Chưa rõ nguyên nhân',
       explanation:
-        'Số tiền của đơn hàng khác với số được hưởng nhưng chưa có nguyên nhân nào khớp với chứng từ. Cần một người xem xét trước khi xử lý.',
+        'Số tiền của đơn hàng khác với số phải thu theo hợp đồng nhưng chưa có nguyên nhân nào khớp với chứng từ. Cần người có thẩm quyền xem xét trước khi xử lý.',
     },
   },
   en: {
     CONFLICTING_EVIDENCE: {
       label: 'conflicting records',
       explanation:
-        'Two records link this payment to different orders, so the amount is provisional until a person confirms which order it belongs to.',
+        'Two records link this payment to different orders, so the amount is provisional until it is confirmed which order it belongs to.',
     },
     NOT_YET_ASSESSED: {
       label: 'Not assessed yet',
@@ -68,7 +68,7 @@ const APPROVED_LABELS = {
     CAUSE_PENDING: {
       label: 'Cause not found yet',
       explanation:
-        'The money on this order differs from what it is owed, and no known cause fits the records yet. A person needs to look at it before any action.',
+        'The amount on this order differs from the amount due under contract, and no known cause matches the records yet. An authorised person must review it before any action.',
     },
   },
 } as const

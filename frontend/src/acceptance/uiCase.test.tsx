@@ -22,7 +22,7 @@ import { climb, installDialogPolyfill, main, money, norm, textOf } from './test/
 vi.setConfig({ testTimeout: 30_000 })
 beforeAll(installDialogPolyfill)
 
-const TABS = ['Tóm tắt', 'Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']
+const TABS = ['Tóm tắt', 'Bằng chứng', 'Phân tích AI', 'Đề xuất', 'Nhật ký']
 const KIND = { LOSS: 'Thiếu hụt', EXCESS: 'Thu thừa', BOOKKEEPING: 'Sai lệch sổ sách' }
 const EMPTY = '–'
 
@@ -87,7 +87,7 @@ describe('UI AC-16 frame', () => {
   it.each([
     ['Tóm tắt', 'summary'],
     ['Bằng chứng', 'evidence'],
-    ['AI điều tra', 'investigation'],
+    ['Phân tích AI', 'investigation'],
     ['Đề xuất', 'proposal'],
     ['Nhật ký', 'history'],
   ])('UI AC-16 choosing %s sets ?tab=%s', async (name, value) => {
@@ -395,26 +395,26 @@ describe('UI AC-18 evidence', () => {
 describe('UI AC-19 investigation', () => {
   it('UI AC-19 with no investigation: the no-investigation text, nothing else', async () => {
     await openCase(N.noInvestigation, 'investigation')
-    await pageHas('Chưa có điều tra AI cho đơn này. Kết luận trên trang do bộ quy tắc tính.')
+    await pageHas('Chưa có phân tích AI cho đơn này. Kết luận hiện tại do bộ quy tắc đối soát xác định.')
   })
 
   it('UI AC-19 RUNNING says it is not finished and shows no result', async () => {
     await openCase(N.running, 'investigation')
-    await pageHas('Điều tra chưa hoàn tất')
+    await pageHas('Phân tích chưa hoàn tất')
     expect(textOf(panel())).not.toContain('Giả thuyết')
   })
 
   it('UI AC-19 FAILED says it did not succeed and shows no result', async () => {
     await openCase(N.failed, 'investigation')
-    await pageHas('Điều tra không thành công')
+    await pageHas('Phân tích không thành công')
     expect(textOf(panel())).not.toContain('Giả thuyết')
   })
 
-  it('UI AC-19 a LIVE investigation: the chip "AI điều tra", the agreement, the confidence, the model and the completion date', async () => {
+  it('UI AC-19 a LIVE investigation: the chip "Phân tích AI", the agreement, the confidence, the model and the completion date', async () => {
     await openCase(N.loss, 'investigation')
     await pageHas('Cùng kết luận với bộ quy tắc')
     const p = textOf(panel())
-    expect(p).toContain('AI điều tra')
+    expect(p).toContain('Phân tích AI')
     expect(p).not.toContain('Chỉ bộ quy tắc')
     expect(p).toContain('Cao')
     expect(p).toContain('test-model-9')
@@ -425,7 +425,7 @@ describe('UI AC-19 investigation', () => {
     await openCase(N.rulesOnly, 'investigation')
     await pageHas('Giải thích chỉ của bộ quy tắc.')
     expect(textOf(panel())).toContain('Chỉ bộ quy tắc')
-    expect(within(panel()).queryAllByText('AI điều tra', { exact: true })).toHaveLength(0)
+    expect(within(panel()).queryAllByText('Phân tích AI', { exact: true })).toHaveLength(0)
   })
 
   it('UI AC-19 the explanation is in the screen\'s language and every {{reference}} is resolved by its value type', async () => {
@@ -762,14 +762,14 @@ describe('UI AC-21 decision: who sees the buttons', () => {
 
   it('UI AC-21 the one who gave the first approval is told so, and has no buttons', async () => {
     await openCase(N.awaitingSecond, 'proposal', { as: OWNER_ID })
-    await pageHas('Bạn đã duyệt. Cần một người khác duyệt.')
+    await pageHas('Bạn đã duyệt. Cần người phê duyệt thứ hai.')
     expect(approveButton()).toBeNull()
     expect(rejectButton()).toBeNull()
   })
 
   it('UI AC-21 the rail shows the action sentence, the amount, the rule text, the approvals and the state on every tab', async () => {
     await openCase(N.awaitingSecond, 'summary')
-    await pageHas('Bạn đã duyệt. Cần một người khác duyệt.')
+    await pageHas('Bạn đã duyệt. Cần người phê duyệt thứ hai.')
     expect(page()).toContain(OWNER_NAME)
     expect(page()).toContain(money(100_000 + N.awaitingSecond))
     expect(page()).toContain('Cần một người duyệt (thử).')
@@ -822,7 +822,7 @@ describe('UI AC-21 decision: approving and rejecting', () => {
   it('UI AC-21 with two approvals needed, the first leaves the proposal waiting for another person', async () => {
     const app = await openCase(N.twoStepLoss, 'proposal', { as: ACCOUNTANT_ID })
     await app.user.click(confirmIn(await openDialog(app, 'Duyệt')))
-    await pageHas('Bạn đã duyệt. Cần một người khác duyệt.')
+    await pageHas('Bạn đã duyệt. Cần người phê duyệt thứ hai.')
     expect(approveButton()).toBeNull()
     expect(rejectButton()).toBeNull()
   })
@@ -881,7 +881,7 @@ describe('UI AC-21 decision: approving and rejecting', () => {
 
   it('UI AC-21 a second approval by the person who gave the first is not even offered, so the API is never asked for it', async () => {
     const app = await openCase(N.awaitingSecond, 'proposal', { as: OWNER_ID })
-    await pageHas('Bạn đã duyệt. Cần một người khác duyệt.')
+    await pageHas('Bạn đã duyệt. Cần người phê duyệt thứ hai.')
     expect(postsTo(app, '/approvals')).toHaveLength(0)
     expect(app.calls.filter((c) => c.status === 409)).toHaveLength(0)
   })
@@ -1017,7 +1017,7 @@ describe('UI AC-22 determination', () => {
     expect(submitButton()).toBeDefined()
     cleanup()
     await openCase(N.pairA, undefined, { as: SECOND_ID })
-    await pageHas('Chủ doanh nghiệp hoặc kế toán ghi nhận quyết định này.')
+    await pageHas('Chỉ chủ doanh nghiệp hoặc kế toán được ghi nhận quyết định này.')
     expect(submitButton()).toBeUndefined()
     expect(approveButton()).toBeNull()
   })
@@ -1178,7 +1178,7 @@ describe('UI AC-25 waiting order', () => {
     const app = await openCase(N.watching)
     await pageHas('Không có việc cần làm.')
     expect(buttonsOutsideChrome().map((b) => textOf(b))).toEqual([])
-    for (const tab of ['Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']) {
+    for (const tab of ['Bằng chứng', 'Phân tích AI', 'Đề xuất', 'Nhật ký']) {
       await goToTab(app, tab)
       await tabPanel()
       expect(buttonsOutsideChrome().map((b) => textOf(b)), tab).toEqual([])

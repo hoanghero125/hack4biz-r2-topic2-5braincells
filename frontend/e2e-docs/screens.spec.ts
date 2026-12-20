@@ -82,14 +82,14 @@ async function shot(page: Page, name: string): Promise<void> {
 
 const main = (page: Page) => page.getByRole('main')
 
-/** Sets the language: with the chooser's own switch before sign-in, in the Settings dialog once signed in. */
+/** Sets the language: before sign-in the chooser has no switch, so the stored choice is set and the page reloaded;
+ * once signed in, through the Settings dialog. */
 async function setLanguage(page: Page, to: 'en' | 'vi'): Promise<void> {
   if ((await page.locator('html').getAttribute('lang')) === to) return
-  const switchName = to === 'en' ? 'Switch to English' : 'Chuyển sang tiếng Việt'
-  const chooserSwitch = page.getByRole('button', { name: switchName })
-  if ((await chooserSwitch.count()) > 0) {
-    await chooserSwitch.click()
-    await expect(page.getByRole('button', { name: switchName })).toHaveAttribute('aria-current', 'true')
+  if ((await accountButton(page).count()) === 0) {
+    await page.evaluate((lang) => localStorage.setItem('revia.language', lang), to)
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', to)
     return
   }
   const from = to === 'en' ? { settings: 'Cài đặt', close: 'Close settings' } : { settings: 'Settings', close: 'Đóng cài đặt' }
@@ -203,7 +203,7 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await english(page)
   await tab(page, 'Evidence')
   await shot(page, 'shot-case-evidence-en')
-  await tab(page, 'AI investigation')
+  await tab(page, 'AI analysis')
   await expect(main(page).getByText('Rules only', { exact: true })).toBeVisible()
   await shot(page, 'shot-case-investigation-en')
   await tab(page, 'Proposal')
@@ -274,7 +274,7 @@ test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH
   await tab(page, 'Proposal')
   await shot(page, 'journey-2-proposal')
   await approve(page)
-  await expect(page.getByText('You approved. Another person has to approve.')).toBeVisible()
+  await expect(page.getByText('You have approved. A second approver is required.')).toBeVisible()
   await shot(page, 'journey-2-first-approval')
   await signOut(page)
   await signIn(page, 'Second approver MCH-A')

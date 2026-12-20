@@ -26,7 +26,7 @@ import {
   tab,
 } from './test/walkSteps'
 
-const WAITING = 'Bạn đã duyệt. Cần một người khác duyệt.'
+const WAITING = 'Bạn đã duyệt. Cần người phê duyệt thứ hai.'
 
 test.beforeEach(async ({ request }) => {
   const reason = process.env.MRA_WALK_SKIP_REASON ?? 'the walk was started without its configuration'
@@ -68,7 +68,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   expect(await page.getByRole('tabpanel').getByRole('row').count()).toBe(4)
 
   // the stored investigation, written by the model
-  await tab(page, 'AI điều tra')
+  await tab(page, 'Phân tích AI')
   await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5'])
   // the evidence is a table of record, field and value: the three cells of one row
   const evidenceRow = page
@@ -158,11 +158,11 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
   expect(steps[2]).toContain('02/12/2026')
   expect(steps[3]).toContain('03/12/2026')
   expect(steps[4]).toContain('trước hạn thanh toán')
-  for (const name of ['Bằng chứng', 'AI điều tra', 'Đề xuất', 'Nhật ký']) {
+  for (const name of ['Bằng chứng', 'Phân tích AI', 'Đề xuất', 'Nhật ký']) {
     await tab(page, name)
     expect(await actionButtons(page), name).toEqual([])
   }
-  await tab(page, 'AI điều tra')
+  await tab(page, 'Phân tích AI')
   await expectAll(page, ['Chưa có điều tra AI cho đơn này.'])
   await tab(page, 'Đề xuất')
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
@@ -230,7 +230,7 @@ test('Edge: ORD-01482 and ORD-01483, a pair that needs a person before anything 
   await expect(page.getByRole('main').getByRole('link', { name: 'ORD-01483' }).first()).toBeVisible()
 
   // two hypotheses, neither settled, and what holds under both
-  await tab(page, 'AI điều tra')
+  await tab(page, 'Phân tích AI')
   await expectAll(page, ['chưa gửi gì cho khách'])
   await expectNoTemplateMarks(page)
 
