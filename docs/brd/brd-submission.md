@@ -7,10 +7,10 @@ Submission edition. The detailed edition is in the GitHub repository, `docs/brd/
 | Item | Detail |
 |---|---|
 | Title | REVIA: AI Merchant Revenue Assurance Agent. Business Requirements Document (BRD), Hack4Biz Round 2, Topic 2 |
-| Version | 1.2 |
-| Date | 19 December 2026 |
+| Version | 1.3 |
+| Date | 20 December 2026 |
 | Status | Approved |
-| Edition | Submission edition, drawn from the detailed edition (`docs/brd/brd.md`, version 1.2), which holds the detail and the version history |
+| Edition | Submission edition, drawn from the detailed edition (`docs/brd/brd.md`, version 1.3), which holds the detail and the version history |
 | Figures | Frozen on 18 December 2026, as in the detailed edition |
 | Case sponsor | VPBank |
 | Product name | REVIA, short for Revenue Intelligence Assistant (decided 17 December 2026) |
@@ -358,4 +358,4 @@ Methods: detailed edition, section 7.1. **Merchant:** hours a week reconciling (
 
 An hour is valued at VND 25,500, the Region I minimum wage (Decree 293/2025/ND-CP; Ha Tinh provincial portal [S41], 11 Nov 2025), so benefits are understated. The low case loses money, shown on purpose. The base NPV turns negative if VPBank's share of the QR fee is below about 27% or its margin on SME deposits below about 1.9%. With half of merchants consenting to advice it is about −VND 5.5bn, and with a merchant revenue 20% lower about +VND 0.07bn. Other inputs: detailed edition, section 7.3.
 
-**AI running cost.** The pass over the 367 exceptions cost USD 10.75, USD 0.0293 each against an estimate of USD 0.022: every case started on the small model, and 140 of 367 (38.15%) were run again on the stronger model, against the 22% planned. Over the base merchant's assumed 94 exceptions a year that is about VND 72,000, a projection, not a measurement, within the VND 200,000 of variable cost per merchant.
+**AI running cost.** The pass over the 367 exceptions cost USD 10.75, USD 0.0293 each against an estimate of USD 0.022: every case started on the small model, and 140 of 367 (38.15%) were run again on the stronger model, against the 22% planned. Over the base merchant's assumed 94 exceptions a year that is about VND 72,000, a projection, not a measurement: VND 18,000 above the VND 54,000 of AI use in the model, so the VND 200,000 of variable cost per merchant holds only if onboarding and support take VND 128,000 instead of 146,000.

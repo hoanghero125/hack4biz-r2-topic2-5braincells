@@ -11,7 +11,7 @@
   .card { margin: 0; display: flex; flex-direction: column; gap: 6px; }
   .card img { display: block; width: 378px; height: auto; border-radius: 10px; border: 1.5px solid rgba(92, 214, 152, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
   .panel { gap: 10px; }
-  .edge { flex-direction: row; align-items: center; gap: 28px; }
+  .edge { flex-direction: row; align-items: center; gap: 28px; padding-top: 10px; padding-bottom: 10px; }
   .edge h2 { flex: none; }
   .edge p { flex: 1; }
   .edge .src { flex: none; width: 780px; }
@@ -31,7 +31,7 @@
       <p class="ids">ORD-00047, merchant MCH-018</p>
       <p>Cash on delivery; JNT holds VND 436,000, 79 days past its date. Claim VND 418,460, after the VND 17,540 carrier fee.</p>
       <div class="chips"><span class="chip amber"><span>Shortfall: claim, one approver</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-claim.png" alt="Demo proposal card: claim from the carrier JNT, 383.000 ₫, one approver required, awaiting approval"></figure>
+      <figure class="card push"><img src="../images/demo-proposal-claim.png" alt="Demo proposal card: claim from the carrier JNT, 383.000 ₫, one approver required, awaiting approval"><figcaption class="src">Demo data, not this order</figcaption></figure>
     </article>
 
     <article class="panel">
@@ -39,7 +39,7 @@
       <p class="ids">ORD-00373, merchant MCH-011</p>
       <p>Two VNPAY captures of VND 931,000, three minutes apart, both paid out. Refund VND 931,000 first.</p>
       <div class="chips"><span class="chip"><span>Overpayment: refund first</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-refund.png" alt="Demo proposal card: refund the customer 300.000 ₫, two named approvers required"></figure>
+      <figure class="card push"><img src="../images/demo-proposal-refund.png" alt="Demo proposal card: refund the customer 300.000 ₫, two named approvers required"><figcaption class="src">Demo data, not this order</figcaption></figure>
     </article>
 
     <article class="panel">
@@ -47,7 +47,7 @@
       <p class="ids">ORD-02186, merchant MCH-018</p>
       <p>Cash on delivery; GHTK holds VND 134,000, inside its window at the cut-off. Look again on 4 December.</p>
       <div class="chips"><span class="chip"><span>Not yet due: nothing to do</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-wait.png" alt="Demo proposal card: nothing to do; the money is within its window until 03/12/2026, look again on 04/12/2026"></figure>
+      <figure class="card push"><img src="../images/demo-proposal-wait.png" alt="Demo proposal card: nothing to do; the money is within its window until 03/12/2026, look again on 04/12/2026"><figcaption class="src">Demo data, not this order</figcaption></figure>
     </article>
 
     <article class="panel">
@@ -55,7 +55,7 @@
       <p class="ids">ORD-02095, merchant MCH-030</p>
       <p>A household business: MoMo charged the 150 bps contract fee; the books kept the old 110 bps. Correct them by VND 6,712.</p>
       <div class="chips"><span class="chip ghost"><span>Book error: correct, no claim</span></span></div>
-      <figure class="card push"><img src="../images/demo-proposal-books.png" alt="Demo proposal card: correct the books, 1.600 ₫, two named approvers required"></figure>
+      <figure class="card push"><img src="../images/demo-proposal-books.png" alt="Demo proposal card: correct the books, 1.600 ₫, two named approvers required"><figcaption class="src">Demo data, not this order</figcaption></figure>
     </article>
 
     <article class="panel edge">

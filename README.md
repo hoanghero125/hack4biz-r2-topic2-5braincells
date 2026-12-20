@@ -153,7 +153,7 @@ The actions are the design in section 8.4 of [`docs/proposal/architecture.md`](d
 
 The verdicts are the channel recommendation, computed by rules, each with the closest VPBank service as the alternative.
 
-- MCH-018: 45 orders matched, 6 on the way, 8 needing action (VND 1,853,890 owed); WEB is CHANGE_PROVIDER, POS is KEEP.
+- MCH-018: 45 orders matched, 6 not yet due, 8 needing action (VND 1,853,890 owed); WEB is CHANGE_PROVIDER, POS is KEEP.
 - MCH-011: owed VND 1,838,585 and held for customers VND 1,720,047, never netted; WEB is CHANGE_PROVIDER, SHOPEE and TIKTOK are KEEP.
 
 ### The agent
@@ -201,7 +201,7 @@ Details: [`docs/status.md`](docs/status.md#assumptions).
 | No. | Deliverable | State |
 |---|---|---|
 | 1 | [Project Overview](docs/business/slides/) (.pptx) | Built |
-| 2 | [BRD](docs/brd/brd-submission.md) ([.docx](docs/brd/REVIA-BRD-v1.2.docx)) | The BRD handed in is the submission edition, within the organisers' 20-page limit. The detailed edition is [`docs/brd/brd.md`](docs/brd/brd.md) ([.docx](docs/brd/REVIA-BRD-v1.2-detailed.docx)). Both .docx files are built by `docs/brd/export/export.sh`, then `docs/brd/export/update_contents.sh` |
+| 2 | [BRD](docs/brd/brd-submission.md) ([.docx](docs/brd/REVIA-BRD-v1.3.docx)) | The BRD handed in is the submission edition, within the organisers' 20-page limit. The detailed edition is [`docs/brd/brd.md`](docs/brd/brd.md) ([.docx](docs/brd/REVIA-BRD-v1.3-detailed.docx)). Both .docx files are built by `docs/brd/export/export.sh`, then `docs/brd/export/update_contents.sh` |
 | 3 | [Business Flow Diagram](docs/diagrams/), As-Is and To-Be | BPMN, in BRD §3 |
 | 4 | [Use Cases and User Stories](docs/requirements/use-cases.md) | Version 1.3, final |
 | 5 | [Wireframe or UI Mockup](docs/design/ui-mockup.md) | Complete |

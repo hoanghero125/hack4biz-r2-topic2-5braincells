@@ -454,7 +454,7 @@ The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. T
 | Margin on balances | 3% | 3% | 3% | Assumption |
 | CapEx | VND 3.0bn | VND 3.0bn | VND 3.5bn | Assumption: a team of six for six months, plus security and integration |
 | OpEx per year | VND 2.4bn | VND 3.0bn | VND 4.0bn | Assumption: run team, cloud, support |
-| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 253,000 | Assumption: model usage, onboarding and support per merchant. Model usage is estimated at about VND 54,000 of it in the base case and VND 107,000 in the high case (research note 10); at the cost per exception measured in the evaluation run, over the assumed 94 exceptions a year, the base figure would be about VND 72,000, which the base total still covers (section 7); the high case keeps the base case's VND 146,000 for onboarding and support |
+| Variable cost per active merchant per year | VND 250,000 | VND 200,000 | VND 253,000 | Assumption: model usage, onboarding and support per merchant. Model usage is estimated at about VND 54,000 of it in the base case and VND 107,000 in the high case (research note 10); at the cost per exception measured in the evaluation run, over the assumed 94 exceptions a year, the base figure would be about VND 72,000, VND 18,000 above it, so the base total holds only if onboarding and support take VND 128,000 instead of 146,000 (section 7); the high case keeps the base case's VND 146,000 for onboarding and support |
 | Cost-to-serve saving per active merchant per year | VND 0 | VND 0 | VND 0 | Not counted until VPBank measures it |
 
 **Result over three years**
@@ -565,7 +565,7 @@ The order does not change. One case is added: if the other 16 causes are not don
 
 | No. | Deliverable | Comes from | Suggested owner | Ready |
 |---|---|---|---|---|
-| 1 | Project overview slides (at most 10) | Sections 1, 5, 7, 10 and 12 | Product and marketing | 21 Dec |
+| 1 | Project overview slides (at most 12, the cover and the closing slide included, as the organisers confirmed on 20 December 2026) | Sections 1, 5, 7, 10 and 12 | Product and marketing | 21 Dec |
 | 2 | BRD (.docx; the file handed in is the submission edition, within the organisers' 20-page limit, and the detailed edition is `docs/brd/brd.md`), with all seven contents the case lists: market, segment and problem; stakeholders and user needs; As-Is and To-Be; business requirements and their priority; rules and parameters; scope, exclusions, assumptions and risks; success metrics and expected benefits | Research notes 08 and 09; sections 5, 8, 9 and 12; the generated rules table | Business analyst, with product and marketing | 21 Dec |
 | 3 | Business flow, As-Is and To-Be, showing where AI acts and where humans approve | Appendix C of the case; sections 6, 7 and 9 | Project manager | 16 Dec |
 | 4 | Use cases and user stories with acceptance criteria | Section 6; the worklist levels in section 8. Must include a "no action, wait" case: ORD-02186 | Business analyst | 18 Dec |
@@ -640,4 +640,4 @@ Replies to help questions on the platform send no notification, so someone must 
 | The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |
 | Market research and its 65 sources | `docs/research/09-market-research.md` |
 | Market note on multi-channel SME retailers, 39 sources | `docs/research/11-market-sme-multichannel.md` |
-| The BRD | `docs/brd/brd-submission.md` (the submission edition handed in, `REVIA-BRD-v1.2.docx`, within the organisers' 20-page limit); the detailed edition is `docs/brd/brd.md` (`REVIA-BRD-v1.2-detailed.docx`) |
+| The BRD | `docs/brd/brd-submission.md` (the submission edition handed in, `REVIA-BRD-v1.3.docx`, within the organisers' 20-page limit); the detailed edition is `docs/brd/brd.md` (`REVIA-BRD-v1.3-detailed.docx`) |
