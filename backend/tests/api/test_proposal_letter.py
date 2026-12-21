@@ -154,6 +154,33 @@ def test_an_approved_letter_drops_its_closing_and_names_the_approval_in_the_trai
     assert sent.status_code == 200 and sent.json()["letter"] == letter
 
 
+def test_a_later_answer_does_not_change_a_letter_someone_has_approved(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    """What was approved is what is printed: an AI run after the approval leaves the letter alone,
+    and where two people approve, both approve the same one."""
+    claim, refund = (seed_proposal(mini_db, MINI_ROOT, order) for order in (COD, DOUBLE))
+    for merchant, proposal_id in ((MINI_C, claim), (MINI_A, refund)):
+        assert approve(client_of(mini_app, OWNER, merchant), merchant, proposal_id).is_success
+    before = [proposal(mini_app, m, p)["letter"] for m, p in ((MINI_C, claim), (MINI_A, refund))]
+    store_cases(mini_db, MINI_C, drafted(mini_app, COD, "CARRIER", 383_000))
+    store_cases(mini_db, MINI_A, drafted(mini_app, DOUBLE, "CUSTOMER", 300_000))
+    assert [letter["source"] for letter in before] == ["DETERMINISTIC", "DETERMINISTIC"]
+    assert proposal(mini_app, MINI_C, claim)["letter"] == before[0]
+    assert proposal(mini_app, MINI_A, refund)["letter"] == before[1]
+    second = client_of(mini_app, SECOND, MINI_A)
+    assert approve(second, MINI_A, refund).is_success
+    done = proposal(mini_app, MINI_A, refund)["letter"]
+    assert done["body"] == before[1]["body"] and done["auditCode"] is not None
+
+
+def test_an_open_proposal_takes_the_newest_answer(mini_app: FastAPI, mini_db: Path) -> None:
+    refund = seed_proposal(mini_db, MINI_ROOT, DOUBLE)
+    assert proposal(mini_app, MINI_A, refund)["letter"]["source"] == "DETERMINISTIC"
+    store_cases(mini_db, MINI_A, drafted(mini_app, DOUBLE, "CUSTOMER", 300_000))
+    assert proposal(mini_app, MINI_A, refund)["letter"]["source"] == "LIVE"
+
+
 def test_a_letter_that_waits_for_a_second_approval_is_not_approved_yet(
     mini_app: FastAPI, mini_db: Path
 ) -> None:

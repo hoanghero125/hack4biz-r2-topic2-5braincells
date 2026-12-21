@@ -2284,8 +2284,11 @@ class WorkflowStore:
         )
         return tuple(self._view(case_row, check) for check in checks)
 
-    def latest_case(self, merchant_id: str, order_id: str, run_id: str) -> CaseView | None:
-        """The most recently recorded case of an order under a rule run, with its shown run."""
+    def latest_case(
+        self, merchant_id: str, order_id: str, run_id: str, *, until: datetime | None = None
+    ) -> CaseView | None:
+        """The most recently recorded case of an order under a rule run, with its shown run; with
+        `until`, the one that stood at that moment."""
         _merchant(merchant_id)
         try:
             check_id("order_id", order_id)
@@ -2294,8 +2297,9 @@ class WorkflowStore:
             return None
         row = self._one(
             "SELECT c.* FROM investigation_cases c"
-            " WHERE c.merchant_id = ? AND c.order_id = ? AND c.run_id = ? " + LATEST_CASE_ORDER,
-            (merchant_id, order_id, run_id),
+            " WHERE c.merchant_id = ? AND c.order_id = ? AND c.run_id = ?"
+            " AND (? IS NULL OR c.recorded_at <= ?) " + LATEST_CASE_ORDER,
+            (merchant_id, order_id, run_id, *([None if until is None else _iso(until)] * 2)),
         )
         if row is None:
             return None
