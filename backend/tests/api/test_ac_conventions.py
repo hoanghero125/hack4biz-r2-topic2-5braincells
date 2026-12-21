@@ -238,6 +238,30 @@ def test_ac3_sort_by_and_sort_order_order_the_data(
     assert ascending != descending, f"{name} are not ordered by {sort_key}"
 
 
+def test_ac3_orders_sort_by_status_most_urgent_first_and_unassessed_rows_last(
+    owner: TestClient,
+) -> None:
+    priority = ["LOSS", "EXCESS", "BOOKKEEPING", "DELAY", "NONE", "NOT_ASSESSED"]
+    url = f"{BASE}/orders"
+
+    def kinds(order: str) -> list[str | None]:
+        params = {"sortBy": "differenceType", "sortOrder": order, "pageSize": 100}
+        response = owner.get(url, params=params)
+        assert response.status_code == 200
+        return [row["differenceType"] for row in response.json()["data"]]
+
+    ascending = kinds("ASC")
+    descending = kinds("DESC")
+    assert len(set(ascending)) > 1, "the sample has one status only"
+    for result in (ascending, descending):
+        blanks = result.count(None)
+        assert blanks == 0 or set(result[-blanks:]) == {None}
+    ranks = [priority.index(k) for k in ascending if k is not None]
+    assert ranks == sorted(ranks)
+    reverse = [priority.index(k) for k in descending if k is not None]
+    assert reverse == sorted(reverse, reverse=True)
+
+
 def test_ac3_sort_order_defaults_to_ascending(owner: TestClient) -> None:
     url = f"{BASE}/orders"
     default = owner.get(url, params={"sortBy": "contractualNetVnd", "pageSize": 100}).json()

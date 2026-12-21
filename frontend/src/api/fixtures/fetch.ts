@@ -2,10 +2,12 @@ import { fixtureBankSummary, fixtureConsents, fixtureRecommendation } from './ch
 import { fixtureAuditEvents, fixtureCaseOrder, fixtureInvestigation, fixtureProposal } from './caseData'
 import { fixtureMerchants, fixtureMeta, fixtureOrderDetails, fixtureRootCauses, fixtureUsers, toSummary } from './data'
 import { fixtureFindings, fixtureMeasures, fixtureOverview, fixtureProposals } from './overviewData'
-import type { DemoUser, ErrorCode, ErrorResponse, OrderSortBy, OrderSummary, SortOrder } from '../types'
+import type { DemoUser, DifferenceType, ErrorCode, ErrorResponse, OrderSortBy, OrderSummary, SortOrder } from '../types'
 
 // Typed against the contract, so a sort value the contract adds or drops fails the type check.
-const SORT_KEYS: Record<OrderSortBy, true> = { orderTime: true, expectedPayoutDate: true, contractualNetVnd: true, exposureVnd: true }
+const SORT_KEYS: Record<OrderSortBy, true> = { orderTime: true, expectedPayoutDate: true, contractualNetVnd: true, exposureVnd: true, differenceType: true }
+// Most urgent first, the same order as the API's status sort.
+const STATUS_PRIORITY: Record<DifferenceType, number> = { LOSS: 0, EXCESS: 1, BOOKKEEPING: 2, DELAY: 3, NONE: 4, NOT_ASSESSED: 5 }
 const SORT_ORDERS: Record<SortOrder, true> = { ASC: true, DESC: true }
 
 function json(body: unknown, status = 200): Response {
@@ -138,8 +140,8 @@ export function createFixtureFetch(): typeof fetch {
         .filter((o) => isException === null || o.isException === (isException === 'true'))
         .filter((o) => differenceType === null || o.differenceType === differenceType)
         .sort((a, b) => {
-          const av = a[key]
-          const bv = b[key]
+          const av = key === 'differenceType' ? (a.differenceType === null ? null : STATUS_PRIORITY[a.differenceType]) : a[key]
+          const bv = key === 'differenceType' ? (b.differenceType === null ? null : STATUS_PRIORITY[b.differenceType]) : b[key]
           if (av === null && bv === null) return compare(a.orderId, b.orderId)
           if (av === null) return 1
           if (bv === null) return -1

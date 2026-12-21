@@ -2077,7 +2077,7 @@ export interface operations {
     list_orders_api_merchants__merchantId__orders_get: {
         parameters: {
             query?: {
-                sortBy?: "orderTime" | "expectedPayoutDate" | "contractualNetVnd" | "exposureVnd";
+                sortBy?: "orderTime" | "expectedPayoutDate" | "contractualNetVnd" | "exposureVnd" | "differenceType";
                 differenceType?: components["schemas"]["DifferenceType"] | null;
                 rootCause?: string | null;
                 channel?: string | null;
