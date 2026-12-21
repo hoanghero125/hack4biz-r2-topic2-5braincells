@@ -48,8 +48,9 @@ describe('DataCache', () => {
 
   it('tells the age of an entry, and forgets what is being read when it is cleared', () => {
     const cache = new DataCache('u1')
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000)
     cache.set('a', 1)
-    later(3000)
+    clock.mockReturnValue(4_000)
     expect(cache.age('a')).toBe(3000)
     expect(cache.age('b')).toBeUndefined()
     cache.inflight.add('a')
