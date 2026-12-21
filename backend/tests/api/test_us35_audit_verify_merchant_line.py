@@ -26,7 +26,11 @@ from tests.api.proposal_support import (
 def export_head_after_another_merchants_event(app: FastAPI, db: Path) -> str:
     """MCH-B's owner records a consent first, so that MCH-A's trail positions differ from the
     file's sequences; then MCH-A's double capture is approved twice and exported."""
-    grant = {"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"}
+    grant = {
+        "purpose": "BANK_ADVISORY",
+        "decision": "GRANT",
+        "textVersion": "bank-advisory-2026-12-18-v2-vi",
+    }
     assert (
         client_of(app, OWNER, MINI_B).post(f"/api/merchants/{MINI_B}/consents", json=grant)
     ).status_code == 201

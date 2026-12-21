@@ -53,7 +53,11 @@ GUARDED: list[tuple[str, str, dict[str, Any] | None]] = [
     (
         "post",
         f"{BASE_A}/consents",
-        {"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"},
+        {
+            "purpose": "BANK_ADVISORY",
+            "decision": "GRANT",
+            "textVersion": "bank-advisory-2026-12-18-v2-vi",
+        },
     ),
 ]
 
@@ -116,7 +120,11 @@ def test_ac4_an_unknown_merchant_is_403_for_a_merchant_user(sample_app: FastAPI)
 
 def test_ac4_writes_on_another_merchant_are_403_too(sample_app: FastAPI) -> None:
     client = signed_in(sample_app, sd.USER_COMPANY_OWNER)
-    consent = {"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"}
+    consent = {
+        "purpose": "BANK_ADVISORY",
+        "decision": "GRANT",
+        "textVersion": "bank-advisory-2026-12-18-v2-vi",
+    }
     assert_error(client.post(f"{BASE_B}/consents", json=consent), 403, "FORBIDDEN_MERCHANT")
     assert_error(
         client.post(f"{BASE_B}/proposals/X/approvals", json=APPROVE), 403, "FORBIDDEN_MERCHANT"

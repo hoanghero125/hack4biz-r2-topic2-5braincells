@@ -85,7 +85,7 @@ NOT_AVAILABLE_OPERATIONS = {
 ADDED_ENUM_VALUES = {
     "TieStrength": {"NONE"},
     "EvidenceKind": {"SHIPMENT", "CONTRACT_ROW", "BOOK_ROW", "REFUND", "CASH_DAY"},
-    "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET"},
+    "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET", "BOOKS_NEED_SECOND_PERSON"},
     "DifferenceType": {"NOT_ASSESSED"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
@@ -524,7 +524,8 @@ def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
         "PREPAID_AT_CHECKOUT",
         "DYNAMIC_QR_PER_ORDER",
     }
-    assert now["HolderKind"] == {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN"}
+    kinds = {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN", "CUSTOMER"}
+    assert now["HolderKind"] == kinds
     assert now["ReceivableStatus"] == {"OVERDUE", "IN_TERM"}
     from tests.core.recommend_support import FIGURE_CODES
 
