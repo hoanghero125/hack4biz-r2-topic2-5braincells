@@ -55,6 +55,21 @@ function ordersPath(merchantId: string): string {
   return `/merchants/${encodeURIComponent(merchantId)}/orders`
 }
 
+/** The way back to the orders. It is there while the case loads too, so the line beside it does not jump when the case comes in. */
+function CaseCrumb({ merchantId, orderId }: { merchantId: string; orderId: string }) {
+  const { t } = useT()
+  return (
+    <InHeader slot="crumb">
+      <nav aria-label={t.caseFile.back} className="text-[0.8125rem] leading-[1.125rem] text-muted">
+        <Link to={ordersPath(merchantId)} className="text-brand underline">
+          {t.caseFile.back}
+        </Link>{' '}
+        / <span>{orderId}</span>
+      </nav>
+    </InHeader>
+  )
+}
+
 /** A decision is asked of the person: the finding waits for an answer, or the proposal needs one. */
 function needsAnswerOf(finding: Finding | null, proposal: Proposal | null): boolean {
   return finding !== null && (finding.state === 'AWAITING_DETERMINATION' || proposal?.state === 'NEEDS_DETERMINATION')
@@ -173,14 +188,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
 
   return (
     <div className="flex flex-col gap-3">
-      <InHeader slot="crumb">
-        <nav aria-label={c.back} className="text-[0.8125rem] leading-[1.125rem] text-muted">
-          <Link to={ordersPath(merchantId)} className="text-brand underline">
-            {c.back}
-          </Link>{' '}
-          / <span>{order.orderId}</span>
-        </nav>
-      </InHeader>
+      <CaseCrumb merchantId={merchantId} orderId={order.orderId} />
       <CaseTitle orderId={order.orderId} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {kind && <KindBadge kind={kind} />}
@@ -247,7 +255,13 @@ export function CaseScreen() {
   }, [client, merchantId, orderId])
   const { state, retry } = useLoad(load, `case:${merchantId}:${orderId}`)
 
-  if (state.status === 'loading') return <Loading shape="case" />
+  if (state.status === 'loading')
+    return (
+      <>
+        <CaseCrumb merchantId={merchantId} orderId={orderId} />
+        <Loading shape="case" />
+      </>
+    )
   if (state.status === 'error') {
     if (state.code === 'NOT_FOUND')
       return (
@@ -258,7 +272,7 @@ export function CaseScreen() {
             message={t.caseFile.notFound}
             action={
               <Link to={ordersPath(merchantId)} className={linkButtonClass}>
-                {t.caseFile.backToOrders}
+                <span className="cap-centre">{t.caseFile.backToOrders}</span>
               </Link>
             }
           />
