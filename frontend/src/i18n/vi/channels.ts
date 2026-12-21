@@ -50,6 +50,7 @@ export const channels = {
       days: '{n} ngày',
       unresolvedTitle: 'Đơn ngoại lệ chưa xử lý',
       unresolvedLabel: 'Số đơn ngoại lệ chưa xử lý theo loại chênh lệch',
+      unresolvedCountOne: '{n} đơn',
       unresolvedCount: '{n} đơn',
       unresolvedNone: 'Không có đơn ngoại lệ nào chưa xử lý.',
     },

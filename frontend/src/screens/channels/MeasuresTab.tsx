@@ -6,7 +6,7 @@ import { Code } from '../../components/Code'
 import { LabelChip, Money, labelsOfParts } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine } from '../../components/Tooltip'
-import { interpolate, useT } from '../../i18n'
+import { counted, interpolate, useT } from '../../i18n'
 import { useNarrow } from '../../focus'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
@@ -322,7 +322,7 @@ function Ageing({ total, merchantId }: { total: MeasureRow; merchantId: string }
                   className="flex h-10 items-center justify-between gap-3 rounded-control px-2 hover:bg-tint"
                 >
                   <KindBadge kind={u.differenceType} />
-                  <span className="tnum font-medium text-brand">{interpolate(a.unresolvedCount, { n: u.count })}</span>
+                  <span className="tnum font-medium text-brand">{counted(u.count, a.unresolvedCountOne, a.unresolvedCount)}</span>
                 </Link>
               </li>
             ))}

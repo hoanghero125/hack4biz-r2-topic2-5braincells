@@ -8,7 +8,7 @@ import { Money } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine, Tooltip } from '../../components/Tooltip'
 import { formatDate } from '../../format'
-import { interpolate, useT } from '../../i18n'
+import { counted, interpolate, useT } from '../../i18n'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
@@ -135,7 +135,7 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
                       <OneLine text={c.name} />
                     </Link>
                   )}
-                  <span className="font-normal">{interpolate(b.orders, { n: c.bridge.orders })}</span>
+                  <span className="font-normal">{counted(c.bridge.orders, b.ordersOne, b.orders)}</span>
                 </span>
               </Th>
             ))}
