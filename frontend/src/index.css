@@ -168,6 +168,8 @@ body {
   line-height: 1.25rem;
   font-feature-settings: 'cv11';
   -webkit-font-smoothing: antialiased;
+  /* A paragraph never ends on one short word alone on its last line. */
+  text-wrap: pretty;
 }
 
 /* Titles use the display font; body text, tables and labels stay in Inter. */

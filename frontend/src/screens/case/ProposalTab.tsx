@@ -34,7 +34,7 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
       <dl className="m-0">
         <Fact label={c.components}>
           {/* The API gives each component's action only; the recipient and the amount belong to the whole proposal and stand in the rail. */}
-          <ol className="m-0 list-decimal pl-5">
+          <ol className="m-0 list-inside list-decimal p-0">
             {p.components.map((component, i) => (
               <li key={`${component}-${i}`}>{pick(t.common.actions, component, component)}</li>
             ))}
@@ -93,8 +93,13 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
 
       <section>
         <SectionTitle>{c.draftTitle}</SectionTitle>
-        <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[0.8125rem] leading-5">{p.draft[lang]}</pre>
+        <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[0.8125rem] leading-5">{keepWordsWhole(p.draft[lang])}</pre>
       </section>
     </div>
   )
+}
+
+/** A word joined by a hyphen (a reference such as an order) is kept on one line: the browser would otherwise break the line after its hyphen. */
+function keepWordsWhole(text: string): ReactNode[] {
+  return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 === 1 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))
 }

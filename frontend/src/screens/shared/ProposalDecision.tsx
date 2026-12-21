@@ -190,8 +190,8 @@ export function ProposalDecision({
                 <span className="font-medium">{a.displayName}</span>
                 {' · '}
                 {a.role ? pick(t.common.roles, a.role, t.common.unknownRole) : t.common.unknownRole}
-                {' · '}
-                <span className="tnum">{formatDateTime(a.decidedAt)}</span>
+                {/* The time has a line of its own: in the narrow rail it would otherwise wrap and leave a dot at a line's end. */}
+                <span className="tnum block">{formatDateTime(a.decidedAt)}</span>
                 {a.decision === 'REJECT' && a.note && <span className="block text-muted">{interpolate(r.rejectedNote, { note: a.note })}</span>}
                 {a.decision === 'APPROVE' && a.note && <span className="block text-muted">{a.note}</span>}
               </li>
