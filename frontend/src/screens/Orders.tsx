@@ -18,7 +18,7 @@ import { useSession } from '../session'
 import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
 import { StatusBadge } from './orderParts'
-import { partyName } from './shared/partyName'
+import { partyCode, partyName } from './shared/partyName'
 
 type ExceptionFilter = '' | 'true' | 'false'
 /** The statuses an order can be filtered by, in the order of the list: what needs work first, then what does not. */
@@ -98,8 +98,9 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
   const { t } = useT()
   const { client } = useSession()
   const [query, setQuery] = useState<Query>(() => queryOf(search))
-  const [channelText, setChannelText] = useState(query.channel)
-  const [providerText, setProviderText] = useState(query.provider)
+  // The fields show the names the screens use; a code from the address shows as its name
+  const [channelText, setChannelText] = useState(() => (query.channel ? partyName(t, query.channel) : ''))
+  const [providerText, setProviderText] = useState(() => (query.provider ? partyName(t, query.provider) : ''))
   const [reload, setReload] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   // The open order belongs to the filtered list it was opened on: when a filter changes it closes (paging and sorting keep it).
@@ -110,7 +111,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
   const [resultsRef, swapResults] = useSwapScope()
 
   // The channels and providers this business has, offered as suggestions under the two text filters. Typing stays
-  // free (a code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
+  // free (a name or code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
   const [known, setKnown] = useState<{ channels: string[]; providers: string[] }>({ channels: [], providers: [] })
   useEffect(() => {
     let cancelled = false
@@ -130,14 +131,14 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
   // Typing in a text filter waits for a pause before asking the API, then returns to page 1.
   useEffect(() => {
     const handle = setTimeout(() => {
-      const channel = channelText.trim()
+      const channel = partyCode('channel', channelText)
       setQuery((q) => (q.channel === channel ? q : { ...q, channel, page: 1 }))
     }, FILTER_DELAY_MS)
     return () => clearTimeout(handle)
   }, [channelText])
   useEffect(() => {
     const handle = setTimeout(() => {
-      const provider = providerText.trim()
+      const provider = partyCode('provider', providerText)
       setQuery((q) => (q.provider === provider ? q : { ...q, provider, page: 1 }))
     }, FILTER_DELAY_MS)
     return () => clearTimeout(handle)
@@ -246,7 +247,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
           />
           <datalist id="orders-channels">
             {known.channels.map((key) => (
-              <option key={key} value={key} label={partyName(t, key)} />
+              <option key={key} value={partyName(t, key)} />
             ))}
           </datalist>
           <TextField
@@ -259,7 +260,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
           />
           <datalist id="orders-providers">
             {known.providers.map((key) => (
-              <option key={key} value={key} label={partyName(t, key)} />
+              <option key={key} value={partyName(t, key)} />
             ))}
           </datalist>
           <Select
