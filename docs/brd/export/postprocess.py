@@ -35,10 +35,10 @@ m = re.match(r"^# REVIA: (.+?)\. Business Requirements Document", first_line)
 if not m: fail(f"the first line of {SOURCE} is not '# REVIA: <topic title>. Business Requirements Document …'")
 TOPIC_TITLE = m.group(1)
 readme = open("README.md", encoding="utf8").read().split("\n")
-parts = [x.strip() for x in readme[2].split("·")]
-if len(parts) < 5 or not parts[0].startswith("Hack4Biz") or parts[3] != TEAM:
-    fail("line 3 of README.md is not 'Hack4Biz … · Round … · Topic … · <team> · case sponsor …'")
-COMPETITION = " · ".join(parts[:3])
+parts = [x.strip() for x in next((r[2:] for r in readme if r.startswith("- Hack4Biz")), "").split("·")]
+if len(parts) != 3 or parts[1] != TEAM or not parts[2].startswith("case sponsor"):
+    fail("README.md has no line '- Hack4Biz …, Round …, Topic … · <team> · case sponsor …'")
+COMPETITION = " · ".join(x.strip() for x in parts[0].split(","))
 team_rows, in_team = [], False
 for line in readme:
     if line.startswith("## "): in_team = line.strip() == "## Team"

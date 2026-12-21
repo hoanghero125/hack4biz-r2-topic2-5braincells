@@ -32,7 +32,7 @@ The PDF files are the business analyst's diagrams and are not edited. The PNG fi
 
 ## Business flows, sequence and overview
 
-Earlier team drawings, made for BRD 1.5; the submitted flow diagrams are the two BPMN files above. They keep BRD 1.5 step numbers, section numbers and pain codes #1 to #5 (in BRD 1.9 the pains are PP01 to PP05, section 1.3).
+Earlier team drawings, made for BRD 1.5; the submitted flow diagrams are the two BPMN files above. They keep BRD 1.5 step numbers, section numbers and pain codes #1 to #5 (in BRD 1.10 the pains are PP01 to PP05, section 1.3).
 
 | Diagram | Source (edit this) | Files |
 |---|---|---|
