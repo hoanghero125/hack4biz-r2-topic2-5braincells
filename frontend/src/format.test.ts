@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime, formatTimestampDate, formatVnd } from './format'
+import { formatDate, formatDateTime, formatTimestampDate, formatVnd, localDay } from './format'
 
 describe('formatVnd', () => {
   it('groups thousands with dots', () => {
@@ -52,5 +52,24 @@ describe('formatDateTime', () => {
   it('gives the dash for a missing or invalid value', () => {
     expect(formatDateTime(null)).toBe('–')
     expect(formatDateTime('garbage')).toBe('–')
+  })
+})
+
+describe('timestamps in Vietnam time', () => {
+  it('moves a time the server recorded in UTC to Asia/Ho_Chi_Minh', () => {
+    // An approval made at 01:27 on 22/12 in Vietnam is stored as 18:27 UTC on 21/12.
+    expect(formatDateTime('2026-12-21T18:27:05.123456Z')).toBe('22/12/2026 01:27')
+    expect(formatDateTime('2026-12-21T18:27:05+00:00')).toBe('22/12/2026 01:27')
+    expect(formatTimestampDate('2026-12-21T18:27:05Z')).toBe('22/12/2026')
+    expect(localDay('2026-12-21T18:27:05Z')).toBe('2026-12-22')
+  })
+  it('keeps a time already stated in Vietnam, and reads one without an offset as written', () => {
+    expect(formatDateTime('2026-10-14T19:25:28+07:00')).toBe('14/10/2026 19:25')
+    expect(formatDateTime('2026-10-14T19:25:28')).toBe('14/10/2026 19:25')
+    expect(formatDateTime('2026-12-31T17:00:00Z')).toBe('01/01/2027 00:00')
+  })
+  it('gives the day alone when there is no readable time', () => {
+    expect(formatDateTime('2026-11-05')).toBe('05/11/2026')
+    expect(localDay(null)).toBeNull()
   })
 })

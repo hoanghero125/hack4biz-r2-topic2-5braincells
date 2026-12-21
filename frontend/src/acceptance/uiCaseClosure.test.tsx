@@ -118,6 +118,17 @@ describe('F20 the case lifecycle on the proposal tab', () => {
     await waitFor(() => expect(posts(app, '/replies')).toHaveLength(1))
     expect(posts(app, '/replies')[0]!.body).toEqual({ outcome: 'DISPUTED', note: 'Cần thêm biên bản giao hàng' })
   })
+
+  it('a time the server recorded in UTC is shown in Vietnam time', async () => {
+    const world = worldWith(N.approved, { lifecycle: 'APPROVED' })
+    const proposal = world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.approved))!
+    const given = proposal.approvalsGiven as Json[]
+    given.splice(0, given.length, { ...given[0], decision: 'APPROVE', decidedAt: '2026-12-21T18:27:05.123456Z' })
+    await openProposalTab(world, ACCOUNTANT_ID)
+    expect(page()).toContain('22/12/2026 01:27')
+    expect(page()).not.toContain('21/12/2026 18:27')
+    expect(textOf(screen.getByRole('list', { name: 'Các bước của hồ sơ' }).querySelectorAll('li')[2]!)).toContain('22/12/2026')
+  })
 })
 
 describe('F20 the four steps of a reversal', () => {
