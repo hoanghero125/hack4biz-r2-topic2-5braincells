@@ -72,20 +72,20 @@ for (const width of [360, 390, 1024, 1440]) {
 test.describe('UI AC-5 shapes at 1440', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  // Changed: rows are sized in rem and follow the root size: 2.5 rem body rows and 2.25 rem header rows, which is
-  // 45 px and 40.5 px at the 18 px default root (40 px and 36 px at 16 px). The check reads the page's root size.
-  test('UI AC-5 table body rows are 2.5 rem tall and header rows 2.25 rem', async ({ page }) => {
+  // Changed: rows are sized in rem and follow the root size: 3.5 rem body rows and 2.25 rem header rows, which is
+  // 63 px and 40.5 px at the 18 px default root (56 px and 36 px at 16 px). The check reads the page's root size.
+  test('UI AC-5 table body rows are 3.5 rem tall and header rows 2.25 rem', async ({ page }) => {
     await open(page, 'orders', 'vi')
     const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
     const rows = page.getByRole('table').getByRole('row')
     const head = (await rows.first().boundingBox())!
     const body = (await rows.nth(1).boundingBox())!
     expect(Math.abs(head.height - 2.25 * rem), `header row ${head.height}`).toBeLessThanOrEqual(1)
-    expect(Math.abs(body.height - 2.5 * rem), `body row ${body.height}`).toBeLessThanOrEqual(1)
+    expect(Math.abs(body.height - 3.5 * rem), `body row ${body.height}`).toBeLessThanOrEqual(1)
   })
 
-  // Changed: in rem, as above (2.5 rem rows, 2.25 rem headers).
-  test('UI AC-5 the rows of the Overview tables are at least 2.5 rem (a row with a wrapped chip may grow) and their headers 2.25 rem', async ({ page }) => {
+  // Changed: in rem, as above (3.5 rem rows, 2.25 rem headers).
+  test('UI AC-5 the rows of the Overview tables are at least 3.5 rem (a row with a wrapped chip may grow) and their headers 2.25 rem', async ({ page }) => {
     await open(page, 'overview', 'vi')
     const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
     const sizes = await page.evaluate(() =>
@@ -112,8 +112,8 @@ test.describe('UI AC-5 shapes at 1440', () => {
     for (const table of sizes) {
       for (const h of table.head) expect(Math.abs(h - 2.25 * rem)).toBeLessThanOrEqual(1)
       for (const row of table.body) {
-        expect(row.height, `row height (wrapped chip: ${row.wrapped})`).toBeGreaterThanOrEqual(2.5 * rem - 1)
-        if (!row.wrapped) expect(Math.abs(row.height - 2.5 * rem), `row without a wrapped chip ${row.height}`).toBeLessThanOrEqual(1)
+        expect(row.height, `row height (wrapped chip: ${row.wrapped})`).toBeGreaterThanOrEqual(3.5 * rem - 1)
+        if (!row.wrapped) expect(Math.abs(row.height - 3.5 * rem), `row without a wrapped chip ${row.height}`).toBeLessThanOrEqual(1)
       }
     }
   })

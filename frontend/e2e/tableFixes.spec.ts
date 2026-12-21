@@ -343,10 +343,10 @@ test.describe('Tab stops on table boxes', () => {
   }
 })
 
-// Changed: the Orders header band and its rows are 2.25 rem and 2.5 rem, so they follow the root size (18 px by
-// default: 40.5 px and 45 px, where they were 36 px and 40 px at 16 px). The checks read the page's own root size.
+// Changed: the Orders header band and its rows are 2.25 rem and 3.5 rem, so they follow the root size (18 px by
+// default: 40.5 px and 63 px, where they were 36 px and 40 px at 16 px). The checks read the page's own root size.
 const ORDERS_HEADER_REM = 2.25
-const ROW_REM = 2.5
+const ROW_REM = 3.5
 
 // ---- Channel analysis: the tab list and the header band of the measures --------------------------------------
 
@@ -404,7 +404,7 @@ for (const width of [1024, 1280, 1440]) {
           // ellipsis and a tag sits on the name's line, so no row has a reason to grow.
           const plain = await table.evaluate((t) => [...t.querySelectorAll('tbody tr')].map((r) => Math.round(r.getBoundingClientRect().height)))
           expect(plain.length).toBeGreaterThan(0)
-          // 2.5 rem, give or take the half pixel the collapsed borders add to the first row
+          // 3.5 rem, give or take the half pixel the collapsed borders add to the first row
           for (const h of plain) expect(Math.abs(h - ROW_REM * rem)).toBeLessThanOrEqual(1)
         })
       }

@@ -88,7 +88,7 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
     return (
       <article
         key={key}
-        className={`flex min-w-0 flex-col rounded-card border bg-sheet px-4 py-3.5 sm:px-5 ${lead ? 'border-accent-edge @min-[40rem]:col-span-3 @min-[80rem]:col-span-1' : 'border-rule'}`}
+        className={`flex min-w-0 flex-col rounded-card border bg-sheet px-4 py-3.5 @min-[80rem]:px-5 ${lead ? 'border-accent-edge @min-[40rem]:col-span-3 @min-[80rem]:col-span-1' : 'border-rule'}`}
       >
         <div className="flex items-baseline justify-between gap-3">
           <h2 className={`m-0 font-sans text-[0.8125rem] leading-[1.125rem] ${lead ? 'font-semibold text-text' : 'font-medium text-muted'}`}>{cards[key].title}</h2>
