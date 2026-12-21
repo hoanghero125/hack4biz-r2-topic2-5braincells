@@ -104,7 +104,7 @@ From Case §3 and Case Appendix C. **Bookkeeper:** "reconcile channels, correct 
 | UN06 | Each case followed to close (#2, #4, #5) | BR-49 |
 | UN07 | The period's revenue from the money received (#1) | BR-08, BR-48 |
 | UN08 | A drafted action with evidence, owner and entries (all) | BR-14 to BR-17 |
-| UN09 | Owner: approve or reject with a plain explanation (all) | BR-16, BR-24 to BR-26, BR-32 |
+| UN09 | Owner: approve, or return with a reason, with a plain explanation (all) | BR-16, BR-24 to BR-26, BR-32 |
 | UN10 | Owner: an honest channel comparison (Case §2, question 5) | BR-03 to BR-05, BR-19 to BR-22 |
 | UN11 | Owner: control sharing with the bank (PB) | BR-27 |
 | UN12 | Bank: a consenting merchant's collection issues (PB) | BR-19, BR-20, BR-27 |
@@ -157,9 +157,9 @@ BP-01, revenue reconciliation and exception handling, as the MVP runs it, then B
 | 7 | Hold conflicting evidence for a named person's determination; nothing is proposed until then | Person | BR-36, R-08 |
 | 8 | Set the action, owner, amount, evidence and number of approvals; customer money first | Rule engine | BR-14 to BR-18, R-26, R-27 |
 | 9 | Explain the case in plain language; where the agent still disagrees after the re-run, the rule engine's text is shown | AI, checked | BR-32, R-35 |
-| 10 | Approve; reject with a reason; or return with a reason, which sends the proposal back to drafting; two different named people above VND 1,000,000 or for any book change | Person; workflow checks | BR-24, BR-25 |
+| 10 | Approve, or return with a reason, which sends the proposal back to drafting for the preparer to resubmit; two different named people above VND 1,000,000 or for any book change | Person; workflow checks | BR-24, BR-25 |
 | 11 | Export the approved pack; REVIA sends and executes nothing; the person sends or applies the action outside REVIA and marks it sent; every step is audited | Person; system audits | BR-23, BR-26, BR-49 |
-| 12 | Follow each case to close through the states draft, awaiting approval, approved, sent and closed, with days open shown. A claim closes on a matching bank credit or an approver's written reason; a reversal closes when each of its four legs is settled or marked not applicable. Partners' replies are simulated in the sandbox | System tracks; person closes | BR-49 |
+| 12 | Follow each case to close through the states draft, awaiting approval, approved, sent and closed, with days open shown. A claim closes on a matching bank credit or an approver's written reason; a reversal closes when each of its four legs, the customer refunded exactly once, fees and deductions recovered, books (and invoice) corrected, and the chargeback answered, is done or marked not applicable. Partners' replies are simulated in the sandbox | System tracks; person closes | BR-49 |
 | 13 | Rebuild the period's revenue from the money received, non-sales credits apart | Rule engine | BR-08, BR-48 |
 | BP-02 | One verdict per channel, with the VPBank alternative beside a non-VPBank service | Rule engine | BR-19 to BR-22 |
 | BP-03 | The owner grants or withdraws consent for each purpose | Person | BR-27 |
@@ -202,7 +202,7 @@ The case fixes ORD-00047, ORD-00373 and ORD-02186; the team chose ORD-02095, a h
 | BR-21 | Every VPBank figure sourced and dated or labelled an assumption (§6.3) | Must (8) |
 | BR-22 | VPBank ranked first only on the same kind of evidence (§6.3) | Must (8) |
 | BR-23 | Propose, never execute (§6.4) | Must (none) |
-| BR-24 | A named human approval for every action (§6.4) | Must (5) |
+| BR-24 | A named human approval for every action; an approver who does not approve returns the proposal with a reason, back to drafting (§6.4) | Must (5) |
 | BR-25 | A second, different named approver above VND 1,000,000 or for any book change (§6.4) | Must (5) |
 | BR-26 | A hash-chained audit trail to source records and approvers; refusals logged (§6.4) | Must (4) |
 | BR-27 | Record the merchant's consent before verified revenue is used (§6.4) | Must (9, 10) |
@@ -221,7 +221,7 @@ The case fixes ORD-00047, ORD-00373 and ORD-02186; the team chose ORD-02095, a h
 | BR-40 | AI running cost per exception and per merchant (§8.2) | Should (none) |
 | BR-41 | A plain-language question box, not built (Part C) | Could (12) |
 | BR-48 | The period's revenue from the money received, per channel and in total; not a tax return (Case Appendix C, stage 8) | Should (7) |
-| BR-49 | Follow each case to close through draft, awaiting approval, approved, sent (marked by a person) and closed: a claim on a matching bank credit or an approver's written reason, a reversal when each of its four legs is settled or not applicable; days open shown (Case Appendix C, stage 7) | Should (4, 5) |
+| BR-49 | Follow each case to close through draft, awaiting approval, approved, sent (marked by a person) and closed: a claim on a matching bank credit or an approver's written reason, a reversal when each of its four legs (customer refunded once, fees recovered, books corrected, chargeback answered) is done or not applicable; days open shown (Case Appendix C, stage 7) | Should (4, 5) |
 
 Also listed: BR-42, a rules and method screen (Could, not built; screen 11). Won't in this round: BR-43 the bank's portfolio view and a live re-run, BR-44 live connections, BR-45 lending on verified revenue, BR-46 grouping small claims, BR-47 a mobile app.
 
@@ -229,7 +229,7 @@ Also listed: BR-42, a rules and method screen (Could, not built; screen 11). Won
 
 **Trace to the case's five questions (Case §2).** What and when: BR-09. Which orders and which kind: BR-10, BR-11, BR-33. Cause, owner and money at stake: BR-12, BR-13, BR-15, BR-35, BR-36. What to do and with what approval: BR-14 to BR-18, BR-23 to BR-26, BR-33, BR-49. Which channels: BR-03 to BR-05, BR-19 to BR-22. **Trace to the pains** (the union of section 2.2): #1 BR-08, BR-48; #2 BR-05, BR-07, BR-09 to BR-11, BR-33, BR-49; #3 BR-10, BR-19, BR-36; #4 BR-04, BR-09, BR-10, BR-12 to BR-14, BR-35, BR-49; #5 BR-06, BR-18, BR-38, BR-49; PB BR-19 to BR-22, BR-27. Approvals, evidence and data protection (UN08, UN09, UN14) serve every pain.
 
-**Key use cases.** UC-07 (no action, wait), UC-02 and UC-04 (loss), UC-05 (customer money), UC-02 (books wrong, money right), UC-03 (conflicting evidence), UC-04 to UC-06 and UC-08 (approve, reject, export), UC-09 (channel advice), UC-10 (consent), UC-12 and UC-13 (revenue, follow-up): each with its acceptance criterion and arithmetic in Appendix F.1; user stories in `docs/requirements/use-cases.md`.
+**Key use cases.** UC-07 (no action, wait), UC-02 and UC-04 (loss), UC-05 (customer money), UC-02 (books wrong, money right), UC-03 (conflicting evidence), UC-04 to UC-06 and UC-08 (approve, return, export), UC-09 (channel advice), UC-10 (consent), UC-12 and UC-13 (revenue, follow-up): each with its acceptance criterion and arithmetic in Appendix F.1; user stories in `docs/requirements/use-cases.md`.
 
 ## 5. Business rules and parameters
 
@@ -478,7 +478,7 @@ The problem in one sentence: the money in the account is not the revenue, and bo
 | #2 | Each holder has its own schedule [N45, N46]; overdue and not-yet-due money look alike; missing money leaves no bank line; tools flag unpaid orders per platform [N11] | Platforms are shortening payout periods for good shops, so the pain shifts from waiting long to not knowing which order is late [N45]; no market total of money held overdue or lost exists | Dates every order under the contract, shows who holds the money owed and for how long, and moves an order to the exceptions when grace ends (BR-05, BR-07, BR-09, BR-11, BR-33) |
 | #3 | Personal transfers carry no order data [S57]; customers pay in lumps or short; per-order QR covers new orders only [S63] | Per-order QR is spreading [S63], so REVIA's lasting role here is to move merchants onto it | Matches both ways and suggests orders for an unmatched credit, which a person confirms; offers per-order QR in the channel advice (BR-10, BR-19, BR-36) |
 | #4 | Fees are netted and change often [N51, N44]; books kept on money received still balance; tools check fees [N52, N53], but none found separates an overcharge from an outdated book rate | Wrong deductions at scale are not documented; a vendor writes that payout differences come from fees and withheld tax, not from platforms' errors [N52]. If a pilot finds few, the pain narrows to the effective fee per channel | Shows the contract line applied to each fee and tells an overcharge from a stale book rate, with "no claim" where only the books are wrong (BR-04, BR-09, BR-12, BR-14) |
-| #5 | Four legs (refund once, fees, books and invoice [N56], chargeback) sit in different systems; tools flag unpaid refunds [N11, N53], none found follows all four | A merchant may not buy for this pain alone, because the refunds are not the merchant's money | Puts customer money first and closes a reversal only when its four legs are settled (BR-18, BR-25, BR-38, BR-49) |
+| #5 | Four legs (customer refunded once, fees and deductions recovered, books and invoice corrected [N56], chargeback answered) sit in different systems; tools flag unpaid refunds [N11, N53], none found follows all four | A merchant may not buy for this pain alone, because the refunds are not the merchant's money | Puts customer money first and closes a reversal only when its four legs are settled (BR-18, BR-25, BR-38, BR-49) |
 | PB | A credit shows no order, and money a carrier, wallet or platform holds is unseen (Case Appendix C); the bank's reconciliation covers its own account [N30] | Taken from the case; not checked with VPBank | The channel comparison with the VPBank alternative, and the consent-gated bank view (BR-20, BR-27) |
 
 ### B.3 Planned user check
@@ -622,7 +622,7 @@ Each is run on the data package with the cut-off of 2 December 2026 (B-01); the 
 | UC-05 Customer money (BR-18, BR-25) | ORD-00373, MCH-011: two captures of VND 931,000 for one order | Charged 2 × 931,000 = 1,862,000; owed back 931,000. Thu thừa, first in the work list: a refund of VND 931,000 and the book entry; two different named approvers |
 | UC-02 Books wrong, money right (BR-14) | ORD-02095, MCH-030: VND 1,678,000; books at 110 bps, contract at 150 bps | 1,678,000 × (150 − 110) bps = VND 6,712. Sai lệch sổ sách: a book correction of VND 6,712, two approvers; no claim |
 | UC-03 Conflicting evidence (BR-36) | ORD-01482 and ORD-01483, MCH-031: one payment of VND 1,918,000; two identifiers disagree; both orders worth VND 1,918,000 | Nothing proposed until a named person decides; VND 1,918,000 held provisionally on ORD-01482 (R-08) |
-| UC-04 to UC-06, UC-08 Approve, reject, export (BR-24 to BR-26) | Any proposal on screen 5 | A rejection needs a reason; a return needs a reason and sends the proposal back to drafting; export only with the approvals of R-27; every step audited; bank staff and the agent cannot approve |
+| UC-04 to UC-06, UC-08 Approve, return, export (BR-24 to BR-26) | Any proposal on screen 5 | A return needs a reason and sends the proposal back to drafting; the preparer's resubmission is a new proposal with no approval carried over; export only with the approvals of R-27; every step audited; bank staff and the agent cannot approve |
 | UC-09 Channel advice (BR-19 to BR-22, BR-31) | MCH-018 and MCH-011 on screen 8 | The verdicts in the table below, each with its rule; beside each, the VPBank block, every figure Published (dated, sourced) or Assumption |
 | UC-10 Consent and the bank view (BR-27) | Any merchant's owner, then bank staff | Only the owner grants or withdraws each purpose; without consent the bank's request gets no data; each change recorded |
 | UC-12, UC-13 Revenue and follow-up (BR-48, BR-49) | Any merchant | Revenue per channel and in total from the money received, credits apart; each case open until its closing condition, with days open |

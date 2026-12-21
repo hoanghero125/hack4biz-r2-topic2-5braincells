@@ -3,7 +3,7 @@
 | Item | Detail |
 |---|---|
 | Version | 1.4 |
-| History | 1.4, 21 December 2026: UC-12 (US-49 to US-51) added for BRD BR-48, the period's revenue from the money received, and UC-13 (US-52 to US-54) for BR-49, following each case until it closes (BRD 1.5); both planned. 1.3, 18 December 2026: the pill that says the AI assistant is off made conditional on `aiAvailable` (UC-11 step 1 and US-45 AC-1), because `GET /api/meta` now answers `true` when the workflow store holds at least one completed investigation written by the model, shown on a case of the run being served. Approved by the product owner. |
+| History | 1.4, 21 December 2026: UC-12 (US-49 to US-51) added for BRD BR-48, the period's revenue from the money received, and UC-13 (US-52 to US-54) for BR-49, following each case until it closes (BRD 1.5); both planned. Revised the same day to match F11 and F20 as built (PR #117): there is no separate reject, an approver returns a proposal with a reason, back to drafting, and the preparer resubmits it as a new proposal (UC-06, US-27 to US-29); the four legs of a reversal are named as the code names them (UC-13, US-54). 1.3, 18 December 2026: the pill that says the AI assistant is off made conditional on `aiAvailable` (UC-11 step 1 and US-45 AC-1), because `GET /api/meta` now answers `true` when the workflow store holds at least one completed investigation written by the model, shown on a case of the run being served. Approved by the product owner. |
 | Date | 21 December 2026 |
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
@@ -16,15 +16,15 @@
 
 | Actor | May |
 |---|---|
-| Merchant owner | See all of the merchant's data, approve, reject, export, record determinations, grant and withdraw consent |
-| Merchant accountant | See all of the merchant's data, approve, reject, export, record determinations. The primary user |
-| Designated second approver | See proposals; approve, reject, export (as the workflow store allows and BRD §2.2 states). Seeded for household businesses |
+| Merchant owner | See all of the merchant's data, approve, return with a reason, export, record determinations, grant and withdraw consent |
+| Merchant accountant | See all of the merchant's data, approve, return with a reason, export, record determinations. The primary user |
+| Designated second approver | See proposals; approve, return with a reason, export (as the workflow store allows and BRD §2.2 states). Seeded for household businesses |
 | Bank staff | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
 | Agent | A system actor: creates investigations and drafts; has no route to approve, export or change anything |
 
 Sign-in is simulated: the user picks a seeded demo user (BRD §2.2). With the data package loaded, each merchant has two users: an owner, plus an accountant for a company or a designated second approver for a household business. The bank staff user is seeded for the bank.
 
-**Names.** States, error codes and labels are written as the product writes them, with the plain meaning in brackets where it helps: proposal states `PROPOSED`, `AWAITING_SECOND`, `APPROVED`, `REJECTED`, `NEEDS_DETERMINATION`, `DEFERRED`, `SUPERSEDED`, `EXPORTED`; difference types `DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE` (matched), `NOT_ASSESSED`; determination answers `ACCEPT_GATEWAY_LINK` (the gateway reference holds), `ACCEPT_OMS_LINK` (the merchant system's link holds), `ACCEPT_RULES` (the rule engine's finding holds), `DEFER` (cannot tell); error codes as in architecture §8.1. A refusal by the workflow store maps to the API as its code says: `INVALID_STATE` to `409`, `VALIDATION_ERROR` to `422`, `ROLE_NOT_ALLOWED` to `403`. Screens are numbered as in architecture §8.3 and named as the product names them: 1 Sign in, 2 Overview, 3 Orders, 4 Case file (tabs Summary, Evidence, AI investigation, Proposal and History), 5 To do and Proposals (page title "Proposals and approvals"), 6 Not yet due (page title "Receivables not yet due"), 7 Measures, 8 Advice and 9 Sharing with the bank (the three tabs of Channel analysis), 10 Businesses and Business summary (bank staff). `…` in a route stands for `/api/merchants/{merchantId}`.
+**Names.** States, error codes and labels are written as the product writes them, with the plain meaning in brackets where it helps: proposal states `PROPOSED`, `AWAITING_SECOND`, `APPROVED`, `REJECTED` (returned), `NEEDS_DETERMINATION`, `DEFERRED`, `SUPERSEDED`, `EXPORTED`; difference types `DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE` (matched), `NOT_ASSESSED`; determination answers `ACCEPT_GATEWAY_LINK` (the gateway reference holds), `ACCEPT_OMS_LINK` (the merchant system's link holds), `ACCEPT_RULES` (the rule engine's finding holds), `DEFER` (cannot tell); error codes as in architecture §8.1. A refusal by the workflow store maps to the API as its code says: `INVALID_STATE` to `409`, `VALIDATION_ERROR` to `422`, `ROLE_NOT_ALLOWED` to `403`. Screens are numbered as in architecture §8.3 and named as the product names them: 1 Sign in, 2 Overview, 3 Orders, 4 Case file (tabs Summary, Evidence, AI investigation, Proposal and History), 5 To do and Proposals (page title "Proposals and approvals"), 6 Not yet due (page title "Receivables not yet due"), 7 Measures, 8 Advice and 9 Sharing with the bank (the three tabs of Channel analysis), 10 Businesses and Business summary (bank staff). `…` in a route stands for `/api/merchants/{merchantId}`.
 
 **Figures.** Figures for the demonstration orders come from [`docs/research/04-demo-situations.md`](../research/04-demo-situations.md), the tests of the rule engine, [`docs/generated/figures.md`](../generated/figures.md), and `mra assess` on commit `4a6b283` with the organisers' data. Money is in whole VND. Dates on screen are shown as `dd/MM/yyyy`; this document writes them in full. The reference cut-off is the end of 2 December 2026.
 
@@ -43,7 +43,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 | UC-03 Decide when the two readings differ or the evidence conflicts | Merchant owner or merchant accountant | BR-25, BR-35, BR-36 | RTM-28, RTM-39, RTM-C4 |
 | UC-04 Approve an action with one person | Merchant accountant (or another approver) | BR-14, BR-16, BR-23, BR-24, BR-25 | RTM-14, RTM-16, RTM-26, RTM-27, RTM-28, RTM-33 |
 | UC-05 Approve an action with two different people | Two approvers of the merchant | BR-17, BR-18, BR-25, BR-38 | RTM-17, RTM-18, RTM-28, RTM-34, RTM-36 |
-| UC-06 Reject a proposal with a reason | Any approver of the merchant | BR-24, BR-26 | RTM-27, RTM-29 |
+| UC-06 Return a proposal with a reason | Any approver of the merchant | BR-24, BR-26 | RTM-27, RTM-29 |
 | UC-07 No action, wait | Merchant accountant | BR-03, BR-11, BR-14, BR-33, BR-35 | RTM-03, RTM-11, RTM-14, RTM-35, RTM-44, RTM-C1 |
 | UC-08 Export an approved action | Any approver of the merchant | BR-17, BR-23, BR-24, BR-26 | RTM-17, RTM-26, RTM-29 |
 | UC-09 View the channel recommendation and the VPBank alternative | Merchant owner; merchant accountant | BR-19, BR-20, BR-21, BR-22, BR-31 | RTM-19 to RTM-23, RTM-25, RTM-37 |
@@ -274,7 +274,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Alternate flows.**
 
-- A1. The approver rejects with a reason (UC-06).
+- A1. The approver returns the proposal with a reason (UC-06).
 
 **Exception flows.**
 
@@ -309,7 +309,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 **US-21.** As a merchant owner, I want only my merchant's approvers to approve, so that the bank and the agent cannot act on my behalf.
 
 - AC-1. Given the bank staff user, when it calls `POST /api/merchants/MCH-018/proposals/{proposalId}/approvals`, then the answer is `403 FORBIDDEN_MERCHANT`.
-- AC-2. Given the agent or the system as the actor in the workflow store, when it tries to approve, reject or export, then it is refused with `ROLE_NOT_ALLOWED` and one `ACCESS_DENIED` event is written.
+- AC-2. Given the agent or the system as the actor in the workflow store, when it tries to approve, return or export, then it is refused with `ROLE_NOT_ALLOWED` and one `ACCESS_DENIED` event is written.
 
 ---
 
@@ -335,12 +335,12 @@ Each line is the union of the references of the use case's stories (closing tabl
 **Alternate flows.**
 
 - A1. Situation 4, ORD-02095 at MCH-030 (a household business): the proposal is a book correction to the contract rate, with no claim to the provider; two approvals because the books change. The designated second approver gives the first approval and the owner the second, or the other way round.
-- A2. The second person rejects with a reason (UC-06).
+- A2. The second person returns the proposal with a reason (UC-06).
 
 **Exception flows.**
 
 - E1. The person who gave the first approval approves again: `409 SECOND_APPROVER_MUST_DIFFER`; nothing changes.
-- E2. The person who gave the first approval tries to reject: `409 SECOND_APPROVER_MUST_DIFFER`; a first approver who changes their mind asks the second approver to reject (decision D-32).
+- E2. The person who gave the first approval tries to return it: `409 SECOND_APPROVER_MUST_DIFFER`; a first approver who changes their mind asks the second approver to return it (decision D-32).
 - E3. The merchant has only one user with approval rights: the proposal waits in `AWAITING_SECOND` and the screen says a second approver must be named (architecture §5.2).
 
 **What the product never does.** One person never counts twice. The product never refunds the customer, never posts the book entry and never contacts the provider.
@@ -358,7 +358,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 - AC-1. Given the ORD-00373 proposal is `PROPOSED`, when the accountant of MCH-011 approves, then the state becomes `AWAITING_SECOND`.
 - AC-2. Given that state, when the same accountant approves again, then the answer is `409 SECOND_APPROVER_MUST_DIFFER` and nothing changes.
-- AC-3. Given that state, when the same accountant tries to reject, then the answer is `409 SECOND_APPROVER_MUST_DIFFER` and nothing changes.
+- AC-3. Given that state, when the same accountant tries to return it, then the answer is `409 SECOND_APPROVER_MUST_DIFFER` and nothing changes.
 - AC-4. Given that state, when the owner of MCH-011 approves, then the state becomes `APPROVED`, and the audit trail holds two `APPROVAL_GRANTED` events from two different people.
 
 **US-24.** As the designated second approver of a household business, I want to give my approval first when the owner is away, so that a proposal is not blocked by the order of signatures.
@@ -377,9 +377,11 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 ---
 
-## UC-06 Reject a proposal with a reason
+## UC-06 Return a proposal with a reason
 
-**Goal.** An approver stops a proposal and leaves a readable reason in the record.
+There is no separate reject: an approver who does not approve returns the proposal (Trả lại on screen), which sends the case back to drafting. The product writes the decision as `REJECT`, the state as `REJECTED` and the event as `APPROVAL_REJECTED`; on screen they read "Returned".
+
+**Goal.** An approver sends a proposal back to drafting and leaves a readable reason in the record.
 
 **Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver.
 
@@ -389,37 +391,40 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Main flow.**
 
-1. The approver chooses "Reject" on screen 5.
+1. The approver chooses "Return" (Trả lại) on screen 5.
 2. The form asks for the reason and tells the user not to enter customers' personal data (decision D-35).
 3. The approver types the reason and confirms.
-4. The proposal moves to `REJECTED`. The reason is stored as typed in the approval record and in one `APPROVAL_REJECTED` event.
+4. The proposal moves to `REJECTED` (returned) and the case is back in drafting. The reason is stored as typed in the approval record and in one `APPROVAL_REJECTED` event.
 5. The History tab shows the reason with the person's name and the time.
+6. The owner or the accountant resubmits the case: the returned proposal becomes `SUPERSEDED` and a new proposal is drafted from what the run plans now, with no approval carried over; one `PROPOSAL_RESUBMITTED` event names the new proposal.
 
 **Exception flows.**
 
 - E1. The reason is missing, empty or only spaces: `422 VALIDATION_ERROR`; nothing changes.
 - E2. The approver gave the first approval of an `AWAITING_SECOND` proposal: `409 SECOND_APPROVER_MUST_DIFFER` (decision D-32).
-- E3. The proposal is already rejected: the person who rejected it rejects again and gets `409 ALREADY_DECIDED`; anyone else, or an approval, gets `409 INVALID_STATE`.
+- E3. The proposal is already returned: the person who returned it returns it again and gets `409 ALREADY_DECIDED`; anyone else, or an approval, gets `409 INVALID_STATE`.
+- E4. A resubmission of a proposal that is not returned, or for other findings, is refused (`INVALID_STATE`, `VALIDATION_ERROR`).
 
-**What the product never does.** It never masks or hashes the reason (decision D-35), never deletes or edits the rejection, and never exports a rejected proposal.
+**What the product never does.** It never masks or hashes the reason (decision D-35), never deletes or edits the return, never exports a returned proposal, and never carries an approval over to the resubmitted one.
 
 ### Stories
 
-**US-27.** As a merchant owner, I want every rejection to carry a reason, so that whoever reads the record knows why the action stopped.
+**US-27.** As a merchant owner, I want every return to carry a reason, so that whoever reads the record knows why the action went back to drafting.
 
-- AC-1. Given the ORD-00047 proposal is `PROPOSED`, when an approver of MCH-018 rejects it with no reason, an empty reason or a reason of only spaces, then the answer is `422 VALIDATION_ERROR` and the proposal stays `PROPOSED`.
-- AC-2. Given the same proposal, when an approver rejects it with the reason "Evidence incomplete: check the carrier's remittance report first", then the state becomes `REJECTED`.
+- AC-1. Given the ORD-00047 proposal is `PROPOSED`, when an approver of MCH-018 returns it with no reason, an empty reason or a reason of only spaces, then the answer is `422 VALIDATION_ERROR` and the proposal stays `PROPOSED`.
+- AC-2. Given the same proposal, when an approver returns it with the reason "Evidence incomplete: check the carrier's remittance report first", then the state becomes `REJECTED` (returned) and the case is back in drafting.
 
 **US-28.** As a merchant accountant, I want the reason kept exactly as typed and shown in the history, so that an auditor can read it later.
 
-- AC-1. Given the ORD-00047 proposal was rejected with a reason, when I read the approval record and the `APPROVAL_REJECTED` event, then both hold the same text, unchanged.
-- AC-2. Given that proposal, when I open its History tab, then it shows the reason, the name of the person who rejected and the time.
-- AC-3. Given any `PROPOSED` proposal, when I open the reject form, then it carries a sentence telling the user not to enter customers' personal data.
+- AC-1. Given the ORD-00047 proposal was returned with a reason, when I read the approval record and the `APPROVAL_REJECTED` event, then both hold the same text, unchanged.
+- AC-2. Given that proposal, when I open its History tab, then it shows the reason, the name of the person who returned it and the time.
+- AC-3. Given any `PROPOSED` proposal, when I open the return form, then it carries a sentence telling the user not to enter customers' personal data.
 
-**US-29.** As a merchant owner, I want a rejected proposal to stay closed, so that it cannot be revived by mistake.
+**US-29.** As a merchant owner, I want a returned proposal to come back only as a new proposal, so that it cannot be revived by mistake with its old approvals.
 
-- AC-1. Given the ORD-00047 proposal is `REJECTED`, when someone exports it, then the answer is `409 INVALID_STATE`.
-- AC-2. Given the same proposal, when the person who rejected it rejects it again, then the answer is `409 ALREADY_DECIDED`; when anyone else rejects or approves it, or that person approves it, then the answer is `409 INVALID_STATE`. Nothing changes in either case.
+- AC-1. Given the ORD-00047 proposal is `REJECTED` (returned), when someone exports it, then the answer is `409 INVALID_STATE`.
+- AC-2. Given the same proposal, when the person who returned it returns it again, then the answer is `409 ALREADY_DECIDED`; when anyone else returns or approves it, or that person approves it, then the answer is `409 INVALID_STATE`. Nothing changes in either case.
+- AC-3. Given the same proposal, when the accountant resubmits it, then it becomes `SUPERSEDED` and a new proposal for the same findings is created with no approval.
 
 ---
 
@@ -463,7 +468,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 **US-31.** As a merchant owner, I want no action proposed for money still due inside its window, so that nobody claims or writes off money that is on its way.
 
 - AC-1. Given ORD-02186 is waiting, when the action policy runs over MCH-018, then no proposal is created for it.
-- AC-2. Given ORD-02186, when I open it on screen 6 or screen 4, then there is no approve, reject or export button.
+- AC-2. Given ORD-02186, when I open it on screen 6 or screen 4, then there is no approve, return or export button.
 - AC-3. Given MCH-018's match rate on screen 7 (money matched 46 of 53 due orders, 86.79%; fully matched 45 of 53, 84.91%), when I open the list of due orders it is computed over, then ORD-02186 and MCH-018's other 5 waiting orders are not in it.
 
 **US-32.** As a merchant owner, I want the checker to stop any agent output that treats waiting money as lost, so that the AI cannot turn a delay into a claim.
@@ -489,7 +494,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Trigger.** A proposal is `APPROVED`.
 
-**Preconditions.** The proposal has the required number of approvals from different people and no rejection.
+**Preconditions.** The proposal has the required number of approvals from different people and has not been returned.
 
 **Main flow.**
 
@@ -617,7 +622,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 - E3. Bank staff call a merchant route (`/api/merchants/...`): `403 FORBIDDEN_MERCHANT`.
 - E4. The text version is empty: `422 VALIDATION_ERROR`; nothing changes.
 
-**What the product never does.** It never shares a merchant's figures, or lists the merchant to the bank, without consent; never lets bank staff approve or reject a merchant's actions; never shows bank staff buyer data; and offers no lending: lending on verified revenue is a roadmap item (BR-45).
+**What the product never does.** It never shares a merchant's figures, or lists the merchant to the bank, without consent; never lets bank staff approve or return a merchant's actions; never shows bank staff buyer data; and offers no lending: lending on verified revenue is a roadmap item (BR-45).
 
 ### Stories
 
@@ -756,7 +761,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 **Alternate flows.**
 
 - A1. No matching credit arrives: an approver closes the claim with a reason, and the case records the approver and the reason.
-- A2. A cancellation, return or refund (situation 2, ORD-00373 at MCH-011): the case has four legs, the customer refunded once, fees and deductions, books and invoice, and chargeback. It closes when each leg is settled or marked not applicable.
+- A2. A cancellation, return or refund (situation 2, ORD-00373 at MCH-011): the case has four legs: the customer refunded exactly once, fees and deductions recovered, books (and invoice) corrected, and the chargeback answered. It closes when each leg is done or marked not applicable.
 
 **Exception flows.**
 
@@ -779,9 +784,9 @@ Each line is the union of the references of the use case's stories (closing tabl
 - AC-2. Given the same claim with no matching credit, when an approver closes it without a reason, then the close is refused and the case stays sent; when the approver gives a reason, then the case closes with the approver's name and the reason.
 - AC-3. Given the same claim, when a user who is not an approver of MCH-018 tries to close it, then the close is refused and the case is unchanged.
 
-**US-54.** As a merchant accountant, I want a refund case closed only when its four legs are settled, so that the customer, the fees, the books and any chargeback all agree.
+**US-54.** As a merchant accountant, I want a refund case closed only when its four legs are done or not applicable, so that the customer, the fees, the books and any chargeback all agree.
 
-- AC-1. Given the refund of VND 931,000 for ORD-00373 is sent, when the customer refund, the fees and deductions, and the books and invoice are settled and the chargeback leg is neither settled nor marked not applicable, then closing is refused and the chargeback leg is named.
+- AC-1. Given the refund of VND 931,000 for ORD-00373 is sent, when the customer is refunded once, the fees and deductions are recovered and the books (and invoice) are corrected, and the chargeback leg is neither answered nor marked not applicable, then closing is refused and the chargeback leg is named.
 - AC-2. Given the same case, when the chargeback leg is marked not applicable, then the case closes.
 - AC-3. Given the customer leg already records a refund, when a second refund of the same case is recorded, then it is refused.
 
@@ -820,7 +825,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-25 | BR-17, BR-25 | 4 Case file; 5 Proposals and approvals | RTM-17, RTM-36 | In part: the rule engine decides the book correction with its journal lines (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_4_a_book_correction_and_no_claim_to_the_provider`, needs the data package) and the API serves them with the proposal (`backend/tests/api/test_ac_proposals_situations.py`: `test_ac112_and_ac117_books_wrong_money_right_second_approver_first_then_the_owner`, whose package half needs the data package); AC-2: the Proposal tab shows the journal lines on the same tab as the rules' draft (`frontend/src/acceptance/uiCase.test.tsx`: "UI AC-20 the journal lines table has account, debit, credit and order, and no total of its own"; on ORD-02095, `frontend/e2e-walk/situations.spec.ts`: "D4 books wrong, money right: ORD-02095, a book correction by two people", needs the data package). AC-1: no test reads the words of the draft for ORD-02095 (VND 25,170, VND 18,458 and VND 6,712) |
 | US-26 | BR-25 | 5 Proposals and approvals | RTM-28 | Planned (FS-07) |
 | US-27 | BR-24, BR-26 | 5 Proposals and approvals | RTM-27 | Built: AC-1 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac61_a_rejection_with_no_reason_is_422_and_changes_nothing`); AC-2 (`test_ac60_a_rejection_with_a_reason_from_proposed`) |
-| US-28 | BR-26 | 5 Proposals and approvals; 4 Case file, History | RTM-29 | In part: AC-1 built (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac108_a_rejection_reason_is_stored_and_answered_exactly_as_typed`); the reason shows in the decision rail (`frontend/src/acceptance/uiCase.test.tsx`: "UI AC-21 a rejected proposal shows the note of the rejection"), but the History tab lists each event with its time, actor, role and name, not the reason (AC-2), and the reject form asks for the reason with no sentence about customers' personal data (AC-3) |
+| US-28 | BR-26 | 5 Proposals and approvals; 4 Case file, History | RTM-29 | In part: AC-1 built (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac108_a_rejection_reason_is_stored_and_answered_exactly_as_typed`); the reason shows in the decision rail (`frontend/src/acceptance/uiCase.test.tsx`: "UI AC-21 a rejected proposal shows the note of the rejection"), but the History tab lists each event with its time, actor, role and name, not the reason (AC-2), and the return form asks for the reason with no sentence about customers' personal data (AC-3) |
 | US-29 | BR-24 | 5 Proposals and approvals | RTM-27 | Built: AC-1 (`backend/tests/api/test_ac_proposals_export.py`: `test_ac79_a_proposal_that_is_not_approved_cannot_be_exported`); AC-2 (`backend/tests/api/test_ac_proposals_approvals.py`: `test_ac62_the_same_person_repeating_the_same_decision_is_already_decided`, `test_ac62_anyone_else_and_the_opposite_decision_are_invalid_state`) |
 | US-30 | BR-11, BR-33 | 6 Not yet due | RTM-35, RTM-44 | Built: AC-1 and AC-3 built and tested; AC-2: screen 6 lists each waiting order with what is still due, the expected date, the last day of grace and the date to look again, under the sentence that nothing is to be chased (`frontend/src/acceptance/uiWork.test.tsx`: "UI AC-27 each row: the code as a link, channel, provider, still due, expected, deadline and the day to look again", "UI AC-27 the sentence above the table says the money is inside its window and nothing is to be chased"; on ORD-02186, `frontend/e2e-walk/situations.spec.ts`: "D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere", needs the data package) |
 | US-31 | BR-03, BR-14, BR-33 | 6 Not yet due; 7 Measures | RTM-03, RTM-14, RTM-35, RTM-44 | In part: AC-1 built in the rule engine (`backend/tests/core/test_ac_policy_data.py`: `test_ac10_situation_3_no_action_wait_and_look_again_on_4_december`, needs the data package); AC-2 built (`frontend/src/acceptance/uiCase.test.tsx`: "UI AC-25 no button of any kind shows for the order, on any tab"; `frontend/src/acceptance/uiWork.test.tsx`: "UI AC-27 no row has a button"; on ORD-02186, `frontend/e2e-walk/situations.spec.ts`: "D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere", needs the data package); AC-3 in part: the rate leaves the waiting orders out (`backend/tests/core/test_ac_measures.py`) and screen 7 shows it over the due orders (`frontend/src/acceptance/uiChannels.test.tsx`: "UI AC-29 a channel row shows orders, due, money matched and fully matched as n/m with the percentage, fees, rates, days, owed and held"), but the list of those due orders cannot be opened |
