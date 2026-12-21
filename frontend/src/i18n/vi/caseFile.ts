@@ -200,7 +200,7 @@ export const caseFile = {
       booking_date: 'Ngày hạch toán',
       business_date: 'Ngày kinh doanh',
       cancelled_at: 'Hủy lúc',
-      candidate_order_count: 'Số đơn cạnh tranh (0 khi đã khớp một đơn)',
+      candidate_order_count: 'Đơn khác cũng khớp',
       carrier: 'Hãng vận chuyển',
       carrier_fee_vnd: 'Phí của hãng vận chuyển',
       channel_code: 'Kênh bán',

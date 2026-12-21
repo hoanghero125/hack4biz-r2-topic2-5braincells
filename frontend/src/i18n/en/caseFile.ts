@@ -179,7 +179,7 @@ export const caseFile: typeof vi = {
       booking_date: 'Booking date',
       business_date: 'Business date',
       cancelled_at: 'Cancelled at',
-      candidate_order_count: 'Competing orders (0 once one order is tied)',
+      candidate_order_count: 'Other matching orders',
       carrier: 'Carrier',
       carrier_fee_vnd: 'Carrier fee',
       channel_code: 'Sales channel',
