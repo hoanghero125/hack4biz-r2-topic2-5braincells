@@ -96,11 +96,8 @@ export function FigureTable({ figures, label }: { figures: Figure[]; label: stri
                 <tr key={`${figure.code ?? figure.label}-${figure.termId ?? index}`} role="row" className="@max-[36rem]:block @max-[36rem]:border-b @max-[36rem]:border-rule @max-[36rem]:py-2 @max-[36rem]:last:border-b-0">
                   <Td role="cell" className="min-w-[9rem] py-2 @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:first:pl-0">
                     <span>{figure.caption?.[lang] ?? figure.label}</span>
-                    {/* The API gives the product name in English only. */}
-                    {figure.productText && (
-                      <span lang="en" className="block text-[0.8125rem] text-muted">
-                        {figure.productText}
-                      </span>
+                    {(figure.productLabel || figure.productText) && (
+                      <span className="block text-[0.8125rem] text-muted">{figure.productLabel?.[lang] ?? figure.productText}</span>
                     )}
                   </Td>
                   <Td role="cell" className="py-2 text-right @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:text-left">
