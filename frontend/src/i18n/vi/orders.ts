@@ -72,19 +72,19 @@ export const orders = {
   },
   labels: {
     ASSUMED_CARD_RAIL: {
-      label: 'giả định',
+      label: 'Giả định',
       explanation: 'Số tiền và ngày thu dự kiến đều dựa trên giả định thanh toán qua kênh thẻ, chưa có xác nhận từ dữ liệu.',
     },
     PROJECTION: {
-      label: 'tạm tính',
+      label: 'Tạm tính',
       explanation: 'Khoản tiền đang được giữ lại nên số tiền và ngày này là ước tính theo quy tắc của hợp đồng, chưa phải số đã chốt.',
     },
     REPORTING_CONVENTION: {
-      label: 'quy ước báo cáo',
+      label: 'Quy ước báo cáo',
       explanation: 'Tiền mặt của cả ngày thiếu so với tổng các đơn tiền mặt. Theo quy ước báo cáo của gói dữ liệu, cả khoản thiếu của ngày được ghi vào một đơn, nên đây không phải khoản do riêng đơn này gây ra.',
     },
     CONFLICTING_EVIDENCE: {
-      label: 'chứng từ mâu thuẫn',
+      label: 'Chứng từ mâu thuẫn',
       explanation: 'Hai chứng từ gắn khoản thanh toán này với hai đơn hàng khác nhau, nên số tiền chỉ là tạm tính cho đến khi xác nhận được khoản tiền thuộc đơn nào.',
     },
     NOT_YET_ASSESSED: {

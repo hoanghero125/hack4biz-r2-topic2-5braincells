@@ -72,19 +72,19 @@ export const orders: typeof vi = {
   },
   labels: {
     ASSUMED_CARD_RAIL: {
-      label: 'assumed',
+      label: 'Assumed',
       explanation: 'The amount and the expected payout date both rest on an assumed card rail; the data does not confirm it.',
     },
     PROJECTION: {
-      label: 'provisional',
+      label: 'Provisional',
       explanation: 'The money is being held, so this amount and date are an estimate under the contract rules, not a settled figure.',
     },
     REPORTING_CONVENTION: {
-      label: 'reporting convention',
+      label: 'Reporting convention',
       explanation: 'The day\'s cash fell short of the cash orders\' total. By the data package\'s reporting convention the whole day\'s shortfall is booked on one order, so this order alone did not cause it.',
     },
     CONFLICTING_EVIDENCE: {
-      label: 'conflicting records',
+      label: 'Conflicting records',
       explanation: 'Two records link this payment to different orders, so the amount is provisional until it is confirmed which order it belongs to.',
     },
     NOT_YET_ASSESSED: {
