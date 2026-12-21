@@ -9,6 +9,7 @@ import {
   approveFromProposals,
   dateSteps,
   decide,
+  expectLoaded,
   expectNoTemplateMarks,
   goTo,
   goToNextListPage,
@@ -26,6 +27,16 @@ import {
 } from './test/walkSteps'
 
 const WAITING = 'Bạn đã duyệt. Cần người phê duyệt thứ hai.'
+
+/** Set when the store holds no answer of the model, only the rules' own reading (`mra agent rules-only`): the same walk
+ *  with no key, and every case must then say that the rules alone wrote it (US-47). */
+const NO_MODEL = process.env.MRA_WALK_NO_MODEL === '1'
+
+/** With no model the AI tab says so in its label, and names no model. */
+async function expectRulesOnly(page: Page) {
+  await expectAll(page, ['Chỉ bộ quy tắc', 'Kiểm tra nội dung của bộ quy tắc'])
+  expect(norm(await page.getByRole('tabpanel').innerText()), 'no model is named').not.toContain('claude')
+}
 
 test.beforeEach(async ({ request }) => {
   const reason = process.env.MRA_WALK_SKIP_REASON ?? 'the walk was started without its configuration'
@@ -69,22 +80,25 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
   // the stored investigation, written by the model
   await tab(page, 'Phân tích AI')
-  await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5'])
-  // the evidence is a table of record, field and value: the three cells of one row
-  const evidenceRow = page
-    .getByRole('tabpanel')
-    .getByRole('row')
-    .filter({ has: page.getByRole('cell', { name: 'SHP-000003', exact: true }) })
-    .filter({ has: page.getByRole('cell', { name: 'Số tiền thu hộ', exact: true }) })
-    .filter({ has: page.getByRole('cell', { name: /^436\.000\s₫$/ }) })
-  await expect(evidenceRow.first(), 'SHP-000003, Số tiền thu hộ and 436.000 ₫ are the cells of one row').toBeVisible()
+  if (NO_MODEL) await expectRulesOnly(page)
+  else {
+    await expectAll(page, ['Cùng kết luận với bộ quy tắc', 'claude-haiku-5-5'])
+    // the evidence is a table of record, field and value: the three cells of one row
+    const evidenceRow = page
+      .getByRole('tabpanel')
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: 'SHP-000003', exact: true }) })
+      .filter({ has: page.getByRole('cell', { name: 'Số tiền thu hộ', exact: true }) })
+      .filter({ has: page.getByRole('cell', { name: /^436\.000\s₫$/ }) })
+    await expect(evidenceRow.first(), 'SHP-000003, Số tiền thu hộ and 436.000 ₫ are the cells of one row').toBeVisible()
+  }
   await expectNoTemplateMarks(page)
   // one card per hypothesis; the rejected ones are one button away
   const toggle = page.getByRole('tabpanel').getByRole('button', { name: /bác bỏ/ })
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-  expect(await page.getByRole('tabpanel').getByRole('article').count(), 'one card per hypothesis').toBeGreaterThanOrEqual(3)
+  expect(await page.getByRole('tabpanel').getByRole('article').count(), 'one card per hypothesis').toBeGreaterThanOrEqual(NO_MODEL ? 2 : 3)
 
   // decide and hand over
   await tab(page, 'Đề xuất')
@@ -234,7 +248,8 @@ test('Edge: ORD-01482 and ORD-01483, a pair that needs a person before anything 
 
   // two hypotheses, neither settled, and what holds under both
   await tab(page, 'Phân tích AI')
-  await expectAll(page, ['chưa gửi gì cho khách'])
+  if (NO_MODEL) await expectRulesOnly(page)
+  else await expectAll(page, ['chưa gửi gì cho khách'])
   await expectNoTemplateMarks(page)
 
   // no Duyệt before a determination
@@ -276,3 +291,37 @@ test('Edge: ORD-01482 and ORD-01483, a pair that needs a person before anything 
   await expect(page.getByText('Không có gì được gửi đi', { exact: false })).toBeVisible()
   await expectNoTemplateMarks(page)
 })
+
+for (const { merchant, name, channels, overview, advice } of [
+  {
+    merchant: 'MCH-018',
+    name: 'Organic Góc Bếp',
+    channels: 2,
+    overview: ['45 đơn', '6 đơn', '8 đơn', money(1_853_890)],
+    advice: ['POS Giữ nguyên', 'Website Đổi nhà cung cấp', 'Đổi Giao Hàng Nhanh, Giao Hàng Tiết Kiệm, J&T Express sang VietQR', money(1_161_970), 'Tách tài khoản kinh doanh'],
+  },
+  {
+    merchant: 'MCH-011',
+    name: 'Denim Dust Studio',
+    channels: 3,
+    overview: ['46 đơn', '5 đơn', '8 đơn', money(1_838_585), money(1_720_047)],
+    advice: ['Shopee Giữ nguyên', 'TikTok Shop Giữ nguyên', 'Website Đổi nhà cung cấp', 'Đổi Giao Hàng Nhanh, J&T Express sang VietQR', money(1_723_585)],
+  },
+])
+  test(`Merchant view: ${merchant}, the overview and the channel recommendation with the VPBank service`, async ({ page }) => {
+    await signInAs(page, `Owner ${merchant}`)
+    await expectLoaded(page)
+    await expectAll(page, [name, ...overview])
+
+    await goTo(page, 'Phân tích kênh')
+    await tab(page, 'Khuyến nghị')
+    await expectLoaded(page)
+    await expectAll(page, ['Chỉ bộ quy tắc', ...advice])
+    // the VPBank services compared with a channel open under it, with the published fee and what they are not
+    const compare = page.getByRole('main').locator('summary', { hasText: 'So sánh tham khảo với VPBank' })
+    expect(await compare.count(), 'one comparison per channel').toBe(channels)
+    await compare.last().click()
+    await expect(compare.last().locator('..').getByText('MerchantQR').first()).toBeVisible()
+    await expectAll(page, ['MerchantQR', '0,3%', 'đây không phải lời chào bán hay cam kết của VPBank'])
+    await expectNoTemplateMarks(page)
+  })

@@ -43,7 +43,7 @@ FORBIDDEN = {
     "record_consent",
     "DeterminationAnswer",
 }
-ALLOWED_STORE_CALLS = {"record_case", "reusable_investigations"}
+ALLOWED_STORE_CALLS = {"record_case", "reusable_investigations", "latest_case"}
 
 
 def snapshot(path: Path) -> dict[str, list[tuple[object, ...]]]:
@@ -120,7 +120,7 @@ def test_ac121_no_file_of_the_batch_names_a_function_that_decides_or_proposes_or
         assert names_in(path) & FORBIDDEN == set(), path.name
 
 
-def test_ac121_the_only_store_methods_the_batch_calls_are_the_two_of_the_investigations() -> None:
+def test_ac121_the_only_store_methods_the_batch_calls_are_those_of_the_investigations() -> None:
     used: set[str] = set()
     for path in sorted((SRC / "batch").glob("*.py")):
         used |= store_calls_in(path)

@@ -265,15 +265,16 @@ _CAUSES: Mapping[str, tuple[Pair, Pair]] = {
     ),
 }
 
-# What each component does, as one sentence of the summary and of the draft.
+# What each component does, as one sentence of the summary and of the draft. `{addressee}` is the
+# party the core's plan writes to.
 _ACTIONS: Mapping[str, Pair] = {
     "WAIT": (
         "Chờ khoản tiền còn trong thời hạn thanh toán; không gửi gì đi.",
         "Wait for the money still inside its settlement window; nothing is sent.",
     ),
     "CLAIM": (
-        "Gửi yêu cầu bồi hoàn tới bên nhận.",
-        "Raise a claim with the recipient.",
+        "Gửi yêu cầu bồi hoàn tới {addressee}.",
+        "Raise a claim with {addressee}.",
     ),
     "PROVIDE_DOCUMENTS": (
         "Gửi chứng từ bổ sung cho bên đang giữ tiền.",
@@ -520,8 +521,11 @@ def stand_in(scope: MerchantScope, order_id: OrderId, facts: StandInFacts) -> In
         if facts.amounts.get("exposure_vnd") == 0:
             figures.remove("exposure_vnd")
     explanation = _join(records_say, *_figures(facts, *figures), *_records(references))
-    steps = [_ACTIONS[component] for component in facts.components]
     addressee = _ADDRESSEES[facts.recipient]
+    steps = [
+        (vi.replace("{addressee}", addressee[0]), en.replace("{addressee}", addressee[1]))
+        for vi, en in (_ACTIONS[component] for component in facts.components)
+    ]
     summary = _join(*steps, *_figures(facts, "action_amount_vnd"))
     draft = _join(
         (f"Gửi tới: {addressee[0]}.", f"To: {addressee[1]}."),
