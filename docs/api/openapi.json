@@ -2177,6 +2177,74 @@
         }
       }
     },
+    "/api/merchants/{merchantId}/period-revenue": {
+      "get": {
+        "tags": [
+          "measures"
+        ],
+        "summary": "Get Period Revenue",
+        "description": "The revenue of the data period, per channel and for all channels, bridged from the money\nreceived, with the bank credits that are not sales. For review; it is not a tax return.",
+        "operationId": "get_period_revenue_api_merchants__merchantId__period_revenue_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodRevenue"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/merchants/{merchantId}/consents": {
       "get": {
         "tags": [
@@ -3024,6 +3092,56 @@
         "title": "Availability",
         "description": "What each part of the product answers from, and whether a write is stored."
       },
+      "BankCreditBridge": {
+        "properties": {
+          "totalCreditsVnd": {
+            "type": "integer",
+            "title": "Totalcreditsvnd"
+          },
+          "salesCreditsVnd": {
+            "type": "integer",
+            "title": "Salescreditsvnd"
+          },
+          "salesCreditLines": {
+            "type": "integer",
+            "title": "Salescreditlines"
+          },
+          "nonSalesCreditsVnd": {
+            "type": "integer",
+            "title": "Nonsalescreditsvnd"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NonSalesCredit"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "reconciling": {
+            "items": {
+              "$ref": "#/components/schemas/CreditReconcilingAmount"
+            },
+            "type": "array",
+            "title": "Reconciling"
+          },
+          "salesReceivedVnd": {
+            "type": "integer",
+            "title": "Salesreceivedvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totalCreditsVnd",
+          "salesCreditsVnd",
+          "salesCreditLines",
+          "nonSalesCreditsVnd",
+          "items",
+          "reconciling",
+          "salesReceivedVnd"
+        ],
+        "title": "BankCreditBridge",
+        "description": "Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +\n`nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`. Then\n`salesCreditsVnd` plus the `reconciling` lines, in reading order, is `salesReceivedVnd`, the\nsales money received order by order (the first line of the revenue bridge)."
+      },
       "BankMerchantSummary": {
         "properties": {
           "merchant": {
@@ -3085,6 +3203,31 @@
           "SHARED_REFERENCE"
         ],
         "title": "BlankReason"
+      },
+      "BridgeAmount": {
+        "properties": {
+          "line": {
+            "$ref": "#/components/schemas/RevenueBridgeLine"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "amountVnd",
+          "labels"
+        ],
+        "title": "BridgeAmount"
       },
       "BusinessType": {
         "type": "string",
@@ -3549,6 +3692,36 @@
           "DYNAMIC_QR_PER_ORDER"
         ],
         "title": "CoveredType"
+      },
+      "CreditReconcilingAmount": {
+        "properties": {
+          "line": {
+            "$ref": "#/components/schemas/CreditReconcilingLine"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "amountVnd"
+        ],
+        "title": "CreditReconcilingAmount",
+        "description": "One line from the statement's sales credits to the sales money received, signed."
+      },
+      "CreditReconcilingLine": {
+        "type": "string",
+        "enum": [
+          "CASH_AT_COUNTER",
+          "REFUND_BATCHES",
+          "CHARGEBACKS",
+          "COSTS_NETTED_IN_PAYOUTS",
+          "PAYOUT_DIFFERENCES",
+          "NOT_RECONCILED_BY_LINE"
+        ],
+        "title": "CreditReconcilingLine"
       },
       "CreditSummary": {
         "properties": {
@@ -5029,7 +5202,8 @@
           "leg",
           "status"
         ],
-        "title": "LegRequest"
+        "title": "LegRequest",
+        "description": "A step of a reversal marked; \"not applicable\" needs a note that says why."
       },
       "LegStatus": {
         "type": "string",
@@ -5523,6 +5697,58 @@
         ],
         "title": "NoRecheckReason",
         "description": "Why a wait has no date to look again."
+      },
+      "NonSalesCredit": {
+        "properties": {
+          "statementLineId": {
+            "type": "string",
+            "title": "Statementlineid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NonSalesCreditKind"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          },
+          "bookingDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Bookingdate"
+          },
+          "needsVerification": {
+            "type": "boolean",
+            "title": "Needsverification"
+          },
+          "candidateOrderIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Candidateorderids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "statementLineId",
+          "kind",
+          "amountVnd",
+          "bookingDate",
+          "needsVerification",
+          "candidateOrderIds"
+        ],
+        "title": "NonSalesCredit",
+        "description": "A bank credit that is not sales money, kept and classified. `needsVerification` flags a\ncredit of unknown origin for a person to check; it is never a finding of a breach."
+      },
+      "NonSalesCreditKind": {
+        "type": "string",
+        "enum": [
+          "OWNER_TOPUP",
+          "BANK_INTEREST",
+          "UNKNOWN_ORIGIN",
+          "UNATTRIBUTED_PAYOUT"
+        ],
+        "title": "NonSalesCreditKind"
       },
       "NotRankedReason": {
         "type": "string",
@@ -6148,6 +6374,55 @@
         ],
         "title": "PartnerReply",
         "description": "The partner's reply as a person recorded it: the system receives nothing by itself."
+      },
+      "PeriodRevenue": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "periodFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodfrom"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodto"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/RevenueBridge"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "total": {
+            "$ref": "#/components/schemas/RevenueBridge"
+          },
+          "bankCredits": {
+            "$ref": "#/components/schemas/BankCreditBridge"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "periodFrom",
+          "periodTo",
+          "channels",
+          "total",
+          "bankCredits"
+        ],
+        "title": "PeriodRevenue",
+        "description": "The merchant's revenue of the data period, bridged from the money received, for review.\nIt is not a tax return."
       },
       "Pile": {
         "properties": {
@@ -6838,6 +7113,64 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ResubmitRequest"
+      },
+      "RevenueBridge": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "standingOrders": {
+            "type": "integer",
+            "title": "Standingorders"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BridgeAmount"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "grossRevenueVnd": {
+            "type": "integer",
+            "title": "Grossrevenuevnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "orders",
+          "standingOrders",
+          "lines",
+          "grossRevenueVnd"
+        ],
+        "title": "RevenueBridge",
+        "description": "One channel's bridge, or all channels' (key `ALL`). `lines` holds every line in reading\norder, zero amounts included; they add up to `grossRevenueVnd`, the seller basis of the\n`standingOrders` (orders neither cancelled nor returned)."
+      },
+      "RevenueBridgeLine": {
+        "type": "string",
+        "enum": [
+          "SALES_RECEIVED",
+          "PAYMENT_FEE",
+          "COMMISSION",
+          "CONTRACT_DEDUCTION",
+          "SELLER_SHIPPING",
+          "LATE_DELIVERY_PENALTY",
+          "PLATFORM_SUBSIDY",
+          "BUYER_SHIPPING",
+          "RETURNS_AND_CANCELLATIONS",
+          "ON_THE_WAY",
+          "OPEN_OWED",
+          "OPEN_HELD",
+          "CASH_DAY_CONVENTION",
+          "NOT_ASSESSED"
+        ],
+        "title": "RevenueBridgeLine",
+        "description": "A line of the period revenue bridge, in reading order. Its amount is what it adds: money\nreceived, the fees, commission, contract deduction, seller shipping and penalty taken out of\nit (positive), the platform subsidy and the buyer's shipping inside it (negative), the orders\nwhose sale no longer stands, money on the way inside its window, the open amounts owed\n(positive) and held for a customer (negative), the cash-day reporting convention, and the\nstanding orders not yet assessed."
       },
       "ReversalLeg": {
         "type": "string",

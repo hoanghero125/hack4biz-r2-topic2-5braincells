@@ -220,6 +220,7 @@ function measureRow(key: string, orders: OrderDetail[], lowVolume = false): Meas
   const owing = orders.filter((o) => o.isException === true)
   const due = orders.length - inTransit.length
   const matched = orders.filter((o) => o.isException === false && o.insideWindow !== true).length
+  const owed = breakdown(owing, exposure)
   const deductions = { paymentFeeVnd: 0, commissionVnd: 0, withholdingVnd: 0, shippingMerchantVnd: 0, penaltiesVnd: 0, totalVnd: 0, assumedCardRailVnd: 0 }
   return {
     key,
@@ -246,11 +247,21 @@ function measureRow(key: string, orders: OrderDetail[], lowVolume = false): Meas
     contractFeeLabels: [],
     totalDeductionRate: rate(0, 0),
     settlement: { medianDays: null, paidCount: 0, maxDays: null, onTimeRateBps: null, onTime: rate(0, 0), unpaidPastGrace: 0 },
-    unresolved: [],
-    openOwed: breakdown(owing, exposure),
+    // As the engine counts them: an exception of each kind; money still inside its window is not one.
+    unresolved: (['LOSS', 'EXCESS', 'BOOKKEEPING', 'DELAY'] as const).map((kind) => ({
+      differenceType: kind,
+      count: owing.filter((o) => o.differenceType === kind).length,
+    })),
+    openOwed: owed,
     openHeld: NO_PARTS,
-    ageing: [],
-    oldestOwedDays: null,
+    // Every open amount of the sample is between 31 and 60 days old.
+    ageing: [
+      { fromDays: 0, toDays: 30, owedVnd: 0, heldVnd: 0 },
+      { fromDays: 31, toDays: 60, owedVnd: owed.totalVnd, heldVnd: 0 },
+      { fromDays: 61, toDays: 90, owedVnd: 0, heldVnd: 0 },
+      { fromDays: 91, toDays: null, owedVnd: 0, heldVnd: 0 },
+    ],
+    oldestOwedDays: owed.totalVnd === 0 ? null : 45,
     oldestHeldDays: null,
     lowVolume,
   }

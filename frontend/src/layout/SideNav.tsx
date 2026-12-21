@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
-import { ChannelsIcon, CloseIcon, OrdersIcon, OverviewIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
+import { ChannelsIcon, CloseIcon, OrdersIcon, OverviewIcon, PeriodIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
 import { useDataCache } from '../dataCache'
 import { trapTab } from '../focus'
 import { useT } from '../i18n'
@@ -32,6 +32,7 @@ const GROUPS: { key: GroupKey; entries: Entry[] }[] = [
       { key: 'overview', path: 'overview', icon: <OverviewIcon /> },
       { key: 'orders', path: 'orders', icon: <OrdersIcon /> },
       { key: 'watching', path: 'watching', icon: <WatchingIcon /> },
+      { key: 'period', path: 'period-revenue', icon: <PeriodIcon /> },
     ],
   },
   {
