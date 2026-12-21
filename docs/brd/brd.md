@@ -6,7 +6,7 @@
 |---|---|
 | Version | 1.6 |
 | Date | 21 December 2026 |
-| Status | Final for submission; version 1.5 approved by the product owner (project manager) on 21 December 2026; version 1.6 applies the team's review of the same day |
+| Status | Final for submission; version 1.5 approved by the product owner on 21 December 2026; version 1.6 applies the team's review of the same day |
 | Version history | 1.6: no user interviews planned, so the planned user check is removed; market context written as paragraphs; Nhanh.vn and eight verified sources added; deliverable 3 is the business analyst's two BPMN diagrams. 1.5: the single BRD for submission; the problem restated as five merchant pains and a bank pain. Earlier versions are in the repository's history |
 | Figures | From the rule engine on the data package (`docs/generated/figures.md`, `agent-eval.md`), frozen 18 December 2026 |
 | Case sponsor | VPBank |
