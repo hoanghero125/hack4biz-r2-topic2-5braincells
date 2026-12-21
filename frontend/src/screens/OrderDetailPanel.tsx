@@ -222,12 +222,14 @@ export function OrderDetailPanel({
         {o.baseDay && (
           <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[0.8125rem]">
             {o.baseDayMovedByCutoff === true && (
-              <li className="rounded-control bg-wait-bg px-2 py-1 text-wait-text">
-                {interpolate(d.movedForCutoff, { hour: o.cutoffHour ?? dash })}
+              <li className="flex min-h-7 items-center rounded-control bg-wait-bg px-2 py-1.5 text-wait-text">
+                <span className="cap-centre">{interpolate(d.movedForCutoff, { hour: o.cutoffHour ?? dash })}</span>
               </li>
             )}
             {o.baseDayMovedByNonBusinessDay === true && (
-              <li className="rounded-control bg-wait-bg px-2 py-1 text-wait-text">{d.movedForNonBusinessDay}</li>
+              <li className="flex min-h-7 items-center rounded-control bg-wait-bg px-2 py-1.5 text-wait-text">
+                <span className="cap-centre">{d.movedForNonBusinessDay}</span>
+              </li>
             )}
             {o.baseDayMovedByCutoff === false && o.baseDayMovedByNonBusinessDay === false && (
               <li className="text-muted">{d.notMoved}</li>

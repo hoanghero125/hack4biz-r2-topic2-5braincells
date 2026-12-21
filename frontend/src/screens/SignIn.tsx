@@ -260,9 +260,9 @@ function UserButton({
         aria-describedby={signingIn ? statusId : undefined}
         aria-busy={signingIn}
         onClick={() => onChoose(user.userId)}
-        className="group inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border border-rule-strong bg-sheet py-1 pr-2.5 pl-3.5 text-left transition-colors duration-150 hover:border-brand hover:bg-tint focus-visible:border-brand focus-visible:bg-tint disabled:opacity-60 aria-busy:border-brand aria-busy:bg-tint"
+        className="group inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border border-rule-strong bg-sheet py-2 pr-2.5 pl-3.5 text-left transition-colors duration-150 hover:border-brand hover:bg-tint focus-visible:border-brand focus-visible:bg-tint disabled:opacity-60 aria-busy:border-brand aria-busy:bg-tint"
       >
-        <span className="min-w-0 break-words">
+        <span className="cap-centre min-w-0 break-words">
           <span className="block text-sm font-semibold">{role}</span>
           {named && <span className="block text-xs font-normal text-muted">{user.displayName}</span>}
         </span>

@@ -76,8 +76,7 @@ function Stepper({ p }: { p: Proposal }) {
                 done ? 'border-accent bg-accent text-on-brand' : current ? 'border-accent bg-sheet text-accent' : 'border-rule-strong bg-sheet text-muted'
               }`}
             >
-              {/* Inter's figures sit above the centre of their line box; the nudge centres the ink in the ring. */}
-              {done ? <CheckCircleIcon className="size-3.5" /> : <span className="tnum inline-block translate-y-[0.11em] leading-none">{i + 1}</span>}
+              {done ? <CheckCircleIcon className="size-3.5" /> : <span className="cap-centre tnum">{i + 1}</span>}
             </span>
             <span className={`text-xs leading-4 ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
             {/* The line is kept when empty, so a step that gains its date does not push the row down. */}

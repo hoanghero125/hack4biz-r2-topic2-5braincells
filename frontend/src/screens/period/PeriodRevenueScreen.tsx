@@ -92,9 +92,12 @@ export function PeriodRevenueScreen() {
   return (
     <div className="flex flex-col gap-4">
       <SectionCard title={p.bridge.title} meta={period}>
-        <p className="m-0 mb-3 flex items-start gap-1.5 text-[0.8125rem] leading-5 text-muted">
-          <InfoIcon className="mt-0.5 size-3.5 flex-none" />
-          {p.reviewNote}
+        {/* The mark is centred on the capitals of the first line: the words are trimmed to their letters, the paragraph
+            gets the trimmed leading back as padding, and the mark rises to half the capital height. Without text-box it
+            is centred on the first line box. */}
+        <p className="m-0 mb-3 flex items-start gap-1.5 text-[0.8125rem] leading-5 text-muted supports-[text-box:trim-both_cap_alphabetic]:py-[calc((1lh-1cap)/2)]">
+          <InfoIcon className="mt-[0.1875rem] size-3.5 flex-none supports-[text-box:trim-both_cap_alphabetic]:mt-[calc(0.5cap-0.4375rem)]" />
+          <span className="cap-centre">{p.reviewNote}</span>
         </p>
         {bridge}
       </SectionCard>

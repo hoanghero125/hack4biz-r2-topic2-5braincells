@@ -191,6 +191,34 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * A one-line label centred in a shape of fixed height (a pill, a count, a ring, a button): its box is trimmed to the
+ * capital height and the baseline, so centring the box centres the letters themselves. Without it the browser centres
+ * the font's whole line box and rounds the baseline to a whole pixel, which left labels up to 1 px high in some text
+ * sizes. Not for text that is cut with an ellipsis: the accents above the trimmed box would be clipped. A browser
+ * without `text-box` (Firefox) keeps the line box, as before.
+ */
+.cap-centre {
+  text-box: trim-both cap alphabetic;
+}
+
+/*
+ * The same for a 1.5rem pill with a 1 px border whose words sit directly in it (a status badge): the pill is a block of
+ * one trimmed line, padded to its height, and its dot is raised to the middle of the capitals. Where `text-box` is
+ * missing, the pill stays the flex box its other classes make.
+ */
+@supports (text-box: trim-both cap alphabetic) {
+  .pill-words {
+    display: inline-block;
+    text-box: trim-both cap alphabetic;
+    padding-block: calc((1.5rem - 2px - 1cap) / 2);
+  }
+  .pill-words > .pill-dot {
+    display: inline-block;
+    vertical-align: calc(0.5cap - 0.1875rem);
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;

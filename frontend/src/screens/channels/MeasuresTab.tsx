@@ -50,9 +50,9 @@ function GroupToggle({ value, onChange }: { value: Group; onChange: (group: Grou
           type="button"
           aria-pressed={value === group}
           onClick={() => onChange(group)}
-          className={`px-3 text-[0.8125rem] first:rounded-l-[7px] last:rounded-r-[7px] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-on-brand' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
+          className={`inline-flex items-center px-3 text-[0.8125rem] first:rounded-l-[7px] last:rounded-r-[7px] transition-colors duration-150 ${value === group ? 'bg-brand font-semibold text-on-brand' : 'bg-sheet font-medium text-muted hover:bg-tint'}`}
         >
-          {t.channels.measures.group[group]}
+          <span className="cap-centre">{t.channels.measures.group[group]}</span>
         </button>
       ))}
     </div>

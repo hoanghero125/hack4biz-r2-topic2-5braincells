@@ -125,7 +125,7 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
               step.cutoff ? 'border border-accent bg-accent-soft text-brand' : 'text-muted'
             }`}
           >
-            {i + 1}
+            <span className="cap-centre tnum">{i + 1}</span>
           </span>
           <span className="tnum font-semibold">{step.date}</span>
           <span className="min-w-0">
