@@ -40,16 +40,18 @@ export function moneyText(vnd: number): string {
  * Placement rule for label notes (provisional, assumed rail, conflicting evidence, reporting convention), the same in
  * every table, card and panel: the amount first, its notes on a line of their own right under it, like a footnote. The
  * block is right-aligned, so the last digit sits on the right edge whether the figure has a note or not and the tabular
- * figures of a column line up digit under digit; a note never pushes an amount sideways or squeezes it.
+ * figures of a column line up digit under digit; a note never pushes an amount sideways or squeezes it. Where the text
+ * around the amount is left-aligned (a summary card, a line of text), `start` keeps the amount on the left edge, on the
+ * line of the words before it, and the note under it.
  */
-export function Money({ vnd, labels = [] }: { vnd: number; labels?: Label[] }) {
+export function Money({ vnd, labels = [], start = false }: { vnd: number; labels?: Label[]; start?: boolean }) {
   const tags = [...new Set(labels)]
   if (tags.length === 0) return <span className="tnum whitespace-nowrap">{moneyText(vnd)}</span>
   return (
-    <span className="inline-flex flex-col items-end gap-0.5 align-middle">
+    <span className={`inline-flex flex-col gap-0.5 ${start ? 'items-start align-baseline' : 'items-end align-middle'}`}>
       <span className="tnum whitespace-nowrap">{moneyText(vnd)}</span>
       {/* A space of its own keeps the amount from running into the first note when the text is read as one string. */}{' '}
-      <span className="inline-flex flex-wrap justify-end gap-x-2 gap-y-0.5">
+      <span className={`inline-flex flex-wrap gap-x-2 gap-y-0.5 ${start ? '' : 'justify-end'}`}>
         {tags.map((label) => (
           <LabelChip key={label} label={label} />
         ))}
