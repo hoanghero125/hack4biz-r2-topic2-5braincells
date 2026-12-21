@@ -278,3 +278,12 @@ export function UndoIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+/** Save to a file: an arrow down into a tray, on the 16 px grid. */
+export function DownloadIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M2.5 11.5v2h11v-2" />
+    </svg>
+  )
+}

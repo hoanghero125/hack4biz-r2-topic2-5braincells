@@ -218,7 +218,7 @@ _CAUSES: Mapping[str, tuple[Pair, Pair]] = {
         ("Khoản thanh toán đã về tới ngân hàng.", "The payment reached the bank."),
     ),
     _C.TRANSFER_UNMATCHED: (
-        ("khoản chuyển khoản không khớp đơn nào", "a bank transfer that matches no order"),
+        ("khoản chuyển khoản không ghi mã đơn", "a bank transfer without an order reference"),
         (
             "Khoản chuyển khoản khớp với một đơn hàng.",
             "The transfer matches an order.",
@@ -335,6 +335,13 @@ _QUESTION_MAPPING: Pair = (
 _QUESTION_UNDETERMINED: Pair = (
     "Nguyên nhân nào giải thích đơn này? Một người quyết định trước khi gửi bất cứ điều gì.",
     "Which cause explains this order? A person decides before anything is sent.",
+)
+# Said instead of the plain cause sentence, which alone would read as if no order took the money.
+_TRANSFER_UNMATCHED_RECORDS: Pair = (
+    "Khách đã chuyển khoản nhưng nội dung chuyển không ghi mã đơn. Bộ quy tắc đã gắn khoản này "
+    "vào đơn theo số tiền và ngày; sổ sách chưa ghi nhận.",
+    "The customer paid by bank transfer, but the transfer text did not give the order reference. "
+    "The rules matched this money to the order by amount and date; the books have not recorded it.",
 )
 _CONCLUSION: Pair = (
     "Dù cách giải thích nào đúng, đơn này do một người xem xét và chưa có gì được gửi ra ngoài "
@@ -503,14 +510,16 @@ def stand_in(scope: MerchantScope, order_id: OrderId, facts: StandInFacts) -> In
     references = list(dict.fromkeys(facts.references))
     asked = written in (_MAPPING, _UNDETERMINED)
     cause = _CAUSES[written][0]
-    explanation = _join(
-        (
-            f"Các bản ghi chỉ ra {cause[0]} trên đơn này.",
-            f"The records point to {cause[1]} on this order.",
-        ),
-        *_figures(facts, "exposure_vnd", "book_gap_vnd"),
-        *_records(references),
+    records_say: Pair = (
+        f"Các bản ghi chỉ ra {cause[0]} trên đơn này.",
+        f"The records point to {cause[1]} on this order.",
     )
+    figures = ["exposure_vnd", "book_gap_vnd"]
+    if written == _C.TRANSFER_UNMATCHED:
+        records_say = _TRANSFER_UNMATCHED_RECORDS
+        if facts.amounts.get("exposure_vnd") == 0:
+            figures.remove("exposure_vnd")
+    explanation = _join(records_say, *_figures(facts, *figures), *_records(references))
     steps = [_ACTIONS[component] for component in facts.components]
     addressee = _ADDRESSEES[facts.recipient]
     summary = _join(*steps, *_figures(facts, "action_amount_vnd"))

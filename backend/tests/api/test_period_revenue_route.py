@@ -72,6 +72,28 @@ def assert_ties(body: Json) -> None:
     )
 
 
+def test_the_orders_behind_every_line_add_up_to_it(mini_app_shared: FastAPI) -> None:
+    for merchant in (MINI_A, MINI_B):
+        body = period(mini_app_shared, merchant)
+        orders = body["orders"]
+        assert len(orders) == body["total"]["orders"]
+        assert orders == sorted(orders, key=lambda o: (o["orderDate"], o["orderId"]))
+        for order in orders:
+            assert all(line["amountVnd"] != 0 for line in order["lines"])
+            read = [LINES.index(line["line"]) for line in order["lines"]]
+            assert read == sorted(read)
+            assert sum(line["amountVnd"] for line in order["lines"]) == order["grossRevenueVnd"]
+        for column in [*body["channels"], body["total"]]:
+            behind = [o for o in orders if column["key"] in ("ALL", o["channel"])]
+            assert len(behind) == column["orders"]
+            assert sum(1 for o in behind if o["standing"]) == column["standingOrders"]
+            for line in column["lines"]:
+                amounts = [
+                    x["amountVnd"] for o in behind for x in o["lines"] if x["line"] == line["line"]
+                ]
+                assert sum(amounts) == line["amountVnd"], (column["key"], line["line"])
+
+
 def test_the_route_answers_the_core_figures_on_mini(mini_app_shared: FastAPI) -> None:
     from mra.core.period_revenue import period_revenue
     from tests.core.measures_support import P, mini_run, mini_scope

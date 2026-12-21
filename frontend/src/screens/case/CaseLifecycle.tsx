@@ -5,7 +5,7 @@ import { Button, IconButton } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { CheckCircleIcon, CloseCaseIcon, MinusCircleIcon, RedraftIcon, ReplyIcon, SendIcon } from '../../components/Icons'
 import { formatDateTime, formatTimestampDate } from '../../format'
-import { interpolate, useT } from '../../i18n'
+import { counted, interpolate, useT } from '../../i18n'
 import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { ACTION_ICON_CLASS } from '../shared/actionIcon'
@@ -28,8 +28,9 @@ export function atItsStage(action: CaseAction | 'leg', p: Proposal): boolean {
 }
 
 /** Why a person cannot take a step that belongs to the case's stage now, or null when they can. */
-export function caseBlock(action: CaseAction | 'leg', p: Proposal, role: string | null, writesStored: boolean): CaseBlock | null {
-  const allowed = action === 'close' ? DECIDERS : PREPARERS
+export function caseBlock(action: CaseAction | 'leg', p: Proposal, role: string | null, writesStored: boolean, leg?: CaseLeg['leg']): CaseBlock | null {
+  // The books leg is also the second approver's: with one approval, the approver cannot mark it.
+  const allowed = action === 'close' || leg === 'BOOKS' ? DECIDERS : PREPARERS
   if (role === null || !allowed.includes(role)) return 'role'
   if (action === 'close' && p.closureKind === 'REVERSAL' && (p.legs ?? []).some((l) => l.status === 'OPEN')) return 'legsOpen'
   return writesStored ? null : 'noWrites'
@@ -61,7 +62,8 @@ function Stepper({ p }: { p: Proposal }) {
       {STAGES.map((stage, i) => {
         const done = i < at || (i === at && stage === 'CLOSED')
         const current = i === at && stage !== 'CLOSED'
-        const date = i <= at ? reachedOn(p, stage) : null
+        const reached = i <= at ? reachedOn(p, stage) : null
+        const date = reached ? formatTimestampDate(reached) : ''
         return (
           <li key={stage} aria-current={current ? 'step' : undefined} className="relative flex min-w-0 flex-col items-center gap-1 text-center">
             {/* The rule to the next step fills once this step is behind the case. */}
@@ -78,9 +80,13 @@ function Stepper({ p }: { p: Proposal }) {
             >
               {done ? <CheckCircleIcon className="size-3.5" /> : <span className="cap-centre tnum">{i + 1}</span>}
             </span>
-            <span className={`text-xs leading-4 ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
-            {/* The line is kept when empty, so a step that gains its date does not push the row down. */}
-            <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">{date ? formatTimestampDate(date) : ''}</span>
+            {/* On a phone a name may take two lines, so every name keeps room for two and the dates stand in one row. */}
+            <span className={`text-xs leading-4 max-sm:min-h-8 max-sm:text-[0.6875rem] ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
+            {/* The line is kept when empty, so a step that gains its date does not push the row down. A phone has no room for the year. */}
+            <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">
+              {date.slice(0, 5)}
+              <span className="max-sm:hidden">{date.slice(5)}</span>
+            </span>
           </li>
         )
       })}
@@ -175,6 +181,9 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
   const actions = allActions.filter(({ key }) => atItsStage(key, p))
   const legsMarkable = atItsStage('leg', p)
   const days = p.daysOpen ?? 0
+  // With one approval on record, the person who gave it cannot also confirm the change to the books.
+  const approvers = new Set(p.approvalsGiven.filter((a) => a.decision === 'APPROVE').map((a) => a.userId))
+  const oneApprover = approvers.size < 2
   const closedHow =
     p.closeBasis === 'BANK_CREDIT'
       ? interpolate(l.closeBasis.BANK_CREDIT, { credit: p.closingCreditId ?? t.common.emptyValue })
@@ -204,7 +213,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <SectionTitle>{l.title}</SectionTitle>
         <span className="flex items-center gap-2 text-[0.8125rem] text-muted">
-          <span className="tnum">{interpolate(p.lifecycle === 'CLOSED' ? l.closedAfter : l.openFor, { n: days })}</span>
+          <span className="tnum">{p.lifecycle === 'CLOSED' ? counted(days, l.closedAfterOne, l.closedAfter) : counted(days, l.openForOne, l.openFor)}</span>
           <CaseStageBadge stage={p.lifecycle} />
         </span>
       </div>
@@ -247,8 +256,10 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
           <h3 className="m-0 text-[0.8125rem] font-semibold">{l.legsTitle}</h3>
           <ul className="m-0 list-none p-0">
             {(p.legs ?? []).map((leg) => {
-              const why = block('leg')
+              const why = caseBlock('leg', p, role, writes, leg.leg)
               const reason = why === null ? undefined : l.unavailable[why]
+              const secondPerson = leg.leg === 'BOOKS' && leg.status === 'OPEN' && legsMarkable && oneApprover
+              const markReason = reason ?? (secondPerson && approvers.has(user?.userId ?? '') ? t.common.errors.BOOKS_NEED_SECOND_PERSON : undefined)
               const name = (action: string) => interpolate(l.actions.legFor, { action, leg: l.legs[leg.leg] })
               return (
                 <li key={leg.leg} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule py-2 last:border-b-0">
@@ -260,14 +271,15 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
                         {leg.note ? `. ${leg.note}` : ''}
                       </span>
                     )}
+                    {secondPerson && <span className="block text-xs text-muted">{t.common.errors.BOOKS_NEED_SECOND_PERSON}</span>}
                   </span>
                   <LegStatusBadge status={leg.status} />
                   {legsMarkable && (
                     <span className="inline-flex gap-1.5">
                       {leg.status === 'OPEN' ? (
                         <>
-                          <IconButton label={l.actions.legDone} aria-label={name(l.actions.legDone)} unavailable={reason} icon={<CheckCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'DONE' })} />
-                          <IconButton label={l.actions.legNotApplicable} aria-label={name(l.actions.legNotApplicable)} unavailable={reason} icon={<MinusCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'NOT_APPLICABLE' })} />
+                          <IconButton label={l.actions.legDone} aria-label={name(l.actions.legDone)} unavailable={markReason} icon={<CheckCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'DONE' })} />
+                          <IconButton label={l.actions.legNotApplicable} aria-label={name(l.actions.legNotApplicable)} unavailable={markReason} icon={<MinusCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'NOT_APPLICABLE' })} />
                         </>
                       ) : (
                         <IconButton label={l.actions.legReopen} aria-label={name(l.actions.legReopen)} unavailable={reason} icon={<RedraftIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'OPEN' })} />

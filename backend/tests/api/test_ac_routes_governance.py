@@ -34,8 +34,17 @@ ADVISORY = "BANK_ADVISORY"
 PRECHECK = "FINANCING_PRECHECK"
 
 
-def body(purpose: str = ADVISORY, decision: str = "GRANT", version: str = "v1") -> dict[str, str]:
-    return {"purpose": purpose, "decision": decision, "textVersion": version}
+VERSIONS = {
+    ADVISORY: "bank-advisory-2026-12-18-v2-vi",
+    PRECHECK: "financing-precheck-2026-12-18-v2-vi",
+}
+
+
+def body(
+    purpose: str = ADVISORY, decision: str = "GRANT", version: str | None = None
+) -> dict[str, str]:
+    chosen = VERSIONS[purpose] if version is None else version
+    return {"purpose": purpose, "decision": decision, "textVersion": chosen}
 
 
 def consents(app: FastAPI, merchant: str, role: str = "MERCHANT_OWNER") -> dict[str, Json]:
@@ -88,7 +97,7 @@ def test_ac82_the_owner_grants_and_the_next_read_and_a_restart_show_it(
     answer = response.json()
     owner_id = user_of(mini_app, "MERCHANT_OWNER", MINI_A)["userId"]
     assert answer["status"] == "GRANTED" and answer["purpose"] == ADVISORY
-    assert answer["userId"] == owner_id and answer["textVersion"] == "v1"
+    assert answer["userId"] == owner_id and answer["textVersion"] == VERSIONS[ADVISORY]
     assert answer["recordedAt"] is not None
     assert consents(mini_app, MINI_A)[ADVISORY] == answer
     restarted = build_app(MINI_ROOT, mini_db)
@@ -177,12 +186,10 @@ def test_ac85_a_blank_text_version_names_its_field_and_message(mini_app: FastAPI
         assert {"field": "textVersion", "message": "A text version is required."} in details
 
 
-def test_ac85_a_text_version_of_64_characters_is_accepted(mini_app: FastAPI) -> None:
-    assert grant_with_version(mini_app, "v" * 64).status_code == 201
-
-
-@pytest.mark.parametrize("version", ["v1", "2026-12.v2"])
-def test_ac85_a_plain_text_version_is_accepted(mini_app: FastAPI, version: str) -> None:
+@pytest.mark.parametrize(
+    "version", ["bank-advisory-2026-12-18-v2-vi", "bank-advisory-2026-12-18-v2-en"]
+)
+def test_ac85_a_known_text_version_is_accepted(mini_app: FastAPI, version: str) -> None:
     assert grant_with_version(mini_app, version).status_code == 201
 
 
@@ -315,7 +322,9 @@ def test_ac91_each_event_carries_its_fields_in_sequence_order(mini_app: FastAPI)
     assert first["eventType"] == "CONSENT_GRANTED" and first["subjectType"] == "CONSENT"
     assert first["actorKind"] == "USER" and first["actorRole"] == "MERCHANT_OWNER"
     assert first["actorDisplayName"] == "Owner MCH-A"
-    assert ADVISORY in json.dumps(first["payload"]) and "v1" in json.dumps(first["payload"])
+    assert ADVISORY in json.dumps(first["payload"]) and VERSIONS[ADVISORY] in json.dumps(
+        first["payload"]
+    )
 
 
 FROZEN = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)

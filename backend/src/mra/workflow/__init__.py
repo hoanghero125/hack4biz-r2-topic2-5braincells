@@ -5,6 +5,7 @@ from mra.workflow.credit_match import CreditMatchDecision, CreditMatchState, Cre
 from mra.workflow.db import default_db_path
 from mra.workflow.errors import (
     AlreadyDecided,
+    BooksNeedSecondPerson,
     DatabaseUnavailable,
     DeterminationRequired,
     InvalidInput,
@@ -80,6 +81,7 @@ __all__ = [
     "Actor",
     "ActorKind",
     "AlreadyDecided",
+    "BooksNeedSecondPerson",
     "Approval",
     "ApprovalRule",
     "AuditEvent",

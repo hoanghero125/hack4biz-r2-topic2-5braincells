@@ -1,5 +1,5 @@
 {
-  "about": "This report measures the investigating agent against the rule engine, from the runs stored by `mra agent run`; no model was called to write it. A case is correct when the primary cause in the agent's answer is the one the rule engine found for the same order. That is agreement with the rule engine, not accuracy against an outside truth. Runs that failed (a timeout, a refusal, an answer that does not fit the schema) are reported apart in their own tables and are never counted as a wrong answer. Each exception order is counted once, by its latest stored case; earlier attempts are counted separately. Not in this report (architecture 4.10): the 100 control orders, the model comparison and the routed result, repeated runs, the oracle and null-agent wiring checks, the hand-verified cases, the separate metrics other than those below, and the commit in the stamp. A rate is shown as a count over a total and a percentage with two decimals. The interval is the Wilson score interval; where the rate is 100% its lower bound is the figure to read. A group of few cases is marked low volume or indicative.",
+  "about": "This report measures the investigating agent against the rule engine, from the runs stored by `mra agent run`; no model was called to write it. A case is correct when the primary cause in the agent's answer is the one the rule engine found for the same order. That is agreement with the rule engine, not accuracy against an outside truth. Runs that failed (a timeout, a refusal, an answer that does not fit the schema) are reported apart in their own tables and are never counted as a wrong answer. Each exception order is counted once, by its latest stored case; earlier attempts are counted separately. Not in this report (architecture 4.10): the control orders and the repeated runs, which have their own report (`docs/generated/agent-controls.md`), the model comparison and the routed result, the oracle and null-agent wiring checks, the hand-verified cases, the separate metrics other than those below, and the commit in the stamp. A rate is shown as a count over a total and a percentage with two decimals. The interval is the Wilson score interval; where the rate is 100% its lower bound is the figure to read. A group of few cases is marked low volume or indicative.",
   "run_id": "3aa782463fc0728f",
   "tables": [
     {
@@ -1723,7 +1723,7 @@
       "id": "not_live",
       "section": "Why a case is not shown live",
       "title": "Cases shown from the rule engine's own text",
-      "note": "Each case is in one row, in the first group that fits.",
+      "note": "Each case is in one row, in the first group that fits. C11 looks for words about collecting money and does not read a negation, so a sentence advising not to ask the customer to pay again is replaced too.",
       "columns": [
         {
           "key": "group",
@@ -1868,6 +1868,36 @@
       "sums": [
         "total"
       ]
+    },
+    {
+      "id": "cost_cache_writes",
+      "section": "Cost, tokens and time",
+      "title": "The latest cases with cache writes at their published price",
+      "note": "The stored costs price a token written to the prompt cache as an input token; the published price of a five-minute cache write is higher (`cache_write_bps`).",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Part",
+          "kind": "text"
+        },
+        {
+          "key": "total",
+          "header": "Total",
+          "kind": "microcents"
+        }
+      ],
+      "rows": [
+        {
+          "label": "As stored: a cache write priced as input",
+          "total": 1075056348
+        },
+        {
+          "label": "At the published prices",
+          "total": 1123846960
+        }
+      ],
+      "total": null,
+      "sums": []
     },
     {
       "id": "tokens",

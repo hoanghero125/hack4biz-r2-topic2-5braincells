@@ -5,8 +5,8 @@ export const overview = {
   cards: {
     earned: { title: 'Phải thu theo hợp đồng', sub: 'Theo hợp đồng của các đơn đã đánh giá' },
     received: { title: 'Đã thu', sub: 'Đã ghi nhận cho các đơn đã đánh giá' },
-    owed: { title: 'Thiếu hụt', sub: 'Đã quá hạn thanh toán theo hợp đồng' },
-    held: { title: 'Thu thừa phải trả khách', sub: 'Khách thanh toán thừa, cần hoàn lại' },
+    owed: { title: 'Thiếu hụt', sub: 'Chưa thu đủ so với hợp đồng' },
+    held: { title: 'Thu thừa đã về tài khoản', sub: 'Số phải hoàn khách ghi trong từng đề xuất, gồm cả phí' },
     composition: 'Gồm',
     contractual: 'Theo hợp đồng',
     within: 'Trong đó',
@@ -41,7 +41,7 @@ export const overview = {
       needsAction: 'Cần xử lý',
       notAssessed: 'Chưa đánh giá',
     },
-    needsActionNote: 'gồm Thiếu hụt và Thu thừa phải trả khách',
+    needsActionNote: 'gồm Thiếu hụt, Thu thừa và Sai lệch sổ sách',
     error: 'Không tải được số đơn theo tình trạng.',
   },
   channels: {

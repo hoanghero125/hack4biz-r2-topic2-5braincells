@@ -19,6 +19,7 @@ from mra.api.schemas import (
     OrderSummaryPage,
 )
 from mra.core.params import DEFAULT_PARAMS as PARAMS
+from mra.core.records import OrderId
 
 router = APIRouter(prefix="/api/merchants/{merchantId}", tags=["orders"])
 
@@ -150,6 +151,8 @@ def get_investigation(
         raise not_found()
     with ctx.store() as store:
         view = store.get_investigation(ctx.merchant_id, investigation_id)
-    if view is None:
-        raise not_found()
-    return investigation_of(view)
+        if view is None:
+            raise not_found()
+        runs = store.case_runs(ctx.merchant_id, view.check.case_id)
+    assessment = ctx.engine.run.assessments.get(OrderId(view.investigation.order_id))
+    return investigation_of(view, runs, "" if assessment is None else assessment.primary)

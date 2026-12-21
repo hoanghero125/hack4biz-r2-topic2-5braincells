@@ -67,6 +67,9 @@ SERVED_KEYS = {
     "promptVersion",
     "usage",
     "references",
+    "attempts",
+    "standIn",
+    "refund",
 }
 
 

@@ -12,7 +12,7 @@ export const channels: typeof vi = {
     columns: {
       orders: 'Orders',
       dueOf: '{n} due',
-      money: 'Money right',
+      money: 'Right amount',
       full: 'Fully matched',
       effectiveFee: 'Fee taken',
       contractFee: 'Contract fee',
@@ -122,8 +122,8 @@ export const channels: typeof vi = {
       ADJACENT: 'Neighbouring service',
     },
     ranking: {
-      VPBANK_CHEAPER: 'VPBank costs less than the current choice',
-      VPBANK_COSTLIER: 'VPBank costs more than the current choice',
+      VPBANK_CHEAPER: 'VPBank costs less than the cheapest supported contracted option',
+      VPBANK_COSTLIER: 'VPBank costs more than the cheapest supported contracted option',
       NOT_DECIDED: 'Not enough support to say which costs less',
       NOT_RANKED: 'Not ranked',
     },
@@ -135,6 +135,7 @@ export const channels: typeof vi = {
       LOW_VOLUME: 'not enough orders',
       MONTHLY_FEES_NOT_COMPUTED: 'monthly fees not computed',
     },
+    serviceNames: { 'POS and softPOS': 'POS and softPOS' } as Record<string, string>,
     covered: {
       VIETQR: 'VietQR',
       TRANSFER: 'bank transfer',

@@ -1,4 +1,5 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
+import { reducedMotion } from '../motion'
 
 export interface TabItem {
   id: string
@@ -19,6 +20,9 @@ const style = {
   on: 'border-accent font-semibold text-text',
   off: 'border-transparent font-medium text-muted hover:text-text',
 }
+
+/** How much of the next tab shows beside the chosen one, in px. */
+const GLIMPSE = 28
 
 const rowStyle = 'flex h-9 items-center whitespace-nowrap rounded-control border px-2.5 text-left text-[0.8125rem] font-medium transition-colors duration-150'
 
@@ -43,6 +47,20 @@ export function Tabs({
   vertical?: boolean
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const drawn = useRef(false)
+
+  // On a narrow screen the list scrolls sideways: the chosen tab is brought in whole, with a glimpse of the one beside it.
+  useLayoutEffect(() => {
+    const tab = refs.current[value]
+    const list = tab?.parentElement
+    const glide = drawn.current && !reducedMotion()
+    drawn.current = true
+    if (!tab || !list) return
+    const t = tab.getBoundingClientRect()
+    const l = list.getBoundingClientRect()
+    const by = t.right > l.right ? t.right - l.right + GLIMPSE : t.left < l.left ? t.left - l.left - GLIMPSE : 0
+    if (by !== 0) list.scrollBy({ left: by, behavior: glide ? 'smooth' : 'instant' })
+  }, [value])
 
   function move(e: KeyboardEvent, index: number) {
     const last = items.length - 1
