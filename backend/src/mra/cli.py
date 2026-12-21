@@ -1,6 +1,6 @@
 """Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
-`mra audit verify` and `mra agent smoke`, `mra agent run`, `mra agent eval` and
-`mra agent controls`."""
+`mra audit verify` and `mra agent smoke`, `mra agent run`, `mra agent eval`,
+`mra agent cases` and `mra agent controls`."""
 
 import argparse
 import csv
@@ -18,6 +18,9 @@ from mra.core.loader import Dataset, DatasetError, load_dataset, load_practice_s
 from mra.core.match import match_scope
 from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS, MICROCENTS_PER_CENT
 from mra.core.pipeline import MerchantFindingKind, run_all, run_identity, run_merchant
+from mra.core.policy import decide
+from mra.core.policy_draft import format_day
+from mra.core.policy_types import ProposalPlan, Wait
 from mra.core.records import MerchantId, OrderId
 from mra.core.sizing import MoneyLabel
 from mra.env import load_env_file
@@ -181,6 +184,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
     )
     evaluate.add_argument("--out", required=True, type=Path, help="folder to write into")
+    cases = agent_sub.add_parser(
+        "cases", help="write what the agent read and answered on named orders (no model is called)"
+    )
+    cases.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    cases.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
+    cases.add_argument("--order", required=True, action="append", help="an order; may be repeated")
+    cases.add_argument("--out", required=True, type=Path, help="folder to write into")
     controls = agent_sub.add_parser(
         "controls",
         help="give the agent orders that need no action, and some exceptions three times",
@@ -758,6 +770,60 @@ def _agent_eval(data: Path | None, db: Path | None, out: Path) -> int:
     return EXIT_OK
 
 
+def _agent_cases(data: Path | None, db: Path | None, orders: Sequence[str], out: Path) -> int:
+    """Write `agent-cases.md`: the stored runs of the named orders, told case by case. The store is
+    opened read-only and no model is asked."""
+    from mra.agent_cases import FILE_NAME, RulesView, read_runs, render
+    from mra.agent_eval_store import StoreUnreadable
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    assurance = run_all(dataset, DEFAULT_PARAMS)
+    views: dict[str, RulesView] = {}
+    for merchant_id, found in assurance.merchant_runs.items():
+        for order_id in found.assessments.keys() & set(orders):
+            seen = found.assessments[order_id]
+            decision = decide(found, order_id, DEFAULT_PARAMS)
+            if isinstance(decision, ProposalPlan):
+                action = "action " + ", ".join(f"`{c.kind.value}`" for c in decision.components)
+            elif isinstance(decision, Wait):
+                again = decision.waiting.recheck_date
+                action = "wait" if again is None else f"wait, review again on {format_day(again)}"
+            else:
+                action = "no action"
+            views[order_id] = RulesView(
+                merchant_id,
+                order_id,
+                seen.primary or "none",
+                seen.difference_type.value,
+                seen.exposure_vnd,
+                action,
+            )
+    unknown = [order for order in orders if order not in views]
+    if unknown:
+        print(f"error: not in the data package: {', '.join(unknown)}", file=sys.stderr)
+        return EXIT_NO_DATA
+    path = db if db is not None else default_db_path()
+    if not path.is_file():
+        print(f"error: the workflow database does not exist: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    named = [views[order] for order in dict.fromkeys(orders)]
+    try:
+        text = render(assurance.run_id, named, read_runs(path, assurance.run_id, named))
+        write_texts(out, [(FILE_NAME, text)])
+    except StoreUnreadable as exc:
+        print(f"error: {exc}: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    print(f"AGENT CASES WRITTEN: {len(named)} orders, run {assurance.run_id}")
+    return EXIT_OK
+
+
 def _print_run_summary(report: "BatchReport", settings: "BatchSettings") -> int:
     """The counts, tokens and cost of a run, and its exit code."""
     from mra.agent.types import Tier
@@ -897,6 +963,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.agent_command == "controls":
             return _agent_controls(args.data, args.results, args.budget_cents, args.pool, args.out)
+        if args.agent_command == "cases":
+            return _agent_cases(args.data, args.db, args.order, args.out)
         if args.agent_command == "eval":
             return _agent_eval(args.data, args.db, args.out)
         return _agent_smoke(args.data, args.merchant, args.order, args.tier)

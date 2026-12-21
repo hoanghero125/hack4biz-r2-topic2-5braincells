@@ -120,7 +120,7 @@ The routes answer under `/api`. For example, `curl http://127.0.0.1:8000/api/met
 - **Sign-in is simulated.** Pick a user from `GET /api/demo-users`, then `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie named `mra_session`. `MRA_SESSION_SECRET` is the signing key. It has a fixed development default, so set your own value anywhere but on a development machine.
 - **The API description and the types.** After a change to the routes or models, run `npm run gen:api`. It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
 - **The figures and the rules table.** After a change to the rules or their parameters, run `npm run gen:figures` with the data package set. It rewrites `docs/generated/figures.md` (with the recommendation counts of section 9) and `docs/generated/rules.md` (with the recommendation thresholds). A test fails when the committed rules table differs from the code and, with the package, when the committed figures differ from a fresh run.
-- **The agent evaluation.** After a new stored run, run `npm run gen:agent-eval` with the data package set (it reads `var/mra.sqlite3`, or `MRA_DB_PATH`). It rewrites `docs/generated/agent-eval.md` and `agent-eval.json`. No test compares them with a fresh run, because CI has no store; a test checks that they agree with each other.
+- **The agent evaluation.** After a new stored run, run `npm run gen:agent-eval` with the data package set (it reads `var/mra.sqlite3`, or `MRA_DB_PATH`). It rewrites `docs/generated/agent-eval.md` and `agent-eval.json`. No test compares them with a fresh run, because CI has no store; a test checks that they agree with each other. `npm run gen:agent-cases` rewrites `docs/generated/agent-cases.md` from the same store.
 - **The prompt engineering document.** After a change to the agent, its prompt, tools, schema, checker or parameters, run `npm run gen:prompt-document` (no data package needed). It rewrites `docs/generated/prompt-engineering.generated.md`, built from the code. A test fails when the committed file differs from what the code generates.
 
 The routes, the modes, the errors and merchant isolation are specified in [`api/README.md`](api/README.md).
@@ -241,6 +241,14 @@ The upper tier runs again when the routine run ends in a refusal, or its answer 
 
 The report holds the figures; the two headline rates are repeated in the README's Testing section and in [`testing.md`](testing.md#the-agent). Runs that failed are listed by class and are never scored. The files hold counts only: no order or merchant id and no text of an answer.
 The committed files come from the real store, which CI does not have, so a test keeps the two files equal to each other and the JSON equal to the structure the code makes, not to a fresh run.
+
+To read single cases instead of counts:
+
+```bash
+uv run --project backend mra agent cases --order ORD-00047 --order ORD-02095 --out docs/generated   # or: npm run gen:agent-cases
+```
+
+It writes `agent-cases.md`: for each named order, what the rules found, each run of the agent with the records it read, the causes it weighed with the evidence for and against, the checker's result and the drafted action. A refused answer is listed with its reasons and no text, because its text is not stored. It also opens the database read-only and calls no model.
 
 ## How we work
 

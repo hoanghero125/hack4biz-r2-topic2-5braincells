@@ -113,7 +113,7 @@ Recommended move for both websites: offer cash-on-delivery buyers VietQR, which 
 
 ## The agent
 
-The agent was run over the 367 exception orders of the organisers' data and the run is reported in `docs/generated/agent-eval.md` (see [Evaluate the agent](running.md#evaluate-the-agent)).
+The agent was run over the 367 exception orders of the organisers' data and the run is reported in `docs/generated/agent-eval.md` (see [Evaluate the agent](running.md#evaluate-the-agent)). Seven of its cases are told one by one in [`agent-cases.md`](generated/agent-cases.md): the four situations, the payment linked to two orders, an order where both answers were refused and one where only the wording was.
 
 Measured as agreement of the answer's primary cause with the rule engine, not as accuracy:
 
