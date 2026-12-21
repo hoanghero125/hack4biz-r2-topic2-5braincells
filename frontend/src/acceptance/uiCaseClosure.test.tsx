@@ -48,6 +48,9 @@ const action = (name: string) => within(actions()).getByRole('button', { name: n
 const page = () => norm(document.body.textContent)
 const posts = (app: App, suffix: string) => app.calls.filter((c) => c.method === 'POST' && c.path.endsWith(suffix))
 const confirmIn = (dialog: HTMLElement, name: string) => within(dialog).getByRole('button', { name })
+// Changed (F20 review): a step of the case is offered only at the stage it belongs to; only the role can dim it.
+const CASE_ACTIONS = ['Soạn lại đề xuất', 'Xác nhận đã gửi', 'Ghi nhận phản hồi của đối tác', 'Đóng hồ sơ']
+const shownActions = () => CASE_ACTIONS.filter((name) => within(actions()).queryByRole('button', { name: new RegExp(`^${name}`) }))
 
 describe('F20 the case lifecycle on the proposal tab', () => {
   it('shows the five steps with the approved one current and the days the case has been open', async () => {
@@ -141,6 +144,29 @@ describe('F20 the four steps of a reversal', () => {
     expect(posts(app, '/legs')[0]!.body).toEqual({ leg: 'FEES', status: 'NOT_APPLICABLE', note: 'Không có phí' })
   })
 
+  it('before approval the case offers none of its later steps, not even dimmed', async () => {
+    const reversal = { closureKind: 'REVERSAL', components: ['REFUND_CUSTOMER'], legs: LEGS.map((leg) => ({ leg, status: 'OPEN' })) }
+    await openApp({ path: casePath(N.approved, 'proposal'), signedInAs: OWNER_ID, world: worldWith(N.approved, { state: 'PROPOSED', ...reversal }) })
+    const steps = await screen.findByRole('list', { name: 'Các bước của hồ sơ' }, { timeout: 5000 })
+    expect(textOf(steps.querySelector('[aria-current="step"]')!)).toContain('Chờ duyệt')
+    expect(screen.queryByRole('group', { name: 'Thao tác với hồ sơ' })).toBeNull()
+    for (const name of [...CASE_ACTIONS, 'Đánh dấu đã xong', 'Đánh dấu không áp dụng']) {
+      expect(screen.queryByRole('button', { name: new RegExp(`^${name}`) })).toBeNull()
+    }
+    // the four steps of the reversal are listed with their state, without buttons yet
+    expect(page()).toContain('Hoàn tiền cho khách hàng, đúng một lần')
+  })
+
+  it('an approved case offers only the confirmation that it was sent', async () => {
+    await openProposalTab(worldWith(N.approved, { lifecycle: 'APPROVED' }), ACCOUNTANT_ID)
+    expect(shownActions()).toEqual(['Xác nhận đã gửi'])
+  })
+
+  it('a sent case offers only the reply and the close', async () => {
+    await openProposalTab(worldWith(N.approved, sentClaim()), OWNER_ID)
+    expect(shownActions()).toEqual(['Ghi nhận phản hồi của đối tác', 'Đóng hồ sơ'])
+  })
+
   it('with all four steps marked, the approver may close the case without a reason', async () => {
     await openProposalTab(worldWith(N.approved, sentReversal(['DONE', 'NOT_APPLICABLE', 'DONE', 'NOT_APPLICABLE'])), OWNER_ID)
     expect(action('Đóng hồ sơ')).not.toHaveAttribute('aria-disabled')
@@ -160,6 +186,7 @@ describe('F11 a returned proposal goes back to drafting', () => {
     await screen.findByRole('group', { name: 'Thao tác với hồ sơ' }, { timeout: 5000 })
     expect(page()).toContain('Đề xuất đã được trả lại.')
     expect(textOf(screen.getByRole('list', { name: 'Các bước của hồ sơ' }).querySelector('[aria-current="step"]')!)).toContain('Nháp')
+    expect(shownActions()).toEqual(['Soạn lại đề xuất'])
     await app.user.click(action('Soạn lại đề xuất'))
     await app.user.click(confirmIn(await screen.findByRole('dialog'), 'Soạn lại'))
     await waitFor(() => expect(posts(app, '/resubmit')).toHaveLength(1))

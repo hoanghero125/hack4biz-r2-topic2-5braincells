@@ -421,7 +421,6 @@ export const caseFile: typeof vi = {
     },
     unavailable: {
       role: 'your role does not take this step',
-      stage: 'the case is not at this step',
       legsOpen: 'some reversal steps are not done',
       noWrites: 'sample data does not store actions',
     },

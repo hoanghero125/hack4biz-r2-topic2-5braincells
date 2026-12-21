@@ -258,3 +258,16 @@ def test_every_new_step_answers_not_available_in_sample_mode(sample_app: Any) ->
         ("resubmit", {}),
     ):
         assert_not_available(owner.post(path("DEMO-SHOP-A", pid, step), json=body))
+
+
+def test_a_step_marked_not_applicable_needs_a_note(tmp_path: Path) -> None:
+    app, db = setup(tmp_path)
+    pid = approved_reversal(app, db)
+    owner = client_of(app, OWNER, MINI_A)
+    owner.post(path(MINI_A, pid, "sent"), json={})
+    for body in (
+        {"leg": "FEES", "status": "NOT_APPLICABLE"},
+        {"leg": "FEES", "status": "NOT_APPLICABLE", "note": "   "},
+    ):
+        response = owner.post(path(MINI_A, pid, "legs"), json=body)
+        assert_error(response, 422, "VALIDATION_ERROR")

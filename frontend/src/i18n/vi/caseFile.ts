@@ -443,7 +443,6 @@ export const caseFile = {
     },
     unavailable: {
       role: 'vai trò của bạn không thực hiện bước này',
-      stage: 'hồ sơ chưa ở bước này',
       legsOpen: 'còn phần việc hoàn trả chưa xong',
       noWrites: 'chế độ dữ liệu mẫu không lưu thao tác',
     },

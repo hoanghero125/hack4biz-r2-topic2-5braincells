@@ -18,19 +18,19 @@ const PREPARERS = ['MERCHANT_OWNER', 'MERCHANT_ACCOUNTANT']
 const DECIDERS = [...PREPARERS, 'SECOND_APPROVER']
 
 export type CaseAction = 'send' | 'reply' | 'close' | 'resubmit'
-export type CaseBlock = 'role' | 'stage' | 'legsOpen' | 'noWrites'
+export type CaseBlock = 'role' | 'legsOpen' | 'noWrites'
 
-/** Why a person cannot take a step of the case now, or null when they can. */
+/** Whether a step of the case belongs to the stage the case is at; a step of another stage is not offered at all. */
+export function atItsStage(action: CaseAction | 'leg', p: Proposal): boolean {
+  if (action === 'send') return p.state === 'APPROVED' || p.state === 'EXPORTED'
+  if (action === 'resubmit') return p.state === 'REJECTED'
+  return p.state === 'SENT' && (action !== 'leg' || p.closureKind === 'REVERSAL')
+}
+
+/** Why a person cannot take a step that belongs to the case's stage now, or null when they can. */
 export function caseBlock(action: CaseAction | 'leg', p: Proposal, role: string | null, writesStored: boolean): CaseBlock | null {
   const allowed = action === 'close' ? DECIDERS : PREPARERS
   if (role === null || !allowed.includes(role)) return 'role'
-  const fits =
-    action === 'send'
-      ? p.state === 'APPROVED' || p.state === 'EXPORTED'
-      : action === 'resubmit'
-        ? p.state === 'REJECTED'
-        : p.state === 'SENT' && (action !== 'leg' || p.closureKind === 'REVERSAL')
-  if (!fits) return 'stage'
   if (action === 'close' && p.closureKind === 'REVERSAL' && (p.legs ?? []).some((l) => l.status === 'OPEN')) return 'legsOpen'
   return writesStored ? null : 'noWrites'
 }
@@ -165,12 +165,15 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
 
   const reversal = p.closureKind === 'REVERSAL'
   const replies = p.replies ?? []
-  const actions: { key: CaseAction; label: string; icon: ReactNode }[] = [
+  // Only the steps of the stage the case is at are offered; a step of another stage is not shown at all.
+  const allActions: { key: CaseAction; label: string; icon: ReactNode }[] = [
     { key: 'resubmit', label: l.actions.resubmit, icon: <RedraftIcon className={ACTION_ICON_CLASS} /> },
     { key: 'send', label: l.actions.send, icon: <SendIcon className={ACTION_ICON_CLASS} /> },
     { key: 'reply', label: l.actions.reply, icon: <ReplyIcon className={ACTION_ICON_CLASS} /> },
     { key: 'close', label: l.actions.close, icon: <CloseCaseIcon className={ACTION_ICON_CLASS} /> },
   ]
+  const actions = allActions.filter(({ key }) => atItsStage(key, p))
+  const legsMarkable = atItsStage('leg', p)
   const days = p.daysOpen ?? 0
   const closedHow =
     p.closeBasis === 'BANK_CREDIT'
@@ -215,21 +218,23 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
         {closedHow ? <p className="m-0">{closedHow}</p> : <p className="m-0 text-muted">{l.howCloses[p.closureKind ?? 'ACTION']}</p>}
       </div>
 
-      <div role="group" aria-label={l.actionsLabel} className="flex flex-wrap items-center gap-1.5">
-        {actions.map(({ key, label, icon }) => {
-          const why = block(key)
-          return (
-            <IconButton
-              key={key}
-              label={label}
-              icon={icon}
-              primary={why === null}
-              unavailable={why === null ? undefined : l.unavailable[why]}
-              onClick={() => open({ kind: key })}
-            />
-          )
-        })}
-      </div>
+      {actions.length > 0 && (
+        <div role="group" aria-label={l.actionsLabel} className="flex flex-wrap items-center gap-1.5">
+          {actions.map(({ key, label, icon }) => {
+            const why = block(key)
+            return (
+              <IconButton
+                key={key}
+                label={label}
+                icon={icon}
+                primary={why === null}
+                unavailable={why === null ? undefined : l.unavailable[why]}
+                onClick={() => open({ kind: key })}
+              />
+            )
+          })}
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
@@ -257,16 +262,18 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
                     )}
                   </span>
                   <LegStatusBadge status={leg.status} />
-                  <span className="inline-flex gap-1.5">
-                    {leg.status === 'OPEN' ? (
-                      <>
-                        <IconButton label={l.actions.legDone} aria-label={name(l.actions.legDone)} unavailable={reason} icon={<CheckCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'DONE' })} />
-                        <IconButton label={l.actions.legNotApplicable} aria-label={name(l.actions.legNotApplicable)} unavailable={reason} icon={<MinusCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'NOT_APPLICABLE' })} />
-                      </>
-                    ) : (
-                      <IconButton label={l.actions.legReopen} aria-label={name(l.actions.legReopen)} unavailable={reason} icon={<RedraftIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'OPEN' })} />
-                    )}
-                  </span>
+                  {legsMarkable && (
+                    <span className="inline-flex gap-1.5">
+                      {leg.status === 'OPEN' ? (
+                        <>
+                          <IconButton label={l.actions.legDone} aria-label={name(l.actions.legDone)} unavailable={reason} icon={<CheckCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'DONE' })} />
+                          <IconButton label={l.actions.legNotApplicable} aria-label={name(l.actions.legNotApplicable)} unavailable={reason} icon={<MinusCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'NOT_APPLICABLE' })} />
+                        </>
+                      ) : (
+                        <IconButton label={l.actions.legReopen} aria-label={name(l.actions.legReopen)} unavailable={reason} icon={<RedraftIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'OPEN' })} />
+                      )}
+                    </span>
+                  )}
                 </li>
               )
             })}

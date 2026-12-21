@@ -957,9 +957,18 @@ class ReplyRequest(RequestModel):
 
 
 class LegRequest(RequestModel):
+    """A step of a reversal marked; "not applicable" needs a note that says why."""
+
     leg: ReversalLeg
     status: LegStatus
-    note: str | None = Field(default=None, max_length=2000)
+    note: str | None = Field(default=None, max_length=2000, validate_default=True)
+
+    @field_validator("note", mode="after")
+    @classmethod
+    def _not_applicable_needs_a_note(cls, note: str | None, info: ValidationInfo) -> str | None:
+        if info.data.get("status") == LegStatus.NOT_APPLICABLE and not (note or "").strip():
+            raise PydanticCustomError("not_applicable_note", "Not applicable needs a note.")
+        return _with_text(note, "A note")
 
 
 class CloseRequest(RequestModel):
