@@ -66,10 +66,10 @@ def test_ac1_runtime_dependencies_have_lower_and_upper_bounds() -> None:
         assert "[" not in requirement, f"no extras: {requirement}"
 
 
-def test_ac1_httpx_is_a_development_dependency_only() -> None:
+def test_ac1_the_http_client_is_a_development_dependency_only() -> None:
     project = tomllib.loads(read(BACKEND / "pyproject.toml"))
-    assert "httpx" in package_names(project["dependency-groups"]["dev"])
-    assert "httpx" not in package_names(project["project"]["dependencies"])
+    assert "httpx2" in package_names(project["dependency-groups"]["dev"])
+    assert not {"httpx", "httpx2"} & package_names(project["project"]["dependencies"])
 
 
 def test_ac1_the_original_scripts_still_run_their_backend_command_first() -> None:

@@ -13,6 +13,7 @@
     "gen:api": "uv run --project backend mra openapi --out docs/api/openapi.json && npm --prefix frontend run gen:api",
     "gen:figures": "uv run --project backend mra figures --out docs/generated",
     "gen:prompt-document": "uv run --project backend mra prompt-document --out docs/generated",
-    "gen:agent-eval": "uv run --project backend mra agent eval --out docs/generated"
+    "gen:agent-eval": "uv run --project backend mra agent eval --out docs/generated",
+    "gen:agent-controls": "uv run --project backend mra agent controls --results docs/generated/agent-controls-calls.jsonl --out docs/generated"
   }
 }

@@ -82,7 +82,10 @@ _NOTE_TEXT = (
     "default actions are the organisers' text and are not published here, so the text below keeps "
     "its marker line (its shape is shown after it). Part 5 is as the code renders it. The prompt "
     "version stored with each investigation is the first {length} hex characters of the SHA-256 "
-    "of the full text with part 4 filled in, so it cannot be recomputed from this document."
+    "of the full text with part 4 filled in, so it cannot be recomputed from this document alone. "
+    "With the data package in place the product builds the full text from "
+    "`reference/root_causes.csv`; the version of the reported runs is in the stamp of "
+    "`docs/generated/agent-eval.md`."
 )
 _NOTE_SHAPE = (
     "The shape of part 4, rendered by the code over a stand-in catalogue: one row for each cause "

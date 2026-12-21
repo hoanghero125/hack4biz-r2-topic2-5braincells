@@ -85,7 +85,16 @@ FORBIDDEN_MODULES = [
     "mra.core.policy_types",
     "mra.core.loader",
 ]
-NETWORK = ["anthropic", "httpx", "socket", "urllib.request", "http.client", "requests", "urllib3"]
+NETWORK = [
+    "anthropic",
+    "httpx",
+    "httpx2",
+    "socket",
+    "urllib.request",
+    "http.client",
+    "requests",
+    "urllib3",
+]
 
 
 def files_of(directory: Path) -> list[Path]:
@@ -252,7 +261,7 @@ def test_ac55_importing_an_agent_module_loads_none_of_the_forbidden_modules(targ
         assert forbidden not in loaded, f"importing {target} loaded {forbidden}"
         assert not any(name.startswith(forbidden + ".") for name in loaded), forbidden
     assert "anthropic" not in loaded
-    assert "httpx" not in loaded
+    assert not {"httpx", "httpx2"} & loaded
     assert target in loaded
 
 

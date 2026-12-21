@@ -613,8 +613,17 @@ class AgentParams:
             ),
             Kind.OURS,
             "docs/research/10-model-cost.md, prices per million tokens, written in whole US "
-            "cents so that no float is stored: (model, input, output, cache read); the note "
-            "gives no cache-write price, so a cache write is priced at the input price",
+            "cents so that no float is stored: (model, input, output, cache read); a cache write "
+            "is priced at the input price, and cache_write_bps says what that leaves out",
+        )
+    )
+    cache_write_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            12_500,
+            Kind.OURS,
+            "The vendor's price list, read on 22 December 2026: writing a five-minute cache costs "
+            "1.25 times the input price. Stored costs price a write as input; the evaluation "
+            "report states the difference, so the stored runs stay as they were recorded",
         )
     )
     latin_letter_blocks: Param[tuple[tuple[int, int], ...]] = field(
@@ -1106,3 +1115,39 @@ class CaseParams:
 
 
 DEFAULT_CASE_PARAMS = CaseParams()
+
+
+# --- The control test of the investigating agent (design 4.10) ---
+
+
+@dataclass(frozen=True, slots=True)
+class ControlParams:
+    """How many orders the control test asks the agent about. A class of its own: it describes a
+    test of the agent and changes nothing the product shows."""
+
+    repeats: Param[int] = field(
+        default_factory=lambda: Param(3, Kind.OURS, "Design 4.10: three runs on a subset")
+    )
+    cases_per_cause: Param[int] = field(
+        default_factory=lambda: Param(
+            3, Kind.OURS, "Three of each of the twenty causes: sixty exceptions asked three times"
+        )
+    )
+    lookalikes: Param[tuple[tuple[str, int], ...]] = field(
+        default_factory=lambda: Param(
+            (
+                ("an order reference written with stray spaces", 12),
+                ("delivered after the promised time, with no penalty due", 22),
+                ("a platform subsidy, booked correctly", 22),
+                ("a card payment whose rail is assumed", 15),
+                ("cash on delivery, remitted", 15),
+                ("a bank transfer, received", 14),
+            ),
+            Kind.OURS,
+            "The clean orders that look most like an exception, 100 in all, each group with how "
+            "many are taken. A group is filled before the next one, and an order is taken once",
+        )
+    )
+
+
+DEFAULT_CONTROL_PARAMS = ControlParams()
