@@ -74,10 +74,10 @@ from mra.api.schemas import (
     RecipientKind,
     Recommendation,
     RecommendationSource,
-    RevenueBridge,
-    RevenueBridgeLine,
     ReferenceDate,
     ReferenceDateKind,
+    RevenueBridge,
+    RevenueBridgeLine,
     RootCause,
     SettlementSpeed,
     StepKind,
@@ -840,7 +840,8 @@ def _period_revenue(merchant: str, channels: tuple[str, str]) -> PeriodRevenue:
     first = _bridge(channels[0], 80, 77, _DIRECT_LINES, _DIRECT_LABELS)
     second = _bridge(channels[1], 54, 52, _PLATFORM_LINES, {})
     total_amounts = {
-        line: _DIRECT_LINES.get(line, 0) + _PLATFORM_LINES.get(line, 0) for line in RevenueBridgeLine
+        line: _DIRECT_LINES.get(line, 0) + _PLATFORM_LINES.get(line, 0)
+        for line in RevenueBridgeLine
     }
     total = _bridge("ALL", 134, 129, total_amounts, _DIRECT_LABELS)
     items = [
