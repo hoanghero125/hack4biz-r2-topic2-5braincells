@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from mra.api import (
     routes_bank,
+    routes_credits,
     routes_findings,
     routes_governance,
     routes_measures,
@@ -71,6 +72,7 @@ def create_app(data_dir: Path | None, *, db_path: Path | None = None) -> FastAPI
         routes_measures,
         routes_governance,
         routes_bank,
+        routes_credits,
         routes_reference,
     ):
         application.include_router(module.router)

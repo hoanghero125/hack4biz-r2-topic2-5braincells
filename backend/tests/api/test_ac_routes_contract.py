@@ -46,6 +46,10 @@ FINAL_PATHS = {
     f"{BASE}/recommendation/regenerate",
     f"{BASE}/consents",
     f"{BASE}/audit-events",
+    # F06: customer credits that no order is tied to, and the books-paid check
+    f"{BASE}/unmatched-credits",
+    f"{BASE}/unmatched-credits/{{statementLineId}}/decision",
+    f"{BASE}/books-without-credit",
     "/api/bank/merchants/{merchantId}/summary",
     "/api/reference/root-causes",
     "/api/reference/rules",
@@ -59,6 +63,9 @@ NOT_AVAILABLE_OPERATIONS = {
     f"POST {BASE}/proposals/{{proposalId}}/approvals",
     f"POST {BASE}/proposals/{{proposalId}}/export",
     f"POST {BASE}/consents",
+    # F06: a decision on a credit is stored only in engine mode
+    f"POST {BASE}/unmatched-credits/{{statementLineId}}/decision",
+    f"DELETE {BASE}/unmatched-credits/{{statementLineId}}/decision",
 }
 
 # What each enum gains, and nothing else (the removals are in REMOVED_ENUM_VALUES).
@@ -80,6 +87,8 @@ NEW_ENUMS = {
     "NotRankedReason",
     "CoveredType",
     "FigureCode",
+    "CreditStatus",
+    "CreditDecisionKind",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -119,6 +128,9 @@ DEFAULTED_FIELDS = {
     "ChannelVerdict.providers": "list[ProviderFacts]",
     "ChannelVerdict.vpbankBlocks": "list[VpbankBlock]",
     "Recommendation.merchantVerdicts": "list[ChannelVerdict]",
+    # F06: what the bank statement says about an order
+    "OrderDetail.bookedWithoutCredit": "BookedWithoutCredit|null",
+    "OrderDetail.creditMatch": "OrderCreditMatch|null",
     # the investigation store
     "CheckResult.outcome": "RuleOutcome|null",
     "InvestigationResult.explanation": "BilingualText|null",
@@ -259,10 +271,10 @@ def test_ac4_the_investigation_start_is_not_in_the_contract() -> None:
     assert "InvestigationRequest" not in json.dumps(contract())
 
 
-def test_ac4_the_contract_has_25_operations_on_22_paths() -> None:
+def test_ac4_the_contract_has_29_operations_on_25_paths() -> None:
     document = contract()
-    assert len(document["paths"]) == 22
-    assert len(operations()) == 25  # 26 before, less the investigation start
+    assert len(document["paths"]) == 25
+    assert len(operations()) == 29  # 25 before F06 (the investigation start is not one), plus four
 
 
 def test_ac4_the_path_answers_404_in_sample_mode_and_stores_nothing(sample_app: Any) -> None:
@@ -474,7 +486,7 @@ def test_ac142_a_wait_and_an_uncovered_finding_have_their_fields() -> None:
 # --- the 501 and the availability of the parts -------------------------------------------------
 
 
-def test_ac143_not_available_is_documented_on_exactly_five_operations() -> None:
+def test_ac143_not_available_is_documented_on_exactly_seven_operations() -> None:
     found = set()
     for path, ops in contract()["paths"].items():
         for method, operation in ops.items():
@@ -558,10 +570,13 @@ def test_ac144_meta_gains_the_required_availability() -> None:
 # --- no route changes or deletes what the trail holds ------------------------------------------
 
 
-def test_ac96_the_contract_has_no_put_or_patch_and_one_delete() -> None:
+def test_ac96_the_contract_has_no_put_or_patch_and_two_deletes() -> None:
     methods = {(method, path) for path, ops in contract()["paths"].items() for method in ops}
     assert not {m for m, _ in methods if m in ("put", "patch")}
-    assert {p for m, p in methods if m == "delete"} == {"/api/session"}
+    assert {p for m, p in methods if m == "delete"} == {
+        "/api/session",
+        f"{BASE}/unmatched-credits/{{statementLineId}}/decision",
+    }
 
 
 def test_the_mini_data_set_exists_for_the_engine_tests() -> None:

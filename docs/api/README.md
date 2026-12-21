@@ -6,7 +6,7 @@ The contract is [`openapi.json`](openapi.json) (OpenAPI 3, title "REVIA API", ve
 
 - Every route answers under `/api`. Run locally, the API serves on `http://127.0.0.1:8000` (README, "Run the API").
 - Requests and answers are JSON. Field names are in camelCase. Money is a whole number of VND in a field ending in `Vnd`. Dates are ISO 8601.
-- The contract has 25 operations on 22 paths: no `PUT` or `PATCH`, and one `DELETE` (sign-out).
+- The contract has 29 operations on 25 paths: no `PUT` or `PATCH`, and two `DELETE` (sign-out, and the undo of a decision on a credit).
 - List routes are paged with `page` (from 1, default 1) and `pageSize` (1 to 100, default 25), sorted with `sortBy` and `sortOrder` (`ASC` or `DESC`), and answer a `pagination` object with `page`, `pageSize`, `totalItems` and `totalPages`.
 - There is no route that starts an investigation. Investigations are run and stored by the command `mra agent run`; the API only reads them.
 
@@ -42,6 +42,10 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 | `GET {m}/proposals/{proposalId}` | One proposal: components, amount, approvals required and given, journal lines, reference dates, draft | None | `Proposal` | 401, 403, 404, 422 |
 | `POST {m}/proposals/{proposalId}/approvals` | Approve, or reject with a reason. A proposal whose finding has changed since it was made is refused | `decision` (`APPROVE` or `REJECT`); `note`, required with something in it for a rejection | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |
 | `POST {m}/proposals/{proposalId}/export` | Hand over an approved proposal as one pack. Nothing is sent; asking again answers the same pack | None | `ExportPack` | 401, 403, 404, 409, 422, 501 |
+| `GET {m}/unmatched-credits` | Customer credits on the bank statement that no order is tied to, each with its ranked suggestions, the standing decision and the counts of the list | `status` (`OPEN`, `CONFIRMED`, `NO_MATCH`); `sortBy` `bookingDate` or `amountVnd`; paging | `UnmatchedCreditPage` | 401, 403, 422 |
+| `POST {m}/unmatched-credits/{statementLineId}/decision` | Confirm a suggested order for the credit (`CONFIRM`), reject one (`REJECT`), or mark that none fits (`NONE_FITS`). Recorded with the person and the time. Owner, accountant or second approver | `{"decision", "orderId"}`; `orderId` is required for `CONFIRM` and `REJECT`, and must be one of the credit's suggestions | `UnmatchedCredit` (201) | 401, 403, 404, 409, 422, 501 |
+| `DELETE {m}/unmatched-credits/{statementLineId}/decision` | Undo the latest decision on the credit | None | `UnmatchedCredit` | 401, 403, 404, 409, 501 |
+| `GET {m}/books-without-credit` | Orders the books recorded as received through the bank account with no bank credit behind them | None | `BookedWithoutCreditList` | 401, 403, 422 |
 | `GET {m}/measures` | Measures by channel or by provider: orders, money matched, fees, settlement speed, exposure, ageing | `groupBy` (`CHANNEL` or `PROVIDER`) | `MeasureSheet` | 401, 403, 422 |
 | `GET {m}/recommendation` | One verdict per listed channel, with the rule behind it and the VPBank block; merchant-level advice | None | `Recommendation` | 401, 403, 422 |
 | `POST {m}/recommendation/regenerate` | Not built: the rules-only recommendation is computed from the loaded data and not stored, so there is nothing to regenerate | None | `Recommendation` (never answered today) | 401, 403, 422, 501 |
@@ -54,6 +58,22 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 
 Who may write: an approval or a rejection, the owner, the accountant or the designated second approver; a determination, the owner or the accountant; an export, any of the three; a consent, the owner only. Any other role answers `403 ROLE_NOT_ALLOWED` and the refusal is written to the audit trail as `ACCESS_DENIED`. Bank staff may write nothing.
 
+## Credits not tied to an order
+
+Pain 3 of the case: a customer's transfer carries no order id. The existing matcher ties a credit to an order only when each is the other's only candidate (same amount, credit dated 0 to 3 days after the payment was initiated). A credit left with several candidates, or none, stays untied. `core/credit_suggest.py` ranks orders for those credits and the accountant decides.
+
+**What is suggested.** For each customer credit of the statement that no order is tied to, the orders of the same merchant that fit by structured fields only: the amount the order still owes (what the customer owes less the payments that arrived) within `credit_match_amount_tolerance_vnd` of the credit; the order placed 0 to `credit_match_window_days` days before the credit; a payment method that can arrive as a transfer (`credit_match_methods`); not cancelled or returned; not already paid; not tied to another credit. No description or memo is read. Only a bank credit proves money arrived: an order's own "paid" flag is not used. At most `credit_match_max_suggestions` are returned, with the count of all candidates beside them. The parameters are in `core/params.py`, each with its reason, and are listed by `GET /api/reference/rules`.
+
+**Order of the suggestions.** Smaller amount difference first, then the order placed closest before the credit, then the earlier order time (UTC), then the order id. The last two keys make the order independent of the row order of any file.
+
+**What a decision is.** An accountant confirms an order for the credit, rejects an order, or marks that none fits. The decision is an audit event (`CREDIT_MATCH_RECORDED`, subject `BANK_LINE`) with the person and the time; the undo is another (`CREDIT_MATCH_UNDONE`). The audit trail holds the state, so there is no new table, and a decision can be read back on the credit and on the order (`creditMatch`). A decision is a reconciliation record only. It changes no figure: the findings, the orders, the overview, the measures and the recommendation are computed from the data as before, and a test compares them before and after a decision.
+
+**The reverse check.** `core/credit_suggest.py` also lists orders the books recorded as received through the bank account (debits to account 112 of the general ledger) with no bank credit behind them: none of the order's settlements reaches a statement line and no customer credit is tied to it. On the organisers' package this finds 23 orders, 15 with the root cause `FALSE_PAYMENT_SUCCESS` and 8 with `ORDER_MAPPING_ERROR`, the same orders the rules flag from the other direction. Every other order booked to account 112 has a credit behind it; cash orders are booked to 111.
+
+**Findings on the package.** All 25 customer credits of the package are tied by the existing matcher, so the list of untied credits is empty for every merchant, and the screen shows its empty state there. The suggestions are exercised on the invented merchants of the tests, where credits are left untied on purpose.
+
+**Limits.** One transfer that pays several orders at once is not split, and an order with no payment record is not suggested; both are left to the accountant.
+
 ## Sample mode and engine mode
 
 `GET /api/meta` says which mode runs (`dataSource`) and, in `availability`, part by part, whether the answers are `REAL`, `SAMPLE` or `NOT_AVAILABLE`, and whether a write is stored (`writesStored`).
@@ -63,7 +83,7 @@ Who may write: an approval or a rejection, the owner, the accountant or the desi
 
 ## Operations that answer 501
 
-Five operations document `501 NOT_AVAILABLE_YET`: the determination, the approval, the export, the consent write and the regeneration of the recommendation. In sample mode all five answer it. In engine mode only the regeneration of the recommendation does. A `501` is answered only to a user who has passed the sign-in and merchant checks.
+Seven operations document `501 NOT_AVAILABLE_YET`: the determination, the approval, the export, the consent write, the decision on a credit, its undo and the regeneration of the recommendation. In sample mode all seven answer it. In engine mode only the regeneration of the recommendation does. A `501` is answered only to a user who has passed the sign-in and merchant checks.
 
 ## Errors
 
