@@ -165,8 +165,11 @@ def write_runs(paragraph, runs):
         rpr = run._r.get_or_add_rPr()
         if r.get("upper"):
             rpr.set("cap", "all")
-        if r.get("spacing"):
-            rpr.set("spc", str(int(round(r["spacing"] * 0.5 * 100))))
+        # PowerPoint sets Lexend's slanted (synthetic italic) text about 3 % wider than the browser,
+        # which pushed source lines against their panel's edge: a little less space between letters
+        spacing = r.get("spacing", 0) - (0.017 * r["size"] if r["italic"] else 0)
+        if spacing:
+            rpr.set("spc", str(int(round(spacing * 0.5 * 100))))
         fill = etree.Element(qn("a:solidFill"))
         fill.append(srgb(r["color"]))
         rpr.insert(0, fill)
@@ -200,6 +203,8 @@ def add_text(shapes, item):
     elif item.get("align") in ("left", "start") and item.get("used"):
         # as wide as the browser's widest line, with a little room for PowerPoint's bold
         w = min(w, item["used"]) * 1.04
+        if item.get("limit"):
+            w = min(w, item["limit"] - x)  # never into the panel's right padding
     box = shapes.add_textbox(e(x), e(y), e(w), e(h))
     fill_frame(box.text_frame, [item], wrap=not nowrap)
     box.name = "Text: " + "".join(r["text"] for r in item["runs"])[:40]
@@ -230,16 +235,31 @@ def add_box(shapes, item):
             kind = MSO_SHAPE.OVAL
         elif item.get("radius", 0) > 0:
             kind, adj = MSO_SHAPE.ROUNDED_RECTANGLE, item["radius"] / min(w, h)
+        elif any(item.get("corners") or []):
+            # a bar in the corner of a rounded, clipped frame: only the corners on the frame's edge are round
+            tl, tr, br, bl = item["corners"]
+            if tl == tr and br == bl and (tl == 0 or br == 0):
+                kind = MSO_SHAPE.ROUND_2_SAME_RECTANGLE
+                adj = (tl or br) / min(w, h)
+                flip = tl == 0
+            else:
+                sys.exit(f"Unsupported corner pattern {item['corners']} on a box at {item['rect']}")
         holder = shapes
-        if kind == MSO_SHAPE.PARALLELOGRAM and item.get("paras"):
-            # a parallelogram's own text area is inset by its slant: its text goes in a box above it
+        if kind in (MSO_SHAPE.PARALLELOGRAM, MSO_SHAPE.ROUNDED_RECTANGLE) and item.get("paras"):
+            # a parallelogram's own text area is inset by its slant, a rounded rectangle's by about
+            # a third of its radius (which moves the text and narrows its lines in PowerPoint, so a
+            # panel's heading sat lower than its neighbour's): the text goes in a box above the shape
             holder = shapes.add_group_shape()
-            holder.name = "Chip" if item.get("skew") else "Banner"
+            holder.name = ("Chip" if item.get("skew") else "Banner") if kind == MSO_SHAPE.PARALLELOGRAM else "Panel"
             holder = holder.shapes
         shape = holder.add_shape(kind, e(x), e(y), e(w), e(h))
         no_shadow(shape)
         if adj is not None:
             shape.adjustments[0] = adj
+            if kind == MSO_SHAPE.ROUND_2_SAME_RECTANGLE:
+                shape.adjustments[1] = 0
+                if flip:
+                    shape.rotation = 180  # the shape rounds its top pair; the bottom pair is the same turned over
         if item.get("grad"):
             g = item["grad"]
             set_gradient(shape, g["stops"], g["angle"])
@@ -264,7 +284,8 @@ def add_box(shapes, item):
             frame = shape.text_frame
             if holder is not shapes:
                 frame = holder.add_textbox(e(x), e(y), e(w), e(h)).text_frame
-            fill_frame(frame, item["paras"], pad=(l, t, 0, b))
+            # a panel keeps its right padding; a chip's text may run to its edge
+            fill_frame(frame, item["paras"], pad=(l, t, r if kind == MSO_SHAPE.ROUNDED_RECTANGLE else 0, b))
         else:
             shape.text_frame.margin_left = shape.text_frame.margin_right = 0
     out = [shape] if shape is not None else []
@@ -305,20 +326,61 @@ def add_poly(shapes, item):
 
 
 def add_glow(shapes, item):
+    """A soft glow as a picture with a transparent fade.
+
+    A gradient-filled oval shows its edge in PowerPoint when it is wide and thin, and Canva and
+    Google Slides draw gradients their own way, so the fade is cut into the pixels."""
+    from PIL import Image
+
     x, y, w, h = item["rect"]
-    shape = shapes.add_shape(MSO_SHAPE.OVAL, e(x), e(y), e(w), e(h))
-    no_shadow(shape)
-    set_gradient(shape, item["stops"], radial=True)
-    set_line(shape)
-    tidy(shape)
-    shape.name = item.get("name") or "Glow"
-    return shape
+    (h0, a0), (h1, a1) = colour(item["stops"][0]), colour(item["stops"][-1])
+    size = (max(2, min(int(w), 1000)), max(2, min(int(h), 1000)))
+    ramp = Image.radial_gradient("L")  # 0 in the middle, about 180 at the middle of each edge, 255 in the corners
+    ramp = ramp.point([int(round(255 * (a0 + (a1 - a0) * min(1.0, v / 180)))) for v in range(256)])
+    glow = Image.new("RGBA", size, tuple(int(h0[i:i + 2], 16) for i in (0, 2, 4)) + (0,))
+    glow.putalpha(ramp.resize(size, Image.BICUBIC))
+    folder = WORK / "glows"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"glow-{len(list(folder.iterdir())):02d}.png"
+    glow.save(target)
+    pic = shapes.add_picture(str(target), e(x), e(y), e(w), e(h))
+    pic.name = item.get("name") or "Glow"
+    pic._element.nvPicPr.cNvPr.set("descr", "")
+    return pic
+
+
+def rounded_copy(path, item):
+    """A copy of a screen picture with transparent corners where the frame's corners are round.
+
+    PowerPoint, Canva and Google Slides show a picture as a square, so the corners are cut into the
+    pixels. The radius is the frame's CSS radius times the picture's pixels per CSS pixel. The
+    committed picture is not touched; the copy goes in the work folder."""
+    from PIL import Image, ImageDraw
+
+    corners = item["corners"]
+    image = Image.open(path).convert("RGBA")
+    scale = image.width / item["rect"][2]
+    grow = 4  # the mask is drawn four times larger and shrunk, so the curve is smooth
+    radius = max(corners) * scale * grow
+    mask = Image.new("L", (image.width * grow, image.height * grow), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, mask.width - 1, mask.height - 1], radius=radius, fill=255, corners=tuple(bool(c) for c in corners)
+    )
+    mask = mask.resize(image.size, Image.LANCZOS)
+    image.putalpha(mask)
+    folder = WORK / "rounded"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{Path(path).stem}-{'-'.join(str(round(c)) for c in corners)}.png"
+    image.save(target)
+    return target
 
 
 def add_picture(shapes, item, logos):
     x, y, w, h = item["rect"]
     src = item["src"]
     path = logos.get(src) or src.replace("file://", "")
+    if any(item.get("corners") or []):
+        path = rounded_copy(path, item)
     pic = shapes.add_picture(str(path), e(x), e(y), e(w), e(h))
     pic.name = ("Logo" if src.endswith(".svg") else "Screen") + f": {Path(path).name}"
     pic._element.nvPicPr.cNvPr.set("descr", item.get("alt") or "")
@@ -360,11 +422,15 @@ def add_table(shapes, item):
             tc_pr = cell._tc.get_or_add_tcPr()
             for side in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
                 ln = etree.SubElement(tc_pr, qn(side))
-                bottom = c.get("bottom")
-                if side == "a:lnB" and bottom and bottom["w"] > 0:
-                    ln.set("w", str(int(round(bottom["w"] * EMU))))
+                border = c["borders"][side[-1]]  # a highlighted column has its left, right and top or bottom edges drawn too
+                beside = {"L": j - 1, "R": j + 1}.get(side[-1], -1)
+                if not (border and border["w"] > 0) and 0 <= beside < len(r["cells"]):
+                    # an edge two cells share is written on both, or PowerPoint may draw the empty one
+                    border = r["cells"][beside]["borders"]["R" if side[-1] == "L" else "L"]
+                if border and border["w"] > 0 and colour(border["c"])[1] > 0:
+                    ln.set("w", str(int(round(border["w"] * EMU))))
                     sf = etree.SubElement(ln, qn("a:solidFill"))
-                    sf.append(srgb(bottom["c"]))
+                    sf.append(srgb(border["c"]))
                 else:
                     ln.set("w", "0")
                     etree.SubElement(ln, qn("a:noFill"))

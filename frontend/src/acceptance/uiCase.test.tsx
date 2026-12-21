@@ -533,7 +533,7 @@ describe('UI AC-19 investigation', () => {
     expect(first).toContain('Giả thuyết thử nghiệm một.')
     const cellsOf = (card: HTMLElement) => within(card).getAllByRole('row').map((r) => within(r).queryAllByRole('cell').map(textOf))
     expect(cellsOf(supported!)).toContainEqual(['T-SHP-801', 'Số tiền thu hộ', money(436_000)])
-    expect(cellsOf(supported!)).toContainEqual([code(N.loss), 'Order id', code(N.loss)])
+    expect(cellsOf(supported!)).toContainEqual([code(N.loss), 'Mã đơn', code(N.loss)])
     expect(second).toContain('Giả thuyết thử nghiệm hai.')
     const delivered = cellsOf(rejected!).find((cells) => cells[1] === 'Giao hàng lúc')
     expect(delivered?.[0]).toBe(code(N.loss))

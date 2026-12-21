@@ -164,21 +164,22 @@ export function SideNav({
                         className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
                       >
                         <span className="flex-none">{entry.icon}</span>
-                        <span className="min-w-0 flex-1 truncate">{t.shell.nav[entry.key]}</span>
+                        {/* The clipping box reaches 0.1em past the words, where the bar of a Đ starts; the label keeps its place. */}
+                        <span className="-mx-[0.1em] min-w-0 flex-1 truncate px-[0.1em]">{t.shell.nav[entry.key]}</span>
                         {count(entry.key) !== null && (
                           <span
                             data-count-badge
-                            className="flex flex-none items-center gap-1 rounded-full bg-band px-1.5 py-0.5 text-xs font-semibold tabular-nums text-text"
+                            className="flex h-5 flex-none items-center gap-1 rounded-full bg-band px-1.5 text-xs font-semibold tabular-nums text-text"
                           >
                             <span data-count-dot aria-hidden="true" className="size-1.5 rounded-full bg-amber" />
-                            {count(entry.key)}
+                            <span className="cap-centre">{count(entry.key)}</span>
                           </span>
                         )}
                       </NavLink>
                     ) : (
                       <span className={`${rowBase} ${rowIdle}`}>
                         <span className="flex-none">{entry.icon}</span>
-                        <span className="min-w-0 flex-1 truncate">{t.shell.nav[entry.key]}</span>
+                        <span className="-mx-[0.1em] min-w-0 flex-1 truncate px-[0.1em]">{t.shell.nav[entry.key]}</span>
                       </span>
                     )}
                   </li>

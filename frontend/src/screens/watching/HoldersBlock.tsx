@@ -205,8 +205,8 @@ export function HolderFilterLine({
     <div className="mb-2 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem]" role="status">
       {holder && (
         <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-accent-edge bg-tint pl-3 pr-1 font-medium">
-          <span className="text-muted">{f.label}:</span>
-          {holder.provider ? `${t.common.providerNames[holder.provider] ?? holder.provider} · ${kind}` : kind}
+          <span className="cap-centre text-muted">{f.label}:</span>
+          <span className="cap-centre">{holder.provider ? `${t.common.providerNames[holder.provider] ?? holder.provider} · ${kind}` : kind}</span>
           <button
             type="button"
             onClick={onClear}

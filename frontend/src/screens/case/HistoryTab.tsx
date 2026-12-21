@@ -55,7 +55,7 @@ export function HistoryTab({ data }: { data: CaseData }) {
           {state.data.map((e) => (
             <tr key={e.sequence}>
               <Td className="tnum whitespace-nowrap">{formatDateTime(e.occurredAt)}</Td>
-              <Td className="whitespace-nowrap">{e.actorDisplayName}</Td>
+              <Td className="whitespace-nowrap">{pick(c.actorNames, e.actorKind, e.actorDisplayName)}</Td>
               <Td className="whitespace-nowrap">{e.actorRole ? pick(t.common.roles, e.actorRole, t.common.unknownRole) : pick(c.actorKinds, e.actorKind, dash)}</Td>
               <Td className="max-w-0">
                 <OneLine text={pick(c.events, e.eventType, e.eventType)} />

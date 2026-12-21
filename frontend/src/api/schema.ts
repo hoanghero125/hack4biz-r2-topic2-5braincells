@@ -1344,6 +1344,7 @@ export interface components {
             termId?: string | null;
             /** Producttext */
             productText?: string | null;
+            productLabel?: components["schemas"]["BilingualText"] | null;
             /** Sourceurl */
             sourceUrl?: string | null;
             /** Effectivedate */

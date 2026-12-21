@@ -72,7 +72,10 @@ export function BankSummary() {
               </h2>
               {verdicts}
             </section>
-            <OrdersByState overview={overview} retry={retry} needsActionNote={b.needsActionNote} />
+            {/* Beside the verdicts its top meets the first verdict card, below the heading (leading-5 plus mb-2). */}
+            <div className="min-w-0 @min-[80rem]:mt-7">
+              <OrdersByState overview={overview} retry={retry} needsActionNote={b.needsActionNote} />
+            </div>
           </div>
         </>
       )}

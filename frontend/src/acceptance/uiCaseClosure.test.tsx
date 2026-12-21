@@ -118,6 +118,31 @@ describe('F20 the case lifecycle on the proposal tab', () => {
     await waitFor(() => expect(posts(app, '/replies')).toHaveLength(1))
     expect(posts(app, '/replies')[0]!.body).toEqual({ outcome: 'DISPUTED', note: 'Cần thêm biên bản giao hàng' })
   })
+
+  it('approving in the rail moves the step bar to "Đã duyệt" at once, with the day it was approved', async () => {
+    const world = worldWith(N.loss, { state: 'PROPOSED', approvalsGiven: [] })
+    const app = await openApp({ path: casePath(N.loss, 'proposal'), signedInAs: OWNER_ID, world })
+    const steps = await screen.findByRole('list', { name: 'Các bước của hồ sơ' }, { timeout: 5000 })
+    expect(textOf(steps.querySelector('[aria-current="step"]')!)).toContain('Chờ duyệt')
+    await app.user.click(await screen.findByRole('button', { name: 'Duyệt' }))
+    const dialog = await screen.findByRole('dialog')
+    await app.user.click(within(dialog).getAllByRole('button').find((b) => /^(Xác nhận|Duyệt)/.test(textOf(b)))!)
+    await waitFor(() => expect(textOf(screen.getByRole('list', { name: 'Các bước của hồ sơ' }).querySelector('[aria-current="step"]')!)).toContain('Đã duyệt'))
+    // The same list stays on the screen, so its rule and circles move by their transitions instead of being drawn anew.
+    expect(screen.getByRole('list', { name: 'Các bước của hồ sơ' })).toBe(steps)
+    expect(textOf(steps.querySelectorAll('li')[2]!)).toContain('10/12/2026')
+  })
+
+  it('a time the server recorded in UTC is shown in Vietnam time', async () => {
+    const world = worldWith(N.approved, { lifecycle: 'APPROVED' })
+    const proposal = world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.approved))!
+    const given = proposal.approvalsGiven as Json[]
+    given.splice(0, given.length, { ...given[0], decision: 'APPROVE', decidedAt: '2026-12-21T18:27:05.123456Z' })
+    await openProposalTab(world, ACCOUNTANT_ID)
+    expect(page()).toContain('22/12/2026 01:27')
+    expect(page()).not.toContain('21/12/2026 18:27')
+    expect(textOf(screen.getByRole('list', { name: 'Các bước của hồ sơ' }).querySelectorAll('li')[2]!)).toContain('22/12/2026')
+  })
 })
 
 describe('F20 the four steps of a reversal', () => {

@@ -27,6 +27,7 @@ from mra.workflow.db import (
     MAX_JSON_INT,
     MAX_SNAPSHOT_DEPTH,
     SCHEMA,
+    SCHEMA_OBJECTS,
     canonical_json,
     default_db_path,
     json_value_problem,
@@ -39,6 +40,7 @@ from mra.workflow.errors import (
     DeterminationRequired,
     InvalidInput,
     InvalidState,
+    NotAWorkflowDatabase,
     NotFound,
     RoleNotAllowed,
     SecondApproverMustDiffer,
@@ -550,19 +552,42 @@ class WorkflowStore:
         *,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
-        """Open the database, creating the folder and the schema when missing."""
+        """Open the database, creating the folder and the schema when missing.
+
+        A store whose schema is current is opened with reads only. The schema is written in a
+        transaction only when something is missing: in SQLite's rollback journal a write commits
+        only once no other connection is reading, so a write on every open would make every
+        request wait on every reader. If opening fails, the connection is closed before the
+        error is raised, so a failed open holds no lock."""
         self._clock = clock if clock is not None else (lambda: datetime.now(UTC))
         target = default_db_path() if path is None else Path(path)
         _make_private_folder(target.parent)
         if not target.exists():
             os.close(os.open(target, os.O_WRONLY | os.O_CREAT, 0o600))
+        elif target.is_file() and target.stat().st_size == 0:
+            raise NotAWorkflowDatabase(f"the file is empty, not a workflow database: {target}")
         self._conn = sqlite3.connect(target, isolation_level=None, timeout=BUSY_TIMEOUT_SECONDS)
-        self._conn.execute("PRAGMA foreign_keys = ON")
-        self._conn.execute(f"PRAGMA busy_timeout = {int(BUSY_TIMEOUT_SECONDS * 1000)}")
-        with self._tx():
-            for statement in SCHEMA:
-                self._conn.execute(statement)
-            self._migrate()
+        try:
+            self._conn.execute("PRAGMA foreign_keys = ON")
+            self._conn.execute(f"PRAGMA busy_timeout = {int(BUSY_TIMEOUT_SECONDS * 1000)}")
+            if not self._schema_is_current():
+                with self._tx():
+                    for statement in SCHEMA:
+                        self._conn.execute(statement)
+                    self._migrate()
+        except BaseException:
+            self._conn.close()
+            raise
+
+    def _schema_is_current(self) -> bool:
+        """Whether the file holds every schema object, every added column of `proposals` and a
+        kind of closing on every proposal, so that opening has nothing to write."""
+        names = {str(row["name"]) for row in self._all("SELECT name FROM sqlite_master")}
+        return (
+            names >= SCHEMA_OBJECTS
+            and not missing_proposal_columns(self._conn)
+            and self._one("SELECT 1 FROM proposals WHERE closure_kind IS NULL LIMIT 1") is None
+        )
 
     def _migrate(self) -> None:
         """Inside the opening transaction: add the case-closing columns a store made before them
@@ -618,12 +643,23 @@ class WorkflowStore:
         try:
             yield
         except _CommitThenRaise as stop:
-            self._conn.execute("COMMIT")
+            self._commit()
             raise stop.error from None
         except BaseException:
             self._conn.execute("ROLLBACK")
             raise
-        self._conn.execute("COMMIT")
+        self._commit()
+
+    def _commit(self) -> None:
+        """COMMIT, or ROLLBACK and raise when the commit fails. SQLite keeps a transaction whose
+        COMMIT failed (a reader outlasted the busy wait) open with its write lock held; rolled
+        back, the write is not kept and the lock is let go."""
+        try:
+            self._conn.execute("COMMIT")
+        except BaseException:
+            if self._conn.in_transaction:
+                self._conn.execute("ROLLBACK")
+            raise
 
     def _insert_event(
         self,

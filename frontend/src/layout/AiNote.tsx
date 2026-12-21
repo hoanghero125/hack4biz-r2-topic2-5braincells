@@ -12,7 +12,7 @@ function Chip({ text }: { text: string }) {
       className="inline-flex h-6 cursor-help items-center whitespace-nowrap rounded-full bg-owed-bg px-2.5 text-xs font-semibold leading-4 text-owed-text"
     >
       <span aria-hidden="true" className="mr-1.5 size-1.5 flex-none rounded-full bg-amber" />
-      {head}
+      <span className="cap-centre">{head}</span>
       {tail && <span className="sr-only"> · {tail}</span>}
     </span>
   )

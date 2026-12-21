@@ -31,3 +31,21 @@ def test_a_code_with_no_name_is_written_as_it_is() -> None:
     assert display_name("JNT", "vi") == "J&T Express"
     assert display_name("BANK_TRANSFER", "en") == "Bank transfer"
     assert display_name("BANK_TRANSFER", "vi") == "Chuyển khoản"
+
+
+def test_whole_word_codes_in_a_text_are_written_as_names() -> None:
+    from mra.core.names import name_codes
+
+    assert name_codes("hãng JNT đã thu hộ; kênh SHOPEE, GHN.", "vi") == (
+        "hãng J&T Express đã thu hộ; kênh Shopee, Giao Hàng Nhanh."
+    )
+    assert (
+        name_codes("paid by BANK_TRANSFER and VIETQR", "en") == "paid by Bank transfer and VietQR"
+    )
+
+
+def test_nothing_else_in_a_text_changes() -> None:
+    from mra.core.names import name_codes
+
+    text = "Đơn {{SHP-000003.carrier}} PAY-000045 JNTX XJNT JNT_2 ORD.JNT {{JNT}} unknown PV_X"
+    assert name_codes(text, "vi") == text

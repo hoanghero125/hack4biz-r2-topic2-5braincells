@@ -52,7 +52,7 @@ export function EmptyToOrders({ message, merchantId }: { message: string; mercha
       message={message}
       action={
         <Link to={`/merchants/${encodeURIComponent(merchantId)}/orders`} className={linkButtonClass}>
-          {t.common.seeOrders}
+          <span className="cap-centre">{t.common.seeOrders}</span>
         </Link>
       }
     />

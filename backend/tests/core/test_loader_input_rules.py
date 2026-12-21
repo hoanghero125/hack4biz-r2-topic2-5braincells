@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 
 from mra.core.loader import Dataset, DatasetError, load_dataset
-from mra.core.params import DEFAULT_PARAMS, Kind, RuleParams
+from mra.core.params import DEFAULT_CASE_PARAMS, DEFAULT_PARAMS, Kind, RuleParams
 from mra.core.records import MerchantId
 from tests.core.package_copy import MANIFEST, edit_rows
 
@@ -1134,3 +1134,26 @@ def test_the_character_set_of_an_identifier_is_written_in_one_place_only() -> No
         if class_text in p.read_text(encoding="utf-8")
     ]
     assert len(places) == 1, places
+
+
+@pytest.mark.parametrize(
+    "cell", [(MERCHANTS, "merchant_id"), (PAYMENTS, "merchant_id")], ids=cell_id
+)
+def test_a_merchant_id_longer_than_the_merchant_limit_is_refused(
+    tmp_path: Path, cell: Cell
+) -> None:
+    assert DEFAULT_CASE_PARAMS.merchant_id_max_length.value == 48
+    assert_refused(tmp_path, *cell, "M" * 49, "is longer than 48 characters")
+
+
+def test_the_identifier_limit_of_the_rule_parameters_is_unchanged() -> None:
+    assert DEFAULT_PARAMS.identifier_max_length.value == 64
+
+
+@pytest.mark.parametrize("prefix", ["DEMO-OWNER-", "DEMO-ACCOUNTANT-", "DEMO-SECOND-"])
+def test_a_demo_user_id_built_from_the_longest_merchant_id_fits_the_sign_in_field(
+    prefix: str,
+) -> None:
+    from mra.api.schemas import SessionRequest
+
+    SessionRequest(user_id=prefix + "M" * DEFAULT_CASE_PARAMS.merchant_id_max_length.value)

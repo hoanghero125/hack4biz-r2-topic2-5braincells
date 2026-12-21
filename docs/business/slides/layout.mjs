@@ -194,8 +194,10 @@ function extract() {
       lines = [...range.getClientRects()].filter((q) => q.width > 0);
     }
     const used = lines.length ? Math.max(...lines.map((q) => q.right)) - origin.left - rect[0] : rect[2];
+    const panel = parent.closest('.panel');
+    const limit = panel ? contentRect(panel)[0] + contentRect(panel)[2] : null; // the panel's right padding edge
     return {
-      type: 'text', rect, used,
+      type: 'text', rect, used, limit,
       align: cs.textAlign,
       lineHeight: lh,
       nowrap: cs.whiteSpace === 'nowrap' || rect[3] < lh * 1.6,
@@ -258,7 +260,7 @@ function extract() {
         return {
           w: c.getBoundingClientRect().width,
           pad: [px(cs.paddingLeft), px(cs.paddingTop), px(cs.paddingRight), px(cs.paddingBottom)],
-          bottom: cs.borderBottomStyle === 'none' ? null : { w: px(cs.borderBottomWidth), c: cs.borderBottomColor },
+          borders: Object.fromEntries(['Top', 'Right', 'Bottom', 'Left'].map((side) => [side[0], cs[`border${side}Style`] === 'none' ? null : { w: px(cs[`border${side}Width`]), c: cs[`border${side}Color`] }])),
           fill: visible(cs.backgroundColor) ? cs.backgroundColor : null,
           ...para([...c.childNodes], c, R(c.getBoundingClientRect())),
         };
@@ -282,18 +284,41 @@ function extract() {
     return [c || e.tagName.toLowerCase(), h ? h.textContent.trim().slice(0, 40) : ''].filter(Boolean).join(': ');
   }
 
+  // The radius of each corner (top-left, top-right, bottom-right, bottom-left) of a rect that sits in
+  // the corner of a rounded, overflow-hidden ancestor: the browser clips it there, PowerPoint does not.
+  function clipCorners(e, r) {
+    const a = e.parentElement?.closest('.screen');
+    if (!a) return null;
+    const cs = getComputedStyle(a);
+    const bw = px(cs.borderTopWidth), rad = Math.max(0, px(cs.borderTopLeftRadius) - bw);
+    if (cs.overflow !== 'hidden' || !rad) return null;
+    const [ax, ay, aw, ah] = R(a.getBoundingClientRect());
+    const [x0, y0, x1, y1] = [ax + bw, ay + bw, ax + aw - bw, ay + ah - bw];
+    const near = (u, v) => Math.abs(u - v) < 2; // an image may stop a pixel short of the frame
+    const c = [near(r[0], x0) && near(r[1], y0), near(r[0] + r[2], x1) && near(r[1], y0), near(r[0] + r[2], x1) && near(r[1] + r[3], y1), near(r[0], x0) && near(r[1] + r[3], y1)];
+    return c.some(Boolean) ? c.map((on) => (on ? rad : 0)) : null;
+  }
+
   function walk(e) {
     const cs = getComputedStyle(e);
     if (cs.display === 'none' || cs.visibility === 'hidden') return [];
     const r = R(e.getBoundingClientRect());
-    if (e.tagName === 'IMG') return [{ type: 'img', rect: r, src: e.currentSrc, alt: e.alt, name: name(e) }];
+    if (e.tagName === 'IMG') {
+      const bw = cs.borderTopStyle === 'none' ? 0 : px(cs.borderTopWidth), rad = px(cs.borderTopLeftRadius);
+      const inner = [r[0] + bw, r[1] + bw, r[2] - 2 * bw, r[3] - 2 * bw];
+      const corners = rad ? Array(4).fill(Math.max(0, rad - bw)) : clipCorners(e, inner);
+      const pic = { type: 'img', rect: inner, src: e.currentSrc, alt: e.alt, name: name(e), corners };
+      if (!bw) return [pic];
+      // the picture's own rounded border, drawn as an outline shape over the rounded picture
+      return [pic, { type: 'box', rect: r, fill: null, grad: null, radial: [], sides: Array(4).fill({ w: bw, c: cs.borderTopColor }), radius: rad, pad: [0, 0, 0, 0] }];
+    }
     if (e.tagName === 'svg') return [{ type: 'group', name: e.id ? `chart ${e.id}` : 'arrow', items: svgItems(e) }];
     if (e.tagName === 'TABLE') return [table(e)];
     const own = [];
     const box = e === slide ? null : boxStyle(e, cs, r);
     if (box) {
       if (box.radial.length && !box.fill && !box.grad) box.radial.forEach((g) => own.push({ type: 'glow', ...g }));
-      else own.push({ type: 'box', rect: r, ...box, pad: [px(cs.paddingLeft) + box.sides[3].w, px(cs.paddingTop) + box.sides[0].w, px(cs.paddingRight) + box.sides[1].w, px(cs.paddingBottom) + box.sides[2].w] });
+      else own.push({ type: 'box', rect: r, ...box, corners: clipCorners(e, r), pad: [px(cs.paddingLeft) + box.sides[3].w, px(cs.paddingTop) + box.sides[0].w, px(cs.paddingRight) + box.sides[1].w, px(cs.paddingBottom) + box.sides[2].w] });
     }
     const kids = [];
     let group = [];
@@ -317,7 +342,9 @@ function extract() {
       const inner = contentRect(e);
       const stacked = kids.every((k, i) => Math.abs(k.rect[0] - inner[0]) < 3 && Math.abs(k.rect[2] - inner[2]) < 3 && (i === 0 || k.rect[1] >= kids[i - 1].rect[1] + kids[i - 1].rect[3] - 2));
       if (stacked && !box.rotate) {
-        own[0].paras = kids.map((k, i) => ({ ...k, before: i === 0 ? k.rect[1] - inner[1] : k.rect[1] - (kids[i - 1].rect[1] + kids[i - 1].rect[3]) }));
+        // a heading's box is taller than its line (its number is larger); PowerPoint spaces by the line alone
+        const spare = (k) => Math.max(0, k.rect[3] - Math.max(1, Math.round(k.rect[3] / k.lineHeight)) * k.lineHeight);
+        own[0].paras = kids.map((k, i) => ({ ...k, before: i === 0 ? k.rect[1] - inner[1] : k.rect[1] - (kids[i - 1].rect[1] + kids[i - 1].rect[3]) + spare(kids[i - 1]) }));
         return own;
       }
     }
