@@ -8,7 +8,7 @@ import re
 import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
 from mra.workflow.errors import InvalidInput
@@ -41,6 +41,67 @@ class ProposalState(StrEnum):
     DEFERRED = "DEFERRED"
     SUPERSEDED = "SUPERSEDED"
     EXPORTED = "EXPORTED"
+    SENT = "SENT"
+    CLOSED = "CLOSED"
+
+
+class CaseStage(StrEnum):
+    """Where a case stands in its life (feature list F20): draft, awaiting approval, approved,
+    sent, closed. A returned proposal is back in drafting."""
+
+    DRAFT = "DRAFT"
+    AWAITING_APPROVAL = "AWAITING_APPROVAL"
+    APPROVED = "APPROVED"
+    SENT = "SENT"
+    CLOSED = "CLOSED"
+
+
+_STAGES = {
+    ProposalState.NEEDS_DETERMINATION: CaseStage.DRAFT,
+    ProposalState.REJECTED: CaseStage.DRAFT,
+    ProposalState.PROPOSED: CaseStage.AWAITING_APPROVAL,
+    ProposalState.AWAITING_SECOND: CaseStage.AWAITING_APPROVAL,
+    ProposalState.APPROVED: CaseStage.APPROVED,
+    ProposalState.EXPORTED: CaseStage.APPROVED,
+    ProposalState.SENT: CaseStage.SENT,
+    ProposalState.CLOSED: CaseStage.CLOSED,
+}
+
+
+def case_stage(state: ProposalState) -> CaseStage | None:
+    """The stage of a proposal's state; None for a superseded or deferred one, which has left the
+    lifecycle."""
+    return _STAGES.get(state)
+
+
+class ClosureKind(StrEnum):
+    """How a case closes: a claim on a matching credit or an approver's reason, a reversal on its
+    four legs, any other action on an approver's reason."""
+
+    CLAIM = "CLAIM"
+    REVERSAL = "REVERSAL"
+    ACTION = "ACTION"
+
+
+class CloseBasis(StrEnum):
+    BANK_CREDIT = "BANK_CREDIT"
+    APPROVER = "APPROVER"
+    LEGS = "LEGS"
+
+
+class LegStatus(StrEnum):
+    """A mark on one leg of a reversal; OPEN takes back an earlier mark."""
+
+    OPEN = "OPEN"
+    DONE = "DONE"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class ReplyOutcome(StrEnum):
+    """The partner's answer as a person recorded it."""
+
+    ACCEPTED = "ACCEPTED"
+    DISPUTED = "DISPUTED"
 
 
 class Decision(StrEnum):
@@ -125,6 +186,12 @@ class AuditEventType(StrEnum):
     APPROVAL_REJECTED = "APPROVAL_REJECTED"
     PROPOSAL_SUPERSEDED = "PROPOSAL_SUPERSEDED"
     PROPOSAL_EXPORTED = "PROPOSAL_EXPORTED"
+    PROPOSAL_SENT = "PROPOSAL_SENT"
+    PARTNER_REPLY_RECORDED = "PARTNER_REPLY_RECORDED"
+    LEG_RECORDED = "LEG_RECORDED"
+    PROPOSAL_CLOSED = "PROPOSAL_CLOSED"
+    PROPOSAL_RESUBMITTED = "PROPOSAL_RESUBMITTED"
+    PROPOSAL_DRAFT_REWORDED = "PROPOSAL_DRAFT_REWORDED"
     CONSENT_GRANTED = "CONSENT_GRANTED"
     CONSENT_WITHDRAWN = "CONSENT_WITHDRAWN"
     RECOMMENDATION_GENERATED = "RECOMMENDATION_GENERATED"
@@ -259,6 +326,40 @@ class Approval:
 
 
 @dataclass(frozen=True)
+class LegRecord:
+    """One mark on one leg of a reversal: who, when, and what."""
+
+    leg: str
+    status: LegStatus
+    note: str | None
+    user_id: str
+    display_name: str
+    role: Role
+    recorded_at: datetime
+
+
+@dataclass(frozen=True)
+class ReplyRecord:
+    """The partner's reply as a person recorded it; the system receives nothing by itself."""
+
+    outcome: ReplyOutcome
+    note: str
+    user_id: str
+    display_name: str
+    role: Role
+    recorded_at: datetime
+
+
+@dataclass(frozen=True)
+class CreditSeen:
+    """A bank credit the caller found for a claim: the line, its amount and its booking date."""
+
+    statement_line_id: str
+    amount_vnd: int
+    booking_date: date
+
+
+@dataclass(frozen=True)
 class Proposal:
     proposal_id: str
     merchant_id: str
@@ -280,6 +381,16 @@ class Proposal:
     approvals: tuple[Approval, ...]
     created_at: datetime
     created_by_id: str
+    closure_kind: ClosureKind = ClosureKind.ACTION
+    sent_at: datetime | None = None
+    sent_by: str | None = None
+    closed_at: datetime | None = None
+    closed_by: str | None = None
+    close_basis: CloseBasis | None = None
+    close_reason: str | None = None
+    closing_credit_id: str | None = None
+    legs: tuple[LegRecord, ...] = ()
+    replies: tuple[ReplyRecord, ...] = ()
 
 
 @dataclass(frozen=True)

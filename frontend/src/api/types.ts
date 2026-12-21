@@ -70,6 +70,21 @@ export type RootCause = Schemas['RootCause']
 export type RootCauseList = Schemas['RootCauseList']
 export type SortOrder = Schemas['SortOrder']
 
+// Following a case until it is closed (F20).
+export type CaseStage = Schemas['CaseStage']
+export type CaseLeg = Schemas['CaseLeg']
+export type ClosureKind = Schemas['ClosureKind']
+export type CloseBasis = Schemas['CloseBasis']
+export type LegStatus = Schemas['LegStatus']
+export type ReversalLeg = Schemas['ReversalLeg']
+export type PartnerReply = Schemas['PartnerReply']
+export type ReplyOutcome = Schemas['ReplyOutcome']
+export type SentRequest = Schemas['SentRequest']
+export type ReplyRequest = Schemas['ReplyRequest']
+export type LegRequest = Schemas['LegRequest']
+export type CloseRequest = Schemas['CloseRequest']
+export type ResubmitRequest = Schemas['ResubmitRequest']
+
 export type OrdersQuery = NonNullable<
   operations['list_orders_api_merchants__merchantId__orders_get']['parameters']['query']
 >

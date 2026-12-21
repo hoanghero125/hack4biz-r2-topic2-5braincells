@@ -749,7 +749,7 @@ async function topDialog(): Promise<HTMLElement> {
   await waitFor(() => expect(screen.queryAllByRole('dialog').length).toBeGreaterThan(0))
   return screen.getAllByRole('dialog').at(-1)!
 }
-const rowButton = (n: number, action: 'Mở hồ sơ' | 'Duyệt' | 'Từ chối') =>
+const rowButton = (n: number, action: 'Mở hồ sơ' | 'Duyệt' | 'Trả lại') =>
   within(proposalRow(n)).getAllByRole('button').find((b) => (b.getAttribute('aria-label') ?? '').startsWith(action))!
 /** The confirmation dialog that a row's Approve or Reject opens at once. */
 async function confirmation(label: RegExp): Promise<HTMLElement> {
@@ -813,12 +813,12 @@ describe('UI AC-28 proposals', () => {
 
   // Changed: every row has the same three actions in the same places: open the case, approve, reject. It was one
   // "Xem và duyệt" button per row.
-  it('UI AC-28 each row has the same three actions, "Mở hồ sơ", "Duyệt" and "Từ chối", named with its order code', async () => {
+  it('UI AC-28 each row has the same three actions, "Mở hồ sơ", "Duyệt" and "Trả lại", named with its order code', async () => {
     await openWork('proposals', buildCaseWorld())
     await proposalsReady()
     for (const row of rowsOf()) {
       const names = within(row).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? textOf(b))
-      expect(names).toEqual([expect.stringMatching(/^Mở hồ sơ/), expect.stringMatching(/^Duyệt/), expect.stringMatching(/^Từ chối/)])
+      expect(names).toEqual([expect.stringMatching(/^Mở hồ sơ/), expect.stringMatching(/^Duyệt/), expect.stringMatching(/^Trả lại/)])
       for (const name of names) expect(name).toContain(/T-ORD-\d{4}/.exec(row.textContent ?? '')![0])
     }
   })
@@ -831,13 +831,13 @@ describe('UI AC-28 proposals', () => {
     expect(app.search()).toContain('tab=proposal')
   })
 
-  it('UI AC-28 a proposal already approved keeps "Duyệt" and "Từ chối" in place, dimmed, saying why', async () => {
+  it('UI AC-28 a proposal already approved keeps "Duyệt" and "Trả lại" in place, dimmed, saying why', async () => {
     const app = await openWork('proposals', buildCaseWorld())
     await proposalsReady()
     await app.user.click(await pickByName(/^Tất cả/))
     await app.user.selectOptions(await screen.findByRole('combobox'), 'APPROVED')
     await waitFor(() => expect(codesIn(rowsOf())).toEqual([code(N.approved)]))
-    for (const action of ['Duyệt', 'Từ chối'] as const) {
+    for (const action of ['Duyệt', 'Trả lại'] as const) {
       const button = rowButton(N.approved, action)
       expect(button).toHaveAttribute('aria-disabled', 'true')
       expect(button.getAttribute('aria-label')).toContain('đề xuất đã được xử lý')
@@ -846,11 +846,11 @@ describe('UI AC-28 proposals', () => {
     expect(screen.queryAllByRole('dialog')).toHaveLength(0)
   })
 
-  it('UI AC-28 a row\'s "Từ chối" opens the rejection, which asks for its reason', async () => {
+  it('UI AC-28 a row\'s "Trả lại" opens the rejection, which asks for its reason', async () => {
     const app = await openWork('proposals', buildCaseWorld())
     await proposalsReady()
-    await app.user.click(rowButton(N.loss, 'Từ chối'))
-    const dialog = await confirmation(/^Xác nhận từ chối/)
+    await app.user.click(rowButton(N.loss, 'Trả lại'))
+    const dialog = await confirmation(/^Xác nhận trả lại/)
     expect(within(dialog).getByRole('textbox')).toBeInTheDocument()
   })
 
@@ -890,7 +890,7 @@ describe('UI AC-28 proposals', () => {
     const panel = await topDialog().catch(() => null)
     const root: HTMLElement = panel ?? (await screen.findByRole('complementary'))
     expect(await within(root).findByRole('button', { name: 'Duyệt' })).toBeEnabled()
-    expect(within(root).getByRole('button', { name: 'Từ chối' })).toBeEnabled()
+    expect(within(root).getByRole('button', { name: 'Trả lại' })).toBeEnabled()
     expect(within(root).getAllByRole('link').some((a) => a.getAttribute('href') === `${BASE}/orders/${code(N.loss)}`)).toBe(true)
     expect(textOf(root)).toContain(money(407_070))
   })

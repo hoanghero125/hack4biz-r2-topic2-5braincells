@@ -118,7 +118,7 @@ _RECIPIENT: dict[str, dict[Recipient, str]] = {
     },
 }
 
-# The name of each cause in the product's own words; the code stands beside it in a heading.
+# The name of each cause in the product's own words; the merchant reads the name, never the code.
 _CAUSE: dict[str, dict[str, str]] = {
     "vi": {
         "IN_TRANSIT": "tiền đang trên đường về trong thời hạn thanh toán",
@@ -375,7 +375,7 @@ _ENTRY: dict[str, dict[str, str]] = {
 
 _TEXT: dict[str, dict[str, str]] = {
     "vi": {
-        "head": "Đề xuất cho đơn hàng {order}: {name} ({cause}).",
+        "head": "Đề xuất cho đơn hàng {order}: {name}.",
         "orders": "Các đơn hàng liên quan: {orders}.",
         "amount": "Số tiền cần phê duyệt: {amount}.",
         "review_amount": "Số tiền liên quan là {amount}.",
@@ -402,11 +402,11 @@ _TEXT: dict[str, dict[str, str]] = {
         ),
         "person": ("Cần ghi nhận một quyết định xác nhận trước khi đề xuất được phê duyệt."),
         "approval": "Phê duyệt: {text}",
-        "note_head": "Đơn hàng {order} đang được theo dõi: {name} ({cause}).",
+        "note_head": "Đơn hàng {order} đang được theo dõi: {name}.",
         "note_none": "Hiện chưa có hành động nào được đề xuất.",
     },
     "en": {
-        "head": "Proposal for order {order}: {name} ({cause}).",
+        "head": "Proposal for order {order}: {name}.",
         "orders": "Orders involved: {orders}.",
         "amount": "Amount to approve: {amount}.",
         "review_amount": "The amount involved is {amount}.",
@@ -436,14 +436,15 @@ _TEXT: dict[str, dict[str, str]] = {
         ),
         "person": "A determination must be recorded before the proposal can be approved.",
         "approval": "Approval: {text}",
-        "note_head": "Order {order} is on the watch list: {name} ({cause}).",
+        "note_head": "Order {order} is on the watch list: {name}.",
         "note_none": "No action is proposed now.",
     },
 }
 
 
-def _uncovered_items(uncovered: Sequence[UncoveredFinding]) -> str:
-    return ", ".join(f"{u.code} ({u.finding_id})" for u in uncovered)
+def _uncovered_items(lang: str, uncovered: Sequence[UncoveredFinding]) -> str:
+    """The causes left to a person, by name, each once; the codes and finding ids stay inside."""
+    return "; ".join(dict.fromkeys(_cause_name(lang, u.code) for u in uncovered))
 
 
 def _cause_name(lang: str, cause: str) -> str:
@@ -472,12 +473,12 @@ def render_wait(
     findings that a wait does not cover."""
     text = _TEXT[lang]
     lines = [
-        text["note_head"].format(order=order, name=_cause_name(lang, cause), cause=cause),
+        text["note_head"].format(order=order, name=_cause_name(lang, cause)),
         _waiting_line(lang, waiting),
         text["note_none"],
     ]
     if uncovered:
-        lines.append(text["wait_uncovered"].format(items=_uncovered_items(uncovered)))
+        lines.append(text["wait_uncovered"].format(items=_uncovered_items(lang, uncovered)))
     return "\n".join(lines)
 
 
@@ -492,11 +493,7 @@ def render_plan(lang: str, plan: ProposalPlan, context: DraftContext) -> str:
     order = str(plan.order_id)
     all_orders = ", ".join(str(o) for o in plan.order_ids)
     entry_orders = ", ".join(dict.fromkeys(str(line.order_id) for line in plan.journal_lines))
-    lines = [
-        text["head"].format(
-            order=order, name=_cause_name(lang, plan.cause_code), cause=plan.cause_code
-        )
-    ]
+    lines = [text["head"].format(order=order, name=_cause_name(lang, plan.cause_code))]
     if len(plan.order_ids) > 1:
         lines.append(text["orders"].format(orders=all_orders))
     for component in plan.components:
@@ -556,7 +553,7 @@ def render_plan(lang: str, plan: ProposalPlan, context: DraftContext) -> str:
     approval = plan.approval.text_vi if lang == "vi" else plan.approval.text_en
     lines.append(text["approval"].format(text=approval))
     if plan.uncovered:
-        lines.append(text["uncovered"].format(items=_uncovered_items(plan.uncovered)))
+        lines.append(text["uncovered"].format(items=_uncovered_items(lang, plan.uncovered)))
     if plan.needs_person:
         lines.append(text["person"])
     return "\n".join(lines)

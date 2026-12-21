@@ -2,6 +2,7 @@ export const proposals = {
   title: 'Đề xuất và phê duyệt',
   viewsLabel: 'Chọn danh sách đề xuất',
   mine: 'Chờ tôi duyệt',
+  open: 'Hồ sơ đang mở',
   all: 'Tất cả',
   stateFilter: 'Lọc theo trạng thái',
   anyState: 'Mọi trạng thái',
@@ -13,6 +14,8 @@ export const proposals = {
     approvals: 'Đã duyệt',
     state: 'Trạng thái',
     created: 'Ngày tạo',
+    daysOpen: 'Số ngày mở',
+    stage: 'Bước',
     action: 'Thao tác',
   },
   approvalsOf: '{given}/{required}',
@@ -21,7 +24,7 @@ export const proposals = {
   rowActions: {
     openCase: 'Mở hồ sơ',
     approve: 'Duyệt',
-    reject: 'Từ chối',
+    reject: 'Trả lại',
     for: '{action} đề xuất của đơn {orderId}',
   },
   unavailable: {
@@ -32,6 +35,8 @@ export const proposals = {
   },
   emptyMine: 'Không có đề xuất nào chờ bạn duyệt.',
   emptyAll: 'Không có đề xuất nào.',
+  emptyOpen: 'Không có hồ sơ nào đang mở.',
+  daysOpen: '{n} ngày',
   seeAll: 'Xem tất cả đề xuất',
   error: 'Không tải được danh sách đề xuất.',
   panel: {

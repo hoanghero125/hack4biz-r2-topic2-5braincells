@@ -266,7 +266,10 @@ def test_ac3_the_note_of_a_wait_that_needs_a_person_names_what_it_does_not_cover
     scope = chasing_inside_window()
     w = wait_in(scope, INSIDE)
     assert w.note_vi and w.note_en and w.note_vi != w.note_en
-    assert "FEE_OVERCHARGE" in w.note_vi and "FEE_OVERCHARGE" in w.note_en
+    # Changed (F20 review): named in words, not by the internal code
+    assert "phí bị thu cao hơn hợp đồng" in w.note_vi.split("\n")[-1]
+    assert "fee charged above the contract" in w.note_en.split("\n")[-1]
+    assert "FEE_OVERCHARGE" not in w.note_vi + w.note_en
 
 
 def part_payment_inside_window() -> MerchantScope:

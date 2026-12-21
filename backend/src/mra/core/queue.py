@@ -32,8 +32,10 @@ STATE_CLOSED = "CLOSED"
 # Where a stored proposal puts the finding it covers.
 _HELD = "NEEDS_DETERMINATION"
 _SUPERSEDED = "SUPERSEDED"
-_OPEN_PROPOSALS = frozenset({"PROPOSED", "AWAITING_SECOND", "APPROVED"})
-_ENDED_PROPOSALS = frozenset({"REJECTED", "EXPORTED", "DEFERRED"})
+# A case is followed until it is closed (feature list F20): exporting or sending it is not closing
+# it. A returned proposal is back in drafting, so its finding is open again (F11).
+_OPEN_PROPOSALS = frozenset({"PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT"})
+_ENDED_PROPOSALS = frozenset({"CLOSED", "DEFERRED"})
 
 _BOOKKEEPING = "BOOKKEEPING"
 _NO_TIE = "NONE"

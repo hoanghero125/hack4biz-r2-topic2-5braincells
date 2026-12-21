@@ -37,6 +37,11 @@ import type {
   ProposalsQuery,
   ReceivableHolders,
   RootCauseList,
+  SentRequest,
+  ReplyRequest,
+  LegRequest,
+  CloseRequest,
+  ResubmitRequest,
 } from './types'
 
 /** Every code of the contract; a code added to the contract fails the type check until it is listed. */
@@ -93,6 +98,11 @@ export interface ApiClient {
   getAuditEvents(merchantId: string, query: AuditEventsQuery): Promise<AuditEventPage>
   postApproval(merchantId: string, proposalId: string, body: ApprovalRequest): Promise<ApprovalResult>
   postExport(merchantId: string, proposalId: string): Promise<ExportPack>
+  postSent(merchantId: string, proposalId: string, body: SentRequest): Promise<Proposal>
+  postReply(merchantId: string, proposalId: string, body: ReplyRequest): Promise<Proposal>
+  postLeg(merchantId: string, proposalId: string, body: LegRequest): Promise<Proposal>
+  postClose(merchantId: string, proposalId: string, body: CloseRequest): Promise<Proposal>
+  postResubmit(merchantId: string, proposalId: string, body: ResubmitRequest): Promise<Proposal>
   postDetermination(merchantId: string, findingId: string, body: DeterminationRequest): Promise<DeterminationResult>
   getRecommendation(merchantId: string): Promise<Recommendation>
   getConsents(merchantId: string): Promise<ConsentList>
@@ -164,6 +174,14 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
     return body as T
   }
 
+  /** One step of a case after its approval; the answer is the case as the step leaves it. */
+  const step = (merchantId: string, proposalId: string, what: string, body: object) =>
+    request<Proposal>(`/merchants/${seg(merchantId)}/proposals/${seg(proposalId)}/${what}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+
   return {
     getMeta: () => request<Meta>('/meta'),
     getDemoUsers: () => request<DemoUserList>('/demo-users'),
@@ -203,6 +221,11 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
       }),
     postExport: (merchantId, proposalId) =>
       request<ExportPack>(`/merchants/${seg(merchantId)}/proposals/${seg(proposalId)}/export`, { method: 'POST' }),
+    postSent: (merchantId, proposalId, body) => step(merchantId, proposalId, 'sent', body),
+    postReply: (merchantId, proposalId, body) => step(merchantId, proposalId, 'replies', body),
+    postLeg: (merchantId, proposalId, body) => step(merchantId, proposalId, 'legs', body),
+    postClose: (merchantId, proposalId, body) => step(merchantId, proposalId, 'close', body),
+    postResubmit: (merchantId, proposalId, body) => step(merchantId, proposalId, 'resubmit', body),
     postDetermination: (merchantId, findingId, body) =>
       request<DeterminationResult>(`/merchants/${seg(merchantId)}/findings/${seg(findingId)}/determinations`, {
         method: 'POST',

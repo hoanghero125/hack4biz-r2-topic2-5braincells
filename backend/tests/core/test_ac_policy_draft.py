@@ -131,8 +131,12 @@ def test_ac9_the_draft_carries_the_approval_text_the_recipient_and_the_findings_
         if component.recipient_ref is not None:
             assert component.recipient_ref in plan.draft_vi
             assert component.recipient_ref in plan.draft_en
+    # Changed (F20 review): the findings not covered are named in words (their names are checked
+    # in test_ac_policy_mini.py), never by their internal code
+    if plan.uncovered:
+        assert "cần người xem xét" in plan.draft_vi and "need a person" in plan.draft_en
     for item in plan.uncovered:
-        assert item.code in plan.draft_vi and item.code in plan.draft_en
+        assert item.code not in plan.draft_vi + plan.draft_en
 
 
 @pytest.mark.parametrize("key", PLAN_KEYS)

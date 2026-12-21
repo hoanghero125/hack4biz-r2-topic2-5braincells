@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
+import type { Proposal } from '../../api/types'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDate } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import type { CaseData } from './caseData'
+import { CaseLifecycle } from './CaseLifecycle'
 import { SectionTitle } from './SectionTitle'
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -16,8 +18,8 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** The proposal in full: what is asked, who approved, the journal lines, the dates and the draft. */
-export function ProposalTab({ data }: { data: CaseData }) {
+/** The proposal in full: where the case stands, what is asked, who approved, the journal lines, the dates and the draft. */
+export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; merchantId: string; onProposal: (next: Proposal) => void }) {
   const { t, lang } = useT()
   const c = t.caseFile.proposal
   const dash = t.common.emptyValue
@@ -26,6 +28,7 @@ export function ProposalTab({ data }: { data: CaseData }) {
 
   return (
     <div className="flex flex-col gap-5">
+      <CaseLifecycle proposal={p} merchantId={merchantId} onChanged={onProposal} />
       <dl className="m-0">
         <Fact label={c.components}>
           {/* The API gives each component's action only; the recipient and the amount belong to the whole proposal and stand in the rail. */}

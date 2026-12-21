@@ -1053,3 +1053,46 @@ TRANSFER_METHODS: Param[frozenset[str]] = Param(
     "held by an intermediary. It only names the holder on the receivables screen and changes no "
     "figure, so it is not a rule parameter and does not enter the run identity",
 )
+
+
+# --- Following a case until it is closed (feature list F20) ---
+
+
+@dataclass(frozen=True, slots=True)
+class CaseParams:
+    """How a case closes after its proposal is sent. A class of its own, beside `RuleParams`, so
+    that `RuleParams`, and with it the id of a rule run, stay as they are."""
+
+    reversal_causes: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset(
+                {"DUPLICATE_CAPTURE", "CANCEL_NOT_REFUNDED", "CHARGEBACK", "REFUND_NOT_SYNCED"}
+            ),
+            Kind.OURS,
+            "Case pain #5 (reversals: cancellations, returns, refunds and chargebacks) and the "
+            "team's feature list F20: a case with one of these causes, or with a refund or a "
+            "chargeback dispute among its components, closes only when its four legs are done "
+            "or marked not applicable",
+        )
+    )
+    reversal_legs: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            ("CUSTOMER_REFUND", "FEES", "BOOKS", "CHARGEBACK"),
+            Kind.OURS,
+            "Feature list F20: the customer refunded exactly once, the fees and deductions "
+            "returned, the books corrected, the chargeback answered",
+        )
+    )
+    claim_credit_match: Param[str] = field(
+        default_factory=lambda: Param(
+            "exactly one credit from the claim's recipient for exactly the claimed amount, "
+            "booked on or after the day the claim was sent, that the run does not already explain",
+            Kind.OURS,
+            "Feature list F20 and F06: only a bank credit proves money arrived, matched on "
+            "structured fields (amount, booking date, counterparty provider), never on the "
+            "description; two credits that fit go to a person",
+        )
+    )
+
+
+DEFAULT_CASE_PARAMS = CaseParams()

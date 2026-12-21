@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
-import type { Label, Proposal, ProposalState } from '../../api/types'
+import type { Label, Proposal, ProposalState, SortOrder } from '../../api/types'
 import { Button, IconButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
@@ -19,15 +19,26 @@ import { useSession } from '../../session'
 import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { ProposalDecision, decisionBlock, type DecisionBlock } from '../shared/ProposalDecision'
-import { ProposalStateBadge } from '../shared/StateBadge'
+import { CaseStageBadge, ProposalStateBadge } from '../shared/StateBadge'
 import { actionSentence } from '../shared/actionSentence'
 import { ACTION_ICON_CLASS, STEP_ICONS } from '../shared/actionIcon'
 
-export const proposalsKey = (merchantId: string, everyone: boolean, state: ProposalState | null) => `proposals:${merchantId}:${everyone ? 'all' : 'mine'}:${state ?? ''}`
+/** Waiting for me, every case not closed yet (oldest first by default), or every proposal by state. */
+type View = 'mine' | 'open' | 'all'
+const VIEWS: View[] = ['mine', 'open', 'all']
 
-export async function loadProposals(client: ApiClient, merchantId: string, everyone: boolean, state: ProposalState | null): Promise<Loaded> {
+export const proposalsKey = (merchantId: string, view: View, state: ProposalState | null, order: SortOrder) =>
+  `proposals:${merchantId}:${view}:${view === 'all' ? (state ?? '') : ''}:${view === 'open' ? order : ''}`
+
+export async function loadProposals(client: ApiClient, merchantId: string, view: View, state: ProposalState | null, order: SortOrder): Promise<Loaded> {
+  const query =
+    view === 'all'
+      ? { state: state ?? undefined, pageSize: 100 }
+      : view === 'open'
+        ? { open: true, sortBy: 'daysOpen' as const, sortOrder: order, pageSize: 100 }
+        : { awaitingMe: true, pageSize: 100 }
   const [proposals, { orderOf, labelsOf }] = await Promise.all([
-    client.getProposals(merchantId, everyone ? { state: state ?? undefined, pageSize: 100 } : { awaitingMe: true, pageSize: 100 }),
+    client.getProposals(merchantId, query),
     readOrderCodes(client, merchantId),
   ])
   return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf, labelsOf }
@@ -137,15 +148,19 @@ export function ProposalsScreen() {
     besideRun(() => setSelected(null))
   }
 
-  const everyone = params.get('view') === 'all'
+  const view: View = VIEWS.find((v) => v === params.get('view')) ?? 'mine'
+  const everyone = view === 'all'
+  const openView = view === 'open'
   const asked = params.get('state')
   const state: ProposalState | null = everyone ? (Object.keys(t.caseFile.proposalStates).find((s) => s === asked) as ProposalState | undefined) ?? null : null
+  // The open cases list the longest open first; a press on the column heading turns the order round.
+  const order: SortOrder = params.get('order') === 'asc' ? 'ASC' : 'DESC'
 
-  const load = useCallback(() => loadProposals(client, merchantId, everyone, state), [client, merchantId, everyone, state])
+  const load = useCallback(() => loadProposals(client, merchantId, view, state, order), [client, merchantId, view, state, order])
   // The list and its panel are one block: a view or a state filter keeps the rows on show until the next ones are there, then cross-fades.
   const [areaRef, swapArea] = useSwapScope()
   const besideRun = (update: () => void) => (belowWide ? update() : swapArea(update))
-  const { state: loaded, retry, stale } = useLoad(load, proposalsKey(merchantId, everyone, state), { keepPrevious: true, swap: swapArea })
+  const { state: loaded, retry, stale } = useLoad(load, proposalsKey(merchantId, view, state, order), { keepPrevious: true, swap: swapArea })
 
   // After the panel closed and the list is on screen: the row's button, or the tab panel when the row is gone
   // (a decided proposal leaves the "waiting for me" list).
@@ -157,14 +172,18 @@ export function ProposalsScreen() {
     ;(button ?? tabPanel.current)?.focus()
   }, [selected, loaded])
 
-  const mineCount = !everyone && loaded.status === 'ready' ? loaded.data.total : counts.proposals
+  const mineCount = view === 'mine' && loaded.status === 'ready' ? loaded.data.total : counts.proposals
   const items = [
     { id: 'mine', label: mineCount === null ? p.mine : `${p.mine} (${mineCount})` },
+    { id: 'open', label: p.open },
     { id: 'all', label: p.all },
   ]
 
   function choose(id: string) {
-    swapArea(() => setParams(id === 'all' ? { view: 'all' } : {}), 'rise')
+    swapArea(() => setParams(id === 'mine' ? {} : { view: id }), 'rise')
+  }
+  function flipOrder() {
+    swapArea(() => setParams(order === 'DESC' ? { view: 'open', order: 'asc' } : { view: 'open' }))
   }
   function chooseState(value: string) {
     swapArea(() => setParams(value === '' ? { view: 'all' } : { view: 'all', state: value }))
@@ -193,8 +212,8 @@ export function ProposalsScreen() {
   else if (loaded.status === 'error') body = <Failed message={p.error} code={loaded.code} onRetry={retry} />
   else if (loaded.data.proposals.length === 0) body = (
       <EmptyState
-        message={everyone ? p.emptyAll : p.emptyMine}
-        action={everyone ? undefined : <Button onClick={() => choose('all')}>{p.seeAll}</Button>}
+        message={everyone ? p.emptyAll : openView ? p.emptyOpen : p.emptyMine}
+        action={view === 'mine' ? <Button onClick={() => choose('all')}>{p.seeAll}</Button> : undefined}
       />
     )
   else {
@@ -222,14 +241,16 @@ export function ProposalsScreen() {
             <li key={proposal.proposalId} onClick={(e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest('a, button')) openPanel(proposal, orderId, proposalLabels(proposal, labelsOf)) }} className="flex cursor-pointer flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{orderLink(orderId)}</span>
-                <ProposalStateBadge state={proposal.state} />
+                {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} /> : <ProposalStateBadge state={proposal.state} />}
               </div>
               <span className="text-[0.8125rem]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">
                   <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} />
                   <span className="tnum ml-2 text-[0.8125rem] font-normal text-muted">
-                    {interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
+                    {openView
+                      ? interpolate(p.daysOpen, { n: proposal.daysOpen })
+                      : interpolate(p.approvalsOf, { given: approved(proposal), required: proposal.approvalsRequired })}
                   </span>
                 </span>
               </div>
@@ -248,8 +269,15 @@ export function ProposalsScreen() {
               <Th className={fillColumn}>{p.columns.task}</Th>
               <Th align="right" className={`${share.m} whitespace-nowrap`}>{p.columns.amount}</Th>
               {/* In a narrow table box the state chip already says how far the approvals are; from 44 rem the count shows too. */}
-              <Th align="right" className={`${share.s} hidden whitespace-nowrap @min-[44rem]/table:table-cell`}>{p.columns.approvals}</Th>
-              <Th className={`${share.m} whitespace-nowrap`}>{p.columns.state}</Th>
+              {openView ? (
+                // In a narrow table box the days stand under the stage chip; from 44 rem they have their column.
+                <Th align="right" className={`${share.m} hidden whitespace-nowrap @min-[44rem]/table:table-cell`} sort={order === 'ASC' ? 'asc' : 'desc'} onSort={flipOrder}>
+                  {p.columns.daysOpen}
+                </Th>
+              ) : (
+                <Th align="right" className={`${share.s} hidden whitespace-nowrap @min-[44rem]/table:table-cell`}>{p.columns.approvals}</Th>
+              )}
+              <Th className={`${share.m} whitespace-nowrap`}>{openView ? p.columns.stage : p.columns.state}</Th>
               <Th className={`hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{p.columns.created}</Th>
               <Th className={actionColumn}>{p.columns.action}</Th>
             </tr>
@@ -269,10 +297,19 @@ export function ProposalsScreen() {
                   <Td num className="font-medium">
                     <Money vnd={proposal.actionAmountVnd} labels={proposalLabels(proposal, labelsOf)} />
                   </Td>
-                  <Td num className="hidden @min-[44rem]/table:table-cell">
-                    {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
+                  {openView ? (
+                    <Td num className="hidden @min-[44rem]/table:table-cell">{interpolate(p.daysOpen, { n: proposal.daysOpen })}</Td>
+                  ) : (
+                    <Td num className="hidden @min-[44rem]/table:table-cell">
+                      {interpolate(p.approvalsOf, { given, required: proposal.approvalsRequired })}
+                    </Td>
+                  )}
+                  <Td className="whitespace-nowrap">
+                    {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} /> : <ProposalStateBadge state={proposal.state} />}
+                    {openView && (
+                      <span className="tnum block text-xs text-muted @min-[44rem]/table:hidden">{interpolate(p.daysOpen, { n: proposal.daysOpen })}</span>
+                    )}
                   </Td>
-                  <Td className="whitespace-nowrap"><ProposalStateBadge state={proposal.state} /></Td>
                   <Td className={`tnum hidden whitespace-nowrap ${beside ? '' : '@min-[80rem]:table-cell'}`}>{formatDateTime(proposal.createdAt)}</Td>
                   <Td className={actionColumn}>
                     <RowActions proposal={proposal} orderId={orderId} block={decisionBlock(proposal, user, meta?.availability.writesStored !== false)} asCard={false} onCase={orderId === null ? null : () => navigate(`/merchants/${encodeURIComponent(merchantId)}/orders/${encodeURIComponent(orderId)}?tab=proposal`)} onAsk={(ask) => openPanel(proposal, orderId, proposalLabels(proposal, labelsOf), ask)} />
@@ -292,7 +329,7 @@ export function ProposalsScreen() {
       <section className="min-w-0 flex-1 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <Tabs items={items} value={everyone ? 'all' : 'mine'} onChange={choose} label={p.viewsLabel} prefix={prefix} />
+            <Tabs items={items} value={view} onChange={choose} label={p.viewsLabel} prefix={prefix} />
           </div>
           {everyone && (
             <Select label={p.stateFilter} value={state ?? ''} onChange={(e) => chooseState(e.target.value)}>
@@ -305,7 +342,7 @@ export function ProposalsScreen() {
             </Select>
           )}
         </div>
-        <div ref={tabPanel} tabIndex={-1} aria-busy={stale} className="focus-target busy-dim" role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, everyone ? 'all' : 'mine')}>
+        <div ref={tabPanel} tabIndex={-1} aria-busy={stale} className="focus-target busy-dim" role="tabpanel" id={panelId(prefix)} aria-labelledby={tabId(prefix, view)}>
           {body}
         </div>
       </section>

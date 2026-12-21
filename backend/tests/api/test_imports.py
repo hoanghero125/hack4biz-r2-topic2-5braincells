@@ -30,5 +30,6 @@ def test_module_imports(name: str) -> None:
 def test_app_factory_registers_the_routes() -> None:
     from mra.api.app import create_app
 
-    # the investigation start is not a route; the period revenue, the holders and three of F06: 27
-    assert len(create_app(None).openapi()["paths"]) == 27
+    # the investigation start is not a route; the period revenue, the holders, three of F06 and
+    # the five steps of a case after approval (F20) are: 32 paths
+    assert len(create_app(None).openapi()["paths"]) == 32

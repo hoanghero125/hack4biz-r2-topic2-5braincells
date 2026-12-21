@@ -68,7 +68,9 @@ def test_ac2_an_action_amount_beyond_the_database_is_invalid_input(env: Env, amo
 
 def test_ac2_the_largest_action_amount_is_accepted(env: Env) -> None:
     store = env.store()
-    created = store.create_proposal(MERCHANT_A, new_proposal(action_amount_vnd=MAX_INT), SYSTEM)
+    created = store.create_proposal(
+        MERCHANT_A, new_proposal(action_amount_vnd=MAX_INT, approvals_required=2), SYSTEM
+    )
     assert store.get_proposal(MERCHANT_A, created.proposal_id).action_amount_vnd == MAX_INT
 
 
