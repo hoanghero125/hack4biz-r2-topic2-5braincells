@@ -113,6 +113,33 @@ for (const language of ['vi', 'en'] as const) {
       expect(screen.getByText(p.credits.reconcilingNote)).toBeTruthy()
     })
 
+    it('gives the table as a file whose columns, amounts and labels are those on the screen', async () => {
+      const { table } = await openBridge(language)
+      const data = fixturePeriodRevenue(M1)
+      const link = screen.getByRole('link', { name: p.sheet.download })
+      expect(link.getAttribute('download')).toBe(`REVIA-${p.sheet.file}-${M1}.csv`)
+      const [kind, content] = link.getAttribute('href')!.split(',') as [string, string]
+      expect(kind).toBe('data:text/csv;charset=utf-16le;base64')
+      const text = new TextDecoder('utf-16le', { ignoreBOM: true }).decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0)))
+      expect(text.charCodeAt(0)).toBe(0xfeff)
+      const rows = text.slice(1).split('\r\n').map((line) => line.split('\t'))
+      const rowOf = (name: string) => rows.find((r) => r[0] === name)!
+      const columns = [...data.channels, data.total]
+      expect(rowOf(p.bridge.item)).toHaveLength(columns.length + 2)
+      // The same lines as on the screen, each a whole number, and every column still ends at its revenue.
+      const onScreen = Object.values(p.bridge.lines).filter((l) => within(table).queryAllByRole('rowheader').some((h) => h.textContent?.includes(l.label)))
+      const lines = onScreen.map((l) => rowOf(l.label))
+      expect(lines.every((r) => r !== undefined)).toBe(true)
+      columns.forEach((c, i) => {
+        expect(lines.reduce((sum, r) => sum + Number(r[i + 1]), 0)).toBe(c.grossRevenueVnd)
+        expect(Number(rowOf(p.bridge.gross)[i + 1])).toBe(c.grossRevenueVnd)
+      })
+      // An amount that rests on an assumption keeps its label.
+      expect(rowOf(p.bridge.lines.PAYMENT_FEE.label).at(-1)).toContain(dict[language].orders.labels.ASSUMED_CARD_RAIL.label)
+      expect(text).toContain(p.reviewNote)
+      for (const item of data.bankCredits.items) expect(rowOf(item.statementLineId).at(-1)).toBe(String(item.amountVnd))
+    })
+
     it('makes a credit to verify stand out from the classified ones', async () => {
       await openBridge(language)
       const table = within(screen.getByRole('region', { name: p.credits.tableLabel })).getByRole('table')

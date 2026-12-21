@@ -4,6 +4,7 @@ export const period: typeof vi = {
   title: 'Period revenue',
   context: 'Data period {from} – {to}',
   reviewNote: 'Revenue is counted at the selling price, VAT included, without the shipping fee paid by customers and the platform subsidy; invoices and account 511 may include these two. Use the table to review before filing; it does not replace the tax return.',
+  sheet: { download: 'Download for Excel', file: 'period-revenue', notes: 'Notes', orders: 'Orders' },
   bridge: {
     title: 'From money received to revenue',
     tableLabel: 'Revenue reconciliation by channel',
