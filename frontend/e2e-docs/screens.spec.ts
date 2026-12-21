@@ -65,8 +65,11 @@ test.beforeEach(async ({ request }) => {
   expect(ids.has('DEMO-OWNER-MCH-A') && ids.has('DEMO-OWNER-MCH-B') && ids.has('DEMO-ACCOUNTANT-MCH-C'), 'the invented data set is behind the API').toBe(true)
 })
 
-/** Waits for the screen to settle, then writes `docs/design/images/<name>.png`. */
-async function shot(page: Page, name: string): Promise<void> {
+/** Waits for the screen to settle, then writes `docs/design/images/<name>.png`: the top of the page, or the page from
+ * the heading named. */
+async function shot(page: Page, name: string, from?: string): Promise<void> {
+  if (from) await main(page).getByRole('heading', { name: from }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  else await main(page).evaluate((e) => (e.scrollTop = 0))
   await page.waitForLoadState('networkidle')
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)
@@ -284,13 +287,11 @@ test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) 
   await expect(page.getByText(/Nothing .*sent/i).first()).toBeVisible()
   await shot(page, 'journey-1-exported')
   // The letter to the carrier, which can be printed or copied from the approval on.
-  await main(page).getByRole('heading', { name: 'Letter to J&T Express' }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
-  await shot(page, 'journey-1-letter')
+  await shot(page, 'journey-1-letter', 'Letter to J&T Express')
   // The accountant sent it on their own and says so; the case then waits for its bank credit.
   await main(page).getByRole('button', { name: /^Confirm as sent/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Confirm as sent', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.evaluate(() => scrollTo(0, 0))
   await shot(page, 'journey-1-sent')
 })
 
