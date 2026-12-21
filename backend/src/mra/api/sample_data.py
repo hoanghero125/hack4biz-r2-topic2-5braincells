@@ -84,6 +84,8 @@ from mra.api.schemas import (
 )
 from mra.core.calendar import Calendar, expected_payout_date, is_overdue, local_time
 from mra.core.forecast import BlankReason
+from mra.core.holders import HolderKind as CoreHolderKind
+from mra.core.holders import Receivable
 from mra.core.measures import ratio_bps
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.records import PACKAGE_TZ
@@ -1614,3 +1616,53 @@ ROOT_CAUSES: tuple[RootCause, ...] = tuple(
     )
     for code, vi, en, exception, difficulty, stage, owner in _CATALOGUE
 )
+
+
+# --- Receivables by holder ------------------------------------------------------------------------
+
+# The sample's providers are invented names, so the kind of holder is written here, not derived.
+_SAMPLE_HOLDERS: dict[str, CoreHolderKind] = {
+    "PAYGATE": CoreHolderKind.GATEWAY,
+    "WALLET": CoreHolderKind.WALLET,
+    "ACQUIRER-ONE": CoreHolderKind.GATEWAY,
+    "FOOD-PLATFORM": CoreHolderKind.MARKETPLACE,
+}
+
+
+def sample_receivables(sample: SampleMerchant) -> tuple[Receivable, ...]:
+    """The sample's receivables as the receivables list shows them: the orders with a shortfall
+    as overdue, aged from the expected payout date (else the order date), and the watched
+    findings as not yet due, at the order's contractual net."""
+    by_id = {o.order_id: o for o in sample.orders}
+    rows: list[Receivable] = []
+    for o in sample.orders:
+        if o.difference_type != DifferenceType.LOSS:
+            continue
+        anchor = o.expected_payout_date or local_time(o.order_time).date()
+        kind = _SAMPLE_HOLDERS.get(o.provider or "", CoreHolderKind.UNKNOWN)
+        rows.append(
+            Receivable(
+                o.order_id,
+                kind,
+                o.provider,
+                True,
+                abs(o.exposure_vnd or 0),
+                max((CUTOFF_DATE - anchor).days, 0),
+            )
+        )
+    for f in sample.findings:
+        if f.state != FindingState.WATCHING or f.order_id is None:
+            continue
+        o = by_id[f.order_id]
+        kind = _SAMPLE_HOLDERS.get(o.provider or "", CoreHolderKind.UNKNOWN)
+        rows.append(
+            Receivable(
+                o.order_id,
+                kind,
+                o.provider,
+                False,
+                o.contractual_net_vnd or 0,
+                None,
+            )
+        )
+    return tuple(rows)

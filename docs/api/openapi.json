@@ -1573,6 +1573,74 @@
         }
       }
     },
+    "/api/merchants/{merchantId}/receivables/holders": {
+      "get": {
+        "tags": [
+          "receivables"
+        ],
+        "summary": "Get Receivable Holders",
+        "description": "The receivables of the list, grouped by holder, the overdue split by ageing band.",
+        "operationId": "get_receivable_holders_api_merchants__merchantId__receivables_holders_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableHolders"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/merchants/{merchantId}/consents": {
       "get": {
         "tags": [
@@ -2059,6 +2127,31 @@
           "SEPARATE_BUSINESS_ACCOUNT"
         ],
         "title": "AddMethod"
+      },
+      "AgeBand": {
+        "properties": {
+          "fromDays": {
+            "type": "integer",
+            "title": "Fromdays"
+          },
+          "toDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todays"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fromDays",
+          "toDays"
+        ],
+        "title": "AgeBand"
       },
       "AgeingBucket": {
         "properties": {
@@ -3815,6 +3908,71 @@
         ],
         "title": "FindingState",
         "description": "WATCHING: inside its window. AWAITING_DETERMINATION: a person must answer first."
+      },
+      "HolderKind": {
+        "type": "string",
+        "enum": [
+          "CARRIER",
+          "MARKETPLACE",
+          "WALLET",
+          "GATEWAY",
+          "UNKNOWN"
+        ],
+        "title": "HolderKind",
+        "description": "Who holds money not yet received: the carrier of a COD order, a marketplace, a payment\ngateway or a wallet. UNKNOWN: no payment, cash, or payments from more than one group."
+      },
+      "HolderRow": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/HolderKind"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "notDueVnd": {
+            "type": "integer",
+            "title": "Notduevnd"
+          },
+          "notDueCount": {
+            "type": "integer",
+            "title": "Notduecount"
+          },
+          "overdueVnd": {
+            "type": "integer",
+            "title": "Overduevnd"
+          },
+          "overdueCount": {
+            "type": "integer",
+            "title": "Overduecount"
+          },
+          "overdueByAgeVnd": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Overduebyagevnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "provider",
+          "notDueVnd",
+          "notDueCount",
+          "overdueVnd",
+          "overdueCount",
+          "overdueByAgeVnd"
+        ],
+        "title": "HolderRow",
+        "description": "One holder: its money not yet due, its overdue money and the overdue split by age band."
       },
       "HypothesisStatus": {
         "type": "string",
@@ -5774,6 +5932,138 @@
         ],
         "title": "Ratio",
         "description": "A rate as two integers; it is compared by cross-multiplication, never by a float."
+      },
+      "ReceivableHolders": {
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "title": "Merchantid"
+          },
+          "cutoffDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Cutoffdate"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/AgeBand"
+            },
+            "type": "array",
+            "title": "Bands"
+          },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/HolderRow"
+            },
+            "type": "array",
+            "title": "Holders"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivableItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "notDueVnd": {
+            "type": "integer",
+            "title": "Notduevnd"
+          },
+          "notDueCount": {
+            "type": "integer",
+            "title": "Notduecount"
+          },
+          "overdueVnd": {
+            "type": "integer",
+            "title": "Overduevnd"
+          },
+          "overdueCount": {
+            "type": "integer",
+            "title": "Overduecount"
+          },
+          "overdueByAgeVnd": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Overduebyagevnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "merchantId",
+          "cutoffDate",
+          "bands",
+          "holders",
+          "items",
+          "notDueVnd",
+          "notDueCount",
+          "overdueVnd",
+          "overdueCount",
+          "overdueByAgeVnd"
+        ],
+        "title": "ReceivableHolders",
+        "description": "The merchant's receivables grouped by the holder of the money. The totals are those of the\nreceivables list: not yet due is the findings still being watched, overdue the orders with a\nshortfall. `bands` are the ageing buckets, one amount per band in `overdueByAgeVnd`."
+      },
+      "ReceivableItem": {
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReceivableStatus"
+          },
+          "holderKind": {
+            "$ref": "#/components/schemas/HolderKind"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          },
+          "ageDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agedays"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderId",
+          "status",
+          "holderKind",
+          "provider",
+          "amountVnd",
+          "ageDays"
+        ],
+        "title": "ReceivableItem",
+        "description": "One receivable of the list below the holders: its holder and, when overdue, its age."
+      },
+      "ReceivableStatus": {
+        "type": "string",
+        "enum": [
+          "OVERDUE",
+          "IN_TERM"
+        ],
+        "title": "ReceivableStatus",
+        "description": "OVERDUE: a shortfall past its payment term. IN_TERM: still inside the term or its grace."
       },
       "RecipientKind": {
         "type": "string",

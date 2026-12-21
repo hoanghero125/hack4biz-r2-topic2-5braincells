@@ -386,8 +386,10 @@ describe('UI AC-26 work', () => {
 // ---- AC-27 on the way ------------------------------------------------------------------------------
 
 async function watchingReady(): Promise<HTMLElement> {
-  await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
-  return screen.getByRole('table')
+  // The receivables table; the table of holders above it is named otherwise.
+  const table = await screen.findByRole('table', { name: 'Các khoản phải thu' }, { timeout: 5000 })
+  await waitFor(() => expect(rowsOf(table).length).toBeGreaterThan(0), { timeout: 5000 })
+  return table
 }
 const cellsOf = (row: HTMLElement) => within(row).getAllByRole('cell').map((c) => textOf(c))
 
@@ -522,7 +524,7 @@ describe('UI AC-27 on the way', () => {
     expect(textOf(cardOf('Tổng phải thu'))).toContain(money(212_005 + 120_990 + 387_559))
   })
 
-  it('UI AC-27 the columns are Mã đơn, Tình trạng, Kênh · nhà cung cấp, Số tiền phải thu, Ngày thu dự kiến, Hạn thanh toán, Ngày rà soát lại', async () => {
+  it('UI AC-27 the columns are Mã đơn, Tình trạng, Kênh · nhà cung cấp, Số tiền phải thu, Ngày thu dự kiến, Hạn thanh toán, Tuổi nợ (ngày), Ngày rà soát lại', async () => {
     await openWork('watching', receivablesWorld())
     const table = await watchingReady()
     expect(within(table).getAllByRole('columnheader').map((h) => textOf(h))).toEqual([
@@ -532,6 +534,7 @@ describe('UI AC-27 on the way', () => {
       'Số tiền phải thu',
       'Ngày thu dự kiến',
       'Hạn thanh toán',
+      'Tuổi nợ (ngày)',
       'Ngày rà soát lại',
     ])
   })
@@ -548,9 +551,12 @@ describe('UI AC-27 on the way', () => {
     expect(cells[3]).toBe(money(450_000))
     expect(cells[4]).toContain('05/12/2026')
     expect(cells[5]).toContain('06/12/2026')
-    expect(cells[6]).toBe(dict.vi.common.emptyValue)
+    // the age: days from the expected day (5 December) to the cut-off (10 December)
+    expect(cells[6]).toBe('5')
+    expect(cells[7]).toBe(dict.vi.common.emptyValue)
     expect(cellsOf(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(991)))!)[3]).toBe(money(90_000))
-    // an in-term row has the other badge, in the neutral tone
+    // an in-term row has the other badge, in the neutral tone, and no age
+    expect(cellsOf(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(980)))!)[6]).toBe(dict.vi.common.emptyValue)
     const inTerm = within(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(980)))!).getByText('Chưa đến hạn')
     expect(inTerm.getAttribute('data-tone')).toBe('neutral')
   })
@@ -627,11 +633,98 @@ describe('UI AC-27 on the way', () => {
       expect(order(sortRows(rows, 'expected', 'desc')).slice(0, 3)).toEqual(ids(3, 4, 1))
     })
 
+    it('UI AC-27 an absent age sorts last whichever way the age is sorted', () => {
+      const aged = rows.map((r, i) => ({ ...r, ageDays: [null, 12, null, 40, 3][i]! }))
+      expect(order(sortRows(aged, 'age', 'desc'))).toEqual(ids(4, 1, 5, 3, 2))
+      expect(order(sortRows(aged, 'age', 'asc'))).toEqual(ids(5, 1, 4, 3, 2))
+    })
+
     it('UI AC-27 an absent amount sorts last whichever way the amount is sorted, and the input is not changed', () => {
       const before = order(rows)
       expect(order(sortRows(rows, 'amount', 'desc'))).toEqual(ids(4, 3, 2, 1, 5))
       expect(order(sortRows(rows, 'amount', 'asc'))).toEqual(ids(1, 2, 3, 4, 5))
       expect(order(rows)).toEqual(before)
+    })
+  })
+
+  describe('who holds the money', () => {
+    // receivablesWorld: PV_FOUR holds two overdue orders (450,000 aged 5 days, 90,000 aged 3 days); PV_ONE, PV_TWO and
+    // PV_THREE each hold one amount not yet due (212,005; 120,990; 387,559).
+    const holdersTable = () => screen.findByRole('table', { name: 'Số tiền phải thu theo bên đang giữ' }, { timeout: 5000 })
+    const holderButton = (name: string) => screen.getByRole('button', { name: new RegExp(`^Lọc bảng theo ${name},`) })
+    const world = () => {
+      const w = workWorld()
+      const loss = (n: number, expected: string, grace: string, exposureVnd: number) =>
+        makeOrder(n, { differenceType: 'LOSS', expectedPayoutDate: expected, graceEnds: grace, channel: 'CH_BETA', provider: 'PV_FOUR', insideWindow: false, isException: false, exposureVnd })
+      w.orders[MERCHANT_A] = [...w.orders[MERCHANT_A]!, loss(990, '2026-12-05', '2026-12-06', -450_000), loss(991, '2026-12-07', '2026-12-08', 90_000)]
+      return w
+    }
+
+    it('UI AC-27 the block "Ai đang giữ tiền của bạn" lists one row per holder with its amounts, and a total row that ties to the cards', async () => {
+      await openWork('watching', world())
+      const table = await holdersTable()
+      expect(screen.getByRole('heading', { name: 'Ai đang giữ tiền của bạn' })).toBeInTheDocument()
+      const body = within(table).getAllByRole('row').slice(1)
+      // the largest overdue first, then the largest not yet due
+      expect(body.map((r) => cellsOf(r)[0])).toEqual([expect.stringContaining('PV_FOUR'), expect.stringContaining('PV_THREE'), expect.stringContaining('PV_ONE'), expect.stringContaining('PV_TWO'), 'Tổng'])
+      const four = cellsOf(body[0]!)
+      expect(four[0]).toContain('Cổng thanh toán')
+      expect(four.slice(1)).toEqual([dict.vi.common.emptyValue, money(540_000), money(540_000), dict.vi.common.emptyValue, dict.vi.common.emptyValue, dict.vi.common.emptyValue])
+      const total = cellsOf(body.at(-1)!)
+      expect(total.slice(1, 3)).toEqual([money(212_005 + 120_990 + 387_559), money(540_000)])
+      expect(textOf(cardOf('Phải thu chưa đến hạn'))).toContain(total[1])
+      expect(textOf(cardOf('Phải thu quá hạn'))).toContain(total[2])
+    })
+
+    it('UI AC-27 the overdue money is split by the ageing bands of the parameter: 0 to 30, 31 to 60, 61 to 90, over 90 days', async () => {
+      await openWork('watching', world())
+      const table = await holdersTable()
+      const heads = within(table).getAllByRole('columnheader').map((h) => textOf(h))
+      expect(heads.slice(3)).toEqual(['Quá hạn 0 – 30 ngày', 'Quá hạn 31 – 60 ngày', 'Quá hạn 61 – 90 ngày', 'Quá hạn Trên 90 ngày'])
+    })
+
+    it('UI AC-27 choosing a holder filters the table below, shows the filter and clears it', async () => {
+      const app = await openWork('watching', world())
+      const receivables = await watchingReady()
+      await holdersTable()
+      await waitFor(() => expect(rowsOf(receivables)).toHaveLength(5))
+      await app.user.click(holderButton('PV_FOUR'))
+      await waitFor(() => expect(codesIn(rowsOf(receivables))).toEqual(ids(990, 991)))
+      expect(holderButton('PV_FOUR')).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Hiển thị 2 trên 5 khoản')).toBeInTheDocument()
+      expect(screen.getByText(/Đang lọc theo bên giữ tiền/)).toBeInTheDocument()
+      // the three totals describe the whole business, whatever the filter
+      expect(textOf(cardOf('Tổng phải thu'))).toContain('5 đơn')
+      await app.user.click(screen.getByRole('button', { name: 'Bỏ lọc' }))
+      await waitFor(() => expect(rowsOf(receivables)).toHaveLength(5))
+      expect(holderButton('PV_FOUR')).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.queryByRole('button', { name: 'Bỏ lọc' })).toBeNull()
+    })
+
+    it('UI AC-27 choosing the same holder again clears the filter, and another holder replaces it', async () => {
+      const app = await openWork('watching', world())
+      const receivables = await watchingReady()
+      await holdersTable()
+      await app.user.click(holderButton('PV_ONE'))
+      await waitFor(() => expect(codesIn(rowsOf(receivables))).toEqual(ids(980)))
+      await app.user.click(holderButton('PV_TWO'))
+      await waitFor(() => expect(codesIn(rowsOf(receivables))).toEqual(ids(981)))
+      await app.user.click(holderButton('PV_TWO'))
+      await waitFor(() => expect(rowsOf(receivables)).toHaveLength(5))
+    })
+
+    it('UI AC-27 the age column sorts, oldest first on the first press, and a receivable not yet due has none', async () => {
+      const app = await openWork('watching', world())
+      const table = await watchingReady()
+      await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
+      await app.user.click(sortButton(table, 'Tuổi nợ'))
+      await waitFor(() => expect(headerOf(table, 'Tuổi nợ')).toHaveAttribute('aria-sort', 'descending'))
+      expect(codesIn(rowsOf(table)).slice(0, 2)).toEqual(ids(990, 991))
+      await app.user.click(sortButton(table, 'Tuổi nợ'))
+      await waitFor(() => expect(headerOf(table, 'Tuổi nợ')).toHaveAttribute('aria-sort', 'ascending'))
+      expect(codesIn(rowsOf(table)).slice(0, 2)).toEqual(ids(991, 990))
+      // an absent age is last whichever way the column is sorted
+      expect(codesIn(rowsOf(table)).slice(2).sort()).toEqual(ids(980, 981, 982))
     })
   })
 

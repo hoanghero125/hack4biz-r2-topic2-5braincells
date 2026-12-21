@@ -41,6 +41,7 @@ ROUTES = [
     ),
     ("post", "/api/merchants/{merchantId}/proposals/{proposalId}/export", "200", "ExportPack"),
     ("get", "/api/merchants/{merchantId}/measures", "200", "MeasureSheet"),
+    ("get", "/api/merchants/{merchantId}/receivables/holders", "200", "ReceivableHolders"),
     ("get", "/api/merchants/{merchantId}/recommendation", "200", "Recommendation"),
     ("post", "/api/merchants/{merchantId}/recommendation/regenerate", "200", "Recommendation"),
     ("get", "/api/merchants/{merchantId}/consents", "200", "ConsentList"),

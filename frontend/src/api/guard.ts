@@ -35,6 +35,7 @@ export function guardSession(client: ApiClient, onLost: () => void, onWrite: () 
     getFindings: guarded(client.getFindings),
     getProposals: guarded(client.getProposals),
     getMeasures: guarded(client.getMeasures),
+    getReceivableHolders: guarded(client.getReceivableHolders),
     getInvestigation: guarded(client.getInvestigation),
     getProposal: guarded(client.getProposal),
     getAuditEvents: guarded(client.getAuditEvents),

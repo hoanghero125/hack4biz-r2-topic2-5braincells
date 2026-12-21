@@ -945,6 +945,69 @@ class AgeingBucket(ApiModel):
     held_vnd: int
 
 
+class HolderKind(StrEnum):
+    """Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
+    gateway or a wallet. UNKNOWN: no payment, cash, or payments from more than one group."""
+
+    CARRIER = "CARRIER"
+    MARKETPLACE = "MARKETPLACE"
+    WALLET = "WALLET"
+    GATEWAY = "GATEWAY"
+    UNKNOWN = "UNKNOWN"
+
+
+class ReceivableStatus(StrEnum):
+    """OVERDUE: a shortfall past its payment term. IN_TERM: still inside the term or its grace."""
+
+    OVERDUE = "OVERDUE"
+    IN_TERM = "IN_TERM"
+
+
+class AgeBand(ApiModel):
+    from_days: int
+    to_days: int | None
+
+
+class HolderRow(ApiModel):
+    """One holder: its money not yet due, its overdue money and the overdue split by age band."""
+
+    kind: HolderKind
+    provider: str | None
+    not_due_vnd: int
+    not_due_count: int
+    overdue_vnd: int
+    overdue_count: int
+    overdue_by_age_vnd: list[int]
+
+
+class ReceivableItem(ApiModel):
+    """One receivable of the list below the holders: its holder and, when overdue, its age."""
+
+    order_id: str
+    status: ReceivableStatus
+    holder_kind: HolderKind
+    provider: str | None
+    amount_vnd: int
+    age_days: int | None
+
+
+class ReceivableHolders(ApiModel):
+    """The merchant's receivables grouped by the holder of the money. The totals are those of the
+    receivables list: not yet due is the findings still being watched, overdue the orders with a
+    shortfall. `bands` are the ageing buckets, one amount per band in `overdueByAgeVnd`."""
+
+    merchant_id: str
+    cutoff_date: date
+    bands: list[AgeBand]
+    holders: list[HolderRow]
+    items: list[ReceivableItem]
+    not_due_vnd: int
+    not_due_count: int
+    overdue_vnd: int
+    overdue_count: int
+    overdue_by_age_vnd: list[int]
+
+
 class MeasureRow(ApiModel):
     key: str
     orders: int

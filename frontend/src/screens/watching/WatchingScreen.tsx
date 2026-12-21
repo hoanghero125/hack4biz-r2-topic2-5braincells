@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { ApiClient } from '../../api/client'
-import type { Finding, Label, OrderSummary } from '../../api/types'
+import type { Finding, Label, OrderSummary, ReceivableHolders } from '../../api/types'
 import { Badge } from '../../components/Badge'
 import { SummaryCard } from '../../components/Card'
 import { Money } from '../../components/Money'
@@ -10,9 +10,11 @@ import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine } from '../../components/Tooltip'
 import { formatDate } from '../../format'
 import { counted, useT } from '../../i18n'
+import { useSwapScope } from '../../motion'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
+import { HolderFilterLine, HoldersBlock, HoldersSkeleton, holderKey } from './HoldersBlock'
 
 type Status = 'OVERDUE' | 'IN_TERM'
 
@@ -26,18 +28,27 @@ export interface Row {
   amountVnd: number | null
   labels: Label[]
   finding: Finding | undefined
+  /** The holder of the money (see `holderKey`) and, for an overdue row, its age in days: both from the API's holder summary. */
+  holder: string | null
+  ageDays: number | null
 }
 
-type SortKey = 'status' | 'amount' | 'expected' | 'grace'
+/** The receivables and who holds them. */
+export interface Watching {
+  rows: Row[]
+  holders: ReceivableHolders
+}
+
+type SortKey = 'status' | 'amount' | 'expected' | 'grace' | 'age'
 type Direction = 'asc' | 'desc'
 
 /** The channel and provider column, as on Orders: the width the figures leave, at least 8 rem; below `md` it gives way. */
-const CHANNEL_COLUMN = 'hidden w-full min-w-32 max-w-0 md:table-cell @min-[48rem]/table:w-[22%]'
+const CHANNEL_COLUMN = 'hidden w-full min-w-24 max-w-0 md:table-cell @min-[48rem]/table:w-[13%]'
 
 export const watchingKey = (merchantId: string) => `watching:${merchantId}`
 
 /** Every receivable of the merchant: the orders inside their payment term, then the shortfalls past it. */
-export async function loadWatching(client: ApiClient, merchantId: string): Promise<Row[]> {
+export async function loadWatching(client: ApiClient, merchantId: string): Promise<Watching> {
   // Every page of each list, so no row is lost past the first hundred.
   const everyPage = async <T,>(page: (n: number) => Promise<{ data: T[]; pagination: { totalPages: number } }>): Promise<T[]> => {
     const all: T[] = []
@@ -47,11 +58,17 @@ export async function loadWatching(client: ApiClient, merchantId: string): Promi
       if (n >= result.pagination.totalPages) return all
     }
   }
-  const [findings, waiting, short] = await Promise.all([
+  const [findings, waiting, short, holders] = await Promise.all([
     everyPage((page) => client.getFindings(merchantId, { state: 'WATCHING', page, pageSize: 100 })),
     everyPage((page) => client.getOrders(merchantId, { differenceType: 'DELAY', sortBy: 'expectedPayoutDate', sortOrder: 'ASC', page, pageSize: 100 })),
     everyPage((page) => client.getOrders(merchantId, { differenceType: 'LOSS', sortBy: 'expectedPayoutDate', sortOrder: 'ASC', page, pageSize: 100 })),
+    client.getReceivableHolders(merchantId),
   ])
+  const placed = new Map(holders.items.map((item) => [item.orderId, item]))
+  const holderOf = (orderId: string | null) => {
+    const item = orderId === null ? undefined : placed.get(orderId)
+    return { holder: item ? holderKey(item.holderKind, item.provider) : null, ageDays: item?.ageDays ?? null }
+  }
   const byId = new Map(waiting.map((o) => [o.orderId, o]))
   const inTerm: Row[] = findings.map((finding) => {
     const order = finding.orderId === null ? undefined : byId.get(finding.orderId)
@@ -63,6 +80,7 @@ export async function loadWatching(client: ApiClient, merchantId: string): Promi
       amountVnd: finding.waiting?.stillDueVnd ?? null,
       labels: finding.labels,
       finding,
+      ...holderOf(finding.orderId),
     }
   })
   const overdue: Row[] = short.map((order) => ({
@@ -73,8 +91,9 @@ export async function loadWatching(client: ApiClient, merchantId: string): Promi
     amountVnd: order.exposureVnd === null ? null : Math.abs(order.exposureVnd),
     labels: order.labels,
     finding: undefined,
+    ...holderOf(order.orderId),
   }))
-  return [...overdue, ...inTerm]
+  return { rows: [...overdue, ...inTerm], holders }
 }
 
 /** A date compared as text (ISO), an absent one after every date whichever way the column is sorted. */
@@ -97,7 +116,9 @@ export function sortRows(rows: Row[], key: SortKey, direction: Direction): Row[]
           ? compareNullable(a.amountVnd, b.amountVnd, sign)
           : key === 'expected'
             ? compareNullable(a.order?.expectedPayoutDate ?? null, b.order?.expectedPayoutDate ?? null, sign)
-            : compareNullable(a.order?.graceEnds ?? null, b.order?.graceEnds ?? null, sign)
+            : key === 'age'
+              ? compareNullable(a.ageDays, b.ageDays, sign)
+              : compareNullable(a.order?.graceEnds ?? null, b.order?.graceEnds ?? null, sign)
     if (first !== 0) return first
     const day = compareNullable(a.order?.expectedPayoutDate ?? null, b.order?.expectedPayoutDate ?? null, 1)
     return day !== 0 ? day : (a.orderId ?? '').localeCompare(b.orderId ?? '')
@@ -112,14 +133,20 @@ export function WatchingScreen() {
   const w = t.watching
   const dash = t.common.emptyValue
   const [sort, setSort] = useState<{ key: SortKey; direction: Direction }>({ key: 'status', direction: 'asc' })
+  // The holder the table is filtered to, or none. A change runs inside the transition of the table's block.
+  const [holder, setHolder] = useState<string | null>(null)
+  const [tableRef, swapTable] = useSwapScope<HTMLElement>()
 
   const load = useCallback(() => loadWatching(client, merchantId), [client, merchantId])
   const { state, retry } = useLoad(load, watchingKey(merchantId))
-  const rows = useMemo(() => (state.status === 'ready' ? sortRows(state.data, sort.key, sort.direction) : []), [state, sort])
+  const rows = useMemo(
+    () => (state.status === 'ready' ? sortRows(holder === null ? state.data.rows : state.data.rows.filter((r) => r.holder === holder), sort.key, sort.direction) : []),
+    [state, sort, holder],
+  )
 
-  // A first press sorts the amount largest first and the rest ascending; a second press turns it round.
+  // A first press sorts the amount and the age largest first and the rest ascending; a second press turns it round.
   const sortBy = (key: SortKey) =>
-    setSort((s) => (s.key === key ? { key, direction: s.direction === 'asc' ? 'desc' : 'asc' } : { key, direction: key === 'amount' ? 'desc' : 'asc' }))
+    setSort((s) => (s.key === key ? { key, direction: s.direction === 'asc' ? 'desc' : 'asc' } : { key, direction: key === 'amount' || key === 'age' ? 'desc' : 'asc' }))
   const sortState = (key: SortKey) => (sort.key === key ? sort.direction : null)
 
   const titles = [w.summary.total, w.summary.inTerm, w.summary.overdue]
@@ -132,12 +159,20 @@ export function WatchingScreen() {
     </div>
   )
   let body
-  if (state.status === 'loading') body = <Loading shape="table" columns={6} rows={6} />
+  let holders: ReactNode = <HoldersSkeleton />
+  if (state.status === 'loading') body = <Loading shape="table" columns={7} rows={6} />
   else if (state.status === 'error') {
     summary = <></>
+    holders = <></>
     body = <Failed message={w.error} code={state.code} onRetry={retry} />
   } else {
-    const all = state.data
+    const all = state.data.rows
+    const holderRow = holder === null ? null : (state.data.holders.holders.find((h) => holderKey(h.kind, h.provider) === holder) ?? null)
+    // The labels the orders of a holder carry, so a figure that rests on an assumption keeps its note in this block too.
+    const labelsOf = (key: string, column: 'overdue' | 'notDue') =>
+      all.filter((r) => r.holder === key && r.amountVnd !== null && r.status === (column === 'overdue' ? 'OVERDUE' : 'IN_TERM')).flatMap((r) => r.labels)
+    const choose = (key: string | null) => swapTable(() => setHolder(key))
+    holders = all.length === 0 ? <></> : <HoldersBlock data={state.data.holders} selected={holder} onSelect={choose} labelsOf={labelsOf} />
     const total = (list: Row[]) => (
       <Money vnd={list.reduce((sum, r) => sum + (r.amountVnd ?? 0), 0)} labels={list.flatMap((r) => (r.amountVnd === null ? [] : r.labels))} />
     )
@@ -153,29 +188,34 @@ export function WatchingScreen() {
     if (all.length === 0) body = <EmptyToOrders message={w.empty} merchantId={merchantId} />
     else {
       body = (
+        <>
+        <HolderFilterLine holder={holderRow} shown={rows.length} total={all.length} onClear={() => choose(null)} />
         <TableScroll plain label={w.tableLabel}>
-          <table className={tableClass}>
+          <table className={tableClass} aria-label={w.tableLabel}>
             <thead>
               <tr>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[11%]">{w.columns.orderId}</Th>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[12%]" sort={sortState('status')} onSort={() => sortBy('status')}>
+                <Th className="whitespace-nowrap @min-[48rem]/table:w-[10%]">{w.columns.orderId}</Th>
+                <Th className="whitespace-nowrap @min-[48rem]/table:w-[11%]" sort={sortState('status')} onSort={() => sortBy('status')}>
                   {w.columns.status}
                 </Th>
                 <Th className={CHANNEL_COLUMN}>{t.orders.table.columns.channelProvider}</Th>
                 <Th align="right" className="whitespace-nowrap @min-[48rem]/table:w-[14%]" sort={sortState('amount')} onSort={() => sortBy('amount')}>
                   {w.columns.stillDue}
                 </Th>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[13%]" sort={sortState('expected')} onSort={() => sortBy('expected')}>
+                <Th className="whitespace-nowrap @min-[48rem]/table:w-[12%]" sort={sortState('expected')} onSort={() => sortBy('expected')}>
                   {w.columns.expected}
                 </Th>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[13%]" sort={sortState('grace')} onSort={() => sortBy('grace')}>
+                <Th className="whitespace-nowrap @min-[48rem]/table:w-[12%]" sort={sortState('grace')} onSort={() => sortBy('grace')}>
                   {w.columns.grace}
                 </Th>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[15%]">{w.columns.recheck}</Th>
+                <Th align="right" tight className="whitespace-nowrap @min-[48rem]/table:w-px" sort={sortState('age')} onSort={() => sortBy('age')}>
+                  <span title={w.ageTip}>{w.columns.age}</span>
+                </Th>
+                <Th className="@min-[48rem]/table:w-[14%]">{w.columns.recheck}</Th>
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ key, orderId, status, order, amountVnd, labels, finding }) => {
+              {rows.map(({ key, orderId, status, order, amountVnd, labels, finding, ageDays }) => {
                 const waiting = finding?.waiting
                 const noRecheck = waiting?.noRecheckReason ? t.caseFile.rail.noRecheck[waiting.noRecheckReason] : null
                 return (
@@ -214,6 +254,10 @@ export function WatchingScreen() {
                     </Td>
                     <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
                     <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
+                    {/* Only an overdue receivable has an age; one inside its term shows a dash. */}
+                    <Td num tight>
+                      {ageDays === null ? dash : ageDays}
+                    </Td>
                     {/* Only a receivable inside its term has a day to look again; the reason for a missing one is its tooltip. */}
                     <Td className="tnum">
                       {waiting?.recheckDate ? (
@@ -233,6 +277,7 @@ export function WatchingScreen() {
             </tbody>
           </table>
         </TableScroll>
+        </>
       )
     }
   }
@@ -240,7 +285,8 @@ export function WatchingScreen() {
   return (
     <div className="flex flex-col gap-4">
       {summary}
-      <section className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
+      {holders}
+      <section ref={tableRef} className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <p className="mb-3 mt-0 text-sm">{w.note}</p>
         {body}
       </section>
