@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { Children, type ComponentProps, type ReactNode } from 'react'
 import { Tooltip } from './Tooltip'
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost'
@@ -26,6 +26,7 @@ export function Button({
   size = 'default',
   className = '',
   type = 'button',
+  children,
   ...props
 }: ComponentProps<'button'> & { variant?: Variant; size?: Size }) {
   const height = size === 'default' ? (variant === 'outline' ? 'h-7' : 'h-8') : ''
@@ -34,8 +35,30 @@ export function Button({
       type={type}
       className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-control text-[0.8125rem] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${height} ${sizes[size]} ${variants[variant]} ${className}`}
       {...props}
-    />
+    >
+      {capCentred(children)}
+    </button>
   )
+}
+
+/** Words in a control are trimmed to their letters, so they sit in the middle of the control and level with an icon beside them. */
+export function capCentred(children: ReactNode): ReactNode {
+  // Neighbouring pieces of text stay one run of words in one box; anything else (an icon) stays an item of its own.
+  const out: ReactNode[] = []
+  let words: (string | number)[] = []
+  const flush = () => {
+    if (words.length) out.push(<span key={`words-${out.length}`} className="cap-centre">{words.join('')}</span>)
+    words = []
+  }
+  for (const child of Children.toArray(children)) {
+    if (typeof child === 'string' || typeof child === 'number') words.push(child)
+    else {
+      flush()
+      out.push(child)
+    }
+  }
+  flush()
+  return out
 }
 
 /**

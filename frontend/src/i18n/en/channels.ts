@@ -40,6 +40,7 @@ export const channels: typeof vi = {
       days: '{n} days',
       unresolvedTitle: 'Unresolved exceptions',
       unresolvedLabel: 'Unresolved exceptions by kind of difference',
+      unresolvedCountOne: '{n} order',
       unresolvedCount: '{n} orders',
       unresolvedNone: 'No unresolved exceptions.',
     },
