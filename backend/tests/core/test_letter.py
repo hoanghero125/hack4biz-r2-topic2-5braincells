@@ -164,6 +164,11 @@ def assert_a_letter_that_can_be_sent(
         for sign, digits in re.findall(r"(^|− |\+ )([\d.]+) ₫", left):
             total += int(digits.replace(".", "")) * (-1 if sign == "− " else 1)
         assert right == dong(amount) == dong(total), order
+        # a payment that a platform subsidy tops up says so: the net can be more than was paid
+        if cause in ("SETTLEMENT_LATE", "PROVIDER_HOLD"):
+            subsidised = "trợ giá của sàn" in left
+            assert ("trợ giá của sàn" in letter.vi) == subsidised, order
+            assert ("platform subsidy" in letter.en) == subsidised, order
 
 
 def test_the_mini_package_gives_a_letter_for_every_cause_that_leaves_the_company() -> None:

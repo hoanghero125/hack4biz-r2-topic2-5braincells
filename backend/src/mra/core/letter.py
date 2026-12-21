@@ -337,6 +337,17 @@ class _Facts:
         self.payment = _payment(ev)
         self.paid = _money(0 if self.payment is None else self.payment.amount_vnd)
 
+    def paid_and_subsidy(self) -> Bilingual:
+        """What the customer paid, and the platform's subsidy where there is one: the net is
+        worked out on both, and can be more than was paid."""
+        if self.ev.order.discount_platform_vnd == 0:
+            return Bilingual(self.paid, self.paid)
+        subsidy = _money(self.ev.order.discount_platform_vnd)
+        return Bilingual(
+            f"{self.paid}, chưa gồm {subsidy} trợ giá của sàn",
+            f"{self.paid}, before the platform subsidy of {subsidy}",
+        )
+
     def transaction(self) -> Bilingual:
         """The payment by the partner's own number, else the order alone."""
         number = None if self.payment is None else self.payment.provider_txn_id
@@ -385,13 +396,13 @@ def _cod_not_remitted(f: _Facts) -> tuple[Bilingual, ...]:
 
 
 def _settlement_late(f: _Facts) -> tuple[Bilingual, ...]:
-    subject = f.transaction()
+    subject, paid = f.transaction(), f.paid_and_subsidy()
     return (
         Bilingual(
-            f"{subject.vi} đã thanh toán thành công {f.paid}. Theo hợp đồng, số tiền thực nhận "
+            f"{subject.vi} đã thanh toán thành công {paid.vi}. Theo hợp đồng, số tiền thực nhận "
             f"{f.amount} đến hạn chi trả ngày {f.due()}. Đến ngày {f.as_of}, sao kê ngân hàng của "
             "chúng tôi chưa có khoản ghi có nào cho giao dịch này.",
-            f"{subject.en} was paid successfully at {f.paid}. Under the contract, the net amount "
+            f"{subject.en} was paid successfully at {paid.en}. Under the contract, the net amount "
             f"of {f.amount} was due to be paid out on {f.due()}. As of {f.as_of}, our bank "
             "statement shows no credit for it.",
         ),
@@ -405,13 +416,13 @@ def _settlement_late(f: _Facts) -> tuple[Bilingual, ...]:
 
 
 def _provider_hold(f: _Facts) -> tuple[Bilingual, ...]:
-    subject, delivered = f.transaction(), _delivered(f)
+    subject, delivered, paid = f.transaction(), _delivered(f), f.paid_and_subsidy()
     return (
         Bilingual(
-            f"{subject.vi}, số tiền {f.paid}, đang bị tạm giữ. {delivered.vi}Số tiền thực nhận "
+            f"{subject.vi}, số tiền {paid.vi}, đang bị tạm giữ. {delivered.vi}Số tiền thực nhận "
             f"theo hợp đồng của giao dịch này là {f.amount}.",
-            f"{subject.en}, for {f.paid}, is on hold. {delivered.en}The net amount due to us under "
-            f"the contract is {f.amount}.",
+            f"{subject.en}, for {paid.en}, is on hold. {delivered.en}The net amount due to us "
+            f"under the contract is {f.amount}.",
         ),
         Bilingual(
             "Chúng tôi gửi kèm chứng từ bán hàng của đơn này. Đề nghị quý công ty xem xét chứng từ "
