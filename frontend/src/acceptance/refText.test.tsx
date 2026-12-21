@@ -51,4 +51,53 @@ describe('RefText', () => {
     const { shown } = show('Giá trị {{T-ORD-9.unknown}} ở đây')
     expect(shown).not.toContain('{{')
   })
+
+  it('an amount right after the word for an excess is shown without the minus sign; anywhere else the sign stays', () => {
+    const refs: InvestigationReference[] = [
+      { reference: 'finding.exposure_vnd', recordId: null, table: null, field: 'exposure_vnd', value: -922_807, valueType: 'vnd', labels: [], isDerived: true, isNamedByField: true, subjectIds: [] },
+    ]
+    const shownWith = (text: string) => {
+      const view = render(
+        <LanguageProvider>
+          <p data-testid="out">
+            <RefText text={text} references={refs} />
+          </p>
+        </LanguageProvider>,
+      )
+      const out = view.getByTestId('out').textContent ?? ''
+      view.unmount()
+      return out
+    }
+    expect(shownWith('khoản thừa {{finding.exposure_vnd}} chưa ghi')).toBe('khoản thừa 922.807 ₫ chưa ghi')
+    expect(shownWith('the extra excess {{finding.exposure_vnd}} is')).toContain('excess 922.807 ₫')
+    expect(shownWith('Chênh lệch là {{finding.exposure_vnd}}.')).toContain('-922.807')
+  })
+
+  it('a provider code a text cites is shown by its name', () => {
+    const refs: InvestigationReference[] = [
+      { reference: 'SHP-1.carrier', recordId: 'SHP-1', table: 'shipments', field: 'carrier', value: 'JNT', valueType: 'code', labels: [], isDerived: false, isNamedByField: false, subjectIds: [] },
+    ]
+    const view = render(
+      <LanguageProvider>
+        <p data-testid="out">
+          <RefText text="hãng {{SHP-1.carrier}}" references={refs} />
+        </p>
+      </LanguageProvider>,
+    )
+    expect(view.getByTestId('out').textContent).toBe('hãng J&T Express')
+  })
+
+  it('a bank line kind is shown by its name, not its code', () => {
+    const refs: InvestigationReference[] = [
+      { reference: 'BNK-1.kind', recordId: 'BNK-1', table: 'bank_lines', field: 'kind', value: 'CUSTOMER_TRANSFER', valueType: 'code', labels: [], isDerived: false, isNamedByField: false, subjectIds: [] },
+    ]
+    const view = render(
+      <LanguageProvider>
+        <p data-testid="out">
+          <RefText text="{{BNK-1.kind}}" references={refs} />
+        </p>
+      </LanguageProvider>,
+    )
+    expect(view.getByTestId('out').textContent).toBe('Chuyển khoản của khách')
+  })
 })

@@ -1394,6 +1394,7 @@ class Figure(ApiModel):
     excludes_vat: bool = False
     term_id: str | None = None
     product_text: str | None = None
+    product_label: BilingualText | None = None
     source_url: str | None = None
     effective_date: date | None = None
     retrieved_on: date | None = None

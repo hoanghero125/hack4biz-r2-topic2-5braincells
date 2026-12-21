@@ -370,6 +370,7 @@ NEW_FIELDS: dict[str, dict[str, str]] = {
         "excludesVat": "boolean",
         "termId": "null|string",
         "productText": "null|string",
+        "productLabel": "BilingualText|null",
         "sourceUrl": "null|string",
         "effectiveDate": "null|string:date",
         "retrievedOn": "null|string:date",

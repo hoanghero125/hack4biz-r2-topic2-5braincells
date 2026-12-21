@@ -22,6 +22,7 @@ from mra.api.schemas import (
     StepKind,
     TokenUsage,
 )
+from mra.core.names import name_codes
 from mra.workflow import CaseShown, CaseView, InvestigationView
 
 _RULES = tuple(f"C{n}" for n in range(1, 12))
@@ -83,8 +84,14 @@ def _steps(view: InvestigationView) -> list[InvestigationStep]:
     ]
 
 
+def _bilingual(vi: str, en: str) -> BilingualText:
+    """The stored sentences as served: a channel or provider code the AI wrote is shown by its name,
+    as in the rest of the product. The stored text is unchanged."""
+    return BilingualText(vi=name_codes(vi, "vi"), en=name_codes(en, "en"))
+
+
 def _text(stored: Mapping[str, Any] | None) -> BilingualText | None:
-    return None if stored is None else BilingualText(vi=stored["vi"], en=stored["en"])
+    return None if stored is None else _bilingual(stored["vi"], stored["en"])
 
 
 def _result(stored: Mapping[str, Any]) -> InvestigationResult:
@@ -99,7 +106,7 @@ def _result(stored: Mapping[str, Any]) -> InvestigationResult:
             InvestigationHypothesis(
                 cause=h["cause"],
                 status=h["status"],
-                statement=BilingualText(vi=h["statement"]["vi"], en=h["statement"]["en"]),
+                statement=_bilingual(h["statement"]["vi"], h["statement"]["en"]),
                 evidence_for=list(h["evidence_for"]),
                 evidence_against=list(h["evidence_against"]),
             )
