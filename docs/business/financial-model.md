@@ -12,13 +12,13 @@
 | Benefits | Per year: active merchants, hours saved, FTEs, value of time, revenue recovered, value to merchants before the QR fee, and the QR fee merchants pay on moved collections; the bank's QR fee income, additional deposits, margin income and cost-to-serve saving |
 | Cash flow and metrics | The bank's cash flow from year 0 to year 3, discount factors, NPV (also recomputed with Excel's NPV function), ROI, value to merchants net of the QR fee they pay, and the ratio of that net value to bank income |
 | Summary | The case's metrics side by side for the low, base and high scenarios, and the Checks status |
-| Checks | 110 checks. Sections A to C: the inputs and results of Proposal §12, BRD §5.3 and BRD §7.4 against the model, at the precision the documents write it. Four kinds of figure in BRD §7.4 have no check: the inputs added on 17 December 2026 (S14, S15, S18), the net-benefit row (−VND 10.3bn, +6.3bn, +114.0bn), the break-even bounds in the text (about 14,600 merchants, 16%, 27%, 1.9%, 14.4 days, VND 4.6bn, VND 365,000 and VND 645,000) and the sensitivities (below, "Sensitivity"). Section D: consistency checks inside the model. Section E: the main results, and the QR fee merchants pay, against their exact values. One cell reads OK only when every check does |
+| Checks | 110 checks. Sections A to C: the inputs and results of Proposal §12 and BRD Appendix E.2 and section 7.4 against the model, at the precision the documents write it. Four kinds of figure in BRD §7.4 have no check: the inputs added on 17 December 2026 (S14, S15, S18), the net-benefit row (−VND 10.3bn, +6.3bn, +114.0bn), the break-even bounds stated in this file (about 14,600 merchants, 16%, 27%, 1.9%, 14.4 days, VND 4.6bn, VND 365,000 and VND 645,000) and the sensitivities (below, "Sensitivity"). Section D: consistency checks inside the model. Section E: the main results, and the QR fee merchants pay, against their exact values. One cell reads OK only when every check does |
 
 Blue text on a yellow fill is an input. Green is a link to another sheet. Black is a formula. The year index (T1) is a fixed convention in black, not an input, and so is the extra average balance (S8), which is a formula since 17 December 2026.
 
 ## Case defaults and the team's assumptions
 
-The case's Appendix B defaults are used unchanged: a 3-year horizon after go-live, 12% a year, 1,760 productive hours per FTE, adoption of 20%, 50% and 80% of the target base in years 1 to 3, and 6 hours of reconciliation per merchant per week today. BRD §5.3 records that none was changed, so no value is flagged as changed. The case gives reconciliation time in hours a week but not the number of weeks in a year; the model counts 44, the working year behind the 1,760 hours (44 weeks of 40 hours), so that hours saved and FTEs rest on the same year (C1).
+The case's Appendix B defaults are used unchanged: a 3-year horizon after go-live, 12% a year, 1,760 productive hours per FTE, adoption of 20%, 50% and 80% of the target base in years 1 to 3, and 6 hours of reconciliation per merchant per week today. BRD Appendix E.2 records that none was changed, so no value is flagged as changed. The case gives reconciliation time in hours a week but not the number of weeks in a year; the model counts 44, the working year behind the 1,760 hours (44 weeks of 40 hours), so that hours saved and FTEs rest on the same year (C1).
 
 One published figure is used: VPBank's VietQR Pay fee of 0.3%, excluding VAT, from its schedule effective 1 August 2026 (S27; row T01 in `vpbank-terms.csv`).
 
@@ -26,7 +26,7 @@ Everything else is an assumption. The Assumptions sheet gives, for each, its sou
 
 | Input | Low / Base / High | Reason and source |
 |---|---|---|
-| Target base (merchants) | 5,000 / 20,000 / 50,000 | Assumption about reach, not a measured segment: 2.5%, 10% and 25% of VPBank's about 200,000 SME customers of all industries (S26). How many are multi-channel retailers is unknown. Household businesses, the secondary segment, are not counted. For scale: the base is 5.5% of the 363,585-enterprise ceiling in wholesale and retail (N02; BRD §1.2). The base NPV stays positive down to about 14,600 merchants |
+| Target base (merchants) | 5,000 / 20,000 / 50,000 | Assumption about reach, not a measured segment: 2.5%, 10% and 25% of VPBank's about 200,000 SME customers of all industries (S26). How many are multi-channel retailers is unknown. Household businesses, part of the target segment, are not counted, because no source counts VPBank's household customers; they are upside (BRD Appendix E.2). For scale: the base is 5.5% of the 363,585-enterprise ceiling in wholesale and retail (N02; research note 11). The base NPV stays positive down to about 14,600 merchants |
 | Share of reconciliation time saved | 50% / 70% / 80% | Assumption, no market measure. The rules settle clean and waiting orders; the accountant keeps the exceptions (about 5% of orders, BRD A-07), approvals and checks, so 50%, 30% and 20% of today's hours remain. BRD §7.2 measures it before and after use |
 | Value of an hour | VND 25,500 | The 2026 Region I minimum wage (S41), used as a floor, so benefits are understated |
 | Merchant's yearly revenue | VND 600m / 1.2bn / 2.4bn | Assumption bounded by dated sources: no source gives a typical revenue for the target customer. All three values are far below the VND 10bn micro-enterprise ceiling in trade (Decree 80/2021, N01) and sit around the VND 1bn household-business line (Decree 141/2026, S16). At this size the 6 weekly hours (D4) are about 0.15 FTE: reconciliation is a part-time task of the owner, or of a part-time or outsourced bookkeeper, not a dedicated accountant (BRD §1.2) |
@@ -89,13 +89,15 @@ The low scenario loses money (NPV and ROI below zero), as the proposal has it; a
 
 ## Sensitivity
 
-The base NPV of VND 3.8bn rests on a few inputs that no source measures. Each figure below changes one input of the base case and keeps every other at its default, recalculated in Excel on 17 December 2026.
+The base NPV of VND 3.8bn rests on a few inputs that no source measures. Each figure below changes one input of the base case and keeps every other at its default, recalculated in Excel on 17 December 2026; the two QR fee rows were recomputed from the model on 22 December 2026.
 
 | Change to the base case | Base NPV |
 |---|---:|
 | Merchant's yearly revenue (S4) 20% lower, VND 960m | +VND 0.07bn |
 | Half of the active merchants consent to advice (S14 at 50%) | −VND 5.5bn |
 | No margin on balances (S9 at 0) | −VND 6.5bn |
+| No QR fee to VPBank in year 1 (the 2026 Zero Fee offer extended to it, N31) | about +VND 2.5bn |
+| No QR fee to VPBank in any year | about −VND 4.5bn |
 
 S4 enters the bank's income twice, through the QR fee and through the balance, which is now derived from the collections moved; it also sets the revenue recovered on the merchants' side. Halving S14 halves both the QR fee and the balance. The 3% margin (S9) is the team's own figure, not VPBank's funds transfer price.
 

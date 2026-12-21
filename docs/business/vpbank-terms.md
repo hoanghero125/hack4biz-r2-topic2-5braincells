@@ -64,7 +64,7 @@ An assumed row never moves VPBank up a ranking: options are ranked on contract a
   - "Other POS" machines supplied by VPBank (page 1, I.2a, item 3): the rental is "per VPBank's rules from time to time" ("Theo quy định của VPBank từng thời kỳ"), with no figure. The same wording governs when the rental is collected.
   - The gateway processing fee for payment intermediaries and master merchants, Cybersource 2,500 and MPGS 2,000 a transaction (page 2, III.2a, item 1), is not in T16, which holds the ordinary merchants' 2,500 to 3,000 (page 3, item 2).
 - A press article (S25) reported a MerchantQR promotion of 0% domestic and 0.3% foreign until 26 November 2026. It has ended.
-- VPBank's "Zero Fee" programme for merchants registering for QR Payment in 2026 (N31) is in note 11, not note 09, and BRD §7.4 does not model it.
+- VPBank's "Zero Fee" programme for merchants registering for QR Payment in 2026 (N31) is in note 11, not note 09, and the BRD does not model it (Appendix E.2).
 - The settlement-time pages checked for each service: MerchantQR (S21, S25), POS (S22), EcomPay (S33). The table holds one settlement-time row for any service, as the design's example does, and names these sources in its note.
 
 ## Format points, settled
@@ -77,3 +77,5 @@ The loader is `backend/src/mra/core/vpbank.py`. It reads this table and the serv
 4. **Empty values on the unknown rows (T18, T19, T20).** An empty `value_min` and `value_max` mean "not published", read as no value.
 
 The service map `backend/src/mra/reference/vpbank_service_map.csv` gives, for each channel, covered transaction type and card rail, the VPBank service, the fit, whether the buyer has to change how they pay, and the term ids that price it (Architecture §7.2). The loader refuses a mapping that names a term of the wrong kind, such as a monthly fee in the percentage column.
+
+In `vpbank-terms.csv`, M22 and M46 in the notes are ids of BRD 1.4; the sources are N31 and N30.

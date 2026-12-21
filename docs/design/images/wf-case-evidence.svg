@@ -4,7 +4,7 @@
 <rect class="w" x="0" y="0" width="1440" height="900"/>
 <rect class="g" x="0" y="0" width="248" height="900"/>
 <rect class="w" x="24" y="24" width="32" height="32"/><text x="35" y="45" class="t">R</text><text x="68" y="45" class="t">REVIA</text>
-<text x="28" y="93">Overview</text><rect class="w" x="16" y="110" width="216" height="32"/><text x="28" y="131" class="t">Orders</text><text x="28" y="169">To do</text><text x="28" y="207">Not yet due</text><text x="28" y="245">Proposals</text><text x="28" y="283">Channel analysis</text>
+<text x="28" y="93">Overview</text><rect class="w" x="16" y="110" width="216" height="32"/><text x="28" y="131" class="t">Orders</text><text x="28" y="169">To do</text><text x="28" y="207">Receivables</text><text x="28" y="245">Proposals</text><text x="28" y="283">Channel analysis</text>
 <rect class="w d" x="16" y="724" width="216" height="26"/><text x="24" y="742">Chips: Sample data · AI off</text><line x1="16" y1="772" x2="232" y2="772"/><rect class="w" x="16" y="784" width="216" height="56"/><circle class="w" cx="40" cy="812" r="14"/><text x="64" y="806" class="t">Business name</text><text x="64" y="826">Role</text><text x="212" y="817">⌃</text><text x="24" y="870">Menu: Settings, Sign out</text>
 <text x="276" y="34">Link: Orders / order code</text>
 <text x="276" y="70" class="t">Heading: Case file for order (code)</text>
@@ -22,6 +22,6 @@
 <rect class="w" x="1076" y="198" width="336" height="360"/><text x="1096" y="228" class="t">Rail: Proposal</text>
 <text x="1096" y="262" class="t">Action in one line</text><text x="1096" y="284">Recipient</text><text x="1096" y="316">Proposed amount</text><text x="1096" y="342">Figure</text>
 <text x="1096" y="378">Approval rule text</text><text x="1096" y="412" class="t">Approval state</text><text x="1096" y="434">Who approved, or "No approvals yet"</text>
-<rect class="w" x="1096" y="456" width="140" height="40"/><text x="1108" y="481">Button: Reject</text><rect class="g" x="1248" y="456" width="148" height="40"/><text x="1260" y="481">Button: Approve</text>
+<rect class="w" x="1096" y="456" width="140" height="40"/><text x="1108" y="481">Button: Return</text><rect class="g" x="1248" y="456" width="148" height="40"/><text x="1260" y="481">Button: Approve</text>
 <text x="1096" y="524">Text: REVIA sends nothing externally</text><text x="1096" y="546">Link: View the draft</text>
 </svg>

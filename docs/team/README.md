@@ -1,3 +1,5 @@
+Working notes of the team, not part of the submission.
+
 # Hướng dẫn làm việc của nhóm trên BuildToLaunch
 
 Tài liệu này là cách cả nhóm dùng BuildToLaunch trong Vòng 2.

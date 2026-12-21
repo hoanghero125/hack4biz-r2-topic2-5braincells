@@ -1,3 +1,5 @@
+Working notes of the team, not part of the submission.
+
 # Việc của vai trò: Phân tích nghiệp vụ (BA: yêu cầu, BRD, use case)
 
 Các việc dưới đây đã có trên bảng việc BuildToLaunch, mỗi việc một mục, với đúng tiêu đề, mô tả, người phụ trách, ngày, nhãn và việc nhỏ ghi ở đây. Người phụ trách tự cập nhật trạng thái khi bắt đầu và khi xong. Quy ước chung ở [Hướng dẫn nhóm](../README.md).

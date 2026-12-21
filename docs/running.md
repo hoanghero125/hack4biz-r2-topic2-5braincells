@@ -7,7 +7,7 @@ The full setup and run steps, every command of the product, and how the reposito
 | Path | Contents |
 |---|---|
 | [`backend/`](../backend/) | The Python package `mra` (`backend/src/mra/`): the engine in `core/`, the workflow store in `workflow/`, the HTTP API in `api/` and the command line in `cli.py`. The tests are in `backend/tests/` |
-| [`frontend/`](../frontend/) | The web app (Vite, React, TypeScript, Tailwind): screens 1 to 10 of BRD section 4 (see [Status](status.md#status)) |
+| [`frontend/`](../frontend/) | The web app (Vite, React, TypeScript, Tailwind): screens 1 to 12 of BRD section 4.1 (see [Status](status.md#status)) |
 | [`docs/`](.) | All documents: `api/` (the API specification and the generated API description), `brd/`, `business/`, `design/` (the wireframes, screenshots and the UI mockup document), `diagrams/`, `generated/` (the figures and rules tables, the prompt engineering document and the agent evaluation), `proposal/`, `requirements/`, `research/` and `team/` (see [Documents](status.md#documents)) |
 | [`assignment/`](../assignment/) | The official case study. On your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`research/dataset-study/scripts/`](../research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
@@ -60,7 +60,7 @@ export MRA_DATA_DIR="$PWD/assignment/dataset/ai-merchant-revenue-assurance"
 ```bash
 npm run lint                    # ruff check, ruff format check, mypy (all without their caches), ESLint and the TypeScript check
 env -u MRA_DATA_DIR npm test    # pytest over backend/tests, then Vitest over the web app; data tests skip with a notice
-MRA_DATA_DIR=<absolute path to the package folder> npm test   # the same with the data package: nothing skips
+MRA_DATA_DIR=<absolute path to the package folder> npm test   # the same with the data package: only the 10 tests of the optional ai extra skip
 npm run check                   # with the data package: the practice-set gate
 ```
 
@@ -163,7 +163,7 @@ It copies the store into a private temporary folder and approves and exports on 
 ## Verify the audit trail
 
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default or the path in `MRA_DB_PATH`. The file is git-ignored.
-In engine mode the API writes it: a consent, a person's answer to a finding, an approval or rejection of a proposal and the export of an approved one are stored there, and `mra proposals create` writes the proposals (below).
+In engine mode the API writes it: a consent, a person's answer to a finding, an approval or return of a proposal (a return is stored as `REJECTED`) and the export of an approved one are stored there, and `mra proposals create` writes the proposals (below).
 Starting the server writes nothing, and a file that is not a workflow database, or whose audit chain does not verify, stops the start. On a fresh checkout the check below prints `no workflow database at var/mra.sqlite3`.
 
 ```bash
@@ -211,7 +211,7 @@ It prints ids and counts only, one line each:
 - the proposals awaiting a decision whose draft was reworded;
 - the plans the store or the policy refused.
 
-Running it again on the same data stores nothing. After a new data package or new rules it supersedes the open proposals whose finding changed and stores their replacements; approved, rejected, exported and deferred proposals are never touched. When only the wording of the drafts changed, it rewrites the draft of every proposal still awaiting a decision in place (same id, same approvals, one `PROPOSAL_DRAFT_REWORDED` event); a decided proposal keeps the words it was decided on. Run it on an existing store after updating the code, before a demo.
+Running it again on the same data stores nothing. After a new data package or new rules it supersedes the open proposals whose finding changed and stores their replacements; approved, returned, exported and deferred proposals are never touched. When only the wording of the drafts changed, it rewrites the draft of every proposal still awaiting a decision in place (same id, same approvals, one `PROPOSAL_DRAFT_REWORDED` event); a decided proposal keeps the words it was decided on. Run it on an existing store after updating the code, before a demo.
 It exits 0, 1 when something was refused or the database's audit chain does not verify, and 2 when the data package or the database cannot be used. Check the trail afterwards with `mra audit verify`.
 
 ## Run the agent
