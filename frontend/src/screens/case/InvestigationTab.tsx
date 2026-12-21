@@ -1,9 +1,11 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Agreement, Investigation, RuleOutcome } from '../../api/types'
+import type { Agreement, Investigation, InvestigationAttempt, RuleOutcome } from '../../api/types'
 import { Badge, type Tone } from '../../components/Badge'
+import { moneyText } from '../../components/Money'
+import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDateTime } from '../../format'
-import { interpolate, useT } from '../../i18n'
+import { counted, interpolate, useT } from '../../i18n'
 import { Reveal } from '../../motion'
 import type { CaseData } from './caseData'
 import { Hypotheses } from './Hypotheses'
@@ -35,9 +37,11 @@ function Checks({ inv }: { inv: Investigation }) {
   // Only a check that raised a warning, or did not run, opens the list by itself; passed and not-applicable ones wait behind the button.
   const needsLook = checks.some((check) => check.result === 'FIRED' || check.result === 'NOT_RUN')
   const open = needsLook || shown
+  // On a case shown from the rules, what was checked is the rules' own text, not the AI's answer.
+  const title = inv.source === 'LIVE' ? c.checksTitle : c.checksTitleRules
   return (
     <section>
-      <SectionTitle>{c.checksTitle}</SectionTitle>
+      <SectionTitle>{title}</SectionTitle>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <p className="m-0 text-[0.8125rem] font-medium">
           {interpolate(c.checksSummary, { passed, applicable })}
@@ -58,7 +62,7 @@ function Checks({ inv }: { inv: Investigation }) {
         )}
       </div>
       <Reveal id={listId} open={open}>
-      <ul aria-label={c.checksTitle} className="m-0 mt-1 list-none p-0">
+      <ul aria-label={title} className="m-0 mt-1 list-none p-0">
           {checks.map((check) => (
             <li key={check.rule} className="flex items-start justify-between gap-3 border-t border-rule py-1.5 text-[0.8125rem]">
               <span className="min-w-0">
@@ -70,6 +74,80 @@ function Checks({ inv }: { inv: Investigation }) {
           ))}
       </ul>
       </Reveal>
+    </section>
+  )
+}
+
+/** Why the rules' conclusion stands where the AI's answer would, before anything else on the tab. */
+function StandInNotice({ standIn }: { standIn: NonNullable<Investigation['standIn']> }) {
+  const { t } = useT()
+  const c = t.caseFile.investigation
+  const names = standIn.rules.map((rule) => c.checkShortNames[rule] ?? rule).join(', ')
+  return (
+    <p className="m-0 rounded-card bg-flag-bg px-4 py-3 text-sm leading-6">
+      <span className="font-semibold">{interpolate(c.standIn[standIn.reason], { names })}</span> {c.standInNext}
+    </p>
+  )
+}
+
+/** The refund the rules computed, beside an AI sentence that may name the net after the fee. */
+function RefundLine({ refund }: { refund: NonNullable<Investigation['refund']> }) {
+  const { t } = useT()
+  const c = t.caseFile.investigation
+  return (
+    <p className="mb-0 mt-2 text-sm font-semibold">
+      {interpolate(c.refund, { amount: moneyText(refund.amountVnd) })}
+      {refund.deductedVnd > 0 && <span className="font-normal"> {interpolate(c.refundIncludes[refund.deductedOn], { fee: moneyText(refund.deductedVnd) })}</span>}
+    </p>
+  )
+}
+
+/** Every time the AI was asked about this order, in order: which model, what the checks made of it, and which one is shown. */
+function Runs({ attempts }: { attempts: InvestigationAttempt[] }) {
+  const { t } = useT()
+  const c = t.caseFile.investigation
+  return (
+    <section>
+      <SectionTitle>{c.runs.title}</SectionTitle>
+      <div className="mt-2">
+        <TableScroll label={c.runs.title} plain>
+          <table className={tableClass}>
+            <thead>
+              <tr>
+                <Th className="whitespace-nowrap">{c.runs.columns.run}</Th>
+                <Th className="whitespace-nowrap">{c.runs.columns.model}</Th>
+                <Th className="w-full">{c.runs.columns.check}</Th>
+                <Th className="whitespace-nowrap">{c.runs.columns.agreement}</Th>
+                <Th className="whitespace-nowrap">{c.runs.columns.shown}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {attempts.map((a) => {
+                const outcome = a.disposition === 'FAILED' ? 'noAnswer' : a.failedChecks.length > 0 && !a.shown ? 'failed' : 'passed'
+                return (
+                  <tr key={a.position}>
+                    <Td className="tnum">{a.position}</Td>
+                    <Td className="whitespace-nowrap">{a.modelServed ?? t.common.emptyValue}</Td>
+                    <Td>
+                      <Badge tone={outcome === 'passed' ? 'ok' : 'neutral'}>{c.runs.outcomes[outcome]}</Badge>
+                      {outcome === 'failed' && (
+                        <ul className="m-0 mt-1 list-none p-0 text-xs text-muted">
+                          {a.failedChecks.map((check) => {
+                            const words = Object.hasOwn(c.runs.issues, check.code) ? c.runs.issues[check.code] : null
+                            return <li key={`${check.rule}-${check.code}`}>{words ? counted(check.count, words[0], words[1]) : `${c.checkShortNames[check.rule] ?? check.rule}: ${check.count}`}</li>
+                          })}
+                        </ul>
+                      )}
+                    </Td>
+                    <Td className="whitespace-nowrap">{outcome === 'noAnswer' ? t.common.emptyValue : c.runs.agreements[a.agreement]}</Td>
+                    <Td className={`whitespace-nowrap ${a.shown ? 'font-semibold' : 'text-muted'}`}>{a.shown ? c.runs.shown : c.runs.notShown}</Td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </TableScroll>
+      </div>
     </section>
   )
 }
@@ -94,12 +172,16 @@ export function InvestigationTab({ data }: { data: CaseData }) {
   const result = inv.result
   const explanation = result ? (result.explanation?.[lang] ?? result.summary) : ''
 
+  const live = inv.source === 'LIVE'
+
   return (
     <div className="flex flex-col gap-5">
+      {inv.standIn && <StandInNotice standIn={inv.standIn} />}
       <section aria-label={c.verdict} className="rounded-card border border-rule bg-band px-4 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={AGREEMENT_TONE[inv.agreement]}>{t.caseFile.agreements[inv.agreement]}</Badge>
+            {/* The rules' own conclusion has nothing to be compared with. */}
+            {live && <Badge tone={AGREEMENT_TONE[inv.agreement]}>{t.caseFile.agreements[inv.agreement]}</Badge>}
             <Badge tone="neutral">{c.sources[inv.source]}</Badge>
           </div>
           {result && (
@@ -114,12 +196,31 @@ export function InvestigationTab({ data }: { data: CaseData }) {
             <RefText text={explanation} references={inv.references} />
           </p>
         )}
+        {inv.refund && <RefundLine refund={inv.refund} />}
         <p className="mb-0 mt-2.5 text-xs text-muted">
-          {c.model} {inv.modelServed ?? t.common.emptyValue}
-          {' · '}
+          {/* The rules' own text has no model behind it. */}
+          {inv.modelServed && `${c.model} ${inv.modelServed} · `}
           {c.completedAt} {inv.completedAt ? formatDateTime(inv.completedAt) : t.common.emptyValue}
         </p>
       </section>
+
+      {result?.actionSummary && (
+        <section>
+          <SectionTitle>{live ? c.actionSummary : c.actionSummaryRules}</SectionTitle>
+          <p className="mb-0 mt-2 max-w-[70ch] text-sm leading-6">
+            <RefText text={result.actionSummary[lang]} references={inv.references} />
+          </p>
+        </section>
+      )}
+
+      {result?.question && (
+        <section>
+          <SectionTitle>{c.question}</SectionTitle>
+          <p className="mb-0 mt-2 max-w-[70ch] text-sm leading-6">
+            <RefText text={result.question[lang]} references={inv.references} />
+          </p>
+        </section>
+      )}
 
       {result && result.hypotheses.length > 0 && <Hypotheses hypotheses={result.hypotheses} investigation={inv} />}
 
@@ -133,6 +234,8 @@ export function InvestigationTab({ data }: { data: CaseData }) {
       )}
 
       {inv.checkReport.length > 0 && <Checks inv={inv} />}
+
+      {inv.attempts.length > 0 && <Runs attempts={inv.attempts} />}
     </div>
   )
 }

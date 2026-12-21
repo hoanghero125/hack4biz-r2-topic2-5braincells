@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { ApprovalRecord, ErrorCode, ExportPack, Label, Proposal } from '../../api/types'
@@ -43,6 +43,7 @@ export function ProposalDecision({
   onChanged,
   draftTo = '?tab=proposal',
   ask,
+  question,
 }: {
   proposal: Proposal
   /** The labels of the finding the amount rests on. */
@@ -53,6 +54,8 @@ export function ProposalDecision({
   draftTo?: string
   /** Opened from a list's Approve or Reject: the confirmation asks at once. */
   ask?: 'approve' | 'reject'
+  /** What the AI asks the person to confirm before anything is sent; shown while they may still decide. */
+  question?: ReactNode
 }) {
   const { t, lang } = useT()
   const { client, user, meta } = useSession()
@@ -223,6 +226,13 @@ export function ProposalDecision({
         <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
           {t.common.errors[error]}
         </p>
+      )}
+
+      {canDecide && question && (
+        <div className="rounded-control bg-flag-bg px-3 py-2 text-[0.8125rem] leading-5">
+          <p className="m-0 font-semibold">{t.caseFile.investigation.question}</p>
+          <p className="m-0 mt-0.5">{question}</p>
+        </div>
       )}
 
       {(canDecide || canExport) && (
