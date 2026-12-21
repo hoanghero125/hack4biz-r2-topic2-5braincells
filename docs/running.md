@@ -207,9 +207,11 @@ It prints ids and counts only, one line each:
 - the proposals created and how many of them are held for a determination;
 - the proposals superseded because their finding changed or is gone and how many were replaced;
 - the plans already stored, the waits, the findings awaiting an answer and the deferred ones;
+- the sent claims closed on a matching bank credit;
+- the proposals awaiting a decision whose draft was reworded;
 - the plans the store or the policy refused.
 
-Running it again on the same data stores nothing. After a new data package or new rules it supersedes the open proposals whose finding changed and stores their replacements; approved, rejected, exported and deferred proposals are never touched.
+Running it again on the same data stores nothing. After a new data package or new rules it supersedes the open proposals whose finding changed and stores their replacements; approved, rejected, exported and deferred proposals are never touched. When only the wording of the drafts changed, it rewrites the draft of every proposal still awaiting a decision in place (same id, same approvals, one `PROPOSAL_DRAFT_REWORDED` event); a decided proposal keeps the words it was decided on. Run it on an existing store after updating the code, before a demo.
 It exits 0, 1 when something was refused or the database's audit chain does not verify, and 2 when the data package or the database cannot be used. Check the trail afterwards with `mra audit verify`.
 
 ## Run the agent

@@ -530,6 +530,7 @@ export const caseFile = {
       LEG_RECORDED: 'Cập nhật phần việc hoàn trả',
       PROPOSAL_CLOSED: 'Đóng hồ sơ',
       PROPOSAL_RESUBMITTED: 'Soạn lại đề xuất',
+      PROPOSAL_DRAFT_REWORDED: 'Cập nhật câu chữ bản nháp',
       CONSENT_GRANTED: 'Đồng ý chia sẻ dữ liệu',
       CONSENT_WITHDRAWN: 'Rút lại đồng ý',
       RECOMMENDATION_GENERATED: 'Tạo khuyến nghị',

@@ -291,6 +291,7 @@ class Report:
     awaiting: int
     deferred: int
     closed: int
+    reworded: int
     refused: int
     refusals: tuple[tuple[str, str, str], ...]
 
@@ -348,6 +349,7 @@ _LINES = (
         re.compile(r"^Not stored: (\d+) waits, (\d+) awaiting a person's answer, (\d+) deferred$"),
     ),
     ("closed", re.compile(r"^Closed (\d+) sent claims on a matching bank credit$")),
+    ("reworded", re.compile(r"^Reworded the draft of (\d+) proposals awaiting a decision$")),
     ("refused", re.compile(r"^Refused: (\d+)$")),
 )
 _REFUSAL = re.compile(r"^\s+(\S+) (\S+): (\w+)$")
@@ -387,6 +389,7 @@ def report_of(out: str) -> Report:
         awaiting=int(not_stored[1]),
         deferred=int(not_stored[2]),
         closed=int(found["closed"][0]),
+        reworded=int(found["reworded"][0]),
         refused=int(found["refused"][0]),
         refusals=tuple(refusals),
     )

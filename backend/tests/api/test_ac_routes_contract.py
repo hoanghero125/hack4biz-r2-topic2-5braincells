@@ -97,6 +97,7 @@ ADDED_ENUM_VALUES = {
         "LEG_RECORDED",
         "PROPOSAL_CLOSED",
         "PROPOSAL_RESUBMITTED",
+        "PROPOSAL_DRAFT_REWORDED",
     },
 }
 NEW_ENUMS = {

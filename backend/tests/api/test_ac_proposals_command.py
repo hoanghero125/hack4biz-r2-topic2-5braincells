@@ -130,14 +130,14 @@ def determine(client: TestClient, merchant: str, finding: str, answer: str) -> A
 # --- AC-157, AC-42, AC-47: what the first run prints and stores -------------------
 
 
-def test_ac157_the_first_run_prints_exactly_the_seven_lines_with_the_counts_of_mini(
+def test_ac157_the_first_run_prints_exactly_the_eight_lines_with_the_counts_of_mini(
     mini_db: Path,
 ) -> None:
     run = run_create(MINI_ROOT, mini_db)
     assert run.code == 0, run.out + run.err
     assert run.err == ""
     lines = run.out.rstrip("\n").split("\n")
-    assert len(lines) == 7, lines
+    assert len(lines) == 8, lines
     report = report_of(run.out)
     assert re.fullmatch(r"Run [0-9a-f]{16}: 3 merchants", lines[0])
     assert lines[1] == "Created 26 proposals, 4 of them held for a determination"
@@ -147,7 +147,8 @@ def test_ac157_the_first_run_prints_exactly_the_seven_lines_with_the_counts_of_m
     assert lines[3] == "Already stored and unchanged: 0"
     assert lines[4] == "Not stored: 7 waits, 2 awaiting a person's answer, 0 deferred"
     assert lines[5] == "Closed 0 sent claims on a matching bank credit"
-    assert lines[6] == "Refused: 0"
+    assert lines[6] == "Reworded the draft of 0 proposals awaiting a decision"
+    assert lines[7] == "Refused: 0"
     assert report.merchants == 3
 
 
@@ -224,7 +225,8 @@ def test_ac43_a_second_run_stores_nothing_and_writes_no_event(mini_db: Path) -> 
     assert lines[3] == "Already stored and unchanged: 26"
     assert lines[4] == "Not stored: 7 waits, 2 awaiting a person's answer, 0 deferred"
     assert lines[5] == "Closed 0 sent claims on a matching bank credit"
-    assert lines[6] == "Refused: 0"
+    assert lines[6] == "Reworded the draft of 0 proposals awaiting a decision"
+    assert lines[7] == "Refused: 0"
     assert db_state(mini_db) == state
     assert db_rows(mini_db) == rows
 
@@ -1024,3 +1026,51 @@ def test_ac160_the_run_id_printed_by_the_command_is_the_one_mra_assess_prints(
 ) -> None:
     _, run, root = org_created
     assert report_of(run.out).run_id == run_id_of(root)
+
+
+# --- F20 review: a store made before a change of wording ---------------------------------------
+
+
+def test_the_command_rewords_the_drafts_of_proposals_awaiting_a_decision_and_only_those(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    created_run(mini_db)
+    owner = client_of(mini_app, OWNER, MINI_A)
+    with store_on(mini_db) as store:
+        decided = next(
+            p.proposal_id
+            for p in store.list_proposals(MINI_A)
+            if p.state.value == "PROPOSED" and p.approvals_required == 1
+        )
+    assert approve(owner, MINI_A, decided).status_code == 201  # one approval: decided
+    with store_on(mini_db) as store:
+        fresh = {p.proposal_id: (p.draft_vi, p.draft_en) for p in store.list_proposals(MINI_A)}
+        undecided = [
+            p.proposal_id
+            for p in store.list_proposals(MINI_A)
+            if p.state.value in ("PROPOSED", "AWAITING_SECOND", "NEEDS_DETERMINATION")
+        ]
+    assert decided not in undecided and len(undecided) == 10  # precondition: 11 stored, 1 decided
+    # The store as an older wording left it: the cause code in brackets after its name.
+    with without_triggers(mini_db) as conn:
+        conn.execute(
+            "UPDATE proposals SET draft_vi = draft_vi || ' (COD_NOT_REMITTED)',"
+            " draft_en = draft_en || ' (COD_NOT_REMITTED)' WHERE merchant_id = ?",
+            (MINI_A,),
+        )
+    events_before = event_types(mini_db, MINI_A)
+
+    report = created_run(mini_db)
+
+    assert report.reworded == 10
+    assert report.created == 0 and report.superseded == 0
+    with store_on(mini_db) as store:
+        now = {p.proposal_id: p for p in store.list_proposals(MINI_A)}
+        assert store.verify_chain().ok
+    for pid in undecided:
+        assert (now[pid].draft_vi, now[pid].draft_en) == fresh[pid]
+    # the decided proposal keeps the words it was decided on
+    assert now[decided].draft_vi == fresh[decided][0] + " (COD_NOT_REMITTED)"
+    added = event_types(mini_db, MINI_A)[len(events_before) :]
+    assert added == ["PROPOSAL_DRAFT_REWORDED"] * 10
+    assert created_run(mini_db).reworded == 0

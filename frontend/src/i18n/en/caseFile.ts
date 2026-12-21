@@ -508,6 +508,7 @@ export const caseFile: typeof vi = {
       LEG_RECORDED: 'Reversal step updated',
       PROPOSAL_CLOSED: 'Case closed',
       PROPOSAL_RESUBMITTED: 'Proposal redrafted',
+      PROPOSAL_DRAFT_REWORDED: 'Draft wording updated',
       CONSENT_GRANTED: 'Data sharing agreed',
       CONSENT_WITHDRAWN: 'Agreement withdrawn',
       RECOMMENDATION_GENERATED: 'Recommendation created',

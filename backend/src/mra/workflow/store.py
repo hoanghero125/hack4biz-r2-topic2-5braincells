@@ -1219,6 +1219,65 @@ class WorkflowStore:
                 )
         return self.get_proposal(merchant_id, proposal_id)
 
+    def reword_draft(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        snapshot_hash: str,
+        draft_vi: str,
+        draft_en: str,
+        actor: Actor,
+    ) -> Proposal | None:
+        """Give a proposal no one has decided yet the rules' current wording of the same plan.
+
+        Only the system rewords, only while the proposal is undecided and its finding snapshot hash
+        is still `snapshot_hash` (what it rests on is unchanged); a decided proposal keeps the words
+        that were decided on. Same id, same approvals; one event with the hashes of the old and new
+        texts. None, and nothing written, when the words are already these."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        _nonempty("snapshot_hash", snapshot_hash)
+        _nonempty("draft_vi", draft_vi)
+        _nonempty("draft_en", draft_en)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                (),
+                "REWORD_DRAFT",
+                SubjectType.PROPOSAL,
+                proposal_id,
+                (ActorKind.SYSTEM,),
+            )
+            proposal = self._load_proposal(merchant_id, proposal_id)
+            if proposal.state not in (*OPEN_STATES, ProposalState.NEEDS_DETERMINATION):
+                raise InvalidState(f"the proposal is {proposal.state.value}")
+            if proposal.finding_snapshot_hash != snapshot_hash:
+                raise InvalidState("what the proposal rests on has changed")
+            if (proposal.draft_vi, proposal.draft_en) == (draft_vi, draft_en):
+                return None
+            self._conn.execute(
+                "UPDATE proposals SET draft_vi = ?, draft_en = ? WHERE proposal_id = ?",
+                (draft_vi, draft_en, proposal_id),
+            )
+            self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PROPOSAL_DRAFT_REWORDED,
+                SubjectType.PROPOSAL,
+                proposal_id,
+                {
+                    "previous_draft_vi_hash": sha256_hex(proposal.draft_vi),
+                    "previous_draft_en_hash": sha256_hex(proposal.draft_en),
+                    "draft_vi_hash": sha256_hex(draft_vi),
+                    "draft_en_hash": sha256_hex(draft_en),
+                },
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
     # --- following a case until it is closed (feature list F20) ------------------------------
 
     def _proposal_event(

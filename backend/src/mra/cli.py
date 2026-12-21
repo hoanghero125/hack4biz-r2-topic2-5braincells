@@ -824,6 +824,7 @@ def _proposals_create(dataset: Dataset, db: Path | None) -> int:
         f" {sum(r.deferred for r in reports)} deferred"
     )
     print(f"Closed {closed} sent claims on a matching bank credit")
+    print(f"Reworded the draft of {sum(r.reworded for r in reports)} proposals awaiting a decision")
     print(f"Refused: {len(refusals)}")
     for owner, subject, error in refusals:
         print(f"  {owner} {subject}: {error}")
