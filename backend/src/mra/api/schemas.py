@@ -203,6 +203,52 @@ class ProposalState(StrEnum):
     SUPERSEDED = "SUPERSEDED"
     DEFERRED = "DEFERRED"
     EXPORTED = "EXPORTED"
+    SENT = "SENT"
+    CLOSED = "CLOSED"
+
+
+class CaseStage(StrEnum):
+    """Where a case stands: draft (a returned proposal is back here), awaiting approval, approved,
+    sent (a person confirmed it), closed."""
+
+    DRAFT = "DRAFT"
+    AWAITING_APPROVAL = "AWAITING_APPROVAL"
+    APPROVED = "APPROVED"
+    SENT = "SENT"
+    CLOSED = "CLOSED"
+
+
+class ClosureKind(StrEnum):
+    """How a case closes: a claim on a matching bank credit or an approver's reason, a reversal on
+    its four legs, any other action on an approver's reason."""
+
+    CLAIM = "CLAIM"
+    REVERSAL = "REVERSAL"
+    ACTION = "ACTION"
+
+
+class CloseBasis(StrEnum):
+    BANK_CREDIT = "BANK_CREDIT"
+    APPROVER = "APPROVER"
+    LEGS = "LEGS"
+
+
+class ReversalLeg(StrEnum):
+    CUSTOMER_REFUND = "CUSTOMER_REFUND"
+    FEES = "FEES"
+    BOOKS = "BOOKS"
+    CHARGEBACK = "CHARGEBACK"
+
+
+class LegStatus(StrEnum):
+    OPEN = "OPEN"
+    DONE = "DONE"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class ReplyOutcome(StrEnum):
+    ACCEPTED = "ACCEPTED"
+    DISPUTED = "DISPUTED"
 
 
 class ActionComponent(StrEnum):
@@ -395,6 +441,11 @@ class AuditEventType(StrEnum):
     APPROVAL_REJECTED = "APPROVAL_REJECTED"
     PROPOSAL_SUPERSEDED = "PROPOSAL_SUPERSEDED"
     PROPOSAL_EXPORTED = "PROPOSAL_EXPORTED"
+    PROPOSAL_SENT = "PROPOSAL_SENT"
+    PARTNER_REPLY_RECORDED = "PARTNER_REPLY_RECORDED"
+    LEG_RECORDED = "LEG_RECORDED"
+    PROPOSAL_CLOSED = "PROPOSAL_CLOSED"
+    PROPOSAL_RESUBMITTED = "PROPOSAL_RESUBMITTED"
     CONSENT_GRANTED = "CONSENT_GRANTED"
     CONSENT_WITHDRAWN = "CONSENT_WITHDRAWN"
     RECOMMENDATION_GENERATED = "RECOMMENDATION_GENERATED"
@@ -818,6 +869,27 @@ class JournalLine(ApiModel):
     order_id: str | None = None
 
 
+class CaseLeg(ApiModel):
+    """One leg of a reversal as its latest mark leaves it; OPEN with no one when never marked."""
+
+    leg: ReversalLeg
+    status: LegStatus
+    note: str | None = None
+    display_name: str | None = None
+    role: UserRole | None = None
+    recorded_at: AwareDatetime | None = None
+
+
+class PartnerReply(ApiModel):
+    """The partner's reply as a person recorded it: the system receives nothing by itself."""
+
+    outcome: ReplyOutcome
+    note: str
+    display_name: str
+    role: UserRole
+    recorded_at: AwareDatetime
+
+
 class Proposal(ApiModel):
     proposal_id: str
     state: ProposalState
@@ -839,6 +911,70 @@ class Proposal(ApiModel):
     source: InvestigationSource
     created_at: AwareDatetime
     approval_rule_text: BilingualText | None = None
+    lifecycle: CaseStage | None = Field(
+        default=None, description="The case's stage; null for a superseded or deferred proposal."
+    )
+    closure_kind: ClosureKind = ClosureKind.ACTION
+    days_open: int = Field(
+        default=0,
+        description="Calendar days in package time from the proposal's creation to its closing, "
+        "or to today while it is open.",
+    )
+    sent_at: AwareDatetime | None = None
+    sent_by: str | None = None
+    closed_at: AwareDatetime | None = None
+    closed_by: str | None = None
+    close_basis: CloseBasis | None = None
+    close_reason: str | None = None
+    closing_credit_id: str | None = None
+    legs: list[CaseLeg] = Field(
+        default_factory=list, description="The four legs of a reversal; empty for any other case."
+    )
+    replies: list[PartnerReply] = Field(default_factory=list)
+
+
+def _with_text(value: str | None, what: str) -> str | None:
+    if value is not None and not value.strip():
+        raise PydanticCustomError("empty_text", f"{what} needs something in it.")
+    return value
+
+
+class SentRequest(RequestModel):
+    """A person confirms they sent the approved case; nothing is sent by the system."""
+
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class ReplyRequest(RequestModel):
+    outcome: ReplyOutcome
+    note: str = Field(max_length=2000)
+
+    @field_validator("note", mode="after")
+    @classmethod
+    def _note_has_text(cls, note: str) -> str:
+        _with_text(note, "A reply")
+        return note
+
+
+class LegRequest(RequestModel):
+    leg: ReversalLeg
+    status: LegStatus
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class CloseRequest(RequestModel):
+    """A claim or any other action needs a reason; a reversal closes on its legs."""
+
+    reason: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("reason", mode="after")
+    @classmethod
+    def _reason_has_text(cls, reason: str | None) -> str | None:
+        return _with_text(reason, "A reason")
+
+
+class ResubmitRequest(RequestModel):
+    note: str | None = Field(default=None, max_length=2000)
 
 
 class ProposalPage(Paginated[Proposal]):

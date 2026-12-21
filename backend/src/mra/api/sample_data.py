@@ -22,8 +22,10 @@ from mra.api.schemas import (
     AuditEventType,
     BilingualText,
     BusinessType,
+    CaseStage,
     ChannelVerdict,
     CheckResult,
+    ClosureKind,
     Confidence,
     Consent,
     ConsentPurpose,
@@ -87,6 +89,8 @@ from mra.core.forecast import BlankReason
 from mra.core.measures import ratio_bps
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.records import PACKAGE_TZ
+from mra.workflow import ProposalState as StoredState
+from mra.workflow import case_stage
 
 MERCHANT_COMPANY = "DEMO-SHOP-A"
 MERCHANT_HOUSEHOLD = "DEMO-SHOP-B"
@@ -417,7 +421,16 @@ def _proposal(
         reference_dates=list(dates),
         source=InvestigationSource.DETERMINISTIC,
         created_at=_at(2026, 12, day, 8),
+        lifecycle=_stage(state),
+        closure_kind=(
+            ClosureKind.CLAIM if ActionComponent.CLAIM in components else ClosureKind.ACTION
+        ),
     )
+
+
+def _stage(state: ProposalState) -> CaseStage | None:
+    stage = case_stage(StoredState(state.value))
+    return None if stage is None else CaseStage(stage.value)
 
 
 def _investigation(

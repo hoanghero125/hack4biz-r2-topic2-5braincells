@@ -130,14 +130,14 @@ def determine(client: TestClient, merchant: str, finding: str, answer: str) -> A
 # --- AC-157, AC-42, AC-47: what the first run prints and stores -------------------
 
 
-def test_ac157_the_first_run_prints_exactly_the_six_lines_with_the_counts_of_mini(
+def test_ac157_the_first_run_prints_exactly_the_seven_lines_with_the_counts_of_mini(
     mini_db: Path,
 ) -> None:
     run = run_create(MINI_ROOT, mini_db)
     assert run.code == 0, run.out + run.err
     assert run.err == ""
     lines = run.out.rstrip("\n").split("\n")
-    assert len(lines) == 6, lines
+    assert len(lines) == 7, lines
     report = report_of(run.out)
     assert re.fullmatch(r"Run [0-9a-f]{16}: 3 merchants", lines[0])
     assert lines[1] == "Created 26 proposals, 4 of them held for a determination"
@@ -146,7 +146,8 @@ def test_ac157_the_first_run_prints_exactly_the_six_lines_with_the_counts_of_min
     )
     assert lines[3] == "Already stored and unchanged: 0"
     assert lines[4] == "Not stored: 7 waits, 2 awaiting a person's answer, 0 deferred"
-    assert lines[5] == "Refused: 0"
+    assert lines[5] == "Closed 0 sent claims on a matching bank credit"
+    assert lines[6] == "Refused: 0"
     assert report.merchants == 3
 
 
@@ -222,7 +223,8 @@ def test_ac43_a_second_run_stores_nothing_and_writes_no_event(mini_db: Path) -> 
     assert lines[2].startswith("Superseded 0 proposals")
     assert lines[3] == "Already stored and unchanged: 26"
     assert lines[4] == "Not stored: 7 waits, 2 awaiting a person's answer, 0 deferred"
-    assert lines[5] == "Refused: 0"
+    assert lines[5] == "Closed 0 sent claims on a matching bank credit"
+    assert lines[6] == "Refused: 0"
     assert db_state(mini_db) == state
     assert db_rows(mini_db) == rows
 

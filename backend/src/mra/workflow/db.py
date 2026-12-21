@@ -230,6 +230,49 @@ SCHEMA = (
     BEGIN SELECT RAISE(ABORT, 'proposal_findings rows cannot be deleted'); END
     """,
     """
+    CREATE TABLE IF NOT EXISTS case_legs (
+        mark_id INTEGER PRIMARY KEY,
+        proposal_id TEXT NOT NULL REFERENCES proposals (proposal_id),
+        leg TEXT NOT NULL,
+        status TEXT NOT NULL,
+        note TEXT,
+        user_id TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        recorded_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_case_legs_proposal ON case_legs (proposal_id)",
+    """
+    CREATE TRIGGER IF NOT EXISTS case_legs_no_update BEFORE UPDATE ON case_legs
+    BEGIN SELECT RAISE(ABORT, 'case_legs rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS case_legs_no_delete BEFORE DELETE ON case_legs
+    BEGIN SELECT RAISE(ABORT, 'case_legs rows cannot be deleted'); END
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS partner_replies (
+        reply_id INTEGER PRIMARY KEY,
+        proposal_id TEXT NOT NULL REFERENCES proposals (proposal_id),
+        outcome TEXT NOT NULL,
+        note TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        recorded_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_partner_replies_proposal ON partner_replies (proposal_id)",
+    """
+    CREATE TRIGGER IF NOT EXISTS partner_replies_no_update BEFORE UPDATE ON partner_replies
+    BEGIN SELECT RAISE(ABORT, 'partner_replies rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS partner_replies_no_delete BEFORE DELETE ON partner_replies
+    BEGIN SELECT RAISE(ABORT, 'partner_replies rows cannot be deleted'); END
+    """,
+    """
     CREATE TABLE IF NOT EXISTS investigations (
         merchant_id TEXT NOT NULL,
         investigation_id TEXT NOT NULL,
@@ -334,6 +377,29 @@ SCHEMA = (
     BEGIN SELECT RAISE(ABORT, 'investigation_case_runs rows cannot be deleted'); END
     """,
 )
+
+
+# Columns added to `proposals` after its first release (feature list F20: following a case until
+# it is closed). A store made before has them added when it is opened; a new store gets them the
+# same way, so there is one definition. Each is nullable: an older proposal has none of them.
+PROPOSAL_COLUMNS_ADDED = (
+    "closure_kind",
+    "sent_at",
+    "sent_by_id",
+    "sent_by_name",
+    "closed_at",
+    "closed_by_id",
+    "closed_by_name",
+    "close_basis",
+    "close_reason",
+    "closing_credit_id",
+)
+
+
+def missing_proposal_columns(conn: sqlite3.Connection) -> list[str]:
+    """The added columns `proposals` does not have yet, in the order they are added."""
+    have = {str(row[1]) for row in conn.execute("PRAGMA table_info(proposals)")}
+    return [name for name in PROPOSAL_COLUMNS_ADDED if name not in have]
 
 
 def normalised_sql(sql: str) -> str:

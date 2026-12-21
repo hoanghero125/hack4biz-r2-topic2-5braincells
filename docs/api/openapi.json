@@ -926,7 +926,8 @@
             "schema": {
               "enum": [
                 "createdAt",
-                "actionAmountVnd"
+                "actionAmountVnd",
+                "daysOpen"
               ],
               "type": "string",
               "default": "createdAt",
@@ -964,6 +965,24 @@
               ],
               "title": "Awaitingme"
             }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the cases not closed yet, superseded or deferred.",
+              "title": "Open"
+            },
+            "description": "Only the cases not closed yet, superseded or deferred."
           },
           {
             "name": "page",
@@ -1285,6 +1304,591 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExportPack"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}/sent": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Mark Sent",
+        "description": "A person confirms they sent the approved case. REVIA sends nothing.",
+        "operationId": "mark_sent_api_merchants__merchantId__proposals__proposalId__sent_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proposal"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}/replies": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Record Reply",
+        "description": "A person records the partner's reply to a sent case. Nothing is received by itself.",
+        "operationId": "record_reply_api_merchants__merchantId__proposals__proposalId__replies_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proposal"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}/legs": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Record Leg",
+        "description": "A person marks one leg of a sent reversal done, not applicable, or open again.",
+        "operationId": "record_leg_api_merchants__merchantId__proposals__proposalId__legs_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proposal"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}/close": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Close Case",
+        "description": "A person who may approve closes a sent case: a reversal once its four legs are marked, a\nclaim or any other action with a reason.",
+        "operationId": "close_case_api_merchants__merchantId__proposals__proposalId__close_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proposal"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/proposals/{proposalId}/resubmit": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Resubmit",
+        "description": "The preparer resubmits a returned case: a new proposal from what the run plans now, with no\napproval carried over; the returned one is superseded.",
+        "operationId": "resubmit_api_merchants__merchantId__proposals__proposalId__resubmit_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposalid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proposal"
                 }
               }
             }
@@ -2350,6 +2954,11 @@
           "APPROVAL_REJECTED",
           "PROPOSAL_SUPERSEDED",
           "PROPOSAL_EXPORTED",
+          "PROPOSAL_SENT",
+          "PARTNER_REPLY_RECORDED",
+          "LEG_RECORDED",
+          "PROPOSAL_CLOSED",
+          "PROPOSAL_RESUBMITTED",
           "CONSENT_GRANTED",
           "CONSENT_WITHDRAWN",
           "RECOMMENDATION_GENERATED",
@@ -2484,6 +3093,79 @@
           "HOUSEHOLD"
         ],
         "title": "BusinessType"
+      },
+      "CaseLeg": {
+        "properties": {
+          "leg": {
+            "$ref": "#/components/schemas/ReversalLeg"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LegStatus"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Displayname"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recordedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "leg",
+          "status"
+        ],
+        "title": "CaseLeg",
+        "description": "One leg of a reversal as its latest mark leaves it; OPEN with no one when never marked."
+      },
+      "CaseStage": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "AWAITING_APPROVAL",
+          "APPROVED",
+          "SENT",
+          "CLOSED"
+        ],
+        "title": "CaseStage",
+        "description": "Where a case stands: draft (a returned proposal is back here), awaiting approval, approved,\nsent (a person confirmed it), closed."
       },
       "ChannelVerdict": {
         "properties": {
@@ -2638,6 +3320,45 @@
         ],
         "title": "CheckResult",
         "description": "One rule of the checker (C1 to C11) and whether the output passed it."
+      },
+      "CloseBasis": {
+        "type": "string",
+        "enum": [
+          "BANK_CREDIT",
+          "APPROVER",
+          "LEGS"
+        ],
+        "title": "CloseBasis"
+      },
+      "CloseRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CloseRequest",
+        "description": "A claim or any other action needs a reason; a reversal closes on its legs."
+      },
+      "ClosureKind": {
+        "type": "string",
+        "enum": [
+          "CLAIM",
+          "REVERSAL",
+          "ACTION"
+        ],
+        "title": "ClosureKind",
+        "description": "How a case closes: a claim on a matching bank credit or an approver's reason, a reversal on\nits four legs, any other action on an approver's reason."
       },
       "ComponentDetail": {
         "properties": {
@@ -4281,6 +5002,44 @@
         "title": "LabelCode",
         "description": "A label that must travel with a figure."
       },
+      "LegRequest": {
+        "properties": {
+          "leg": {
+            "$ref": "#/components/schemas/ReversalLeg"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LegStatus"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "leg",
+          "status"
+        ],
+        "title": "LegRequest"
+      },
+      "LegStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "DONE",
+          "NOT_APPLICABLE"
+        ],
+        "title": "LegStatus"
+      },
       "MeasureGroupBy": {
         "type": "string",
         "enum": [
@@ -5357,6 +6116,39 @@
         "title": "PartStatus",
         "description": "What a part of the product answers from.\n\nREAL: the part's reads answer from the loaded data package, the run, the action policy or the\nstore; each of its write routes stores what it accepts, or answers 501 while it is not built.\nSAMPLE: the reads answer invented sample content and the writes answer 501.\nNOT_AVAILABLE: the content is not computed in this version; its routes answer 501\nNOT_AVAILABLE_YET to a user who passes the access checks."
       },
+      "PartnerReply": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/ReplyOutcome"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recordedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "note",
+          "displayName",
+          "role",
+          "recordedAt"
+        ],
+        "title": "PartnerReply",
+        "description": "The partner's reply as a person recorded it: the system receives nothing by itself."
+      },
       "Pile": {
         "properties": {
           "orderCount": {
@@ -5565,6 +6357,120 @@
                 "type": "null"
               }
             ]
+          },
+          "lifecycle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The case's stage; null for a superseded or deferred proposal."
+          },
+          "closureKind": {
+            "$ref": "#/components/schemas/ClosureKind",
+            "default": "ACTION"
+          },
+          "daysOpen": {
+            "type": "integer",
+            "title": "Daysopen",
+            "description": "Calendar days in package time from the proposal's creation to its closing, or to today while it is open.",
+            "default": 0
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentat"
+          },
+          "sentBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentby"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closedat"
+          },
+          "closedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closedby"
+          },
+          "closeBasis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloseBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closeReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closereason"
+          },
+          "closingCreditId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closingcreditid"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLeg"
+            },
+            "type": "array",
+            "title": "Legs",
+            "description": "The four legs of a reversal; empty for any other case."
+          },
+          "replies": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerReply"
+            },
+            "type": "array",
+            "title": "Replies"
           }
         },
         "type": "object",
@@ -5638,7 +6544,9 @@
           "REJECTED",
           "SUPERSEDED",
           "DEFERRED",
-          "EXPORTED"
+          "EXPORTED",
+          "SENT",
+          "CLOSED"
         ],
         "title": "ProposalState"
       },
@@ -5885,6 +6793,62 @@
         "title": "ReferenceDateKind",
         "description": "The legal clock and our own target are kept apart."
       },
+      "ReplyOutcome": {
+        "type": "string",
+        "enum": [
+          "ACCEPTED",
+          "DISPUTED"
+        ],
+        "title": "ReplyOutcome"
+      },
+      "ReplyRequest": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/ReplyOutcome"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "note"
+        ],
+        "title": "ReplyRequest"
+      },
+      "ResubmitRequest": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResubmitRequest"
+      },
+      "ReversalLeg": {
+        "type": "string",
+        "enum": [
+          "CUSTOMER_REFUND",
+          "FEES",
+          "BOOKS",
+          "CHARGEBACK"
+        ],
+        "title": "ReversalLeg"
+      },
       "RootCause": {
         "properties": {
           "code": {
@@ -6011,6 +6975,26 @@
           "data"
         ],
         "title": "RuleParameterList"
+      },
+      "SentRequest": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SentRequest",
+        "description": "A person confirms they sent the approved case; nothing is sent by the system."
       },
       "SessionRequest": {
         "properties": {

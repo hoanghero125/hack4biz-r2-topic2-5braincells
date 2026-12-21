@@ -11,6 +11,9 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
+from mra.core.calendar import local_time
+from mra.core.closure import closure_kind as core_closure_kind
+from mra.core.params import DEFAULT_CASE_PARAMS, DEFAULT_PARAMS
 from mra.workflow.audit import Row, check_chain, query_rows
 from mra.workflow.audit import event_of_row as _event
 from mra.workflow.db import (
@@ -21,6 +24,7 @@ from mra.workflow.db import (
     canonical_json,
     default_db_path,
     json_value_problem,
+    missing_proposal_columns,
     sha256_hex,
 )
 from mra.workflow.errors import (
@@ -45,12 +49,15 @@ from mra.workflow.types import (
     CaseView,
     ChainHead,
     ChainReport,
+    CloseBasis,
+    ClosureKind,
     Component,
     ComponentKind,
     Consent,
     ConsentDecision,
     ConsentPurpose,
     ConsentStatus,
+    CreditSeen,
     Decision,
     DecisionKind,
     Determination,
@@ -58,6 +65,8 @@ from mra.workflow.types import (
     ExportPack,
     InvestigationStatus,
     InvestigationView,
+    LegRecord,
+    LegStatus,
     NewCase,
     NewCaseRun,
     NewInvestigation,
@@ -67,6 +76,8 @@ from mra.workflow.types import (
     ProposalState,
     RecipientKind,
     RecordedCase,
+    ReplyOutcome,
+    ReplyRecord,
     Role,
     StoredCheck,
     StoredInvestigation,
@@ -79,6 +90,9 @@ from mra.workflow.types import (
 BUSY_TIMEOUT_SECONDS = 5.0
 DECIDERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT, Role.SECOND_APPROVER)
 DETERMINERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT)
+# Who prepares and follows a case: sends it, records the partner's reply, marks the legs, resubmits.
+PREPARERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT)
+SENDABLE = (ProposalState.APPROVED, ProposalState.EXPORTED)
 CONSENTERS = (Role.MERCHANT_OWNER,)
 CUSTOMER_KINDS = (ComponentKind.REFUND_CUSTOMER, ComponentKind.COLLECT_FROM_CUSTOMER)
 OPEN_STATES = (ProposalState.PROPOSED, ProposalState.AWAITING_SECOND)
@@ -140,6 +154,9 @@ def _validate_new(new: NewProposal) -> None:
         raise InvalidInput("a book correction must be marked as changing the books")
     if new.approvals_required == 1 and any(c.changes_books for c in new.components):
         raise InvalidInput("a change to the books needs two approvals")
+    threshold = DEFAULT_PARAMS.second_approver_threshold_vnd.value
+    if new.approvals_required == 1 and new.action_amount_vnd > threshold:
+        raise InvalidInput(f"an action above VND {threshold:,} needs two approvals")
     if not isinstance(new.finding_snapshot, dict):
         raise InvalidInput("finding_snapshot must be an object")
     problem = json_value_problem(new.finding_snapshot, MAX_SNAPSHOT_DEPTH)
@@ -196,6 +213,44 @@ def _approval(row: Row) -> Approval:
         note=row["note"],
         decided_at=datetime.fromisoformat(row["decided_at"]),
     )
+
+
+def _leg(row: Row) -> LegRecord:
+    return LegRecord(
+        leg=str(row["leg"]),
+        status=LegStatus(row["status"]),
+        note=row["note"],
+        user_id=str(row["user_id"]),
+        display_name=str(row["display_name"]),
+        role=Role(row["role"]),
+        recorded_at=datetime.fromisoformat(row["recorded_at"]),
+    )
+
+
+def _reply(row: Row) -> ReplyRecord:
+    return ReplyRecord(
+        outcome=ReplyOutcome(row["outcome"]),
+        note=str(row["note"]),
+        user_id=str(row["user_id"]),
+        display_name=str(row["display_name"]),
+        role=Role(row["role"]),
+        recorded_at=datetime.fromisoformat(row["recorded_at"]),
+    )
+
+
+def _closure_kind(components: tuple[Component, ...], snapshot: object) -> ClosureKind:
+    """How a proposal closes, decided by the core from its cause and its components."""
+    cause = snapshot.get("cause_code") if isinstance(snapshot, dict) else None
+    kind = core_closure_kind(
+        cause if isinstance(cause, str) else None,
+        [c.kind.value for c in components],
+        DEFAULT_CASE_PARAMS,
+    )
+    return ClosureKind(kind.value)
+
+
+def _when(text: object) -> datetime | None:
+    return None if text is None else datetime.fromisoformat(str(text))
 
 
 def _determination(row: Row) -> Determination:
@@ -500,6 +555,24 @@ class WorkflowStore:
         with self._tx():
             for statement in SCHEMA:
                 self._conn.execute(statement)
+            self._migrate()
+
+    def _migrate(self) -> None:
+        """Inside the opening transaction: add the case-closing columns a store made before them
+        lacks, and give every proposal without one its kind of closing."""
+        for name in missing_proposal_columns(self._conn):
+            self._conn.execute(f"ALTER TABLE proposals ADD COLUMN {name} TEXT")
+        for row in self._all(
+            "SELECT proposal_id, components, finding_snapshot FROM proposals"
+            " WHERE closure_kind IS NULL"
+        ):
+            kind = _closure_kind(
+                _components_from(row["components"]), json.loads(row["finding_snapshot"])
+            )
+            self._conn.execute(
+                "UPDATE proposals SET closure_kind = ? WHERE proposal_id = ?",
+                (kind.value, row["proposal_id"]),
+            )
 
     def close(self) -> None:
         """Close the connection."""
@@ -690,6 +763,16 @@ class WorkflowStore:
             args,
         ):
             approvals.setdefault(a["proposal_id"], []).append(_approval(a))
+        legs: dict[str, list[LegRecord]] = {}
+        for g in self._all(
+            f"SELECT * FROM case_legs WHERE proposal_id IN ({ids}) ORDER BY mark_id", args
+        ):
+            legs.setdefault(g["proposal_id"], []).append(_leg(g))
+        replies: dict[str, list[ReplyRecord]] = {}
+        for r in self._all(
+            f"SELECT * FROM partner_replies WHERE proposal_id IN ({ids}) ORDER BY reply_id", args
+        ):
+            replies.setdefault(r["proposal_id"], []).append(_reply(r))
         findings: dict[str, list[str]] = {}
         for f in self._all(
             "SELECT proposal_id, finding_id FROM proposal_findings"
@@ -702,12 +785,19 @@ class WorkflowStore:
                 row,
                 tuple(approvals.get(row["proposal_id"], ())),
                 tuple(findings[row["proposal_id"]]),
+                tuple(legs.get(row["proposal_id"], ())),
+                tuple(replies.get(row["proposal_id"], ())),
             )
             for row in rows
         )
 
     def _proposal_from(
-        self, row: Row, approvals: tuple[Approval, ...], finding_ids: tuple[str, ...]
+        self,
+        row: Row,
+        approvals: tuple[Approval, ...],
+        finding_ids: tuple[str, ...],
+        legs: tuple[LegRecord, ...] = (),
+        replies: tuple[ReplyRecord, ...] = (),
     ) -> Proposal:
         return Proposal(
             proposal_id=str(row["proposal_id"]),
@@ -730,6 +820,16 @@ class WorkflowStore:
             approvals=approvals,
             created_at=datetime.fromisoformat(row["created_at"]),
             created_by_id=str(row["created_by_id"]),
+            closure_kind=ClosureKind(row["closure_kind"]),
+            sent_at=_when(row["sent_at"]),
+            sent_by=row["sent_by_name"],
+            closed_at=_when(row["closed_at"]),
+            closed_by=row["closed_by_name"],
+            close_basis=None if row["close_basis"] is None else CloseBasis(row["close_basis"]),
+            close_reason=row["close_reason"],
+            closing_credit_id=row["closing_credit_id"],
+            legs=legs,
+            replies=replies,
         )
 
     def _set_state(self, proposal_id: str, state: ProposalState) -> None:
@@ -795,9 +895,17 @@ class WorkflowStore:
             proposal_id = self._create_in_tx(now, merchant_id, new, actor)
         return self.get_proposal(merchant_id, proposal_id)
 
-    def _create_in_tx(self, now: datetime, merchant_id: str, new: NewProposal, actor: Actor) -> str:
+    def _create_in_tx(
+        self,
+        now: datetime,
+        merchant_id: str,
+        new: NewProposal,
+        actor: Actor,
+        *,
+        proposal_id: str | None = None,
+    ) -> str:
         """The body of `create_proposal`, inside a transaction the caller opened; returns the id."""
-        proposal_id = uuid.uuid4().hex
+        proposal_id = uuid.uuid4().hex if proposal_id is None else proposal_id
         self._require_role(
             now,
             merchant_id,
@@ -823,8 +931,9 @@ class WorkflowStore:
             "INSERT INTO proposals (proposal_id, merchant_id, state, components,"
             " action_amount_vnd, changes_books, approvals_required, approval_rule,"
             " approval_rule_text, finding_snapshot, finding_snapshot_hash, draft_vi, draft_en,"
-            " source, investigation_id, determination_subject, created_at, created_by_id)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " source, investigation_id, determination_subject, created_at, created_by_id,"
+            " closure_kind)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 proposal_id,
                 merchant_id,
@@ -844,6 +953,7 @@ class WorkflowStore:
                 new.determination_subject,
                 _iso(now),
                 actor.actor_id,
+                _closure_kind(new.components, new.finding_snapshot).value,
             ),
         )
         self._conn.executemany(
@@ -978,6 +1088,35 @@ class WorkflowStore:
             )
         return self.get_proposal(merchant_id, proposal_id)
 
+    def _approvals_support(self, merchant_id: str, proposal: Proposal) -> bool:
+        """Whether the approvals table and the trail both hold enough distinct approvals for the
+        proposal and no rejection."""
+        proposal_id = proposal.proposal_id
+        counted = self._all(
+            "SELECT COUNT(DISTINCT CASE WHEN decision = ? THEN user_id END) AS approved,"
+            " COUNT(CASE WHEN decision = ? THEN 1 END) AS rejected"
+            " FROM approvals WHERE proposal_id = ?",
+            (Decision.APPROVE.value, Decision.REJECT.value, proposal_id),
+        )[0]
+        trail = self._all(
+            "SELECT COUNT(DISTINCT CASE WHEN event_type = ? THEN actor_id END) AS granted,"
+            " COUNT(CASE WHEN event_type = ? THEN 1 END) AS rejected FROM audit_events"
+            " WHERE merchant_id = ? AND subject_type = ? AND subject_id = ?",
+            (
+                AuditEventType.APPROVAL_GRANTED.value,
+                AuditEventType.APPROVAL_REJECTED.value,
+                merchant_id,
+                SubjectType.PROPOSAL.value,
+                proposal_id,
+            ),
+        )[0]
+        return not (
+            counted["approved"] < proposal.approvals_required
+            or counted["rejected"]
+            or trail["granted"] < proposal.approvals_required
+            or trail["rejected"]
+        )
+
     def export(self, merchant_id: str, proposal_id: str, actor: Actor) -> ExportPack:
         """Move an approved proposal to EXPORTED and return its pack; sends nothing."""
         _merchant(merchant_id)
@@ -989,30 +1128,7 @@ class WorkflowStore:
             )
             proposal = self._load_proposal(merchant_id, proposal_id)
             if proposal.state is ProposalState.APPROVED:
-                counted = self._all(
-                    "SELECT COUNT(DISTINCT CASE WHEN decision = ? THEN user_id END) AS approved,"
-                    " COUNT(CASE WHEN decision = ? THEN 1 END) AS rejected"
-                    " FROM approvals WHERE proposal_id = ?",
-                    (Decision.APPROVE.value, Decision.REJECT.value, proposal_id),
-                )[0]
-                trail = self._all(
-                    "SELECT COUNT(DISTINCT CASE WHEN event_type = ? THEN actor_id END) AS granted,"
-                    " COUNT(CASE WHEN event_type = ? THEN 1 END) AS rejected FROM audit_events"
-                    " WHERE merchant_id = ? AND subject_type = ? AND subject_id = ?",
-                    (
-                        AuditEventType.APPROVAL_GRANTED.value,
-                        AuditEventType.APPROVAL_REJECTED.value,
-                        merchant_id,
-                        SubjectType.PROPOSAL.value,
-                        proposal_id,
-                    ),
-                )[0]
-                if (
-                    counted["approved"] < proposal.approvals_required
-                    or counted["rejected"]
-                    or trail["granted"] < proposal.approvals_required
-                    or trail["rejected"]
-                ):
+                if not self._approvals_support(merchant_id, proposal):
                     raise InvalidState("the approvals on record do not support this export")
                 self._conn.execute(
                     "UPDATE proposals SET state = ?, exported_at = ? WHERE proposal_id = ?",
@@ -1096,6 +1212,319 @@ class WorkflowStore:
                     },
                 )
         return self.get_proposal(merchant_id, proposal_id)
+
+    # --- following a case until it is closed (feature list F20) ------------------------------
+
+    def _proposal_event(
+        self,
+        now: datetime,
+        merchant_id: str,
+        actor: Actor,
+        kind: AuditEventType,
+        pid: str,
+        payload: dict[str, object],
+    ) -> None:
+        self._insert_event(now, merchant_id, actor, kind, SubjectType.PROPOSAL, pid, payload)
+
+    def _note(self, name: str, note: str | None, *, required: bool) -> str | None:
+        if note is not None:
+            check_text(name, note)
+        if required and (note is None or not note.strip()):
+            raise InvalidInput(f"{name} is empty")
+        return note
+
+    def mark_sent(
+        self, merchant_id: str, proposal_id: str, actor: Actor, note: str | None = None
+    ) -> Proposal:
+        """A person confirms they sent an approved (or exported) case; the system sends nothing.
+        The approvals on record must still support it."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        self._note("note", note, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "SEND", SubjectType.PROPOSAL, proposal_id
+            )
+            proposal = self._load_proposal(merchant_id, proposal_id)
+            if proposal.state not in SENDABLE:
+                raise InvalidState(f"the proposal is {proposal.state.value}")
+            if not self._approvals_support(merchant_id, proposal):
+                raise InvalidState("the approvals on record do not support sending it")
+            self._conn.execute(
+                "UPDATE proposals SET state = ?, sent_at = ?, sent_by_id = ?, sent_by_name = ?"
+                " WHERE proposal_id = ?",
+                (
+                    ProposalState.SENT.value,
+                    _iso(now),
+                    actor.actor_id,
+                    actor.display_name,
+                    proposal_id,
+                ),
+            )
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PROPOSAL_SENT,
+                proposal_id,
+                {"from_state": proposal.state.value, "note": note},
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def _sent_proposal(self, now: datetime, merchant_id: str, proposal_id: str) -> Proposal:
+        proposal = self._load_proposal(merchant_id, proposal_id)
+        if proposal.state is not ProposalState.SENT:
+            raise InvalidState(f"the proposal is {proposal.state.value}")
+        return proposal
+
+    def record_reply(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        actor: Actor,
+        outcome: ReplyOutcome,
+        note: str,
+    ) -> Proposal:
+        """A person records the partner's reply to a sent case, with what was said."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        outcome = as_enum(ReplyOutcome, outcome, "outcome")
+        self._note("note", note, required=True)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "REPLY", SubjectType.PROPOSAL, proposal_id
+            )
+            self._sent_proposal(now, merchant_id, proposal_id)
+            assert actor.role is not None
+            self._conn.execute(
+                "INSERT INTO partner_replies (proposal_id, outcome, note, user_id, display_name,"
+                " role, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    proposal_id,
+                    outcome.value,
+                    note,
+                    actor.actor_id,
+                    actor.display_name,
+                    actor.role.value,
+                    _iso(now),
+                ),
+            )
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PARTNER_REPLY_RECORDED,
+                proposal_id,
+                {"outcome": outcome.value, "note": note},
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def record_leg(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        actor: Actor,
+        leg: str,
+        status: LegStatus,
+        note: str | None = None,
+    ) -> Proposal:
+        """A person marks one leg of a sent reversal done, not applicable, or open again."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        status = as_enum(LegStatus, status, "status")
+        if leg not in DEFAULT_CASE_PARAMS.reversal_legs.value:
+            raise InvalidInput("leg is not a leg of a reversal")
+        self._note("note", note, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "MARK_LEG", SubjectType.PROPOSAL, proposal_id
+            )
+            proposal = self._sent_proposal(now, merchant_id, proposal_id)
+            if proposal.closure_kind is not ClosureKind.REVERSAL:
+                raise InvalidState("only a reversal has legs")
+            assert actor.role is not None
+            self._conn.execute(
+                "INSERT INTO case_legs (proposal_id, leg, status, note, user_id, display_name,"
+                " role, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    proposal_id,
+                    leg,
+                    status.value,
+                    note,
+                    actor.actor_id,
+                    actor.display_name,
+                    actor.role.value,
+                    _iso(now),
+                ),
+            )
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.LEG_RECORDED,
+                proposal_id,
+                {"leg": leg, "status": status.value, "note": note},
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def _set_closed(
+        self,
+        now: datetime,
+        merchant_id: str,
+        proposal_id: str,
+        actor: Actor,
+        basis: CloseBasis,
+        reason: str | None,
+        credit_id: str | None,
+        payload: dict[str, object],
+    ) -> None:
+        self._conn.execute(
+            "UPDATE proposals SET state = ?, closed_at = ?, closed_by_id = ?, closed_by_name = ?,"
+            " close_basis = ?, close_reason = ?, closing_credit_id = ? WHERE proposal_id = ?",
+            (
+                ProposalState.CLOSED.value,
+                _iso(now),
+                actor.actor_id,
+                actor.display_name,
+                basis.value,
+                reason,
+                credit_id,
+                proposal_id,
+            ),
+        )
+        self._proposal_event(
+            now,
+            merchant_id,
+            actor,
+            AuditEventType.PROPOSAL_CLOSED,
+            proposal_id,
+            {"basis": basis.value, **payload},
+        )
+
+    def close_case(
+        self, merchant_id: str, proposal_id: str, actor: Actor, reason: str | None = None
+    ) -> Proposal:
+        """A person who may approve closes a sent case. A reversal closes only when every leg's
+        latest mark is done or not applicable; a claim or any other action needs a reason."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        self._note("reason", reason, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, DECIDERS, "CLOSE", SubjectType.PROPOSAL, proposal_id
+            )
+            proposal = self._sent_proposal(now, merchant_id, proposal_id)
+            if proposal.closure_kind is ClosureKind.REVERSAL:
+                latest = {mark.leg: mark.status for mark in proposal.legs}
+                still_open = [
+                    leg
+                    for leg in DEFAULT_CASE_PARAMS.reversal_legs.value
+                    if latest.get(leg, LegStatus.OPEN) is LegStatus.OPEN
+                ]
+                if still_open:
+                    raise InvalidState(f"legs still open: {', '.join(still_open)}")
+                basis = CloseBasis.LEGS
+                legs: dict[str, object] = {leg: latest[leg].value for leg in latest}
+                payload: dict[str, object] = {"reason": reason, "legs": legs}
+            else:
+                self._note("reason", reason, required=True)
+                basis = CloseBasis.APPROVER
+                payload = {"reason": reason}
+            self._set_closed(now, merchant_id, proposal_id, actor, basis, reason, None, payload)
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def close_by_credit(
+        self, merchant_id: str, proposal_id: str, actor: Actor, credit: CreditSeen
+    ) -> Proposal:
+        """Close a sent claim on the bank credit the caller found: its amount must be the claimed
+        amount, it must be booked on or after the local day the claim was sent, and no other case
+        of the merchant may have closed on it."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        check_id("statement_line_id", credit.statement_line_id)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "CLOSE",
+                SubjectType.PROPOSAL,
+                proposal_id,
+                (ActorKind.SYSTEM,),
+            )
+            proposal = self._sent_proposal(now, merchant_id, proposal_id)
+            if proposal.closure_kind is not ClosureKind.CLAIM:
+                raise InvalidState("only a claim closes on a bank credit")
+            claimed = next(c for c in proposal.components if c.kind is ComponentKind.CLAIM)
+            assert proposal.sent_at is not None
+            if credit.amount_vnd != claimed.amount_vnd:
+                raise InvalidInput("the credit is not the claimed amount")
+            if credit.booking_date < local_time(proposal.sent_at).date():
+                raise InvalidInput("the credit was booked before the claim was sent")
+            used = self._one(
+                "SELECT 1 AS one FROM proposals WHERE merchant_id = ? AND closing_credit_id = ?",
+                (merchant_id, credit.statement_line_id),
+            )
+            if used is not None:
+                raise InvalidInput("the credit already closed another case")
+            self._set_closed(
+                now,
+                merchant_id,
+                proposal_id,
+                actor,
+                CloseBasis.BANK_CREDIT,
+                None,
+                credit.statement_line_id,
+                {
+                    "statement_line_id": credit.statement_line_id,
+                    "amount_vnd": credit.amount_vnd,
+                    "booking_date": credit.booking_date.isoformat(),
+                },
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def resubmit(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        new: NewProposal,
+        actor: Actor,
+        note: str | None = None,
+    ) -> Proposal:
+        """The preparer resubmits a returned proposal: it is superseded and `new`, for the same
+        findings, is created in its place, with no approval carried over."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        self._note("note", note, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "RESUBMIT", SubjectType.PROPOSAL, proposal_id
+            )
+            returned = self._load_proposal(merchant_id, proposal_id)
+            if returned.state is not ProposalState.REJECTED:
+                raise InvalidState(f"the proposal is {returned.state.value}")
+            if new.finding_ids != returned.finding_ids:
+                raise InvalidInput("a resubmission is for the same findings")
+            self._set_state(proposal_id, ProposalState.SUPERSEDED)
+            # The new id is chosen first, so the resubmission event names it.
+            new_id = uuid.uuid4().hex
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PROPOSAL_RESUBMITTED,
+                proposal_id,
+                {"note": note, "new_proposal_id": new_id},
+            )
+            self._create_in_tx(now, merchant_id, new, actor, proposal_id=new_id)
+        return self.get_proposal(merchant_id, new_id)
 
     # --- determinations ---------------------------------------------------------------------
 

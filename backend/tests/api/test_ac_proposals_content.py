@@ -378,7 +378,7 @@ def test_ac40_a_held_proposal_reads_awaiting_determination_with_its_id(
     assert state_of_finding(owner, MINI_A, "ORD-0012") == ("AWAITING_DETERMINATION", pid)
 
 
-def test_ac40_proposed_awaiting_second_and_approved_read_proposed_exported_reads_closed(
+def test_ac40_proposed_awaiting_second_approved_and_exported_read_proposed(  # F20: until closed
     mini_app: FastAPI, mini_db: Path
 ) -> None:
     single = seed_proposal(mini_db, MINI_ROOT, "ORD-0043")
@@ -392,7 +392,7 @@ def test_ac40_proposed_awaiting_second_and_approved_read_proposed_exported_reads
     assert (
         accountant_c.post(f"/api/merchants/{MINI_C}/proposals/{single}/export").status_code == 200
     )
-    assert state_of_finding(owner_c, MINI_C, "ORD-0043") == ("CLOSED", single)
+    assert state_of_finding(owner_c, MINI_C, "ORD-0043") == ("PROPOSED", single)
 
     two = seed_proposal(mini_db, MINI_ROOT, "ORD-0009")
     owner_a = client_of(mini_app, OWNER, MINI_A)
@@ -401,11 +401,11 @@ def test_ac40_proposed_awaiting_second_and_approved_read_proposed_exported_reads
     assert state_of_finding(owner_a, MINI_A, "ORD-0009") == ("PROPOSED", two)
 
 
-def test_ac40_a_rejected_proposal_reads_closed(mini_app: FastAPI, mini_db: Path) -> None:
+def test_ac40_a_returned_proposal_puts_its_finding_back_in_hand(mini_app: FastAPI, mini_db: Path) -> None:
     pid = seed_proposal(mini_db, MINI_ROOT, "ORD-0019")
     owner = client_of(mini_app, OWNER, MINI_A)
     approve(owner, MINI_A, pid, "REJECT", "The marketplace already refunded it")
-    assert state_of_finding(owner, MINI_A, "ORD-0019") == ("CLOSED", pid)
+    assert state_of_finding(owner, MINI_A, "ORD-0019") == ("OPEN", pid)
 
 
 def test_ac40_a_deferred_proposal_reads_closed_and_a_deferral_with_nothing_stored_too(

@@ -40,6 +40,12 @@ ROUTES = [
         "ApprovalResult",
     ),
     ("post", "/api/merchants/{merchantId}/proposals/{proposalId}/export", "200", "ExportPack"),
+    # following a case until it is closed (feature list F20)
+    ("post", "/api/merchants/{merchantId}/proposals/{proposalId}/sent", "200", "Proposal"),
+    ("post", "/api/merchants/{merchantId}/proposals/{proposalId}/replies", "200", "Proposal"),
+    ("post", "/api/merchants/{merchantId}/proposals/{proposalId}/legs", "200", "Proposal"),
+    ("post", "/api/merchants/{merchantId}/proposals/{proposalId}/close", "200", "Proposal"),
+    ("post", "/api/merchants/{merchantId}/proposals/{proposalId}/resubmit", "201", "Proposal"),
     ("get", "/api/merchants/{merchantId}/measures", "200", "MeasureSheet"),
     ("get", "/api/merchants/{merchantId}/recommendation", "200", "Recommendation"),
     ("post", "/api/merchants/{merchantId}/recommendation/regenerate", "200", "Recommendation"),
