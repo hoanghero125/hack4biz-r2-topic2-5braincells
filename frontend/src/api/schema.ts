@@ -888,6 +888,18 @@ export interface components {
             recordedAt?: string | null;
         };
         /**
+         * CaseRefund
+         * @description The refund the rules computed for a case where money goes back to the customer.
+         *     `deducted_vnd` is the part of it that never reached the merchant.
+         */
+        CaseRefund: {
+            /** Amountvnd */
+            amountVnd: number;
+            /** Deductedvnd */
+            deductedVnd: number;
+            deductedOn: components["schemas"]["RefundDeductedOn"];
+        };
+        /**
          * CaseStage
          * @description Where a case stands: draft (a returned proposal is back here), awaiting approval, approved,
          *     sent (a person confirmed it), closed.
@@ -928,6 +940,12 @@ export interface components {
              */
             vpbankBlocks: components["schemas"]["VpbankBlock"][];
         };
+        /**
+         * CheckDisposition
+         * @description What the checker made of one run's answer.
+         * @enum {string}
+         */
+        CheckDisposition: "PASS" | "PASS_WITH_WARNINGS" | "ROUTE_TO_PERSON" | "REJECT" | "FAILED";
         /**
          * CheckResult
          * @description One rule of the checker (C1 to C11) and whether the output passed it.
@@ -1301,6 +1319,18 @@ export interface components {
             /** Reportingconventionvnd */
             reportingConventionVnd: number;
         };
+        /**
+         * FailedCheck
+         * @description The issues of one kind that one rule of the checker raised on a run.
+         */
+        FailedCheck: {
+            /** Rule */
+            rule: string;
+            /** Code */
+            code: string;
+            /** Count */
+            count: number;
+        };
         /** FeeBreakdown */
         FeeBreakdown: {
             /** Processingfeevnd */
@@ -1500,6 +1530,31 @@ export interface components {
              * @default []
              */
             references: components["schemas"]["InvestigationReference"][];
+            /**
+             * Attempts
+             * @description Every live run of the case, in order.
+             * @default []
+             */
+            attempts: components["schemas"]["InvestigationAttempt"][];
+            standIn?: components["schemas"]["StandIn"] | null;
+            refund?: components["schemas"]["CaseRefund"] | null;
+        };
+        /**
+         * InvestigationAttempt
+         * @description One live run of the case and what became of it. The text of a run that is not shown is not
+         *     served.
+         */
+        InvestigationAttempt: {
+            /** Position */
+            position: number;
+            /** Modelserved */
+            modelServed: string | null;
+            disposition: components["schemas"]["CheckDisposition"];
+            agreement: components["schemas"]["Agreement"];
+            /** Failedchecks */
+            failedChecks: components["schemas"]["FailedCheck"][];
+            /** Shown */
+            shown: boolean;
         };
         /** InvestigationHypothesis */
         InvestigationHypothesis: {
@@ -1567,6 +1622,9 @@ export interface components {
              */
             hypotheses: components["schemas"]["InvestigationHypothesis"][];
             conclusionUnderAllHypotheses?: components["schemas"]["BilingualText"] | null;
+            actionSummary?: components["schemas"]["BilingualText"] | null;
+            /** @description What a person is asked to confirm. Null when nothing is asked, or when the question is about a date the case file already shows. */
+            question?: components["schemas"]["BilingualText"] | null;
         };
         /**
          * InvestigationSource
@@ -2316,6 +2374,12 @@ export interface components {
          */
         ReferenceDateKind: "LEGAL_COMPLAINT_UNTIL" | "LEGAL_RESOLUTION_DUE" | "LEGAL_COMPENSATION_DUE" | "OUR_TARGET";
         /**
+         * RefundDeductedOn
+         * @description The sale whose fees and deductions a refund also gives back.
+         * @enum {string}
+         */
+        RefundDeductedOn: "EXTRA_PAYMENT" | "CANCELLED_ORDER";
+        /**
          * ReplyOutcome
          * @enum {string}
          */
@@ -2456,6 +2520,22 @@ export interface components {
          * @enum {string}
          */
         SortOrder: "ASC" | "DESC";
+        /**
+         * StandIn
+         * @description Why the AI's answer is not shown and the rules' conclusion is, with the rules of the checker
+         *     the last answer failed.
+         */
+        StandIn: {
+            reason: components["schemas"]["StandInReason"];
+            /** Rules */
+            rules: string[];
+        };
+        /**
+         * StandInReason
+         * @description Why the rules' answer is shown in place of the AI's.
+         * @enum {string}
+         */
+        StandInReason: "CHECK_FAILED" | "DISAGREEMENT" | "NO_OPINION" | "NO_ANSWER";
         /**
          * StepKind
          * @enum {string}

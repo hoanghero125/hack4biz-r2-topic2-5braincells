@@ -124,8 +124,11 @@ NEW_ENUMS = {
     "RevenueBridgeLine",
     "NonSalesCreditKind",
     "CreditReconcilingLine",
-    # the case file: the source values of the evidence
+    # the case file: the source values of the evidence, and what became of the AI's answers
     "RecordStatus",
+    "CheckDisposition",
+    "StandInReason",
+    "RefundDeductedOn",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -194,6 +197,12 @@ DEFAULTED_FIELDS = {
     "EvidenceRecord.partnerRef": "null|string",
     "EvidenceRecord.status": "RecordStatus|null",
     "OrderDetail.missingCredit": "MissingCredit|null",
+    # the case file: what the AI asks, and what became of its answers
+    "InvestigationResult.actionSummary": "BilingualText|null",
+    "InvestigationResult.question": "BilingualText|null",
+    "Investigation.attempts": "list[InvestigationAttempt]",
+    "Investigation.standIn": "StandIn|null",
+    "Investigation.refund": "CaseRefund|null",
 }
 
 AVAILABILITY_PARTS = (

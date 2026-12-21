@@ -1106,3 +1106,35 @@ class CaseParams:
 
 
 DEFAULT_CASE_PARAMS = CaseParams()
+
+
+# --- What the case file says beside the run ---
+
+
+@dataclass(frozen=True, slots=True)
+class CaseFileParams:
+    """What the case file shows of an AI answer beside the rules' own result. A class of its own,
+    beside `RuleParams`, so that `RuleParams`, and with it the id of a rule run, stay as they
+    are."""
+
+    date_question_causes: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"SETTLEMENT_LATE", "PROVIDER_HOLD"}),
+            Kind.OURS,
+            "Most stored questions of these two causes ask whether the payout date has passed. "
+            "The case file already answers that from the contract row and the data's cut-off "
+            "date, so asking a person again would hold up a claim for nothing",
+        )
+    )
+    refund_causes: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"DUPLICATE_CAPTURE", "CANCEL_NOT_REFUNDED"}),
+            Kind.OURS,
+            "The two causes where money goes back to the customer. The customer is owed what they "
+            "paid, not the net that reached the merchant, and an AI sentence may name the net, "
+            "so the rules' refund is stated beside it",
+        )
+    )
+
+
+DEFAULT_CASE_FILE_PARAMS = CaseFileParams()

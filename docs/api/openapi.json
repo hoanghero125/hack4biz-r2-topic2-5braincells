@@ -3874,6 +3874,29 @@
         "title": "CaseLeg",
         "description": "One leg of a reversal as its latest mark leaves it; OPEN with no one when never marked."
       },
+      "CaseRefund": {
+        "properties": {
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          },
+          "deductedVnd": {
+            "type": "integer",
+            "title": "Deductedvnd"
+          },
+          "deductedOn": {
+            "$ref": "#/components/schemas/RefundDeductedOn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amountVnd",
+          "deductedVnd",
+          "deductedOn"
+        ],
+        "title": "CaseRefund",
+        "description": "The refund the rules computed for a case where money goes back to the customer.\n`deducted_vnd` is the part of it that never reached the merchant."
+      },
       "CaseStage": {
         "type": "string",
         "enum": [
@@ -3998,6 +4021,18 @@
           "vpbank"
         ],
         "title": "ChannelVerdict"
+      },
+      "CheckDisposition": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "PASS_WITH_WARNINGS",
+          "ROUTE_TO_PERSON",
+          "REJECT",
+          "FAILED"
+        ],
+        "title": "CheckDisposition",
+        "description": "What the checker made of one run's answer."
       },
       "CheckResult": {
         "properties": {
@@ -4953,6 +4988,30 @@
         "title": "ExposureBreakdown",
         "description": "A total and its labelled parts; the parts add up to the total."
       },
+      "FailedCheck": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule",
+          "code",
+          "count"
+        ],
+        "title": "FailedCheck",
+        "description": "The issues of one kind that one rule of the checker raised on a run."
+      },
       "FeeBreakdown": {
         "properties": {
           "processingFeeVnd": {
@@ -5616,6 +5675,35 @@
             "type": "array",
             "title": "References",
             "default": []
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationAttempt"
+            },
+            "type": "array",
+            "title": "Attempts",
+            "description": "Every live run of the case, in order.",
+            "default": []
+          },
+          "standIn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StandIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseRefund"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5635,6 +5723,53 @@
           "usage"
         ],
         "title": "Investigation"
+      },
+      "InvestigationAttempt": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "modelServed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelserved"
+          },
+          "disposition": {
+            "$ref": "#/components/schemas/CheckDisposition"
+          },
+          "agreement": {
+            "$ref": "#/components/schemas/Agreement"
+          },
+          "failedChecks": {
+            "items": {
+              "$ref": "#/components/schemas/FailedCheck"
+            },
+            "type": "array",
+            "title": "Failedchecks"
+          },
+          "shown": {
+            "type": "boolean",
+            "title": "Shown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "modelServed",
+          "disposition",
+          "agreement",
+          "failedChecks",
+          "shown"
+        ],
+        "title": "InvestigationAttempt",
+        "description": "One live run of the case and what became of it. The text of a run that is not shown is not\nserved."
       },
       "InvestigationHypothesis": {
         "properties": {
@@ -5851,6 +5986,27 @@
                 "type": "null"
               }
             ]
+          },
+          "actionSummary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person is asked to confirm. Null when nothing is asked, or when the question is about a date the case file already shows."
           }
         },
         "type": "object",
@@ -8152,6 +8308,15 @@
         "title": "ReferenceDateKind",
         "description": "The legal clock and our own target are kept apart."
       },
+      "RefundDeductedOn": {
+        "type": "string",
+        "enum": [
+          "EXTRA_PAYMENT",
+          "CANCELLED_ORDER"
+        ],
+        "title": "RefundDeductedOn",
+        "description": "The sale whose fees and deductions a refund also gives back."
+      },
       "ReplyOutcome": {
         "type": "string",
         "enum": [
@@ -8529,6 +8694,38 @@
           "DESC"
         ],
         "title": "SortOrder"
+      },
+      "StandIn": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/StandInReason"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "rules"
+        ],
+        "title": "StandIn",
+        "description": "Why the AI's answer is not shown and the rules' conclusion is, with the rules of the checker\nthe last answer failed."
+      },
+      "StandInReason": {
+        "type": "string",
+        "enum": [
+          "CHECK_FAILED",
+          "DISAGREEMENT",
+          "NO_OPINION",
+          "NO_ANSWER"
+        ],
+        "title": "StandInReason",
+        "description": "Why the rules' answer is shown in place of the AI's."
       },
       "StepKind": {
         "type": "string",

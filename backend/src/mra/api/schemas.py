@@ -218,6 +218,32 @@ class RuleOutcome(StrEnum):
     NOT_RUN = "NOT_RUN"
 
 
+class CheckDisposition(StrEnum):
+    """What the checker made of one run's answer."""
+
+    PASS = "PASS"
+    PASS_WITH_WARNINGS = "PASS_WITH_WARNINGS"
+    ROUTE_TO_PERSON = "ROUTE_TO_PERSON"
+    REJECT = "REJECT"
+    FAILED = "FAILED"
+
+
+class StandInReason(StrEnum):
+    """Why the rules' answer is shown in place of the AI's."""
+
+    CHECK_FAILED = "CHECK_FAILED"
+    DISAGREEMENT = "DISAGREEMENT"
+    NO_OPINION = "NO_OPINION"
+    NO_ANSWER = "NO_ANSWER"
+
+
+class RefundDeductedOn(StrEnum):
+    """The sale whose fees and deductions a refund also gives back."""
+
+    EXTRA_PAYMENT = "EXTRA_PAYMENT"
+    CANCELLED_ORDER = "CANCELLED_ORDER"
+
+
 class HypothesisStatus(StrEnum):
     SUPPORTED = "SUPPORTED"
     REJECTED = "REJECTED"
@@ -890,6 +916,49 @@ class InvestigationResult(ApiModel):
     explanation: BilingualText | None = None
     hypotheses: list[InvestigationHypothesis] = []
     conclusion_under_all_hypotheses: BilingualText | None = None
+    action_summary: BilingualText | None = None
+    question: BilingualText | None = Field(
+        default=None,
+        description="What a person is asked to confirm. Null when nothing is asked, or when the"
+        " question is about a date the case file already shows.",
+    )
+
+
+class FailedCheck(ApiModel):
+    """The issues of one kind that one rule of the checker raised on a run."""
+
+    rule: str
+    code: str
+    count: int
+
+
+class InvestigationAttempt(ApiModel):
+    """One live run of the case and what became of it. The text of a run that is not shown is not
+    served."""
+
+    position: int
+    model_served: str | None
+    disposition: CheckDisposition
+    agreement: Agreement
+    failed_checks: list[FailedCheck]
+    shown: bool
+
+
+class StandIn(ApiModel):
+    """Why the AI's answer is not shown and the rules' conclusion is, with the rules of the checker
+    the last answer failed."""
+
+    reason: StandInReason
+    rules: list[str]
+
+
+class CaseRefund(ApiModel):
+    """The refund the rules computed for a case where money goes back to the customer.
+    `deducted_vnd` is the part of it that never reached the merchant."""
+
+    amount_vnd: int
+    deducted_vnd: int
+    deducted_on: RefundDeductedOn
 
 
 class CheckResult(ApiModel):
@@ -939,6 +1008,11 @@ class Investigation(ApiModel):
     prompt_version: str
     usage: TokenUsage | None
     references: list[InvestigationReference] = []
+    attempts: list[InvestigationAttempt] = Field(
+        default=[], description="Every live run of the case, in order."
+    )
+    stand_in: StandIn | None = None
+    refund: CaseRefund | None = None
 
 
 class DeterminationRequest(RequestModel):

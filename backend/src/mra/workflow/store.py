@@ -2249,6 +2249,21 @@ class WorkflowStore:
             return None
         return self._view(case_row, check_row)
 
+    def case_runs(self, merchant_id: str, case_id: str) -> tuple[InvestigationView, ...]:
+        """Every run of a case in the order they were made, the shown one among them."""
+        _merchant(merchant_id)
+        case_row = self._one(
+            "SELECT * FROM investigation_cases WHERE merchant_id = ? AND case_id = ?",
+            (merchant_id, case_id),
+        )
+        if case_row is None:
+            return ()
+        checks = self._all(
+            "SELECT * FROM investigation_case_runs WHERE case_id = ? ORDER BY position",
+            (case_id,),
+        )
+        return tuple(self._view(case_row, check) for check in checks)
+
     def latest_case(self, merchant_id: str, order_id: str, run_id: str) -> CaseView | None:
         """The most recently recorded case of an order under a rule run, with its shown run."""
         _merchant(merchant_id)

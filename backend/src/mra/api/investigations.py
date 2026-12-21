@@ -2,15 +2,20 @@
 served as text: a run's result and the facts it cites are read only when the case run being
 reported is servable; every other run is served by its outcome, its check and its steps alone."""
 
-from collections.abc import Mapping
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from mra.api.schemas import (
     Agreement,
     BilingualText,
+    CaseRefund,
+    CheckDisposition,
     CheckResult,
     Confidence,
+    FailedCheck,
     Investigation,
+    InvestigationAttempt,
     InvestigationHypothesis,
     InvestigationRef,
     InvestigationReference,
@@ -18,11 +23,16 @@ from mra.api.schemas import (
     InvestigationSource,
     InvestigationStatus,
     InvestigationStep,
+    RefundDeductedOn,
     RuleOutcome,
+    StandIn,
+    StandInReason,
     StepKind,
     TokenUsage,
 )
-from mra.core.names import name_codes
+from mra.core.case_file import asks_a_person, refund_due
+from mra.core.names import accounting_words, name_codes
+from mra.core.params import DEFAULT_CASE_FILE_PARAMS
 from mra.workflow import CaseShown, CaseView, InvestigationView
 
 _RULES = tuple(f"C{n}" for n in range(1, 12))
@@ -86,8 +96,9 @@ def _steps(view: InvestigationView) -> list[InvestigationStep]:
 
 def _bilingual(vi: str, en: str) -> BilingualText:
     """The stored sentences as served: a channel or provider code the AI wrote is shown by its name,
-    as in the rest of the product. The stored text is unchanged."""
-    return BilingualText(vi=name_codes(vi, "vi"), en=name_codes(en, "en"))
+    and a trade word in the Vietnamese by the accounting word, as in the rest of the product. The
+    stored text is unchanged."""
+    return BilingualText(vi=accounting_words(name_codes(vi, "vi")), en=name_codes(en, "en"))
 
 
 def _text(stored: Mapping[str, Any] | None) -> BilingualText | None:
@@ -97,6 +108,8 @@ def _text(stored: Mapping[str, Any] | None) -> BilingualText | None:
 def _result(stored: Mapping[str, Any]) -> InvestigationResult:
     explanation = _text(stored["explanation"])
     assert explanation is not None
+    question = stored.get("human_determination", {}).get("question")
+    asked = asks_a_person(stored["primary_cause"], DEFAULT_CASE_FILE_PARAMS)
     return InvestigationResult(
         root_cause=stored["primary_cause"],
         confidence=Confidence(stored["confidence"]),
@@ -113,6 +126,8 @@ def _result(stored: Mapping[str, Any]) -> InvestigationResult:
             for h in stored.get("hypotheses", [])
         ],
         conclusion_under_all_hypotheses=_text(stored.get("conclusion_under_all_hypotheses")),
+        action_summary=_text(stored.get("proposed_action", {}).get("plain_summary")),
+        question=_text(question) if asked else None,
     )
 
 
@@ -163,8 +178,70 @@ def _references(view: InvestigationView) -> list[InvestigationReference]:
     return found
 
 
-def investigation_of(view: InvestigationView) -> Investigation:
+def _is_live(view: InvestigationView) -> bool:
+    return view.investigation.source.value == InvestigationSource.LIVE.value
+
+
+def _attempt(view: InvestigationView, shown_position: int) -> InvestigationAttempt:
+    """What became of one live run: its outcome and its counts, never its text."""
+    check = view.check
+    failed = Counter((rule, code) for rule, _, code in check.issues)
+    return InvestigationAttempt(
+        position=check.position,
+        model_served=view.investigation.model_served,
+        disposition=CheckDisposition(check.disposition),
+        agreement=_agreement(check.agreement),
+        failed_checks=[
+            FailedCheck(rule=rule, code=code, count=count)
+            for (rule, code), count in sorted(
+                failed.items(), key=lambda item: (_RULES.index(item[0][0]), item[0][1])
+            )
+        ],
+        shown=check.position == shown_position,
+    )
+
+
+def _stand_in(live_runs: Sequence[InvestigationView]) -> StandIn | None:
+    """Why the last live run's answer gave way to the rules' own; null when there was no live
+    run."""
+    if not live_runs:
+        return None
+    last = live_runs[-1]
+    failed = [rule for rule in _RULES if any(rule == issue[0] for issue in last.check.issues)]
+    if last.check.disposition == CheckDisposition.FAILED.value:
+        return StandIn(reason=StandInReason.NO_ANSWER, rules=[])
+    if not last.check.servable:
+        return StandIn(reason=StandInReason.CHECK_FAILED, rules=failed)
+    if last.check.agreement == Agreement.NO_OPINION.value:
+        return StandIn(reason=StandInReason.NO_OPINION, rules=[])
+    return StandIn(reason=StandInReason.DISAGREEMENT, rules=[])
+
+
+def _refund(view: InvestigationView, cause: str) -> CaseRefund | None:
+    facts = view.finding_facts
+    amount, exposure = facts.get("action_amount_vnd"), facts.get("exposure_vnd")
+    due = refund_due(
+        cause,
+        amount if isinstance(amount, int) else None,
+        exposure if isinstance(exposure, int) else None,
+        DEFAULT_CASE_FILE_PARAMS,
+    )
+    if due is None:
+        return None
+    return CaseRefund(
+        amount_vnd=due.amount_vnd,
+        deducted_vnd=due.deducted_vnd,
+        deducted_on=RefundDeductedOn(due.deducted_on.value),
+    )
+
+
+def investigation_of(
+    view: InvestigationView, runs: Sequence[InvestigationView] = (), cause: str = ""
+) -> Investigation:
+    """`runs` are all the runs of the case the view belongs to, and `cause` is the rules' cause of
+    the order."""
     stored = view.investigation
+    live_runs = [run for run in runs if _is_live(run)]
     servable = view.check.servable and stored.result is not None
     usage = (
         None
@@ -191,6 +268,9 @@ def investigation_of(view: InvestigationView) -> Investigation:
         prompt_version=stored.prompt_version or _NO_PROMPT,
         usage=usage,
         references=_references(view) if servable else [],
+        attempts=[_attempt(run, view.check.position) for run in live_runs],
+        stand_in=None if _is_live(view) else _stand_in(live_runs),
+        refund=_refund(view, cause),
     )
 
 
