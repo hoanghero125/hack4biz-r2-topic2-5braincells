@@ -1,6 +1,7 @@
 """The workflow store: proposals, approvals, determinations, consent and the audit trail."""
 
 from mra.workflow.audit import merchant_trail, verify_file, verify_file_with_trail
+from mra.workflow.credit_match import CreditMatchDecision, CreditMatchState, CreditMatchStatus
 from mra.workflow.db import default_db_path
 from mra.workflow.errors import (
     AlreadyDecided,
@@ -93,6 +94,9 @@ __all__ = [
     "ConsentDecision",
     "ConsentPurpose",
     "ConsentStatus",
+    "CreditMatchDecision",
+    "CreditMatchState",
+    "CreditMatchStatus",
     "Decision",
     "DecisionKind",
     "Determination",

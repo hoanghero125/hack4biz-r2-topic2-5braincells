@@ -86,6 +86,14 @@ NAMES = _names(
         "BUYER_ACCEPTANCE": ("Buyer acceptance", "Người mua có chấp nhận"),
         "OWNER_TOPUPS": ("Owner top-ups", "Chủ cửa hàng nạp thêm"),
         "OTHER_UNEXPLAINED_CREDITS": ("Other unexplained credits", "Khoản có khác chưa giải thích"),
+        "UNTIED_CREDITS": (
+            "Customer credits tied to no order",
+            "Khoản ghi có từ khách chưa gắn được đơn",
+        ),
+        "UNTIED_CREDITS_AMOUNT": (
+            "Amount of credits tied to no order",
+            "Số tiền ghi có chưa gắn được đơn",
+        ),
         "TOP_CHOICE_COST": (
             "Cost of the cheapest supported contracted option",
             "Chi phí của phương án có hợp đồng, được hỗ trợ, rẻ nhất",

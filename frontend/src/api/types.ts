@@ -123,3 +123,18 @@ export type Verdict = Schemas['Verdict']
 export type VpbankBlock = Schemas['VpbankBlock']
 export type VpbankFit = Schemas['VpbankFit']
 export type VpbankRanking = Schemas['VpbankRanking']
+
+// Credits on the bank statement that no order is tied to, and the books that show money with no credit behind it.
+export type BookedWithoutCredit = Schemas['BookedWithoutCredit']
+export type BookedWithoutCreditList = Schemas['BookedWithoutCreditList']
+export type CreditDecisionKind = Schemas['CreditDecisionKind']
+export type CreditDecisionRequest = Schemas['CreditDecisionRequest']
+export type CreditStatus = Schemas['CreditStatus']
+export type CreditSuggestion = Schemas['CreditSuggestion']
+export type OrderCreditMatch = Schemas['OrderCreditMatch']
+export type UnmatchedCredit = Schemas['UnmatchedCredit']
+export type UnmatchedCreditPage = Schemas['UnmatchedCreditPage']
+export type UnmatchedCreditSummary = Schemas['UnmatchedCreditSummary']
+export type CreditsQuery = NonNullable<
+  operations['list_unmatched_credits_api_merchants__merchantId__unmatched_credits_get']['parameters']['query']
+>

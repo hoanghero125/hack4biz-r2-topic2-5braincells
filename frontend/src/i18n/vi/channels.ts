@@ -83,6 +83,7 @@ export const channels = {
       ADD_PREPAID_AT_CHECKOUT: 'bổ sung trả trước khi đặt hàng',
       ADD_ORDER_REFERENCE_QR: 'bổ sung mã QR theo từng đơn',
       ADD_SEPARATE_BUSINESS_ACCOUNT: 'tách tài khoản kinh doanh',
+      ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS: 'nhiều khoản ghi có chưa gắn được đơn',
     } as Record<string, string>,
     unknownRule: 'khác',
     switchTo: 'Đổi sang {to}',

@@ -212,6 +212,15 @@ export function SendIcon({ className }: IconProps) {
   )
 }
 
+/** The side bar entry for credits on the statement: a statement sheet with a line marked as received. */
+export function CreditsIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3.5 2h9v12l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM6 5.5h4M6 8.5h2.5" />
+    </svg>
+  )
+}
+
 /** Record the partner's reply: a speech bubble, on the 16 px grid. */
 export function ReplyIcon({ className }: IconProps) {
   return (
@@ -247,6 +256,25 @@ export function MinusCircleIcon({ className }: IconProps) {
     <svg {...base} className={className}>
       <circle cx="8" cy="8" r="6" />
       <path d="M5.5 8h5" />
+    </svg>
+  )
+}
+
+/** "No order fits": a circle with a bar across it, on the 16 px grid. */
+export function NoMatchIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M4.4 11.6l7.2-7.2" />
+    </svg>
+  )
+}
+
+/** Take a decision back: an arrow that turns round, on the 16 px grid. */
+export function UndoIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5.5 3 2.5 6l3 3M2.5 6h6a4 4 0 0 1 0 8H6" />
     </svg>
   )
 }

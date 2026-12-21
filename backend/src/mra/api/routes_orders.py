@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Path, Query
 
 from mra.api import assembly
+from mra.api.credits_assembly import order_credit_match
 from mra.api.deps import MerchantContext, MerchantDep, PageDep
 from mra.api.errors import error_responses, not_found
 from mra.api.investigations import investigation_of, investigation_ref
@@ -119,9 +120,13 @@ def get_order(ctx: MerchantDep, order_id: OrderIdPath) -> OrderDetail:
             PARAMS,
         )
         case = store.latest_case(ctx.merchant_id, order_id, ctx.engine.run_id)
-    if case is None:
-        return detail
-    return detail.model_copy(update={"latest_investigation": investigation_ref(case)})
+        match = order_credit_match(
+            ctx.engine.credits, store.credit_match_states(ctx.merchant_id), order_id
+        )
+    update: dict[str, Any] = {"credit_match": match}
+    if case is not None:
+        update["latest_investigation"] = investigation_ref(case)
+    return detail.model_copy(update=update)
 
 
 @router.get(

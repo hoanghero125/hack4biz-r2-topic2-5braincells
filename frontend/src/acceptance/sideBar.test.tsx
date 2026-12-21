@@ -26,13 +26,13 @@ describe('the merchant side bar', () => {
       t.shell.navGroups.analyse,
     ])
     const names = groups.map((g) => within(g).getAllByRole('link').map((a) => a.getAttribute('href')!.split('/').pop()))
-    expect(names).toEqual([['overview', 'orders', 'watching', 'period-revenue'], ['work', 'proposals'], ['channels']])
+    expect(names).toEqual([['overview', 'orders', 'watching', 'period-revenue'], ['work', 'credits', 'proposals'], ['channels']])
   })
 
   it('shows one icon beside each entry, hidden from assistive technology', async () => {
     await ready()
     const links = within(navigation()).getAllByRole('link')
-    expect(links).toHaveLength(7)
+    expect(links).toHaveLength(8)
     for (const a of links) {
       const icons = a.querySelectorAll('svg')
       expect(icons, a.textContent ?? '').toHaveLength(1)

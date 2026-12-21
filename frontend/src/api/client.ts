@@ -3,6 +3,11 @@ import type {
   Consent,
   ConsentList,
   ConsentRequest,
+  BookedWithoutCreditList,
+  CreditDecisionRequest,
+  CreditsQuery,
+  UnmatchedCredit,
+  UnmatchedCreditPage,
   Recommendation,
   ApprovalRequest,
   ApprovalResult,
@@ -103,6 +108,10 @@ export interface ApiClient {
   getConsents(merchantId: string): Promise<ConsentList>
   postConsent(merchantId: string, body: ConsentRequest): Promise<Consent>
   getBankSummary(merchantId: string): Promise<BankMerchantSummary>
+  getUnmatchedCredits(merchantId: string, query: CreditsQuery): Promise<UnmatchedCreditPage>
+  postCreditDecision(merchantId: string, statementLineId: string, body: CreditDecisionRequest): Promise<UnmatchedCredit>
+  deleteCreditDecision(merchantId: string, statementLineId: string): Promise<UnmatchedCredit>
+  getBooksWithoutCredit(merchantId: string): Promise<BookedWithoutCreditList>
   /** The catalogue of causes; asked once, and asked again only after a failure. */
   getRootCauses(): Promise<RootCauseList>
 }
@@ -231,6 +240,17 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       }),
+    getUnmatchedCredits: (merchantId, query) =>
+      request<UnmatchedCreditPage>(`/merchants/${seg(merchantId)}/unmatched-credits${queryString(query)}`),
+    postCreditDecision: (merchantId, statementLineId, body) =>
+      request<UnmatchedCredit>(`/merchants/${seg(merchantId)}/unmatched-credits/${seg(statementLineId)}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    deleteCreditDecision: (merchantId, statementLineId) =>
+      request<UnmatchedCredit>(`/merchants/${seg(merchantId)}/unmatched-credits/${seg(statementLineId)}/decision`, { method: 'DELETE' }),
+    getBooksWithoutCredit: (merchantId) => request<BookedWithoutCreditList>(`/merchants/${seg(merchantId)}/books-without-credit`),
     getBankSummary: (merchantId) => request<BankMerchantSummary>(`/bank/merchants/${seg(merchantId)}/summary`),
     getRootCauses: () => {
       rootCauses ??= request<RootCauseList>('/reference/root-causes').catch((e: unknown) => {

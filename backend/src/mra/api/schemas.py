@@ -136,6 +136,7 @@ class SubjectType(StrEnum):
     PROPOSAL = "PROPOSAL"
     CONSENT = "CONSENT"
     RECOMMENDATION = "RECOMMENDATION"
+    BANK_LINE = "BANK_LINE"
 
 
 class InvestigationStatus(StrEnum):
@@ -390,6 +391,8 @@ class FigureCode(StrEnum):
     BUYER_ACCEPTANCE = "BUYER_ACCEPTANCE"
     OWNER_TOPUPS = "OWNER_TOPUPS"
     OTHER_UNEXPLAINED_CREDITS = "OTHER_UNEXPLAINED_CREDITS"
+    UNTIED_CREDITS = "UNTIED_CREDITS"
+    UNTIED_CREDITS_AMOUNT = "UNTIED_CREDITS_AMOUNT"
     TOP_CHOICE_COST = "TOP_CHOICE_COST"
     VPBANK_RATE = "VPBANK_RATE"
     VPBANK_PER_TRANSACTION_FEE = "VPBANK_PER_TRANSACTION_FEE"
@@ -449,6 +452,8 @@ class AuditEventType(StrEnum):
     CONSENT_GRANTED = "CONSENT_GRANTED"
     CONSENT_WITHDRAWN = "CONSENT_WITHDRAWN"
     RECOMMENDATION_GENERATED = "RECOMMENDATION_GENERATED"
+    CREDIT_MATCH_RECORDED = "CREDIT_MATCH_RECORDED"
+    CREDIT_MATCH_UNDONE = "CREDIT_MATCH_UNDONE"
     ACCESS_DENIED = "ACCESS_DENIED"
 
 
@@ -727,6 +732,35 @@ class InvestigationRef(ApiModel):
     reused: bool
 
 
+class BookedWithoutCredit(ApiModel):
+    """An order whose bank receipt the books record while no bank credit supports it: no payout of
+    the order reached the bank and no customer credit is tied to it. Only a bank credit proves money
+    arrived, so this is a warning to look at the order, not a finding of its own."""
+
+    order_id: str
+    channel: str
+    booked_vnd: int = Field(description="Debits to the bank deposit account for this order.")
+    last_posted_on: Day
+    root_cause: str | None = Field(
+        description="The order's primary cause in the run, when the rules found one."
+    )
+
+
+class BookedWithoutCreditList(Listed[BookedWithoutCredit]):
+    pass
+
+
+class OrderCreditMatch(ApiModel):
+    """The credit a person confirmed as the payment of this order, and who confirmed it."""
+
+    statement_line_id: str
+    booking_date: Day
+    amount_vnd: int
+    decided_by_id: str
+    decided_by_name: str
+    decided_at: AwareDatetime
+
+
 class OrderDetail(OrderSummary):
     contract_id: str | None
     capture_payment_id: str | None
@@ -743,6 +777,12 @@ class OrderDetail(OrderSummary):
     related_order_ids: list[str]
     latest_investigation: InvestigationRef | None
     proposal: ProposalRef | None
+    booked_without_credit: BookedWithoutCredit | None = None
+    credit_match: OrderCreditMatch | None = Field(
+        default=None,
+        description="A person's confirmation of a bank credit for this order. A record only: no"
+        " figure of the run changes with it.",
+    )
 
 
 class OrderSummaryPage(Paginated[OrderSummary]):
@@ -1399,6 +1439,79 @@ class Recommendation(ApiModel):
     generated_at: AwareDatetime
     verdicts: list[ChannelVerdict]
     merchant_verdicts: list[ChannelVerdict] = []
+
+
+# --- Customer credits tied to no order (F06) ---------------------------------------------------
+
+
+class CreditStatus(StrEnum):
+    """OPEN: no decision closes the credit. CONFIRMED: a person named the order. NO_MATCH: a person
+    found that no suggested order fits."""
+
+    OPEN = "OPEN"
+    CONFIRMED = "CONFIRMED"
+    NO_MATCH = "NO_MATCH"
+
+
+class CreditDecisionKind(StrEnum):
+    CONFIRM = "CONFIRM"
+    REJECT = "REJECT"
+    NONE_FITS = "NONE_FITS"
+
+
+class CreditSuggestion(ApiModel):
+    """An order that may be the sale behind a credit, ranked by structured fields only: the amount,
+    the days between the order and the credit, the payment method and whether it is already paid."""
+
+    order_id: str
+    rank: int
+    order_time: AwareDatetime
+    channel: str
+    due_vnd: int = Field(description="What the order still owes.")
+    amount_difference_vnd: int = Field(description="The credit less what the order owes.")
+    days_before_credit: int
+
+
+class CreditDecisionRecord(ApiModel):
+    """The latest decision of a credit that still stands."""
+
+    decided_by_id: str
+    decided_by_name: str
+    decided_at: AwareDatetime
+
+
+class UnmatchedCredit(ApiModel):
+    statement_line_id: str
+    booking_date: Day
+    amount_vnd: int
+    status: CreditStatus
+    confirmed_order_id: str | None
+    suggestions: list[CreditSuggestion] = Field(
+        description="The best candidates not rejected and not confirmed for another credit."
+    )
+    candidate_count: int = Field(description="Every order that qualifies, before the list is cut.")
+    rejected_order_ids: list[str]
+    decision: CreditDecisionRecord | None
+
+
+class UnmatchedCreditSummary(ApiModel):
+    """Counts over every untied credit of the merchant, whatever the filter."""
+
+    open_count: int
+    open_amount_vnd: int
+    confirmed_count: int
+    no_match_count: int
+    booked_without_credit_count: int
+    """Orders the books record as received through the bank with no credit: the fourth tab."""
+
+
+class UnmatchedCreditPage(Paginated[UnmatchedCredit]):
+    summary: UnmatchedCreditSummary
+
+
+class CreditDecisionRequest(RequestModel):
+    decision: CreditDecisionKind
+    order_id: str | None = Field(default=None, max_length=64)
 
 
 # --- Consents and audit ------------------------------------------------------------------------

@@ -47,6 +47,7 @@ KIND_OF_RULE = {
     "KEEP_SOUND": "KEEP",
     "KEEP_NO_SUPPORTED_ALTERNATIVE": "KEEP",
     "ADD_SEPARATE_BUSINESS_ACCOUNT": "ADD",
+    "ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS": "ADD",
 }
 # the channels each mini merchant lists (the mini README): orders and contracts together
 MINI_CHANNELS = {
@@ -93,15 +94,20 @@ def test_ac29_rules_md_lists_the_recommendation_rows_after_the_rule_rows(
 ) -> None:
     import dataclasses
 
-    from mra.core.params import DEFAULT_RECOMMEND_PARAMS, parameter_rows
+    from mra.core.params import DEFAULT_CREDIT_PARAMS, DEFAULT_RECOMMEND_PARAMS, parameter_rows
 
     folder = mini_export if which == "generated" else GENERATED
     above, rows = rule_rows(folder)
     assert "Recommendation version: `recommend-2`" in above
     names = [f.name for f in dataclasses.fields(DEFAULT_PARAMS)]
     names += [f.name for f in dataclasses.fields(DEFAULT_RECOMMEND_PARAMS)]
+    names += [f.name for f in dataclasses.fields(DEFAULT_CREDIT_PARAMS)]
     assert [row[0] for row in rows] == names
-    wanted = parameter_rows(DEFAULT_PARAMS) + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+    wanted = (
+        parameter_rows(DEFAULT_PARAMS)
+        + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+        + parameter_rows(DEFAULT_CREDIT_PARAMS)
+    )
     for row, (key, value, kind, source) in zip(rows, wanted, strict=True):
         assert (row[0], row[1], row[2], row[3]) == (key, value, kind.name, source), key
     assert {row[2] for row in rows} <= {"BINDING", "OURS"}

@@ -7,6 +7,7 @@ import { formatDate, formatDateTime } from '../../format'
 import { counted, interpolate, useT, type Dictionary } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { useSession } from '../../session'
+import { StatementCheck, hasStatementCheck } from '../credits/StatementCheck'
 import { causeLabel } from '../shared/causeLabel'
 import type { CaseData } from './caseData'
 import { PairView } from './PairView'
@@ -197,6 +198,15 @@ export function SummaryTab({ data }: { data: CaseData }) {
           </Fact>
         )}
       </dl>
+
+      {hasStatementCheck(order) && (
+        <section>
+          <SectionTitle>{t.credits.order.title}</SectionTitle>
+          <div className="mt-2">
+            <StatementCheck creditMatch={order.creditMatch} bookedWithoutCredit={order.bookedWithoutCredit} />
+          </div>
+        </section>
+      )}
 
       {related && <PairView a={order} b={related} />}
 

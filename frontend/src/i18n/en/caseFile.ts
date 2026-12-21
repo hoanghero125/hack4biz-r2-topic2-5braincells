@@ -512,6 +512,8 @@ export const caseFile: typeof vi = {
       CONSENT_WITHDRAWN: 'Agreement withdrawn',
       RECOMMENDATION_GENERATED: 'Recommendation created',
       ACCESS_DENIED: 'Access denied',
+      CREDIT_MATCH_RECORDED: 'Credit matched to an order',
+      CREDIT_MATCH_UNDONE: 'Credit match undone',
     },
   },
 }
