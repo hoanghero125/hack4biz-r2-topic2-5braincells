@@ -16,7 +16,6 @@ import {
   mainText,
   money,
   norm,
-  openFromOverview,
   openFromWork,
   openProposals,
   pageText,
@@ -44,11 +43,11 @@ async function expectAll(page: Page, texts: string[], where: 'main' | 'page' = '
 
 test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({ page }) => {
   await signInAs(page, 'Accountant MCH-018')
-  await openFromOverview(page, 'ORD-00047', 'Khiếu nại')
+  await openFromWork(page, 'ORD-00047', 'Thiếu hụt')
   await tab(page, 'Tóm tắt')
 
   // the summary: the statement and the five date steps
-  await expectAll(page, ['Loại chênh lệch: Thiếu hụt', 'Phải thu theo hợp đồng', money(418_460), 'Thiếu hụt', 'CTR-0211', money(17_540), 'COD_NOT_REMITTED', 'JNT'])
+  await expectAll(page, ['Loại chênh lệch: Thiếu hụt', 'Phải thu theo hợp đồng', money(418_460), 'Thiếu hụt', 'CTR-0211', money(17_540), 'COD đã thu nhưng chưa nộp về', 'J&T Express'])
   const steps = await dateSteps(page)
   expect(steps).toHaveLength(5)
   expect(steps[0]).toContain('02/09/2026')
@@ -64,8 +63,9 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   await expectNoTemplateMarks(page)
 
   await tab(page, 'Bằng chứng')
-  await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003'])
-  expect(await page.getByRole('tabpanel').getByRole('row').count()).toBe(4)
+  // the three records there are, and the bank credit that is missing with its amount and date
+  await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 14/09/2026', money(418_460)])
+  expect(await page.getByRole('tabpanel').getByRole('row').filter({ hasText: /(ORD|PAY|SHP|STL|BNK)-\d/ }).count()).toBe(3)
 
   // the stored investigation, written by the model
   await tab(page, 'Phân tích AI')
@@ -88,7 +88,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
   // decide and hand over
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Khiếu nại', 'JNT', money(418_460), 'Cần một người phê duyệt.'])
+  await expectAll(page, ['Khiếu nại', 'J&T Express', money(418_460), 'Cần một người phê duyệt.'])
   await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toHaveCount(0)
   await decide(page, 'Duyệt')
   await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toBeVisible()
@@ -107,7 +107,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
 test('D2 customer money: ORD-00373, held, refund, two different approvers', async ({ page }) => {
   await signInAs(page, 'Accountant MCH-011')
-  await openFromOverview(page, 'ORD-00373', 'Hoàn tiền')
+  await openFromWork(page, 'ORD-00373', 'Thu thừa')
   await tab(page, 'Tóm tắt')
   await expectAll(page, ['Thu thừa', 'Thu thừa đã về tài khoản', money(922_807), 'Đã thu', money(1_845_614), money(8_193)])
   const summary = await mainText(page)
@@ -156,14 +156,15 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
   expect(steps[1]).toContain('17')
   expect(steps[1]).toContain('không phải ngày làm việc')
   expect(steps[2]).toContain('02/12/2026')
-  expect(steps[3]).toContain('03/12/2026')
-  expect(steps[4]).toContain('trước hạn thanh toán')
+  // the steps are in date order, so the closing date comes before the deadline it has not reached
+  expect(steps[3]).toContain('trước hạn thanh toán')
+  expect(steps[4]).toContain('03/12/2026')
   for (const name of ['Bằng chứng', 'Phân tích AI', 'Đề xuất', 'Nhật ký']) {
     await tab(page, name)
     expect(await actionButtons(page), name).toEqual([])
   }
   await tab(page, 'Phân tích AI')
-  await expectAll(page, ['Chưa có điều tra AI cho đơn này.'])
+  await expectAll(page, ['Chưa có phân tích AI cho đơn này.'])
   await tab(page, 'Đề xuất')
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
 
@@ -183,7 +184,9 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
   const dates: string[] = []
   for (const r of await table.getByRole('row').all()) {
     const cells = await r.getByRole('cell').allInnerTexts()
-    if (cells.length > at) dates.push(cells[at]!.match(/(\d{2})\/(\d{2})\/(\d{4})/)?.slice(1).reverse().join('-') ?? '')
+    // an overdue order with no due date in its records says so and has no place in the order of dates
+    if (cells.length <= at || norm(cells[at]) === 'Chưa có ngày') continue
+    dates.push(cells[at]!.match(/(\d{2})\/(\d{2})\/(\d{4})/)?.slice(1).reverse().join('-') ?? '')
   }
   expect(dates.length).toBeGreaterThan(1)
   expect(dates, 'expected dates ascend').toEqual([...dates].sort())
@@ -203,7 +206,7 @@ test('D4 books wrong, money right: ORD-02095, a book correction by two people', 
   await signInAs(page, 'Owner MCH-030')
   await openFromWork(page, 'ORD-02095', 'Sai lệch sổ sách')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Sai lệch sổ sách', 'Chênh lệch', money(1_652_830), 'CTR-0343', money(25_170), 'STALE_FEE_SCHEDULE'])
+  await expectAll(page, ['Sai lệch sổ sách', 'Chênh lệch', money(1_652_830), 'CTR-0343', money(25_170), 'Nội bộ đang dùng biểu phí cũ'])
   expect(await mainText(page), 'no money is short').not.toContain('Thiếu hụt')
 
   await tab(page, 'Bằng chứng')
