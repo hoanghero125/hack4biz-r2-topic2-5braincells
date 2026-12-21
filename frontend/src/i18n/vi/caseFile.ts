@@ -689,11 +689,13 @@ export const caseFile = {
     } satisfies Record<DeterminationAnswer, string>,
   },
   history: {
-    columns: { time: 'Thời điểm', actor: 'Người thực hiện', role: 'Vai trò', event: 'Sự kiện' },
+    columns: { time: 'Thời điểm', actor: 'Người thực hiện', event: 'Sự kiện' },
     tableLabel: 'Nhật ký của đơn',
     empty: 'Chưa có sự kiện nào.',
+    approvals: '{given}/{needed} người duyệt',
     actorKinds: { USER: 'Người dùng', AGENT: 'Trợ lý AI', SYSTEM: 'Hệ thống' } satisfies Record<ActorKind, string>,
-    actorNames: { AGENT: 'Trợ lý AI điều tra' },
+    /** The product's own actors, by the id the trail stores. */
+    actorNames: { agent: 'Trợ lý AI điều tra', system: 'Hệ thống' },
     events: {
       INVESTIGATION_COMPLETED: 'Hoàn tất phân tích AI',
       CHECK_REPORTED: 'Ghi nhận kết quả kiểm tra',

@@ -661,11 +661,12 @@ export const caseFile: typeof vi = {
     },
   },
   history: {
-    columns: { time: 'Time', actor: 'Who', role: 'Role', event: 'Event' },
+    columns: { time: 'Time', actor: 'Who', event: 'Event' },
     tableLabel: 'History of the order',
     empty: 'There are no events yet.',
+    approvals: '{given}/{needed} approvers',
     actorKinds: { USER: 'User', AGENT: 'AI assistant', SYSTEM: 'System' },
-    actorNames: { AGENT: 'AI investigation assistant' },
+    actorNames: { agent: 'AI investigation assistant', system: 'System' },
     events: {
       INVESTIGATION_COMPLETED: 'AI analysis completed',
       CHECK_REPORTED: 'Check results recorded',
