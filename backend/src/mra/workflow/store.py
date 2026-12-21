@@ -32,6 +32,7 @@ from mra.workflow.db import (
     json_value_problem,
     missing_proposal_columns,
     sha256_hex,
+    snapshot_identity_hash,
 )
 from mra.workflow.errors import (
     AlreadyDecided,
@@ -923,7 +924,7 @@ class WorkflowStore:
             (ActorKind.AGENT, ActorKind.SYSTEM),
         )
         _validate_new(new)
-        snapshot_hash = sha256_hex(canonical_json(new.finding_snapshot))
+        snapshot_hash = snapshot_identity_hash(new.finding_snapshot)
         state = ProposalState.PROPOSED
         if new.determination_subject is not None:
             found = self._determination_row(merchant_id, new.determination_subject)
@@ -1042,7 +1043,7 @@ class WorkflowStore:
                 raise InvalidState(f"the proposal is {proposal.state.value}")
             if (
                 current_snapshot_hash is not None
-                and current_snapshot_hash != proposal.finding_snapshot_hash
+                and current_snapshot_hash != proposal.substance_hash
             ):
                 raise StaleFinding("the finding has changed since the proposal was made")
             assert actor.role is not None  # the role check above admits only roles
@@ -1201,7 +1202,7 @@ class WorkflowStore:
                 (ActorKind.AGENT, ActorKind.SYSTEM),
             )
             proposal = self._load_proposal(merchant_id, proposal_id)
-            if current_snapshot_hash != proposal.finding_snapshot_hash:
+            if current_snapshot_hash != proposal.substance_hash:
                 if proposal.state not in OPEN_STATES:
                     raise InvalidState(f"the proposal is {proposal.state.value}")
                 self._set_state(proposal_id, ProposalState.SUPERSEDED)
@@ -1227,18 +1228,33 @@ class WorkflowStore:
         draft_vi: str,
         draft_en: str,
         actor: Actor,
+        *,
+        approval_rule_text: str | None = None,
+        finding_snapshot: dict[str, object] | None = None,
     ) -> Proposal | None:
         """Give a proposal no one has decided yet the rules' current wording of the same plan.
 
-        Only the system rewords, only while the proposal is undecided and its finding snapshot hash
-        is still `snapshot_hash` (what it rests on is unchanged); a decided proposal keeps the words
-        that were decided on. Same id, same approvals; one event with the hashes of the old and new
-        texts. None, and nothing written, when the words are already these."""
+        Only the system rewords, only while the proposal is undecided and what it rests on is still
+        `snapshot_hash` (its `substance_hash`, which leaves wording out); a decided proposal keeps
+        the words that were decided on. The words are the drafts and, when given, the approval
+        sentence and the snapshot with its current wording, which must rest on the same substance.
+        Same id, same approvals; one event with the hashes of the old and new texts. None, and
+        nothing written, when the words are already these."""
         _merchant(merchant_id)
         check_id("proposal_id", proposal_id)
         _nonempty("snapshot_hash", snapshot_hash)
         _nonempty("draft_vi", draft_vi)
         _nonempty("draft_en", draft_en)
+        if approval_rule_text is not None:
+            _nonempty("approval_rule_text", approval_rule_text)
+        if finding_snapshot is not None:
+            if not isinstance(finding_snapshot, dict):
+                raise InvalidInput("finding_snapshot must be an object")
+            problem = json_value_problem(finding_snapshot, MAX_SNAPSHOT_DEPTH)
+            if problem is not None:
+                raise InvalidInput(f"finding_snapshot {problem}")
+            if snapshot_identity_hash(finding_snapshot) != snapshot_hash:
+                raise InvalidInput("the new snapshot rests on something else")
         with self._tx():
             now = self._now()
             self._require_role(
@@ -1254,9 +1270,18 @@ class WorkflowStore:
             proposal = self._load_proposal(merchant_id, proposal_id)
             if proposal.state not in (*OPEN_STATES, ProposalState.NEEDS_DETERMINATION):
                 raise InvalidState(f"the proposal is {proposal.state.value}")
-            if proposal.finding_snapshot_hash != snapshot_hash:
+            if proposal.substance_hash != snapshot_hash:
                 raise InvalidState("what the proposal rests on has changed")
-            if not self._reword_in_tx(now, merchant_id, actor, proposal, draft_vi, draft_en):
+            if not self._reword_in_tx(
+                now,
+                merchant_id,
+                actor,
+                proposal,
+                draft_vi,
+                draft_en,
+                approval_rule_text=approval_rule_text,
+                finding_snapshot=finding_snapshot,
+            ):
                 return None
         return self.get_proposal(merchant_id, proposal_id)
 
@@ -1268,15 +1293,48 @@ class WorkflowStore:
         proposal: Proposal,
         draft_vi: str,
         draft_en: str,
+        *,
+        approval_rule_text: str | None = None,
+        finding_snapshot: dict[str, object] | None = None,
     ) -> bool:
-        """Inside a write: put these words in the proposal's draft with one event; False, and
-        nothing written, when they are already its words."""
-        if (proposal.draft_vi, proposal.draft_en) == (draft_vi, draft_en):
+        """Inside a write: put these words in the proposal (its drafts and, when given, its approval
+        sentence and the wording of its snapshot) with one event; False, and nothing written, when
+        they are already its words. The snapshot hash is kept as the hash of the substance, so a
+        proposal stored when wording was still in that hash takes the current one."""
+        rule_text = (
+            proposal.approval_rule_text if approval_rule_text is None else approval_rule_text
+        )
+        snapshot = proposal.finding_snapshot if finding_snapshot is None else finding_snapshot
+        snapshot_hash = snapshot_identity_hash(snapshot)
+        before = (
+            proposal.draft_vi,
+            proposal.draft_en,
+            proposal.approval_rule_text,
+            canonical_json(proposal.finding_snapshot),
+            proposal.finding_snapshot_hash,
+        )
+        after = (draft_vi, draft_en, rule_text, canonical_json(snapshot), snapshot_hash)
+        if before == after:
             return False
         self._conn.execute(
-            "UPDATE proposals SET draft_vi = ?, draft_en = ? WHERE proposal_id = ?",
-            (draft_vi, draft_en, proposal.proposal_id),
+            "UPDATE proposals SET draft_vi = ?, draft_en = ?, approval_rule_text = ?,"
+            " finding_snapshot = ?, finding_snapshot_hash = ? WHERE proposal_id = ?",
+            (*after, proposal.proposal_id),
         )
+        payload: dict[str, object] = {
+            "previous_draft_vi_hash": sha256_hex(proposal.draft_vi),
+            "previous_draft_en_hash": sha256_hex(proposal.draft_en),
+            "draft_vi_hash": sha256_hex(draft_vi),
+            "draft_en_hash": sha256_hex(draft_en),
+        }
+        if rule_text != proposal.approval_rule_text:
+            payload["previous_approval_rule_text_hash"] = sha256_hex(proposal.approval_rule_text)
+            payload["approval_rule_text_hash"] = sha256_hex(rule_text)
+        if before[3:] != after[3:]:
+            payload["previous_finding_snapshot_text_hash"] = sha256_hex(before[3])
+            payload["finding_snapshot_text_hash"] = sha256_hex(after[3])
+            payload["previous_finding_snapshot_hash"] = proposal.finding_snapshot_hash
+            payload["finding_snapshot_hash"] = snapshot_hash
         self._insert_event(
             now,
             merchant_id,
@@ -1284,12 +1342,7 @@ class WorkflowStore:
             AuditEventType.PROPOSAL_DRAFT_REWORDED,
             SubjectType.PROPOSAL,
             proposal.proposal_id,
-            {
-                "previous_draft_vi_hash": sha256_hex(proposal.draft_vi),
-                "previous_draft_en_hash": sha256_hex(proposal.draft_en),
-                "draft_vi_hash": sha256_hex(draft_vi),
-                "draft_en_hash": sha256_hex(draft_en),
-            },
+            payload,
         )
         return True
 
@@ -1739,12 +1792,19 @@ class WorkflowStore:
             ):
                 created_id = self._create_in_tx(now, merchant_id, new, system)
             if new is not None:
-                new_hash = sha256_hex(canonical_json(new.finding_snapshot))
+                new_hash = snapshot_identity_hash(new.finding_snapshot)
                 for moved_id in moved:
                     released = self._load_proposal(merchant_id, moved_id)
-                    if released.finding_snapshot_hash == new_hash:
+                    if released.substance_hash == new_hash:
                         self._reword_in_tx(
-                            now, merchant_id, system, released, new.draft_vi, new.draft_en
+                            now,
+                            merchant_id,
+                            system,
+                            released,
+                            new.draft_vi,
+                            new.draft_en,
+                            approval_rule_text=new.approval_rule_text,
+                            finding_snapshot=dict(new.finding_snapshot),
                         )
         determination = self.get_determination(merchant_id, subject_id)
         assert determination is not None

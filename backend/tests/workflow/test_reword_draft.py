@@ -7,17 +7,22 @@ proposal keeps the words that were decided on.
 """
 
 import hashlib
+import json
 from dataclasses import replace
+from typing import cast
 
 import pytest
 
 from mra.workflow import (
+    ApprovalRule,
     AuditEventType,
     DeterminationAnswer,
+    InvalidInput,
     InvalidState,
     ProposalState,
     RoleNotAllowed,
 )
+from mra.workflow.db import canonical_json, sha256_hex, snapshot_identity_hash
 from tests.workflow.conftest import Env
 from tests.workflow.support import (
     AGENT,
@@ -27,6 +32,7 @@ from tests.workflow.support import (
     make_state,
     mislinked_proposal,
     n_events,
+    new_proposal,
 )
 
 S = ProposalState
@@ -180,3 +186,117 @@ def test_a_release_keeps_the_words_when_the_answered_plan_rests_on_something_els
     )
     assert shown is not None and (shown.draft_vi, shown.draft_en) == (HELD_VI, HELD_EN)
     assert store.audit_events(MERCHANT_A)[-1].event_type is AuditEventType.DETERMINATION_RECORDED
+
+
+# --- PR #120 review: wording is not what a proposal rests on -----------------------------------
+
+WORDED = {
+    "finding_id": "F-TEST-W",
+    "action_amount_vnd": 1_500_000,
+    "approval": {
+        "approvals_required": 2,
+        "rule": "AMOUNT_ABOVE_THRESHOLD",
+        "text_vi": "Số tiền vượt 1.000.000 ₫, nên cần hai người phê duyệt có tên.",
+        "text_en": "The amount is above 1.000.000 ₫, so two named approvers are required.",
+    },
+    "reference_dates": [{"kind": "LEGAL", "on": "2026-11-13", "is_legal": True, "source": "Law"}],
+}
+
+
+def reworded(snapshot: dict[str, object], **text: str) -> dict[str, object]:
+    out = json.loads(json.dumps(snapshot))
+    out["approval"].update(text)
+    return cast(dict[str, object], out)
+
+
+def test_the_substance_hash_leaves_out_the_wording_and_nothing_else() -> None:
+    same = reworded(WORDED, text_en="The amount is above VND 1,000,000.", text_vi="Khác.")
+    same["reference_dates"][0]["source"] = "Another citation"  # type: ignore[index]
+    assert snapshot_identity_hash(same) == snapshot_identity_hash(WORDED)
+    for key, value in (("action_amount_vnd", 1_500_001), ("finding_id", "F-OTHER")):
+        assert snapshot_identity_hash({**WORDED, key: value}) != snapshot_identity_hash(WORDED)
+    assert snapshot_identity_hash(reworded(WORDED, rule="CHANGES_BOOKS")) != snapshot_identity_hash(
+        WORDED
+    )
+    assert snapshot_identity_hash({"x": 1}) == sha256_hex(canonical_json({"x": 1}))
+
+
+def test_the_approval_sentence_and_the_snapshot_wording_are_reworded_in_place(env: Env) -> None:
+    store = env.store()
+    old = reworded(WORDED, text_en="The amount is above VND 1,000,000, so two approvers.")
+    before = store.create_proposal(
+        MERCHANT_A,
+        new_proposal(
+            finding_ids=("F-TEST-W",),
+            action_amount_vnd=1_500_000,
+            approvals_required=2,
+            approval_rule=ApprovalRule.AMOUNT_ABOVE_THRESHOLD,
+            approval_rule_text="The amount is above VND 1,000,000, so two approvers.",
+            finding_snapshot=old,
+        ),
+        SYSTEM,
+    )
+    assert before.finding_snapshot_hash == snapshot_identity_hash(WORDED)
+    events = n_events(store)
+
+    after = store.reword_draft(
+        MERCHANT_A,
+        before.proposal_id,
+        before.substance_hash,
+        before.draft_vi,
+        before.draft_en,
+        SYSTEM,
+        approval_rule_text=str(WORDED["approval"]["text_en"]),  # type: ignore[index]
+        finding_snapshot=WORDED,
+    )
+
+    assert after is not None and after.proposal_id == before.proposal_id
+    assert after.state is before.state
+    assert after.approval_rule_text == WORDED["approval"]["text_en"]  # type: ignore[index]
+    assert after.finding_snapshot == WORDED
+    assert after.finding_snapshot_hash == before.finding_snapshot_hash
+    assert n_events(store) == events + 1
+    event = store.audit_events(MERCHANT_A)[-1]
+    assert event.event_type is AuditEventType.PROPOSAL_DRAFT_REWORDED
+    assert event.payload["approval_rule_text_hash"] == text_hash(after.approval_rule_text)
+    assert store.verify_chain().ok
+    # the same words again write nothing
+    assert (
+        store.reword_draft(
+            MERCHANT_A,
+            after.proposal_id,
+            after.substance_hash,
+            after.draft_vi,
+            after.draft_en,
+            SYSTEM,
+            approval_rule_text=after.approval_rule_text,
+            finding_snapshot=WORDED,
+        )
+        is None
+    )
+
+
+def test_a_snapshot_that_rests_on_something_else_is_not_a_rewording(env: Env) -> None:
+    store = env.store()
+    before = store.create_proposal(
+        MERCHANT_A,
+        new_proposal(
+            finding_ids=("F-TEST-W",),
+            action_amount_vnd=1_500_000,
+            approvals_required=2,
+            approval_rule=ApprovalRule.AMOUNT_ABOVE_THRESHOLD,
+            finding_snapshot=WORDED,
+        ),
+        SYSTEM,
+    )
+    with pytest.raises(InvalidInput):
+        store.reword_draft(
+            MERCHANT_A,
+            before.proposal_id,
+            before.substance_hash,
+            NEW_VI,
+            NEW_EN,
+            SYSTEM,
+            finding_snapshot={**WORDED, "action_amount_vnd": 1_600_000},
+        )
+    assert store.get_proposal(MERCHANT_A, before.proposal_id).draft_vi == before.draft_vi

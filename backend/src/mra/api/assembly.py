@@ -546,8 +546,7 @@ def proposals_of(
     return [
         proposal_of(
             s,
-            current_snapshot_hash(s, run, run_id, answer_of(store, ctx, s), p)
-            != s.finding_snapshot_hash,
+            current_snapshot_hash(s, run, run_id, answer_of(store, ctx, s), p) != s.substance_hash,
         )
         for s in stored
     ]
