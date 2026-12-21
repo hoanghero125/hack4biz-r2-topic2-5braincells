@@ -152,7 +152,7 @@ async function checkOverview(page: Page, answers: OverviewAnswers) {
     ['Phải thu theo hợp đồng', o.earnedVnd],
     ['Đã thu', o.receivedVnd],
     ['Thiếu hụt', o.owed.totalVnd],
-    ['Thu thừa phải trả khách', o.held.totalVnd],
+    ['Thu thừa đã về tài khoản', o.held.totalVnd],
   ] as const) {
     await expect(main.getByText(title, { exact: true }).first(), title).toBeVisible()
     await expect(main.getByText(money(value), { exact: false }).first(), `${title} ${money(value)}`).toBeVisible()

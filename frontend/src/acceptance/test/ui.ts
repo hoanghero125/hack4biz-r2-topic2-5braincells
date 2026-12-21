@@ -17,7 +17,7 @@ export const VI = {
   aiOff: 'Trợ lý AI đang tắt · số liệu tính theo quy tắc đối soát',
   sample: 'Dữ liệu mẫu · thao tác không được lưu',
   signOut: 'Đăng xuất',
-  cards: ['Phải thu theo hợp đồng', 'Đã thu', 'Thiếu hụt', 'Thu thừa phải trả khách'],
+  cards: ['Phải thu theo hợp đồng', 'Đã thu', 'Thiếu hụt', 'Thu thừa đã về tài khoản'],
   work: 'Việc cần làm',
   tabs: { all: 'Tất cả', excess: 'Thu thừa', loss: 'Thiếu hụt', books: 'Sai lệch sổ sách' },
   seeAll: 'Xem tất cả',

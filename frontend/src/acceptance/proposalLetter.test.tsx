@@ -43,7 +43,7 @@ const sheet = () => document.querySelector<HTMLElement>('body > .letter-sheet')
 
 describe('the letter on the proposal tab', () => {
   it('stands above the journal lines, named by its recipient, with the amounts filled in unsigned and the reference block', async () => {
-    await openTab(N.loss, worldWith(N.loss, LETTER))
+    const app = await openTab(N.loss, worldWith(N.loss, LETTER))
     const letter = await letterOf('Thư gửi J&T Express')
     const text = textOf(letter)
     expect(text).toContain('Kính gửi J&T Express, đề nghị chuyển 418.460 ₫ của đơn T-WEB-1.')
@@ -53,9 +53,13 @@ describe('the letter on the proposal tab', () => {
     const all = textOf(panel())
     expect(all.indexOf('Thư gửi J&T Express')).toBeLessThan(all.indexOf('Bút toán dự kiến'))
     // the memo to the approver folds away behind its title
-    const memo = within(panel()).getByText('Dòng một của bản nháp', { exact: false }).closest('details')!
-    expect(memo).not.toHaveAttribute('open')
-    expect(textOf(memo.querySelector('summary'))).toContain('Tóm tắt đề xuất')
+    expect(all).toContain('Tóm tắt đề xuất')
+    expect(all).not.toContain('Dòng một của bản nháp')
+    const show = within(panel()).getByRole('button', { name: 'Xem tóm tắt' })
+    expect(show).toHaveAttribute('aria-expanded', 'false')
+    await app.user.click(show)
+    expect(textOf(panel())).toContain('Dòng một của bản nháp')
+    expect(within(panel()).getByRole('button', { name: 'Ẩn tóm tắt' })).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('a letter the rules wrote says so, and an amount on an assumption carries its label', async () => {
@@ -69,7 +73,7 @@ describe('the letter on the proposal tab', () => {
     await openTab(N.loss, worldWith(N.loss, null))
     await waitFor(() => expect(textOf(panel())).toContain('Dòng một của bản nháp'))
     expect(within(panel()).queryByRole('region', { name: /^Thư gửi/ })).toBeNull()
-    expect(within(panel()).getByText('Dòng một của bản nháp', { exact: false }).closest('details')).toBeNull()
+    expect(within(panel()).queryByRole('button', { name: 'Xem tóm tắt' })).toBeNull()
     expect(sheet()).toBeNull()
   })
 

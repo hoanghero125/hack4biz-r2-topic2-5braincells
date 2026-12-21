@@ -3914,6 +3914,8 @@ Money is whole VND. A rate is written `numerator/denominator = percent`, the per
 | MCH-040 | provider | VNPAY | 713,663 | 0 | 0 | 0 | 0 | 547,142 | 6 | 451,987 | 1 | 200,222 | 2 | 33,701 | 0 |
 | MCH-040 | provider | ZALOPAY | 607,620 | 29,640 | 0 | 0 | 0 | 429,780 | 4 | 429,780 | 1 | 148,200 | 1 | 29,640 | 0 |
 
+Earned and Received each count VND 215,000 of cash twice (MCH-016 105,000; MCH-040 110,000): the order that reports a short cash day carries the whole day's cash, and the day's other cash orders keep their own. Needs action amount, the exposure in section 5 and period revenue are not affected.
+
 ## 8. Credits (merchant level)
 
 | Scope | Group | Key | Sales credits | Refund batches | Chargebacks | Bank interest | Owner top-ups | Other credits |

@@ -908,6 +908,7 @@ def _period_revenue(merchant: str, channels: tuple[str, str]) -> PeriodRevenue:
         period_to=CUTOFF_DATE,
         channels=[first, second],
         total=total,
+        orders=[],
         bank_credits=BankCreditBridge(
             total_credits_vnd=44_000_000 + non_sales,
             sales_credits_vnd=44_000_000,

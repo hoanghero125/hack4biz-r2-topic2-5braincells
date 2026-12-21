@@ -423,6 +423,10 @@ def add_table(shapes, item):
             for side in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
                 ln = etree.SubElement(tc_pr, qn(side))
                 border = c["borders"][side[-1]]  # a highlighted column has its left, right and top or bottom edges drawn too
+                beside = {"L": j - 1, "R": j + 1}.get(side[-1], -1)
+                if not (border and border["w"] > 0) and 0 <= beside < len(r["cells"]):
+                    # an edge two cells share is written on both, or PowerPoint may draw the empty one
+                    border = r["cells"][beside]["borders"]["R" if side[-1] == "L" else "L"]
                 if border and border["w"] > 0 and colour(border["c"])[1] > 0:
                     ln.set("w", str(int(round(border["w"] * EMU))))
                     sf = etree.SubElement(ln, qn("a:solidFill"))

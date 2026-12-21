@@ -1019,6 +1019,12 @@ class DeterminationRequest(RequestModel):
     answer: DeterminationAnswer
     note: str = Field(max_length=2000)
 
+    @field_validator("note", mode="after")
+    @classmethod
+    def _note_has_text(cls, note: str) -> str:
+        _with_text(note, "A determination")
+        return note
+
 
 class DeterminationResult(ApiModel):
     finding_id: str
@@ -1322,14 +1328,16 @@ class AgeingBucket(ApiModel):
 
 class HolderKind(StrEnum):
     """Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
-    gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
-    payment, cash, or payments from more than one group."""
+    gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. CUSTOMER: an
+    underpaid order, the customer still owes. UNKNOWN: no payment, cash, payments from more than
+    one group, or a payment that only reported success."""
 
     CARRIER = "CARRIER"
     MARKETPLACE = "MARKETPLACE"
     WALLET = "WALLET"
     BANK = "BANK"
     GATEWAY = "GATEWAY"
+    CUSTOMER = "CUSTOMER"
     UNKNOWN = "UNKNOWN"
 
 
@@ -1530,15 +1538,31 @@ class BankCreditBridge(ApiModel):
     sales_received_vnd: int
 
 
+class OrderRevenue(ApiModel):
+    """One order's share of the bridge. `lines` holds, in reading order, only the amounts that are
+    not zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still
+    stands (`standing`: neither cancelled nor returned) and 0 of any other."""
+
+    order_id: str
+    channel: str
+    order_date: date
+    standing: bool
+    lines: list[BridgeAmount]
+    gross_revenue_vnd: int
+
+
 class PeriodRevenue(ApiModel):
     """The merchant's revenue of the data period, bridged from the money received, for review.
-    It is not a tax return."""
+    It is not a tax return. `orders` holds every order's share, by order date: for each line and
+    channel, the amounts of the orders add up to the line. It is empty in the sample, whose totals
+    are invented."""
 
     merchant_id: str
     period_from: date | None
     period_to: date
     channels: list[RevenueBridge]
     total: RevenueBridge
+    orders: list[OrderRevenue]
     bank_credits: BankCreditBridge
 
 
@@ -1717,6 +1741,19 @@ class Consent(ApiModel):
     recorded_at: AwareDatetime | None
 
 
+# The versions of the consent texts the web app shows (i18n/*/channels.ts), by purpose.
+CONSENT_TEXT_VERSIONS: dict[ConsentPurpose, tuple[str, ...]] = {
+    ConsentPurpose.BANK_ADVISORY: (
+        "bank-advisory-2026-12-18-v2-vi",
+        "bank-advisory-2026-12-18-v2-en",
+    ),
+    ConsentPurpose.FINANCING_PRECHECK: (
+        "financing-precheck-2026-12-18-v2-vi",
+        "financing-precheck-2026-12-18-v2-en",
+    ),
+}
+
+
 class ConsentRequest(RequestModel):
     purpose: ConsentPurpose
     decision: ConsentDecision
@@ -1724,7 +1761,7 @@ class ConsentRequest(RequestModel):
 
     @field_validator("text_version", mode="after")
     @classmethod
-    def _text_version_is_required(cls, value: str) -> str:
+    def _text_version_is_required(cls, value: str, info: ValidationInfo) -> str:
         if not value.strip():
             raise PydanticCustomError("text_version_required", "A text version is required.")
         if any(c.isspace() or unicodedata.category(c) in ("Cc", "Cf") for c in value):
@@ -1732,6 +1769,9 @@ class ConsentRequest(RequestModel):
                 "text_version_plain",
                 "A text version has no spaces or control characters.",
             )
+        purpose = info.data.get("purpose")
+        if purpose is not None and value not in CONSENT_TEXT_VERSIONS[purpose]:
+            raise PydanticCustomError("text_version_unknown", "This text version is not known.")
         return value
 
 

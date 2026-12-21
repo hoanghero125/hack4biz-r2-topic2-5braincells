@@ -4746,6 +4746,7 @@
           "INVALID_STATE",
           "SECOND_APPROVER_MUST_DIFFER",
           "ALREADY_DECIDED",
+          "BOOKS_NEED_SECOND_PERSON",
           "STALE_FINDING",
           "DETERMINATION_REQUIRED",
           "VALIDATION_ERROR",
@@ -5516,10 +5517,11 @@
           "WALLET",
           "BANK",
           "GATEWAY",
+          "CUSTOMER",
           "UNKNOWN"
         ],
         "title": "HolderKind",
-        "description": "Who holds money not yet received: the carrier of a COD order, a marketplace, a payment\ngateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no\npayment, cash, or payments from more than one group."
+        "description": "Who holds money not yet received: the carrier of a COD order, a marketplace, a payment\ngateway or a wallet. BANK: a bank transfer not made in full, which no one holds. CUSTOMER: an\nunderpaid order, the customer still owes. UNKNOWN: no payment, cash, payments from more than\none group, or a payment that only reported success."
       },
       "HolderRow": {
         "properties": {
@@ -7175,6 +7177,49 @@
         ],
         "title": "OrderDetail"
       },
+      "OrderRevenue": {
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "orderDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Orderdate"
+          },
+          "standing": {
+            "type": "boolean",
+            "title": "Standing"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BridgeAmount"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "grossRevenueVnd": {
+            "type": "integer",
+            "title": "Grossrevenuevnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderId",
+          "channel",
+          "orderDate",
+          "standing",
+          "lines",
+          "grossRevenueVnd"
+        ],
+        "title": "OrderRevenue",
+        "description": "One order's share of the bridge. `lines` holds, in reading order, only the amounts that are\nnot zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still\nstands (`standing`: neither cancelled nor returned) and 0 of any other."
+      },
       "OrderSummary": {
         "properties": {
           "orderId": {
@@ -7504,6 +7549,13 @@
           "total": {
             "$ref": "#/components/schemas/RevenueBridge"
           },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderRevenue"
+            },
+            "type": "array",
+            "title": "Orders"
+          },
           "bankCredits": {
             "$ref": "#/components/schemas/BankCreditBridge"
           }
@@ -7515,10 +7567,11 @@
           "periodTo",
           "channels",
           "total",
+          "orders",
           "bankCredits"
         ],
         "title": "PeriodRevenue",
-        "description": "The merchant's revenue of the data period, bridged from the money received, for review.\nIt is not a tax return."
+        "description": "The merchant's revenue of the data period, bridged from the money received, for review.\nIt is not a tax return. `orders` holds every order's share, by order date: for each line and\nchannel, the amounts of the orders add up to the line. It is empty in the sample, whose totals\nare invented."
       },
       "Pile": {
         "properties": {

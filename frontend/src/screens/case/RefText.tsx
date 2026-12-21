@@ -4,6 +4,7 @@ import { formatDate, formatDateTime } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { formatBps } from '../shared/formatRate'
+import { keepWordsWhole } from './keepWordsWhole'
 
 /**
  * Words that already say which way the money went, right before an amount: "thiếu -10.000 ₫" would say it twice. Only then is
@@ -60,5 +61,5 @@ export function useFilledText(references: InvestigationReference[]): (text: stri
 
 /** A sentence from the API with its `{{reference}}` markers replaced by the values the investigation lists. */
 export function RefText({ text, references }: { text: string; references: InvestigationReference[] }) {
-  return <>{useFilledText(references)(text)}</>
+  return <>{keepWordsWhole(useFilledText(references)(text))}</>
 }

@@ -88,7 +88,7 @@ class RecordingWalk(Walk):
         super().__init__()
         self.routes: list[str] = []
 
-    def get(self, client: TestClient, url: str, **params: object) -> Json:
+    def get(self, client: TestClient, url: str, **params: str | int) -> Json:
         body = super().get(client, url, **params)
         self.routes.append(f"GET {url}")
         return body

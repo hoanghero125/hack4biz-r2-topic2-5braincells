@@ -74,7 +74,7 @@ describe('the second line of a history event', () => {
     world.audit = [{ ...makeAudit(1, 'PROPOSAL', proposalIdOf(N.loss), 'PROPOSAL_CREATED', { name: 'System', role: null }), actorId: 'system' }]
     await openApp({ path: casePath(N.loss, 'history'), signedInAs: OWNER_ID, world })
     await screen.findByText('Tạo đề xuất')
-    expect(textOf(screen.getAllByRole('row').at(-1))).toContain('Hệ thốngTạo đề xuất')
+    expect(textOf(screen.getAllByRole('row').at(-1))).toContain('Hệ thống REVIATạo đề xuất')
   })
 
   it('reads in English too', async () => {

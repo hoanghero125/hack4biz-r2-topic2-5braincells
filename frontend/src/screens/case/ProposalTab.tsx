@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { Proposal } from '../../api/types'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDate } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
+import { Reveal } from '../../motion'
 import { useSession } from '../../session'
 import type { CaseData } from './caseData'
 import { CaseLifecycle } from './CaseLifecycle'
@@ -25,6 +26,8 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; merchantId: string; onProposal: (next: Proposal) => void }) {
   const { t, lang } = useT()
   const { meta } = useSession()
+  const [memoOpen, setMemoOpen] = useState(false)
+  const memoId = useId()
   const c = t.caseFile.proposal
   const dash = t.common.emptyValue
   const p = data.proposal
@@ -97,10 +100,23 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
 
       {/* Beside a letter the memo repeats what the tab already says, so it folds away; without one it is what the approver reads. */}
       {p.letter ? (
-        <details>
-          <summary className="cursor-pointer rounded-control py-1 text-[0.8125rem] font-semibold">{c.draftTitle}</summary>
-          {memo}
-        </details>
+        <section>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <SectionTitle>{c.draftTitle}</SectionTitle>
+            <button
+              type="button"
+              aria-expanded={memoOpen}
+              aria-controls={memoId}
+              onClick={() => setMemoOpen((v) => !v)}
+              className="rounded-control px-1 py-1 text-[0.8125rem] font-medium text-accent hover:underline"
+            >
+              {memoOpen ? c.draftHide : c.draftShow}
+            </button>
+          </div>
+          <Reveal id={memoId} open={memoOpen}>
+            {memo}
+          </Reveal>
+        </section>
       ) : (
         <section>
           <SectionTitle>{c.draftTitle}</SectionTitle>

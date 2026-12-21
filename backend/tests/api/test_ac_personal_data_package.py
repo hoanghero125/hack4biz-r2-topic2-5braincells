@@ -59,7 +59,7 @@ class Walk:
         self.texts: list[str] = []
         self.writes = 0
 
-    def get(self, client: TestClient, url: str, **params: object) -> Json:
+    def get(self, client: TestClient, url: str, **params: str | int) -> Json:
         response = client.get(url, params=params)
         self.texts.append(response.text)
         body: Json = response.json() if response.status_code == 200 else {}
@@ -84,7 +84,11 @@ class Walk:
         by_role = {u["role"]: u["userId"] for u in users if u["merchantId"] == merchant}
         owner = signed_in(app, by_role["MERCHANT_OWNER"])
         base = f"/api/merchants/{merchant}"
-        grant = {"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"}
+        grant = {
+            "purpose": "BANK_ADVISORY",
+            "decision": "GRANT",
+            "textVersion": "bank-advisory-2026-12-18-v2-vi",
+        }
         self.post(owner, f"{base}/consents", grant, 201)
         for order in self.pages(owner, f"{base}/orders"):
             self.get(owner, f"{base}/orders/{order['orderId']}")

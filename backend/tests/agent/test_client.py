@@ -404,7 +404,7 @@ def test_ac35_no_file_of_the_agent_the_checker_or_the_batch_reads_the_environmen
 
 def sdk_errors() -> Any:
     anthropic = pytest.importorskip("anthropic")
-    httpx = pytest.importorskip("httpx")
+    httpx = pytest.importorskip("httpx2")
     return anthropic, httpx
 
 

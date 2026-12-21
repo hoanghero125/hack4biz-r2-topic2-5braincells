@@ -489,3 +489,17 @@ def test_the_phrase_check_of_this_file_does_catch_a_listed_phrase() -> None:
             assert_text_is_clear(sentence)
     with pytest.raises(AssertionError):
         assert_text_is_clear("Write to a@b.vn")
+
+
+def test_an_unreferenced_transfer_reads_as_such_and_states_no_zero_difference() -> None:
+    facts = default_facts(
+        "TRANSFER_UNMATCHED", amounts={"exposure_vnd": 0, "book_gap_vnd": 320_000}
+    )
+    explanation = dumped(stand_in(SCOPE, ORDER, facts))["explanation"]
+    assert explanation["vi"].startswith(
+        "Khách đã chuyển khoản nhưng nội dung chuyển không ghi mã đơn. Bộ quy tắc đã gắn khoản "
+        "này vào đơn theo số tiền và ngày; sổ sách chưa ghi nhận."
+    )
+    for text in explanation.values():
+        assert "finding.exposure_vnd" not in text
+        assert "finding.book_gap_vnd" in text

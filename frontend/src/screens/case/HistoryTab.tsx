@@ -54,7 +54,7 @@ export function HistoryTab({ data }: { data: CaseData }) {
         <tbody>
           {state.data.map((e, i) => {
             const detail = eventDetail(t, e, state.data.slice(0, i + 1))
-            const ours = pick(c.actorNames, e.actorId, '')
+            const ours = pick(c.actorNames, e.actorKind, '')
             const role = e.actorRole ? pick(t.common.roles, e.actorRole, t.common.unknownRole) : pick(c.actorKinds, e.actorKind, dash)
             return (
               <tr key={e.sequence}>

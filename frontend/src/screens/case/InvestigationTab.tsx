@@ -117,7 +117,7 @@ function Runs({ attempts }: { attempts: InvestigationAttempt[] }) {
                 <Th className="whitespace-nowrap">{c.runs.columns.run}</Th>
                 <Th className="whitespace-nowrap">{c.runs.columns.model}</Th>
                 <Th className="w-full">{c.runs.columns.check}</Th>
-                <Th className="whitespace-nowrap">{c.runs.columns.agreement}</Th>
+                <Th>{c.runs.columns.agreement}</Th>
                 <Th className="whitespace-nowrap">{c.runs.columns.shown}</Th>
               </tr>
             </thead>
