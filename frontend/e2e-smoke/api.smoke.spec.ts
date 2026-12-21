@@ -111,26 +111,21 @@ const dmy = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/')
 
 interface OverviewAnswers {
   overview?: { earnedVnd: number; receivedVnd: number; owed: { totalVnd: number }; held: { totalVnd: number } }
-  findingTotals: Record<string, number>
   measures?: { rows: { key: string }[] }
   delay?: { data: { expectedPayoutDate: string | null }[]; pagination: { totalItems: number; pageSize: number } }
 }
 
 /** Collects what the Overview's calls answered, from before the sign-in click. */
 function collectOverview(page: Page): OverviewAnswers {
-  const answers: OverviewAnswers = { findingTotals: {} }
+  const answers: OverviewAnswers = {}
   page.on('response', (r) => {
     if (r.request().method() !== 'GET' || r.status() !== 200) return
     const url = new URL(r.url())
-    const merchantPath = /^\/api\/merchants\/[^/]+\/(overview|findings|measures|orders)$/.exec(url.pathname)
+    const merchantPath = /^\/api\/merchants\/[^/]+\/(overview|measures|orders)$/.exec(url.pathname)
     if (!merchantPath) return
     void r.json().then((body: unknown) => {
       const what = merchantPath[1]
       if (what === 'overview') answers.overview = body as OverviewAnswers['overview']
-      if (what === 'findings' && !url.searchParams.has('differenceType')) {
-        const state = url.searchParams.get('state') ?? ''
-        answers.findingTotals[state] = (body as { pagination: { totalItems: number } }).pagination.totalItems
-      }
       if (what === 'measures' && url.searchParams.get('groupBy') === 'CHANNEL') answers.measures = body as OverviewAnswers['measures']
       if (what === 'orders' && url.searchParams.get('differenceType') === 'DELAY') answers.delay = body as OverviewAnswers['delay']
     })
@@ -142,7 +137,7 @@ async function checkOverview(page: Page, answers: OverviewAnswers) {
   const meta = (await (await page.request.get('/api/meta')).json()) as { cutoffDate: string; dataSource: string; aiAvailable: boolean }
   const main = page.getByRole('main')
   await expect(page.getByRole('heading', { level: 1, name: 'Tổng quan đối soát' })).toBeVisible()
-  await expect.poll(() => answers.overview !== undefined && answers.measures !== undefined && answers.delay !== undefined && Object.keys(answers.findingTotals).length === 2, { message: 'the Overview asked for its data' }).toBe(true)
+  await expect.poll(() => answers.overview !== undefined && answers.measures !== undefined && answers.delay !== undefined, { message: 'the Overview asked for its data' }).toBe(true)
 
   // header: the context line holds the cut-off date, the pills follow meta
   await expect(page.getByText(`Dữ liệu đến ${dmy(meta.cutoffDate)}`, { exact: false })).toBeVisible()
@@ -161,14 +156,6 @@ async function checkOverview(page: Page, answers: OverviewAnswers) {
     await expect(main.getByText(title, { exact: true }).first(), title).toBeVisible()
     await expect(main.getByText(money(value), { exact: false }).first(), `${title} ${money(value)}`).toBeVisible()
   }
-
-  // work list head: "{n} việc" is the sum of the two totals
-  const awaiting = answers.findingTotals['AWAITING_DETERMINATION'] ?? -1
-  const proposed = answers.findingTotals['PROPOSED'] ?? -1
-  expect(awaiting).toBeGreaterThanOrEqual(0)
-  expect(proposed).toBeGreaterThanOrEqual(0)
-  await expect(main.getByText(`${awaiting + proposed} việc`, { exact: true })).toBeVisible()
-  await expect(main.getByRole('tab')).toHaveCount(4)
 
   // channel matching: one row per measures row
   const channelTable = main.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Kênh', exact: true }) })

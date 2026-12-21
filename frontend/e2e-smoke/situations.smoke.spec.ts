@@ -152,10 +152,10 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
     expect(await actionButtons(page), name).toEqual([])
   }
 
-  await goTo(page, 'Phải thu trong hạn')
+  await goTo(page, 'Các khoản phải thu')
   const table = page.getByRole('main').getByRole('table')
   await expect(table).toBeVisible()
-  await expect(page.getByText('Các khoản phải thu dưới đây chưa đến hạn thanh toán theo hợp đồng nên chưa cần xử lý.')).toBeVisible()
+  await expect(page.getByText('Chưa đến hạn: chưa tới hạn thanh toán theo hợp đồng, chưa cần xử lý. Quá hạn: đã qua hạn thanh toán mà chưa thu đủ (các đơn Thiếu hụt).')).toBeVisible()
   const row = rowWith(page, 'ORD-0028')
   const text = norm(await row.innerText())
   for (const v of [money(158_592), '02/12/2026', '03/12/2026', '04/12/2026']) expect(text).toContain(v)
