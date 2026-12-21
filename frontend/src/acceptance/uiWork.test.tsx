@@ -423,7 +423,7 @@ describe('UI AC-27 on the way', () => {
     const text = textOf(row)
     for (const v of ['CH_ALPHA', 'PV_ONE', money(212_005), '12/12/2026', '13/12/2026', '14/12/2026']) expect(text, v).toContain(v)
     const heads = within(table).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
-    for (const h of ['dự kiến', 'hạn thanh toán', 'rà soát lại']) expect(heads.some((x) => x.includes(h)), `a column "${h}"`).toBe(true)
+    for (const h of ['dự kiến', 'hạn thanh toán']) expect(heads.some((x) => x.includes(h)), `a column "${h}"`).toBe(true)
   })
 
   it('UI AC-27 each date sits in the column of its name', async () => {
@@ -440,10 +440,9 @@ describe('UI AC-27 on the way', () => {
     await openWork('watching')
     const table = await watchingReady()
     const heads = within(table).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
-    const cell = cellsOf(rowsOf(table)[0]!)[heads.findIndex((h) => h.includes('rà soát lại'))]!
-    expect(cell).not.toMatch(/\d{2}\/\d{2}\/\d{4}/)
-    expect(cell).not.toBe('')
-    expect(cell).not.toBe('–')
+    const cell = cellsOf(rowsOf(table)[0]!)[heads.findIndex((h) => h.includes('hạn thanh toán'))]!
+    expect(cell).toContain('Rà soát')
+    expect(cell.replace(/^\d{2}\/\d{2}\/\d{4}/, '')).not.toMatch(/\d{2}\/\d{2}\/\d{4}/)
     expect(cell).not.toContain('AWAITING_DELIVERY')
   })
 
@@ -459,7 +458,7 @@ describe('UI AC-27 on the way', () => {
     const row = rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(982)))!
     const cells = cellsOf(row)
     expect(cells[at('dự kiến')]).toBe('Chưa có ngày')
-    expect(cells[at('hạn thanh toán')]).toBe('Chưa có ngày')
+    expect(cells[at('hạn thanh toán')]).toMatch(/^Chưa có ngày/)
     // the row's other dates are still dates, and the undated row goes last
     expect(codesIn(rowsOf(table)).at(-1)).toBe(orderIdOf(982))
   })
@@ -524,7 +523,7 @@ describe('UI AC-27 on the way', () => {
     expect(textOf(cardOf('Tổng phải thu'))).toContain(money(212_005 + 120_990 + 387_559))
   })
 
-  it('UI AC-27 the columns are Mã đơn, Tình trạng, Kênh · nhà cung cấp, Số tiền phải thu, Ngày thu dự kiến, Hạn thanh toán, Tuổi nợ, Ngày rà soát lại', async () => {
+  it('UI AC-27 the columns are Mã đơn, Tình trạng, Kênh · nhà cung cấp, Số tiền phải thu, Ngày thu dự kiến, Hạn thanh toán, Tuổi nợ', async () => {
     await openWork('watching', receivablesWorld())
     const table = await watchingReady()
     expect(within(table).getAllByRole('columnheader').map((h) => textOf(h))).toEqual([
@@ -535,11 +534,10 @@ describe('UI AC-27 on the way', () => {
       'Ngày thu dự kiến',
       'Hạn thanh toán',
       'Tuổi nợ',
-      'Ngày rà soát lại',
     ])
   })
 
-  it('UI AC-27 an overdue (LOSS) order shows the "Quá hạn" badge, |exposureVnd| as its amount and a dash for the day to look again', async () => {
+  it('UI AC-27 an overdue (LOSS) order shows the "Quá hạn" badge, |exposureVnd| as its amount and no day to look again', async () => {
     await openWork('watching', receivablesWorld())
     const table = await watchingReady()
     await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
@@ -553,7 +551,7 @@ describe('UI AC-27 on the way', () => {
     expect(cells[5]).toContain('06/12/2026')
     // the age: days from the expected day (5 December) to the cut-off (10 December)
     expect(cells[6]).toBe('5 ngày')
-    expect(cells[7]).toBe(dict.vi.common.emptyValue)
+    expect(cells[5]).not.toContain('Rà soát')
     expect(cellsOf(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(991)))!)[3]).toBe(money(90_000))
     // an in-term row has the other badge, in the neutral tone, and no age
     expect(cellsOf(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(980)))!)[6]).toBe(dict.vi.common.emptyValue)
@@ -609,7 +607,7 @@ describe('UI AC-27 on the way', () => {
   it('UI AC-27 the columns that are not sortable have no sort button', async () => {
     await openWork('watching', receivablesWorld())
     const table = await watchingReady()
-    for (const name of ['Mã đơn', 'Kênh · nhà cung cấp', 'Ngày rà soát lại']) expect(within(headerOf(table, name)).queryAllByRole('button'), name).toHaveLength(0)
+    for (const name of ['Mã đơn', 'Kênh · nhà cung cấp']) expect(within(headerOf(table, name)).queryAllByRole('button'), name).toHaveLength(0)
   })
 
   describe('sortRows', () => {

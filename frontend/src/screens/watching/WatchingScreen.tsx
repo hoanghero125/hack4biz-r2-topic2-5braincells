@@ -42,7 +42,7 @@ type SortKey = 'status' | 'amount' | 'expected' | 'grace' | 'age'
 type Direction = 'asc' | 'desc'
 
 /** The channel and provider column, as on Orders: the width the figures leave, at least 8 rem; below `md` it gives way. */
-const CHANNEL_COLUMN = 'hidden md:table-cell @min-[48rem]/table:w-[22%]'
+const CHANNEL_COLUMN = 'hidden md:table-cell'
 
 export const watchingKey = (merchantId: string) => `watching:${merchantId}`
 
@@ -194,24 +194,23 @@ export function WatchingScreen() {
           <table className={tableClass} aria-label={w.tableLabel}>
             <thead>
               <tr>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[10%]">{w.columns.orderId}</Th>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[11%]" sort={sortState('status')} onSort={() => sortBy('status')}>
+                <Th className="whitespace-nowrap">{w.columns.orderId}</Th>
+                <Th tight className="whitespace-nowrap" sort={sortState('status')} onSort={() => sortBy('status')}>
                   {w.columns.status}
                 </Th>
-                <Th className={CHANNEL_COLUMN}>{t.orders.table.columns.channelProvider}</Th>
-                <Th align="right" className="whitespace-nowrap @min-[48rem]/table:w-[14%]" sort={sortState('amount')} onSort={() => sortBy('amount')}>
+                <Th tight className={CHANNEL_COLUMN}>{t.orders.table.columns.channelProvider}</Th>
+                <Th align="right" sort={sortState('amount')} onSort={() => sortBy('amount')}>
                   {w.columns.stillDue}
                 </Th>
-                <Th className="@min-[48rem]/table:w-[11%]" sort={sortState('expected')} onSort={() => sortBy('expected')}>
+                <Th sort={sortState('expected')} onSort={() => sortBy('expected')}>
                   {w.columns.expected}
                 </Th>
-                <Th className="@min-[48rem]/table:w-[11%]" sort={sortState('grace')} onSort={() => sortBy('grace')}>
+                <Th className="whitespace-nowrap" sort={sortState('grace')} onSort={() => sortBy('grace')}>
                   {w.columns.grace}
                 </Th>
-                <Th align="right" tight className="whitespace-nowrap @min-[48rem]/table:w-px" sort={sortState('age')} onSort={() => sortBy('age')}>
+                <Th align="right" tight className="whitespace-nowrap" sort={sortState('age')} onSort={() => sortBy('age')}>
                   <span title={w.ageTip}>{w.columns.age}</span>
                 </Th>
-                <Th className="@min-[48rem]/table:w-[14%]">{w.columns.recheck}</Th>
               </tr>
             </thead>
             <tbody>
@@ -229,7 +228,7 @@ export function WatchingScreen() {
                         </Link>
                       )}
                     </Td>
-                    <Td className="whitespace-nowrap">
+                    <Td tight className="whitespace-nowrap">
                       {status === 'OVERDUE' ? (
                         <Badge tone="action" dot>
                           {w.status.overdue}
@@ -239,9 +238,9 @@ export function WatchingScreen() {
                       )}
                     </Td>
                     {/* As on Orders: one line, the channel then the provider in a quieter tone, the whole pair in a tooltip when cut. */}
-                    <Td className={CHANNEL_COLUMN}>
+                    <Td tight className={`${CHANNEL_COLUMN} whitespace-nowrap`}>
                       {order ? (
-                        <span className="block break-words">
+                        <span className="block">
                           {order.channel}
                           {order.provider && <span className="block text-xs text-muted">{providerName(order.provider)}</span>}
                         </span>
@@ -253,23 +252,23 @@ export function WatchingScreen() {
                       {amountVnd === null ? dash : <Money vnd={amountVnd} labels={labels} />}
                     </Td>
                     <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
-                    <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
+                    {/* Under the payment deadline, only for a receivable inside its term: the day to look again, or why there is none (the reason is its tooltip). */}
+                    <Td className="tnum whitespace-nowrap">
+                      {order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}
+                      {waiting?.recheckDate ? (
+                        <span className="block text-xs text-muted">
+                          {w.recheckLabel} {formatDate(waiting.recheckDate)}
+                        </span>
+                      ) : noRecheck ? (
+                        <span title={noRecheck} className="block cursor-help text-xs text-muted underline decoration-dotted underline-offset-4">
+                          {w.recheckLabel} {w.noDate}
+                          <span className="sr-only">: {noRecheck}</span>
+                        </span>
+                      ) : null}
+                    </Td>
                     {/* Only an overdue receivable has an age; one inside its term shows a dash. */}
                     <Td num tight>
                       {ageDays === null ? dash : interpolate(w.ageDays, { n: ageDays })}
-                    </Td>
-                    {/* Only a receivable inside its term has a day to look again; the reason for a missing one is its tooltip. */}
-                    <Td className="tnum">
-                      {waiting?.recheckDate ? (
-                        <span className="whitespace-nowrap">{formatDate(waiting.recheckDate)}</span>
-                      ) : noRecheck ? (
-                        <span title={noRecheck} className="cursor-help whitespace-nowrap text-muted underline decoration-dotted underline-offset-4">
-                          {w.noDate}
-                          <span className="sr-only">: {noRecheck}</span>
-                        </span>
-                      ) : (
-                        dash
-                      )}
                     </Td>
                   </tr>
                 )

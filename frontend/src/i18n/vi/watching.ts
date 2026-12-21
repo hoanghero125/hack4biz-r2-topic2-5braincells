@@ -22,8 +22,8 @@ export const watching = {
     expected: 'Ngày thu dự kiến',
     grace: 'Hạn thanh toán',
     age: 'Tuổi nợ',
-    recheck: 'Ngày rà soát lại',
   },
+  recheckLabel: 'Rà soát',
   ageDays: '{n} ngày',
   ageTip: 'Số ngày từ mốc phát sinh khoản phải thu (thường là ngày thu dự kiến) đến ngày chốt số liệu.',
   holders: {

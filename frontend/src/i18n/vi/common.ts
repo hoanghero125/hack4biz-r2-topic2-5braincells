@@ -22,7 +22,7 @@ export const common = {
     VNPAY: 'VNPAY',
     ONEPAY: 'OnePay',
     VIETQR: 'VietQR',
-    BANK_TRANSFER: 'Chuyển khoản ngân hàng',
+    BANK_TRANSFER: 'Chuyển khoản',
     GRABFOOD: 'GrabFood',
     SHOPEEFOOD: 'ShopeeFood',
     SHOPEE: 'Shopee',

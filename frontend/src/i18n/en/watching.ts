@@ -24,8 +24,8 @@ export const watching: typeof vi = {
     expected: 'Expected receipt',
     grace: 'Payment due',
     age: 'Age',
-    recheck: 'Review date',
   },
+  recheckLabel: 'Review',
   ageDays: '{n} days',
   ageTip: 'Days from the date the receivable arose (usually the expected receipt date) to the data cut-off date.',
   holders: {
