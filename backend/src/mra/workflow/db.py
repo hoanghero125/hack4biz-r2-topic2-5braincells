@@ -418,6 +418,15 @@ PROPOSAL_COLUMNS_ADDED = (
 )
 
 
+# The name of every table, index and trigger SCHEMA creates. A file holding all of them, with no
+# added column missing, needs no schema work when it is opened.
+SCHEMA_OBJECTS = frozenset(
+    match.group(1)
+    for statement in SCHEMA
+    if (match := re.search(r"CREATE (?:TABLE|INDEX|TRIGGER) IF NOT EXISTS (\w+)", statement))
+)
+
+
 def missing_proposal_columns(conn: sqlite3.Connection) -> list[str]:
     """The added columns `proposals` does not have yet, in the order they are added."""
     have = {str(row[1]) for row in conn.execute("PRAGMA table_info(proposals)")}
