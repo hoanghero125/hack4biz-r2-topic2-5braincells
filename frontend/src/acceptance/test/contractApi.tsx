@@ -916,6 +916,8 @@ function approvalAnswer(world: World, merchantId: string, proposalId: string, me
     const given = (proposal.approvalsGiven as { decision: string }[]).filter((a) => a.decision === 'APPROVE').length
     proposal.state = given >= proposal.approvalsRequired ? 'APPROVED' : 'AWAITING_SECOND'
   }
+  // The case's stage follows its state, as the store maps it (backend/src/mra/workflow/types.py).
+  if ('lifecycle' in proposal) proposal.lifecycle = proposal.state === 'APPROVED' ? 'APPROVED' : proposal.state === 'REJECTED' ? 'DRAFT' : 'AWAITING_APPROVAL'
   syncProposalState(world, merchantId, proposal)
   return json({ proposalId, approval: record, state: proposal.state }, 201)
 }

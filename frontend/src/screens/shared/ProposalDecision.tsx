@@ -126,10 +126,15 @@ export function ProposalDecision({
     try {
       const result = await client.postApproval(merchantId, proposal.proposalId, decision === 'REJECT' ? { decision, note: note.trim() } : { decision })
       const approvalsGiven: ApprovalRecord[] = [...proposal.approvalsGiven, result.approval]
+      // The case is read again, so everything that follows from the decision (the stage on the step bar, its date) moves
+      // with it; if that read fails, the answer to the decision still changes the card.
+      const next = await client
+        .getProposal(merchantId, proposal.proposalId)
+        .catch((): Proposal => ({ ...proposal, state: result.state, approvalsGiven }))
       // The card changes in place: its new state cross-fades in as the dialog leaves.
       run(() => {
         setAsking(null)
-        onChanged({ ...proposal, state: result.state, approvalsGiven })
+        onChanged(next)
         setFocusStatus((n) => n + 1)
       })
     } catch (e) {
