@@ -15,13 +15,13 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 | What | In one line | Video | Read | Proof |
 |---|---|---|---|---|
 | Business Analysis (30%) | Five merchant pains, dated sources, rules with reasons, traced to tests | TODO-TIME | [BRD 1.10](docs/brd/brd.md), sections 1 to 5 | [`rtm.md`](docs/requirements/rtm.md), [`figures.md`](docs/generated/figures.md) |
-| Solution Design (25%) | Rules compute every figure; the AI investigates and is checked; people approve | TODO-TIME | [Architecture](docs/proposal/architecture.md) | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md), [`backend/tests/guard/`](backend/tests/guard/) |
+| Solution Design (25%) | Rules compute every figure; the AI investigates and is checked; people approve | TODO-TIME | [Architecture](docs/proposal/architecture.md) | [`agent-cases.md`](docs/generated/agent-cases.md): seven cases as the AI worked them; [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md), [`backend/tests/guard/`](backend/tests/guard/) |
 | MVP quality (25%) | Every order, from the finding to the approval, the letter and the follow-up | TODO-TIME | [Testing](#testing) | [`situations.spec.ts`](frontend/e2e-walk/situations.spec.ts), [`test_proposal_letter.py`](backend/tests/api/test_proposal_letter.py) |
 | Documentation and Presentation (20%) | The eleven deliverables | TODO-TIME | [Deliverables](#deliverables) | [`status.md`](docs/status.md) |
 | Money at risk: ORD-00047 | Cash on delivery 79 days overdue: claim VND 418,460 from the carrier | TODO-TIME | BRD Appendix F.2, example 1 | `test_ac10_situation_1_*` in [`test_ac_policy_data.py`](backend/tests/core/test_ac_policy_data.py) |
 | Customer money: ORD-00373 | Charged twice: refund VND 931,000 to the customer first | TODO-TIME | BRD Appendix F.2, example 2 | `test_ac10_situation_2_*`, same file |
 | Wait, no claim: ORD-02186 | The money is still inside its payout window | TODO-TIME | BRD Appendix F.2, example 3 | `test_ac10_situation_3_*`, same file |
-| Our own: ORD-02095 | The first AI answer was refused by the checker; the books are wrong and no money is owed | TODO-TIME | BRD Appendix F.2, example 4 | `test_ac10_situation_4_*`; [`agent-eval.md`](docs/generated/agent-eval.md) |
+| Our own: ORD-02095 | The first AI answer was refused by the checker; the books are wrong and no money is owed | TODO-TIME | BRD Appendix F.2, example 4 | `test_ac10_situation_4_*`; [`agent-cases.md`](docs/generated/agent-cases.md) |
 
 ## The result
 
@@ -88,7 +88,7 @@ uv sync --project backend --extra ai
 uv run --project backend mra agent run --data DIR --merchant ID [--order ID] [--limit N] [--pool N] [--force] [--db PATH]
 ```
 
-It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only, and the AI tab has no stored run to show: our stored run is not committed.
+It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only, and the AI tab has no stored run to show: our stored run is not committed. [`agent-cases.md`](docs/generated/agent-cases.md) tells seven of its cases: what the AI read, the causes it weighed, what the checker refused and the letter it drafted.
 Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case.
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default.
 

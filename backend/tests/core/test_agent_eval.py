@@ -726,9 +726,9 @@ def test_the_store_is_opened_read_only_and_not_a_byte_changes(
 
 
 def test_a_reader_cannot_write_even_when_asked_to(scenario: Scenario) -> None:
-    from mra.agent_eval_store import _connect
+    from mra.agent_eval_store import connect
 
-    connection = _connect(scenario.db)
+    connection = connect(scenario.db)
     try:
         with pytest.raises(sqlite3.OperationalError):
             connection.execute("DELETE FROM investigation_cases")
