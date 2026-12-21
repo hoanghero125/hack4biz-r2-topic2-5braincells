@@ -72,7 +72,7 @@ export function createFixtureFetch(): typeof fetch {
     }
 
     // The sample data keeps no decision, so a decision on a proposal or a finding is answered as not yet available.
-    if (method === 'POST' && /^\/api\/merchants\/[^/]+\/(proposals\/[^/]+\/(approvals|export)|findings\/[^/]+\/determinations)$|^\/api\/merchants\/[^/]+\/consents$/.test(path)) {
+    if (method === 'POST' && /^\/api\/merchants\/[^/]+\/(proposals\/[^/]+\/(approvals|export|sent|replies|legs|close|resubmit)|findings\/[^/]+\/determinations)$|^\/api\/merchants\/[^/]+\/consents$/.test(path)) {
       return signedIn ? fail(501, 'NOT_AVAILABLE_YET', 'The sample data keeps no decisions') : fail(401, 'NOT_SIGNED_IN', 'Not signed in')
     }
     if (method !== 'GET') return fail(404, 'NOT_FOUND', 'No such route')
@@ -184,7 +184,9 @@ export function createFixtureFetch(): typeof fetch {
           ? {
               data: fixtureProposals(merchantId)
                 .filter((p) => state === null || p.state === state)
-                .filter((p) => q.get('awaitingMe') !== 'true' || (mayApprove && p.state === 'PROPOSED')),
+                .filter((p) => q.get('awaitingMe') !== 'true' || (mayApprove && p.state === 'PROPOSED'))
+                .filter((p) => q.get('open') !== 'true' || (p.lifecycle != null && p.lifecycle !== 'CLOSED'))
+                .sort((x, y) => (q.get('sortBy') === 'daysOpen' ? (q.get('sortOrder') === 'ASC' ? x.daysOpen - y.daysOpen : y.daysOpen - x.daysOpen) : 0)),
             }
           : {
               data: fixtureFindings(merchantId)

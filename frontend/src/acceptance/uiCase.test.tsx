@@ -53,7 +53,7 @@ async function goToTab(app: App, name: string) {
 const buttonsOutsideChrome = () =>
   screen.queryAllByRole('button').filter((b) => b.closest('nav, header, [role="banner"], [role="navigation"]') === null)
 const approveButton = () => screen.queryByRole('button', { name: 'Duyệt' })
-const rejectButton = () => screen.queryByRole('button', { name: 'Từ chối' })
+const rejectButton = () => screen.queryByRole('button', { name: 'Trả lại' })
 
 // ---- AC-16 frame -----------------------------------------------------------------------------------
 
@@ -709,14 +709,14 @@ const REFUSALS = [
   ['NOT_AVAILABLE_YET', 501],
 ] as const
 
-async function openDialog(app: App, opener: 'Duyệt' | 'Từ chối'): Promise<HTMLElement> {
+async function openDialog(app: App, opener: 'Duyệt' | 'Trả lại'): Promise<HTMLElement> {
   await app.user.click(await screen.findByRole('button', { name: opener }))
   return screen.findByRole('dialog')
 }
 const confirmIn = (dialog: HTMLElement) =>
   within(dialog)
     .getAllByRole('button')
-    .find((b) => /^(Xác nhận|Duyệt|Từ chối)/.test(textOf(b)))!
+    .find((b) => /^(Xác nhận|Duyệt|Trả lại)/.test(textOf(b)))!
 const cancelIn = (dialog: HTMLElement) =>
   within(dialog)
     .getAllByRole('button')
@@ -728,7 +728,7 @@ describe('UI AC-21 decision: who sees the buttons', () => {
     ['owner', OWNER_ID],
     ['accountant', ACCOUNTANT_ID],
     ['second approver', SECOND_ID],
-  ])('UI AC-21 the %s sees Duyệt and Từ chối on a proposal that is PROPOSED', async (_name, user) => {
+  ])('UI AC-21 the %s sees Duyệt and Trả lại on a proposal that is PROPOSED', async (_name, user) => {
     await openCase(N.loss, 'proposal', { as: user })
     expect(await screen.findByRole('button', { name: 'Duyệt' })).toBeEnabled()
     expect(rejectButton()).toBeEnabled()
@@ -747,7 +747,7 @@ describe('UI AC-21 decision: who sees the buttons', () => {
     ['EXPORTED', N.exported],
     ['REJECTED', N.rejected],
     ['NEEDS_DETERMINATION', N.needsDetermination],
-  ])('UI AC-21 a proposal in %s offers neither Duyệt nor Từ chối', async (_state, n) => {
+  ])('UI AC-21 a proposal in %s offers neither Duyệt nor Trả lại', async (_state, n) => {
     await openCase(n, 'proposal')
     await tabPanel()
     await new Promise((r) => setTimeout(r, 300))
@@ -787,7 +787,7 @@ describe('UI AC-21 decision: approving and rejecting', () => {
     expect(postsTo(app, '/approvals')).toHaveLength(0)
   })
 
-  it.each(['Duyệt', 'Từ chối'] as const)('UI AC-21 after "Hủy" in the dialog opened by "%s", focus is on the button that opened it', async (opener) => {
+  it.each(['Duyệt', 'Trả lại'] as const)('UI AC-21 after "Hủy" in the dialog opened by "%s", focus is on the button that opened it', async (opener) => {
     const app = await openCase(N.loss, 'proposal')
     const button = await screen.findByRole('button', { name: opener })
     const dialog = await openDialog(app, opener)
@@ -829,7 +829,7 @@ describe('UI AC-21 decision: approving and rejecting', () => {
 
   it('UI AC-21 rejecting needs a note: the confirm button stays disabled while the note is empty', async () => {
     const app = await openCase(N.loss, 'proposal')
-    const dialog = await openDialog(app, 'Từ chối')
+    const dialog = await openDialog(app, 'Trả lại')
     const note = within(dialog).getByRole('textbox')
     expect(confirmIn(dialog)).toBeDisabled()
     await app.user.type(note, '   ')
@@ -843,7 +843,7 @@ describe('UI AC-21 decision: approving and rejecting', () => {
 
   it('UI AC-21 a rejection sends REJECT with the note, and the rail shows the state and the note', async () => {
     const app = await openCase(N.loss, 'proposal')
-    const dialog = await openDialog(app, 'Từ chối')
+    const dialog = await openDialog(app, 'Trả lại')
     await app.user.type(within(dialog).getByRole('textbox'), 'Lý do thử nghiệm')
     await app.user.click(confirmIn(dialog))
     await waitFor(() => expect(postsTo(app, '/approvals')).toHaveLength(1))
@@ -934,7 +934,7 @@ describe('UI AC-21 decision: export', () => {
     await openCase(N.loss, 'proposal', { world: buildCaseWorld(SAMPLE_META) })
     await pageHas('Dữ liệu mẫu: thao tác duyệt không được lưu.')
     expect(screen.getByRole('button', { name: 'Duyệt' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Từ chối' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Trả lại' })).toBeDisabled()
     cleanup()
     await openCase(N.approved, 'proposal', { world: buildCaseWorld(SAMPLE_META) })
     expect(await screen.findByRole('button', { name: 'Xuất hồ sơ' })).toBeDisabled()
@@ -1195,7 +1195,7 @@ describe('UI AC-25 waiting order', () => {
     expect(watching).not.toContain('AWAITING_DELIVERY')
   })
 
-  it('UI AC-25 a waiting order has no Duyệt, no Từ chối and no form', async () => {
+  it('UI AC-25 a waiting order has no Duyệt, no Trả lại and no form', async () => {
     await openCase(N.watching, 'proposal')
     await tabPanel()
     expect(approveButton()).toBeNull()

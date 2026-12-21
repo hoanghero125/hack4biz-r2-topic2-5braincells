@@ -282,16 +282,27 @@ for (const width of [1024, 1920]) {
 const PROPOSALS_BESIDE_FROM = 1620
 const ALL_WIDTHS = [1024, 1100, 1200, 1280, 1366, 1440, 1536, 1620, 1920]
 
+// Changed (F20): the list has a third view, the open cases, between "Waiting for me" and "All"; both are checked.
+const PROPOSAL_VIEWS = ['all', 'open'] as const
+const LANG_VIEWS = LANGS.flatMap((lang) => PROPOSAL_VIEWS.map((view) => [lang, view] as const))
+// "Waiting for me" lists other proposals first than the chosen view does, so a row is pressed only once the chosen view's
+// rows are on screen: in the sample data both views start with the longest open case, FXT-PRP-002.
+async function waitForView(page: Page) {
+  await expect(page.locator('[data-proposal]').first()).toHaveAttribute('data-proposal', 'FXT-PRP-002')
+  await expect(page.getByRole('tabpanel')).not.toHaveAttribute('aria-busy', 'true')
+}
+
 for (const width of ALL_WIDTHS) {
-  for (const lang of LANGS) {
-    test(`Proposals with a proposal open at ${width} ${lang}: whole tabs, no cut cell, drawer or side panel`, async ({ page }) => {
+  for (const [lang, view] of LANG_VIEWS) {
+    test(`Proposals (${view}) with a proposal open at ${width} ${lang}: whole tabs, no cut cell, drawer or side panel`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await signInMerchant(page)
       await followNavEntry(page, /^Đề xuất/)
       if (lang === 'en') await switchLanguage(page, 'en')
-      await page.getByRole('tab').nth(1).click()
+      await page.getByRole('tab', { name: dict[lang].proposals[view], exact: true }).click()
       const button = page.locator('[data-proposal]').first()
       await expect(button).toBeVisible()
+      await waitForView(page)
       // Changed: a press on the row opens the proposal; the row's first button now opens the case.
       await page.getByRole('tabpanel').getByRole('row').nth(1).getByRole('cell').nth(1).click()
       const beside = width >= PROPOSALS_BESIDE_FROM
@@ -361,16 +372,17 @@ for (const width of ALL_WIDTHS) {
 // The Proposals list below 1280 px keeps State and the action, never scrolls sideways, and its Task text takes two lines at most,
 // with the panel closed and with the drawer open over it.
 for (const width of [1024, 1100, 1200]) {
-  for (const lang of LANGS) {
+  for (const [lang, view] of LANG_VIEWS) {
     for (const open of [false, true]) {
-      test(`Proposals list at ${width} ${lang}, panel ${open ? 'open' : 'closed'}: no sideways scroll, whole id, two lines of task`, async ({ page }) => {
+      test(`Proposals list (${view}) at ${width} ${lang}, panel ${open ? 'open' : 'closed'}: no sideways scroll, whole id, two lines of task`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
         await signInMerchant(page)
         await followNavEntry(page, /^Đề xuất/)
         if (lang === 'en') await switchLanguage(page, 'en')
-        await page.getByRole('tab').nth(1).click()
+        await page.getByRole('tab', { name: dict[lang].proposals[view], exact: true }).click()
         const button = page.locator('[data-proposal]').first()
         await expect(button).toBeVisible()
+        await waitForView(page)
         if (open) {
           // Changed: a press on the row opens the proposal; the row's first button now opens the case.
           await page.getByRole('tabpanel').getByRole('row').nth(1).getByRole('cell').nth(1).click()
@@ -399,8 +411,9 @@ for (const width of [1024, 1100, 1200]) {
           return [...new Set(out)]
         })
         expect(problems).toEqual([])
-        // State stays: the badge of the row is visible
-        await expect(page.getByRole('tabpanel').locator('thead th').filter({ hasText: dict[lang].proposals.columns.state })).toBeVisible()
+        // State (the stage, for the open cases) stays: the badge of the row is visible
+        const stateHead = view === 'open' ? dict[lang].proposals.columns.stage : dict[lang].proposals.columns.state
+        await expect(page.getByRole('tabpanel').locator('thead th').filter({ hasText: stateHead })).toBeVisible()
       })
     }
   }

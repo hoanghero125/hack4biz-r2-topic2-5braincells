@@ -268,6 +268,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Sent
+         * @description A person confirms they sent the approved case. REVIA sends nothing.
+         */
+        post: operations["mark_sent_api_merchants__merchantId__proposals__proposalId__sent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Reply
+         * @description A person records the partner's reply to a sent case. Nothing is received by itself.
+         */
+        post: operations["record_reply_api_merchants__merchantId__proposals__proposalId__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/legs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Leg
+         * @description A person marks one leg of a sent reversal done, not applicable, or open again.
+         */
+        post: operations["record_leg_api_merchants__merchantId__proposals__proposalId__legs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Case
+         * @description A person who may approve closes a sent case: a reversal once its four legs are marked, a
+         *     claim or any other action with a reason.
+         */
+        post: operations["close_case_api_merchants__merchantId__proposals__proposalId__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/resubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resubmit
+         * @description The preparer resubmits a returned case: a new proposal from what the run plans now, with no
+         *     approval carried over; the returned one is superseded.
+         */
+        post: operations["resubmit_api_merchants__merchantId__proposals__proposalId__resubmit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchants/{merchantId}/measures": {
         parameters: {
             query?: never;
@@ -548,7 +650,7 @@ export interface components {
          * AuditEventType
          * @enum {string}
          */
-        AuditEventType: "INVESTIGATION_COMPLETED" | "CHECK_REPORTED" | "AGREEMENT_COMPUTED" | "DETERMINATION_RECORDED" | "PROPOSAL_CREATED" | "APPROVAL_GRANTED" | "APPROVAL_REJECTED" | "PROPOSAL_SUPERSEDED" | "PROPOSAL_EXPORTED" | "CONSENT_GRANTED" | "CONSENT_WITHDRAWN" | "RECOMMENDATION_GENERATED" | "ACCESS_DENIED";
+        AuditEventType: "INVESTIGATION_COMPLETED" | "CHECK_REPORTED" | "AGREEMENT_COMPUTED" | "DETERMINATION_RECORDED" | "PROPOSAL_CREATED" | "APPROVAL_GRANTED" | "APPROVAL_REJECTED" | "PROPOSAL_SUPERSEDED" | "PROPOSAL_EXPORTED" | "PROPOSAL_SENT" | "PARTNER_REPLY_RECORDED" | "LEG_RECORDED" | "PROPOSAL_CLOSED" | "PROPOSAL_RESUBMITTED" | "CONSENT_GRANTED" | "CONSENT_WITHDRAWN" | "RECOMMENDATION_GENERATED" | "ACCESS_DENIED";
         /**
          * Availability
          * @description What each part of the product answers from, and whether a write is stored.
@@ -592,6 +694,28 @@ export interface components {
          * @enum {string}
          */
         BusinessType: "COMPANY" | "HOUSEHOLD";
+        /**
+         * CaseLeg
+         * @description One leg of a reversal as its latest mark leaves it; OPEN with no one when never marked.
+         */
+        CaseLeg: {
+            leg: components["schemas"]["ReversalLeg"];
+            status: components["schemas"]["LegStatus"];
+            /** Note */
+            note?: string | null;
+            /** Displayname */
+            displayName?: string | null;
+            role?: components["schemas"]["UserRole"] | null;
+            /** Recordedat */
+            recordedAt?: string | null;
+        };
+        /**
+         * CaseStage
+         * @description Where a case stands: draft (a returned proposal is back here), awaiting approval, approved,
+         *     sent (a person confirmed it), closed.
+         * @enum {string}
+         */
+        CaseStage: "DRAFT" | "AWAITING_APPROVAL" | "APPROVED" | "SENT" | "CLOSED";
         /** ChannelVerdict */
         ChannelVerdict: {
             /** Channel */
@@ -639,6 +763,26 @@ export interface components {
             message: string | null;
             outcome?: components["schemas"]["RuleOutcome"] | null;
         };
+        /**
+         * CloseBasis
+         * @enum {string}
+         */
+        CloseBasis: "BANK_CREDIT" | "APPROVER" | "LEGS";
+        /**
+         * CloseRequest
+         * @description A claim or any other action needs a reason; a reversal closes on its legs.
+         */
+        CloseRequest: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * ClosureKind
+         * @description How a case closes: a claim on a matching bank credit or an approver's reason, a reversal on
+         *     its four legs, any other action on an approver's reason.
+         * @enum {string}
+         */
+        ClosureKind: "CLAIM" | "REVERSAL" | "ACTION";
         /**
          * ComponentDetail
          * @description One part of an action: what, for whom, how much, and whether it changes the books.
@@ -1177,6 +1321,18 @@ export interface components {
          * @enum {string}
          */
         LabelCode: "ASSUMED_CARD_RAIL" | "PROJECTION" | "REPORTING_CONVENTION" | "CONFLICTING_EVIDENCE" | "NOT_YET_ASSESSED" | "CAUSE_PENDING";
+        /** LegRequest */
+        LegRequest: {
+            leg: components["schemas"]["ReversalLeg"];
+            status: components["schemas"]["LegStatus"];
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * LegStatus
+         * @enum {string}
+         */
+        LegStatus: "OPEN" | "DONE" | "NOT_APPLICABLE";
         /**
          * MeasureGroupBy
          * @enum {string}
@@ -1474,6 +1630,23 @@ export interface components {
          */
         PartStatus: "REAL" | "SAMPLE" | "NOT_AVAILABLE";
         /**
+         * PartnerReply
+         * @description The partner's reply as a person recorded it: the system receives nothing by itself.
+         */
+        PartnerReply: {
+            outcome: components["schemas"]["ReplyOutcome"];
+            /** Note */
+            note: string;
+            /** Displayname */
+            displayName: string;
+            role: components["schemas"]["UserRole"];
+            /**
+             * Recordedat
+             * Format: date-time
+             */
+            recordedAt: string;
+        };
+        /**
          * Pile
          * @description Orders in one pile, their amount and what the amount rests on.
          */
@@ -1549,6 +1722,36 @@ export interface components {
              */
             createdAt: string;
             approvalRuleText?: components["schemas"]["BilingualText"] | null;
+            /** @description The case's stage; null for a superseded or deferred proposal. */
+            lifecycle?: components["schemas"]["CaseStage"] | null;
+            /** @default ACTION */
+            closureKind: components["schemas"]["ClosureKind"];
+            /**
+             * Daysopen
+             * @description Calendar days in package time from the proposal's creation to its closing, or to today while it is open.
+             * @default 0
+             */
+            daysOpen: number;
+            /** Sentat */
+            sentAt?: string | null;
+            /** Sentby */
+            sentBy?: string | null;
+            /** Closedat */
+            closedAt?: string | null;
+            /** Closedby */
+            closedBy?: string | null;
+            closeBasis?: components["schemas"]["CloseBasis"] | null;
+            /** Closereason */
+            closeReason?: string | null;
+            /** Closingcreditid */
+            closingCreditId?: string | null;
+            /**
+             * Legs
+             * @description The four legs of a reversal; empty for any other case.
+             */
+            legs?: components["schemas"]["CaseLeg"][];
+            /** Replies */
+            replies?: components["schemas"]["PartnerReply"][];
         };
         /** ProposalPage */
         ProposalPage: {
@@ -1566,7 +1769,7 @@ export interface components {
          * ProposalState
          * @enum {string}
          */
-        ProposalState: "NEEDS_DETERMINATION" | "PROPOSED" | "AWAITING_SECOND" | "APPROVED" | "REJECTED" | "SUPERSEDED" | "DEFERRED" | "EXPORTED";
+        ProposalState: "NEEDS_DETERMINATION" | "PROPOSED" | "AWAITING_SECOND" | "APPROVED" | "REJECTED" | "SUPERSEDED" | "DEFERRED" | "EXPORTED" | "SENT" | "CLOSED";
         /**
          * ProviderFacts
          * @description What the rules know of one provider on a channel.
@@ -1664,6 +1867,27 @@ export interface components {
          * @enum {string}
          */
         ReferenceDateKind: "LEGAL_COMPLAINT_UNTIL" | "LEGAL_RESOLUTION_DUE" | "LEGAL_COMPENSATION_DUE" | "OUR_TARGET";
+        /**
+         * ReplyOutcome
+         * @enum {string}
+         */
+        ReplyOutcome: "ACCEPTED" | "DISPUTED";
+        /** ReplyRequest */
+        ReplyRequest: {
+            outcome: components["schemas"]["ReplyOutcome"];
+            /** Note */
+            note: string;
+        };
+        /** ResubmitRequest */
+        ResubmitRequest: {
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * ReversalLeg
+         * @enum {string}
+         */
+        ReversalLeg: "CUSTOMER_REFUND" | "FEES" | "BOOKS" | "CHARGEBACK";
         /** RootCause */
         RootCause: {
             /** Code */
@@ -1706,6 +1930,14 @@ export interface components {
         RuleParameterList: {
             /** Data */
             data: components["schemas"]["RuleParameter"][];
+        };
+        /**
+         * SentRequest
+         * @description A person confirms they sent the approved case; nothing is sent by the system.
+         */
+        SentRequest: {
+            /** Note */
+            note?: string | null;
         };
         /** SessionRequest */
         SessionRequest: {
@@ -2392,9 +2624,11 @@ export interface operations {
     list_proposals_api_merchants__merchantId__proposals_get: {
         parameters: {
             query?: {
-                sortBy?: "createdAt" | "actionAmountVnd";
+                sortBy?: "createdAt" | "actionAmountVnd" | "daysOpen";
                 state?: components["schemas"]["ProposalState"] | null;
                 awaitingMe?: boolean | null;
+                /** @description Only the cases not closed yet, superseded or deferred. */
+                open?: boolean | null;
                 page?: number;
                 pageSize?: number;
                 sortOrder?: components["schemas"]["SortOrder"];
@@ -2604,6 +2838,411 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportPack"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mark_sent_api_merchants__merchantId__proposals__proposalId__sent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_reply_api_merchants__merchantId__proposals__proposalId__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_leg_api_merchants__merchantId__proposals__proposalId__legs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    close_case_api_merchants__merchantId__proposals__proposalId__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resubmit_api_merchants__merchantId__proposals__proposalId__resubmit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
                 };
             };
             /** @description Unauthorized */

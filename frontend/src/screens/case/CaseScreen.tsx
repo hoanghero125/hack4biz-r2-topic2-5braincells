@@ -204,7 +204,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
               {tab === 'summary' && <SummaryTab data={data} />}
               {tab === 'evidence' && <EvidenceTab data={data} />}
               {tab === 'investigation' && <InvestigationTab data={data} />}
-              {tab === 'proposal' && <ProposalTab data={data} />}
+              {tab === 'proposal' && <ProposalTab data={data} merchantId={merchantId} onProposal={(next) => swapRail(() => setProposal(next))} />}
               {tab === 'history' && <HistoryTab data={data} />}
             </SwapProvider>
           </div>

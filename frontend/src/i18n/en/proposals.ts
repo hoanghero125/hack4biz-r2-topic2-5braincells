@@ -4,6 +4,7 @@ export const proposals: typeof vi = {
   title: 'Proposals and approvals',
   viewsLabel: 'Choose a list of proposals',
   mine: 'Waiting for me',
+  open: 'Open cases',
   all: 'All',
   stateFilter: 'Filter by state',
   anyState: 'Any state',
@@ -15,6 +16,8 @@ export const proposals: typeof vi = {
     approvals: 'Approvals',
     state: 'Status',
     created: 'Date created',
+    daysOpen: 'Days open',
+    stage: 'Stage',
     action: 'Action',
   },
   approvalsOf: '{given}/{required}',
@@ -23,7 +26,7 @@ export const proposals: typeof vi = {
   rowActions: {
     openCase: 'Open case',
     approve: 'Approve',
-    reject: 'Reject',
+    reject: 'Return',
     for: '{action} the proposal of order {orderId}',
   },
   unavailable: {
@@ -35,6 +38,8 @@ export const proposals: typeof vi = {
   emptyMine: 'No proposal is waiting for your approval.',
   seeAll: 'See all proposals',
   emptyAll: 'There are no proposals.',
+  emptyOpen: 'There are no open cases.',
+  daysOpen: '{n} days',
   error: 'The list of proposals could not be loaded.',
   panel: {
     title: 'Proposal of order {orderId}',

@@ -193,3 +193,51 @@ export function InfoIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+/** Confirm a case was sent: a paper plane, on the 16 px grid. */
+export function SendIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M14 2L7 9M14 2l-4.5 12L7 9 2 6.5z" />
+    </svg>
+  )
+}
+
+/** Record the partner's reply: a speech bubble, on the 16 px grid. */
+export function ReplyIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" />
+    </svg>
+  )
+}
+
+/** Close a case: a folder with a tick, on the 16 px grid. */
+export function CloseCaseIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2 4.5V13h12V5.5H7.5L6 3.5H2z" />
+      <path d="M5.8 9.2l1.5 1.5 2.9-3" />
+    </svg>
+  )
+}
+
+/** Redraft a returned case: an arrow turning back, on the 16 px grid. */
+export function RedraftIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5.5 3L2.5 6l3 3" />
+      <path d="M2.5 6h7a4 4 0 010 8H6" />
+    </svg>
+  )
+}
+
+/** Mark a leg not applicable: a dash in a circle, on the 16 px grid. */
+export function MinusCircleIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M5.5 8h5" />
+    </svg>
+  )
+}
