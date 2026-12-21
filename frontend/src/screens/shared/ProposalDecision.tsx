@@ -66,6 +66,8 @@ export function ProposalDecision({
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ErrorCode | null>(null)
+  // Set when the refusal came from someone else's decision: the card then shows that decision.
+  const [overtaken, setOvertaken] = useState(false)
   const [pack, setPack] = useState<ExportPack | null>(null)
   // Set after a decision so focus moves to the status line once it shows the new state.
   const [focusStatus, setFocusStatus] = useState(0)
@@ -87,7 +89,8 @@ export function ProposalDecision({
   const mayDecide = user !== null && DECIDERS.includes(user.role)
   const mine = proposal.approvalsGiven.some((a) => a.userId === user?.userId && a.decision === 'APPROVE')
   const canDecide = mayDecide && (proposal.state === 'PROPOSED' || (proposal.state === 'AWAITING_SECOND' && !mine))
-  const canExport = mayDecide && proposal.state === 'APPROVED'
+  // A case marked sent before its pack was taken can still take it; the export leaves its state as it is.
+  const canExport = mayDecide && (proposal.state === 'APPROVED' || proposal.state === 'SENT' || proposal.state === 'CLOSED')
   const writes = meta?.availability.writesStored !== false
   const waitingForOther = proposal.state === 'AWAITING_SECOND' && mine
 
@@ -123,6 +126,7 @@ export function ProposalDecision({
   async function decide(decision: 'APPROVE' | 'REJECT') {
     setBusy(true)
     setError(null)
+    setOvertaken(false)
     try {
       const result = await client.postApproval(merchantId, proposal.proposalId, decision === 'REJECT' ? { decision, note: note.trim() } : { decision })
       const approvalsGiven: ApprovalRecord[] = [...proposal.approvalsGiven, result.approval]
@@ -138,9 +142,20 @@ export function ProposalDecision({
         setFocusStatus((n) => n + 1)
       })
     } catch (e) {
-      returnFocus.current = true
+      // Someone else may have decided first: the case is read again, so the card shows who did and when.
+      const next =
+        e instanceof ApiError && e.status === 409 ? await client.getProposal(merchantId, proposal.proposalId).catch(() => null) : null
+      returnFocus.current = next === null
       setAsking(null)
-      run(() => setError(errorCode(e)))
+      run(() => {
+        setError(errorCode(e))
+        setOvertaken(next !== null && next.approvalsGiven.some((a) => a.userId !== user?.userId && !proposal.approvalsGiven.some((b) => b.userId === a.userId)))
+        if (next) {
+          onChanged(next)
+          // The buttons that opened the dialog are gone once decided, so focus goes to the status line.
+          setFocusStatus((n) => n + 1)
+        }
+      })
     } finally {
       setBusy(false)
     }
@@ -154,7 +169,7 @@ export function ProposalDecision({
       const next = await client.postExport(merchantId, proposal.proposalId)
       run(() => {
         setPack(next)
-        onChanged({ ...proposal, state: 'EXPORTED' })
+        if (proposal.state === 'APPROVED') onChanged({ ...proposal, state: 'EXPORTED' })
         setFocusStatus((n) => n + 1)
       })
     } catch (e) {
@@ -221,7 +236,7 @@ export function ProposalDecision({
 
       {error && (
         <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
-          {t.common.errors[error]}
+          {overtaken ? r.decidedElsewhere : t.common.errors[error]}
         </p>
       )}
 

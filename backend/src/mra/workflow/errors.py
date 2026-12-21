@@ -23,6 +23,10 @@ class SecondApproverMustDiffer(WorkflowError):
     code = "SECOND_APPROVER_MUST_DIFFER"
 
 
+class BooksNeedSecondPerson(WorkflowError):
+    code = "BOOKS_NEED_SECOND_PERSON"
+
+
 class AlreadyDecided(WorkflowError):
     code = "ALREADY_DECIDED"
 

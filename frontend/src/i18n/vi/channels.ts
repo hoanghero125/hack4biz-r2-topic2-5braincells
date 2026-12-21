@@ -22,7 +22,7 @@ export const channels = {
     columns: {
       orders: 'Số đơn',
       dueOf: '{n} đến hạn',
-      money: 'Thu đúng hạn',
+      money: 'Thu đúng số tiền',
       full: 'Khớp đầy đủ',
       effectiveFee: 'Phí thực tế',
       contractFee: 'Phí hợp đồng',
@@ -132,8 +132,8 @@ export const channels = {
       ADJACENT: 'Dịch vụ liền kề',
     } satisfies Record<VpbankFit, string>,
     ranking: {
-      VPBANK_CHEAPER: 'VPBank có chi phí thấp hơn lựa chọn hiện tại',
-      VPBANK_COSTLIER: 'VPBank có chi phí cao hơn lựa chọn hiện tại',
+      VPBANK_CHEAPER: 'VPBank có chi phí thấp hơn phương án rẻ nhất đã ký hợp đồng',
+      VPBANK_COSTLIER: 'VPBank có chi phí cao hơn phương án rẻ nhất đã ký hợp đồng',
       NOT_DECIDED: 'Chưa đủ căn cứ để kết luận bên nào rẻ hơn',
       NOT_RANKED: 'Chưa xếp hạng',
     } satisfies Record<VpbankRanking, string>,
@@ -145,6 +145,8 @@ export const channels = {
       LOW_VOLUME: 'số đơn chưa đủ',
       MONTHLY_FEES_NOT_COMPUTED: 'chưa tính được phí tháng',
     } satisfies Record<NotRankedReason, string>,
+    // VPBank service names the reference file writes with an English word between two terms.
+    serviceNames: { 'POS and softPOS': 'POS và softPOS' } as Record<string, string>,
     covered: {
       VIETQR: 'VietQR',
       TRANSFER: 'chuyển khoản',
@@ -178,7 +180,7 @@ export const channels = {
       FINANCING_PRECHECK: {
         name: 'Sơ duyệt tài chính',
         shared:
-          'Bảng doanh thu đã xác minh (kỳ dữ liệu, doanh thu đã đối chiếu với số quyết toán, các khoản phải thu trong hạn, các chênh lệch còn mở), để chuẩn bị cho một cuộc trao đổi về tài chính. Hiện REVIA chỉ ghi nhận sự đồng ý: ngân hàng chưa xem được dữ liệu nào theo mục đích này.',
+          'Bảng doanh thu đã xác minh (kỳ dữ liệu, doanh thu đã đối chiếu với số quyết toán, các khoản phải thu chưa đến hạn, các chênh lệch còn mở), để chuẩn bị cho một cuộc trao đổi về tài chính. Hiện REVIA chỉ ghi nhận sự đồng ý: ngân hàng chưa xem được dữ liệu nào theo mục đích này.',
         consentText:
           'Tôi đồng ý để bảng doanh thu đã xác minh của doanh nghiệp này (kỳ dữ liệu, doanh thu đã đối chiếu với số quyết toán, các khoản phải thu trong hạn, các chênh lệch còn mở) được chuẩn bị cho một cuộc trao đổi về tài chính với ngân hàng. Sản phẩm không cho vay. Tôi có thể rút lại sự đồng ý bất cứ lúc nào.',
       },

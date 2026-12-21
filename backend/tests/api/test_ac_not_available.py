@@ -30,7 +30,11 @@ from tests.api.support import anonymous, signed_in
 
 SA, SB = sd.MERCHANT_COMPANY, sd.MERCHANT_HOUSEHOLD
 
-GRANT = {"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"}
+GRANT = {
+    "purpose": "BANK_ADVISORY",
+    "decision": "GRANT",
+    "textVersion": "bank-advisory-2026-12-18-v2-vi",
+}
 ANSWER = {"answer": "ACCEPT_RULES", "note": "agreed"}
 APPROVE = {"decision": "APPROVE"}
 

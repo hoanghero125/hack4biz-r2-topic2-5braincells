@@ -25,9 +25,9 @@ _VI: Mapping[str, str] = {
     "T14": "Thẻ trên website; thẻ quốc tế phát hành tại Việt Nam",
     "T15": "Thẻ trên website; thẻ quốc tế phát hành ở nước ngoài",
     "T16": "Cổng thanh toán website; cổng quốc tế",
-    "T17": "Cổng thanh toán website; cổng quốc tế, tính theo mỗi merchant ID",
+    "T17": "Cổng thanh toán website; cổng quốc tế, tính theo mỗi mã đơn vị chấp nhận thanh toán",
     "T18": "Mọi dịch vụ chấp nhận thanh toán",
-    "T19": "Tệp hoặc dữ liệu đối soát gửi cho merchant",
+    "T19": "Tệp hoặc dữ liệu đối soát gửi cho đơn vị chấp nhận thanh toán",
     "T20": "Mã QR cho từng đơn, có mã tham chiếu đơn hàng trả về trong sao kê hoặc tệp",
 }
 

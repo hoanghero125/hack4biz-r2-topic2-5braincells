@@ -11,6 +11,7 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
+from mra.core.classify import FALSE_PAYMENT_SUCCESS, PARTIAL_PAYMENT
 from mra.core.measures import (
     NO_PAYMENT,
     SEVERAL_PROVIDERS,
@@ -32,6 +33,7 @@ class HolderKind(StrEnum):
     WALLET = "WALLET"
     BANK = "BANK"  # a bank transfer: nobody holds the money, the transfer was not made in full
     GATEWAY = "GATEWAY"
+    CUSTOMER = "CUSTOMER"  # an underpaid order: the customer still owes, no one holds the money
     UNKNOWN = "UNKNOWN"  # no payment, cash, or payments from more than one group
 
 
@@ -164,6 +166,12 @@ def receivables_of_run(
             else totals.oldest_held_days
         )
         kind, provider = holder(order_id)
+        # For a shortfall the cause says more than the method: a payment that only reported
+        # success left the money with no one, and an underpaid order waits on its customer.
+        if a.primary == FALSE_PAYMENT_SUCCESS:
+            kind, provider = HolderKind.UNKNOWN, None
+        elif a.primary == PARTIAL_PAYMENT:
+            kind, provider = HolderKind.CUSTOMER, None
         amount = abs(a.exposure_vnd) if a.exposure_vnd is not None else 0
         rows.append(
             Receivable(order_id, kind, provider, True, amount, age if age is not None else 0)
