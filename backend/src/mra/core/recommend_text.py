@@ -68,10 +68,18 @@ def direction_text(
 
 PHRASES: Mapping[str, Text] = {
     "NOT_ENOUGH_DATA_LOW_VOLUME": Text(
-        vi="Chưa đủ dữ liệu cho kênh {channel}: {settled} đơn đã quyết toán, ít hơn {min}. "
+        vi="Chưa đủ dữ liệu cho kênh {channel}: mới có {settled} đơn đã quyết toán, dưới mức "
+        "tối thiểu {min} đơn để kết luận. "
         "Số liệu vẫn được hiển thị; không đưa ra kết luận.",
-        en="Not enough data on {channel}: {settled} settled order{settled_s}, fewer than {min}. "
+        en="Not enough data on {channel}: only {settled} settled order{settled_s}, below the "
+        "minimum of {min} needed for a verdict. "
         "The figures are shown; no verdict is given.",
+    ),
+    "NOT_ENOUGH_DATA_NO_ORDERS": Text(
+        vi="Chưa đủ dữ liệu cho kênh {channel}: chưa có đơn nào đã quyết toán, dưới mức tối "
+        "thiểu {min} đơn để kết luận. Số liệu vẫn được hiển thị; không đưa ra kết luận.",
+        en="Not enough data on {channel}: no settled orders yet, below the minimum of {min} "
+        "needed for a verdict. The figures are shown; no verdict is given.",
     ),
     "DROP_SMALL_AND_COSTLY": Text(
         vi="Cân nhắc dừng kênh {channel}. Kênh chỉ chiếm {share} doanh thu gộp của bạn; "
@@ -133,13 +141,15 @@ PHRASES: Mapping[str, Text] = {
         "trả tiền khi nhận hàng. Thu hộ COD chiếm {cod_share} doanh thu gộp của kênh. Đơn vị "
         "vận chuyển giữ tiền COD không phải tổ chức trung gian thanh toán được cấp phép. Các "
         "phương thức trả trước kênh đang nhận có quá ít đơn đã quyết toán để so sánh (mỗi "
-        "phương thức ít hơn {min} đơn trên tất cả các kênh của bạn). Việc khách chấp nhận trả "
+        "phương thức dưới mức tối thiểu {min} đơn, tính trên tất cả các kênh của bạn). Việc "
+        "khách chấp nhận trả "
         "trước là giả định.",
         en="On {channel}, make paying at checkout the default for buyers who now pay cash on "
         "delivery. Cash on delivery is {cod_share} of the channel's gross sales. A carrier "
         "holding COD money is not a licensed payment intermediary. The prepaid methods this "
-        "channel already takes have too few settled orders to compare (fewer than {min} each "
-        "across all your channels). That buyers will pay before delivery is an assumption.",
+        "channel already takes have too few settled orders to compare (each below the minimum "
+        "of {min}, across all your channels). That buyers will pay before delivery is an "
+        "assumption.",
     ),
     "ADD_PREPAID_NEUTRAL": Text(
         vi="Trên kênh {channel}, đặt thanh toán khi đặt hàng làm cách mặc định cho khách đang "
@@ -216,20 +226,25 @@ PHRASES: Mapping[str, Text] = {
         "queue.",
     ),
     "LATE": Text(
-        vi="{ot_num} trên {ot_den} đơn đến hạn chi trả được trả đúng hạn, thấp hơn {min_pct}.",
-        en="{ot_num} of the {ot_den} orders due for payout were paid on time, below {min_pct}.",
+        vi="{ot_num} trên {ot_den} đơn đến hạn chi trả được trả đúng hạn, dưới mức tối thiểu "
+        "{min_pct}.",
+        en="{ot_num} of the {ot_den} orders due for payout were paid on time, below the minimum "
+        "of {min_pct}.",
     ),
     "CHEAPER_CURRENT_FEW": Text(
         vi="Có kênh thanh toán đã ký hợp đồng rẻ hơn {saving_pct} cho các khoản {provider}, "
-        "nhưng {provider} chỉ có {n} đơn đã quyết toán, ít hơn {min}.",
+        "nhưng {provider} mới có {n} đơn đã quyết toán, dưới mức tối thiểu {min} đơn để so "
+        "sánh.",
         en="A contracted rail would cost {saving_pct} less on {provider} payments, but "
-        "{provider} has only {n} settled order{n_s}, fewer than {min}.",
+        "{provider} has only {n} settled order{n_s}, below the minimum of {min} needed to "
+        "compare.",
     ),
     "CHEAPER_ALTERNATIVE_FEW": Text(
         vi="Có kênh thanh toán đã ký hợp đồng rẻ hơn {saving_pct} cho các khoản {provider}, "
-        "nhưng không nhà cung cấp rẻ hơn nào có đủ {min} đơn đã quyết toán.",
+        "nhưng không nhà cung cấp rẻ hơn nào đạt mức tối thiểu {min} đơn đã quyết toán để so "
+        "sánh.",
         en="A contracted rail would cost {saving_pct} less on {provider} payments, but no "
-        "cheaper provider has {min} settled orders.",
+        "cheaper provider reaches the minimum of {min} settled orders needed to compare.",
     ),
     "ADD_SEPARATE_BUSINESS_ACCOUNT": Text(
         vi="Mở tài khoản riêng cho hoạt động kinh doanh. Trong kỳ, tài khoản nhận tiền bán "

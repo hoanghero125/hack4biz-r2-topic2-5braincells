@@ -537,9 +537,10 @@ def test_ac5_a_listed_channel_with_no_orders_is_not_enough_data() -> None:
     assert str(v.chosen.rule) == "NOT_ENOUGH_DATA_LOW_VOLUME"
     assert v.blocks == ()
     assert v.reason.en == (
-        "Not enough data on Website: 0 settled orders, fewer than 5. "
-        "The figures are shown; no verdict is given."
+        "Not enough data on Website: no settled orders yet, below the minimum of 5 needed for a "
+        "verdict. The figures are shown; no verdict is given."
     )
+    assert v.reason.vi.startswith("Chưa đủ dữ liệu cho kênh Website: chưa có đơn nào đã quyết toán")
     assert evidence(v, "SETTLED_ORDERS").count == 0
 
 
@@ -564,11 +565,13 @@ def test_ac5_not_enough_data_comes_before_drop_even_when_drop_would_hold() -> No
 def test_ac36_the_not_enough_data_reason_in_both_languages() -> None:
     v = verdict("NE4", "POS")
     assert v.reason.en == (
-        "Not enough data on POS: 4 settled orders, fewer than 5. "
+        "Not enough data on POS: only 4 settled orders, below the minimum of 5 needed for a "
+        "verdict. "
         "The figures are shown; no verdict is given."
     )
     assert v.reason.vi == (
-        "Chưa đủ dữ liệu cho kênh POS: 4 đơn đã quyết toán, ít hơn 5. "
+        "Chưa đủ dữ liệu cho kênh POS: mới có 4 đơn đã quyết toán, dưới mức tối thiểu 5 đơn để "
+        "kết luận. "
         "Số liệu vẫn được hiển thị; không đưa ra kết luận."
     )
 
@@ -792,7 +795,7 @@ def test_ac6_a_current_provider_with_four_settled_orders_is_kept_with_a_clause_t
     assert v.reason.en.startswith("Keep POS for now; the data supports no move.")
     assert (
         f"A contracted rail would cost {bps(88)} less on VNPAY payments, "
-        "but VNPAY has only 4 settled orders, fewer than 5."
+        "but VNPAY has only 4 settled orders, below the minimum of 5 needed to compare."
     ) in v.reason.en
     assert v.reason.vi.startswith("Tạm giữ kênh POS; dữ liệu chưa đủ cơ sở cho một thay đổi.")
 
@@ -803,7 +806,7 @@ def test_ac6_an_alternative_with_four_settled_orders_is_kept_with_a_clause_that_
     assert "CHEAPER_ALTERNATIVE_FEW" in v.chosen.clauses
     assert (
         f"A contracted rail would cost {bps(88)} less on VNPAY payments, "
-        "but no cheaper provider has 5 settled orders."
+        "but no cheaper provider reaches the minimum of 5 settled orders needed to compare."
     ) in v.reason.en
 
 
@@ -1229,11 +1232,14 @@ def test_ac43_prepaid_methods_with_too_few_settled_orders_get_the_too_few_head()
     )
     assert (
         "The prepaid methods this channel already takes have too few settled orders to compare "
-        "(fewer than 5 each across all your channels)."
+        "(each below the minimum of 5, across all your channels)."
     ) in text
     assert "add payment at checkout" not in text.lower()
     assert "None of the prepaid methods" not in text
-    assert "(mỗi phương thức ít hơn 5 đơn trên tất cả các kênh của bạn)" in v.reason.vi
+    assert (
+        "(mỗi phương thức dưới mức tối thiểu 5 đơn, tính trên tất cả các kênh của bạn)"
+        in v.reason.vi
+    )
 
 
 def test_ac43_a_prepaid_method_with_no_settled_order_on_the_channel_gets_the_neutral_head() -> None:
@@ -1290,7 +1296,7 @@ def test_ac36_keep_with_an_exception_and_a_late_payout_has_both_clauses() -> Non
         f"It has 1 provider-caused money exception ({vnd(75_000)} owed); "
         "they are in the action queue."
     )
-    late = f"6 of the 7 orders due for payout were paid on time, below {bps(9_500)}."
+    late = f"6 of the 7 orders due for payout were paid on time, below the minimum of {bps(9_500)}."
     assert text.index("Keep POS for now") < text.index(exceptions) < text.index(late)
     assert set(v.chosen.clauses) == {"EXCEPTIONS", "LATE"}
     assert "It has 0 " not in text  # no clause for a count of zero

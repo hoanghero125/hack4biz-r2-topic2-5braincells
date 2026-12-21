@@ -1160,9 +1160,11 @@ def _reason(
 
     parts: list[Text] = []
     if rule is Rule.NOT_ENOUGH_DATA_LOW_VOLUME:
+        settled = _count(_figure_of(ev, FigureCode.SETTLED_ORDERS))
         parts.append(
             render(
-                "NOT_ENOUGH_DATA_LOW_VOLUME",
+                # a channel with no settled order is said to have none, not "only 0"
+                "NOT_ENOUGH_DATA_LOW_VOLUME" if settled else "NOT_ENOUGH_DATA_NO_ORDERS",
                 values(
                     lambda lang: {
                         "channel": channel,
