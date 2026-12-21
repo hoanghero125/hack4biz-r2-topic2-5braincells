@@ -435,7 +435,7 @@ def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
         "PREPAID_AT_CHECKOUT",
         "DYNAMIC_QR_PER_ORDER",
     }
-    assert now["HolderKind"] == {"CARRIER", "MARKETPLACE", "WALLET", "GATEWAY", "UNKNOWN"}
+    assert now["HolderKind"] == {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN"}
     assert now["ReceivableStatus"] == {"OVERDUE", "IN_TERM"}
     from tests.core.recommend_support import FIGURE_CODES
 

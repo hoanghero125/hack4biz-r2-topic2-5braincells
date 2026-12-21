@@ -18,7 +18,7 @@ from mra.core.measures import (
     order_provider,
     order_totals,
 )
-from mra.core.params import WALLET_METHODS, RuleParams
+from mra.core.params import TRANSFER_METHODS, WALLET_METHODS, RuleParams
 from mra.core.pipeline import MerchantRun
 from mra.core.policy import Recipient, holder_of
 from mra.core.records import OrderId
@@ -30,6 +30,7 @@ class HolderKind(StrEnum):
     CARRIER = "CARRIER"
     MARKETPLACE = "MARKETPLACE"
     WALLET = "WALLET"
+    BANK = "BANK"  # a bank transfer: nobody holds the money, the transfer was not made in full
     GATEWAY = "GATEWAY"
     UNKNOWN = "UNKNOWN"  # no payment, cash, or payments from more than one group
 
@@ -84,6 +85,8 @@ def holder_kind(method_codes: Collection[str], p: RuleParams) -> HolderKind:
         return HolderKind.MARKETPLACE
     if not known_provider or not method_codes:
         return HolderKind.UNKNOWN
+    if all(m in TRANSFER_METHODS.value for m in method_codes):
+        return HolderKind.BANK
     wallets = {m in WALLET_METHODS.value for m in method_codes}
     if wallets == {True}:
         return HolderKind.WALLET

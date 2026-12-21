@@ -21,9 +21,10 @@ export const watching = {
     stillDue: 'Số tiền phải thu',
     expected: 'Ngày thu dự kiến',
     grace: 'Hạn thanh toán',
-    age: 'Tuổi nợ (ngày)',
+    age: 'Tuổi nợ',
     recheck: 'Ngày rà soát lại',
   },
+  ageDays: '{n} ngày',
   ageTip: 'Số ngày từ mốc phát sinh khoản phải thu (thường là ngày thu dự kiến) đến ngày chốt số liệu.',
   holders: {
     title: 'Ai đang giữ tiền của bạn',
@@ -39,6 +40,7 @@ export const watching = {
     kinds: {
       CARRIER: 'Hãng vận chuyển',
       MARKETPLACE: 'Sàn thương mại điện tử',
+      BANK: 'Khách chuyển khoản',
       WALLET: 'Ví điện tử',
       GATEWAY: 'Cổng thanh toán',
       UNKNOWN: 'Chưa xác định bên giữ',

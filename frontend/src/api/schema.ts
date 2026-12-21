@@ -1055,10 +1055,11 @@ export interface components {
         /**
          * HolderKind
          * @description Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
-         *     gateway or a wallet. UNKNOWN: no payment, cash, or payments from more than one group.
+         *     gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
+         *     payment, cash, or payments from more than one group.
          * @enum {string}
          */
-        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "GATEWAY" | "UNKNOWN";
+        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "BANK" | "GATEWAY" | "UNKNOWN";
         /**
          * HolderRow
          * @description One holder: its money not yet due, its overdue money and the overdue split by age band.

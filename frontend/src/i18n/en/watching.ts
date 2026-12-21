@@ -23,9 +23,10 @@ export const watching: typeof vi = {
     stillDue: 'Amount receivable',
     expected: 'Expected receipt',
     grace: 'Payment due',
-    age: 'Age (days)',
+    age: 'Age',
     recheck: 'Review date',
   },
+  ageDays: '{n} days',
   ageTip: 'Days from the date the receivable arose (usually the expected receipt date) to the data cut-off date.',
   holders: {
     title: 'Who is holding your money',
@@ -41,6 +42,7 @@ export const watching: typeof vi = {
     kinds: {
       CARRIER: 'Carrier',
       MARKETPLACE: 'Marketplace',
+      BANK: 'Customer transfer',
       WALLET: 'E-wallet',
       GATEWAY: 'Payment gateway',
       UNKNOWN: 'Holder not identified',

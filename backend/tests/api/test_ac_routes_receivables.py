@@ -175,6 +175,8 @@ def test_org_mch_018_holders(engine_app: FastAPI) -> None:
     assert rows[("CARRIER", "GHN")]["overdueVnd"] == 743_510
     assert rows[("WALLET", "ZALOPAY")]["overdueVnd"] == 335_920
     assert rows[("GATEWAY", "ONEPAY")]["overdueVnd"] == 70_000
+    # ORD-01676 is a bank transfer paid short: no intermediary holds it
+    assert rows[("BANK", "BANK_TRANSFER")]["overdueVnd"] == 23_000
     assert body["holders"][0]["provider"] == "GHN"  # the largest overdue first
 
 

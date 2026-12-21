@@ -20,7 +20,7 @@ from mra.core.params import DEFAULT_PARAMS as P
         (["CARD"], HolderKind.GATEWAY),
         (["QR_GATEWAY", "QR_GATEWAY"], HolderKind.GATEWAY),
         (["VIETQR"], HolderKind.GATEWAY),
-        (["TRANSFER"], HolderKind.GATEWAY),
+        (["TRANSFER"], HolderKind.BANK),
         ([], HolderKind.UNKNOWN),
         (["CASH"], HolderKind.UNKNOWN),
         (["COD", "CARD"], HolderKind.UNKNOWN),

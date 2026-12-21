@@ -7,9 +7,8 @@ import { SummaryCard } from '../../components/Card'
 import { Money } from '../../components/Money'
 import { Bar } from '../../components/Skeleton'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
-import { OneLine } from '../../components/Tooltip'
 import { formatDate } from '../../format'
-import { counted, useT } from '../../i18n'
+import { counted, interpolate, useT } from '../../i18n'
 import { useSwapScope } from '../../motion'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
@@ -43,7 +42,7 @@ type SortKey = 'status' | 'amount' | 'expected' | 'grace' | 'age'
 type Direction = 'asc' | 'desc'
 
 /** The channel and provider column, as on Orders: the width the figures leave, at least 8 rem; below `md` it gives way. */
-const CHANNEL_COLUMN = 'hidden w-full min-w-24 max-w-0 md:table-cell @min-[48rem]/table:w-[13%]'
+const CHANNEL_COLUMN = 'hidden md:table-cell @min-[48rem]/table:w-[22%]'
 
 export const watchingKey = (merchantId: string) => `watching:${merchantId}`
 
@@ -132,6 +131,7 @@ export function WatchingScreen() {
   const { merchantId = '' } = useParams()
   const w = t.watching
   const dash = t.common.emptyValue
+  const providerName = (code: string) => t.common.providerNames[code] ?? code
   const [sort, setSort] = useState<{ key: SortKey; direction: Direction }>({ key: 'status', direction: 'asc' })
   // The holder the table is filtered to, or none. A change runs inside the transition of the table's block.
   const [holder, setHolder] = useState<string | null>(null)
@@ -202,10 +202,10 @@ export function WatchingScreen() {
                 <Th align="right" className="whitespace-nowrap @min-[48rem]/table:w-[14%]" sort={sortState('amount')} onSort={() => sortBy('amount')}>
                   {w.columns.stillDue}
                 </Th>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[12%]" sort={sortState('expected')} onSort={() => sortBy('expected')}>
+                <Th className="@min-[48rem]/table:w-[11%]" sort={sortState('expected')} onSort={() => sortBy('expected')}>
                   {w.columns.expected}
                 </Th>
-                <Th className="whitespace-nowrap @min-[48rem]/table:w-[12%]" sort={sortState('grace')} onSort={() => sortBy('grace')}>
+                <Th className="@min-[48rem]/table:w-[11%]" sort={sortState('grace')} onSort={() => sortBy('grace')}>
                   {w.columns.grace}
                 </Th>
                 <Th align="right" tight className="whitespace-nowrap @min-[48rem]/table:w-px" sort={sortState('age')} onSort={() => sortBy('age')}>
@@ -241,10 +241,10 @@ export function WatchingScreen() {
                     {/* As on Orders: one line, the channel then the provider in a quieter tone, the whole pair in a tooltip when cut. */}
                     <Td className={CHANNEL_COLUMN}>
                       {order ? (
-                        <OneLine text={order.provider ? `${order.channel} · ${order.provider}` : order.channel}>
+                        <span className="block break-words">
                           {order.channel}
-                          {order.provider && <span className="text-muted"> · {order.provider}</span>}
-                        </OneLine>
+                          {order.provider && <span className="block text-xs text-muted">{providerName(order.provider)}</span>}
+                        </span>
                       ) : (
                         dash
                       )}
@@ -256,7 +256,7 @@ export function WatchingScreen() {
                     <Td className="tnum whitespace-nowrap">{order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}</Td>
                     {/* Only an overdue receivable has an age; one inside its term shows a dash. */}
                     <Td num tight>
-                      {ageDays === null ? dash : ageDays}
+                      {ageDays === null ? dash : interpolate(w.ageDays, { n: ageDays })}
                     </Td>
                     {/* Only a receivable inside its term has a day to look again; the reason for a missing one is its tooltip. */}
                     <Td className="tnum">

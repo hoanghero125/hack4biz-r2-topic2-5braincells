@@ -947,11 +947,13 @@ class AgeingBucket(ApiModel):
 
 class HolderKind(StrEnum):
     """Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
-    gateway or a wallet. UNKNOWN: no payment, cash, or payments from more than one group."""
+    gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
+    payment, cash, or payments from more than one group."""
 
     CARRIER = "CARRIER"
     MARKETPLACE = "MARKETPLACE"
     WALLET = "WALLET"
+    BANK = "BANK"
     GATEWAY = "GATEWAY"
     UNKNOWN = "UNKNOWN"
 

@@ -524,7 +524,7 @@ describe('UI AC-27 on the way', () => {
     expect(textOf(cardOf('Tổng phải thu'))).toContain(money(212_005 + 120_990 + 387_559))
   })
 
-  it('UI AC-27 the columns are Mã đơn, Tình trạng, Kênh · nhà cung cấp, Số tiền phải thu, Ngày thu dự kiến, Hạn thanh toán, Tuổi nợ (ngày), Ngày rà soát lại', async () => {
+  it('UI AC-27 the columns are Mã đơn, Tình trạng, Kênh · nhà cung cấp, Số tiền phải thu, Ngày thu dự kiến, Hạn thanh toán, Tuổi nợ, Ngày rà soát lại', async () => {
     await openWork('watching', receivablesWorld())
     const table = await watchingReady()
     expect(within(table).getAllByRole('columnheader').map((h) => textOf(h))).toEqual([
@@ -534,7 +534,7 @@ describe('UI AC-27 on the way', () => {
       'Số tiền phải thu',
       'Ngày thu dự kiến',
       'Hạn thanh toán',
-      'Tuổi nợ (ngày)',
+      'Tuổi nợ',
       'Ngày rà soát lại',
     ])
   })
@@ -552,7 +552,7 @@ describe('UI AC-27 on the way', () => {
     expect(cells[4]).toContain('05/12/2026')
     expect(cells[5]).toContain('06/12/2026')
     // the age: days from the expected day (5 December) to the cut-off (10 December)
-    expect(cells[6]).toBe('5')
+    expect(cells[6]).toBe('5 ngày')
     expect(cells[7]).toBe(dict.vi.common.emptyValue)
     expect(cellsOf(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(991)))!)[3]).toBe(money(90_000))
     // an in-term row has the other badge, in the neutral tone, and no age

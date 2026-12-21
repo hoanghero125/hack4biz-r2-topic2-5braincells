@@ -147,7 +147,7 @@ function HolderLine({
   const key = holderKey(row.kind, row.provider)
   const chosen = selected === key
   const kind = h.kinds[row.kind]
-  const name = row.provider ?? kind
+  const name = row.provider === null ? kind : (t.common.providerNames[row.provider] ?? row.provider)
   return (
     <tr
       onClick={() => onSelect(chosen ? null : key)}
@@ -206,7 +206,7 @@ export function HolderFilterLine({
       {holder && (
         <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-accent-edge bg-tint pl-3 pr-1 font-medium">
           <span className="text-muted">{f.label}:</span>
-          {holder.provider ? `${holder.provider} · ${kind}` : kind}
+          {holder.provider ? `${t.common.providerNames[holder.provider] ?? holder.provider} · ${kind}` : kind}
           <button
             type="button"
             onClick={onClear}
