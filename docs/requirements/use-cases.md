@@ -1,10 +1,10 @@
-# Use cases and user stories, version 1.3
+# Use cases and user stories, version 1.4
 
 | Item | Detail |
 |---|---|
-| Version | 1.3, final |
-| History | 1.3, 18 December 2026: the pill that says the AI assistant is off made conditional on `aiAvailable` (UC-11 step 1 and US-45 AC-1), because `GET /api/meta` now answers `true` when the workflow store holds at least one completed investigation written by the model, shown on a case of the run being served. Approved by the product owner. |
-| Date | 18 December 2026 |
+| Version | 1.4 |
+| History | 1.4, 21 December 2026: UC-12 (US-49 to US-51) added for BRD BR-48, the period's revenue from the money received, and UC-13 (US-52 to US-54) for BR-49, following each case until it closes (BRD 1.5); both planned. 1.3, 18 December 2026: the pill that says the AI assistant is off made conditional on `aiAvailable` (UC-11 step 1 and US-45 AC-1), because `GET /api/meta` now answers `true` when the workflow store holds at least one completed investigation written by the model, shown on a case of the run being served. Approved by the product owner. |
+| Date | 21 December 2026 |
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
 | State checked against | Commit `4a6b283` of `develop`; the rows of US-11, US-17, US-37 and US-46 and the totals rechecked on 18 December 2026 against commit `6adbde9`; the rows of the stories shown on a screen, and the totals, rechecked again on the tree of 18 December 2026 that carries the screens and these documents, against the screens in `frontend/src/screens/` and their tests |
@@ -49,6 +49,8 @@ Each line is the union of the references of the use case's stories (closing tabl
 | UC-09 View the channel recommendation and the VPBank alternative | Merchant owner; merchant accountant | BR-19, BR-20, BR-21, BR-22, BR-31 | RTM-19 to RTM-23, RTM-25, RTM-37 |
 | UC-10 Record and withdraw consent; the bank view | Merchant owner; bank staff | BR-27 | RTM-30 |
 | UC-11 Work without the model (rules-only mode) | Every user | BR-37 | RTM-61, RTM-C4, RTM-C7 |
+| UC-12 Read the period's revenue from the money received | Merchant accountant; merchant owner | BR-08, BR-48 | RTM-63 |
+| UC-13 Follow a case until it closes | Merchant accountant; the merchant's approvers | BR-49 | RTM-64 |
 
 ---
 
@@ -691,6 +693,100 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 ---
 
+## UC-12 Read the period's revenue from the money received
+
+**Goal.** The person who does the books gets the period's revenue for each channel, and for all channels, rebuilt from the money that actually arrived, with every line traceable to orders, so the period can be closed without assembling it by hand (BRD pain #1).
+
+**Actor.** Merchant accountant (primary); merchant owner.
+
+**Trigger.** The user opens screen 7 Channel analysis and chooses the period revenue view.
+
+**Preconditions.** The user is signed in as a user of the merchant. The data package is loaded and checked against its manifest.
+
+**Main flow.**
+
+1. The user opens the period revenue view for one channel.
+2. The view starts from the sales money received, adds back the processing fees, the commission, the deductions and the shipping the seller paid, subtracts the platform's subsidy and the shipping the customer paid, and adjusts for refunds and for money still waiting. The lines add up to the channel's revenue for the period.
+3. The user opens a line and sees the orders behind it.
+4. The user switches to all channels and sees the same lines totalled over the channels.
+
+**Alternate flows.**
+
+- A1. The channel's contract carries the payout deduction of 150 bps of the data package (`withholding_bps = 150`, rule B-07): the line is labelled a contract deduction, not tax.
+- A2. The bank statement holds credits that are not sales (money the owner paid in, bank interest, personal transfers, credits of unknown source): they are listed apart and stay out of revenue; a credit of unknown source is flagged for checking (BR-08).
+
+**What the product never does.** It never presents the view as a tax return, never calls the 150 bps deduction a tax, and never counts money that is not sales as revenue.
+
+### Stories
+
+**US-49.** As a merchant accountant, I want the period's revenue rebuilt from the money received for each channel, so that I can close the period without assembling it by hand.
+
+- AC-1. Given the data package is loaded and I am signed in as the accountant of MCH-018, when I open the period revenue view of one channel on screen 7, then it shows the sales money received, the processing fees, the commission, the deductions and the shipping the seller paid added back, the platform's subsidy and the shipping the customer paid subtracted, and the adjustments for refunds and for money still waiting, and these lines add up to the channel's revenue with no remainder.
+- AC-2. Given the same view, when I open any line, then the orders behind it are listed and their amounts add up to the line.
+- AC-3. Given the views of each channel, when I choose all channels, then each line of the total equals the sum of that line over the channels.
+
+**US-50.** As a merchant owner, I want money that is not sales kept out of revenue, so that my own top-ups and the bank's interest do not inflate the period.
+
+- AC-1. Given I am signed in as the owner of MCH-018, when I open the period revenue view, then the owner's top-ups, VND 80,000,000, and the bank interest, VND 235,000 (`docs/generated/figures.md`, section 8), are listed apart from revenue and are part of no line of the bridge.
+- AC-2. Given a credit of unknown source in the merchant's statement, when I open the view, then the credit is listed apart, flagged for checking and not counted as revenue.
+
+**US-51.** As a merchant accountant, I want the 150 bps deduction named for what it is, so that nobody reads it as tax.
+
+- AC-1. Given a channel whose contract carries `withholding_bps = 150`, when I open its period revenue view, then the deduction is labelled a contract deduction (rule B-07) and the view says that it is not a tax return.
+
+---
+
+## UC-13 Follow a case until it closes
+
+**Goal.** Every case the product raises is followed until the money and the books close it, so that a claim or a refund is not dropped once it has been approved (BRD pains #2, #4 and #5).
+
+**Actor.** Merchant accountant (primary); the merchant's approvers.
+
+**Trigger.** A proposal is drafted, or the user opens the list of open cases on screen 5.
+
+**Preconditions.** The user is signed in as a user of the merchant. The data package is loaded.
+
+**Main flow** (situation 1, ORD-00047 at MCH-018):
+
+1. The case of ORD-00047 is a draft when its proposal is drafted, awaiting approval when the proposal is put to the approvers, and approved when the approval is given.
+2. The accountant exports the pack, sends it outside the product and confirms the sending; the case is sent. The product itself sends nothing.
+3. Screen 5 lists the case among the open cases with the number of days it has been open.
+4. A bank credit that matches the claim arrives on the statement; partners' replies are simulated in the sandbox. The case closes and names the credit.
+
+**Alternate flows.**
+
+- A1. No matching credit arrives: an approver closes the claim with a reason, and the case records the approver and the reason.
+- A2. A cancellation, return or refund (situation 2, ORD-00373 at MCH-011): the case has four legs, the customer refunded once, fees and deductions, books and invoice, and chargeback. It closes when each leg is settled or marked not applicable.
+
+**Exception flows.**
+
+- E1. A user tries to close a claim with no matching credit and no reason: the close is refused and the case stays sent.
+- E2. A user tries to close a reversal with a leg still open: the close is refused and the open leg is named.
+- E3. A user who is not an approver of the merchant, bank staff or the agent tries to close a case: refused, and the case is unchanged.
+
+**What the product never does.** It never sends anything to a partner, never closes a claim without a matching credit or an approver's reason, and never refunds a customer twice.
+
+### Stories
+
+**US-52.** As a merchant accountant, I want each case to carry its state from draft to closed and the days it has been open, so that I know what is still open.
+
+- AC-1. Given the proposal for ORD-00047 is approved and exported, when I confirm that I sent it, then the case is sent, my name and the time are recorded, and screen 5 lists it among the open cases with the days it has been open.
+- AC-2. Given the same case, when it moves to sent, then no message has gone from the product to any partner.
+
+**US-53.** As a merchant owner, I want a claim closed only when the money arrives or an approver closes it with a reason, so that a claim is never dropped quietly.
+
+- AC-1. Given the claim of ORD-00047 is sent, when a bank credit that matches it is loaded, then the case closes and names the credit.
+- AC-2. Given the same claim with no matching credit, when an approver closes it without a reason, then the close is refused and the case stays sent; when the approver gives a reason, then the case closes with the approver's name and the reason.
+- AC-3. Given the same claim, when a user who is not an approver of MCH-018 tries to close it, then the close is refused and the case is unchanged.
+
+**US-54.** As a merchant accountant, I want a refund case closed only when its four legs are settled, so that the customer, the fees, the books and any chargeback all agree.
+
+- AC-1. Given the refund of VND 931,000 for ORD-00373 is sent, when the customer refund, the fees and deductions, and the books and invoice are settled and the chargeback leg is neither settled nor marked not applicable, then closing is refused and the chargeback leg is named.
+- AC-2. Given the same case, when the chargeback leg is marked not applicable, then the case closes.
+- AC-3. Given the customer leg already records a refund, when a second refund of the same case is recorded, then it is refused.
+
+---
+
 ## Story summary and state today
 
 "Built" means the behaviour exists on `develop` and a named test checks it. The evidence is in the matching row of [rtm.md](rtm.md), where tests that need the data package are marked.
@@ -745,5 +841,11 @@ Each line is the union of the references of the use case's stories (closing tabl
 | US-46 | BR-37 | 4 Case file | RTM-61, RTM-C4 | In part: AC-1 not met as written: no stand-in is made without a model run, because the stand-in is made only inside `mra agent run`, which refuses to start without a key; a case with no stored run shows "There is no AI investigation for this order yet" and carries no source `DETERMINISTIC`. Inside a run the rules-only stand-in gives each result the label "Rules only" and the source `DETERMINISTIC` (`backend/tests/agent/test_ac_stand_in.py`: `test_ac36_the_result_is_deterministic_rules_only_and_labelled_so`), the checker accepts it for every exception of the data package (`backend/tests/agent/test_ac_core_join.py`: `test_ac54_the_checker_accepts_every_stand_in_result_for_its_own_decision`, needs the data package), and the API serves a rules-only case as such (`backend/tests/api/test_ac_investigations_read.py`: `test_ac195_a_rules_only_run_has_no_model_and_no_usage`); AC-2: behaviour present, no test (the proposal and its approvals come from the action policy, which does not read the agent's output); the Case file shows the chip "Rules only" on the AI analysis tab (`frontend/src/acceptance/uiCase.test.tsx`: "UI AC-19 a rules-only investigation carries the chip "Chỉ bộ quy tắc" and its explanation") |
 | US-47 | BR-37 | Every screen | RTM-61, RTM-C7 | In part: the four demonstration situations and the edge case are walked on the organisers' data from sign-in to the approval or the export (`frontend/e2e-walk/situations.spec.ts`, needs the data package and a store made on it), on a copy of a store that holds the model run of 17 December 2026, so not a run without a model. Not covered: the two merchant views, the "Rules only" label on each case (with no key no stand-in is made, so a case shows "There is no AI investigation for this order yet"), and the run from a fresh clone with no API key (ENG-02, test T18) |
 | US-48 | BR-37 | 4 Case file | RTM-C4 | In part: AC-1 built in the case runner: a failed live run keeps its failure and the stand-in is shown (`backend/tests/batch/test_case.py`: `test_ac81_when_the_stand_in_is_shown_the_live_runs_keep_their_failure_and_it_has_its_run`); the Case file shows the chip "Rules only" (`frontend/src/acceptance/uiCase.test.tsx`: "UI AC-19 a rules-only investigation carries the chip "Chỉ bộ quy tắc" and its explanation"); AC-2 built in the evaluation report (`mra agent eval`): a failed live run is listed by failure class and left out of the agreement score, and an earlier failed attempt is counted apart (`backend/tests/core/test_agent_eval.py`: `test_failed_runs_are_counted_by_class_apart_from_the_score`, `test_a_case_with_two_attempts_counts_once_and_the_earlier_one_apart`; a refusal in `test_an_escalated_case_with_no_upper_run_and_a_refusal_are_in_their_own_rows`); the tests use stand-in failures (a rejected schema, a refusal), not a timed-out call of ORD-00047 |
+| US-49 | BR-48 | 7 Channel analysis, period revenue view | RTM-63 | Planned: in build before submission (RTM-63) |
+| US-50 | BR-08, BR-48 | 7 Channel analysis, period revenue view | RTM-63 | Planned: in build before submission (RTM-63) |
+| US-51 | BR-48 | 7 Channel analysis, period revenue view | RTM-63 | Planned: in build before submission (RTM-63) |
+| US-52 | BR-49 | 5 Proposals and approvals; 4 Case file | RTM-64 | Planned: in build before submission (RTM-64) |
+| US-53 | BR-49 | 5 Proposals and approvals; 4 Case file | RTM-64 | Planned: in build before submission (RTM-64) |
+| US-54 | BR-49 | 5 Proposals and approvals; 4 Case file | RTM-64 | Planned: in build before submission (RTM-64) |
 
-Totals: 48 stories in 11 use cases. Built: 25 (US-01 to US-04, US-06, US-07, US-14, US-15, US-16, US-20 to US-24, US-27, US-29, US-30, US-33 to US-36, US-38, US-39, US-42, US-45); in part: 22; planned: 1 (US-26).
+Totals: 54 stories in 13 use cases. Built: 25 (US-01 to US-04, US-06, US-07, US-14, US-15, US-16, US-20 to US-24, US-27, US-29, US-30, US-33 to US-36, US-38, US-39, US-42, US-45); in part: 22; planned: 7 (US-26, US-49 to US-54).
