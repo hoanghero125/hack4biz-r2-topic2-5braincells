@@ -4,6 +4,7 @@ reported is servable; every other run is served by its outcome, its check and it
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from datetime import date
 from typing import Any
 
 from mra.api.schemas import (
@@ -33,6 +34,8 @@ from mra.api.schemas import (
 from mra.core.case_file import asks_a_person, refund_due
 from mra.core.names import accounting_words, name_codes
 from mra.core.params import DEFAULT_CASE_FILE_PARAMS
+from mra.core.policy_types import ProposalPlan
+from mra.core.queue import PolicyDecision
 from mra.workflow import CaseShown, CaseView, InvestigationView
 
 _RULES = tuple(f"C{n}" for n in range(1, 12))
@@ -50,6 +53,7 @@ _NAMED_TABLES: dict[str, bool] = {
     "link_conflicts": True,
     "receivables": False,
 }
+REFERENCE_DEADLINE = "reference_deadline"  # the figure an AI text names as `finding.<name>`
 _NO_PROMPT = "none"  # what `/api/meta` writes for a run with no prompt
 
 
@@ -139,8 +143,11 @@ def _derivation(fact: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def references_of(view: InvestigationView) -> list[InvestigationReference]:
-    """The facts the texts cite, then the finding's figures as `finding.<name>`."""
+def references_of(view: InvestigationView, deadline: date | None) -> list[InvestigationReference]:
+    """The facts the texts cite, then the finding's figures as `finding.<name>`.
+
+    `deadline` is the rules' reference date of the order today. A stored answer names that date
+    and never writes it, so it is filled in as the rules give it now."""
     facts = view.investigation.facts or ()
     found = [
         InvestigationReference.model_validate(
@@ -160,7 +167,10 @@ def references_of(view: InvestigationView) -> list[InvestigationReference]:
         )
         for fact in facts
     ]
-    for name, value in sorted(view.finding_facts.items()):
+    figures = dict(view.finding_facts)
+    if deadline is not None and REFERENCE_DEADLINE in figures:
+        figures[REFERENCE_DEADLINE] = deadline.isoformat()
+    for name, value in sorted(figures.items()):
         found.append(
             InvestigationReference(
                 reference=f"finding.{name}",
@@ -176,6 +186,13 @@ def references_of(view: InvestigationView) -> list[InvestigationReference]:
             )
         )
     return found
+
+
+def deadline_of(decision: PolicyDecision | None) -> date | None:
+    """The reference date the rules give the order, as an AI text may name it."""
+    if not isinstance(decision, ProposalPlan):
+        return None
+    return decision.facts.dates.get(REFERENCE_DEADLINE)
 
 
 def _is_live(view: InvestigationView) -> bool:
@@ -236,10 +253,13 @@ def _refund(view: InvestigationView, cause: str) -> CaseRefund | None:
 
 
 def investigation_of(
-    view: InvestigationView, runs: Sequence[InvestigationView] = (), cause: str = ""
+    view: InvestigationView,
+    runs: Sequence[InvestigationView] = (),
+    cause: str = "",
+    deadline: date | None = None,
 ) -> Investigation:
-    """`runs` are all the runs of the case the view belongs to, and `cause` is the rules' cause of
-    the order."""
+    """`runs` are all the runs of the case the view belongs to; `cause` and `deadline` are the
+    rules' cause and reference date of the order."""
     stored = view.investigation
     live_runs = [run for run in runs if _is_live(run)]
     servable = view.check.servable and stored.result is not None
@@ -267,7 +287,7 @@ def investigation_of(
         model_served=stored.model_served,
         prompt_version=stored.prompt_version or _NO_PROMPT,
         usage=usage,
-        references=references_of(view) if servable else [],
+        references=references_of(view, deadline) if servable else [],
         attempts=[_attempt(run, view.check.position) for run in live_runs],
         stand_in=None if _is_live(view) else _stand_in(live_runs),
         refund=_refund(view, cause),

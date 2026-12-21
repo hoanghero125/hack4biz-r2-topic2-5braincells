@@ -143,9 +143,9 @@ def test_ac7_the_complaint_clock_does_not_move_with_the_day_a_claim_is_filed() -
 
 @pytest.mark.parametrize(
     "order_id",
-    ["ORD-0032", "ORD-0033", "ORD-0038", "ORD-0039", "ORD-0048", "ORD-0046"],
+    ["ORD-0032", "ORD-0033", "ORD-0038", "ORD-0039", "ORD-0048"],
 )
-def test_ac7_a_claim_to_a_provider_and_a_dispute_show_the_two_legal_dates(order_id: str) -> None:
+def test_ac7_a_claim_to_a_provider_shows_the_two_legal_dates(order_id: str) -> None:
     plan = plan_of(order_id)
     resolution = working_days_after(CUTOFF, 30, SANDBOX_HOLIDAYS)
     compensation = working_days_after(resolution, 5, SANDBOX_HOLIDAYS)
@@ -160,6 +160,28 @@ def test_ac7_a_claim_to_a_provider_and_a_dispute_show_the_two_legal_dates(order_
     for text in (plan.draft_vi, plan.draft_en):
         assert dmy(resolution) in text and dmy(compensation) in text
     assert "legal" in plan.draft_en.lower()
+
+
+def test_a_dispute_shows_the_estimated_day_the_documents_are_due_and_no_bank_deadline() -> None:
+    plan = plan_of("ORD-0046")
+    # debited Tuesday 6 October: five working days are 7, 8, 9, 12 and 13 October
+    assert [(r.kind.value, r.on, r.is_legal) for r in plan.reference_dates] == [
+        ("DOCUMENTS_DUE", date(2026, 10, 13), False)
+    ]
+    assert plan.facts.dates["reference_deadline"] == date(2026, 10, 13)
+    for text in (plan.draft_vi, plan.draft_en):
+        assert "13/10/2026" in text
+        assert SOURCE not in text and "/2027" not in text
+    assert "before the data date" in plan.draft_en
+    assert "đã qua trước ngày chốt số liệu" in plan.draft_vi
+
+
+def test_a_dispute_whose_documents_are_still_due_says_by_when_and_that_it_is_an_estimate() -> None:
+    plan = plan_of("ORD-0046", as_of=date(2026, 10, 13))
+    assert "Estimated date, not a legal deadline" in plan.draft_en
+    assert "by 13/10/2026" in plan.draft_en
+    assert "Ngày ước tính, không phải hạn pháp lý" in plan.draft_vi
+    assert "before the data date" not in plan.draft_en
 
 
 @pytest.mark.parametrize("as_of", [date(2026, 12, 4), date(2026, 12, 5), date(2026, 12, 10)])

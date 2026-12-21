@@ -24,7 +24,7 @@ from mra.core.classify import (
 )
 from mra.core.entitlement import MoneyLabel
 from mra.core.evidence import HELD_STATUS, OrderEvidence, PaymentState, ProjectionKind
-from mra.core.params import RuleParams
+from mra.core.params import DEFAULT_CASE_PARAMS, RuleParams
 from mra.core.pipeline import MerchantRun
 from mra.core.policy_draft import (
     DraftContext,
@@ -424,7 +424,7 @@ def _reference_dates(
     as_of: date,
     p: RuleParams,
 ) -> tuple[ReferenceDate, ...]:
-    """The legal and target dates of design 5.5 for the components they apply to."""
+    """The legal, estimated and target dates of design 5.5 for the components they apply to."""
     _, provider_known = holder_of([pay.method_code for pay in ev.payments], p)
     dates: list[ReferenceDate] = []
     for c in components:
@@ -441,7 +441,14 @@ def _reference_dates(
                     p.complaint_window_days.source,
                 )
             )
-        elif c.kind is Action.DISPUTE_CHARGEBACK or (
+        elif c.kind is Action.DISPUTE_CHARGEBACK:
+            # The clock that runs against the merchant. The bank's own complaint clock is owed to
+            # the cardholder, and would read as time the merchant does not have.
+            days = DEFAULT_CASE_PARAMS.dispute_document_working_days
+            debited = max(debit.booking_date for debit in ev.tied_bank_debits)
+            due = Calendar(p.holidays.value).add_business_days(debited, days.value)
+            dates.append(ReferenceDate(ReferenceDateKind.DOCUMENTS_DUE, due, False, days.source))
+        elif (
             c.kind is Action.CLAIM and row.recipients.get(Action.CLAIM) == HOLDER and provider_known
         ):
             dates.extend(_legal_pair(as_of, p))

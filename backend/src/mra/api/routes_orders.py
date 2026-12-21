@@ -9,7 +9,7 @@ from mra.api import assembly
 from mra.api.credits_assembly import order_credit_match
 from mra.api.deps import MerchantContext, MerchantDep, PageDep
 from mra.api.errors import error_responses, not_found
-from mra.api.investigations import investigation_of, investigation_ref
+from mra.api.investigations import deadline_of, investigation_of, investigation_ref
 from mra.api.paging import paginate
 from mra.api.schemas import (
     DifferenceType,
@@ -154,5 +154,11 @@ def get_investigation(
         if view is None:
             raise not_found()
         runs = store.case_runs(ctx.merchant_id, view.check.case_id)
-    assessment = ctx.engine.run.assessments.get(OrderId(view.investigation.order_id))
-    return investigation_of(view, runs, "" if assessment is None else assessment.primary)
+    order_id = OrderId(view.investigation.order_id)
+    assessment = ctx.engine.run.assessments.get(order_id)
+    return investigation_of(
+        view,
+        runs,
+        "" if assessment is None else assessment.primary,
+        deadline_of(ctx.engine.decisions.get(order_id)),
+    )
