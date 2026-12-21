@@ -1,6 +1,6 @@
 // UI AC-1, AC-3, AC-5, AC-6 and AC-7: what only a browser can see, on the Overview and on Orders
 // (fixture mode: the app answers from local sample data). The Overview in fixture mode must show at least
-// one work row, one channel row and one waiting day, so the checks below have something to measure.
+// one channel row and one waiting day, so the checks below have something to measure.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { LANGS, dict, openOverview, openSurface, type Lang } from './helpers'
@@ -163,7 +163,10 @@ test.describe('UI AC-5 shapes at 1440', () => {
 
   // A label note is a footnote under its figure, not a chip, so it is left out.
   test('UI AC-5 the chips of the work list are pills', async ({ page }) => {
+    // The work list has its own page; the Overview no longer carries it.
     await open(page, 'overview', 'vi')
+    await page.getByRole('navigation').getByRole('link', { name: /^Việc cần làm/ }).click()
+    await expect(page.locator('main [data-tone]').first()).toBeVisible()
     const chips = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main [data-tone]:not([data-tone="label"])')].map((el) => {
         const r = el.getBoundingClientRect()

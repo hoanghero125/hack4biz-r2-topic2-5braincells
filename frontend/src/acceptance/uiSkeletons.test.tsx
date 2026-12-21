@@ -23,12 +23,14 @@ function visibleLoadingText(): string[] {
 }
 
 describe('skeletons', () => {
-  it('the overview shows skeletons in its cards, its work table, its channel table, its donut and its calendar', async () => {
-    const { intercept, release } = held(/\/api\/merchants\/[^/]+\/(overview|findings|measures|orders)$/)
+  it('the overview shows skeletons in its cards, its channel table, its donut and its calendar', async () => {
+    const { intercept, release } = held(/\/api\/merchants\/[^/]+\/(overview|measures|orders)$/)
     await setup({ path: `/merchants/${M1}/overview`, signedInAs: ACCOUNTANT, intercept })
-    await waitFor(() => expect(document.querySelectorAll('[data-skeleton]').length).toBeGreaterThanOrEqual(4))
+    await waitFor(() => expect(document.querySelectorAll('[data-skeleton]').length).toBeGreaterThanOrEqual(3))
     const kinds = new Set([...document.querySelectorAll('[data-skeleton]')].map((el) => el.getAttribute('data-skeleton')))
     expect(kinds.has('table')).toBe(true)
+    expect(kinds.has('donut')).toBe(true)
+    expect(kinds.has('tiles')).toBe(true)
     expect(visibleLoadingText()).toEqual([])
     expect(screen.getAllByRole('status').length).toBeGreaterThan(0)
     release()
