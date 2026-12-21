@@ -1,11 +1,11 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { DifferenceType, NonSalesCredit, PeriodRevenue, RevenueBridge } from '../../api/types'
+import type { Label, NonSalesCredit, PeriodRevenue, RevenueBridge } from '../../api/types'
 import { Badge } from '../../components/Badge'
 import { SectionCard } from '../../components/Card'
 import { outlineLinkClass } from '../../components/Button'
 import { DownloadIcon, InfoIcon } from '../../components/Icons'
-import { Money } from '../../components/Money'
+import { LabelChip, Money } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine, Tooltip } from '../../components/Tooltip'
 import { formatDate } from '../../format'
@@ -14,18 +14,10 @@ import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { partyName } from '../shared/partyName'
-import { GROUPS, LINE_STATUS, amountOf, lineShown, revenueRows, sheetHref } from './revenueSheet'
+import { OrdersBehind, type Picked } from './OrdersBehind'
+import { GROUPS, amountOf, lineShown, ordersPath, revenueRows, sheetHref } from './revenueSheet'
 
 export const periodKey = (merchantId: string) => `period-revenue:${merchantId}`
-
-/** The Orders list of a channel (or of every channel), with a status when one is given. */
-function ordersPath(merchantId: string, channel: string | null, status?: DifferenceType): string {
-  const params = new URLSearchParams()
-  if (channel !== null) params.set('channel', channel)
-  if (status) params.set('status', status)
-  const query = params.toString()
-  return `/merchants/${encodeURIComponent(merchantId)}/orders${query ? `?${query}` : ''}`
-}
 
 /** A name with its explanation: in a tip for the pointer, as the name's description for a screen reader. */
 function Explained({ name, hint }: { name: string; hint: string }) {
@@ -112,93 +104,119 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
   // The column of all channels stands apart from the channels it adds up, and stays in view while they scroll.
   const pinned = 'sticky right-0 shadow-[inset_1px_0_0_var(--color-rule)]'
   const totalCell = `${pinned} z-[1] bg-sheet font-semibold group-hover:bg-tint`
+  // What was opened last stays in the dialog while it closes.
+  const [picked, setPicked] = useState<Picked | null>(null)
+  const [open, setOpen] = useState(false)
+
+  /** An amount with its labels. One that is not zero opens the orders it is made of; the sample has none behind its totals. */
+  const amountCell = (what: Picked, vnd: number, labels: Label[], line: string, column: string) => {
+    if (vnd === 0 || data.orders.length === 0) return <Money vnd={vnd} labels={labels} />
+    return (
+      <span className="inline-flex flex-col items-end gap-0.5 align-middle">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setPicked(what)
+            setOpen(true)
+          }}
+          className="rounded-control underline-offset-2 transition-colors duration-150 hover:text-brand hover:underline"
+        >
+          <Money vnd={vnd} />
+          {/* The amount is the button's name; what it opens is said after it for a screen reader. */}
+          <span className="sr-only">{` ${interpolate(b.seeLineOrders, { line, column })}`}</span>
+        </button>
+        {labels.length > 0 && (
+          <span className="inline-flex flex-wrap justify-end gap-x-2 gap-y-0.5">
+            {labels.map((label) => (
+              <LabelChip key={label} label={label} />
+            ))}
+          </span>
+        )}
+      </span>
+    )
+  }
 
   return (
-    <TableScroll plain shadow label={b.tableLabel}>
-      <table className={`${tableClass} [&_th]:align-middle`}>
-        <thead>
-          <tr>
-            <Th className="left-0 z-20 min-w-40 sm:min-w-56">{b.item}</Th>
-            {columns.map((c) => (
-              <Th key={c.name} align="right" className={c.channel === null ? `${pinned} z-20` : ''}>
-                <span className="flex flex-col items-end gap-0.5 py-1">
-                  {c.channel === null ? (
-                    <span className="text-text">{c.name}</span>
-                  ) : (
-                    <Link to={ordersPath(merchantId, c.channel)} className="max-w-40 min-w-0 text-brand underline-offset-2 hover:underline">
-                      <OneLine text={c.name} />
-                    </Link>
-                  )}
-                  <span className="font-normal">{counted(c.bridge.orders, b.ordersOne, b.orders)}</span>
-                </span>
-              </Th>
-            ))}
-          </tr>
-        </thead>
-        {GROUPS.map((group) => {
-          const lines = group.lines.filter((line) => lineShown(data, line))
-          return (
-            <tbody key={group.key}>
-              {group.key !== 'start' && (
-                // The heading stays at the left edge, and the column of all channels in view, while the channels scroll.
-                <tr>
-                  <th scope="rowgroup" className={`${sticky} h-9 border-b border-rule pt-3 pr-3 pl-4 text-left text-xs font-semibold text-muted`}>
-                    {b.groups[group.key]}
-                  </th>
-                  <td colSpan={data.channels.length} className="border-b border-rule" />
-                  <td className={`${pinned} z-[1] border-b border-rule bg-sheet`} />
-                </tr>
-              )}
-              {lines.map((line) => {
-                const words = b.lines[line]
-                return (
-                  <tr key={line} className="group hover:bg-tint">
-                    <th scope="row" className={`${sticky} h-11 border-b border-rule py-1.5 pr-3 text-left font-normal group-hover:bg-tint ${group.key === 'start' ? 'pl-4 font-semibold' : 'pl-7'}`}>
-                      <Explained name={words.label} hint={words.hint} />
+    <>
+      <TableScroll plain shadow label={b.tableLabel}>
+        <table className={`${tableClass} [&_th]:align-middle`}>
+          <thead>
+            <tr>
+              <Th className="left-0 z-20 min-w-40 sm:min-w-56">{b.item}</Th>
+              {columns.map((c) => (
+                <Th key={c.name} align="right" className={c.channel === null ? `${pinned} z-20` : ''}>
+                  <span className="flex flex-col items-end gap-0.5 py-1">
+                    {c.channel === null ? (
+                      <span className="text-text">{c.name}</span>
+                    ) : (
+                      <Link to={ordersPath(merchantId, c.channel)} className="max-w-40 min-w-0 text-brand underline-offset-2 hover:underline">
+                        <OneLine text={c.name} />
+                      </Link>
+                    )}
+                    <span className="font-normal">{counted(c.bridge.orders, b.ordersOne, b.orders)}</span>
+                  </span>
+                </Th>
+              ))}
+            </tr>
+          </thead>
+          {GROUPS.map((group) => {
+            const lines = group.lines.filter((line) => lineShown(data, line))
+            return (
+              <tbody key={group.key}>
+                {group.key !== 'start' && (
+                  // The heading stays at the left edge, and the column of all channels in view, while the channels scroll.
+                  <tr>
+                    <th scope="rowgroup" className={`${sticky} h-9 border-b border-rule pt-3 pr-3 pl-4 text-left text-xs font-semibold text-muted`}>
+                      {b.groups[group.key]}
                     </th>
-                    {columns.map((c) => {
-                      const amount = amountOf(c.bridge, line)
-                      const vnd = amount?.amountVnd ?? 0
-                      const status = LINE_STATUS[line]
-                      const money = <Money vnd={vnd} labels={amount?.labels ?? []} />
-                      return (
-                        <Td key={c.name} num className={`h-11! py-1.5! ${c.channel === null ? totalCell : ''} ${vnd === 0 ? 'text-muted' : ''}`}>
-                          {status && vnd !== 0 ? (
-                            // The amount is the link's name; what it opens is said after it for a screen reader.
-                            <Link to={ordersPath(merchantId, c.channel, status)} className="text-brand underline-offset-2 hover:underline">
-                              {money}
-                              <span className="sr-only">{` ${interpolate(b.seeLineOrders, { line: words.label, column: c.name })}`}</span>
-                            </Link>
-                          ) : (
-                            money
-                          )}
-                        </Td>
-                      )
-                    })}
+                    <td colSpan={data.channels.length} className="border-b border-rule" />
+                    <td className={`${pinned} z-[1] border-b border-rule bg-sheet`} />
                   </tr>
-                )
-              })}
-            </tbody>
-          )
-        })}
-        <tfoot>
-          {/* The total of an accounting schedule: a rule above it, a double rule under it. */}
-          <tr>
-            <th scope="row" className={`${sticky} h-14 border-t border-b-[3px] border-t-rule-strong border-b-rule-strong border-double px-3 pl-4 text-left text-sm font-semibold`}>
-              <Explained name={b.gross} hint={b.grossHint} />
-            </th>
-            {columns.map((c) => (
-              <td
-                key={c.name}
-                className={`tnum h-14 whitespace-nowrap border-t border-b-[3px] border-t-rule-strong border-b-rule-strong border-double px-3 text-right font-display text-[0.9375rem] font-semibold last:pr-4 ${c.channel === null ? `${pinned} z-[1] bg-sheet` : ''}`}
-              >
-                <Money vnd={c.bridge.grossRevenueVnd} />
-              </td>
-            ))}
-          </tr>
-        </tfoot>
-      </table>
-    </TableScroll>
+                )}
+                {lines.map((line) => {
+                  const words = b.lines[line]
+                  return (
+                    <tr key={line} className="group hover:bg-tint">
+                      <th scope="row" className={`${sticky} h-11 border-b border-rule py-1.5 pr-3 text-left font-normal group-hover:bg-tint ${group.key === 'start' ? 'pl-4 font-semibold' : 'pl-7'}`}>
+                        <Explained name={words.label} hint={words.hint} />
+                      </th>
+                      {columns.map((c) => {
+                        const amount = amountOf(c.bridge, line)
+                        const vnd = amount?.amountVnd ?? 0
+                        return (
+                          <Td key={c.name} num className={`h-11! py-1.5! ${c.channel === null ? totalCell : ''} ${vnd === 0 ? 'text-muted' : ''}`}>
+                            {amountCell({ line, channel: c.channel }, vnd, amount?.labels ?? [], words.label, c.name)}
+                          </Td>
+                        )
+                      })}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            )
+          })}
+          <tfoot>
+            {/* The total of an accounting schedule: a rule above it, a double rule under it. */}
+            <tr>
+              <th scope="row" className={`${sticky} h-14 border-t border-b-[3px] border-t-rule-strong border-b-rule-strong border-double px-3 pl-4 text-left text-sm font-semibold`}>
+                <Explained name={b.gross} hint={b.grossHint} />
+              </th>
+              {columns.map((c) => (
+                <td
+                  key={c.name}
+                  className={`tnum h-14 whitespace-nowrap border-t border-b-[3px] border-t-rule-strong border-b-rule-strong border-double px-3 text-right font-display text-[0.9375rem] font-semibold last:pr-4 ${c.channel === null ? `${pinned} z-[1] bg-sheet` : ''}`}
+                >
+                  {amountCell({ line: 'GROSS', channel: c.channel }, c.bridge.grossRevenueVnd, [], b.gross, c.name)}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </TableScroll>
+      {data.orders.length > 0 && <p className="mt-2.5 mb-0 text-xs leading-5 text-muted">{b.openHint}</p>}
+      {picked && <OrdersBehind data={data} merchantId={merchantId} picked={picked} open={open} onClose={() => setOpen(false)} />}
+    </>
   )
 }
 

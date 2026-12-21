@@ -179,6 +179,7 @@ class OrderBridge:
 
     order_id: OrderId
     channel: str
+    order_date: date
     standing: bool  # the sale still stands: neither cancelled nor returned
     lines: Mapping[BridgeLine, int]
     labels: Mapping[BridgeLine, tuple[MoneyLabel, ...]]
@@ -244,6 +245,7 @@ def _order_bridge(
     return OrderBridge(
         order_id=order.order_id,
         channel=order.channel_code,
+        order_date=local_time(order.order_time).date(),
         standing=standing,
         lines=MappingProxyType(lines),
         labels=MappingProxyType(kept),
@@ -441,6 +443,7 @@ class PeriodRevenue:
     period_to: date
     by_channel: Mapping[str, RevenueBridge]  # keys in ascending order
     total: RevenueBridge
+    orders: tuple[OrderBridge, ...]  # every order's share, by order date, then order id
     credits: BankCredits
 
 
@@ -449,6 +452,7 @@ def period_revenue(scope: MerchantScope, run: MerchantRun, p: RuleParams) -> Per
     assert scope.merchant.merchant_id == run.merchant_id
     every = [order_bridge(scope, run, order_id, p) for order_id in sorted(run.assessments)]
     channels = sorted({b.channel for b in every})
+    every.sort(key=lambda b: (b.order_date, b.order_id))
     first = min((local_time(o.order_time).date() for o in scope.orders.values()), default=None)
     return PeriodRevenue(
         period_from=first,
@@ -457,5 +461,6 @@ def period_revenue(scope: MerchantScope, run: MerchantRun, p: RuleParams) -> Per
             {key: combine_bridges(key, (b for b in every if b.channel == key)) for key in channels}
         ),
         total=combine_bridges("ALL", every),
+        orders=tuple(every),
         credits=bank_credits(scope, run),
     )

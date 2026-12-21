@@ -1349,15 +1349,31 @@ class BankCreditBridge(ApiModel):
     sales_received_vnd: int
 
 
+class OrderRevenue(ApiModel):
+    """One order's share of the bridge. `lines` holds, in reading order, only the amounts that are
+    not zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still
+    stands (`standing`: neither cancelled nor returned) and 0 of any other."""
+
+    order_id: str
+    channel: str
+    order_date: date
+    standing: bool
+    lines: list[BridgeAmount]
+    gross_revenue_vnd: int
+
+
 class PeriodRevenue(ApiModel):
     """The merchant's revenue of the data period, bridged from the money received, for review.
-    It is not a tax return."""
+    It is not a tax return. `orders` holds every order's share, by order date: for each line and
+    channel, the amounts of the orders add up to the line. It is empty in the sample, whose totals
+    are invented."""
 
     merchant_id: str
     period_from: date | None
     period_to: date
     channels: list[RevenueBridge]
     total: RevenueBridge
+    orders: list[OrderRevenue]
     bank_credits: BankCreditBridge
 
 

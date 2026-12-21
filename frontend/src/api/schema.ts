@@ -1890,6 +1890,29 @@ export interface components {
             /** @description A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it. */
             creditMatch?: components["schemas"]["OrderCreditMatch"] | null;
         };
+        /**
+         * OrderRevenue
+         * @description One order's share of the bridge. `lines` holds, in reading order, only the amounts that are
+         *     not zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still
+         *     stands (`standing`: neither cancelled nor returned) and 0 of any other.
+         */
+        OrderRevenue: {
+            /** Orderid */
+            orderId: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Orderdate
+             * Format: date
+             */
+            orderDate: string;
+            /** Standing */
+            standing: boolean;
+            /** Lines */
+            lines: components["schemas"]["BridgeAmount"][];
+            /** Grossrevenuevnd */
+            grossRevenueVnd: number;
+        };
         /** OrderSummary */
         OrderSummary: {
             /** Orderid */
@@ -1994,7 +2017,9 @@ export interface components {
         /**
          * PeriodRevenue
          * @description The merchant's revenue of the data period, bridged from the money received, for review.
-         *     It is not a tax return.
+         *     It is not a tax return. `orders` holds every order's share, by order date: for each line and
+         *     channel, the amounts of the orders add up to the line. It is empty in the sample, whose totals
+         *     are invented.
          */
         PeriodRevenue: {
             /** Merchantid */
@@ -2009,6 +2034,8 @@ export interface components {
             /** Channels */
             channels: components["schemas"]["RevenueBridge"][];
             total: components["schemas"]["RevenueBridge"];
+            /** Orders */
+            orders: components["schemas"]["OrderRevenue"][];
             bankCredits: components["schemas"]["BankCreditBridge"];
         };
         /**

@@ -22,6 +22,15 @@ export const LINE_STATUS: Partial<Record<RevenueBridgeLine, DifferenceType>> = {
   OPEN_HELD: 'EXCESS',
 }
 
+/** The Orders list of a channel (or of every channel), with a status when one is given. */
+export function ordersPath(merchantId: string, channel: string | null, status?: DifferenceType): string {
+  const params = new URLSearchParams()
+  if (channel !== null) params.set('channel', channel)
+  if (status) params.set('status', status)
+  const query = params.toString()
+  return `/merchants/${encodeURIComponent(merchantId)}/orders${query ? `?${query}` : ''}`
+}
+
 export const amountOf = (bridge: RevenueBridge, line: RevenueBridgeLine) => bridge.lines.find((l) => l.line === line)
 
 export function lineShown(data: PeriodRevenue, line: RevenueBridgeLine): boolean {
@@ -31,8 +40,8 @@ export function lineShown(data: PeriodRevenue, line: RevenueBridgeLine): boolean
 type Cell = string | number
 
 /**
- * What the screen shows, as the rows of a spreadsheet: the reconciliation with one column per channel, then the bank
- * credits that are not sales. Amounts are whole VND as numbers. An amount that rests on something other than the
+ * What the screen shows, as the rows of a spreadsheet: the reconciliation with one column per channel, the same lines
+ * order by order, then the bank credits that are not sales. Amounts are whole VND as numbers. An amount that rests on something other than the
  * contract keeps its label, in the last column.
  */
 export function revenueRows(t: Dictionary, data: PeriodRevenue): Cell[][] {
@@ -49,6 +58,24 @@ export function revenueRows(t: Dictionary, data: PeriodRevenue): Cell[][] {
     rows.push([p.bridge.lines[line].label, ...columns.map((c) => amountOf(c.bridge, line)?.amountVnd ?? 0), notes.join('; ')])
   }
   rows.push([p.bridge.gross, ...columns.map((c) => c.bridge.grossRevenueVnd)])
+
+  if (data.orders.length > 0) {
+    // One row per order under the table, so that every line can be traced and added up again.
+    const lines = GROUPS.flatMap((g) => g.lines).filter((l) => lineShown(data, l))
+    rows.push([], [p.sheet.byOrder], [p.behind.columns.order, p.behind.columns.date, p.behind.columns.channel, p.sheet.sale, ...lines.map((l) => p.bridge.lines[l].label), p.bridge.gross, p.sheet.notes])
+    for (const o of data.orders) {
+      const labels = [...new Set(o.lines.flatMap((l) => l.labels))].map((l) => pick(t.orders.labels, l, t.orders.unknownLabel).label)
+      rows.push([
+        o.orderId,
+        formatDate(o.orderDate),
+        partyName(t, o.channel),
+        o.standing ? p.sheet.standing : p.sheet.notStanding,
+        ...lines.map((l) => o.lines.find((x) => x.line === l)?.amountVnd ?? 0),
+        o.grossRevenueVnd,
+        labels.join(', '),
+      ])
+    }
+  }
 
   const c = p.credits
   const bank = data.bankCredits
