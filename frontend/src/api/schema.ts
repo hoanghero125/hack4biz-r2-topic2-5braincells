@@ -1689,6 +1689,17 @@ export interface components {
          * @enum {string}
          */
         LegStatus: "OPEN" | "DONE" | "NOT_APPLICABLE";
+        /** LetterDetail */
+        LetterDetail: {
+            kind: components["schemas"]["LetterDetailKind"];
+            text: components["schemas"]["BilingualText"];
+        };
+        /**
+         * LetterDetailKind
+         * @description A row of a letter's reference block.
+         * @enum {string}
+         */
+        LetterDetailKind: "ORDER" | "CHANNEL_ORDER" | "WAYBILL" | "TRANSACTION" | "REFUND_TRANSACTION" | "PAYOUT" | "CALCULATION" | "AMOUNT" | "DUE_DATE" | "CONTRACT";
         /**
          * MeasureGroupBy
          * @enum {string}
@@ -2199,6 +2210,43 @@ export interface components {
             legs?: components["schemas"]["CaseLeg"][];
             /** Replies */
             replies?: components["schemas"]["PartnerReply"][];
+            /** @description Null when nothing leaves the company, and in a list of proposals. */
+            letter?: components["schemas"]["ProposalLetter"] | null;
+        };
+        /**
+         * ProposalLetter
+         * @description The letter of a proposal addressed outside the company. A person sends it; REVIA does not.
+         */
+        ProposalLetter: {
+            recipientKind: components["schemas"]["RecipientKind"];
+            /** @description The partner's name; a customer is only named as the customer of the order. */
+            recipientName: components["schemas"]["BilingualText"];
+            /**
+             * Sendername
+             * @description The merchant's trade name.
+             */
+            senderName: string;
+            /** @description LIVE when the body is the AI's text, which was used because its amounts are the proposal's; DETERMINISTIC when the rules wrote it. */
+            source: components["schemas"]["InvestigationSource"];
+            /** @description An AI text may hold `{{reference}}` markers, filled from `references`. Its closing sentence about waiting for approval is taken off once the proposal is approved. */
+            body: components["schemas"]["BilingualText"];
+            /** References */
+            references: components["schemas"]["InvestigationReference"][];
+            /**
+             * Details
+             * @description The reference block, written by the rules: identifiers, amount, dates.
+             */
+            details: components["schemas"]["LetterDetail"][];
+            /**
+             * Labels
+             * @description The labels the amount carries.
+             */
+            labels: components["schemas"]["LabelCode"][];
+            /**
+             * Auditcode
+             * @description `<position>:<hash>` of the approval that completed the proposal in the merchant's audit trail; null until it is approved, when the letter may be sent.
+             */
+            auditCode: string | null;
         };
         /** ProposalPage */
         ProposalPage: {

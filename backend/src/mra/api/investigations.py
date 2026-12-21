@@ -139,7 +139,7 @@ def _derivation(fact: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _references(view: InvestigationView) -> list[InvestigationReference]:
+def references_of(view: InvestigationView) -> list[InvestigationReference]:
     """The facts the texts cite, then the finding's figures as `finding.<name>`."""
     facts = view.investigation.facts or ()
     found = [
@@ -267,7 +267,7 @@ def investigation_of(
         model_served=stored.model_served,
         prompt_version=stored.prompt_version or _NO_PROMPT,
         usage=usage,
-        references=_references(view) if servable else [],
+        references=references_of(view) if servable else [],
         attempts=[_attempt(run, view.check.position) for run in live_runs],
         stand_in=None if _is_live(view) else _stand_in(live_runs),
         refund=_refund(view, cause),

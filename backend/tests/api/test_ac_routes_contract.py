@@ -129,6 +129,7 @@ NEW_ENUMS = {
     "CheckDisposition",
     "StandInReason",
     "RefundDeductedOn",
+    "LetterDetailKind",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -203,6 +204,7 @@ DEFAULTED_FIELDS = {
     "Investigation.attempts": "list[InvestigationAttempt]",
     "Investigation.standIn": "StandIn|null",
     "Investigation.refund": "CaseRefund|null",
+    "Proposal.letter": "ProposalLetter|null",
 }
 
 AVAILABILITY_PARTS = (

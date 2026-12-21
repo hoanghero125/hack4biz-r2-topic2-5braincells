@@ -8,6 +8,7 @@ from fastapi import APIRouter, Path, Query
 from mra.api import assembly
 from mra.api.deps import MerchantContext, MerchantDep, PageDep
 from mra.api.errors import error_responses, invalid_field, not_available, not_found
+from mra.api.letters import letter_of
 from mra.api.paging import paginate
 from mra.api.schemas import (
     ApprovalRequest,
@@ -76,12 +77,9 @@ def find_proposal(ctx: MerchantContext, proposal_id: str) -> Proposal:
         if found is None:
             raise not_found()
         return found
-    engine = ctx.engine
     checked_id(ctx, proposal_id)
     with ctx.store() as store:
-        stored = store.get_proposal(ctx.merchant_id, proposal_id)
-        (answer,) = assembly.proposals_of(store, ctx, engine.run, engine.run_id, [stored], PARAMS)
-    return answer
+        return _answer(ctx, store, store.get_proposal(ctx.merchant_id, proposal_id))
 
 
 @router.get(
@@ -193,10 +191,11 @@ def export_proposal(ctx: MerchantDep, proposal_id: ProposalIdPath) -> ExportPack
 
 
 def _answer(ctx: MerchantContext, store: WorkflowStore, stored: StoredProposal) -> Proposal:
+    """One proposal as the contract's, with its letter; a list leaves the letters out."""
     engine = ctx.engine
     assert engine is not None
     (answer,) = assembly.proposals_of(store, ctx, engine.run, engine.run_id, [stored], PARAMS)
-    return answer
+    return answer.model_copy(update={"letter": letter_of(store, engine, stored)})
 
 
 def _step(

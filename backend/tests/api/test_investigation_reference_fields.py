@@ -5,7 +5,7 @@ loaded record) and `subjectIds` (the loaded records a derived fact was worked ou
 from types import SimpleNamespace
 from typing import Any, cast
 
-from mra.api.investigations import _references
+from mra.api.investigations import references_of as references_in
 from mra.workflow import InvestigationView
 
 ORDER = "ORD-TEST-1"
@@ -31,7 +31,7 @@ def references_of(*facts: dict[str, object]) -> dict[str, Any]:
         investigation=SimpleNamespace(facts=facts),
         finding_facts={"exposure_vnd": 7},
     )
-    found = _references(cast(InvestigationView, view))
+    found = references_in(cast(InvestigationView, view))
     return {each.reference: each for each in found}
 
 

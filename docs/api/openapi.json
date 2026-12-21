@@ -6175,6 +6175,39 @@
         ],
         "title": "LegStatus"
       },
+      "LetterDetail": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LetterDetailKind"
+          },
+          "text": {
+            "$ref": "#/components/schemas/BilingualText"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "LetterDetail"
+      },
+      "LetterDetailKind": {
+        "type": "string",
+        "enum": [
+          "ORDER",
+          "CHANNEL_ORDER",
+          "WAYBILL",
+          "TRANSACTION",
+          "REFUND_TRANSACTION",
+          "PAYOUT",
+          "CALCULATION",
+          "AMOUNT",
+          "DUE_DATE",
+          "CONTRACT"
+        ],
+        "title": "LetterDetailKind",
+        "description": "A row of a letter's reference block."
+      },
       "MeasureGroupBy": {
         "type": "string",
         "enum": [
@@ -7809,6 +7842,17 @@
             },
             "type": "array",
             "title": "Replies"
+          },
+          "letter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalLetter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when nothing leaves the company, and in a list of proposals."
           }
         },
         "type": "object",
@@ -7834,6 +7878,79 @@
           "createdAt"
         ],
         "title": "Proposal"
+      },
+      "ProposalLetter": {
+        "properties": {
+          "recipientKind": {
+            "$ref": "#/components/schemas/RecipientKind"
+          },
+          "recipientName": {
+            "$ref": "#/components/schemas/BilingualText",
+            "description": "The partner's name; a customer is only named as the customer of the order."
+          },
+          "senderName": {
+            "type": "string",
+            "title": "Sendername",
+            "description": "The merchant's trade name."
+          },
+          "source": {
+            "$ref": "#/components/schemas/InvestigationSource",
+            "description": "LIVE when the body is the AI's text, which was used because its amounts are the proposal's; DETERMINISTIC when the rules wrote it."
+          },
+          "body": {
+            "$ref": "#/components/schemas/BilingualText",
+            "description": "An AI text may hold `{{reference}}` markers, filled from `references`. Its closing sentence about waiting for approval is taken off once the proposal is approved."
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationReference"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/LetterDetail"
+            },
+            "type": "array",
+            "title": "Details",
+            "description": "The reference block, written by the rules: identifiers, amount, dates."
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels",
+            "description": "The labels the amount carries."
+          },
+          "auditCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditcode",
+            "description": "`<position>:<hash>` of the approval that completed the proposal in the merchant's audit trail; null until it is approved, when the letter may be sent."
+          }
+        },
+        "type": "object",
+        "required": [
+          "recipientKind",
+          "recipientName",
+          "senderName",
+          "source",
+          "body",
+          "references",
+          "details",
+          "labels",
+          "auditCode"
+        ],
+        "title": "ProposalLetter",
+        "description": "The letter of a proposal addressed outside the company. A person sends it; REVIA does not."
       },
       "ProposalPage": {
         "properties": {

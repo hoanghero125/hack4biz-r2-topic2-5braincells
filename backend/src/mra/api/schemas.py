@@ -1069,6 +1069,53 @@ class PartnerReply(ApiModel):
     recorded_at: AwareDatetime
 
 
+class LetterDetailKind(StrEnum):
+    """A row of a letter's reference block."""
+
+    ORDER = "ORDER"
+    CHANNEL_ORDER = "CHANNEL_ORDER"
+    WAYBILL = "WAYBILL"
+    TRANSACTION = "TRANSACTION"
+    REFUND_TRANSACTION = "REFUND_TRANSACTION"
+    PAYOUT = "PAYOUT"
+    CALCULATION = "CALCULATION"
+    AMOUNT = "AMOUNT"
+    DUE_DATE = "DUE_DATE"
+    CONTRACT = "CONTRACT"
+
+
+class LetterDetail(ApiModel):
+    kind: LetterDetailKind
+    text: BilingualText
+
+
+class ProposalLetter(ApiModel):
+    """The letter of a proposal addressed outside the company. A person sends it; REVIA does not."""
+
+    recipient_kind: RecipientKind
+    recipient_name: BilingualText = Field(
+        description="The partner's name; a customer is only named as the customer of the order."
+    )
+    sender_name: str = Field(description="The merchant's trade name.")
+    source: InvestigationSource = Field(
+        description="LIVE when the body is the AI's text, which was used because its amounts are "
+        "the proposal's; DETERMINISTIC when the rules wrote it."
+    )
+    body: BilingualText = Field(
+        description="An AI text may hold `{{reference}}` markers, filled from `references`. Its "
+        "closing sentence about waiting for approval is taken off once the proposal is approved."
+    )
+    references: list[InvestigationReference]
+    details: list[LetterDetail] = Field(
+        description="The reference block, written by the rules: identifiers, amount, dates."
+    )
+    labels: list[LabelCode] = Field(description="The labels the amount carries.")
+    audit_code: str | None = Field(
+        description="`<position>:<hash>` of the approval that completed the proposal in the "
+        "merchant's audit trail; null until it is approved, when the letter may be sent."
+    )
+
+
 class Proposal(ApiModel):
     proposal_id: str
     state: ProposalState
@@ -1110,6 +1157,10 @@ class Proposal(ApiModel):
         default_factory=list, description="The four legs of a reversal; empty for any other case."
     )
     replies: list[PartnerReply] = Field(default_factory=list)
+    letter: ProposalLetter | None = Field(
+        default=None,
+        description="Null when nothing leaves the company, and in a list of proposals.",
+    )
 
 
 def _with_text(value: str | None, what: str) -> str | None:
