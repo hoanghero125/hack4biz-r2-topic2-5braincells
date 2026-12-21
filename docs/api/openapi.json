@@ -2086,6 +2086,426 @@
         }
       }
     },
+    "/api/merchants/{merchantId}/unmatched-credits": {
+      "get": {
+        "tags": [
+          "credits"
+        ],
+        "summary": "List Unmatched Credits",
+        "description": "The merchant's customer credits that no order is tied to, with the orders that may be the\nsale behind each, best first. Reads change nothing.",
+        "operationId": "list_unmatched_credits_api_merchants__merchantId__unmatched_credits_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bookingDate",
+                "amountVnd"
+              ],
+              "type": "string",
+              "default": "bookingDate",
+              "title": "Sortby"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CreditStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Pagesize"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "ASC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnmatchedCreditPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/unmatched-credits/{statementLineId}/decision": {
+      "post": {
+        "tags": [
+          "credits"
+        ],
+        "summary": "Decide Credit",
+        "description": "Confirm an order for the credit, reject a suggested order, or say none fits. The order must\nbe one the credit's list qualifies; the decision is one audit event with the actor and time.",
+        "operationId": "decide_credit_api_merchants__merchantId__unmatched_credits__statementLineId__decision_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "statementLineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Statementlineid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnmatchedCredit"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "credits"
+        ],
+        "summary": "Undo Credit Decision",
+        "description": "Take back the latest decision of the credit that still stands; the undo is an audit event\nof its own and the earlier event stays in the trail.",
+        "operationId": "undo_credit_decision_api_merchants__merchantId__unmatched_credits__statementLineId__decision_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "statementLineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Statementlineid"
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnmatchedCredit"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/merchants/{merchantId}/books-without-credit": {
+      "get": {
+        "tags": [
+          "credits"
+        ],
+        "summary": "List Books Without Credit",
+        "description": "Orders whose books record a bank receipt while no bank credit supports it, by order id.",
+        "operationId": "list_books_without_credit_api_merchants__merchantId__books_without_credit_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchantid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookedWithoutCreditList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reference/root-causes": {
       "get": {
         "tags": [
@@ -2514,6 +2934,8 @@
           "CONSENT_GRANTED",
           "CONSENT_WITHDRAWN",
           "RECOMMENDATION_GENERATED",
+          "CREDIT_MATCH_RECORDED",
+          "CREDIT_MATCH_UNDONE",
           "ACCESS_DENIED"
         ],
         "title": "AuditEventType"
@@ -2687,6 +3109,66 @@
           "SHARED_REFERENCE"
         ],
         "title": "BlankReason"
+      },
+      "BookedWithoutCredit": {
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "bookedVnd": {
+            "type": "integer",
+            "title": "Bookedvnd",
+            "description": "Debits to the bank deposit account for this order."
+          },
+          "lastPostedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastpostedon"
+          },
+          "rootCause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rootcause",
+            "description": "The order's primary cause in the run, when the rules found one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderId",
+          "channel",
+          "bookedVnd",
+          "lastPostedOn",
+          "rootCause"
+        ],
+        "title": "BookedWithoutCredit",
+        "description": "An order whose bank receipt the books record while no bank credit supports it: no payout of\nthe order reached the bank and no customer credit is tied to it. Only a bank credit proves money\narrived, so this is a warning to look at the order, not a finding of its own."
+      },
+      "BookedWithoutCreditList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BookedWithoutCredit"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BookedWithoutCreditList"
       },
       "BridgeAmount": {
         "properties": {
@@ -3065,6 +3547,65 @@
         ],
         "title": "CoveredType"
       },
+      "CreditDecisionKind": {
+        "type": "string",
+        "enum": [
+          "CONFIRM",
+          "REJECT",
+          "NONE_FITS"
+        ],
+        "title": "CreditDecisionKind"
+      },
+      "CreditDecisionRecord": {
+        "properties": {
+          "decidedById": {
+            "type": "string",
+            "title": "Decidedbyid"
+          },
+          "decidedByName": {
+            "type": "string",
+            "title": "Decidedbyname"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decidedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decidedById",
+          "decidedByName",
+          "decidedAt"
+        ],
+        "title": "CreditDecisionRecord",
+        "description": "The latest decision of a credit that still stands."
+      },
+      "CreditDecisionRequest": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/CreditDecisionKind"
+          },
+          "orderId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "CreditDecisionRequest"
+      },
       "CreditReconcilingAmount": {
         "properties": {
           "line": {
@@ -3094,6 +3635,63 @@
           "NOT_RECONCILED_BY_LINE"
         ],
         "title": "CreditReconcilingLine"
+      },
+      "CreditStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "CONFIRMED",
+          "NO_MATCH"
+        ],
+        "title": "CreditStatus",
+        "description": "OPEN: no decision closes the credit. CONFIRMED: a person named the order. NO_MATCH: a person\nfound that no suggested order fits."
+      },
+      "CreditSuggestion": {
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "orderTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ordertime"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "dueVnd": {
+            "type": "integer",
+            "title": "Duevnd",
+            "description": "What the order still owes."
+          },
+          "amountDifferenceVnd": {
+            "type": "integer",
+            "title": "Amountdifferencevnd",
+            "description": "The credit less what the order owes."
+          },
+          "daysBeforeCredit": {
+            "type": "integer",
+            "title": "Daysbeforecredit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderId",
+          "rank",
+          "orderTime",
+          "channel",
+          "dueVnd",
+          "amountDifferenceVnd",
+          "daysBeforeCredit"
+        ],
+        "title": "CreditSuggestion",
+        "description": "An order that may be the sale behind a credit, ranked by structured fields only: the amount,\nthe days between the order and the credit, the payment method and whether it is already paid."
       },
       "CreditSummary": {
         "properties": {
@@ -3885,6 +4483,8 @@
           "BUYER_ACCEPTANCE",
           "OWNER_TOPUPS",
           "OTHER_UNEXPLAINED_CREDITS",
+          "UNTIED_CREDITS",
+          "UNTIED_CREDITS_AMOUNT",
           "TOP_CHOICE_COST",
           "VPBANK_RATE",
           "VPBANK_PER_TRANSACTION_FEE",
@@ -4081,6 +4681,19 @@
         ],
         "title": "FindingState",
         "description": "WATCHING: inside its window. AWAITING_DETERMINATION: a person must answer first."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
       },
       "HolderKind": {
         "type": "string",
@@ -5160,6 +5773,47 @@
         ],
         "title": "NotRankedReason"
       },
+      "OrderCreditMatch": {
+        "properties": {
+          "statementLineId": {
+            "type": "string",
+            "title": "Statementlineid"
+          },
+          "bookingDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Bookingdate"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          },
+          "decidedById": {
+            "type": "string",
+            "title": "Decidedbyid"
+          },
+          "decidedByName": {
+            "type": "string",
+            "title": "Decidedbyname"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decidedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "statementLineId",
+          "bookingDate",
+          "amountVnd",
+          "decidedById",
+          "decidedByName",
+          "decidedAt"
+        ],
+        "title": "OrderCreditMatch",
+        "description": "The credit a person confirmed as the payment of this order, and who confirmed it."
+      },
       "OrderDetail": {
         "properties": {
           "orderId": {
@@ -5442,6 +6096,27 @@
                 "type": "null"
               }
             ]
+          },
+          "bookedWithoutCredit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookedWithoutCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "creditMatch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderCreditMatch"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it."
           }
         },
         "type": "object",
@@ -6769,7 +7444,8 @@
           "INVESTIGATION",
           "PROPOSAL",
           "CONSENT",
-          "RECOMMENDATION"
+          "RECOMMENDATION",
+          "BANK_LINE"
         ],
         "title": "SubjectType"
       },
@@ -6830,6 +7506,138 @@
         "title": "UncoveredFinding",
         "description": "A finding on the order that the order's action does not cover."
       },
+      "UnmatchedCredit": {
+        "properties": {
+          "statementLineId": {
+            "type": "string",
+            "title": "Statementlineid"
+          },
+          "bookingDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Bookingdate"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CreditStatus"
+          },
+          "confirmedOrderId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedorderid"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/CreditSuggestion"
+            },
+            "type": "array",
+            "title": "Suggestions",
+            "description": "The best candidates not rejected and not confirmed for another credit."
+          },
+          "candidateCount": {
+            "type": "integer",
+            "title": "Candidatecount",
+            "description": "Every order that qualifies, before the list is cut."
+          },
+          "rejectedOrderIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rejectedorderids"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditDecisionRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "statementLineId",
+          "bookingDate",
+          "amountVnd",
+          "status",
+          "confirmedOrderId",
+          "suggestions",
+          "candidateCount",
+          "rejectedOrderIds",
+          "decision"
+        ],
+        "title": "UnmatchedCredit"
+      },
+      "UnmatchedCreditPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedCredit"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/UnmatchedCreditSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "pagination",
+          "summary"
+        ],
+        "title": "UnmatchedCreditPage"
+      },
+      "UnmatchedCreditSummary": {
+        "properties": {
+          "openCount": {
+            "type": "integer",
+            "title": "Opencount"
+          },
+          "openAmountVnd": {
+            "type": "integer",
+            "title": "Openamountvnd"
+          },
+          "confirmedCount": {
+            "type": "integer",
+            "title": "Confirmedcount"
+          },
+          "noMatchCount": {
+            "type": "integer",
+            "title": "Nomatchcount"
+          },
+          "bookedWithoutCreditCount": {
+            "type": "integer",
+            "title": "Bookedwithoutcreditcount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "openCount",
+          "openAmountVnd",
+          "confirmedCount",
+          "noMatchCount",
+          "bookedWithoutCreditCount"
+        ],
+        "title": "UnmatchedCreditSummary",
+        "description": "Counts over every untied credit of the merchant, whatever the filter."
+      },
       "UserRole": {
         "type": "string",
         "enum": [
@@ -6858,6 +7666,46 @@
         ],
         "title": "ValidationDetail",
         "description": "One entry of `details` for a VALIDATION_ERROR; the submitted value is not echoed."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       },
       "ValidationErrorBody": {
         "properties": {

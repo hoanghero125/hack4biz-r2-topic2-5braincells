@@ -1071,6 +1071,11 @@ function answerFor(world: World, session: { user: World['users'][number] | null 
   if (parts.length === 4 && parts[3] === 'overview') return json(world.overview[merchantId] ?? makeOverview(merchantId))
   if (parts.length === 4 && parts[3] === 'findings') return findingsAnswer(world, merchantId, url.searchParams)
   if (parts.length === 4 && parts[3] === 'proposals') return proposalsAnswer(world, merchantId, url.searchParams, me)
+  // No credit is tied to no order in this world: the side bar reads the count and finds none.
+  if (parts.length === 4 && parts[3] === 'unmatched-credits') {
+    const none = { openCount: 0, openAmountVnd: 0, confirmedCount: 0, noMatchCount: 0, bookedWithoutCreditCount: 0 }
+    return json({ data: [], pagination: { page: 1, pageSize: 1, totalItems: 0, totalPages: 0 }, summary: none })
+  }
   if (parts.length === 4 && parts[3] === 'measures') return measuresAnswer(world, merchantId, url.searchParams)
   if (parts.length === 5 && parts[3] === 'receivables' && parts[4] === 'holders') {
     const orders = (world.orders[merchantId] ?? []) as unknown as OrderSummary[]

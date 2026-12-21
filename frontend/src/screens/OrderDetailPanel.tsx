@@ -10,6 +10,7 @@ import { formatDate, formatDateTime, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { Bar } from '../components/Skeleton'
+import { StatementCheck, hasStatementCheck } from './credits/StatementCheck'
 import { causeLabel } from './shared/causeLabel'
 import { Loading } from './shared/states'
 import { StatusBadge } from './orderParts'
@@ -169,6 +170,12 @@ export function OrderDetailPanel({
           </Field>
         </dl>
       </Block>
+
+      {hasStatementCheck(o) && (
+        <Block title={t.credits.order.title}>
+          <StatementCheck creditMatch={o.creditMatch} bookedWithoutCredit={o.bookedWithoutCredit} />
+        </Block>
+      )}
 
       <Block title={d.feeBreakdown}>
         {o.labels.length > 0 && <div className="mb-1 flex flex-wrap gap-1">{labelBadges}</div>}

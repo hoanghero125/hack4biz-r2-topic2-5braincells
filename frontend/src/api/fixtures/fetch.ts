@@ -1,4 +1,5 @@
 import { fixtureBankSummary, fixtureConsents, fixtureRecommendation } from './channelsData'
+import { createCreditsFixture } from './creditsData'
 import { fixtureAuditEvents, fixtureCaseOrder, fixtureInvestigation, fixtureProposal } from './caseData'
 import { fixtureMerchants, fixtureMeta, fixtureOrderDetails, fixtureRootCauses, fixtureUsers, toSummary } from './data'
 import { holdersOf } from './holdersData'
@@ -42,6 +43,7 @@ function compare(a: unknown, b: unknown): number {
 /** A `fetch` that answers the API's routes from the sample data, with an in-memory session. */
 export function createFixtureFetch(): typeof fetch {
   let signedIn: DemoUser | null = null
+  const credits = createCreditsFixture()
 
   const handle = async (request: Request): Promise<Response> => {
     const url = new URL(request.url, 'http://fixtures.local')
@@ -74,6 +76,32 @@ export function createFixtureFetch(): typeof fetch {
         signedIn = user
         return json(user)
       }
+    }
+
+    const creditRoute = /^\/api\/merchants\/([^/]+)\/unmatched-credits\/([^/]+)\/decision$/.exec(path)
+    if (creditRoute && (method === 'POST' || method === 'DELETE')) {
+      if (!signedIn) return fail(401, 'NOT_SIGNED_IN', 'Not signed in')
+      const [, merchant, line] = creditRoute.map((part) => (part === undefined ? '' : decodeURIComponent(part))) as [string, string, string]
+      if (signedIn.merchantId !== merchant) return fail(403, 'FORBIDDEN_MERCHANT', 'This merchant is not open to you')
+      if (signedIn.role === 'BANK_STAFF') return fail(403, 'ROLE_NOT_ALLOWED', 'This role may not decide')
+      if (method === 'DELETE') {
+        const undone = credits.undo(merchant, line)
+        if (undone === 'not-found') return fail(404, 'NOT_FOUND', 'No such credit')
+        return undone === 'conflict' ? fail(409, 'INVALID_STATE', 'No decision to undo') : json(undone)
+      }
+      let body: { decision?: unknown; orderId?: unknown } = {}
+      try {
+        body = (await request.json()) as typeof body
+      } catch {
+        body = {}
+      }
+      const kind = body.decision
+      if (kind !== 'CONFIRM' && kind !== 'REJECT' && kind !== 'NONE_FITS') return fail(422, 'VALIDATION_ERROR', 'decision is required', { field: 'decision' })
+      const decided = credits.decide(merchant, line, kind, typeof body.orderId === 'string' ? body.orderId : null, signedIn)
+      if (decided === 'not-found') return fail(404, 'NOT_FOUND', 'No such credit')
+      if (decided === 'conflict') return fail(409, 'INVALID_STATE', 'The credit is already decided')
+      if (decided === 'invalid') return fail(422, 'VALIDATION_ERROR', 'The order is not a candidate', { field: 'orderId' })
+      return json(decided, 201)
     }
 
     // The sample data keeps no decision, so a decision on a proposal or a finding is answered as not yet available.
@@ -160,6 +188,20 @@ export function createFixtureFetch(): typeof fetch {
       })
     }
 
+    if (parts.length === 4 && parts[3] === 'unmatched-credits') {
+      const q = url.searchParams
+      const page = positiveInt(q.get('page'), 1)
+      const pageSize = positiveInt(q.get('pageSize'), 25)
+      if (page === null) return fail(422, 'VALIDATION_ERROR', 'page must be 1 or more', { field: 'page' })
+      if (pageSize === null || pageSize > 100) return fail(422, 'VALIDATION_ERROR', 'pageSize must be from 1 to 100', { field: 'pageSize' })
+      const { data, summary, all } = credits.list(merchantId, q)
+      return json({
+        data: data.slice((page - 1) * pageSize, page * pageSize),
+        pagination: { page, pageSize, totalItems: all, totalPages: Math.ceil(all / pageSize) },
+        summary,
+      })
+    }
+    if (parts.length === 4 && parts[3] === 'books-without-credit') return json({ data: credits.booked(merchantId) })
     if (parts.length === 5 && parts[3] === 'receivables' && parts[4] === 'holders') {
       return json(holdersOf(merchantId, fixtureMeta.cutoffDate, orders.map(toSummary), fixtureFindings(merchantId), holderKindOf))
     }
@@ -209,7 +251,9 @@ export function createFixtureFetch(): typeof fetch {
 
     if (parts.length === 5 && parts[3] === 'orders') {
       const order = orders.find((o) => o.orderId === parts[4])
-      return order ? json(fixtureCaseOrder(merchantId, order)) : fail(404, 'NOT_FOUND', 'No such order')
+      if (!order) return fail(404, 'NOT_FOUND', 'No such order')
+      const warning = credits.booked(merchantId).find((b) => b.orderId === order.orderId) ?? null
+      return json({ ...fixtureCaseOrder(merchantId, order), bookedWithoutCredit: warning, creditMatch: credits.matchOfOrder(merchantId, order.orderId) })
     }
 
     if (parts.length === 5 && parts[3] === 'investigations') {

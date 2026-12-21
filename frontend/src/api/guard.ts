@@ -47,6 +47,10 @@ export function guardSession(client: ApiClient, onLost: () => void, onWrite: () 
     getConsents: guarded(client.getConsents),
     postConsent: written(client.postConsent),
     getBankSummary: guarded(client.getBankSummary),
+    getUnmatchedCredits: guarded(client.getUnmatchedCredits),
+    postCreditDecision: written(client.postCreditDecision),
+    deleteCreditDecision: written(client.deleteCreditDecision),
+    getBooksWithoutCredit: guarded(client.getBooksWithoutCredit),
     getRootCauses: guarded(client.getRootCauses),
   }
 }

@@ -13,6 +13,12 @@ from typing import Self
 
 from mra.workflow.audit import Row, check_chain, query_rows
 from mra.workflow.audit import event_of_row as _event
+from mra.workflow.credit_match import (
+    CreditMatchDecision,
+    CreditMatchState,
+    standing_decisions,
+    states_of,
+)
 from mra.workflow.db import (
     MAX_JSON_DEPTH,
     MAX_JSON_INT,
@@ -1705,6 +1711,111 @@ class WorkflowStore:
             return self._insert_event(
                 now, merchant_id, actor, event_type, subject_type, subject_id, payload
             )
+
+    # --- decisions on a customer credit tied to no order (F06) -----------------------------
+
+    def record_credit_match(
+        self,
+        merchant_id: str,
+        statement_line_id: str,
+        decision: CreditMatchDecision,
+        order_id: str | None,
+        amount_vnd: int,
+        actor: Actor,
+    ) -> AuditEvent:
+        """Record that a person confirmed an order for a credit, rejected a suggested order, or
+        found that no order fits. One audit event; the credit's state is read back from the trail.
+        The caller has checked that the line and the order belong to the merchant."""
+        _merchant(merchant_id)
+        check_id("statement_line_id", statement_line_id)
+        decision = as_enum(CreditMatchDecision, decision, "decision")
+        if decision is CreditMatchDecision.NONE_FITS:
+            if order_id is not None:
+                raise InvalidInput("no order is named when none fits")
+        else:
+            check_id("order_id", order_id)
+        if not _is_money(amount_vnd):
+            raise InvalidInput("amount_vnd must be a whole number of VND, not negative")
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "RECORD_CREDIT_MATCH",
+                SubjectType.BANK_LINE,
+                statement_line_id,
+            )
+            standing = standing_decisions(self._credit_match_events(merchant_id))
+            stack = standing.get(statement_line_id, [])
+            if any(s.decision is not CreditMatchDecision.REJECT for s in stack):
+                raise InvalidState("the credit already has a decision; undo it first")
+            if decision is CreditMatchDecision.REJECT and any(
+                s.order_id == order_id for s in stack
+            ):
+                raise InvalidState("this order is already rejected for the credit")
+            if decision is CreditMatchDecision.CONFIRM and any(
+                s.decision is CreditMatchDecision.CONFIRM and s.order_id == order_id
+                for other in standing.values()
+                for s in other
+            ):
+                raise InvalidState("this order is already confirmed for a credit")
+            return self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.CREDIT_MATCH_RECORDED,
+                SubjectType.BANK_LINE,
+                statement_line_id,
+                {"decision": decision.value, "orderId": order_id, "amountVnd": amount_vnd},
+            )
+
+    def undo_credit_match(
+        self, merchant_id: str, statement_line_id: str, actor: Actor
+    ) -> AuditEvent:
+        """Take back the latest decision of a credit that still stands: one audit event."""
+        _merchant(merchant_id)
+        check_id("statement_line_id", statement_line_id)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "UNDO_CREDIT_MATCH",
+                SubjectType.BANK_LINE,
+                statement_line_id,
+            )
+            stack = standing_decisions(self._credit_match_events(merchant_id)).get(
+                statement_line_id, []
+            )
+            if not stack:
+                raise InvalidState("the credit has no decision to undo")
+            latest = stack[-1]
+            return self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.CREDIT_MATCH_UNDONE,
+                SubjectType.BANK_LINE,
+                statement_line_id,
+                {"decision": latest.decision.value, "orderId": latest.order_id},
+            )
+
+    def _credit_match_events(self, merchant_id: str) -> tuple[AuditEvent, ...]:
+        return tuple(
+            e
+            for e in self.audit_events(merchant_id, SubjectType.BANK_LINE)
+            if e.event_type
+            in (AuditEventType.CREDIT_MATCH_RECORDED, AuditEventType.CREDIT_MATCH_UNDONE)
+        )
+
+    def credit_match_states(self, merchant_id: str) -> dict[str, CreditMatchState]:
+        """The standing decision state of every bank line of the merchant that has one."""
+        _merchant(merchant_id)
+        return states_of(self._credit_match_events(merchant_id))
 
     def audit_events(
         self,

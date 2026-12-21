@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from mra.api import assembly
 from mra.api.recommendation_assembly import recommendation_of
 from mra.api.schemas import (
+    BookedWithoutCredit,
     BusinessType,
     DemoUser,
     FeeBreakdown,
@@ -16,10 +17,16 @@ from mra.api.schemas import (
     UserRole,
 )
 from mra.core.calendar import local_time
+from mra.core.credit_suggest import (
+    CreditSuggestions,
+    books_paid_without_credit,
+    suggest_orders_for_credits,
+)
 from mra.core.forecast import Forecast
 from mra.core.loader import Dataset
+from mra.core.match import MatchSet, match_scope
 from mra.core.measures import MerchantMeasures, merchant_measures
-from mra.core.params import DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS
+from mra.core.params import DEFAULT_CREDIT_PARAMS, DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS
 from mra.core.period_revenue import PeriodRevenue, period_revenue
 from mra.core.pipeline import MerchantRun, run_merchant
 from mra.core.queue import PolicyDecision, QueueEntry, queue_entries
@@ -55,6 +62,8 @@ class EngineMerchant:
     measures: MerchantMeasures
     recommendation: Recommendation
     period: PeriodRevenue
+    credits: tuple[CreditSuggestions, ...] = ()
+    """The customer credits tied to no order, each with every order that qualifies for it."""
 
 
 def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
@@ -65,13 +74,15 @@ def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
     measures = merchant_measures(scope, run, DEFAULT_PARAMS)
     reference = packaged_reference()
     sheet = fact_sheet(scope, run, measures, DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS)
+    links = match_scope(scope)
     return EngineMerchant(
         scope=scope,
         run=run,
         run_id=run_id,
         decisions=decisions,
         entries=queue_entries(run, decisions, DEFAULT_PARAMS),
-        view=build_view(scope, run),
+        view=build_view(scope, run, _booked_without_credit(scope, run, links)),
+        credits=suggest_orders_for_credits(scope, links, run.bank_lines, DEFAULT_CREDIT_PARAMS),
         measures=measures,
         recommendation=recommendation_of(
             recommend(
@@ -82,6 +93,22 @@ def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
         ),
         period=period_revenue(scope, run, DEFAULT_PARAMS),
     )
+
+
+def _booked_without_credit(
+    scope: MerchantScope, run: MerchantRun, links: MatchSet
+) -> dict[str, BookedWithoutCredit]:
+    """Orders whose books record a bank receipt that no bank credit supports, by order id."""
+    return {
+        found.order_id: BookedWithoutCredit(
+            order_id=found.order_id,
+            channel=scope.orders[found.order_id].channel_code,
+            booked_vnd=found.booked_vnd,
+            last_posted_on=found.last_posted_on,
+            root_cause=run.assessments[found.order_id].primary,
+        )
+        for found in books_paid_without_credit(scope, links, run.bank_lines, DEFAULT_CREDIT_PARAMS)
+    }
 
 
 ROLE_LABELS: Mapping[UserRole, str] = {
@@ -150,6 +177,7 @@ def _detail(
     forecast: Forecast,
     assessment: OrderAssessment,
     providers: Mapping[str, str],
+    warning: BookedWithoutCredit | None = None,
 ) -> OrderDetail:
     """An order as the forecast and the assessment give it, before anything stored is read."""
     order = scope.orders[forecast.order_id]
@@ -189,16 +217,27 @@ def _detail(
         related_order_ids=assembly.related_orders(assessment),
         latest_investigation=None,
         proposal=None,
+        booked_without_credit=warning,
         **assembly.assessment_summary(assessment),
     )
 
 
-def build_view(scope: MerchantScope, run: MerchantRun) -> EngineView:
-    """Every order of the scope: the forecast the run used and the run's assessment."""
+def build_view(
+    scope: MerchantScope,
+    run: MerchantRun,
+    warnings: Mapping[str, BookedWithoutCredit] | None = None,
+) -> EngineView:
+    """Every order of the scope: the forecast the run used and the run's assessment, and the
+    books-paid-without-credit warning of the orders that carry one."""
+    warnings = warnings or {}
     providers: dict[str, str] = {p.payment_id: p.provider_code for p in scope.payments}
     details: dict[str, OrderDetail] = {
         order_id: _detail(
-            scope, run.evidence[order_id].forecast, run.assessments[order_id], providers
+            scope,
+            run.evidence[order_id].forecast,
+            run.assessments[order_id],
+            providers,
+            warnings.get(order_id),
         )
         for order_id in scope.orders
     }

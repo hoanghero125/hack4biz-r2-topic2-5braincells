@@ -4114,3 +4114,4 @@ Money is whole VND. A rate is written `numerator/denominator = percent`, the per
 | ALL | rule | KEEP_SOUND | KEEP | KEEP_SOUND | 21 | 0 | 0 | 0 | 0 |
 | ALL | rule | KEEP_NO_SUPPORTED_ALTERNATIVE | KEEP | KEEP_NO_SUPPORTED_ALTERNATIVE | 45 | 0 | 0 | 0 | 0 |
 | ALL | rule | ADD_SEPARATE_BUSINESS_ACCOUNT | ADD | ADD_SEPARATE_BUSINESS_ACCOUNT | 0 | 0 | 4 | 0 | 0 |
+| ALL | rule | ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS | ADD | ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS | 0 | 0 | 0 | 0 | 0 |

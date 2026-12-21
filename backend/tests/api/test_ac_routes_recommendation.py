@@ -319,9 +319,18 @@ def test_ac28_meta_says_the_recommendation_is_real_in_engine_mode_and_sample_in_
 def test_ac29_the_rules_route_serves_the_rule_rows_then_the_recommendation_rows(
     mini_app_shared: FastAPI, sample_app: FastAPI
 ) -> None:
-    from mra.core.params import DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS, parameter_rows
+    from mra.core.params import (
+        DEFAULT_CREDIT_PARAMS,
+        DEFAULT_PARAMS,
+        DEFAULT_RECOMMEND_PARAMS,
+        parameter_rows,
+    )
 
-    rows = parameter_rows(DEFAULT_PARAMS) + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+    rows = (
+        parameter_rows(DEFAULT_PARAMS)
+        + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+        + parameter_rows(DEFAULT_CREDIT_PARAMS)
+    )
     for client in (
         client_of(mini_app_shared, "MERCHANT_OWNER", MINI_A),
         signed_in(sample_app, sd.USER_COMPANY_OWNER),
@@ -484,8 +493,8 @@ def test_ac31_the_operations_are_as_before_and_the_get_documents_no_501() -> Non
     path = document["paths"]["/api/merchants/{merchantId}/recommendation"]["get"]
     assert "501" not in path["responses"]  # it answers the engine's result or the sample's
     assert "200" in path["responses"]
-    # 25 before the period revenue read and the receivables by holder
-    assert sum(len(ops) for ops in document["paths"].values()) == 27
+    # 27 with the period revenue and the receivables by holder, plus the four of F06
+    assert sum(len(ops) for ops in document["paths"].values()) == 31
 
 
 # --- AC-151: the GET answers 200 in both modes and documents no 501 -------------------------------

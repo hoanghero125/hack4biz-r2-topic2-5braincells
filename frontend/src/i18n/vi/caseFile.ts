@@ -446,6 +446,8 @@ export const caseFile = {
       CONSENT_WITHDRAWN: 'Rút lại đồng ý',
       RECOMMENDATION_GENERATED: 'Tạo khuyến nghị',
       ACCESS_DENIED: 'Truy cập bị từ chối',
+      CREDIT_MATCH_RECORDED: 'Ghi nhận đối chiếu khoản ghi có với đơn',
+      CREDIT_MATCH_UNDONE: 'Hoàn tác đối chiếu khoản ghi có',
     } satisfies Record<AuditEventType, string>,
   },
 }

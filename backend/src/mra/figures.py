@@ -30,6 +30,7 @@ from mra.core.measures import (
     sum_credits,
 )
 from mra.core.params import (
+    DEFAULT_CREDIT_PARAMS,
     DEFAULT_RECOMMEND_PARAMS,
     RuleParams,
     parameter_rows,
@@ -82,6 +83,7 @@ def dataset_measures(dataset: Dataset, p: RuleParams) -> DatasetMeasures:
             reference,
             p,
             DEFAULT_RECOMMEND_PARAMS,
+            DEFAULT_CREDIT_PARAMS,
         )
         for m in merchants
     )
@@ -507,6 +509,7 @@ def rules_markdown(p: RuleParams) -> str:
                 for key, value, kind, source in (
                     *parameter_rows(p),
                     *parameter_rows(DEFAULT_RECOMMEND_PARAMS),
+                    *parameter_rows(DEFAULT_CREDIT_PARAMS),
                 )
             ),
         ),

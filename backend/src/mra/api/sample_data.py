@@ -22,6 +22,7 @@ from mra.api.schemas import (
     AuditEventType,
     BankCreditBridge,
     BilingualText,
+    BookedWithoutCredit,
     BridgeAmount,
     BusinessType,
     ChannelVerdict,
@@ -32,6 +33,8 @@ from mra.api.schemas import (
     ConsentStatus,
     CreditReconcilingAmount,
     CreditReconcilingLine,
+    CreditStatus,
+    CreditSuggestion,
     CreditSummary,
     DeductionBreakdown,
     DemoUser,
@@ -86,6 +89,7 @@ from mra.api.schemas import (
     SubjectType,
     TieStrength,
     TokenUsage,
+    UnmatchedCredit,
     UserRole,
     Verdict,
     VpbankBlock,
@@ -168,6 +172,8 @@ class SampleMerchant:
     measures: tuple[MeasureSheet, ...]
     recommendation: Recommendation
     period_revenue: PeriodRevenue
+    credits: tuple[UnmatchedCredit, ...] = ()
+    booked_without_credit: tuple[BookedWithoutCredit, ...] = ()
 
     @property
     def has_bank_consent(self) -> bool:
@@ -963,6 +969,39 @@ def _verdict(
 # --- Merchant A: a company -----------------------------------------------------------------------
 
 
+def _credit(
+    merchant: str,
+    number: int,
+    booked: date,
+    amount_vnd: int,
+    candidates: list[tuple[int, str, datetime, int]],
+) -> UnmatchedCredit:
+    """A customer credit tied to no order, with the orders suggested for it: (order number, channel,
+    order time, amount the order owes), best first."""
+    return UnmatchedCredit(
+        statement_line_id=f"DEMO-BANK-{merchant}-{number:02d}",
+        booking_date=booked,
+        amount_vnd=amount_vnd,
+        status=CreditStatus.OPEN,
+        confirmed_order_id=None,
+        suggestions=[
+            CreditSuggestion(
+                order_id=f"DEMO-ORDER-{merchant}-{order:02d}",
+                rank=rank,
+                order_time=placed,
+                channel=channel,
+                due_vnd=due,
+                amount_difference_vnd=amount_vnd - due,
+                days_before_credit=(booked - placed.date()).days,
+            )
+            for rank, (order, channel, placed, due) in enumerate(candidates, 1)
+        ],
+        candidate_count=len(candidates),
+        rejected_order_ids=[],
+        decision=None,
+    )
+
+
 def _company() -> SampleMerchant:
     m = "A"
     wait = (
@@ -1443,6 +1482,35 @@ def _company() -> SampleMerchant:
         for f in findings
         if f.state in (FindingState.PROPOSED, FindingState.AWAITING_DETERMINATION)
     ][:3]
+    credits = (
+        _credit("A", 1, date(2026, 10, 8), 950_000, [(8, "WEB", _at(2026, 10, 6, 11), 950_000)]),
+        _credit(
+            "A",
+            2,
+            date(2026, 10, 9),
+            1_250_000,
+            [
+                (9, "WEB", _at(2026, 10, 7, 11), 1_250_000),
+                (7, "WEB", _at(2026, 10, 5, 10), 1_250_500),
+            ],
+        ),
+        _credit("A", 3, date(2026, 11, 20), 570_000, []),
+    )
+    booked_without_credit = (
+        BookedWithoutCredit(
+            order_id="DEMO-ORDER-A-04",
+            channel="WEB",
+            booked_vnd=450_000,
+            last_posted_on=date(2026, 11, 10),
+            root_cause="FALSE_PAYMENT_SUCCESS",
+        ),
+    )
+    orders = tuple(
+        o.model_copy(update={"booked_without_credit": booked_without_credit[0]})
+        if o.order_id == booked_without_credit[0].order_id
+        else o
+        for o in orders
+    )
     return SampleMerchant(
         ref=MerchantRef(
             merchant_id=MERCHANT_COMPANY,
@@ -1453,6 +1521,8 @@ def _company() -> SampleMerchant:
         ),
         overview=_overview(m, priorities, 1),
         orders=orders,
+        credits=credits,
+        booked_without_credit=booked_without_credit,
         findings=tuple(findings),
         proposals=tuple(proposals),
         investigations=investigations,

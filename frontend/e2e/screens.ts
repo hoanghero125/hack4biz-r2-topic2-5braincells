@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { dict, followNavEntry, openSurface, pressAccountItem, signInMerchant, switchLanguage, type Lang } from './helpers'
 
-export const SCREENS = ['signIn', 'overview', 'orders', 'orderPanel', 'case', 'work', 'watching', 'proposals', 'channels', 'period', 'bank', 'signOut', 'settings', 'settingsOrders'] as const
+export const SCREENS = ['signIn', 'overview', 'orders', 'orderPanel', 'case', 'work', 'watching', 'credits', 'proposals', 'channels', 'period', 'bank', 'signOut', 'settings', 'settingsOrders'] as const
 export type Screen = (typeof SCREENS)[number]
 
 /** Stores the settings before the first page loads, as a returning visitor would have them. */
@@ -17,6 +17,7 @@ export async function storeAppearance(page: Page, theme: 'light' | 'dark' | 'sys
 const ENTRY: Record<string, { vi: RegExp; en: RegExp; title: (l: Lang) => string }> = {
   work: { vi: /^Việc cần làm/, en: /^To do/, title: (l) => dict[l].work.title },
   watching: { vi: /^Các khoản phải thu/, en: /^Receivables/, title: (l) => dict[l].watching.title },
+  credits: { vi: /^(Khoản )?[Gg]hi có chưa gắn đơn/, en: /^(Credits not tied|Untied credits)/, title: (l) => dict[l].credits.title },
   proposals: { vi: /^Đề xuất và phê duyệt/, en: /^Proposals/, title: (l) => dict[l].proposals.title },
   channels: { vi: /^Phân tích kênh/, en: /^Channel/, title: (l) => dict[l].channels.title },
   period: { vi: /^Doanh thu theo kỳ/, en: /^Period revenue/, title: (l) => dict[l].period.title },

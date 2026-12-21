@@ -240,6 +240,25 @@ PHRASES: Mapping[str, Text] = {
         "{topups} in owner top-ups and {other} in other credits of unclear origin; keeping "
         "them apart makes sales easier to reconcile and to verify.",
     ),
+    "ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS": Text(
+        vi="Thêm mã QR hoặc tài khoản định danh riêng cho từng đơn, cố định số tiền và mã đơn. "
+        "Trong kỳ có {n} khoản ghi có từ khách, tổng {amount}, không gắn được vào đơn nào theo "
+        "số tiền và ngày. Khi mỗi đơn có mã hoặc tài khoản riêng, khoản ghi có mang tham chiếu "
+        "của đơn và kế toán không phải dò sao kê. Đổi lại, khách phải quét mã hoặc chuyển đúng "
+        "vào tài khoản của từng đơn thay vì chuyển vào tài khoản chung; mã QR của VPBank có phí "
+        "công bố (xem so sánh bên dưới), còn phí tài khoản định danh chưa có trong biểu phí "
+        "tham chiếu. Việc tham chiếu của đơn có quay lại trong sao kê và việc khách chấp nhận "
+        "cách trả này là giả định.",
+        en="Add a QR code or a dedicated account per order, fixing the amount and the order "
+        "reference. This period {n} transfer{n_s} from customers, {amount} in all, could not be "
+        "applied to any order by amount and date. With a code or an account for each order, the "
+        "credit carries the order's reference and the accountant does not search the statement. "
+        "The trade-off is that buyers must scan the code or pay into that order's own account "
+        "instead of the shared one; VPBank's QR carries a published fee (see the comparison "
+        "below), while a dedicated account's fee is not in the reference schedule. That the "
+        "order reference returns in the statement and that buyers will pay this way are "
+        "assumptions.",
+    ),
     "SUFFIX": Text(
         vi="Các quy tắc cũng ủng hộ: {rules}.",
         en="The rules also support: {rules}.",
