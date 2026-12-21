@@ -8,6 +8,8 @@ import { pick } from '../../i18n/lookup'
 import { useSession } from '../../session'
 import type { CaseData } from './caseData'
 import { CaseLifecycle } from './CaseLifecycle'
+import { keepWordsWhole } from './keepWordsWhole'
+import { ProposalLetter } from './ProposalLetter'
 import { SectionTitle } from './SectionTitle'
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -19,7 +21,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** The proposal in full: where the case stands, what is asked, who approved, the journal lines, the dates and the draft. */
+/** The proposal in full: where the case stands, what is asked, who approved, the letter, the journal lines, the dates and the memo. */
 export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; merchantId: string; onProposal: (next: Proposal) => void }) {
   const { t, lang } = useT()
   const { meta } = useSession()
@@ -28,9 +30,11 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
   const p = data.proposal
   if (!p) return <p className="m-0 text-muted">{c.none}</p>
 
+  const memo = <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[0.8125rem] leading-5">{keepWordsWhole(p.draft[lang])}</pre>
   return (
     <div className="flex flex-col gap-5">
       <CaseLifecycle proposal={p} merchantId={merchantId} onChanged={onProposal} />
+      {p.letter && <ProposalLetter letter={p.letter} proposal={p} />}
       <dl className="m-0">
         <Fact label={c.components}>
           {/* The API gives each component's action only; the recipient and the amount belong to the whole proposal and stand in the rail. */}
@@ -91,15 +95,18 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
         </section>
       )}
 
-      <section>
-        <SectionTitle>{c.draftTitle}</SectionTitle>
-        <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[0.8125rem] leading-5">{keepWordsWhole(p.draft[lang])}</pre>
-      </section>
+      {/* Beside a letter the memo repeats what the tab already says, so it folds away; without one it is what the approver reads. */}
+      {p.letter ? (
+        <details>
+          <summary className="cursor-pointer rounded-control py-1 text-[0.8125rem] font-semibold">{c.draftTitle}</summary>
+          {memo}
+        </details>
+      ) : (
+        <section>
+          <SectionTitle>{c.draftTitle}</SectionTitle>
+          {memo}
+        </section>
+      )}
     </div>
   )
-}
-
-/** A word joined by a hyphen (a reference such as an order) is kept on one line: the browser would otherwise break the line after its hyphen. */
-function keepWordsWhole(text: string): ReactNode[] {
-  return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 === 1 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))
 }

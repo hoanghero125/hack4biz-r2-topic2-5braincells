@@ -92,6 +92,8 @@ export function ProposalDecision({
   const canDecide = mayDecide && (proposal.state === 'PROPOSED' || (proposal.state === 'AWAITING_SECOND' && !mine))
   const canExport = mayDecide && proposal.state === 'APPROVED'
   const writes = meta?.availability.writesStored !== false
+  // A proposal addressed outside the company has a letter to print or copy; the export pack is then the second way out.
+  const hasLetter = proposal.recipientKind !== 'INTERNAL' && proposal.recipientKind !== 'BANK'
   const waitingForOther = proposal.state === 'AWAITING_SECOND' && mine
 
   function open(kind: Exclude<Asking, null>) {
@@ -212,7 +214,7 @@ export function ProposalDecision({
             <p className="m-0">{pack.notice[lang]}</p>
             <p className="m-0 text-muted">{interpolate(r.exported, { time: formatDateTime(pack.exportedAt) })}</p>
             <a
-              className="text-brand underline"
+              className={hasLetter ? 'text-muted underline' : 'text-brand underline'}
               download={`${pack.proposalId}.json`}
               href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(pack, null, 2))}`}
             >
@@ -249,7 +251,7 @@ export function ProposalDecision({
               </>
             )}
             {canExport && (
-              <Button size="block" variant="primary" disabled={!writes || busy} onClick={() => void exportPack()}>
+              <Button size="block" variant={hasLetter ? 'secondary' : 'primary'} disabled={!writes || busy} onClick={() => void exportPack()}>
                 {r.exportPack}
               </Button>
             )}
@@ -261,9 +263,9 @@ export function ProposalDecision({
       {/* "After approval you export" is only true while approval or export is still ahead. */}
       {(proposal.state === 'PROPOSED' || proposal.state === 'AWAITING_SECOND' || proposal.state === 'APPROVED') && (
         <p className="m-0 text-xs leading-5 text-muted">
-          {r.nothingSent}{' '}
+          {hasLetter ? r.nothingSentLetter : r.nothingSent}{' '}
           <Link to={draftTo} className="text-brand underline">
-            {r.viewDraft}
+            {hasLetter ? r.viewLetter : r.viewDraft}
           </Link>
         </p>
       )}

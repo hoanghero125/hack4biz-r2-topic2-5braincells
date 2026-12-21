@@ -45,15 +45,20 @@ export function useRefValue(references: InvestigationReference[]): (key: string,
   }
 }
 
-/** A sentence from the API with its `{{reference}}` markers replaced by the values the investigation lists. */
-export function RefText({ text, references }: { text: string; references: InvestigationReference[] }) {
+/**
+ * Fills the `{{reference}}` markers of a sentence from the API with the values listed for it. `unsigned` prints every amount
+ * without its sign: in a letter to a partner, a debit is named as a debit.
+ */
+export function useFilledText(references: InvestigationReference[]): (text: string, unsigned?: boolean) => string {
   const { lang } = useT()
   const value = useRefValue(references)
-  return (
-    <>
-      {text.replace(/\{\{ *([A-Za-z0-9_.:-]+) *\}\}/g, (_m, key: string, offset: number, whole: string) =>
-        value(key, SAYS_DIRECTION[lang].test(whole.slice(0, offset))),
-      )}
-    </>
-  )
+  return (text, unsigned = false) =>
+    text.replace(/\{\{ *([A-Za-z0-9_.:-]+) *\}\}/g, (_m, key: string, offset: number, whole: string) =>
+      value(key, unsigned || SAYS_DIRECTION[lang].test(whole.slice(0, offset))),
+    )
+}
+
+/** A sentence from the API with its `{{reference}}` markers replaced by the values the investigation lists. */
+export function RefText({ text, references }: { text: string; references: InvestigationReference[] }) {
+  return <>{useFilledText(references)(text)}</>
 }
