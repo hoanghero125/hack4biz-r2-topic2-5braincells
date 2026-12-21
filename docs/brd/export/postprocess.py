@@ -513,7 +513,7 @@ for fig in figs:
     page_w = A3_LONG if a3 else A4_LONG       # long edge of the page, twips
     page_h = A3_SHORT if a3 else A4_SHORT
     land_w = page_w * 635 - margin_l - margin_r   # EMU
-    max_h = (19 if a3 else 11.5) * 360000   # an A4 page also holds the heading, the note on the MVP and the caption
+    max_h = (17 if a3 else 11.5) * 360000   # an A4 page also holds the heading, the note on the MVP and the caption
     ext = fig.find(".//" + WP + "extent")
     cx, cy = int(ext.get("cx")), int(ext.get("cy"))
     new_cx = min(land_w, int(max_h * cx / cy)); new_cy = int(cy * new_cx / cx)

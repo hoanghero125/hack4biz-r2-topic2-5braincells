@@ -1,8 +1,15 @@
 # Diagrams
 
-The diagrams for the submission: the business flow diagrams, As-Is and To-Be, for BRD version 1.5 and the deck (deliverable 3), with the two PDF pages handed in; the business analyst's BPMN diagrams of the As-Is and To-Be processes; the sequence diagram (deliverable 6); and the system overview for the slides.
+The diagrams for the submission: the business analyst's BPMN diagrams of the As-Is and the To-Be (deliverable 3, handed in); the team's business flow diagrams, the same journey from the AI's role, for BRD version 1.5 and the deck; the earlier BPMN models of BP-01 to BP-04; the sequence diagram (deliverable 6); and the system overview for the slides.
 
 ## Deliverable 3: the files handed in
+
+| File | What it is | Page | Smallest text |
+|---|---|---|---|
+| `REVIA-BPMN-as-is.pdf` | The business analyst's As-Is BPMN: sales payment reconciliation from the order to the closed period. Rendered at 150 dpi as `REVIA-BPMN-as-is.png` (4625 pixels wide) for BRD Appendix D.1 | One page, 2220 by 1270 pt | Not measured |
+| `REVIA-BPMN-to-be.pdf` | The business analyst's To-Be BPMN: merchant payment reconciliation and exception handling, with where the rule engine computes, where the AI agent investigates and explains, and where people approve. Rendered at 130 dpi as `REVIA-BPMN-to-be.png` (4839 pixels wide) for BRD Appendix D.2 | One page, 2680 by 1510 pt | Not measured |
+
+The team's business flow diagrams below are not deliverable 3; they show the same journey from the AI's role and feed the deck.
 
 | File | What it is | Page | Smallest text |
 |---|---|---|---|
@@ -12,12 +19,14 @@ The diagrams for the submission: the business flow diagrams, As-Is and To-Be, fo
 
 Each PDF page carries the diagram's title, legend and source line. The export script (below) prints them from `as-is-flow.html` and `to-be-flow.html`: the drawing is fitted inside 8 mm margins, so 1600 drawing units take 281 mm and text of 15 units, the smallest on both pages, prints at 7.5 pt. The overview's smallest text is 17 units on a 1200-unit width.
 
-## BPMN diagrams in the BRD
+## Earlier BPMN models (BRD 1.5)
+
+No longer placed in the BRD since version 1.6, which shows the two BPMN diagrams above in Appendix D.
 
 | Diagram | Source | Images placed in BRD §3 |
 |---|---|---|
-| As-Is: the merchant's order-to-cash journey today | `as-is-bpmn.pdf` | `as-is-bpmn.png` (BRD Appendix D.1; its steps in BRD §3.1) |
-| To-Be: four business processes, BP-01 to BP-04 | `to-be-bpmn.pdf` | `to-be-bp-01.png` to `to-be-bp-04.png`, one per process (BRD Appendix D.2 to D.5; the steps and the overview `to-be-overview-brd.png` in BRD §3.2) |
+| As-Is: the merchant's order-to-cash journey today | `as-is-bpmn.pdf` | `as-is-bpmn.png` (BRD 1.5 Appendix D.1) |
+| To-Be: four business processes, BP-01 to BP-04 | `to-be-bpmn.pdf` | `to-be-bp-01.png` to `to-be-bp-04.png`, one per process (BRD 1.5 Appendix D.2 to D.5); the overview `to-be-overview-brd.png` stays in BRD §3.2 |
 
 The PDF files are the business analyst's diagrams and are not edited. The PNG files are rendered from them at 150 dpi (`pdftoppm -png -r 150`); each To-Be image is the part of the page that holds one process, cropped with the `-x`, `-y`, `-W` and `-H` options of `pdftoppm`. The As-Is and BP-01 images are wide: fitted to an A4 portrait page, their smallest text is about 2 pt, so they are for zooming on screen; the PDF shows them at full size. BRD §3 holds the step tables that match the diagrams, and under each To-Be process says in what the MVP differs from it.
 
@@ -38,7 +47,8 @@ The table gives the smallest text on the page, in points, when the image is fitt
 
 | Use | Files to use | Smallest text |
 |---|---|---|
-| Deliverable 3, as handed in | `REVIA-business-flow-as-is.pdf`, `REVIA-business-flow-to-be.pdf` | 7.5 pt |
+| Deliverable 3, as handed in | `REVIA-BPMN-as-is.pdf`, `REVIA-BPMN-to-be.pdf` | Not measured |
+| The same journey from the AI's role | `REVIA-business-flow-as-is.pdf`, `REVIA-business-flow-to-be.pdf` | 7.5 pt |
 | BRD body, half an A4 portrait page | `to-be-overview-brd.png` | 6.8 pt |
 | Slide, As-Is | `as-is-flow-slide.png` | 10.1 pt |
 | Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |

@@ -4,10 +4,10 @@
 
 | Item | Detail |
 |---|---|
-| Version | 1.5 |
+| Version | 1.6 |
 | Date | 21 December 2026 |
-| Status | Final for submission; approved by the product owner (project manager) on 21 December 2026 |
-| Version history | 1.5: the single BRD for submission; the problem restated as five merchant pains and a bank pain. Earlier versions are in the repository's history |
+| Status | Final for submission; version 1.5 approved by the product owner (project manager) on 21 December 2026; version 1.6 applies the team's review of the same day |
+| Version history | 1.6: no user interviews planned, so the planned user check is removed; market context written as paragraphs; Nhanh.vn and eight verified sources added; deliverable 3 is the business analyst's two BPMN diagrams. 1.5: the single BRD for submission; the problem restated as five merchant pains and a bank pain. Earlier versions are in the repository's history |
 | Figures | From the rule engine on the data package (`docs/generated/figures.md`, `agent-eval.md`), frozen 18 December 2026 |
 | Case sponsor | VPBank |
 | Product name | REVIA, short for Revenue Intelligence Assistant |
@@ -24,28 +24,27 @@ REVIA takes a multi-channel seller from seeing a difference to settling it. It c
 
 ### 1.1 Market context
 
-Desk research on 10, 15 and 21 December 2026. A survey figure describes those who answered it, not the whole market. The facts behind each pain, with their limits: Appendix B.1.
+Desk research on 10, 15 and 21 December 2026. A survey figure describes those who answered it, not the whole market. The facts behind each pain, with their limits, are in Appendix B.1; each source code is listed with its date and web address in Appendix H.
 
-| Market fact | Source, date |
-|---|---|
-| E-commerce in Vietnam reached USD 38.5bn in 2025, up 21% | VECOM [N03], 27 May 2026 |
-| The four large marketplaces sold VND 458.16tn in 2025 (up 26%), while sellers with revenue fell 5.6% to about 672,000 | YouNet, reported by VietnamNet [S55], 12 Feb 2026 |
-| About 5 million household businesses, about 3.6 million of them tax-managed (press, unattributed); of 838,753 enterprises with results at 31 December 2024, 67.1% are micro | Stockbiz [S59], 10 Jan 2026; Statistics Office White Book [N02], 6 Oct 2026 |
-| About 15 million VietQR transfers a day; a personal transfer carries no order reference | VnEconomy [S57], 24 Nov 2025 |
-| TikTok Shop settles 1, 3, 8 or 15 days after delivery by shop tier; GHTK pays COD from three times a week to monthly | TikTok Shop [N45], 1 Jul 2026; GHTK [N46], 14 Oct 2025 |
-| Marketplace fees are netted before payout and changed three times in May 2026; a ministry draft puts reference fees, advertising included, at 25.5% to 34.3% of order value | VietTimes [N51], 28 May 2026; Thương hiệu & Công luận [N44], 16 May 2026; Dân trí [N47], 8 Nov 2026 |
-| 61.2% of 150 northern SMEs surveyed find their systems hard to integrate for lack of connection standards, which leaves data handled by hand; one firm advertises for an accountant to match four marketplaces' payouts with bank statements | Tạp chí Kinh tế - Tài chính [N48], 26 Jun 2026; Halocom job advertisement [N49], 19 Nov 2026 |
-| Households declare actual revenue since lump-sum tax ended on 5 March 2026; those with 2026 revenue of VND 1bn or less notify it by 31 January 2027, summing every channel | Thời báo Tài chính [S15], 10 Mar 2026; Báo Pháp luật [N41], 29 Nov 2026; [N23], 3 Dec 2026 |
-| Đắk Lắk: VND 487M of back tax and fines in 31 cases whose electronic receipts exceeded declared revenue (cause of the gaps not stated) | Thời báo Tài chính Việt Nam [N50], 25 Jun 2026 |
-| VPBank: about 200,000 SME customers, a 2026 merchant pillar, a household package (V20000); Shop Thịnh Vượng Pro reconciles its own account by sales channel | VPBank Annual Report 2025 [S26], Mar 2026; VPBank [N30], 2 Jul 2026 |
+**Market.** E-commerce in Vietnam reached USD 38.5bn in 2025, up 21% [N03]. The four large marketplaces sold VND 458.16tn in 2025, up 26%, while sellers with revenue fell 5.6% to about 672,000 [S55]. Many shop owners say platform fees now take nearly a quarter of revenue and leave a net margin of 5% to 10% [N64].
+
+**Segment.** Vietnam has about 5 million household businesses, about 3.6 million of them tax-managed (press, unattributed) [S59]; the Ministry of Finance counts more than 2.5 million households and individuals with revenue under VND 1bn a year [N65]. Of 838,753 enterprises with results at 31 December 2024, 67.1% are micro [N02].
+
+**Tax.** Households declare actual revenue since lump-sum tax ended on 5 March 2026 [S15]; those with 2026 revenue of VND 1bn or less notify it by 31 January 2027, summing every channel [N41, N23]. In Đắk Lắk, 31 cases whose electronic receipts exceeded declared revenue were charged VND 487M of back tax and fines; the cause of the gaps is not stated [N50].
+
+**Money holders.** About 15 million VietQR transfers are made a day, and a personal transfer carries no order reference [S57]. TikTok Shop settles 1, 3, 8 or 15 days after delivery by shop tier [N45]; GHTK pays COD from three times a week to monthly [N46]. Marketplace fees are netted before payout and changed three times in May 2026 [N51, N44]; a ministry draft puts reference fees, advertising included, at 25.5% to 34.3% of order value [N47].
+
+**Manual work.** 61.2% of 150 northern SMEs surveyed find their systems hard to integrate for lack of connection standards, which leaves data handled by hand [N48]. One firm advertises for an accountant to match four marketplaces' payouts with bank statements [N49]; an accounting service sells households the matching of orders, COD, platform fees and bank receipts each period [N68].
+
+**Bank.** VPBank reports about 200,000 SME customers, a 2026 merchant pillar and a household package (V20000) [S26]; Shop Thịnh Vượng Pro reconciles its own account by sales channel [N30]. Banks want to lend to households but lack reliable data, and some households are refused because they cannot prove revenue and cash flow [N66].
 
 ### 1.2 How far the evidence carries the focus
 
 **It supports** three points. A multi-channel seller faces several payout regimes, each with its own schedule and netted fees [N45, N46, N51]; most small firms reconcile by hand, and some hire for it [N48, N49]. Household businesses must declare actual revenue summed over every channel [S15, N41, N23], and gaps against electronic receipts are fined [N50]. Tools that flag a difference exist; **inference:** none found ties each difference to the contract term, the action, the approver and the close.
 
-**Competitors** (Appendix C). Sapo, MISA eShop, VAR eCOM and Đình Đại reconcile marketplace payouts and check fees or withheld tax; SePay matches transfers to orders [N11, N52, N53, N54, N59, S63]. Banks reconcile their own accounts: VPBank's Shop Thịnh Vượng Pro [N30], OCB [N27]. Naming a cause per item, an approver, and following the case until money and books close were not seen in the public material read. **Inference:** REVIA's edge is the combination (BR-09 to BR-17, BR-24, BR-49), and distribution through a bank may make it harder to copy. For VPBank, REVIA is a layer on Shop Thịnh Vượng Pro, not a rival: it adds the money the other channels hold and the reason for each difference.
+**Competitors** (Appendix C). Sapo, MISA eShop, Nhanh.vn, VAR eCOM and Đình Đại reconcile marketplace payouts and check fees or withheld tax; Nhanh.vn also reconciles COD for the orders it ships; SePay matches transfers to orders [N11, N52, N53, N54, N59, N61, N62, S63]. Đình Đại is kept because it checks deductions against monthly fee tables and prepares claim files, the nearest tool to #4. Banks reconcile their own accounts: VPBank's Shop Thịnh Vượng Pro [N30], OCB [N27]. Naming a cause per item, an approver, and following the case until money and books close were not seen in the public material read. **Inference:** REVIA's edge is the combination (BR-09 to BR-17, BR-24, BR-49), and distribution through a bank may make it harder to copy. For VPBank, REVIA is a layer on Shop Thịnh Vượng Pro, not a rival: it adds the money the other channels hold and the reason for each difference.
 
-**Limits.** No user has been interviewed. No Vietnamese figure measures the time or money lost: the one time figure found is unattributed [N39], and the 6-hour default rests on an Australian vendor survey [S31]. No count of multi-channel households or micro enterprises was found, so the business case sizes reach within VPBank's SME base instead (section 7.4).
+**Limits.** No user has been interviewed, and none is planned before submission; the pains rest on market evidence. No Vietnamese figure measures the time or money lost: the one time figure found is unattributed [N39], and the 6-hour default rests on an Australian vendor survey [S31]. No count of multi-channel households or micro enterprises was found, so the business case sizes reach within VPBank's SME base instead (section 7.4).
 
 ### 1.3 What the organisers' data package shows
 
@@ -71,7 +70,7 @@ Dataset observations, from 40 merchants (16 household businesses, 24 companies) 
 
 ### 1.5 Pain points and problem statement
 
-**Inference:** data spread over many systems, each holding one part of the money, is the common root cause of these pains (Appendix B). The pains rest on market evidence, summarised per pain with the sandbox figures in Appendix B.5; no user has been interviewed yet. "Partially validated" means a source documents how the problem arises; "weakly validated" means no source measures it on the seller's side. Sandbox figures only illustrate.
+**Inference:** data spread over many systems, each holding one part of the money, is the common root cause of these pains (Appendix B). The pains rest on market evidence, summarised per pain with the sandbox figures in Appendix B.4; no user has been interviewed. Why today's tools miss each pain, the counter-evidence and what REVIA does: Appendix B.2. "Partially validated" means a source documents how the problem arises; "weakly validated" means no source measures it on the seller's side. Sandbox figures only illustrate.
 
 | Pain | Who and when | Consequence |
 |---|---|---|
@@ -81,8 +80,6 @@ Dataset observations, from 40 merchants (16 household businesses, 24 companies) 
 | **#4 Deductions:** fees taken before payout go unchecked. Partially validated | Bookkeeper after each payout and fee change | Overcharges unseen, or a correct deduction disputed; a small claim costs what it recovers |
 | **#5 Reversals:** cancellations, returns, refunds and chargebacks close before money and books do. Weakly validated | Bookkeeper and customer service, at each reversal | Complaints while the payment-complaint clock runs [S20]; revenue over-declared |
 | **PB Bank view:** the bank sees the money, not the orders. From the case; not checked with VPBank | VPBank merchant staff, when a merchant asks | Advice without evidence; manual handling; no verified revenue to lend on |
-
-**Planned user check** (Appendix B.3). Twenty-minute talks with 3 to 5 bookkeepers about past events, six questions. They replace the 6-hour assumption, test the small-claim cost of #4 and test #1, the pain with the least direct evidence. Why today's tools miss each pain, the counter-evidence and what REVIA does: Appendix B.2.
 
 **Problem statement.** Multi-channel household businesses and micro enterprises receive money net, late, mixed and spread across holders, yet must declare gross revenue and repay customers exactly. The bookkeeper sees a difference but cannot tell whether to claim, refund, correct the books or wait, and cannot follow it to close.
 
@@ -115,7 +112,7 @@ From Case §3 and Case Appendix C. **Bookkeeper:** "reconcile channels, correct 
 
 ## 3. As-Is and To-Be process
 
-The Business Flow Diagram (Case §8, deliverable 3) is submitted as two A4 landscape PDFs, `REVIA-business-flow-as-is.pdf` and `REVIA-business-flow-to-be.pdf`, drawn to the steps of 3.1 and 3.2 and marking where the AI acts, where the rule engine decides and where a person approves. The business analyst's BPMN diagrams of the As-Is and of BP-01 to BP-04 are the detailed process models behind them, in Appendix D at full size, each with a note on where the MVP differs.
+The Business Flow Diagram (Case §8, deliverable 3) is the business analyst's two BPMN diagrams, `REVIA-BPMN-as-is.pdf` and `REVIA-BPMN-to-be.pdf`, shown at full size in Appendix D with a note on where the MVP differs. The To-Be marks where the rule engine computes, where the AI agent investigates and explains, and where a person approves; the bookkeeper loads the data and carries out an approved action. The team's `REVIA-business-flow-as-is.pdf` and `-to-be.pdf` show the same journey from the AI's role.
 
 ### 3.1 As-Is
 
@@ -287,7 +284,7 @@ Case Appendix B defaults, unchanged: 3 years, a 12% discount rate, 1,760 product
 
 ### 6.3 Assumptions
 
-**A-01 to A-06:** VPBank settlement times unknown; a VPBank QR carries an order reference; VPBank provides reconciliation data; undetermined card rails are domestic; re-priced cards are domestic debit; a COD buyer would accept QR or card. **A-07 to A-10:** real exception rate 5% in the base case (15.3% in the data); token use per investigation; 10% of routine cases run again; VND 26,000 to the US dollar. **A-11, A-17:** a household's books follow the same flows as a micro enterprise's, kept by the owner or a service (the user check tests it); the owner gives consent and names the second approver. **A-12:** synthetic figures with no personal field may go to the model provider; real use needs a data agreement. **A-13:** the readings of R-05, R-06 and R-08 stand until the organisers answer. **A-14:** the business case inputs (Appendix E.4). A-15 and A-16 are withdrawn.
+**A-01 to A-06:** VPBank settlement times unknown; a VPBank QR carries an order reference; VPBank provides reconciliation data; undetermined card rails are domestic; re-priced cards are domestic debit; a COD buyer would accept QR or card. **A-07 to A-10:** real exception rate 5% in the base case (15.3% in the data); token use per investigation; 10% of routine cases run again; VND 26,000 to the US dollar. **A-11, A-17:** a household's books follow the same flows as a micro enterprise's, kept by the owner or a service (not tested with users); the owner gives consent and names the second approver. **A-12:** synthetic figures with no personal field may go to the model provider; real use needs a data agreement. **A-13:** the readings of R-05, R-06 and R-08 stand until the organisers answer. **A-14:** the business case inputs (Appendix E.4). A-15 and A-16 are withdrawn.
 
 ### 6.4 Top risks
 
@@ -295,7 +292,7 @@ Case Appendix B defaults, unchanged: 3 years, a 12% discount rate, 1,760 product
 |---|---|
 | The model is unavailable or no API key is set | The journey runs fully in rules-only mode |
 | The agent often disagrees with the rule engine | Below 90% first-pass agreement triggers a review of the prompt; measured 93.06%, with a lower bound of 89.95% that a larger run must confirm |
-| The pains are not confirmed with users | Talks with 3 to 5 bookkeepers first; if wrong deductions are rare, #4 narrows to the fee per channel |
+| The pains are not confirmed with users | The pilot measures them on real periods before scale-up (section 7.2); if wrong deductions are rare, #4 narrows to the fee per channel |
 | Fewer merchants than the base, or fewer who consent | Below about 14,600 merchants or 80% consent the base NPV turns negative; the pilot measures both before scale-up (section 7.4) |
 | No data-sharing agreement with a provider, marketplace or carrier; personal data sent abroad to the model provider | Consent and an agreement per data route before live use, merchant files as fallback; buyer data never loaded (BR-28); a cross-border transfer assessment (A-12) |
 | Partners ignore claims | Each claim carries its evidence and stays open with days shown (BR-49); escalation is the merchant's decision |
@@ -372,7 +369,7 @@ Every requirement of the organisers' case that the BRD or the business analysis 
 | §6.4: propose, never execute; named approval and a second approver above VND 1,000,000 or for a book change; audit trail; consent before use of verified revenue; buyer data masked; no data across merchants | BR-23 to BR-29; B-16, B-17; R-27, R-28, R-44; Appendix E (R-43) |
 | §7: the four situations, with problem, records, method, finding and action | 3.3; Appendix F.1 and F.2 |
 | §7: merchant view and channel recommendation for MCH-018 and MCH-011, with the VPBank alternative | BR-31; section 4, "Channel recommendation"; Appendix F.1 (verdicts table, UC-09); Appendix F.2, example 7 |
-| §8, deliverable 3: As-Is and To-Be, showing where AI acts and where people approve | 3.1, 3.2 ("Who acts"); the two Business Flow Diagram PDFs; Appendix D |
+| §8, deliverable 3: As-Is and To-Be, showing where AI acts and where people approve | 3.1, 3.2 ("Who acts"); the two BPMN diagrams, Appendix D |
 | §8, deliverable 4: use cases with acceptance criteria, at least one "no action, wait" case | Section 4, "Key use cases"; Appendix F.1 (UC-07 is the wait case); `docs/requirements/use-cases.md` |
 | §8.2 and Case Appendix B: CapEx, OpEx, benefits, ROI in low, base and high scenarios; defaults unless a dated source; changed values listed | 5.3; 7.4 |
 | §9: no live demo; the organisers do not run the product | BR-37 |
@@ -410,6 +407,7 @@ Market facts, each dated, with what it does and does not show. None measures how
 |---|---|---|
 | #1 | Households and individuals whose 2026 revenue is VND 1bn or less notify their actual 2026 revenue by 31 January 2027 on Form 01/TKN-CNKD. The threshold counts revenue from every platform, account and channel; sellers are told to keep order, return, refund and cancellation data to reconcile. A press report of the Tax Department's guidance; the legal text was not read | [N41], 29 Nov 2026 |
 | #1 | The Tax Department tells households to add the revenue of every channel, including the part a platform withheld tax on, to test the VND 1bn threshold; e-commerce tax collected in the first ten months of 2026 was VND 241,000bn, up 42%. A household of VND 1bn or less lists the tax a platform withheld on Form 01/TKN-CNKD to have it refunded or offset | [N23], 3 Dec 2026; [N42], 27 Nov 2026 |
+| #1 | The Ministry of Finance counts more than 2.5 million households and individuals with revenue under VND 1bn a year; that line is now the exemption threshold. A count of those below the line, not of multi-channel sellers | [N65], 21 Dec 2026 |
 | #1 | Đắk Lắk: 31 cases whose revenue through electronic transactions exceeded the revenue declared were charged VND 487M of back tax and fines; 4,158 households were penalised in 2025, over VND 34.17bn. The article does not say whether the gaps were deliberate or came from not reconciling | [N50], 25 Jun 2026 |
 | #1 | The tax authority does not treat all money into an account as revenue; it compares invoices, books and related data. Two household owners in Hanoi describe sales and personal money as mixed and hard to separate until they opened a separate business account. Two accounts, not a survey | [N43], 1 Dec 2026 |
 | #1 | Platforms that take orders and payments withhold, declare and pay tax for household and individual sellers (Tax Administration Law 108/2025/QH15, Art. 13; Decree 252/2026/NĐ-CP, Art. 43), as reported; neither report says platforms withhold for enterprises | [N23], 3 Dec 2026; [N22], 5 Dec 2026 |
@@ -422,12 +420,15 @@ Market facts, each dated, with what it does and does not show. None measures how
 | #4 | Shopee nets its fixed, transaction and service fees from revenue before the money reaches the seller's wallet. Fees changed three times in May 2026 (Shopee on 1 and 29 May, TikTok Shop on 9 May) | [N51], 28 May 2026; [N44], 16 May 2026 |
 | #4 | A Ministry of Industry and Trade draft puts the reference total of mandatory and programme fees at 25.5% to 34.3% of order value (Shopee 33.3% to 34.3%, TikTok Shop 30.5% to 32%, Lazada 27% to 31%, Tiki 25.5% to 29%), advertising included. A reference total, not what every shop pays | [N47], 8 Nov 2026 |
 | #4 | 61.2% of 150 SMEs surveyed in the north find their systems hard to integrate for lack of connection standards, which leaves data handled by hand | [N48], 26 Jun 2026 |
+| #4 | Many shop owners say platform fees take nearly a quarter of revenue and their net margin is 5% to 10%; TikTok Shop added a VND 3,000 fee on every order from 27 October 2025, and a seller says that on an order of a few tens of thousands of dong it leaves almost no profit. Sellers' statements, not a survey | [N64], 19 May 2026; [N67], 28 Oct 2025 |
+| #4 | An accounting service for e-commerce households sells, as one of its six pillars, the matching of orders, COD, platform fees and money into the bank each period, and gives a common set-up fee of VND 15M to 20M for such a service. Shows that sellers pay to have it done, not how often a deduction is wrong | [N68], 29 Jul 2026 |
 | #4 | A firm in Ho Chi Minh City advertises for an accountant to follow late or held money on four marketplaces and match it with bank statements, at VND 10M to 14M a month. One job advertisement, not a statistic | [N49], 19 Nov 2026 |
 | #4 | The Region I minimum wage from 1 January 2026 is VND 25,500 an hour (Decree 293/2025/NĐ-CP); it values an hour in the business case and sizes the cost of a small claim | [S41], 11 Nov 2025 |
 | #5 | A return after the invoice was issued needs an adjustment invoice (Circular 91/2026/TT-BTC, Art. 10(5)(c.1)), and a platform offsets the tax it withheld on cancelled or returned transactions (Decree 252/2026/NĐ-CP, Art. 45(2)), as reported | [N56], 9 Dec 2026 |
 | #5 | The National Competition Commission received 144 consumer reports about e-commerce in nine months of 2025; refunds were the largest group, 31 reports (21.5%; the article says 19%). Evidence of the risk to customers, not a seller's account | [N57], 21 Oct 2025 |
 | #5 | Circular 15/2024/TT-NHNN, Art. 6: a customer has at least 60 days to complain about a payment transaction; the provider resolves it within 30 working days; compensation follows within 5 working days of the result | [S20], 30 Jun 2026 |
 | #5 | Consumer Protection Law 19/2023/QH15, Art. 38: a 30-day refund applies when a consumer ends a distance contract because the seller's information was inaccurate or incomplete; it is not a general refund deadline | [S42], 20 Jun 2023 |
+| PB | Banks want to lend to households but lack reliable data to decide; a household owner's loan application was returned because he could not prove revenue and cash flow. Press report with one case, no count | [N66], 17 Mar 2026 |
 | PB | VPBank reports about 200,000 SME customers (up 30%) and names micro SMEs as its expansion segment; a 2026 pillar is "building a modern Merchant ecosystem and acquiring services"; a VND 20 trillion package (V20000) serves household businesses | [S26], Mar 2026 |
 | PB | VPBank already advertises reconciliation with its own account to small merchants (Shop Thịnh Vượng Pro), and static or dynamic QR on VPBank NEOBiz with "easy reconciliation" | [N30], 2 Jul 2026; [N31], 1 Jan 2026 |
 | PB | OCB and SeABank launched small-merchant tools in 2026 that reconcile the bank's own QR and POS payments, with no marketplace or COD link | [N27], 27 Feb 2026; [N26], 21 Apr 2026 |
@@ -450,85 +451,60 @@ The problem in one sentence: the money in the account is not the revenue, and bo
 | #5 | Four legs (customer refunded once, fees and deductions recovered, books and invoice corrected [N56], chargeback answered) sit in different systems; tools flag unpaid refunds [N11, N53], none found follows all four | A merchant may not buy for this pain alone, because the refunds are not the merchant's money | Puts customer money first and closes a reversal only when its four legs are settled (BR-18, BR-25, BR-38, BR-49) |
 | PB | A credit shows no order, and money a carrier, wallet or platform holds is unseen (Case Appendix C); the bank's reconciliation covers its own account [N30] | Taken from the case; not checked with VPBank | The channel comparison with the VPBank alternative, and the consent-gated bank view (BR-20, BR-27) |
 
-### B.3 Planned user check
-
-Twenty-minute talks with 3 to 5 bookkeepers: owners of multi-channel shops with COD, accountants or accounting services for shops, and household owners, with a VPBank merchant-services employee if one can be reached. The questions ask about things that happened, never "would you use this product?":
-
-1. When did you last find money that arrived short or late, and how did you find it?
-2. Who matches orders with money received each week, how long does it take, and with what tool?
-3. What is the smallest difference you have ever claimed? Below what amount do you let it go?
-4. Has a customer ever been charged twice, or a cancelled order not refunded? How long until you noticed?
-5. When you total a year's revenue for the tax notification, what is the hardest part?
-6. How many days does your COD money usually stay with the carrier? Has any never been recovered?
-
-Questions 2 and 3 give figures to replace the 6-hour assumption and to test the small-claim cost of #4; question 5 tests #1, the newest pain and the one with the least direct evidence. Also still to prove: loading the same payout file into Sapo and MISA eShop to compare the depth of their checks, and one real payout period to count the items concluded correctly. Until then the pains stay market evidence.
-
-### B.4 The pain points of version 1.4
+### B.3 The pain points of version 1.4
 
 Version 1.4 named eight pain points, P01 to P08; other team material may still use them. P01 (data spread over many systems) is the root cause of the five pains; P02 and P04 are within #4; P03 is #2; P05 and P06 serve #2, #4 and #5; P07 (approvals and follow-up) is within #2, #4 and #5 and BR-49; P08 (channels) is the channel recommendation, which answers #3 and PB.
 
-### B.5 Evidence behind the pain table of section 1.5
+### B.4 Evidence behind the pain table of section 1.5
 
 The market evidence and the sandbox illustration for each pain of section 1.5, in short; B.1 gives each fact in full.
 
 | Pain | Evidence: market; sandbox |
 |---|---|
-| #1 | Actual-revenue declaration [S15]; deadline and all-channel sum [N41, N23]; VND 487M charged, cause not stated [N50]. Sandbox: VND 320,000,000 of owner top-ups on 4 bank lines |
+| #1 | Actual-revenue declaration [S15]; deadline and all-channel sum [N41, N23]; more than 2.5 million below the VND 1bn line [N65]; VND 487M charged, cause not stated [N50]. Sandbox: VND 320,000,000 of owner top-ups on 4 bank lines |
 | #2 | A carrier failed in 2018 owing VND 5.5bn of COD to over 600 customers, mostly shops [N40]. Sandbox: ORD-00047 unpaid 79 days after its expected payout date; 220 of 451 open receivables only not yet due (RN08) |
 | #3 | Fake transfer notices shown to shop owners [N55]. Sandbox: 8 payments that two systems link to different orders, VND 7,419,000 |
-| #4 | Reference fees of 25.5% to 34.3%, which show the stakes, not unchecked fees [N47]; against: a vendor blames fees and tax, not errors [N52]. Sandbox: 15 outdated book rates; 45 small deductions (15 overcharges, 15 missing shipping, 15 undue penalties) average VND 25,000, about an hour at the minimum wage [S41] |
+| #4 | Reference fees of 25.5% to 34.3%, which show the stakes, not unchecked fees [N47]; net margins of 5% to 10% [N64]; sellers pay a service for the matching [N68]; against: a vendor blames fees and tax, not errors [N52]. Sandbox: 15 outdated book rates; 45 small deductions (15 overcharges, 15 missing shipping, 15 undue penalties) average VND 25,000, about an hour at the minimum wage [S41] |
 | #5 | Refunds were 31 of 144 consumer e-commerce complaints in nine months of 2025, the largest group [N57]. Sandbox: 30 orders on which the merchant holds customers' money |
-| PB | VPBank's 2026 merchant pillar [S26] |
+| PB | VPBank's 2026 merchant pillar [S26]; households refused loans for want of proof of revenue [N66] |
 
 ## Appendix C. Competitors
 
 Capabilities as the public pages opened on 21 December 2026 describe them. "Not seen" means the capability was not seen in the material read; it does not mean the product lacks it. The REVIA column is the MVP scope.
 
-| Capability | Sapo | MISA eShop | VAR eCOM | Đình Đại | SePay | REVIA |
-|---|---|---|---|---|---|---|
-| Reconciles several sources | Marketplaces, its own software [N11] | Marketplaces, carriers [N53] | Marketplace, bank, accounting software [N52] | Shopee, TikTok Shop [N59] | Bank and order [S63] | Payments, settlements, bank, books, COD (BR-10) |
-| Checks against the contract or fee table | Platform-withheld tax [N54] | Flags fees charged wrongly [N53] | Published fee tables [N52] | Monthly fee tables [N59] | Not seen | The contract line in force on the transaction date (BR-09) |
-| Names the cause of each item | Separates fee types [N11] | Not seen | Not seen | Not seen | Not seen | One root cause per exception (BR-12) |
-| Proposes an action with evidence and an approver | Reminds the seller to claim [N11] | Not seen | Not seen | Claim files [N59] | Not seen | BR-14 to BR-17, BR-24, BR-25 |
-| Follows the case until money and books close | Not seen | Not seen | Not seen | Not seen | Not seen | BR-49 |
+| Capability | Sapo | MISA eShop | Nhanh.vn | VAR eCOM | Đình Đại | SePay | REVIA |
+|---|---|---|---|---|---|---|---|
+| Reconciles several sources | Marketplaces, its own software [N11] | Marketplaces, carriers [N53] | Marketplace payout files; COD of orders it ships [N61, N62] | Marketplace, bank, accounting software [N52] | Shopee, TikTok Shop [N59] | Bank and order [S63] | Payments, settlements, bank, books, COD (BR-10) |
+| Checks against the contract or fee table | Platform-withheld tax [N54] | Flags fees charged wrongly [N53] | Carrier fees against the contract rates [N62] | Published fee tables [N52] | Monthly fee tables [N59] | Not seen | The contract line in force on the transaction date (BR-09) |
+| Names the cause of each item | Separates fee types [N11] | Not seen | Not seen | Not seen | Not seen | Not seen | One root cause per exception (BR-12) |
+| Proposes an action with evidence and an approver | Reminds the seller to claim [N11] | Not seen | Not seen | Not seen | Claim files [N59] | Not seen | BR-14 to BR-17, BR-24, BR-25 |
+| Follows the case until money and books close | Not seen | Not seen | Not seen | Not seen | Not seen | Not seen | BR-49 |
 
-**Banks.** VPBank advertises reconciliation with its own account [N30]; OCB and SeABank reconcile their own QR and POS payments [N27, N26]. **Adjacent.** KiotViet gives households free books and tax forms [N60]; MB lends against sales revenue while marketplace money is on its way [N25]; A2X splits payouts into revenue, fees, refunds and tax, and its page does not mention Shopee [N24].
+**Nhanh.vn against the five pains.** It syncs orders and stock across Shopee, TikTok Shop, Lazada and stores, imports a platform's reconciliation file and shows the difference per order (#2 and #4, marketplaces) [N61]. For orders shipped through Nhanh, Nhanh itself checks weight, COD and carrier fees against the contract rates and then pays the merchant (#2 and #4, COD) [N62]. Not seen: matching bank statements, which its guide leaves to a manual transfer entry (#1, #3) [N61]; a reversal followed across refund, fees and books (#5); a cause, an action and an approver per difference.
+
+**Why Đình Đại stays.** It checks Shopee and TikTok Shop deductions against monthly fee tables and prepares claim files for missing orders [N59]: of the tools read, the closest to #4.
+
+**Banks.** VPBank advertises reconciliation with its own account [N30]; OCB and SeABank reconcile their own QR and POS payments [N27, N26]. **Adjacent.** KiotViet gives households free books and tax forms [N60]; MB lends against sales revenue while marketplace money is on its way [N25]; A2X splits payouts into revenue, fees, refunds and tax, and its page does not mention Shopee [N24]; BigSeller estimates each Shopee or TikTok Shop order's settlement, flags orders paid differently and exports them to raise with the platform, and its page mentions neither bank statements nor COD [N63].
 
 **Inference** (from the table): each part of the journey exists somewhere, and none of the vendors read describes the whole of it. Each part can be copied, and Sapo and MISA hold order data and could move into it; what REVIA adds is the combination: data across every holder of the money, settlement rules by effective date, a cause tied to an action, approval with an audit trail, and the close. Distribution through a bank may make that harder to copy. Next to VPBank's own reconciliation, REVIA adds the money of the other channels and the reason for each difference.
 
 ## Appendix D. Process diagrams
 
-The business analyst's BPMN diagrams at full size: the detailed process models behind section 3. The Business Flow Diagram (Case §8, deliverable 3) is submitted separately as `docs/diagrams/REVIA-business-flow-as-is.pdf` and `REVIA-business-flow-to-be.pdf`, drawn to the steps of section 3. Sources: `docs/diagrams/as-is-bpmn.pdf` and `docs/diagrams/to-be-bpmn.pdf`.
+The Business Flow Diagram (Case §8, deliverable 3): the business analyst's BPMN diagrams of the As-Is and the To-Be, at full size. Sources: `docs/diagrams/REVIA-BPMN-as-is.pdf` and `docs/diagrams/REVIA-BPMN-to-be.pdf`.
 
 ### D.1 As-Is
 
-Today's journey from the customer's order to the tax declaration, in two pools: the customer, and the merchant with the sales staff or cashier, the shop owner and the reconciliation accountant (the bookkeeper of this document). It describes today, so the MVP does not run it; section 3.1 marks where money or hours are lost.
+Today's sales payment reconciliation, from the order to the closed period, in two pools: the customer, and the merchant with the sales staff or cashier, the shop owner and the reconciliation accountant (the bookkeeper of this document). It describes today, so the MVP does not run it; section 3.1 marks where money or hours are lost.
 
-![As-Is: the customer, and the merchant's sales staff or cashier, shop owner and reconciliation accountant, from the order to the tax declaration](../diagrams/as-is-bpmn.png)
+![As-Is: the customer, and the merchant's sales staff or cashier, shop owner and reconciliation accountant, from the order to the closed period](../diagrams/REVIA-BPMN-as-is.png)
 
-### D.2 BP-01, revenue reconciliation and exception handling
+### D.2 To-Be
 
-Where the MVP differs: one batch run on the data package, so no new data or scheduled review starts a case and an order not yet due is not re-checked automatically the day after grace (the date is shown on screen 6); the branch to the stronger model, labelled "Valid" in the diagram, follows R-32; a disagreement is not sent to a person, and the rule engine's draft goes to approval (R-35). The diagram has follow-up and close outside REVIA; in the MVP a person marks the exported action sent, and REVIA follows each case until its closing condition and shows days open (BR-49, section 3.2, steps 11 and 12).
+Merchant payment reconciliation and exception handling in four stages: record payments, reconcile by channel, verify and approve, review payment channels. The rule engine computes the expected amounts and dates, matches both ways, and computes each exception's cause, amount at stake and draft action with its owner; the AI agent investigates each exception and explains it; the bookkeeper checks the cause, and one named approver, or two above VND 1,000,000 or for any book change, approve or return the proposal with a reason (BR-24, BR-25). The diagram covers BP-01 and the channel and consent steps of BP-02 and BP-03.
 
-![BP-01, revenue reconciliation and exception handling: from loading the data to reconciling, investigating, drafting, approving and exporting an action](../diagrams/to-be-bp-01.png)
+Where the MVP differs: one batch run on the data package, so no schedule starts a run and an order not yet due is not re-checked automatically after grace (its date is shown on screen 6); the bookkeeper carries out an approved action outside REVIA and marks it sent, and REVIA follows each case until its closing condition and shows days open (BR-23, BR-49); the channel recommendation is computed once, the first time the product serves the merchant; the bank's access to one consenting merchant's summary (BP-04) is not drawn and is described in section 3.2.
 
-### D.3 BP-02, channel performance analysis and recommendations
-
-Where the MVP differs: the rule engine computes the recommendation once, the first time the product serves the merchant, not at a monthly review, and it is not stored; the agent's choice, ranking and wording are not built; a channel with no supported alternative is kept (`KEEP_NO_SUPPORTED_ALTERNATIVE`); the advice to open a separate business account is given but not drawn.
-
-![BP-02, channel performance analysis and recommendations: from the monthly measures to the owner's decision on each channel](../diagrams/to-be-bp-02.png)
-
-### D.4 BP-03, merchant consent management
-
-Where the MVP differs: nothing material; only the owner grants or withdraws, each purpose is separate, a withdrawal stops bank access at once, and each change stores the owner, the merchant, the purpose, the time and the version of the text shown (screen 9).
-
-![BP-03, merchant consent management: the merchant owner grants, withdraws or keeps consent for one purpose, and the system records it](../diagrams/to-be-bp-03.png)
-
-### D.5 BP-04, bank access to merchant insights
-
-Where the MVP differs: the bank's route serves one consenting merchant's summary and rules-only channel verdicts behind the bank-advice consent only; a refused request answers with no data and writes no event, and a permitted view writes no event either; a page for relationship managers is on the roadmap.
-
-![BP-04, bank access to merchant insights: bank staff ask for one merchant's summary for one purpose, and the system checks the role and the consent before it answers](../diagrams/to-be-bp-04.png)
+![To-Be: the sales staff or cashier, approvers, bookkeeper, REVIA and shop owner, from the order through reconciliation, approval and follow-up to the channel review and consent](../diagrams/REVIA-BPMN-to-be.png)
 
 ## Appendix E. The team's rules and the business-case inputs
 
@@ -815,7 +791,7 @@ The comparison with VPBank's services for MCH-018 is in Proposal §10. The illus
 |---|---|---|
 | #1 to #5, PB | Pain of the merchant (#1 to #5) and of the bank (PB) | Section 1.5 |
 | UN | User need | Section 2.2 |
-| BP- | Business process of the To-Be | Section 3.2; Appendix D |
+| BP- | Business process of the To-Be | Section 3.2; Appendix D.2 |
 | BR- | Business requirement | Section 4 |
 | UC- | Use case | `docs/requirements/use-cases.md` |
 | B- | Binding rule, given by the case or the contract file | Section 5.1 |
@@ -831,7 +807,7 @@ The comparison with VPBank's services for MCH-018 is in Proposal §10. The illus
 
 ### H.1 Market sources cited
 
-S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N60 were read on 21 December 2026. Titles are as recorded, without diacritics where the source list has none.
+S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N68 were read on 21 December 2026. Titles are as recorded, without diacritics where the source list has none.
 
 | Id | Publisher | Title | Date | Web address |
 |---|---|---|---|---|
@@ -883,6 +859,14 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | N58 | VnEconomy | Hoan thien mat xich phan luong giao dich trong thanh toan so | 27 Oct 2025 | https://vneconomy.vn/hoan-thien-mat-xich-phan-luong-giao-dich-trong-thanh-toan-so.htm |
 | N59 | Đình Đại (dinhdai.tech, an operations and profit tool for Shopee and TikTok Shop sellers) | Nen tang van hanh shop Shopee & TikTok Shop | undated (copyright 2026) | https://dinhdai.tech/nen-tang |
 | N60 | VnExpress | Nen tang KiotViet co them phan mem ke toan mien phi | 26 Sep 2025 | https://vnexpress.net/nen-tang-kiotviet-co-them-phan-mem-ke-toan-mien-phi-4944022.html |
+| N61 | Nhanh.vn (vendor guide) | Cach doi soat doanh thu shop thoi trang tren san TMDT | 23 Jun 2026 | https://nhanh.vn/cach-doi-soat-doanh-thu-shop-thoi-trang-tren-san-tmdt-n175240.html |
+| N62 | Nhanh.vn (vendor user manual) | Don gui qua Nhanh (Don hang, Doi soat) | undated | https://pos.manual.nhanh.vn/pos/don-hang/doi-soat/don-gui-qua-nhanh |
+| N63 | BigSeller (vendor help centre) | Gioi thieu ve tinh nang Doi soat nen tang Shopee/TikTok Shop | 5 Jan 2026 (last updated) | https://help.bigseller.com/vi/detailPage/intro-to-shopee-and-tiktok-shop-platform-reconciliation.3793 |
+| N64 | Tạp chí Kinh tế - Tài chính | Nha ban hang xoay truc truoc lan song tang phi tren san online | 19 May 2026 | https://tapchikinhtetaichinh.vn/nha-ban-hang-xoay-truc-truoc-lan-song-tang-phi-tren-san-online-156513.html |
+| N65 | Thời báo Tài chính Việt Nam | Chinh sach thue moi giam ganh nang, tiep suc ho kinh doanh lon manh | 21 Dec 2026 | https://thoibaotaichinhvietnam.vn/chinh-sach-thue-moi-giam-ganh-nang-tiep-suc-ho-kinh-doanh-lon-manh-208714-208714.html |
+| N66 | Thời báo Ngân hàng | Minh bach thue - chia khoa giup ho kinh doanh mo cua tin dung ngan hang | 17 Mar 2026 | https://thoibaonganhang.vn/minh-bach-thue-chia-khoa-giup-ho-kinh-doanh-mo-cua-tin-dung-ngan-hang-178995.html |
+| N67 | Dân trí | TikTok Shop lien tuc tang phi, nguoi ban than tho lao dao | 28 Oct 2025 | https://dantri.com.vn/kinh-doanh/tiktok-shop-lien-tuc-tang-phi-nguoi-ban-than-tho-lao-dao-20251027233952581.htm |
+| N68 | VAR eCOM (accounting and reconciliation service) | Ke toan ho kinh doanh TMDT: huong dan toan dien moi nhat 2026 | 29 Jul 2026 | https://varecom.vn/ke-toan-ho-kinh-doanh-tmdt/ |
 
 ### H.2 Organisers' material and team documents
 
@@ -898,6 +882,6 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | Research notes | `docs/research/03-payout-rules.md` (RN03), `08-dataset-study.md` (RN08), `10-model-cost.md` (RN10) |
 | Use cases | `docs/requirements/use-cases.md`, use cases and user stories with acceptance criteria (deliverable 4) |
 | Requirements matrix | `docs/requirements/rtm.md`, from each case requirement to features, screens, tests and owners |
-| Diagrams | `docs/diagrams/`: the Business Flow Diagram, `REVIA-business-flow-as-is.pdf` and `REVIA-business-flow-to-be.pdf` (deliverable 3), and the BPMN process models of Appendix D |
+| Diagrams | `docs/diagrams/`: the Business Flow Diagram (deliverable 3), `REVIA-BPMN-as-is.pdf` and `REVIA-BPMN-to-be.pdf`, shown in Appendix D; `REVIA-business-flow-as-is.pdf` and `-to-be.pdf`, the same journey from the AI's role; the earlier BPMN models of BP-01 to BP-04 |
 | Financial model | `docs/business/financial-model.md` and `financial-model.xlsx`, the business case of section 7.4 |
 | Expected values | `backend/tests/data_expectations.toml`, the counts the tests check on the data package |
