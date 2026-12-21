@@ -85,7 +85,7 @@ NOT_AVAILABLE_OPERATIONS = {
 ADDED_ENUM_VALUES = {
     "TieStrength": {"NONE"},
     "EvidenceKind": {"SHIPMENT", "CONTRACT_ROW", "BOOK_ROW", "REFUND", "CASH_DAY"},
-    "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET"},
+    "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET", "BOOKS_NEED_SECOND_PERSON"},
     "DifferenceType": {"NOT_ASSESSED"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
@@ -124,6 +124,12 @@ NEW_ENUMS = {
     "RevenueBridgeLine",
     "NonSalesCreditKind",
     "CreditReconcilingLine",
+    # the case file: the source values of the evidence, and what became of the AI's answers
+    "RecordStatus",
+    "CheckDisposition",
+    "StandInReason",
+    "RefundDeductedOn",
+    "LetterDetailKind",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -148,6 +154,7 @@ DEFAULTED_FIELDS = {
     "Figure.excludesVat": "boolean",
     "Figure.termId": "null|string",
     "Figure.productText": "null|string",
+    "Figure.productLabel": "BilingualText|null",
     "Figure.sourceUrl": "null|string",
     "Figure.effectiveDate": "null|string:date",
     "Figure.retrievedOn": "null|string:date",
@@ -187,6 +194,17 @@ DEFAULTED_FIELDS = {
     "Proposal.closingCreditId": "null|string",
     "Proposal.legs": "list[CaseLeg]",
     "Proposal.replies": "list[PartnerReply]",
+    # the case file: the source values of the evidence
+    "EvidenceRecord.partnerRef": "null|string",
+    "EvidenceRecord.status": "RecordStatus|null",
+    "OrderDetail.missingCredit": "MissingCredit|null",
+    # the case file: what the AI asks, and what became of its answers
+    "InvestigationResult.actionSummary": "BilingualText|null",
+    "InvestigationResult.question": "BilingualText|null",
+    "Investigation.attempts": "list[InvestigationAttempt]",
+    "Investigation.standIn": "StandIn|null",
+    "Investigation.refund": "CaseRefund|null",
+    "Proposal.letter": "ProposalLetter|null",
 }
 
 AVAILABILITY_PARTS = (
@@ -523,7 +541,8 @@ def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
         "PREPAID_AT_CHECKOUT",
         "DYNAMIC_QR_PER_ORDER",
     }
-    assert now["HolderKind"] == {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN"}
+    kinds = {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN", "CUSTOMER"}
+    assert now["HolderKind"] == kinds
     assert now["ReceivableStatus"] == {"OVERDUE", "IN_TERM"}
     from tests.core.recommend_support import FIGURE_CODES
 

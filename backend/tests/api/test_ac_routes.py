@@ -155,7 +155,11 @@ def test_ac2_consents_list_and_record(owner: TestClient) -> None:
     assert listed.status_code == 200
     valid(m.ConsentList, listed.json())
     # sample mode stores nothing, so recording a consent is refused
-    body = {"purpose": "BANK_ADVISORY", "decision": "WITHDRAW", "textVersion": "v1"}
+    body = {
+        "purpose": "BANK_ADVISORY",
+        "decision": "WITHDRAW",
+        "textVersion": "bank-advisory-2026-12-18-v2-vi",
+    }
     assert_not_available(owner.post(f"{BASE_A}/consents", json=body))
 
 
@@ -163,7 +167,11 @@ def test_ac2_recording_a_consent_answers_501_and_nothing_changes(
     sample_app: FastAPI, owner: TestClient
 ) -> None:
     before = owner.get(f"{BASE_A}/consents").json()
-    body = {"purpose": "BANK_ADVISORY", "decision": "WITHDRAW", "textVersion": "v1"}
+    body = {
+        "purpose": "BANK_ADVISORY",
+        "decision": "WITHDRAW",
+        "textVersion": "bank-advisory-2026-12-18-v2-vi",
+    }
     assert_not_available(owner.post(f"{BASE_A}/consents", json=body))
     assert owner.get(f"{BASE_A}/consents").json() == before
     bank = signed_in(sample_app, sd.USER_BANK_STAFF)

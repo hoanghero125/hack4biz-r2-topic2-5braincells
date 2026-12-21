@@ -342,7 +342,9 @@ function extract() {
       const inner = contentRect(e);
       const stacked = kids.every((k, i) => Math.abs(k.rect[0] - inner[0]) < 3 && Math.abs(k.rect[2] - inner[2]) < 3 && (i === 0 || k.rect[1] >= kids[i - 1].rect[1] + kids[i - 1].rect[3] - 2));
       if (stacked && !box.rotate) {
-        own[0].paras = kids.map((k, i) => ({ ...k, before: i === 0 ? k.rect[1] - inner[1] : k.rect[1] - (kids[i - 1].rect[1] + kids[i - 1].rect[3]) }));
+        // a heading's box is taller than its line (its number is larger); PowerPoint spaces by the line alone
+        const spare = (k) => Math.max(0, k.rect[3] - Math.max(1, Math.round(k.rect[3] / k.lineHeight)) * k.lineHeight);
+        own[0].paras = kids.map((k, i) => ({ ...k, before: i === 0 ? k.rect[1] - inner[1] : k.rect[1] - (kids[i - 1].rect[1] + kids[i - 1].rect[3]) + spare(kids[i - 1]) }));
         return own;
       }
     }

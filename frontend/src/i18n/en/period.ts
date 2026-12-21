@@ -3,7 +3,18 @@ import type { period as vi } from '../vi/period'
 export const period: typeof vi = {
   title: 'Period revenue',
   context: 'Data period {from} – {to}',
-  reviewNote: 'A reconciliation for reviewing revenue before it is declared. It is not a tax return.',
+  reviewNote: 'Revenue is counted at the selling price, VAT included, without the shipping fee paid by customers and the platform subsidy; invoices and account 511 may include these two. Use the table to review before filing; it does not replace the tax return.',
+  sheet: { download: 'Download for Excel', file: 'period-revenue', notes: 'Notes', orders: 'Orders', byOrder: 'By order', sale: 'Sale', standing: 'Stands', notStanding: 'Cancelled or returned' },
+  behind: {
+    title: '{line} · {column}',
+    summary: '{n} orders that add up to the amount in the table.',
+    summaryOne: '{n} order, the whole amount in the table.',
+    tableLabel: 'The orders of the line',
+    columns: { order: 'Order', date: 'Order date', channel: 'Channel', amount: 'Amount' },
+    total: 'Total',
+    inOrders: 'Open in Orders',
+    close: 'Close the list of orders',
+  },
   bridge: {
     title: 'From money received to revenue',
     tableLabel: 'Revenue reconciliation by channel',
@@ -12,6 +23,7 @@ export const period: typeof vi = {
     orders: '{n} orders',
     ordersOne: '{n} order',
     seeLineOrders: 'See the orders: {line}, {column}',
+    openHint: 'Select an amount to see the orders it is made of.',
     groups: {
       addBack: 'Add back the amounts deducted',
       outside: 'Less amounts outside the selling price',

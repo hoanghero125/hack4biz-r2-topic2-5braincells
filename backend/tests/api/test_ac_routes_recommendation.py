@@ -38,7 +38,11 @@ from tests.core.recommend_support import FIGURE_CODES
 EXPECTED = tomllib.loads(
     (Path(__file__).resolve().parents[1] / "data_expectations.toml").read_text(encoding="utf-8")
 )["recommendation"]
-GRANT = {"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"}
+GRANT = {
+    "purpose": "BANK_ADVISORY",
+    "decision": "GRANT",
+    "textVersion": "bank-advisory-2026-12-18-v2-vi",
+}
 MINI_MERCHANTS = (MINI_A, MINI_B, MINI_C)
 OPTION_FORM = "cheapest supported contracted option"
 
@@ -370,6 +374,7 @@ NEW_FIELDS: dict[str, dict[str, str]] = {
         "excludesVat": "boolean",
         "termId": "null|string",
         "productText": "null|string",
+        "productLabel": "BilingualText|null",
         "sourceUrl": "null|string",
         "effectiveDate": "null|string:date",
         "retrievedOn": "null|string:date",

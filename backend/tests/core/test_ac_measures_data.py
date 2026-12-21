@@ -11,6 +11,7 @@ The module under test is imported inside each test or fixture.
 """
 
 import tomllib
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -205,6 +206,38 @@ def test_ac5_period_costs_and_the_credits(dm: Any) -> None:
     chargeback = EXPECTATIONS["totals"]["CHARGEBACK"]["exposure_vnd"]
     assert dm.credits.chargebacks_vnd == chargeback == 4_715_000
     assert dm.credits.other_credits_vnd == level["UNEXPLAINED"]["amount_vnd"] == 0
+
+
+def test_the_cash_counted_twice_in_earned_and_received_is_the_two_known_days(
+    data: DataRun, dm: Any, merchants: dict[str, Any]
+) -> None:
+    # each day: the drawer count (cash_drawer_daily.csv) against what its cash orders show together:
+    # MCH-016 on 3 October 335,000 against 440,000; MCH-040 on 4 September 304,000 against 414,000
+    repeats = {mid: m.cash_repeat_vnd for mid, m in merchants.items() if m.cash_repeat_vnd}
+    assert repeats == {"MCH-016": 440_000 - 335_000, "MCH-040": 414_000 - 304_000}
+    from mra.figures import figures_markdown
+
+    text = figures_markdown(dm, P)
+    assert "count VND 215,000 of cash twice (MCH-016 105,000; MCH-040 110,000)" in text
+
+
+def test_the_exceptions_a_vietqr_collection_bears_on(data: DataRun) -> None:
+    # the figures the Project Overview gives for cash on delivery and transfers (slide 9)
+    totals = EXPECTATIONS["totals"]
+    cod, transfer = totals["COD_NOT_REMITTED"], totals["TRANSFER_UNMATCHED"]
+    short = totals["PARTIAL_PAYMENT"]
+    owed = EXPECTATIONS["position"]["owed_to_merchants_vnd"]
+    assert (cod["orders"], transfer["orders"], short["orders"]) == (25, 25, 18)
+    assert cod["exposure_vnd"] + transfer["exposure_vnd"] == 19_657_460
+    assert (cod["exposure_vnd"] * 1000 + owed // 2) // owed == 314  # 31.4% of the money owed
+    methods = Counter(
+        payment.method_code
+        for merchant_id, run in data.run.merchant_runs.items()
+        for payment in data.dataset.scope(merchant_id).payments
+        if payment.order_id is not None
+        and run.assessments[payment.order_id].primary == "PARTIAL_PAYMENT"
+    )
+    assert (methods["VIETQR"], methods.total()) == (12, short["orders"])
 
 
 # --- AC-6 on the organisers' data ---------------------------------------------------------------

@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from mra.api.schemas import ApiModel
 from mra.workflow import (
     AlreadyDecided,
+    BooksNeedSecondPerson,
     DeterminationRequired,
     InvalidState,
     NotFound,
@@ -35,6 +36,7 @@ class ErrorCode(StrEnum):
     INVALID_STATE = "INVALID_STATE"
     SECOND_APPROVER_MUST_DIFFER = "SECOND_APPROVER_MUST_DIFFER"
     ALREADY_DECIDED = "ALREADY_DECIDED"
+    BOOKS_NEED_SECOND_PERSON = "BOOKS_NEED_SECOND_PERSON"
     STALE_FINDING = "STALE_FINDING"
     DETERMINATION_REQUIRED = "DETERMINATION_REQUIRED"
     VALIDATION_ERROR = "VALIDATION_ERROR"
@@ -140,6 +142,11 @@ _STORE_ERRORS: dict[type[WorkflowError], tuple[int, ErrorCode, str]] = {
         409,
         ErrorCode.SECOND_APPROVER_MUST_DIFFER,
         "The second approval must come from someone else.",
+    ),
+    BooksNeedSecondPerson: (
+        409,
+        ErrorCode.BOOKS_NEED_SECOND_PERSON,
+        "A correction of the books needs a second person.",
     ),
     AlreadyDecided: (409, ErrorCode.ALREADY_DECIDED, "This has already been decided."),
     DeterminationRequired: (

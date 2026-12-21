@@ -888,6 +888,18 @@ export interface components {
             recordedAt?: string | null;
         };
         /**
+         * CaseRefund
+         * @description The refund the rules computed for a case where money goes back to the customer.
+         *     `deducted_vnd` is the part of it that never reached the merchant.
+         */
+        CaseRefund: {
+            /** Amountvnd */
+            amountVnd: number;
+            /** Deductedvnd */
+            deductedVnd: number;
+            deductedOn: components["schemas"]["RefundDeductedOn"];
+        };
+        /**
          * CaseStage
          * @description Where a case stands: draft (a returned proposal is back here), awaiting approval, approved,
          *     sent (a person confirmed it), closed.
@@ -928,6 +940,12 @@ export interface components {
              */
             vpbankBlocks: components["schemas"]["VpbankBlock"][];
         };
+        /**
+         * CheckDisposition
+         * @description What the checker made of one run's answer.
+         * @enum {string}
+         */
+        CheckDisposition: "PASS" | "PASS_WITH_WARNINGS" | "ROUTE_TO_PERSON" | "REJECT" | "FAILED";
         /**
          * CheckResult
          * @description One rule of the checker (C1 to C11) and whether the output passed it.
@@ -1214,7 +1232,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "NOT_SIGNED_IN" | "FORBIDDEN_MERCHANT" | "CONSENT_REQUIRED" | "ROLE_NOT_ALLOWED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INVALID_STATE" | "SECOND_APPROVER_MUST_DIFFER" | "ALREADY_DECIDED" | "STALE_FINDING" | "DETERMINATION_REQUIRED" | "VALIDATION_ERROR" | "INTERNAL" | "NOT_AVAILABLE_YET";
+        ErrorCode: "NOT_SIGNED_IN" | "FORBIDDEN_MERCHANT" | "CONSENT_REQUIRED" | "ROLE_NOT_ALLOWED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INVALID_STATE" | "SECOND_APPROVER_MUST_DIFFER" | "ALREADY_DECIDED" | "BOOKS_NEED_SECOND_PERSON" | "STALE_FINDING" | "DETERMINATION_REQUIRED" | "VALIDATION_ERROR" | "INTERNAL" | "NOT_AVAILABLE_YET";
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
@@ -1226,7 +1244,8 @@ export interface components {
         EvidenceKind: "ORDER" | "PAYMENT" | "PAYOUT_LINE" | "PAYOUT" | "BANK_LINE" | "JOURNAL_LINE" | "SHIPMENT" | "CONTRACT_ROW" | "BOOK_ROW" | "REFUND" | "CASH_DAY";
         /**
          * EvidenceRecord
-         * @description One record of the evidence trail: its kind and id, never its personal fields.
+         * @description One record of the evidence trail: its kind, id and source values, never its personal
+         *     fields.
          */
         EvidenceRecord: {
             kind: components["schemas"]["EvidenceKind"];
@@ -1236,6 +1255,12 @@ export interface components {
             occurredAt: string | null;
             /** Amountvnd */
             amountVnd: number | null;
+            /**
+             * Partnerref
+             * @description The reference the other party knows the record by: the channel's order reference, the provider's transaction id, the waybill number or the bank's reference.
+             */
+            partnerRef?: string | null;
+            status?: components["schemas"]["RecordStatus"] | null;
         };
         /**
          * ExportPack
@@ -1294,6 +1319,18 @@ export interface components {
             /** Reportingconventionvnd */
             reportingConventionVnd: number;
         };
+        /**
+         * FailedCheck
+         * @description The issues of one kind that one rule of the checker raised on a run.
+         */
+        FailedCheck: {
+            /** Rule */
+            rule: string;
+            /** Code */
+            code: string;
+            /** Count */
+            count: number;
+        };
         /** FeeBreakdown */
         FeeBreakdown: {
             /** Processingfeevnd */
@@ -1344,6 +1381,7 @@ export interface components {
             termId?: string | null;
             /** Producttext */
             productText?: string | null;
+            productLabel?: components["schemas"]["BilingualText"] | null;
             /** Sourceurl */
             sourceUrl?: string | null;
             /** Effectivedate */
@@ -1432,11 +1470,12 @@ export interface components {
         /**
          * HolderKind
          * @description Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
-         *     gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
-         *     payment, cash, or payments from more than one group.
+         *     gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. CUSTOMER: an
+         *     underpaid order, the customer still owes. UNKNOWN: no payment, cash, payments from more than
+         *     one group, or a payment that only reported success.
          * @enum {string}
          */
-        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "BANK" | "GATEWAY" | "UNKNOWN";
+        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "BANK" | "GATEWAY" | "CUSTOMER" | "UNKNOWN";
         /**
          * HolderRow
          * @description One holder: its money not yet due, its overdue money and the overdue split by age band.
@@ -1492,6 +1531,31 @@ export interface components {
              * @default []
              */
             references: components["schemas"]["InvestigationReference"][];
+            /**
+             * Attempts
+             * @description Every live run of the case, in order.
+             * @default []
+             */
+            attempts: components["schemas"]["InvestigationAttempt"][];
+            standIn?: components["schemas"]["StandIn"] | null;
+            refund?: components["schemas"]["CaseRefund"] | null;
+        };
+        /**
+         * InvestigationAttempt
+         * @description One live run of the case and what became of it. The text of a run that is not shown is not
+         *     served.
+         */
+        InvestigationAttempt: {
+            /** Position */
+            position: number;
+            /** Modelserved */
+            modelServed: string | null;
+            disposition: components["schemas"]["CheckDisposition"];
+            agreement: components["schemas"]["Agreement"];
+            /** Failedchecks */
+            failedChecks: components["schemas"]["FailedCheck"][];
+            /** Shown */
+            shown: boolean;
         };
         /** InvestigationHypothesis */
         InvestigationHypothesis: {
@@ -1559,6 +1623,9 @@ export interface components {
              */
             hypotheses: components["schemas"]["InvestigationHypothesis"][];
             conclusionUnderAllHypotheses?: components["schemas"]["BilingualText"] | null;
+            actionSummary?: components["schemas"]["BilingualText"] | null;
+            /** @description What a person is asked to confirm. Null when nothing is asked, or when the question is about a date the case file already shows. */
+            question?: components["schemas"]["BilingualText"] | null;
         };
         /**
          * InvestigationSource
@@ -1623,6 +1690,17 @@ export interface components {
          * @enum {string}
          */
         LegStatus: "OPEN" | "DONE" | "NOT_APPLICABLE";
+        /** LetterDetail */
+        LetterDetail: {
+            kind: components["schemas"]["LetterDetailKind"];
+            value: components["schemas"]["BilingualText"];
+        };
+        /**
+         * LetterDetailKind
+         * @description A row of a letter's reference block.
+         * @enum {string}
+         */
+        LetterDetailKind: "ORDER" | "CHANNEL_ORDER" | "WAYBILL" | "TRANSACTION" | "REFUND_TRANSACTION" | "PAYOUT" | "CALCULATION" | "AMOUNT" | "DUE_DATE" | "CONTRACT";
         /**
          * MeasureGroupBy
          * @enum {string}
@@ -1754,6 +1832,22 @@ export interface components {
             commit: string | null;
             availability: components["schemas"]["Availability"];
         };
+        /**
+         * MissingCredit
+         * @description A payout or a cash remittance that is past its date with no credit on the bank statement.
+         */
+        MissingCredit: {
+            /** Expectedvnd */
+            expectedVnd: number;
+            /**
+             * Duedate
+             * Format: date
+             * @description The expected payout date under the contract, without the days of grace.
+             */
+            dueDate: string;
+            /** Labels */
+            labels: components["schemas"]["LabelCode"][];
+        };
         /** MoneyPosition */
         MoneyPosition: {
             /** Entitlementvnd */
@@ -1880,6 +1974,8 @@ export interface components {
             moneyPosition: components["schemas"]["MoneyPosition"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRecord"][];
+            /** @description Set when the finding is that a credit never came: no record can be cited. */
+            missingCredit?: components["schemas"]["MissingCredit"] | null;
             /** Relatedorderids */
             relatedOrderIds: string[];
             latestInvestigation: components["schemas"]["InvestigationRef"] | null;
@@ -1887,6 +1983,29 @@ export interface components {
             bookedWithoutCredit?: components["schemas"]["BookedWithoutCredit"] | null;
             /** @description A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it. */
             creditMatch?: components["schemas"]["OrderCreditMatch"] | null;
+        };
+        /**
+         * OrderRevenue
+         * @description One order's share of the bridge. `lines` holds, in reading order, only the amounts that are
+         *     not zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still
+         *     stands (`standing`: neither cancelled nor returned) and 0 of any other.
+         */
+        OrderRevenue: {
+            /** Orderid */
+            orderId: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Orderdate
+             * Format: date
+             */
+            orderDate: string;
+            /** Standing */
+            standing: boolean;
+            /** Lines */
+            lines: components["schemas"]["BridgeAmount"][];
+            /** Grossrevenuevnd */
+            grossRevenueVnd: number;
         };
         /** OrderSummary */
         OrderSummary: {
@@ -1992,7 +2111,9 @@ export interface components {
         /**
          * PeriodRevenue
          * @description The merchant's revenue of the data period, bridged from the money received, for review.
-         *     It is not a tax return.
+         *     It is not a tax return. `orders` holds every order's share, by order date: for each line and
+         *     channel, the amounts of the orders add up to the line. It is empty in the sample, whose totals
+         *     are invented.
          */
         PeriodRevenue: {
             /** Merchantid */
@@ -2007,6 +2128,8 @@ export interface components {
             /** Channels */
             channels: components["schemas"]["RevenueBridge"][];
             total: components["schemas"]["RevenueBridge"];
+            /** Orders */
+            orders: components["schemas"]["OrderRevenue"][];
             bankCredits: components["schemas"]["BankCreditBridge"];
         };
         /**
@@ -2115,6 +2238,43 @@ export interface components {
             legs?: components["schemas"]["CaseLeg"][];
             /** Replies */
             replies?: components["schemas"]["PartnerReply"][];
+            /** @description Null when nothing leaves the company, and in a list of proposals. */
+            letter?: components["schemas"]["ProposalLetter"] | null;
+        };
+        /**
+         * ProposalLetter
+         * @description The letter of a proposal addressed outside the company. A person sends it; REVIA does not.
+         */
+        ProposalLetter: {
+            recipientKind: components["schemas"]["RecipientKind"];
+            /** @description The partner's name; a customer is only named as the customer of the order. */
+            recipient: components["schemas"]["BilingualText"];
+            /**
+             * Sendername
+             * @description The merchant's trade name.
+             */
+            senderName: string;
+            /** @description LIVE when the body is the AI's text, which was used because its amounts are the proposal's; DETERMINISTIC when the rules wrote it. */
+            source: components["schemas"]["InvestigationSource"];
+            /** @description An AI text may hold `{{reference}}` markers, filled from `references`. Its closing sentence about waiting for approval is taken off once the proposal is approved. */
+            body: components["schemas"]["BilingualText"];
+            /** References */
+            references: components["schemas"]["InvestigationReference"][];
+            /**
+             * Details
+             * @description The reference block, written by the rules: identifiers, amount, dates.
+             */
+            details: components["schemas"]["LetterDetail"][];
+            /**
+             * Labels
+             * @description The labels the amount carries.
+             */
+            labels: components["schemas"]["LabelCode"][];
+            /**
+             * Auditcode
+             * @description `<position>:<hash>` of the approval that completed the proposal in the merchant's audit trail; null until it is approved, when the letter may be sent.
+             */
+            auditCode: string | null;
         };
         /** ProposalPage */
         ProposalPage: {
@@ -2264,6 +2424,12 @@ export interface components {
          * @enum {string}
          */
         RecommendationSource: "LIVE" | "DETERMINISTIC";
+        /**
+         * RecordStatus
+         * @description The state of a record of the evidence trail, or what kind of line it is.
+         * @enum {string}
+         */
+        RecordStatus: "DELIVERED" | "IN_TRANSIT" | "CANCELLED" | "RETURNED" | "SUCCESS" | "PARTIAL" | "PENDING" | "COLLECTED_BY_CARRIER" | "HELD" | "FAILED" | "SALE" | "PAYMENT_FEE" | "COMMISSION" | "WITHHOLDING" | "SHIPPING_FEE" | "PLATFORM_SUBSIDY" | "REFUND" | "PENALTY" | "ADJUSTMENT" | "PAYOUT" | "CUSTOMER_TRANSFER" | "ACQUIRER_DEBIT" | "BANK_INTEREST" | "BANK_FEE" | "OWNER_TOPUP" | "OTHER" | "COD_REMITTED" | "COD_NOT_REMITTED" | "REFUND_COMPLETED" | "REFUND_PENDING" | "IN_FORCE" | "ENDED" | "OPEN_RECEIVABLE" | "BOOKED_LIABILITY" | "BOOKED_REVENUE" | "CASH_SHORT" | "CASH_OVER" | "CASH_EVEN";
         /** ReferenceDate */
         ReferenceDate: {
             kind: components["schemas"]["ReferenceDateKind"];
@@ -2283,6 +2449,12 @@ export interface components {
          * @enum {string}
          */
         ReferenceDateKind: "LEGAL_COMPLAINT_UNTIL" | "LEGAL_RESOLUTION_DUE" | "LEGAL_COMPENSATION_DUE" | "OUR_TARGET";
+        /**
+         * RefundDeductedOn
+         * @description The sale whose fees and deductions a refund also gives back.
+         * @enum {string}
+         */
+        RefundDeductedOn: "EXTRA_PAYMENT" | "CANCELLED_ORDER";
         /**
          * ReplyOutcome
          * @enum {string}
@@ -2424,6 +2596,22 @@ export interface components {
          * @enum {string}
          */
         SortOrder: "ASC" | "DESC";
+        /**
+         * StandIn
+         * @description Why the AI's answer is not shown and the rules' conclusion is, with the rules of the checker
+         *     the last answer failed.
+         */
+        StandIn: {
+            reason: components["schemas"]["StandInReason"];
+            /** Rules */
+            rules: string[];
+        };
+        /**
+         * StandInReason
+         * @description Why the rules' answer is shown in place of the AI's.
+         * @enum {string}
+         */
+        StandInReason: "CHECK_FAILED" | "DISAGREEMENT" | "NO_OPINION" | "NO_ANSWER";
         /**
          * StepKind
          * @enum {string}

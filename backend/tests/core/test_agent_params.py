@@ -44,6 +44,8 @@ SCALARS: list[tuple[str, int | str | tuple[tuple[int, int], ...] | tuple[int, in
     ("printable_ascii", (0x20, 0x7E), Kind.BINDING),  # space to tilde
     ("tokens_per_price_unit", 1_000_000, Kind.OURS),  # the prices are per million tokens
     ("cents_per_dollar", 100, Kind.OURS),
+    # a cache write costs 1.25 times the input price; the report states what the stored cost omits
+    ("cache_write_bps", 12_500, Kind.OURS),
     # the batch run: the spend cap in cents, the reserve held for each case in flight, the pool
     # size by default and at most, and how many failed cases in a row stop the run
     ("run_budget_cents", 1_500, Kind.OURS),

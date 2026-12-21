@@ -102,6 +102,7 @@ export function fixtureInvestigation(merchantId: string, investigationId: string
     modelServed: 'sample-model',
     promptVersion: 'fixtures-0',
     usage: null,
+    attempts: [],
     references: [
       reference('contractual_net_vnd', order?.contractualNetVnd ?? 0, 'vnd'),
       reference('order_time', order?.orderTime ?? '', 'datetime'),

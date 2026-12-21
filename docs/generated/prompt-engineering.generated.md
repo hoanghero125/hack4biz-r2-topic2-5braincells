@@ -82,7 +82,7 @@ The cost in US dollars of the tokens a run used, at the prices of its model in t
 
 The same cost in whole micro-cents (a millionth of a US cent), as an int (design 4.5): tokens times cents times micro-cents per cent, over the tokens of a price unit. Whole micro-cents hold the cost exactly while the unit is a divisor of that product, as it is at the million tokens the prices are written for.
 
-The tokens a run used, priced at the model's row of `model_prices`, as a whole number: tokens times cents per `tokens_per_price_unit` tokens, which is the cost in cents multiplied by `tokens_per_price_unit`. The source gives no cache-write price, so a cache write is priced as input.
+The tokens a run used, priced at the model's row of `model_prices`, as a whole number: tokens times cents per `tokens_per_price_unit` tokens, which is the cost in cents multiplied by `tokens_per_price_unit`. A cache write is priced as input; `cache_write_bps` holds the published rate, and the evaluation report states the difference.
 
 The model whose price a run is charged at: the one that served it when it has a price, else the one asked for.
 
@@ -117,7 +117,7 @@ A run of many cases (design 4.5): one order or a merchant's exceptions, a few ca
 
 | Parameter | Value | Kind | Source or reason |
 |---|---|---|---|
-| `model_prices` | `claude-haiku-5-5, 10, 50, 1; claude-sonnet-5-5, 200, 1000, 10; claude-opus-5-5, 400, 2000, 20` | OURS | docs/research/10-model-cost.md, prices per million tokens, written in whole US cents so that no float is stored: (model, input, output, cache read); the note gives no cache-write price, so a cache write is priced at the input price |
+| `model_prices` | `claude-haiku-5-5, 10, 50, 1; claude-sonnet-5-5, 200, 1000, 10; claude-opus-5-5, 400, 2000, 20` | OURS | docs/research/10-model-cost.md, prices per million tokens, written in whole US cents so that no float is stored: (model, input, output, cache read); a cache write is priced at the input price, and cache_write_bps says what that leaves out |
 | `tokens_per_price_unit` | `1000000` | OURS | docs/research/10-model-cost.md prices per million tokens; the unit the cost note chose |
 | `cents_per_dollar` | `100` | OURS | The prices are whole US cents (model_prices); a cost in dollars divides by this; the unit the cost note chose |
 | `run_budget_cents` | `1500` | OURS | Hard cap of one `mra agent run`, in whole US cents. Design 4.5 estimates a routed pass of the 367 exceptions at USD 8.01 and of 467 cases at USD 10.19; the first real call cost 21% above the per-case estimate on the upper tier with a cold cache (USD 0.1083 against 0.0898), so USD 15 covers one routed pass of the exceptions with room; a larger run is a deliberate change of this value |
@@ -156,6 +156,7 @@ A run of many cases (design 4.5): one order or a merchant's exceptions, a few ca
 | `provision_words` | `provision, provisions, provisioning, make a provision, set aside a provision, du phong, lap du phong, trich lap, trich lap du phong` | OURS | BRD 6.2, last row: the package's chart of accounts has no provision account, so the product proposes no provision; design 4.7 C11: a promise of one in free text is replaced on every order; stored and matched as loss_words |
 | `contact_patterns` | `(?<![^\s@])[^\s@]+@[^\s@]+\.[^\s@]+, (?<![\w.])@[a-z0-9_]{2,}, (?<![a-z0-9+.-])[a-z][a-z0-9+.-]*://, \bwww\., <\s*/?\s*[a-z!?], ^\s*(?:[=+@]\|-(?=\S)), (?<![a-z0-9.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?![a-z0-9-]), (?<![:\w])//\S, \bjavascript:, \bdata:, \bvbscript:, \]\s*\(` | OURS | design 4.7 C8: the only personal or outside values a model can still write once digits are stopped by C3; also markup and spreadsheet formulas, which no text of ours needs; a dotted host name (labels of letters, digits or hyphens, the last of two or more letters, then any character that cannot continue a label, punctuation included, or the end) is a link without a scheme, a protocol-relative // and the three script schemes are links that run or load without a scheme the first pattern would see; a closing square bracket followed by an opening round one is a markdown link, whose target a renderer opens whatever it holds, and no text of ours writes one; a list dash followed by a space is not a formula; a match may start only where a run of characters begins, so the cost of a long text is linear; the host name pattern also fires on an abbreviation written with a dot and no space after it (TP.HCM), followed by punctuation or not, an accepted false positive |
 | `typographic_marks` | `–, —, ‘, ’, “, ”, …` | OURS | design 4.7 C8: the marks a message in either language uses beyond ASCII and the Latin letters (the en and em dashes, the four curly quotes and the ellipsis); any other character outside the letters, digits, punctuation and spaces a message needs fires C8 |
+| `cache_write_bps` | `12500` | OURS | The vendor's price list, read on 22 December 2026: writing a five-minute cache costs 1.25 times the input price. Stored costs price a write as input; the evaluation report states the difference, so the stored runs stay as they were recorded |
 | `latin_letter_blocks` | `U+00C0–U+024F; U+1E00–U+1EFF` | BINDING | Unicode: the letters of Latin-1 Supplement from U+00C0, Latin Extended-A, Latin Extended-B and Latin Extended Additional, as (first, last) code points; the only blocks a non-ASCII letter of a message may come from |
 | `printable_ascii` | `U+0020–U+007E` | BINDING | ASCII printable characters, from the space (0x20) to the tilde (0x7E), as (first, last) code points |
 
@@ -163,7 +164,7 @@ A run of many cases (design 4.5): one order or a merchant's exceptions, a few ca
 
 ### Text as sent, except part 4
 
-Part 4 is rendered from the cause catalogue of the data package; its names, definitions and default actions are the organisers' text and are not published here, so the text below keeps its marker line (its shape is shown after it). Part 5 is as the code renders it. The prompt version stored with each investigation is the first 12 hex characters of the SHA-256 of the full text with part 4 filled in, so it cannot be recomputed from this document.
+Part 4 is rendered from the cause catalogue of the data package; its names, definitions and default actions are the organisers' text and are not published here, so the text below keeps its marker line (its shape is shown after it). Part 5 is as the code renders it. The prompt version stored with each investigation is the first 12 hex characters of the SHA-256 of the full text with part 4 filled in, so it cannot be recomputed from this document alone. With the data package in place the product builds the full text from `reference/root_causes.csv`; the version of the reported runs is in the stamp of `docs/generated/agent-eval.md`.
 
 ````markdown
 # Merchant revenue assurance: investigation system prompt

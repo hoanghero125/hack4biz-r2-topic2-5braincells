@@ -16,7 +16,7 @@ ai = ["anthropic>=1.17,<2"]
 mra = "mra.cli:main"
 
 [dependency-groups]
-dev = ["pytest", "ruff", "mypy", "httpx"]
+dev = ["pytest", "ruff", "mypy", "httpx2"]
 
 [build-system]
 requires = ["hatchling>=1.33,<2"]

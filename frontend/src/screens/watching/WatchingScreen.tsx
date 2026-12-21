@@ -175,7 +175,7 @@ export function WatchingScreen() {
     const choose = (key: string | null) => swapTable(() => setHolder(key))
     holders = all.length === 0 ? <></> : <HoldersBlock data={state.data.holders} selected={holder} onSelect={choose} labelsOf={labelsOf} />
     const total = (list: Row[]) => (
-      <Money vnd={list.reduce((sum, r) => sum + (r.amountVnd ?? 0), 0)} labels={list.flatMap((r) => (r.amountVnd === null ? [] : r.labels))} />
+      <Money start vnd={list.reduce((sum, r) => sum + (r.amountVnd ?? 0), 0)} labels={list.flatMap((r) => (r.amountVnd === null ? [] : r.labels))} />
     )
     const inTerm = all.filter((r) => r.status === 'IN_TERM')
     const overdue = all.filter((r) => r.status === 'OVERDUE')
@@ -232,7 +232,7 @@ export function WatchingScreen() {
                     <Td tight className="whitespace-nowrap">
                       {status === 'OVERDUE' ? (
                         <Badge tone="action" dot>
-                          {w.status.overdue}
+                          {order && !order.graceEnds ? t.common.kinds.LOSS : w.status.overdue}
                         </Badge>
                       ) : (
                         <Badge tone="neutral">{w.status.inTerm}</Badge>

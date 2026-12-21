@@ -1,13 +1,16 @@
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { Proposal } from '../../api/types'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDate } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
+import { Reveal } from '../../motion'
 import { useSession } from '../../session'
 import type { CaseData } from './caseData'
 import { CaseLifecycle } from './CaseLifecycle'
+import { keepWordsWhole } from './keepWordsWhole'
+import { ProposalLetter } from './ProposalLetter'
 import { SectionTitle } from './SectionTitle'
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -19,18 +22,22 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** The proposal in full: where the case stands, what is asked, who approved, the journal lines, the dates and the draft. */
+/** The proposal in full: where the case stands, what is asked, who approved, the letter, the journal lines, the dates and the memo. */
 export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; merchantId: string; onProposal: (next: Proposal) => void }) {
   const { t, lang } = useT()
   const { meta } = useSession()
+  const [memoOpen, setMemoOpen] = useState(false)
+  const memoId = useId()
   const c = t.caseFile.proposal
   const dash = t.common.emptyValue
   const p = data.proposal
   if (!p) return <p className="m-0 text-muted">{c.none}</p>
 
+  const memo = <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[0.8125rem] leading-5">{keepWordsWhole(p.draft[lang])}</pre>
   return (
     <div className="flex flex-col gap-5">
       <CaseLifecycle proposal={p} merchantId={merchantId} onChanged={onProposal} />
+      {p.letter && <ProposalLetter letter={p.letter} proposal={p} />}
       <dl className="m-0">
         <Fact label={c.components}>
           {/* The API gives each component's action only; the recipient and the amount belong to the whole proposal and stand in the rail. */}
@@ -91,15 +98,31 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
         </section>
       )}
 
-      <section>
-        <SectionTitle>{c.draftTitle}</SectionTitle>
-        <pre className="mb-0 mt-2 whitespace-pre-wrap break-words rounded-control bg-band p-3 font-sans text-[0.8125rem] leading-5">{keepWordsWhole(p.draft[lang])}</pre>
-      </section>
+      {/* Beside a letter the memo repeats what the tab already says, so it folds away; without one it is what the approver reads. */}
+      {p.letter ? (
+        <section>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <SectionTitle>{c.draftTitle}</SectionTitle>
+            <button
+              type="button"
+              aria-expanded={memoOpen}
+              aria-controls={memoId}
+              onClick={() => setMemoOpen((v) => !v)}
+              className="rounded-control px-1 py-1 text-[0.8125rem] font-medium text-accent hover:underline"
+            >
+              {memoOpen ? c.draftHide : c.draftShow}
+            </button>
+          </div>
+          <Reveal id={memoId} open={memoOpen}>
+            {memo}
+          </Reveal>
+        </section>
+      ) : (
+        <section>
+          <SectionTitle>{c.draftTitle}</SectionTitle>
+          {memo}
+        </section>
+      )}
     </div>
   )
-}
-
-/** A word joined by a hyphen (a reference such as an order) is kept on one line: the browser would otherwise break the line after its hyphen. */
-function keepWordsWhole(text: string): ReactNode[] {
-  return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 === 1 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))
 }

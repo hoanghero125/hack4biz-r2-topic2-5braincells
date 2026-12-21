@@ -37,6 +37,7 @@ from mra.workflow.db import (
 )
 from mra.workflow.errors import (
     AlreadyDecided,
+    BooksNeedSecondPerson,
     DeterminationRequired,
     InvalidInput,
     InvalidState,
@@ -1161,7 +1162,8 @@ class WorkflowStore:
         )
 
     def export(self, merchant_id: str, proposal_id: str, actor: Actor) -> ExportPack:
-        """Move an approved proposal to EXPORTED and return its pack; sends nothing."""
+        """Move an approved proposal to EXPORTED and return its pack; sends nothing. A case already
+        sent or closed gets the same pack and keeps its state."""
         _merchant(merchant_id)
         check_id("proposal_id", proposal_id)
         with self._tx():
@@ -1170,12 +1172,20 @@ class WorkflowStore:
                 now, merchant_id, actor, DECIDERS, "EXPORT", SubjectType.PROPOSAL, proposal_id
             )
             proposal = self._load_proposal(merchant_id, proposal_id)
-            if proposal.state is ProposalState.APPROVED:
+            followed = proposal.state in (ProposalState.SENT, ProposalState.CLOSED)
+            if not followed and proposal.state not in SENDABLE:
+                raise InvalidState(f"the proposal is {proposal.state.value}")
+            first = self._one(
+                "SELECT exported_at FROM proposals WHERE proposal_id = ?", (proposal_id,)
+            )
+            assert first is not None
+            if proposal.state is ProposalState.APPROVED or first["exported_at"] is None:
                 if not self._approvals_support(merchant_id, proposal):
                     raise InvalidState("the approvals on record do not support this export")
+                state = proposal.state if followed else ProposalState.EXPORTED
                 self._conn.execute(
                     "UPDATE proposals SET state = ?, exported_at = ? WHERE proposal_id = ?",
-                    (ProposalState.EXPORTED.value, _iso(now), proposal_id),
+                    (state.value, _iso(now), proposal_id),
                 )
                 self._insert_event(
                     now,
@@ -1186,8 +1196,6 @@ class WorkflowStore:
                     proposal_id,
                     {"finding_snapshot_hash": proposal.finding_snapshot_hash},
                 )
-            elif proposal.state is not ProposalState.EXPORTED:
-                raise InvalidState(f"the proposal is {proposal.state.value}")
             row = self._one(
                 "SELECT exported_at FROM proposals WHERE proposal_id = ?", (proposal_id,)
             )
@@ -1508,12 +1516,24 @@ class WorkflowStore:
         self._note("note", note, required=False)
         with self._tx():
             now = self._now()
+            # the second approver marks the books only: with one approval, someone other than the
+            # approver has to, and a merchant may have no other preparer
+            markers = DECIDERS if leg == "BOOKS" else PREPARERS
             self._require_role(
-                now, merchant_id, actor, PREPARERS, "MARK_LEG", SubjectType.PROPOSAL, proposal_id
+                now, merchant_id, actor, markers, "MARK_LEG", SubjectType.PROPOSAL, proposal_id
             )
             proposal = self._sent_proposal(now, merchant_id, proposal_id)
             if proposal.closure_kind is not ClosureKind.REVERSAL:
                 raise InvalidState("only a reversal has legs")
+            latest = {mark.leg: mark.status for mark in proposal.legs}
+            if latest.get(leg) is LegStatus.DONE and status is not LegStatus.OPEN:
+                raise InvalidState(f"the leg {leg} is already done; reopen it first")
+            if leg == "BOOKS" and status is not LegStatus.OPEN:
+                approvers = {
+                    a.user_id for a in proposal.approvals if a.decision is Decision.APPROVE
+                }
+                if len(approvers) < 2 and actor.actor_id in approvers:
+                    raise BooksNeedSecondPerson("a correction of the books needs a second person")
             assert actor.role is not None
             self._conn.execute(
                 "INSERT INTO case_legs (proposal_id, leg, status, note, user_id, display_name,"
@@ -2249,8 +2269,26 @@ class WorkflowStore:
             return None
         return self._view(case_row, check_row)
 
-    def latest_case(self, merchant_id: str, order_id: str, run_id: str) -> CaseView | None:
-        """The most recently recorded case of an order under a rule run, with its shown run."""
+    def case_runs(self, merchant_id: str, case_id: str) -> tuple[InvestigationView, ...]:
+        """Every run of a case in the order they were made, the shown one among them."""
+        _merchant(merchant_id)
+        case_row = self._one(
+            "SELECT * FROM investigation_cases WHERE merchant_id = ? AND case_id = ?",
+            (merchant_id, case_id),
+        )
+        if case_row is None:
+            return ()
+        checks = self._all(
+            "SELECT * FROM investigation_case_runs WHERE case_id = ? ORDER BY position",
+            (case_id,),
+        )
+        return tuple(self._view(case_row, check) for check in checks)
+
+    def latest_case(
+        self, merchant_id: str, order_id: str, run_id: str, *, until: datetime | None = None
+    ) -> CaseView | None:
+        """The most recently recorded case of an order under a rule run, with its shown run; with
+        `until`, the one that stood at that moment."""
         _merchant(merchant_id)
         try:
             check_id("order_id", order_id)
@@ -2259,8 +2297,9 @@ class WorkflowStore:
             return None
         row = self._one(
             "SELECT c.* FROM investigation_cases c"
-            " WHERE c.merchant_id = ? AND c.order_id = ? AND c.run_id = ? " + LATEST_CASE_ORDER,
-            (merchant_id, order_id, run_id),
+            " WHERE c.merchant_id = ? AND c.order_id = ? AND c.run_id = ?"
+            " AND (? IS NULL OR c.recorded_at <= ?) " + LATEST_CASE_ORDER,
+            (merchant_id, order_id, run_id, *([None if until is None else _iso(until)] * 2)),
         )
         if row is None:
             return None

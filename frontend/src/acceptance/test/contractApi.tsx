@@ -276,6 +276,7 @@ export interface FakeInvestigation {
   promptVersion: string
   usage: unknown
   references: FakeReference[]
+  attempts: unknown[]
 }
 export const investigationIdOf = (n: number) => `T-INV-${pad(n, 4)}`
 
@@ -302,6 +303,7 @@ export function makeInvestigation(n: number, overrides: Partial<FakeInvestigatio
     promptVersion: 'p-1',
     usage: null,
     references: [],
+    attempts: [],
     ...overrides,
   }
 }

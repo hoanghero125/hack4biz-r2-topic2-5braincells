@@ -20,6 +20,10 @@ const sizes: Record<Size, string> = {
 export const linkButtonClass =
   'inline-flex h-8 items-center justify-center rounded-control border border-accent bg-accent px-3 text-[0.8125rem] font-semibold text-on-brand transition-colors duration-150 hover:border-brand hover:bg-brand'
 
+/** The same for a link that works as an outline button, beside a title. */
+export const outlineLinkClass =
+  'inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border border-accent bg-sheet px-3 text-[0.8125rem] font-medium text-accent transition-colors duration-150 hover:bg-tint'
+
 /** Outline buttons are 28 px high (one per table row); the others 32 px. */
 export function Button({
   variant = 'secondary',

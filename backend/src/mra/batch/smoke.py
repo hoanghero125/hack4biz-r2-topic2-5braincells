@@ -69,8 +69,8 @@ class SmokeReport:
 def _token_cents(usage: Usage, model: str, agent_params: AgentParams) -> int:
     """The tokens a run used, priced at the model's row of `model_prices`, as a whole number:
     tokens times cents per `tokens_per_price_unit` tokens, which is the cost in cents multiplied
-    by `tokens_per_price_unit`. The source gives no cache-write price, so a cache write is priced
-    as input."""
+    by `tokens_per_price_unit`. A cache write is priced as input; `cache_write_bps` holds the
+    published rate, and the evaluation report states the difference."""
     for name, price_in, price_out, price_cache_read in agent_params.model_prices.value:
         if name == model:
             return (

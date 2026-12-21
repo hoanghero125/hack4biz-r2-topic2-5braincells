@@ -245,8 +245,9 @@ def test_ac3_orders_sort_by_status_most_urgent_first_and_unassessed_rows_last(
     url = f"{BASE}/orders"
 
     def kinds(order: str) -> list[str | None]:
-        params = {"sortBy": "differenceType", "sortOrder": order, "pageSize": 100}
-        response = owner.get(url, params=params)
+        response = owner.get(
+            url, params={"sortBy": "differenceType", "sortOrder": order, "pageSize": 100}
+        )
         assert response.status_code == 200
         return [row["differenceType"] for row in response.json()["data"]]
 

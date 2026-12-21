@@ -171,7 +171,7 @@ describe('UI AC-10 cards', () => {
     expect(textOf(cardOf('Phải thu theo hợp đồng'))).toContain(money(7_654_321))
     expect(textOf(cardOf('Đã thu'))).toContain(money(5_432_100))
     expect(textOf(cardOf('Thiếu hụt'))).toContain(money(2_222_221))
-    expect(textOf(cardOf('Thu thừa phải trả khách'))).toContain(money(456_789))
+    expect(textOf(cardOf('Thu thừa đã về tài khoản'))).toContain(money(456_789))
   })
 
   it('UI AC-10 the held amount is shown without a minus sign, and no figure carries one', async () => {
@@ -199,7 +199,7 @@ describe('UI AC-10 cards', () => {
   it('UI AC-10 a non-zero reporting-convention part is listed under the held figure with its label', async () => {
     await openOverview()
     await settled()
-    const card = textOf(cardOf('Thu thừa phải trả khách'))
+    const card = textOf(cardOf('Thu thừa đã về tài khoản'))
     expect(card).toContain(money(2_000))
     expect(card.toLowerCase()).toContain(LABEL_TEXT.REPORTING_CONVENTION)
   })
@@ -230,7 +230,8 @@ describe('UI AC-10 cards', () => {
     const area = main()
     const text = norm(area.textContent)
     expect(text).not.toMatch(/%/)
-    expect(text).not.toMatch(/so với|kỳ trước|Xuất file|Tất cả sàn|Tuần này|Tháng này/i)
+    // the shortfall's own line says what it is measured against, which compares no periods
+    expect(text.replace('Chưa thu đủ so với hợp đồng', '')).not.toMatch(/so với|kỳ trước|Xuất file|Tất cả sàn|Tuần này|Tháng này/i)
     for (const name of ['Tuần', 'Tháng', 'Năm', 'Xuất file']) {
       expect(within(area).queryByRole('button', { name }), name).not.toBeInTheDocument()
     }

@@ -27,6 +27,7 @@ from mra.core import recommend as core
 from mra.core.measures import group_measures, half_days_text
 from mra.core.params import RuleParams
 from mra.core.recommend_text import Text
+from mra.core.vpbank_labels import product_label_vi
 
 CONTRACT_SOURCE = "Merchant contract"  # the source of a figure computed from the merchant's data
 
@@ -96,14 +97,17 @@ NAMES = _names(
         ),
         "TOP_CHOICE_COST": (
             "Cost of the cheapest supported contracted option",
-            "Chi phí của phương án có hợp đồng, được hỗ trợ, rẻ nhất",
+            "Chi phí của phương án rẻ nhất đã ký hợp đồng",
         ),
         "VPBANK_RATE": ("VPBank rate", "Mức phí VPBank"),
         "VPBANK_PER_TRANSACTION_FEE": ("VPBank fee per transaction", "Phí VPBank mỗi giao dịch"),
         "VPBANK_MONTHLY_FEE_TERM": ("VPBank monthly fee", "Phí tháng VPBank"),
         "VPBANK_FEES": ("VPBank fees on these orders", "Phí VPBank cho các đơn này"),
         "VPBANK_MONTHLY_FEES": ("VPBank monthly fees", "Phí tháng VPBank"),
-        "VPBANK_DIFFERENCE": ("VPBank minus the top choice", "VPBank trừ phương án hàng đầu"),
+        "VPBANK_DIFFERENCE": (
+            "VPBank cost compared with the cheapest option (negative: VPBank is cheaper)",
+            "Chi phí VPBank so với phương án rẻ nhất (số âm: VPBank rẻ hơn)",
+        ),
         "VPBANK_NOT_PRICED": ("Orders VPBank cannot price", "Đơn VPBank chưa thể tính phí"),
         "CONTRACT_SETTLEMENT_DAYS": (
             "Contract settlement term",
@@ -125,6 +129,13 @@ def _text(text: Text) -> BilingualText:
 
 def _ratio(pair: tuple[int, int] | None) -> Ratio | None:
     return None if pair is None else Ratio(numerator=pair[0], denominator=pair[1])
+
+
+def _product_label(fig: core.Fig) -> BilingualText | None:
+    if fig.product_text is None or fig.term_id is None:
+        return None
+    vi = product_label_vi(fig.term_id)
+    return None if vi is None else BilingualText(vi=vi, en=fig.product_text)
 
 
 def figure_of(fig: core.Fig) -> Figure:
@@ -150,6 +161,7 @@ def figure_of(fig: core.Fig) -> Figure:
         excludes_vat=fig.excludes_vat,
         term_id=fig.term_id,
         product_text=fig.product_text,
+        product_label=_product_label(fig),
         source_url=None if source is None else source.url,
         effective_date=None if source is None else source.effective_date,
         retrieved_on=None if source is None else source.retrieved_on,
