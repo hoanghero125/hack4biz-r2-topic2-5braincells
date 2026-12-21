@@ -143,7 +143,9 @@ def _derivation(fact: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def references_of(view: InvestigationView, deadline: date | None) -> list[InvestigationReference]:
+def references_of(
+    view: InvestigationView, deadline: date | None = None
+) -> list[InvestigationReference]:
     """The facts the texts cite, then the finding's figures as `finding.<name>`.
 
     `deadline` is the rules' reference date of the order today. A stored answer names that date
