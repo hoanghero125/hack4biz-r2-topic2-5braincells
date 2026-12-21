@@ -23,7 +23,6 @@ import {
   type World,
 } from './test/contractApi'
 import {
-  KIND_TEXT,
   LABEL_TEXT,
   VI,
   blockOf,
@@ -32,7 +31,6 @@ import {
   holdsImg,
   holdsPressedButton,
   holdsTable,
-  holdsTablist,
   main,
   money,
   norm,
@@ -250,224 +248,41 @@ describe('UI AC-10 cards', () => {
   })
 })
 
-// ---- AC-11 work list head --------------------------------------------------------------------------
+// ---- AC-11 no work list on the Overview ----------------------------------------------------------------
 
-async function workBlock(): Promise<HTMLElement> {
-  await settled()
-  await screen.findByRole('link', { name: code(501) })
-  return blockOf(VI.work, holdsTablist)
-}
-const rowsOf = (block: HTMLElement): HTMLElement[] => {
-  const links = within(block).queryAllByRole('link').filter((a) => /^T-ORD-\d{4}$/.test(norm(a.textContent)))
-  return links.map((a) => climb(a, (el) => ['TR', 'LI'].includes(el.tagName) || el.getAttribute('role') === 'row') as HTMLElement)
-}
+// The list "Việc cần làm" lives on its own page (route work, tested in uiWork.test.tsx); the Overview does not carry it.
 const findingCalls = (app: App) => app.callsTo('GET', `/api/merchants/${MERCHANT_A}/findings`)
 
-describe('UI AC-11 work list head', () => {
-  it('UI AC-11 four ARIA tabs: Tất cả, Tiền của khách, Còn thiếu, Sổ sai; the first is selected', async () => {
-    await openOverview()
-    const block = await workBlock()
-    const tabs = within(within(block).getByRole('tablist')).getAllByRole('tab')
-    expect(tabs.map(textOf)).toEqual([VI.tabs.all, VI.tabs.excess, VI.tabs.loss, VI.tabs.books])
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
-    for (const other of tabs.slice(1)) expect(other).toHaveAttribute('aria-selected', 'false')
-  })
-
-  it('UI AC-11 the first selection asks for findings in both states, with no differenceType', async () => {
+describe('UI AC-11 the Overview has no work list', () => {
+  it('UI AC-11 no "Việc cần làm" heading, no findings table, no work tabs, and no call for findings awaiting a decision or proposed', async () => {
     const app = await openOverview()
-    await workBlock()
-    const states = findingCalls(app).map((c) => c.params.get('state'))
-    expect(states).toContain('AWAITING_DETERMINATION')
-    expect(states).toContain('PROPOSED')
-    for (const call of findingCalls(app)) {
-      expect(call.params.get('differenceType'), call.url).toBeNull()
-      expect(call.status, call.url).toBe(200)
-    }
-  })
-
-  for (const [tab, type] of [
-    [VI.tabs.excess, 'EXCESS'],
-    [VI.tabs.loss, 'LOSS'],
-    [VI.tabs.books, 'BOOKKEEPING'],
-  ] as const) {
-    it(`UI AC-11 the tab "${tab}" asks for both states with differenceType=${type}`, async () => {
-      const app = await openOverview()
-      const block = await workBlock()
-      const before = findingCalls(app).length
-      await app.user.click(within(block).getByRole('tab', { name: tab }))
-      await waitFor(() =>
-        expect([...new Set(findingCalls(app).slice(before).map((c) => `${c.params.get('state')}:${c.params.get('differenceType')}`))].sort()).toEqual([
-          `AWAITING_DETERMINATION:${type}`,
-          `PROPOSED:${type}`,
-        ]),
-      )
-      expect(within(block).getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
-    })
-  }
-
-  it('UI AC-11 up to five rows show, the ones awaiting a decision first, then the proposed ones in API order', async () => {
-    await openOverview()
-    const block = await workBlock()
-    expect(rowsOf(block).map((r) => /T-ORD-\d{4}/.exec(r.textContent ?? '')![0])).toEqual([501, 502, 503, 504, 505].map(code))
-  })
-
-  it('UI AC-11 the header "{n} việc" is the sum of the two totalItems', async () => {
-    await openOverview()
-    const block = await workBlock()
-    expect(textOf(block)).toContain('7 việc')
-  })
-
-  it('UI AC-11 the header follows the selected tab', async () => {
-    const app = await openOverview()
-    const block = await workBlock()
-    await app.user.click(within(block).getByRole('tab', { name: VI.tabs.loss }))
-    await waitFor(() => expect(textOf(block)).toContain('4 việc'))
-    await app.user.click(within(block).getByRole('tab', { name: VI.tabs.books }))
-    await waitFor(() => expect(textOf(block)).toContain('1 việc'))
-    await app.user.click(within(block).getByRole('tab', { name: VI.tabs.excess }))
-    await waitFor(() => expect(textOf(block)).toContain('2 việc'))
-  })
-
-  it('UI AC-11 a tab shows only the rows of its kind', async () => {
-    const app = await openOverview()
-    const block = await workBlock()
-    await app.user.click(within(block).getByRole('tab', { name: VI.tabs.excess }))
-    await waitFor(() => expect(rowsOf(block).map((r) => /T-ORD-\d{4}/.exec(r.textContent ?? '')![0])).toEqual([502, 504].map(code)))
-  })
-
-  it('UI AC-11 the order code is a link to the case', async () => {
-    await openOverview()
-    const block = await workBlock()
-    expect(within(block).getByRole('link', { name: code(503) })).toHaveAttribute('href', `${BASE}/orders/${code(503)}`)
-  })
-
-  it('UI AC-11 each row shows its kind chip', async () => {
-    await openOverview()
-    const block = await workBlock()
-    const rows = rowsOf(block)
-    const row = (n: number) => rows.find((r) => r.textContent?.includes(code(n))) as HTMLElement
-    expect(textOf(row(503))).toContain(KIND_TEXT.LOSS)
-    expect(textOf(row(504))).toContain(KIND_TEXT.EXCESS)
-    expect(textOf(row(505))).toContain(KIND_TEXT.BOOKKEEPING)
-    expect(textOf(row(501))).toContain(KIND_TEXT.LOSS)
-  })
-
-  it('UI AC-11 each row shows the catalogue name of its cause (Vietnamese)', async () => {
-    await openOverview()
-    const block = await workBlock()
-    const row = (n: number) => rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement
-    expect(textOf(row(503))).toContain('Nguyên nhân thử nghiệm A')
-    expect(textOf(row(504))).toContain('Nguyên nhân thử nghiệm B')
-    expect(textOf(row(505))).toContain('Nguyên nhân thử nghiệm C')
-    expect(textOf(row(503))).not.toContain('T_CAUSE_ALPHA')
-  })
-
-  it('UI AC-11 each row shows its amount: |exposureVnd| for customer money and losses, bookGapVnd for the books', async () => {
-    await openOverview()
-    const block = await workBlock()
-    const row = (n: number) => textOf(rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement)
-    expect(row(503)).toContain(money(418_460))
-    expect(row(504)).toContain(money(922_807))
-    expect(row(502)).toContain(money(250_000))
-    expect(row(505)).toContain(money(6_712))
-    expect(row(501)).toContain(money(1_918_000))
-  })
-
-  it('UI AC-11 the labels of a finding show as chips next to its amount', async () => {
-    const app = await openOverview()
-    const block = await workBlock()
-    expect(textOf(rowsOf(block).find((r) => r.textContent?.includes(code(501))) as HTMLElement).toLowerCase()).toContain(LABEL_TEXT.CONFLICTING_EVIDENCE)
-    await app.user.click(within(block).getByRole('tab', { name: VI.tabs.loss }))
-    await waitFor(() => expect(rowsOf(block).some((r) => r.textContent?.includes(code(506)))).toBe(true))
-    expect(textOf(rowsOf(block).find((r) => r.textContent?.includes(code(506))) as HTMLElement).toLowerCase()).toContain(LABEL_TEXT.PROJECTION)
-  })
-
-  // Changed: every row has the same three actions in the same places (open the case, decide, view the proposal), on
-  // every tab; one that does not apply stays in its place, dimmed, and says why. They were one button per row.
-  const rowButtons = (block: HTMLElement, n: number) => within(rowsOf(block).find((r) => r.textContent?.includes(code(n))) as HTMLElement).getAllByRole('button')
-  const nameOf = (button: HTMLElement) => button.getAttribute('aria-label') ?? ''
-
-  it('UI AC-11 each row has the same three actions in the same order; the proposal names its verb', async () => {
-    await openOverview()
-    const block = await workBlock()
-    for (const row of rowsOf(block)) {
-      const names = within(row).getAllByRole('button').map(nameOf)
-      expect(names, textOf(row)).toHaveLength(3)
-      expect(names[0]).toMatch(new RegExp(`^${VI.openCase}`))
-      expect(names[1]).toMatch(new RegExp(`^${VI.decide}`))
-      expect(names[2]).toMatch(new RegExp(`^${VI.viewProposal}`))
-    }
-    expect(nameOf(rowButtons(block, 503)[2]!)).toMatch(/^Xem đề xuất: Khiếu nại/)
-    expect(nameOf(rowButtons(block, 504)[2]!)).toMatch(/^Xem đề xuất: Hoàn tiền/)
-    expect(nameOf(rowButtons(block, 505)[2]!)).toMatch(/^Xem đề xuất: Điều chỉnh sổ/)
-  })
-
-  it('UI AC-11 "Quyết định" is available where a finding awaits a decision, and dimmed with its reason elsewhere', async () => {
-    await openOverview()
-    const block = await workBlock()
-    for (const n of [501, 502]) expect(rowButtons(block, n)[1]).not.toHaveAttribute('aria-disabled')
-    const proposed = rowButtons(block, 503)[1]!
-    expect(proposed).toHaveAttribute('aria-disabled', 'true')
-    expect(nameOf(proposed)).toContain('không có nội dung cần quyết định')
-    // a finding awaiting a decision has no proposal yet
-    expect(rowButtons(block, 501)[2]).toHaveAttribute('aria-disabled', 'true')
-  })
-
-  it('UI AC-11 the name of each row button contains the order code', async () => {
-    await openOverview()
-    const block = await workBlock()
-    for (const row of rowsOf(block)) {
-      const c = /T-ORD-\d{4}/.exec(row.textContent ?? '')![0]
-      for (const button of within(row).getAllByRole('button')) expect(nameOf(button)).toContain(c)
-    }
-  })
-
-  it('UI AC-11 "Xem đề xuất" of a proposed finding opens the case on its Đề xuất tab', async () => {
-    const app = await openOverview()
-    const block = await workBlock()
-    await app.user.click(rowButtons(block, 503)[2]!)
-    await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${code(503)}`))
-    expect(app.search()).toContain('tab=proposal')
-  })
-
-  it('UI AC-11 "Quyết định" of a finding awaiting a decision opens the case on its summary', async () => {
-    const app = await openOverview()
-    const block = await workBlock()
-    await app.user.click(rowButtons(block, 501)[1]!)
-    await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${code(501)}`))
-    expect(app.search()).not.toMatch(/tab=(proposal|evidence|investigation|history)/)
-  })
-
-  it('UI AC-11 a dimmed action does nothing when pressed', async () => {
-    const app = await openOverview()
-    const block = await workBlock()
-    await app.user.click(rowButtons(block, 503)[1]!)
-    expect(app.pathname()).toBe(OVERVIEW)
-  })
-
-  it('UI AC-11 the proposals are read once to name the verbs', async () => {
-    const app = await openOverview()
-    await workBlock()
-    const calls = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/proposals`)
-    expect(calls.length).toBeGreaterThan(0)
-    for (const c of calls) expect(c.status).toBe(200)
-  })
-
-  it('UI AC-11 "Xem tất cả" goes to the work screen', async () => {
-    const app = await openOverview()
-    const block = await workBlock()
-    const link = within(block).getByRole('link', { name: VI.seeAll })
-    expect(link).toHaveAttribute('href', `${BASE}/work`)
-    await app.user.click(link)
-    await waitFor(() => expect(app.pathname()).toBe(`${BASE}/work`))
-  })
-
-  it('UI AC-11 with nothing to do the list says so and the header counts zero', async () => {
-    await openApp({ path: OVERVIEW, signedInAs: OWNER, world: emptyWorld() })
     await settled()
-    const block = blockOf(VI.work, holdsTablist)
-    expect(await within(block).findByText(VI.emptyWork)).toBeInTheDocument()
-    expect(textOf(block)).toContain('0 việc')
+    await screen.findByRole('link', { name: code(702) })
+    await channelTable()
+    expect(within(main()).queryByRole('heading', { name: VI.work })).not.toBeInTheDocument()
+    expect(within(main()).queryByText(VI.work, { exact: true })).not.toBeInTheDocument()
+    expect(within(main()).queryAllByRole('tab')).toEqual([])
+    expect(within(main()).queryByRole('link', { name: code(501) })).not.toBeInTheDocument()
+    // the one table of the page is the channel table
+    expect(within(main()).getAllByRole('table')).toHaveLength(1)
+    expect(within(main()).queryAllByRole('columnheader').map(textOf)).not.toContain('Loại chênh lệch')
+    // The sidebar badges read the same two states with pageSize=1 to count them; the Overview itself reads no page of rows.
+    const rowReads = findingCalls(app).filter((c) => ['AWAITING_DETERMINATION', 'PROPOSED'].includes(c.params.get('state') ?? '') && c.params.get('pageSize') !== '1')
+    expect(rowReads.map((c) => c.url)).toEqual([])
+    expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/proposals`).filter((c) => c.params.get('pageSize') !== '1')).toEqual([])
+  })
+
+  it('UI AC-11 the page is the four figure cards, then one frame with the order piles and the calendar side by side, then the channel table', async () => {
+    await openOverview()
+    await settled()
+    await channelTable()
+    const order = (title: string) => within(main()).getAllByText(title, { exact: true })[0] as HTMLElement
+    const frame = climb(order(VI.orderState), (el) => textOf(el).includes(VI.calendar)) as HTMLElement
+    expect(textOf(frame)).not.toContain(VI.channelMatch)
+    for (const title of VI.cards) expect(within(frame).queryByText(title, { exact: true }), title).not.toBeInTheDocument()
+    const position = (el: Element, other: Element) => el.compareDocumentPosition(other)
+    expect(position(cardOf('Thiếu hụt'), frame) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(position(frame, order(VI.channelMatch)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 
@@ -579,7 +394,7 @@ describe('UI AC-13 matching per channel', () => {
   it('UI AC-13 the columns are Kênh, Số đơn, Đã khớp, Đang về, Còn thiếu', async () => {
     await openOverview()
     const table = await channelTable()
-    expect(within(table).getAllByRole('columnheader').map(textOf)).toEqual(['Kênh', 'Số đơn', 'Đã khớp', 'Trong hạn', 'Thiếu hụt'])
+    expect(within(table).getAllByRole('columnheader').map(textOf)).toEqual(['Kênh', 'Số đơn', 'Đã khớp', 'Chưa đến hạn', 'Thiếu hụt'])
   })
 
   it('UI AC-13 one row per measures row, none for a total', async () => {
@@ -658,7 +473,7 @@ describe('UI AC-14 payout calendar', () => {
     expect(textOf(buttons[2] as HTMLElement)).not.toContain(VI.cutoffDay)
   })
 
-  it('UI AC-14 under the buttons the pressed day\'s orders read: code, "dự kiến … · hạn chót …", amount', async () => {
+  it('UI AC-14 under the buttons the pressed day\'s orders read: code, "dự kiến … · hạn …", amount', async () => {
     await openOverview()
     const block = await calendarBlock()
     for (const [n, expected, grace, net] of [
@@ -669,9 +484,28 @@ describe('UI AC-14 payout calendar', () => {
       const link = within(block).getByRole('link', { name: code(n) })
       expect(link).toHaveAttribute('href', `${BASE}/orders/${code(n)}`)
       const row = textOf(climb(link, (el) => /₫/.test(textOf(el))))
-      expect(row).toMatch(new RegExp(`dự kiến ${expected}(/2026)? · hạn thanh toán ${grace}(/2026)?`))
+      expect(row).toMatch(new RegExp(`dự kiến ${expected}(/2026)? · hạn ${grace}(/2026)?`))
       expect(row).toContain(money(net))
     }
+  })
+
+  it('UI AC-14 each order of the pressed day is one list item holding its code, its dates and its amount, and there is no hint to choose an order', async () => {
+    await openOverview()
+    const block = await calendarBlock()
+    const items = within(within(block).getByRole('list', { name: 'Các đơn của ngày đã chọn' })).getAllByRole('listitem')
+    expect(items.map((li) => /T-ORD-\d{4}/.exec(textOf(li))?.[0])).toEqual([702, 703, 704].map(code))
+    for (const li of items) {
+      expect(li.querySelectorAll('br')).toHaveLength(0)
+      expect(textOf(li)).toMatch(/dự kiến \d{2}\/\d{2} · hạn \d{2}\/\d{2}/)
+      expect(textOf(li)).toContain('₫')
+    }
+    expect(textOf(block)).not.toContain('Chọn một đơn để mở hồ sơ')
+  })
+
+  it('UI AC-14 the cut-off legend sits in the header of the card, with the cut-off day, and only when a tile carries the mark', async () => {
+    await openOverview()
+    const block = await calendarBlock()
+    expect(textOf(block)).toContain('Ngày chốt số liệu · 10/12')
   })
 
   it('UI AC-14 the orders of the other days are not listed until their day is pressed', async () => {
@@ -716,7 +550,7 @@ describe('UI AC-14 payout calendar', () => {
     const buttons = dayButtons(block)
     expect(buttons).toHaveLength(2)
     expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
-    expect(textOf(block)).not.toContain(VI.cutoffDay)
+    expect(textOf(block).toLowerCase()).not.toContain(VI.cutoffDay)
   })
 
   it('UI AC-14 with no waiting order the calendar says so', async () => {
@@ -733,7 +567,7 @@ describe('UI AC-14 payout calendar', () => {
       makeOrder(n, { differenceType: 'DELAY', expectedPayoutDate: null, graceEnds: null, contractualNetVnd: 77_700, insideWindow: true, isException: false, exposureVnd: 0 })
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld({ delay: undated.map(d) }) })
     await settled()
-    const note = `${count} đơn phải thu trong hạn chưa có ngày thu dự kiến nên không hiện trên lịch.`
+    const note = `${count} đơn phải thu chưa đến hạn không có ngày thu dự kiến nên không hiện trên lịch.`
     const block = await waitFor(() => blockOf(VI.calendar, (el) => textOf(el).includes(note)))
     expect(textOf(block)).toContain(note)
     expect(textOf(block)).not.toContain(VI.emptyCalendar)
@@ -772,7 +606,7 @@ describe('UI AC-15 states', () => {
     let release: () => void = () => undefined
     const gate = new Promise<void>((resolve) => (release = resolve))
     await openOverview({ hold: (c) => (c.path === `/api/merchants/${MERCHANT_A}/overview` ? gate : undefined) })
-    expect(await screen.findByRole('link', { name: code(501) })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: code(702) })).toBeInTheDocument()
     release()
   })
 
@@ -780,8 +614,7 @@ describe('UI AC-15 states', () => {
     await openOverview({ intercept: (c) => (c.path === `/api/merchants/${MERCHANT_A}/overview` ? failure(500, 'INTERNAL') : undefined) })
     expect(await screen.findAllByText(/Không tải được/)).not.toHaveLength(0)
     expect(screen.getAllByRole('button', { name: VI.retry }).length).toBeGreaterThan(0)
-    // the other cards: work list, channels, calendar
-    expect(await screen.findByRole('link', { name: code(501) })).toBeInTheDocument()
+    // the other cards: channels, calendar
     const table = await channelTableWithoutSettled()
     expect(bodyOf(table)).toHaveLength(2)
     expect(await screen.findByRole('link', { name: code(702) })).toBeInTheDocument()
@@ -809,15 +642,6 @@ describe('UI AC-15 states', () => {
     for (const title of VI.cards) expect(cardOf(title)).toBeInTheDocument()
   })
 
-  it('UI AC-15 a failed findings call shows its own message and retry in the work list, and the cards still render', async () => {
-    await openOverview({ intercept: (c) => (c.path === `/api/merchants/${MERCHANT_A}/findings` ? failure(500, 'INTERNAL') : undefined) })
-    await settled()
-    const block = blockOf(VI.work, (el) => /Không tải được/.test(textOf(el)))
-    expect(within(block).getByRole('button', { name: VI.retry })).toBeInTheDocument()
-    expect(textOf(block)).not.toContain(VI.emptyWork)
-    expect(textOf(cardOf('Thiếu hụt'))).toContain(money(2_222_221))
-  })
-
   it('UI AC-15 a failed orders call shows its own message and retry in the calendar', async () => {
     await openOverview({
       intercept: (c) => (c.path === `/api/merchants/${MERCHANT_A}/orders` && c.params.get('differenceType') === 'DELAY' ? failure(500, 'INTERNAL') : undefined),
@@ -828,10 +652,9 @@ describe('UI AC-15 states', () => {
     expect(textOf(block)).not.toContain(VI.emptyCalendar)
   })
 
-  it('UI AC-15 the empty lists say what design.md says', async () => {
+  it('UI AC-15 the empty calendar says what design.md says', async () => {
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: emptyWorld() })
     await settled()
-    expect(await screen.findByText(VI.emptyWork)).toBeInTheDocument()
     expect(await screen.findByText(VI.emptyCalendar)).toBeInTheDocument()
   })
 })
@@ -846,19 +669,16 @@ async function channelTableWithoutSettled(): Promise<HTMLElement> {
 // ---- AC-8 on the Overview ---------------------------------------------------------------------------
 
 describe('UI AC-8 the Overview in English', () => {
-  it('UI AC-8 after the switch none of the Vietnamese texts of the Overview remains, and the cause names follow the API', async () => {
+  it('UI AC-8 after the switch none of the Vietnamese texts of the Overview remains', async () => {
     const app = await openOverview()
     await settled()
     await switchTo(app, 'en')
     await screen.findByRole('navigation', { name: dict.en.shell.navigationLabel })
     await waitFor(() => expect(norm(document.body.textContent)).not.toContain(VI.overviewTitle))
-    await screen.findByRole('link', { name: code(501) })
+    await screen.findByRole('link', { name: code(702) })
     const text = norm(document.body.textContent)
     const vi = [
       ...VI.cards,
-      VI.work,
-      ...Object.values(VI.tabs),
-      VI.seeAll,
       VI.orderState,
       VI.matched,
       VI.onTheWay,
@@ -878,9 +698,6 @@ describe('UI AC-8 the Overview in English', () => {
     ]
     for (const s of vi) expect(text, s).not.toContain(s)
     expect(within(main()).getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    // a cause the catalogue has an English name for shows it; one it has none for shows the code or the Vietnamese name
-    expect(text).toContain('Test cause A')
-    expect(text.includes('T_CAUSE_NO_ENGLISH') || text.includes('Nguyên nhân thử nghiệm B')).toBe(true)
   })
 
   it('UI AC-8 the amounts keep the d.ddd ₫ shape in English', async () => {
@@ -889,24 +706,5 @@ describe('UI AC-8 the Overview in English', () => {
     await switchTo(app, 'en')
     await screen.findByRole('navigation', { name: dict.en.shell.navigationLabel })
     expect(textOf(main())).toContain(money(7_654_321))
-  })
-
-  it('UI AC-8 the verb buttons are English too and still name their order', async () => {
-    const app = await openOverview()
-    await settled()
-    await switchTo(app, 'en')
-    await screen.findByRole('navigation', { name: dict.en.shell.navigationLabel })
-    const link = await screen.findByRole('link', { name: code(503) })
-    const row = climb(link, (el) => ['TR', 'LI'].includes(el.tagName)) as HTMLElement
-    // Changed: the row has its three actions; each is named in English and names its order.
-    const names = within(row).getAllByRole('button').map((b) => norm(b.getAttribute('aria-label') ?? b.textContent))
-    expect(names).toHaveLength(3)
-    expect(names[0]).toMatch(/^Open case/)
-    expect(names[1]).toMatch(/^Decide/)
-    expect(names[2]).toMatch(/^View proposal/)
-    for (const name of names) {
-      expect(name).toContain(code(503))
-      expect(name).not.toMatch(/Khiếu nại|Mở hồ sơ|Quyết định/)
-    }
   })
 })

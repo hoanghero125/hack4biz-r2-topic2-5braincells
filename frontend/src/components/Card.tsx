@@ -13,21 +13,26 @@ export function SummaryCard({ title, value, sub, quiet = false }: { title: strin
   )
 }
 
-/** A titled block of a screen: title with its accent bar, a note at the right, the content, a footer. */
+/**
+ * A titled block of a screen: title with its accent bar, a note at the right, the content, a footer. `plain` drops the
+ * card's own frame, for a block that shares one frame with another.
+ */
 export function SectionCard({
   title,
   meta,
   children,
   footer,
+  plain = false,
 }: {
   title: string
   meta?: ReactNode
   children: ReactNode
   footer?: ReactNode
+  plain?: boolean
 }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
+    <section aria-labelledby={id} className={plain ? 'min-w-0' : 'min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5'}>
       <div className="mb-2.5 flex min-h-6 items-center justify-between gap-3">
         <h2 id={id} className={`${bar} text-sm font-semibold leading-5`}>
           {title}

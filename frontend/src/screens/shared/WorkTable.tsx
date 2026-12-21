@@ -48,12 +48,15 @@ export function WorkTable({
   proposals,
   causes,
   lang,
+  showKind = true,
 }: {
   merchantId: string
   rows: Finding[]
   proposals: Proposal[]
   causes: RootCause[]
   lang: Language
+  /** False when the list is already narrowed to one kind by a tab: the kind column would only repeat the tab. */
+  showKind?: boolean
 }) {
   const { t } = useT()
   const navigate = useNavigate()
@@ -123,7 +126,7 @@ export function WorkTable({
           <li key={f.findingId} onClick={openRow(target)} className="flex cursor-pointer flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{link}</span>
-              <KindBadge kind={f.differenceType} />
+              {showKind && <KindBadge kind={f.differenceType} />}
             </div>
             <span className="text-[0.8125rem] leading-5 text-muted">{cause}</span>
             <span className="font-medium">{money}</span>
@@ -141,7 +144,7 @@ export function WorkTable({
           <tr>
             {/* Each column has its share of the width, so the columns spread evenly across the table. */}
             <Th className={`${share.l} whitespace-nowrap`}>{w.columns.orderId}</Th>
-            <Th className={`${KIND_COLUMN} ${share.xl}`}>{w.columns.kind}</Th>
+            {showKind && <Th className={`${KIND_COLUMN} ${share.xl}`}>{w.columns.kind}</Th>}
             <Th className={fillColumn}>{w.columns.cause}</Th>
             <Th align="right" className={`${share.xl} whitespace-nowrap`}>{w.columns.amount}</Th>
             <Th className={actionColumn}>{w.columns.action}</Th>
@@ -151,9 +154,11 @@ export function WorkTable({
           {items.map(({ f, cause, link, money, button, target }) => (
             <tr key={f.findingId} onClick={openRow(target)} className="cursor-pointer hover:bg-tint">
               <Td className="whitespace-nowrap">{link}</Td>
-              <Td className="whitespace-nowrap">
-                <KindBadge kind={f.differenceType} />
-              </Td>
+              {showKind && (
+                <Td className="whitespace-nowrap">
+                  <KindBadge kind={f.differenceType} />
+                </Td>
+              )}
               <Td className={fillColumn}>
                 <OneLine text={cause} />
               </Td>
