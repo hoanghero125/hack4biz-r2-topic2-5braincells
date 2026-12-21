@@ -2,6 +2,7 @@
 `mra audit verify` and `mra agent smoke` and `mra agent run`."""
 
 import argparse
+import json
 import csv
 import os
 import sqlite3
@@ -179,6 +180,24 @@ def build_parser() -> argparse.ArgumentParser:
         "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
     )
     evaluate.add_argument("--out", required=True, type=Path, help="folder to write into")
+    controls = agent_sub.add_parser(
+        "controls",
+        help="give the agent orders that need no action, and some exceptions three times",
+    )
+    controls.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    controls.add_argument(
+        "--results",
+        required=True,
+        type=Path,
+        help="file of finished calls; a call in it is not made again",
+    )
+    controls.add_argument(
+        "--budget-cents", type=_at_least_one, default=500, help="stop at this cost"
+    )
+    controls.add_argument(
+        "--pool", type=_pool_size, default=DEFAULT_AGENT_PARAMS.run_pool_max.value
+    )
+    controls.add_argument("--out", required=True, type=Path, help="folder to write into")
     return parser
 
 
@@ -648,6 +667,38 @@ def _agent_run(
     return _print_run_summary(report, settings)
 
 
+def _agent_controls(
+    data: Path | None, results: Path, budget_cents: int, pool: int, out: Path
+) -> int:
+    """Ask what is not in the results file yet, then write `agent-controls.md` and `.json`. With
+    every call in the file no model is asked and no key is needed."""
+    from mra.agent_controls import ask_all, compute, markdown, read_results, select
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    assurance = run_all(dataset, DEFAULT_PARAMS)
+    asks = select(assurance.merchant_runs, dataset.scope)
+    left = [ask for ask in asks if ask.key not in read_results(results)]
+    if left:
+        client = _model_client()
+        if isinstance(client, int):
+            return client
+        ask_all(
+            asks, assurance, dataset.scope, client, results, pool=pool, budget_cents=budget_cents
+        )
+    report = compute(asks, read_results(results), assurance.run_id)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "agent-controls.md").write_text(markdown(report), encoding="utf-8")
+    (out / "agent-controls.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(f"calls {report['calls']} of {len(asks)}, cost USD {_usd(report['cost_microcents'])}")
+    return EXIT_OK
+
+
 def _agent_eval(data: Path | None, db: Path | None, out: Path) -> int:
     """Write `agent-eval.md` and `agent-eval.json` from the stored runs (design 4.10). The store is
     opened read-only, no model is asked and no key is needed. The report describes one rule run:
@@ -842,6 +893,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _agent_run(
                 args.data, args.merchant, args.order, args.limit, args.pool, args.force, args.db
             )
+        if args.agent_command == "controls":
+            return _agent_controls(args.data, args.results, args.budget_cents, args.pool, args.out)
         if args.agent_command == "eval":
             return _agent_eval(args.data, args.db, args.out)
         return _agent_smoke(args.data, args.merchant, args.order, args.tier)
