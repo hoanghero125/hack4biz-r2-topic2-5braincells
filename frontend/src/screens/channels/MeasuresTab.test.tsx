@@ -38,11 +38,12 @@ for (const language of ['vi', 'en'] as const) {
       const row = sheet.rows.find((r) => r.openOwed.totalVnd !== 0)!
       const name = within(table).getByRole('link', { name: row.key })
       expect(name.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(row.key)}`)
-      const owed = within(table).getByRole('link', { name: interpolate(dict[language].channels.measures.seeOrders, { figure: c.owed, row: row.key }) })
+      const says = (key: string) => interpolate(dict[language].channels.measures.seeOrders, { figure: c.owed, row: key })
+      const owed = within(table).getAllByRole('link').find((l) => l.textContent?.includes(says(row.key)))!
       expect(owed.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(row.key)}&status=LOSS&isException=true`)
       // A zero is not a link.
       const zero = sheet.rows.find((r) => r.openOwed.totalVnd === 0)!
-      expect(within(table).queryByRole('link', { name: interpolate(dict[language].channels.measures.seeOrders, { figure: c.owed, row: zero.key }) })).toBeNull()
+      expect(within(table).getAllByRole('link').filter((l) => l.textContent?.includes(says(zero.key)))).toEqual([])
     })
 
     it('shows the age of the open amounts and the unresolved orders of the whole business', async () => {

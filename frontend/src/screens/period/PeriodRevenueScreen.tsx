@@ -166,12 +166,10 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
                       return (
                         <Td key={c.name} num className={`h-11! py-1.5! ${c.channel === null ? totalCell : ''} ${vnd === 0 ? 'text-muted' : ''}`}>
                           {status && vnd !== 0 ? (
-                            <Link
-                              to={ordersPath(merchantId, c.channel, status)}
-                              aria-label={interpolate(b.seeLineOrders, { line: words.label, column: c.name })}
-                              className="text-brand underline-offset-2 hover:underline"
-                            >
+                            // The amount is the link's name; what it opens is said after it for a screen reader.
+                            <Link to={ordersPath(merchantId, c.channel, status)} className="text-brand underline-offset-2 hover:underline">
                               {money}
+                              <span className="sr-only">{` ${interpolate(b.seeLineOrders, { line: words.label, column: c.name })}`}</span>
                             </Link>
                           ) : (
                             money

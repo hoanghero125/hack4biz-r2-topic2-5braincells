@@ -70,7 +70,8 @@ for (const language of ['vi', 'en'] as const) {
       // The shortfall of a channel that has one leads to that channel's shortfalls; a zero is not a link.
       const owing = data.channels.find((c) => c.lines.some((l) => l.line === 'OPEN_OWED' && l.amountVnd !== 0))!
       const owedRow = rowNamed(table, p.bridge.lines.OPEN_OWED.label)
-      const owed = within(owedRow).getByRole('link', { name: interpolate(p.bridge.seeLineOrders, { line: p.bridge.lines.OPEN_OWED.label, column: owing.key }) })
+      const says = interpolate(p.bridge.seeLineOrders, { line: p.bridge.lines.OPEN_OWED.label, column: owing.key })
+      const owed = within(owedRow).getAllByRole('link').find((l) => l.textContent?.includes(says))!
       expect(owed.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(owing.key)}&status=LOSS`)
       const zeros = data.channels.filter((c) => c.lines.some((l) => l.line === 'OPEN_OWED' && l.amountVnd === 0))
       expect(within(owedRow).getAllByRole('link')).toHaveLength(data.channels.length - zeros.length + 1)

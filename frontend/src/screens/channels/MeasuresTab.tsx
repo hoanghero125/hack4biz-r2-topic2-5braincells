@@ -94,8 +94,10 @@ function Row({
   // An amount owed or held leads to the orders it is made of; a zero has nothing behind it.
   const open = (vnd: number, money: ReactNode, kind: DifferenceType, figure: string) =>
     ordersOf && vnd !== 0 ? (
-      <Link to={ordersOf(kind)} aria-label={interpolate(t.channels.measures.seeOrders, { figure, row: name })} className={linkClass}>
+      // The amount is the link's name; what it opens is said after it for a screen reader.
+      <Link to={ordersOf(kind)} className={linkClass}>
         {money}
+        <span className="sr-only">{` ${interpolate(t.channels.measures.seeOrders, { figure, row: name })}`}</span>
       </Link>
     ) : (
       money
