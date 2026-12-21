@@ -10,6 +10,7 @@ export const period: typeof vi = {
     item: 'Item',
     total: 'All channels',
     orders: '{n} orders',
+    ordersOne: '{n} order',
     seeLineOrders: 'See the orders: {line}, {column}',
     groups: {
       addBack: 'Add back the amounts deducted',

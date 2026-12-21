@@ -114,14 +114,55 @@ export function Th({
         <button
           type="button"
           onClick={onSort}
-          className={`inline-flex min-h-7 items-center gap-1 rounded-sm font-semibold hover:text-text ${align === 'right' ? 'flex-row-reverse text-right' : 'text-left'}`}
+          className={`inline-flex min-h-7 items-center rounded-sm font-semibold hover:text-text ${align === 'right' ? 'text-right' : 'text-left'}`}
         >
-          {/* The arrow is its own item beside the title: a title that needs two lines wraps inside its block and the arrow never drops onto a line of its own. It sits on the outer side of a right-aligned title, so figures and titles share one edge. */}
-          <span className="text-balance">{children}</span>
-          <SortIcon direction={sort} className="flex-none" />
+          <span className={`cap-centre text-balance ${align === 'right' ? 'pl-[calc(0.25rem+12px)]' : 'pr-[calc(0.25rem+12px)]'}`}>
+            {withArrow(
+              children,
+              <SortIcon
+                direction={sort}
+                className={`inline-block align-[calc(0.364em-6px)] ${align === 'right' ? '-ml-[calc(0.25rem+12px)] mr-1' : 'ml-1 -mr-[calc(0.25rem+12px)]'}`}
+              />,
+              align,
+            )}
+          </span>
         </button>
       )}
     </th>
+  )
+}
+
+/**
+ * The sort arrow goes in the line of the title, held to its nearest word: after the last word of a left-aligned title,
+ * before the first word of a right-aligned one, so figures and titles share one edge. A title on two lines keeps its
+ * arrow beside the words, never at the far side of the column, and the arrow never drops onto a line of its own. The
+ * arrow takes no width in the line (its negative margin), so the title breaks where it did with the arrow beside it; the
+ * title's padding on that side is the arrow's room, so the arrow stays inside the title's own box.
+ */
+function withArrow(title: ReactNode, arrow: ReactNode, align: 'left' | 'right'): ReactNode {
+  if (typeof title !== 'string') return align === 'right' ? <>{arrow}{title}</> : <>{title}{arrow}</>
+  const words = title.split(' ')
+  if (align === 'right') {
+    const [first, ...rest] = words
+    return (
+      <>
+        <span className="whitespace-nowrap">
+          {arrow}
+          {first}
+        </span>
+        {rest.length > 0 && ` ${rest.join(' ')}`}
+      </>
+    )
+  }
+  const last = words.pop()
+  return (
+    <>
+      {words.length > 0 && `${words.join(' ')} `}
+      <span className="whitespace-nowrap">
+        {last}
+        {arrow}
+      </span>
+    </>
   )
 }
 

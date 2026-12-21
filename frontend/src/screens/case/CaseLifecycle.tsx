@@ -4,7 +4,7 @@ import type { CaseLeg, CaseStage, ErrorCode, LegStatus, Proposal, ReplyOutcome }
 import { Button, IconButton } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { CheckCircleIcon, CloseCaseIcon, MinusCircleIcon, RedraftIcon, ReplyIcon, SendIcon } from '../../components/Icons'
-import { formatDate, formatDateTime } from '../../format'
+import { formatDateTime, formatTimestampDate } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { useSwap } from '../../motion'
 import { useSession } from '../../session'
@@ -76,11 +76,11 @@ function Stepper({ p }: { p: Proposal }) {
                 done ? 'border-accent bg-accent text-on-brand' : current ? 'border-accent bg-sheet text-accent' : 'border-rule-strong bg-sheet text-muted'
               }`}
             >
-              {done ? <CheckCircleIcon className="size-3.5" /> : i + 1}
+              {done ? <CheckCircleIcon className="size-3.5" /> : <span className="cap-centre tnum">{i + 1}</span>}
             </span>
             <span className={`text-xs leading-4 ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
             {/* The line is kept when empty, so a step that gains its date does not push the row down. */}
-            <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">{date ? formatDate(date.slice(0, 10)) : ''}</span>
+            <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">{date ? formatTimestampDate(date) : ''}</span>
           </li>
         )
       })}

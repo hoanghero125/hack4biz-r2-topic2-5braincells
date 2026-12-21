@@ -10,6 +10,7 @@ export const period = {
     item: 'Khoản mục',
     total: 'Tất cả kênh',
     orders: '{n} đơn',
+    ordersOne: '{n} đơn',
     seeLineOrders: 'Xem các đơn: {line}, {column}',
     groups: {
       addBack: 'Cộng lại các khoản đã bị khấu trừ',

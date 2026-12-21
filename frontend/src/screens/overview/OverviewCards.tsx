@@ -21,7 +21,8 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
   const c = t.overview.cards
   const labelled = labelledParts(parts)
   if (labelled.length === 0) return null
-  const row = 'flex items-center justify-between gap-3'
+  // Label and amount share a baseline: the note's words are smaller than the amount.
+  const row = 'flex items-baseline justify-between gap-3'
   return (
     <div className={`mt-3 border-t border-rule pt-2 ${withContract ? BESIDE : ''}`}>
       <p className="sr-only">{c.composition}</p>
@@ -100,8 +101,8 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
         </div>
         <div className={lead ? '@min-[40rem]:@max-[80rem]:grid @min-[40rem]:@max-[80rem]:grid-cols-2 @min-[40rem]:@max-[80rem]:items-start @min-[40rem]:@max-[80rem]:gap-6' : undefined}>
           <div>
-            {/* The money still owed leads: its figure is the largest on the page. */}
-            <div className={`tnum mt-1.5 font-display font-semibold ${lead ? 'text-[1.75rem] leading-9' : 'text-[1.5rem] leading-8'}`}>{value(key)}</div>
+            {/* The money still owed leads: its figure is the largest on the page. Its line keeps its height while the figure loads. */}
+            <div className={`tnum mt-1.5 font-display font-semibold ${lead ? 'min-h-9 text-[1.75rem] leading-9' : 'min-h-8 text-[1.5rem] leading-8'}`}>{value(key)}</div>
             <div className="mt-1 min-h-9 text-[0.8125rem] leading-[1.125rem] text-muted">
               {overview.status === 'error' ? <Button onClick={retry}>{t.common.retry}</Button> : note(key)}
             </div>

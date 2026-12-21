@@ -3,7 +3,7 @@ import type { DifferenceType, Finding, OrderDetail } from '../../api/types'
 import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
 import { Td, Th } from '../../components/Table'
-import { formatDate, formatDateTime } from '../../format'
+import { formatDate, formatDateTime, localDay } from '../../format'
 import { counted, interpolate, useT, type Dictionary } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { useSession } from '../../session'
@@ -99,7 +99,7 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
 
   type Step = { title: string; day: string | null; date: string; note: string; missing: boolean; cutoff?: boolean }
   const contract: Step[] = [
-    { title: s.start, day: order.clockStartedAt?.slice(0, 10) ?? null, date: formatDateTime(order.clockStartedAt), note: '', missing: !order.clockStartedAt },
+    { title: s.start, day: localDay(order.clockStartedAt), date: formatDateTime(order.clockStartedAt), note: '', missing: !order.clockStartedAt },
     { title: s.baseDay, day: order.baseDay, date: formatDate(order.baseDay), note: baseReasons.join('; '), missing: !order.baseDay },
     {
       title: s.expected,
@@ -125,7 +125,7 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
               step.cutoff ? 'border border-accent bg-accent-soft text-brand' : 'text-muted'
             }`}
           >
-            {i + 1}
+            <span className="cap-centre tnum">{i + 1}</span>
           </span>
           <span className="tnum font-semibold">{step.date}</span>
           <span className="min-w-0">

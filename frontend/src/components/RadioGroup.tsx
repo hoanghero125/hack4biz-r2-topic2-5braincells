@@ -53,11 +53,12 @@ export function RadioGroup<V extends string>({
               ? 'grid grid-cols-3 gap-2'
               : variant === 'tiles'
                 ? 'grid grid-cols-2 gap-2 @md:grid-cols-4 @xl:grid-cols-2'
-                : 'flex flex-col gap-1'
+                : // The rows' hover tint reaches past the column, so each radio starts on the column's edge like the tiles above it.
+                  '-mx-2 flex flex-col gap-1'
           }
         >
           {options.map((option) => (
-            <label key={option.value} className={variant === 'rows' ? 'flex cursor-pointer items-center gap-2.5 rounded-control px-2 py-1.5 text-sm hover:bg-tint' : 'block cursor-pointer'}>
+            <label key={option.value} className={variant === 'rows' ? 'flex min-h-8 cursor-pointer items-center gap-2.5 rounded-control px-2 py-1.5 text-sm hover:bg-tint' : 'block cursor-pointer'}>
               <input
                 type="radio"
                 name={name}
@@ -74,10 +75,10 @@ export function RadioGroup<V extends string>({
               )}
               {variant === 'tiles' && (
                 <span className="flex min-h-9 items-center justify-center rounded-control border border-rule-strong bg-sheet px-2 py-1.5 text-center text-[0.8125rem] font-medium transition-colors duration-150 hover:bg-tint peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-semibold peer-checked:text-brand peer-checked:outline-1 peer-checked:outline-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                  {option.label}
+                  <span className="cap-centre">{option.label}</span>
                 </span>
               )}
-              {variant === 'rows' && <span>{option.label}</span>}
+              {variant === 'rows' && <span className="cap-centre">{option.label}</span>}
             </label>
           ))}
         </div>
