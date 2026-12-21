@@ -221,20 +221,36 @@ NEED_A_PERSON = ("need a person to look at them", "cần một người xem xét
 NOT_FOR_A_WAIT = (SENT[0], SENT[1], "This action")  # a wait has no proposal and no determination
 
 
+# Changed (F20 review): the findings a wait leaves to a person are named in words, without
+# their internal code or finding id.
 @pytest.mark.parametrize(
-    ("scope", "order"),
-    [(chasing_wait_scope(), "ORD-0007"), (part_payment_wait_scope(), "ORD-0013")],
+    ("scope", "order", "names"),
+    [
+        (
+            chasing_wait_scope(),
+            "ORD-0007",
+            ("fee charged above the contract", "phí bị thu cao hơn hợp đồng"),
+        ),
+        (
+            part_payment_wait_scope(),
+            "ORD-0013",
+            ("customer paid only part", "khách mới thanh toán một phần"),
+        ),
+    ],
     ids=["overcharge", "part-payment"],
 )
 def test_ac9_a_wait_with_uncovered_findings_says_they_need_a_person_and_names_them(
-    scope: MerchantScope, order: str
+    scope: MerchantScope, order: str, names: tuple[str, str]
 ) -> None:
     w = wait_in(scope, order)
     assert w.uncovered  # precondition
     vi, en = both(w)
     assert has(en, NEED_A_PERSON[0]) and has(vi, NEED_A_PERSON[1])
+    last_en, last_vi = en.split("\n")[-1], vi.split("\n")[-1]
+    assert has(last_en, names[0]) and has(last_vi, names[1])
     for item in w.uncovered:
-        assert item.code in en and item.code in vi
+        for text in (en, vi):
+            assert item.code not in text and item.finding_id not in text
     for text in (vi, en):
         for phrase in NOT_FOR_A_WAIT:
             assert not has(text, phrase), phrase
@@ -277,10 +293,16 @@ def name_of(line: str, order_id: str, code: str) -> str:
     return re.sub(r"\s+", " ", line.replace(order_id, "").replace(code, "")).strip()
 
 
-def test_ac9_the_heading_has_the_cause_code_in_both_languages() -> None:
+# Changed (F20 review): the text is read by the merchant, so it names the cause in words and
+# shows no internal code (it used to put the cause code in brackets after the name).
+INTERNAL_CODE = re.compile(r"\b[A-Z]+(?:_[A-Z]+)+\b")
+
+
+def test_ac9_no_text_shows_an_internal_code_in_either_language() -> None:
     for _, label, decision in all_decisions():
         for text in both(decision):
-            assert decision.cause_code in head(text), label
+            assert decision.cause_code not in text, label
+            assert INTERNAL_CODE.search(text) is None, (label, INTERNAL_CODE.findall(text))
 
 
 def test_ac9_the_heading_names_each_cause_in_its_own_words_in_each_language() -> None:
