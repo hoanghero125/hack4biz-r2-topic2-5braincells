@@ -80,14 +80,14 @@ Tóm lại, sáng ngày 15/12 engine, hợp đồng API và quy tắc cho bốn 
 **Cần nhóm chốt**
 
 1. **Danh sách tính năng F01 đến F16** với mã, tên và định nghĩa (issue GitHub số 9).
-2. **Cách gọi người dùng chính:** "kế toán phụ trách đối soát" hay "người làm sổ sách" (kế toán, chủ doanh nghiệp hoặc dịch vụ kế toán thuê ngoài). Bằng chứng nằm ở BRD mục 1.3 và điểm C25, và ở [ghi chú nghiên cứu 11](../research/11-market-sme-multichannel.md).
+2. **Cách gọi người dùng chính:** "kế toán phụ trách đối soát" hay "người làm sổ sách" (kế toán, chủ doanh nghiệp hoặc dịch vụ kế toán thuê ngoài). Bằng chứng nằm ở BRD mục 1.2 và mục 1.4 (trước đây là điểm C25 của Phụ lục C, đã được gỡ ngày 21/12/2026), và ở [ghi chú nghiên cứu 11](../research/11-market-sme-multichannel.md).
 
 **Đã chốt, báo để nhóm biết**
 
 3. **Ai review pull request:** mọi pull request vào `develop` do kỹ sư fullstack, chủ repo, xem và merge, khi các kiểm tra tự động đạt (quyết định D-31).
 4. **Tải tệp sao kê ngân hàng lên:** không xây trong vòng này. Dữ liệu ngân hàng lấy từ bộ dữ liệu của BTC, còn tính năng tải tệp chuyển sang lộ trình phát triển sau (quyết định D-30, xem [06-decisions.md](../research/06-decisions.md)).
 5. **Thứ tự ưu tiên giữa các nguyên nhân khi một đơn có nhiều phát hiện:** `ORDER_MAPPING_ERROR`, `DUPLICATE_CAPTURE`, `COD_NOT_REMITTED`, `STALE_FEE_SCHEDULE`, `IN_TRANSIT`; các mã còn lại vào đúng vị trí khi được xây (quyết định D-29).
-6. **Khoảng ngày khớp một khoản chuyển khoản với đơn:** chưa chọn giá trị (2 hay 3 ngày); sẽ chọn bằng cách đo trên dữ liệu khi xây quy tắc này, và vẫn nằm ở điểm C17 trong Phụ lục C của BRD.
+6. **Khoảng ngày khớp một khoản chuyển khoản với đơn:** chưa chọn giá trị (2 hay 3 ngày); sẽ chọn bằng cách đo trên dữ liệu khi xây quy tắc này, và nằm ở điểm C17 trong Phụ lục C của BRD (Phụ lục C đã được gỡ ngày 21/12/2026; xem lịch sử git của `docs/brd/brd.md`).
 
 ## 7. Rủi ro và thứ tự cắt
 

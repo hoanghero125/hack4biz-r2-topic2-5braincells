@@ -294,7 +294,7 @@ The reading of Appendix A in [`../research/03-payout-rules.md`](../research/03-p
 
 ### 3.2 Rule parameters
 
-All thresholds and choices sit in one module, `core/params.py`, each with a value, a kind and a source. `core/params.py` is the authority, and the BRD's table of business rules is kept in step with it by hand.
+All thresholds and choices sit in one module, `core/params.py`, each with a value, a kind and a source. `core/params.py` is the authority, and the BRD's selection of the team's rules (section 5.2) is kept in step with it by hand.
 
 | Parameter | Value | Kind | Source or reason |
 |---|---|---|---|
