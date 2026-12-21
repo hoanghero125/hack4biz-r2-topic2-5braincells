@@ -1,4 +1,4 @@
-import type { NonSalesCreditKind, RevenueBridgeLine } from '../../api/types'
+import type { CreditReconcilingLine, NonSalesCreditKind, RevenueBridgeLine } from '../../api/types'
 
 export const period = {
   title: 'Doanh thu theo kỳ',
@@ -54,9 +54,21 @@ export const period = {
     note: 'Các khoản này được ghi nhận và phân loại, không bị loại khỏi sao kê. Khoản chưa rõ nguồn chỉ được đánh dấu để kiểm tra.',
     summaryLabel: 'Đối chiếu tổng tiền ghi có trên sao kê',
     total: 'Tổng tiền ghi có trên sao kê',
-    nonSales: 'Trừ khoản ghi có ngoài bán hàng',
+    nonSales: 'Khoản ghi có ngoài bán hàng',
     sales: 'Tiền bán hàng ghi có trên sao kê',
     salesLines: '{n} dòng',
+    reconciling: {
+      CASH_AT_COUNTER: 'Tiền mặt thu tại quầy, không qua tài khoản ngân hàng',
+      REFUND_BATCHES: 'Hoàn tiền trong các đợt chi ghi nợ tài khoản',
+      CHARGEBACKS: 'Bồi hoàn thẻ ghi nợ tài khoản',
+      COSTS_NETTED_IN_PAYOUTS: 'Chi phí và điều chỉnh đã cấn trừ trong đợt chi',
+      PAYOUT_DIFFERENCES: 'Chênh lệch giữa tiền về và các dòng của đợt chi',
+      NOT_RECONCILED_BY_LINE: 'Chưa đối chiếu theo từng dòng',
+    } satisfies Record<CreditReconcilingLine, string>,
+    received: 'Tiền bán hàng đã nhận theo từng đơn',
+    reconcilingNote:
+      'Tiền bán hàng tính theo từng đơn khác tiền ghi có trên sao kê vì tiền mặt thu tại quầy không qua tài khoản ngân hàng, còn hoàn tiền, bồi hoàn thẻ và chi phí theo kỳ được ghi nợ hoặc cấn trừ theo từng đợt chi.',
+    notReconciledNote: 'Phần chưa đối chiếu theo từng dòng cần kế toán rà soát trước khi chốt kỳ.',
     tableLabel: 'Các khoản ghi có ngoài bán hàng',
     columns: { date: 'Ngày ghi có', line: 'Mã dòng sao kê', kind: 'Loại', status: 'Trạng thái', amount: 'Số tiền' },
     kinds: {

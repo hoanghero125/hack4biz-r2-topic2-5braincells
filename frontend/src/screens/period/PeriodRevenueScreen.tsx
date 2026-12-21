@@ -204,12 +204,18 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
   )
 }
 
-/** The statement's credits, from their total to the sales credits, then each credit that is not a sale. */
+/**
+ * The statement's credits, from their total to the sales credits, then on to the sales money received order by order
+ * (the first line of the reconciliation above), each step a line; a step of zero is left out. Then each credit that is
+ * not a sale.
+ */
 function Credits({ data }: { data: PeriodRevenue }) {
   const { t } = useT()
   const c = t.period.credits
   const bank = data.bankCredits
   const row = 'flex items-baseline justify-between gap-4 py-1.5'
+  const steps = bank.reconciling.filter((step) => step.amountVnd !== 0)
+  const unreconciled = steps.some((step) => step.line === 'NOT_RECONCILED_BY_LINE')
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-[0.8125rem] leading-5 text-muted">{c.note}</p>
@@ -234,7 +240,25 @@ function Credits({ data }: { data: PeriodRevenue }) {
             <Money vnd={bank.salesCreditsVnd} />
           </span>
         </li>
+        {steps.map((step, index) => (
+          <li key={step.line} className={`${row} ${index === steps.length - 1 ? 'border-b border-rule-strong' : ''}`}>
+            <span className={step.line === 'NOT_RECONCILED_BY_LINE' ? 'font-medium text-owed-text' : ''}>{c.reconciling[step.line]}</span>
+            <span className="font-medium">
+              <Money vnd={step.amountVnd} />
+            </span>
+          </li>
+        ))}
+        <li className={row}>
+          <span className="font-semibold">{c.received}</span>
+          <span className="font-semibold">
+            <Money vnd={bank.salesReceivedVnd} />
+          </span>
+        </li>
       </ul>
+      <p className="m-0 max-w-[40rem] text-xs leading-5 text-muted">
+        {c.reconcilingNote}
+        {unreconciled && ` ${c.notReconciledNote}`}
+      </p>
       {bank.items.length === 0 ? (
         <p className="m-0 text-[0.8125rem] text-muted">{c.empty}</p>
       ) : (
@@ -275,7 +299,14 @@ function CreditRow({ item }: { item: NonSalesCredit }) {
         )}
       </Td>
       <Td className="whitespace-nowrap">
-        {item.needsVerification ? <Badge tone="action">{c.toCheck}</Badge> : <Badge tone="neutral">{c.classified}</Badge>}
+        {/* A credit to verify is the only live state here: it leads with a dot, the classified ones stay quiet. */}
+        {item.needsVerification ? (
+          <Badge tone="action" dot>
+            {c.toCheck}
+          </Badge>
+        ) : (
+          <Badge tone="neutral">{c.classified}</Badge>
+        )}
       </Td>
       <Td num className="font-medium">
         <Money vnd={item.amountVnd} />

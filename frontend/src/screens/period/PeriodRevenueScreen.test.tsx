@@ -92,6 +92,36 @@ for (const language of ['vi', 'en'] as const) {
       expect(summary.textContent).toContain(vnd(data.nonSalesCreditsVnd))
       expect(summary.textContent).toContain(vnd(data.salesCreditsVnd))
     })
+
+    it('reconciles the sales credits on the statement to the sales money received of the first line', async () => {
+      const { table } = await openBridge(language)
+      const data = fixturePeriodRevenue(M1)
+      const bank = data.bankCredits
+      const summary = screen.getByRole('list', { name: p.credits.summaryLabel })
+      const items = within(summary).getAllByRole('listitem').map((li) => li.textContent ?? '')
+      // Every line that is not zero is named with its amount; a zero line is left out.
+      for (const r of bank.reconciling) {
+        const named = items.some((text) => text.includes(p.credits.reconciling[r.line]))
+        expect(named, r.line).toBe(r.amountVnd !== 0)
+      }
+      const last = items.at(-1)!
+      expect(last).toContain(p.credits.received)
+      expect(last).toContain(vnd(bank.salesReceivedVnd))
+      // The same figure opens the reconciliation table above.
+      const first = within(table).getAllByRole('row').find((r) => r.textContent?.includes(p.bridge.lines.SALES_RECEIVED.label))!
+      expect(within(first).getAllByRole('cell').at(-1)!.textContent).toContain(vnd(bank.salesReceivedVnd))
+      expect(screen.getByText(p.credits.reconcilingNote)).toBeTruthy()
+    })
+
+    it('makes a credit to verify stand out from the classified ones', async () => {
+      await openBridge(language)
+      const table = within(screen.getByRole('region', { name: p.credits.tableLabel })).getByRole('table')
+      const toCheck = within(table).getByText(p.credits.toCheck).closest('[data-tone]')!
+      const classified = within(table).getAllByText(p.credits.classified)[0]!.closest('[data-tone]')!
+      expect(toCheck.getAttribute('data-tone')).toBe('action')
+      expect(classified.getAttribute('data-tone')).toBe('neutral')
+      expect(toCheck.querySelector('span[aria-hidden="true"]')).not.toBeNull()
+    })
   })
 }
 

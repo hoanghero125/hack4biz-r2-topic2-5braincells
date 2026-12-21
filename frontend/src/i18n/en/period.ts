@@ -54,9 +54,21 @@ export const period: typeof vi = {
     note: 'These credits are recorded and classified, never taken off the statement. A credit of unknown origin is only flagged for a check.',
     summaryLabel: 'Reconciliation of the credits on the statement',
     total: 'Total credits on the statement',
-    nonSales: 'Less credits other than sales',
+    nonSales: 'Credits other than sales',
     sales: 'Sales credits on the statement',
     salesLines: '{n} lines',
+    reconciling: {
+      CASH_AT_COUNTER: 'Cash taken at the counter, not through the bank',
+      REFUND_BATCHES: 'Refunds in payout batches debited to the account',
+      CHARGEBACKS: 'Card chargebacks debited to the account',
+      COSTS_NETTED_IN_PAYOUTS: 'Costs and adjustments netted in payouts',
+      PAYOUT_DIFFERENCES: 'Payouts that differ from their batch lines',
+      NOT_RECONCILED_BY_LINE: 'Not reconciled line by line',
+    },
+    received: 'Sales money received, order by order',
+    reconcilingNote:
+      'Sales money counted order by order differs from the credits on the statement: cash taken at the counter never passes through the bank, while refunds, card chargebacks and period costs are debited or netted payout by payout.',
+    notReconciledNote: 'The part not reconciled line by line needs a review by the accountant before the period is closed.',
     tableLabel: 'Each credit other than sales',
     columns: { date: 'Credited on', line: 'Statement line', kind: 'Kind', status: 'Status', amount: 'Amount' },
     kinds: {

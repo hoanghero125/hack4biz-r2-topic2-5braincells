@@ -1,7 +1,7 @@
 // Sample data of the period revenue, derived from the sample orders so its figures agree with the overview's: money
 // received is the net of the matched orders, money on the way the net of the orders inside their window, the shortfall
 // the exposure of the exceptions, and the overpayment the overview's held amount. Every column adds up to its gross.
-import type { Label, NonSalesCredit, OrderDetail, PeriodRevenue, RevenueBridge, RevenueBridgeLine } from '../types'
+import type { CreditReconcilingLine, Label, NonSalesCredit, OrderDetail, PeriodRevenue, RevenueBridge, RevenueBridgeLine } from '../types'
 import { fixtureMeta, fixtureOrderDetails } from './data'
 
 const LINES: RevenueBridgeLine[] = [
@@ -92,6 +92,19 @@ function credits(merchantId: string, count: number): NonSalesCredit[] {
   ]
 }
 
+/** Why the statement's sales credits differ from the money received order by order; none for a small sample. */
+function reconciling(count: number): { line: CreditReconcilingLine; amountVnd: number }[] {
+  const amounts: [CreditReconcilingLine, number][] = [
+    ['CASH_AT_COUNTER', 1_250_000],
+    ['REFUND_BATCHES', -180_000],
+    ['CHARGEBACKS', -95_000],
+    ['COSTS_NETTED_IN_PAYOUTS', 60_000],
+    ['PAYOUT_DIFFERENCES', 0],
+    ['NOT_RECONCILED_BY_LINE', 0],
+  ]
+  return amounts.map(([line, amount]) => ({ line, amountVnd: count < 10 ? 0 : amount }))
+}
+
 export function fixturePeriodRevenue(merchantId: string): PeriodRevenue {
   const orders = fixtureOrderDetails(merchantId)
   const keys = [...new Set(orders.map((o) => o.channel))].sort()
@@ -99,7 +112,9 @@ export function fixturePeriodRevenue(merchantId: string): PeriodRevenue {
   const total = sum('ALL', channels)
   const items = credits(merchantId, orders.length)
   const nonSales = items.reduce((t, c) => t + c.amountVnd, 0)
-  const sales = total.lines[0]?.amountVnd ?? 0
+  const received = total.lines[0]?.amountVnd ?? 0
+  const lines = reconciling(orders.length)
+  const sales = received - lines.reduce((t, l) => t + l.amountVnd, 0)
   const dates = orders.map((o) => o.orderTime.slice(0, 10)).sort()
   return {
     merchantId,
@@ -113,6 +128,8 @@ export function fixturePeriodRevenue(merchantId: string): PeriodRevenue {
       salesCreditLines: orders.length,
       nonSalesCreditsVnd: nonSales,
       items,
+      reconciling: lines,
+      salesReceivedVnd: received,
     },
   }
 }
