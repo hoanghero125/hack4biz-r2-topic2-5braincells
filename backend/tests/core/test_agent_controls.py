@@ -9,17 +9,16 @@ from typing import Any
 
 import pytest
 
-from mra.batch.controls import (
+from mra.agent_controls import (
     CASES_PER_CAUSE,
     LOOKALIKES,
     REPEATS,
     Ask,
-    ask_all,
     compute,
     markdown,
-    read_results,
     select,
 )
+from mra.batch.controls import ask_all, read_results
 from mra.core.loader import load_dataset
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import run_all
@@ -71,7 +70,7 @@ def test_a_call_is_recorded_once_and_a_finished_call_is_not_made_again(tmp_path:
     assert set(rows) == {a.key for a in asks}
     for row in rows.values():
         assert row["cause"] == row["core"] and row["accepted"] and row["failure"] is None
-        assert row["cost_microcents"] > 0
+        assert int(row["cost_microcents"] or 0) > 0
         assert not {"explanation", "draft", "result", "facts"} & set(row)  # no text of an answer
     silent = OrderClient(forbid=True)
     ask_all(asks, mini_run(), mini_dataset().scope, silent, file, pool=2, budget_cents=100)
