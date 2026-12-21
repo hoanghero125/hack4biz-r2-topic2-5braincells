@@ -67,6 +67,8 @@ FIGURE_CODES = frozenset(
         "BUYER_ACCEPTANCE",
         "OWNER_TOPUPS",
         "OTHER_UNEXPLAINED_CREDITS",
+        "UNTIED_CREDITS",
+        "UNTIED_CREDITS_AMOUNT",
         "TOP_CHOICE_COST",
         "VPBANK_RATE",
         "VPBANK_PER_TRANSACTION_FEE",
