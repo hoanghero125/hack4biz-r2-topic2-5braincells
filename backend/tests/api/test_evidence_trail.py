@@ -182,10 +182,18 @@ def test_mini_the_missing_credit_is_named_only_where_it_is_the_finding(
         "ORD-0033": 356_832,
         "ORD-0043": 383_000,
     }
-    for order, m in missing.items():
-        assert m["dueDate"] == (mini_details[order][1]["graceEnds"] or m["dueDate"])
     # a hold has no forecast: its figure is a projection and says so
     assert "PROJECTION" in missing["ORD-0014"]["labels"]
+
+
+def test_mini_the_missing_credit_was_due_on_the_contract_date_not_at_the_end_of_the_grace_days(
+    mini_details: dict[str, tuple[str, Json]],
+) -> None:
+    # a cash order a carrier never remitted, and two late payouts
+    for order in ("ORD-0043", "ORD-0032", "ORD-0033"):
+        body = mini_details[order][1]
+        assert body["expectedPayoutDate"] < body["graceEnds"], order
+        assert body["missingCredit"]["dueDate"] == body["expectedPayoutDate"], order
 
 
 # --- the package --------------------------------------------------------------------------------
@@ -216,4 +224,12 @@ def test_org_a_missing_credit_is_the_exposure_of_the_overdue_order(
             continue
         assert missing["expectedVnd"] == int(assessed[order]["exposure_vnd"]), order
         assert missing["dueDate"] < "2026-12-02", order
-    assert org_details["ORD-00047"][1]["missingCredit"]["expectedVnd"] == 418_460
+        if body["rootCause"] != "PROVIDER_HOLD":  # a hold has no forecast date
+            assert missing["dueDate"] == body["expectedPayoutDate"], order
+    cod = org_details["ORD-00047"][1]
+    assert (cod["expectedPayoutDate"], cod["graceEnds"]) == ("2026-09-14", "2026-09-15")
+    assert cod["missingCredit"] == {
+        "expectedVnd": 418_460,
+        "dueDate": "2026-09-14",
+        "labels": cod["labels"],
+    }

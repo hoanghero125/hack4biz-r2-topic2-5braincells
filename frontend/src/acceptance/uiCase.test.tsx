@@ -472,7 +472,7 @@ describe('UI AC-18 evidence', () => {
   })
 
   it.each([
-    ['vi', 'Chưa có khoản ghi có trên sao kê', 'Hạn 16/09/2026'],
+    ['vi', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 16/09/2026'],
     ['en', 'No credit on the bank statement', 'Due 16/09/2026'],
   ] as const)('UI AC-18 when a credit never came, the last row says so with the amount and the date it was due (%s)', async (language, title, due) => {
     const world = buildCaseWorld()

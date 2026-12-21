@@ -111,8 +111,8 @@ class EvidenceRow:
 
 @dataclass(frozen=True, slots=True)
 class MissingCredit:
-    """The credit the bank statement does not show: what was expected and the last day it was due
-    (the contract's date plus grace), with the labels of the figure."""
+    """The credit the bank statement does not show: what was expected and the contract's date for it
+    (the days of grace after it are not part of that date), with the labels of the figure."""
 
     expected_vnd: int
     due_date: date
@@ -268,7 +268,9 @@ def missing_credit(a: OrderAssessment, ev: OrderEvidence) -> MissingCredit | Non
         ),
         None,
     )
-    due = ev.forecast.grace_ends or (None if ev.projection is None else ev.projection.grace_ends)
+    due = ev.forecast.expected_payout_date or (
+        None if ev.projection is None else ev.projection.expected_payout_date
+    )
     if expected is None or due is None:
         return None
     return MissingCredit(expected, due, a.labels)

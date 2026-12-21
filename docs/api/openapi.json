@@ -6470,7 +6470,7 @@
             "type": "string",
             "format": "date",
             "title": "Duedate",
-            "description": "The expected payout date plus the days of grace."
+            "description": "The expected payout date under the contract, without the days of grace."
           },
           "labels": {
             "items": {

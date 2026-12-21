@@ -1772,7 +1772,7 @@ export interface components {
             /**
              * Duedate
              * Format: date
-             * @description The expected payout date plus the days of grace.
+             * @description The expected payout date under the contract, without the days of grace.
              */
             dueDate: string;
             /** Labels */

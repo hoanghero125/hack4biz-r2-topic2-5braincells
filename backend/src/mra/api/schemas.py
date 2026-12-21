@@ -726,7 +726,9 @@ class MissingCredit(ApiModel):
     """A payout or a cash remittance that is past its date with no credit on the bank statement."""
 
     expected_vnd: int
-    due_date: Day = Field(description="The expected payout date plus the days of grace.")
+    due_date: Day = Field(
+        description="The expected payout date under the contract, without the days of grace."
+    )
     labels: list[LabelCode]
 
 
