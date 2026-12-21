@@ -25,8 +25,8 @@ The PDF files are the business analyst's diagrams and are not edited. The PNG fi
 
 | Diagram | Source (edit this) | Files |
 |---|---|---|
-| As-Is business flow | `as-is-flow.html` | `as-is-flow` (full, also printed as `REVIA-business-flow-as-is.pdf`), `as-is-flow-slide` (slide cut) |
-| To-Be business flow | `to-be-flow.html` | `to-be-flow` (full, also printed as `REVIA-business-flow-to-be.pdf`), `to-be-flow-slide` (slide cut), `to-be-overview-brd` (BRD body) |
+| As-Is business flow | `gen/make_asis.py`, which writes `as-is-flow.html` | `as-is-flow` (full, also printed as `REVIA-business-flow-as-is.pdf`), `as-is-flow-slide` (slide cut) |
+| To-Be business flow | `gen/make_tobe.py` with `gen/tobe_full.py` and `gen/tobe_small.py`, which write `to-be-flow.html` | `to-be-flow` (full, also printed as `REVIA-business-flow-to-be.pdf`), `to-be-flow-slide` (slide cut), `to-be-overview-brd` (BRD body) |
 | Sequence: one exception | `sequence-exception.html` | `sequence-exception` (three panels stacked), `sequence-exception-1`, `-2`, `-3` (one panel each), `sequence-exception-slide` (slide cut) |
 | System overview | `system-overview.html` | `system-overview` (full), `system-overview-slide` (slide cut) |
 
@@ -44,12 +44,12 @@ The table gives the smallest text on the page, in points, when the image is fitt
 | Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |
 | Slide, sequence | `sequence-exception-slide.png` | 10.0 pt |
 | Slide, system overview | `system-overview-slide.png` | 10.1 pt |
-| Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3` | As-Is 6.0, To-Be 6.1 pt; sequence 3.1, 4.3 and 5.6 pt |
+| Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3` | As-Is 6.0, To-Be 6.2 pt; sequence 3.1, 4.3 and 5.6 pt |
 | A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow`, `sequence-exception-1` to `-3`, `system-overview` | 4.5 pt for the business flows, 4.2 pt for the others (the width decides) |
 | A4 portrait, a slide cut | any `-slide` file | 5.4 pt |
-| A4 landscape | `as-is-flow` 6.6 pt; `to-be-flow` 6.6 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
+| A4 landscape | `as-is-flow` 6.6 pt; `to-be-flow` 6.7 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
 | A stacked whole on one page | `sequence-exception` | 2.2 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
-| Editing | the `.html` source, then export again | |
+| Editing | the business flows: the generator in `gen/`; the other diagrams: the `.html` page; then export again | |
 
 On slides, use the four slide cuts. They keep the documents' wording, shortened where needed, and drop secondary rows: the As-Is drops the step rows and the "System" row and keeps who, what, the difficulty and the stage's pain codes; the To-Be puts the process in one row of lanes without step numbers, tags or pain codes; the sequence shows one path through six lifelines. Each full diagram carries its own title, legend and source line; the To-Be also names the Appendix C stage above each column.
 
@@ -102,7 +102,7 @@ The journey with REVIA as BRD version 1.5 describes it, in two bands of lanes: P
 | 7 Conflicting evidence waits for a named person's determination; nothing is proposed until then | §3.2 step 7; BR-36; R-08 |
 | 8 The rule engine sets the action, owner, amount, evidence and number of approvals; customer money first | §3.2 step 8; BR-14 to BR-18; R-26, R-27 |
 | 9 The AI explains the case in plain language; the checker checks the text, and where the agent still disagrees after the re-run the rule engine's text is shown | §3.2 step 9; BR-32; R-35 |
-| 10 The approver approves, rejects with a reason, or returns with a reason, which sends the proposal back to drafting; two different named people above VND 1,000,000 or for any book change; the workflow refuses the same person twice; bank staff and the AI cannot approve | §3.2 step 10; BR-24, BR-25; R-27 |
+| 10 The approver approves, or returns the proposal with a reason, which sends it back to drafting (the product has no separate reject; PR #117); two different named people above VND 1,000,000 or for any book change; the workflow refuses the same person twice; bank staff and the AI cannot approve | §3.2 step 10; BR-24, BR-25; R-27 |
 | 11 The approved pack is exported; REVIA sends and executes nothing; the person sends or applies the action outside REVIA and marks it sent | §3.2 step 11; BR-23, BR-26, BR-49 |
 | 12 Each case followed to close through draft, awaiting approval, approved, sent and closed, with days open; a claim closes on a matching bank credit or an approver's written reason; a reversal when each of its four legs is settled or not applicable | §3.2 step 12; BR-49 |
 | 13 Period revenue view: from the money received, non-sales credits apart; a view, not a tax return | §3.2 step 13; BR-08, BR-48 |
@@ -198,5 +198,16 @@ Then, after any change to a source page:
 ```bash
 node docs/diagrams/export.mjs
 ```
+
+The two business flow pages, `as-is-flow.html` and `to-be-flow.html`, are generated; do not edit them by hand. Their text, coordinates and layout rules are in `gen/` (Python 3 standard library only): `svglib.py` measures and wraps text and draws boxes, lanes and connectors; `page.py` holds the shared style and the page frame; `make_asis.py` draws the As-Is; `tobe_full.py` (full To-Be and its PDF) and `tobe_small.py` (slide cut and BRD overview) draw the To-Be, and `make_tobe.py` writes them into one page. To change one, edit the generator, then from the repository root:
+
+```bash
+python3 docs/diagrams/gen/make_asis.py
+python3 docs/diagrams/gen/make_tobe.py
+node docs/diagrams/export.mjs
+node docs/diagrams/gen/check.mjs docs/diagrams/to-be-flow.html <empty folder for check images>
+```
+
+Each `make_` script prints the drawing heights. Keep the full drawings at most 1104 units tall, or the PDF text drops below 7.5 pt; keep the overview at most 900. `check.mjs` reports the smallest text, text outside its box, overlapping text, and connectors that cross a box or text or touch each other, and writes a 1x PNG of each drawing for a look. The flags expected on these pages are the circled continuation numbers over their node and the T-junctions where the exception path branches.
 
 The script reads every `.html` page in this folder and writes all the SVG and PNG files listed above, and the two PDF pages of deliverable 3 from the drawings marked `data-pdf`. It uses the front end's installed Playwright (the `@playwright/test` package) and nothing else.

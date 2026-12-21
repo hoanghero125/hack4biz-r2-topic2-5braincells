@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 591" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tbs-title tbs-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="591">
   <title id="tbs-title">To-Be: where the AI acts and where people approve (slide cut)</title>
-  <desc id="tbs-desc">Slide version of the To-Be flow in one row of lanes: code loads the data and computes the expected amount and date; code matches both ways and a person confirms a suggested order; waiting money is grouped by holder and nothing is proposed; the AI investigates each exception while the rules decide the figures and a checker guards the AI; a person decides where evidence conflicts; the rules set the action, with no claim where only the books are wrong; named people approve and the workflow checks the approvals; a person marks the action sent; the case closes on a bank credit, four settled legs or an approver’s reason; the period revenue view follows.</desc>
+  <desc id="tbs-desc">Slide version of the To-Be flow in one row of lanes: code forecasts and matches both ways and a person confirms a suggested order; money not yet due is listed by holder with no action; the AI investigates each exception while the rule engine finds the cause and a checker guards the AI; a person decides where evidence conflicts; the rule engine sets the action and the AI explains it, checked; a person approves or returns it with a reason and the workflow checks the approvals; the pack is exported and a person marks it sent; each case is followed and closes on a bank credit, four settled legs or an approver’s reason; the period revenue view follows.</desc>
   <defs>
     
     
@@ -94,7 +94,7 @@
   <g transform="translate(862,78)">
     <rect id="tbs-p5" width="154.5" height="111" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="103" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves,</text>
-    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or rejects or</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">returns with a</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">reason</tspan></text>
+    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or returns it with</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a reason, back</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">to drafting</tspan></text>
   </g>
   <g transform="translate(862,209)">
     <rect id="tbs-c5" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>

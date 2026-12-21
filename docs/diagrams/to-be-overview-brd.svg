@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1200 789.12" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tbo-title tbo-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1200" height="789.1199951171875">
   <title id="tbo-title">To-Be overview for the BRD</title>
-  <desc id="tbo-desc">Compact To-Be flow for half an A4 page: band one shows data intake and expected amounts, matching both ways with a person confirming suggested orders, waiting money, and for each exception the rules and checker, the AI investigation and a person deciding conflicts; band two shows the rules setting the action, approval by one or two named people, marking the action sent, following each case to close and the period revenue view.</desc>
+  <desc id="tbo-desc">Compact To-Be flow of the reconciliation process for half an A4 page, numbered as BRD §3.2 steps 1 to 13: data in, matching both ways with a person confirming suggested orders, money not yet due, root cause, the AI investigation guarded by the checker and a person deciding conflicts; then the rule engine setting the action, the AI explaining it, approval or return by named people, export and marking it sent, following each case to close and the period revenue view.</desc>
   <defs>
     
     
@@ -135,7 +135,7 @@
     <rect id="tbo-p10" width="186" height="88" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="178" height="80" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
     <rect x="9" y="9" width="28.9" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">10</text>
     <text x="45.9" y="27.12" font-size="17" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approve</text>
-    <text x="9" y="56" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="9" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Or reject or return,</tspan><tspan x="9" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">with a reason</tspan></text>
+    <text x="9" y="56" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="9" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Or return with a</tspan><tspan x="9" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">reason, to drafting</tspan></text>
   </g>
   <g transform="translate(482,488)">
     <rect id="tbo-c10" width="186" height="103.12" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
