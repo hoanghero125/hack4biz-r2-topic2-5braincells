@@ -25,19 +25,18 @@ The script renders each slide with headless Chromium (`render.mjs`, through the 
 
 ## Retake the screens
 
-The screens show the product as it stood on 22 December 2026, on the small invented data set in `backend/tests/fixtures/mini`, never on the organisers' data (the rule of [`docs/design/README.md`](../../design/README.md)). They show what the product looks like; the case's own figures are written on the slides as text, with their sources. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
+The screens show the organisers' data, only the orders and the merchants the case names (ORD-00047, ORD-00373, ORD-02186, and MCH-018) and the team's fourth order, ORD-02095. No buyer data can appear on them, because the loader does not read it. On the screens money is written the Vietnamese way, so 418.460 ₫ is VND 418,460.
 
-To retake them, from the repository root:
+`images/manifest.json` names the demo user, page and clip of each screen. To retake them, from the repository root:
 
-1. Make a new store for the invented data set: `uv run --project backend mra proposals create --data backend/tests/fixtures/mini --db <store>`, then store the rules-only stand-in investigations with the `STAND_IN` script of `frontend/e2e-docs/screens.spec.ts` (`uv run --project backend python -c "<STAND_IN>" backend/tests/fixtures/mini <store>`).
-2. Start the API on that store with no model key, so the product runs in its labelled rules-only mode: `MRA_DATA_DIR=backend/tests/fixtures/mini MRA_DB_PATH=<store> uv run --project backend mra serve --port 8000`, and the web app (see [`docs/running.md`](../../running.md#front-end)).
-3. Run `node docs/business/slides/capture.mjs http://localhost:5173`.
+1. Start the API on a copy of the store that holds the AI answers, with `MRA_DATA_DIR` set to the organisers' data package, and the web app that calls it (see [`docs/running.md`](../../running.md#front-end)).
+2. Run `node docs/business/slides/capture.mjs <web app URL>`.
 
-The script refuses an API that does not serve the invented businesses MCH-A, MCH-B and MCH-C. It signs in as the demo user each entry of `images/manifest.json` names, opens the page and the tab, and saves the clip at twice the pixel density over the files in `images/`. It only reads: it approves, rejects or changes nothing. Then rebuild the deck; the build stops if a screen is shown smaller than its own size, so its text stays readable.
+The script checks which data the address serves and stops if it is not the organisers'. It signs in as the demo user of each entry, opens the page and the tab, and saves the clip at twice the pixel density over the files in `images/`. It only reads: it approves, returns or changes nothing. Then rebuild the deck; the build stops if a screen is shown smaller than its own size, so its text stays readable.
 
 ## What the slides show
 
-- Source ids in square brackets, such as [N03] or [S26], are those of Appendix H of the BRD (version 1.8); N06, N08 and N31 are in `docs/research/11-market-sme-multichannel-sources.csv`.
+- Source ids in square brackets, such as [N03] or [S26], are those of Appendix H of the BRD (version 1.9); N06, N08 and N31 are in `docs/research/11-market-sme-multichannel-sources.csv`.
 - The diagrams of `docs/diagrams/` are redrawn in the deck's style on slides 3, 5 and 8, each with a pointer to its source, so that their text stays at 20 px or more.
 - The figures are those frozen on 18 December 2026; the model figures on slides 10, 11 and 12 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026.
 - On the slides, "BRD" is `docs/brd/brd.md`, the one BRD.
