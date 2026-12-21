@@ -680,7 +680,8 @@ def test_ac42_mch_007_pos_gateway_block_in_option_form(org: dict[str, Json]) -> 
     settles = figure(b, "CONTRACT_SETTLEMENT_DAYS")
     assert settles["valueBusinessDays"] == 0
     en = b["betterIfText"]["en"]
-    assert "pays out the same business day" in en and "(BANK_TRANSFER)" in en
+    assert "pays out the same business day" in en and "(Bank transfer)" in en
+    assert "BANK_TRANSFER" not in en
     assert "within 0 business days" not in en
     assert "It cannot be cheaper for these orders: the cheapest supported contracted option" in en
     assert OPTION_FORM in en

@@ -12,6 +12,7 @@ ORD-0052 and ORD-0053 are held in NEEDS_DETERMINATION.
 """
 
 import hashlib
+import json
 import re
 from collections import Counter
 from collections.abc import Callable
@@ -27,6 +28,7 @@ from mra.core.pipeline import run_merchant
 from mra.core.policy import ProposalPlan, decide
 from mra.core.records import MerchantId
 from mra.workflow import DeterminationAnswer, WorkflowStore, verify_file
+from mra.workflow.db import canonical_json, sha256_hex
 from tests.api.proposal_support import (
     ACCOUNTANT,
     MINI_A,
@@ -1074,6 +1076,76 @@ def test_the_command_rewords_the_drafts_of_proposals_awaiting_a_decision_and_onl
     added = event_types(mini_db, MINI_A)[len(events_before) :]
     assert added == ["PROPOSAL_DRAFT_REWORDED"] * 10
     assert created_run(mini_db).reworded == 0
+
+
+# PR #120 review: a change of wording alone (the approval sentence, the source cited by a date)
+# rewords the proposal in place; it never reads as a changed finding, so nothing is superseded.
+
+
+def older_wording(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """The snapshot as an older wording of the rules wrote it: other words, the same substance."""
+    old = json.loads(json.dumps(snapshot))
+    old["approval"]["text_vi"] += " (cũ)"
+    old["approval"]["text_en"] += " (old)"
+    for d in old["reference_dates"]:
+        d["source"] += " (old)"
+    return cast(dict[str, Any], old)
+
+
+def test_a_change_of_wording_alone_rewords_in_place_and_supersedes_nothing(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    created_run(mini_db)
+    with store_on(mini_db) as store:
+        fresh = {p.proposal_id: p for p in store.list_proposals(MINI_A)}
+    # The store as an older wording left it, its hash taken over the whole snapshot as it was then.
+    with without_triggers(mini_db) as conn:
+        for pid, p in fresh.items():
+            old = older_wording(p.finding_snapshot)
+            conn.execute(
+                "UPDATE proposals SET approval_rule_text = ?, finding_snapshot = ?,"
+                " finding_snapshot_hash = ? WHERE proposal_id = ?",
+                (
+                    p.approval_rule_text + " (old)",
+                    canonical_json(old),
+                    sha256_hex(canonical_json(old)),
+                    pid,
+                ),
+            )
+    # a person can still approve: the wording is not what the finding check compares
+    owner = client_of(mini_app, OWNER, MINI_A)
+    decided = next(
+        pid for pid, p in fresh.items() if p.state.value == "PROPOSED" and p.approvals_required == 1
+    )
+    assert approve(owner, MINI_A, decided).status_code == 201
+    undecided = [
+        pid
+        for pid, p in fresh.items()
+        if pid != decided
+        and p.state.value in ("PROPOSED", "AWAITING_SECOND", "NEEDS_DETERMINATION")
+    ]
+    events_before = event_types(mini_db, MINI_A)
+
+    report = created_run(mini_db)
+
+    assert report.superseded == 0 and report.created == 0
+    assert report.reworded == len(undecided) > 0
+    with store_on(mini_db) as store:
+        now = {p.proposal_id: p for p in store.list_proposals(MINI_A)}
+        assert store.verify_chain().ok
+    assert set(now) == set(fresh)  # same ids, none added
+    for pid in undecided:
+        after, before = now[pid], fresh[pid]
+        assert after.state is before.state
+        assert after.approval_rule_text == before.approval_rule_text
+        assert after.finding_snapshot == before.finding_snapshot
+        assert after.finding_snapshot_hash == before.finding_snapshot_hash
+    # the decided proposal keeps the words it was decided on
+    assert now[decided].approval_rule_text == fresh[decided].approval_rule_text + " (old)"
+    added = event_types(mini_db, MINI_A)[len(events_before) :]
+    assert added == ["PROPOSAL_DRAFT_REWORDED"] * len(undecided)
+    again = created_run(mini_db)
+    assert (again.reworded, again.superseded, again.created) == (0, 0, 0)
 
 
 # --- the line that asks for a determination, once one is recorded ------------------------------

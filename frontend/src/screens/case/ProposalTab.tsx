@@ -5,6 +5,7 @@ import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDate } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
+import { useSession } from '../../session'
 import type { CaseData } from './caseData'
 import { CaseLifecycle } from './CaseLifecycle'
 import { SectionTitle } from './SectionTitle'
@@ -21,6 +22,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 /** The proposal in full: where the case stands, what is asked, who approved, the journal lines, the dates and the draft. */
 export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; merchantId: string; onProposal: (next: Proposal) => void }) {
   const { t, lang } = useT()
+  const { meta } = useSession()
   const c = t.caseFile.proposal
   const dash = t.common.emptyValue
   const p = data.proposal
@@ -80,6 +82,8 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
                 <span className="tnum font-semibold">{formatDate(d.date)}</span>
                 {' · '}
                 {pick(c.dateKinds, d.kind, d.kind)}
+                {/* A date already over at the data date says so, so that it never reads as a deadline still ahead. */}
+                {meta?.cutoffDate && d.date < meta.cutoffDate && <span className="text-muted"> · {c.datePassed}</span>}
                 <span className="block text-muted">{pick(c.dateCitations, d.kind, '')}</span>
               </li>
             ))}

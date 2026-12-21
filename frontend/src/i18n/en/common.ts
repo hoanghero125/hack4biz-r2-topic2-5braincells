@@ -30,6 +30,16 @@ export const common: typeof vi = {
     LAZADA: 'Lazada',
     CASH: 'Cash',
   } as Record<string, string>,
+  // The sales channels of the data package by name; the backend writes the same names in its sentences (core/names.py).
+  channelNames: {
+    POS: 'POS',
+    WEB: 'Website',
+    SHOPEE: 'Shopee',
+    TIKTOK: 'TikTok Shop',
+    LAZADA: 'Lazada',
+    SFOOD: 'ShopeeFood',
+    GRAB: 'GrabFood',
+  } as Record<string, string>,
   unknownRole: 'Other role',
   roles: {
     MERCHANT_OWNER: 'Business owner',

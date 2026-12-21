@@ -30,6 +30,16 @@ export const common = {
     LAZADA: 'Lazada',
     CASH: 'Tiền mặt',
   } as Record<string, string>,
+  // The sales channels of the data package by name; the backend writes the same names in its sentences (core/names.py).
+  channelNames: {
+    POS: 'POS',
+    WEB: 'Website',
+    SHOPEE: 'Shopee',
+    TIKTOK: 'TikTok Shop',
+    LAZADA: 'Lazada',
+    SFOOD: 'ShopeeFood',
+    GRAB: 'GrabFood',
+  } as Record<string, string>,
   unknownRole: 'Vai trò khác',
   roles: {
     MERCHANT_OWNER: 'Chủ doanh nghiệp',

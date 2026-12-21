@@ -227,6 +227,29 @@ describe('API AC-2 filters', () => {
     noRequestFailed(app)
   })
 
+  // Added (demo wording): the filters take the names the table shows, in either language, and ask by code; a name
+  // shared by a channel and a provider (GrabFood) stands for the code of the filter's own kind.
+  for (const [label, typed, code] of [
+    ['channel', 'Website', 'WEB'],
+    ['channel', 'grabfood', 'GRAB'],
+    ['provider', 'GrabFood', 'GRABFOOD'],
+    ['provider', 'Chuyển khoản', 'BANK_TRANSFER'],
+    ['provider', 'Bank transfer', 'BANK_TRANSFER'],
+  ] as const) {
+    it(`API AC-2 the ${label} filter asks for ${code} when "${typed}" is typed`, async () => {
+      const { app } = await open()
+      await typeFilter(app, t.orders.filters[label], typed)
+      await waitFor(() => expect(app.lastList()!.params.get(label)).toBe(code))
+    })
+  }
+
+  it('API AC-2 the channel filter opened from an address shows the channel by its name', async () => {
+    const app = await openApp({ path: `${ORDERS}?channel=WEB`, signedInAs: OWNER, world: makeWorld(), language: 'vi' })
+    const box = (await screen.findAllByLabelText(t.orders.filters.channel)).find((e) => e.tagName === 'INPUT') as HTMLInputElement
+    expect(box.value).toBe('Website')
+    await waitFor(() => expect(app.lastList()!.params.get('channel')).toBe('WEB'))
+  })
+
   it('API AC-2 the provider filter sends provider= and shows only that provider\'s orders', async () => {
     const { app } = await open()
     await typeFilter(app, t.orders.filters.provider, 'PV_THREE')

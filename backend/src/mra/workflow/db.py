@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+from collections.abc import Mapping
 from pathlib import Path
 
 DEFAULT_DB_PATH = Path("var/mra.sqlite3")
@@ -86,6 +87,27 @@ def json_text_problem(text: str, depth_limit: int) -> str | None:
 
 def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def snapshot_identity_hash(snapshot: Mapping[str, object]) -> str:
+    """The hash of what a finding snapshot rests on: the snapshot without its wording.
+
+    The wording is the approval sentence in each language (`approval.text_vi`, `approval.text_en`)
+    and the source cited beside each reference date (`reference_dates[].source`): how the rules
+    word the substance, not the substance. A change of wording therefore never reads as a changed
+    finding: the system rewords the stored proposal in place and supersedes nothing. A snapshot
+    without these keys hashes as its whole canonical JSON."""
+    body = dict(snapshot)
+    approval = body.get("approval")
+    if isinstance(approval, Mapping):
+        body["approval"] = {k: v for k, v in approval.items() if k not in ("text_vi", "text_en")}
+    dates = body.get("reference_dates")
+    if isinstance(dates, list):
+        body["reference_dates"] = [
+            {k: v for k, v in d.items() if k != "source"} if isinstance(d, Mapping) else d
+            for d in dates
+        ]
+    return sha256_hex(canonical_json(body))
 
 
 SCHEMA = (

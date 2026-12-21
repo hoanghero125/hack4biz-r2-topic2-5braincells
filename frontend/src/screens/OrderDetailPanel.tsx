@@ -15,6 +15,7 @@ import { causeLabel } from './shared/causeLabel'
 import { Loading } from './shared/states'
 import { StatusBadge } from './orderParts'
 import { useSwap } from '../motion'
+import { partyName } from './shared/partyName'
 
 type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code: ErrorCode }
 
@@ -163,10 +164,10 @@ export function OrderDetailPanel({
             <span className="tnum">{o.graceEnds ? formatDate(o.graceEnds) : dash}</span>
           </Field>
           <Field label={d.channel}>
-            <Code value={o.channel} />
+            <Code value={partyName(t, o.channel)} />
           </Field>
           <Field label={d.provider}>
-            {o.provider ? <Code value={o.provider} /> : dash}
+            {o.provider ? <Code value={partyName(t, o.provider)} /> : dash}
           </Field>
         </dl>
       </Block>

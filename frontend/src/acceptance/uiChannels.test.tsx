@@ -365,7 +365,11 @@ describe('UI AC-30 advice', () => {
     const app = await openChannels('advice')
     await screen.findByText(REASON_A.vi)
     for (const r of [REASON_A, REASON_B, REASON_WHOLE]) expect(pageText()).toContain(r.vi)
-    for (const channel of [CH_A, CH_B, 'T_WHOLE']) expect(within(main()).getAllByText(channel, { exact: false }).length).toBeGreaterThan(0)
+    for (const channel of [CH_A, CH_B]) expect(within(main()).getAllByText(channel, { exact: false }).length).toBeGreaterThan(0)
+    // Changed (demo wording): the merchant card is titled by the whole business; the code its channel carries
+    // ("ALL" in the data) is not a name a reader can use, so it is not shown
+    expect(within(main()).getAllByText(dict.vi.channels.advice.wholeBusiness).length).toBe(1)
+    expect(pageText()).not.toContain('T_WHOLE')
     expect(app.callsTo('GET', `${API}/recommendation`).length).toBeGreaterThan(0)
     expect(app.calls.filter((c) => c.status >= 400)).toEqual([])
   })

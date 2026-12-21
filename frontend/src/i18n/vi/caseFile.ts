@@ -92,6 +92,10 @@ export const caseFile = {
     receivedNet: 'Thực thu ròng',
     shortfall: 'Thiếu hụt',
     held: 'Thu thừa phải trả khách',
+    // An excess whose refund is larger than what arrived: the fee taken on the extra payment is refunded too.
+    excessReceived: 'Thu thừa đã về tài khoản',
+    refundFee: 'Cộng: phí của giao dịch thừa (bút toán đề xuất ghi Nợ TK {account})',
+    refundOwed: 'Phải hoàn trả khách',
     difference: 'Chênh lệch',
     deductionsTitle: 'Hợp đồng đã trừ',
     fees: { processing: 'Phí xử lý', commission: 'Hoa hồng', payoutDeduction: 'Khấu trừ khi quyết toán' },
@@ -368,6 +372,7 @@ export const caseFile = {
     journalTitle: 'Bút toán dự kiến',
     journalLabel: 'Các dòng bút toán',
     journalColumns: { account: 'Tài khoản', debit: 'Nợ', credit: 'Có', order: 'Mã đơn' },
+    datePassed: 'đã qua trước ngày chốt số liệu',
     datesTitle: 'Mốc thời gian',
     dateKinds: {
       LEGAL_COMPLAINT_UNTIL: 'Hạn khiếu nại theo quy định',

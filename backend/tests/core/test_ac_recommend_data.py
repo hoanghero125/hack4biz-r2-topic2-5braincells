@@ -176,7 +176,11 @@ def test_ac42_the_pos_gateway_block_of_mch_007_is_priced_on_bank_transfer(
     assert (current.vnd, current.priced_on) == (7_005, ("VNPAY",))
     assert str(b.ranking) == "VPBANK_COSTLIER"
     settles = figure(b, "VPBANK_SETTLEMENT_TIME")
-    assert settles is not None and "BANK_TRANSFER" in b.better_if.en
+    assert (
+        settles is not None
+        and "(Bank transfer)" in b.better_if.en
+        and "(Chuyển khoản)" in b.better_if.vi
+    )
 
 
 def test_ac39_no_cod_order_of_the_package_is_left_unpriced(recs: dict[str, Any]) -> None:

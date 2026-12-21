@@ -38,7 +38,7 @@ from mra.workflow import (
     WorkflowError,
     WorkflowStore,
 )
-from mra.workflow.db import canonical_json, sha256_hex
+from mra.workflow.db import snapshot_identity_hash
 
 # The actor of every proposal the product creates or supersedes by itself.
 SYSTEM_ACTOR = Actor(
@@ -221,12 +221,13 @@ def current_snapshot_hash(
     answer: DeterminationAnswer | None,
     p: RuleParams,
 ) -> str:
-    """The hash of what the run says now for a stored proposal, or `NO_CURRENT_PLAN` when it gives
-    no plan for it. Never None, and never raises for a stored answer the policy refuses."""
+    """The hash of what the run says now for a stored proposal, without its wording (compared with
+    the proposal's `substance_hash`), or `NO_CURRENT_PLAN` when it gives no plan for it. Never
+    None, and never raises for a stored answer the policy refuses."""
     plan = plan_for(run, proposal.finding_ids, answer, p)
     if plan is None:
         return NO_CURRENT_PLAN
-    return sha256_hex(canonical_json(finding_snapshot(plan, run, run_id)))
+    return snapshot_identity_hash(finding_snapshot(plan, run, run_id))
 
 
 @dataclass(frozen=True, slots=True)
@@ -274,12 +275,11 @@ def create_proposals(
             continue
         answer = _stored_answer(store, run, stored.determination_subject)
         plan = plan_for(run, stored.finding_ids, answer, p)
-        current = (
-            NO_CURRENT_PLAN
-            if plan is None
-            else sha256_hex(canonical_json(finding_snapshot(plan, run, run_id)))
-        )
-        if current != stored.finding_snapshot_hash:
+        snapshot = None if plan is None else finding_snapshot(plan, run, run_id)
+        # Wording is left out of what is compared: a change in how the rules word the same plan
+        # rewords the proposal below and never reads as a changed finding.
+        current = NO_CURRENT_PLAN if snapshot is None else snapshot_identity_hash(snapshot)
+        if current != stored.substance_hash:
             if stored.state is ProposalState.NEEDS_DETERMINATION:
                 continue  # held for a person's answer: what happens to it is the answer's
             try:
@@ -290,16 +290,19 @@ def create_proposals(
             continue
         # Unchanged in substance: a proposal no one has decided yet takes the words the current
         # plan gives it with the answer recorded for it, if any (a store made before a change of
-        # wording, or a proposal released by an answer while it still asked for one).
-        assert plan is not None  # the hashes match, so the run gives a plan
+        # wording, or a proposal released by an answer while it still asked for one): its drafts,
+        # its approval sentence and the wording its snapshot keeps.
+        assert plan is not None and snapshot is not None  # the hashes match, so there is a plan
         try:
             if store.reword_draft(
                 merchant_id,
                 stored.proposal_id,
-                stored.finding_snapshot_hash,
+                current,
                 plan.draft_vi,
                 plan.draft_en,
                 system,
+                approval_rule_text=plan.approval.text_en,
+                finding_snapshot=snapshot,
             ):
                 reworded += 1
         except InvalidState:

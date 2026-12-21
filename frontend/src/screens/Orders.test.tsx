@@ -62,6 +62,19 @@ describe('Orders table', () => {
     expect(text.indexOf('CH_ONE')).toBeLessThan(text.indexOf('PV_ONE'))
   })
 
+  // Added (demo wording): a channel or provider the dictionary names is shown by its name, never its code.
+  for (const [lang, want] of [['vi', 'Website · Chuyển khoản'], ['en', 'Website · Bank transfer']] as const) {
+    it(`${lang}: names a known channel and provider instead of printing their codes`, async () => {
+      const world = makeWorld()
+      const named = makeOrder(308, { channel: 'WEB', provider: 'BANK_TRANSFER' })
+      world.orders[MERCHANT_A] = [named]
+      await openApp({ path: ORDERS, signedInAs: OWNER, world, language: lang })
+      const table = await ordersTable()
+      const text = (cell(table, named, dict[lang].orders.table.columns.channelProvider).textContent ?? '').replace(/\s+/g, ' ').trim()
+      expect(text).toBe(want)
+    })
+  }
+
   it('leaves the exposure of a matched row blank and keeps a real zero on an exception row', async () => {
     const { table } = await open()
     expect((cell(table, matched, c.exposure).textContent ?? '').trim()).toBe('')

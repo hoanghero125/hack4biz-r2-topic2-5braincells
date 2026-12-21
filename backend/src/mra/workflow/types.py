@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import StrEnum
 
+from mra.workflow.db import snapshot_identity_hash
 from mra.workflow.errors import InvalidInput
 
 HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Zs", "Zl", "Zp"})
@@ -391,6 +392,14 @@ class Proposal:
     closing_credit_id: str | None = None
     legs: tuple[LegRecord, ...] = ()
     replies: tuple[ReplyRecord, ...] = ()
+
+    @property
+    def substance_hash(self) -> str:
+        """The hash of what the proposal rests on, from its stored snapshot without its wording
+        (`snapshot_identity_hash`): what every check of a changed finding compares. It equals
+        `finding_snapshot_hash` for a proposal created or reworded since wording was left out of
+        that hash, and is computed the same way for one stored before."""
+        return snapshot_identity_hash(self.finding_snapshot)
 
 
 @dataclass(frozen=True)

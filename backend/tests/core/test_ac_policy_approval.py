@@ -1,5 +1,5 @@
 """The number of approvals (design 5.2): two when the action amount is above
-VND 1,000,000 or any component changes the books, otherwise one; the amount of each kind of
+1.000.000 ₫ or any component changes the books, otherwise one; the amount of each kind of
 component; the sum for a bundle; the threshold is a parameter."""
 
 from dataclasses import replace
@@ -140,12 +140,12 @@ def test_ac5_a_bundle_of_two_findings_at_the_boundary_without_a_book_change() ->
 @pytest.mark.parametrize(
     ("amount", "vi", "en"),
     [
-        (418_460, "418.460 ₫", "VND 418,460"),
-        (1_000_000, "1.000.000 ₫", "VND 1,000,000"),
-        (1_918_000, "1.918.000 ₫", "VND 1,918,000"),
-        (999, "999 ₫", "VND 999"),
-        (6_712, "6.712 ₫", "VND 6,712"),
-        (0, "0 ₫", "VND 0"),
+        (418_460, "418.460 ₫", "418.460 ₫"),
+        (1_000_000, "1.000.000 ₫", "1.000.000 ₫"),
+        (1_918_000, "1.918.000 ₫", "1.918.000 ₫"),
+        (999, "999 ₫", "999 ₫"),
+        (6_712, "6.712 ₫", "6.712 ₫"),
+        (0, "0 ₫", "0 ₫"),
     ],
 )
 def test_ac5_whole_vnd_with_separators_in_both_languages(amount: int, vi: str, en: str) -> None:
@@ -155,7 +155,7 @@ def test_ac5_whole_vnd_with_separators_in_both_languages(amount: int, vi: str, e
 
 @pytest.mark.parametrize(
     ("amount", "vi", "en"),
-    [(-1_500, "-1.500 ₫", "VND -1,500"), (-418_460, "-418.460 ₫", "VND -418,460")],
+    [(-1_500, "-1.500 ₫", "-1.500 ₫"), (-418_460, "-418.460 ₫", "-418.460 ₫")],
 )
 def test_ac5_a_negative_amount_keeps_the_sign_before_the_digits(
     amount: int, vi: str, en: str

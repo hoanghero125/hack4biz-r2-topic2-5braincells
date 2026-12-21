@@ -14,6 +14,7 @@ import { useLoad } from '../shared/useLoad'
 import { useSwap } from '../../motion'
 import { formatBps, formatDecimal } from '../shared/formatRate'
 import { KindBadge } from '../shared/KindBadge'
+import { partyName } from '../shared/partyName'
 
 type Group = NonNullable<MeasureGroupBy>
 /** On a phone the figure columns pad a little less, so the name and both money columns are seen together. */
@@ -194,7 +195,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 row={row}
                 sticky={sticky}
                 narrow={narrow}
-                name={row.key}
+                name={partyName(t, row.key)}
                 ordersOf={filter && ((kind) => measureOrdersPath(merchantId, filter, kind))}
                 first={
                   narrow ? (
@@ -204,10 +205,10 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                       <span className="font-semibold">
                         {toOrders ? (
                           <Link to={toOrders} className={linkClass}>
-                            <Code value={row.key} />
+                            <Code value={partyName(t, row.key)} />
                           </Link>
                         ) : (
-                          <Code value={row.key} />
+                          <Code value={partyName(t, row.key)} />
                         )}
                       </span>
                       {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
@@ -217,10 +218,10 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                     <span className="flex max-w-40 min-w-0 items-center gap-2">
                       {toOrders ? (
                         <Link to={toOrders} className={`${linkClass} min-w-0`}>
-                          <OneLine text={row.key} className="font-semibold" />
+                          <OneLine text={partyName(t, row.key)} className="font-semibold" />
                         </Link>
                       ) : (
-                        <OneLine text={row.key} className="font-semibold" />
+                        <OneLine text={partyName(t, row.key)} className="font-semibold" />
                       )}
                       {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
                     </span>

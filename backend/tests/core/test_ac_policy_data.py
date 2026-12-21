@@ -85,9 +85,9 @@ def test_ac10_situation_1_a_claim_to_the_carrier_with_one_approver(data: DataRun
     assert plan.owner_team == "carrier_ops"
     assert plan.changes_books is False
     assert plan.waiting is None and plan.uncovered == ()
-    assert vnd_vi(418_460) == "418.460 ₫" and vnd_en(418_460) == "VND 418,460"
+    assert vnd_vi(418_460) == "418.460 ₫" and vnd_en(418_460) == "418.460 ₫"
     # the shipment's expected remittance, 14 September 2026, is the contract's date
-    for text, money in ((plan.draft_vi, "418.460 ₫"), (plan.draft_en, "VND 418,460")):
+    for text, money in ((plan.draft_vi, "418.460 ₫"), (plan.draft_en, "418.460 ₫")):
         assert money in text
         assert "14/09/2026" in text
         assert "ORD-00047" in text
