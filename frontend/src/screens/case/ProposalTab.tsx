@@ -84,16 +84,21 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
         <section>
           <SectionTitle>{c.datesTitle}</SectionTitle>
           <ul className="m-0 mt-2 list-none p-0">
-            {p.referenceDates.map((d, i) => (
-              <li key={i} className="border-b border-rule py-1.5 text-[0.8125rem]">
-                <span className="tnum font-semibold">{formatDate(d.date)}</span>
-                {' · '}
-                {pick(c.dateKinds, d.kind, d.kind)}
-                {/* A date already over at the data date says so, so that it never reads as a deadline still ahead. */}
-                {meta?.cutoffDate && d.date < meta.cutoffDate && <span className="text-muted"> · {c.datePassed}</span>}
-                <span className="block text-muted">{pick(c.dateCitations, d.kind, '')}</span>
-              </li>
-            ))}
+            {p.referenceDates.map((d, i) => {
+              // A date already over at the data date says so, so that it never reads as a deadline still ahead.
+              const passed = !!meta?.cutoffDate && d.date < meta.cutoffDate
+              const advice = passed ? pick(c.datePassedAdvice, d.kind, '') : ''
+              return (
+                <li key={i} className="border-b border-rule py-1.5 text-[0.8125rem]">
+                  <span className="tnum font-semibold">{formatDate(d.date)}</span>
+                  {' · '}
+                  {pick(c.dateKinds, d.kind, d.kind)}
+                  {passed && <span className="text-muted"> · {c.datePassed}</span>}
+                  {advice && <span className="block font-medium">{advice}</span>}
+                  <span className="block text-muted">{pick(c.dateCitations, d.kind, '')}</span>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}

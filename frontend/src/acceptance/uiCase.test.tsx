@@ -789,6 +789,21 @@ describe('UI AC-20 proposal tab', () => {
     expect(page()).not.toContain('đã qua trước ngày chốt số liệu')
   })
 
+  it('a dispute whose estimated day has passed says to ask the provider now; one still ahead does not', async () => {
+    const dispute = (date: string) => {
+      const world = buildCaseWorld()
+      for (const p of Object.values(world.proposals ?? {}).flat()) p.referenceDates = [{ kind: 'DOCUMENTS_DUE', date, isLegal: false, source: 'x' }]
+      return world
+    }
+    await openCase(N.loss, 'proposal', { world: dispute('2026-10-14') })
+    await pageHas('14/10/2026 · Ngày cần gửi chứng từ tranh chấp (ước tính) · đã qua trước ngày chốt số liệu')
+    expect(page()).toContain('Liên hệ ngay nhà cung cấp thanh toán để hỏi còn nhận chứng từ không.')
+    cleanup()
+    await openCase(N.loss, 'proposal', { world: dispute('2027-01-04') })
+    await pageHas('04/01/2027 · Ngày cần gửi chứng từ tranh chấp (ước tính)')
+    expect(page()).not.toContain('Liên hệ ngay nhà cung cấp thanh toán')
+  })
+
   it('UI AC-20 the draft keeps its line breaks, and the English-only explanation is not shown', async () => {
     await openCase(N.loss, 'proposal')
     await pageHas('Dòng một của bản nháp')

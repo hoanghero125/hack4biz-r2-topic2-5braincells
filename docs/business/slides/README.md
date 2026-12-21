@@ -36,7 +36,7 @@ The script checks which data the address serves and stops if it is not the organ
 
 ## What the slides show
 
-- Source ids in square brackets, such as [N03] or [S26], are those of Appendix H of the BRD (version 1.9); N06, N08 and N31 are in `docs/research/11-market-sme-multichannel-sources.csv`.
+- Source ids in square brackets, such as [N03] or [S26], are those of Appendix H of the BRD (version 1.10); N06, N08 and N31 are in `docs/research/11-market-sme-multichannel-sources.csv`.
 - The diagrams of `docs/diagrams/` are redrawn in the deck's style on slides 3, 5 and 8, each with a pointer to its source, so that their text stays at 20 px or more.
 - The figures are those frozen on 18 December 2026; the model figures on slides 10, 11 and 12 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026.
 - On the slides, "BRD" is `docs/brd/brd.md`, the one BRD.

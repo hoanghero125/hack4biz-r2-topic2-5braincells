@@ -357,11 +357,12 @@ class ApprovalDecision(StrEnum):
 
 
 class ReferenceDateKind(StrEnum):
-    """The legal clock and our own target are kept apart."""
+    """The legal clock, an estimate and our own target are kept apart."""
 
     LEGAL_COMPLAINT_UNTIL = "LEGAL_COMPLAINT_UNTIL"
     LEGAL_RESOLUTION_DUE = "LEGAL_RESOLUTION_DUE"
     LEGAL_COMPENSATION_DUE = "LEGAL_COMPENSATION_DUE"
+    DOCUMENTS_DUE = "DOCUMENTS_DUE"
     OUR_TARGET = "OUR_TARGET"
 
 

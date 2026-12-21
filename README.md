@@ -14,7 +14,7 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 
 | What | In one line | Video | Read | Proof |
 |---|---|---|---|---|
-| Business Analysis (30%) | Five merchant pains, dated sources, rules with reasons, traced to tests | TODO-TIME | [BRD 1.9](docs/brd/brd.md), sections 1 to 5 | [`rtm.md`](docs/requirements/rtm.md), [`figures.md`](docs/generated/figures.md) |
+| Business Analysis (30%) | Five merchant pains, dated sources, rules with reasons, traced to tests | TODO-TIME | [BRD 1.10](docs/brd/brd.md), sections 1 to 5 | [`rtm.md`](docs/requirements/rtm.md), [`figures.md`](docs/generated/figures.md) |
 | Solution Design (25%) | Rules compute every figure; the AI investigates and is checked; people approve | TODO-TIME | [Architecture](docs/proposal/architecture.md) | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md), [`backend/tests/guard/`](backend/tests/guard/) |
 | MVP quality (25%) | Every order, from the finding to the approval, the letter and the follow-up | TODO-TIME | [Testing](#testing) | [`situations.spec.ts`](frontend/e2e-walk/situations.spec.ts), [`test_proposal_letter.py`](backend/tests/api/test_proposal_letter.py) |
 | Documentation and Presentation (20%) | The eleven deliverables | TODO-TIME | [Deliverables](#deliverables) | [`status.md`](docs/status.md) |
@@ -132,7 +132,7 @@ Holidays, weekends and the cut-off hour to the second; a short payout inside and
 
 ## Assumptions and limitations
 
-- The rules of the case's Appendix A and the contract file are taken as given; where silent, our own rule choices stand ([BRD 1.9](docs/brd/brd.md), section 6.3). The 4 card orders whose rail matches neither contract fee are priced on the domestic rail and labelled `ASSUMED_CARD_RAIL`.
+- The rules of the case's Appendix A and the contract file are taken as given; where silent, our own rule choices stand ([BRD 1.10](docs/brd/brd.md), section 6.3). The 4 card orders whose rail matches neither contract fee are priced on the domestic rail and labelled `ASSUMED_CARD_RAIL`.
 - The data is synthetic: it shows how the product behaves, not the market. VPBank figures are not in it, so each carries a dated source or an "assumption" label.
 - Every integration with a bank, provider, marketplace or carrier is simulated from the organisers' data package, the only data the product reads. Sign-in is simulated, and the product runs locally and is not deployed.
 - The AI runs only from the command line; channel verdicts come from the rules alone. A comparison of models was not run.
@@ -151,7 +151,7 @@ Holidays, weekends and the cut-off hour to the second; a short payout inside and
 | No. | Deliverable | Where |
 |---|---|---|
 | 1 | Project Overview (.pptx) | [`docs/business/slides/`](docs/business/slides/) |
-| 2 | BRD (.docx) | [REVIA-BRD-v1.9.docx](docs/brd/REVIA-BRD-v1.9.docx), [PDF](docs/brd/REVIA-BRD-v1.9.pdf), [source](docs/brd/brd.md) |
+| 2 | BRD (.docx) | [REVIA-BRD-v1.10.docx](docs/brd/REVIA-BRD-v1.10.docx), [PDF](docs/brd/REVIA-BRD-v1.10.pdf), [source](docs/brd/brd.md) |
 | 3 | Business Flow Diagram, As-Is and To-Be | [As-Is](docs/diagrams/REVIA-BPMN-as-is.pdf), [To-Be](docs/diagrams/REVIA-BPMN-to-be.pdf) |
 | 4 | Use Cases and User Stories | [`use-cases.md`](docs/requirements/use-cases.md) |
 | 5 | Wireframe or UI Mockup | [`ui-mockup.md`](docs/design/ui-mockup.md) |

@@ -204,3 +204,59 @@ def test_an_assumed_card_rail_figure_keeps_its_label_on_the_letter(
     assert letter["labels"] == ["ASSUMED_CARD_RAIL"]
     plain = proposal(mini_app, MINI_B, seed_proposal(mini_db, MINI_ROOT, "ORD-0038"))["letter"]
     assert plain["labels"] == []
+
+
+DISPUTE = "ORD-0046"  # a card dispute debited 350,000 on 6 October, merchant C
+
+
+def disputed(app: FastAPI, sentence: Json) -> Any:
+    """A dispute's case shown live, stored when its reference date was the bank's deadline."""
+    result = full_result(DISPUTE)
+    result["proposed_action"]["recipient"] = "PROVIDER"
+    result["proposed_action"]["draft"] = {
+        "vi": f"Kính gửi bên thanh toán, chúng tôi phản đối khoản {{{{T-1.amount_vnd}}}}."
+        f"{sentence['vi']}",
+        "en": f"To the provider: we contest {{{{T-1.amount_vnd}}}}.{sentence['en']}",
+    }
+    new = inv(
+        investigation_id="inv-letterlive02",
+        order_id=DISPUTE,
+        result=result,
+        facts=(money("T-1.amount_vnd", 350_000),),
+    )
+    return case(
+        order_id=DISPUTE,
+        run_id=run_id_of(app),
+        runs=(case_run(new=new),),
+        finding_facts={"action_amount_vnd": 350_000, "reference_deadline": "2027-01-13"},
+    )
+
+
+def test_a_dispute_letter_gives_the_bank_no_date_the_rules_only_estimate(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    proposal_id = seed_proposal(mini_db, MINI_ROOT, DISPUTE)
+    store_cases(mini_db, MINI_C, disputed(mini_app, {"vi": "", "en": ""}))
+    assert proposal(mini_app, MINI_C, proposal_id)["letter"]["source"] == "LIVE"
+    named = {
+        "vi": " Chúng tôi sẽ gửi chứng từ trước {{finding.reference_deadline}}.",
+        "en": " We will send the documents before {{finding.reference_deadline}}.",
+    }
+    store_cases(mini_db, MINI_C, disputed(mini_app, named))
+    letter = proposal(mini_app, MINI_C, proposal_id)["letter"]
+    assert letter["source"] == "DETERMINISTIC"
+    assert "gửi kèm chứng từ bán hàng" in letter["body"]["vi"]
+    assert "2027" not in letter["body"]["vi"]
+
+
+def test_a_stored_answer_names_the_reference_date_the_rules_give_now(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    store_cases(mini_db, MINI_C, disputed(mini_app, {"vi": "", "en": ""}))
+    body = (
+        client_of(mini_app, OWNER, MINI_C)
+        .get(f"/api/merchants/{MINI_C}/investigations/inv-letterlive02")
+        .json()
+    )
+    values = {r["reference"]: r["value"] for r in body["references"]}
+    assert values["finding.reference_deadline"] == "2026-10-13"

@@ -2445,10 +2445,10 @@ export interface components {
         };
         /**
          * ReferenceDateKind
-         * @description The legal clock and our own target are kept apart.
+         * @description The legal clock, an estimate and our own target are kept apart.
          * @enum {string}
          */
-        ReferenceDateKind: "LEGAL_COMPLAINT_UNTIL" | "LEGAL_RESOLUTION_DUE" | "LEGAL_COMPENSATION_DUE" | "OUR_TARGET";
+        ReferenceDateKind: "LEGAL_COMPLAINT_UNTIL" | "LEGAL_RESOLUTION_DUE" | "LEGAL_COMPENSATION_DUE" | "DOCUMENTS_DUE" | "OUR_TARGET";
         /**
          * RefundDeductedOn
          * @description The sale whose fees and deductions a refund also gives back.

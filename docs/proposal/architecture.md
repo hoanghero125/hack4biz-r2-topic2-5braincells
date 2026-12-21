@@ -327,6 +327,7 @@ All thresholds and choices sit in one module, `core/params.py`, each with a valu
 | Payment provider methods (`payment_provider_methods`) | `CARD`, `EWALLET`, `QR_GATEWAY`, `VIETQR`, `TRANSFER` | Ours | Data dictionary method codes paid through a payment provider, the only holder to which section 5.5 ties the legal complaint clock; a method outside the three groups is not known to be a payment provider |
 | Legal clock citation (`legal_clock_citation`) | "Circular 15/2024/TT-NHNN, Article 6", with a Vietnamese text | Binding | Section 5.5: the citation of the legal complaint clock, as a text per language |
 | Identifier length limit (`identifier_max_length`) | 64 characters | Ours | An identifier or code that reaches a text is one short token; the longest identifier of the data package is far below this, so a longer one is refused |
+| Dispute documents (`dispute_document_working_days`, `CaseParams`) | 5 working days from the debit | Ours | An estimate from the shorter of two published card acceptance terms (section 5.5). Held outside `RuleParams`, so it does not change the run id |
 | Merchant id length limit (`merchant_id_max_length`, `CaseParams`) | 48 characters | Ours | The demo user id is its longest prefix, `DEMO-ACCOUNTANT-` (16 characters), and the merchant id; it must fit the 64 characters of the sign-in field. Held outside `RuleParams` so the id of a rule run stays as it is |
 | Text length limit (`text_max_length`) | 256 characters | Ours | The longest text the loader keeps in the data package is 156 characters; one value stays short in a response or a prompt, so a longer one is refused |
 | Integer digits limit (`integer_max_digits`) | 15 digits | Ours | The largest value in the data package has 9 digits; below 10^15 every amount is exact as a JSON number in a browser, so a longer one is refused |
@@ -790,7 +791,7 @@ The consent screen shows the purpose, exactly which figures are shared, and how 
 
 ### 5.5 Reference dates
 
-One legal clock and one target of our own are shown as dates on a case. They are kept apart, and each says which of the two it is.
+One legal clock, one estimate and one target of our own are shown as dates on a case. They are kept apart, and each says which of the three it is.
 
 **The legal clock** is three rule parameters in `backend/src/mra/core/params.py` (`complaint_window_days`, `complaint_resolution_working_days`, `complaint_compensation_working_days`), each with the circular as its source. It is the payment-complaint clock of Circular 15/2024/TT-NHNN, Article 6, confirmed against the consolidated text (sources in the [market research](../research/09-market-research.md) and its [source list](../research/09-market-research-sources.csv)). It has three steps:
 
@@ -803,9 +804,17 @@ One legal clock and one target of our own are shown as dates on a case. They are
 | Applies to | Shown as |
 |---|---|
 | A double charge: `REFUND_CUSTOMER` on a duplicate capture | "The customer can raise a payment complaint until at least <date>. Once one is received, the provider must resolve it within 30 working days and compensate within 5 working days of giving the result." With the source |
-| `CLAIM` whose holder is a payment provider, `DISPUTE_CHARGEBACK` | "If filed today, a resolution is due by <date> and any compensation by <date>." With the source |
+| `CLAIM` whose holder is a payment provider | "If filed today, a resolution is due by <date> and any compensation by <date>." With the source |
 
 Working days use the sandbox calendar and the screen says so.
+
+**A card dispute runs on another clock**, and it runs against the merchant: the bank asks for the card slip, the sales invoice and the proof of delivery, and a merchant that is late carries the whole loss. The complaint clock above is what the cardholder's bank owes the cardholder, so showing it on a dispute would read as time the merchant does not have. No regulation sets the merchant's time; the card acceptance contract does. Two banks publish theirs, both counted from the bank's request: 5 working days ([S67](../research/09-market-research-sources.csv), Vietbank, clause 3.3) and 7 (S68, Techcombank Smart POS, clause 6.2). The data holds the day of the debit and not the day of a request, so the case shows an estimate:
+
+| Applies to | Estimate | Shown as |
+|---|---|---|
+| `DISPUTE_CHARGEBACK` | 5 working days from the day of the debit (`dispute_document_working_days`, `CaseParams`) | "Estimated date, not a legal deadline: send the card slip, the sales invoice and the proof of delivery by <date>." Once the date is before the data date: "ask the payment provider at once whether it still takes them." Both say that the merchant's own contract sets the real date |
+
+An AI letter on a dispute that promises this date to the bank gives way to the letter of the rules: an estimate is for the merchant to work to, not for its bank.
 
 **Our own target** is a rule parameter (section 3.2), `refund_target_days`:
 
@@ -1295,7 +1304,7 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | AD-20 | Append-only audit table with a hash chain, written in the same transaction as each change | The trail must be trustworthy and cheap to verify | A log file; mutable history |
 | AD-21 | Two consent purposes; bank staff reach a merchant only with consent | Bank access refused without the advisory consent, tested on the route and on the list; it places consent at a real point in the journey | A single checkbox with no effect |
 | AD-22 | VPBank terms in a table with a status per figure; ranking uses contract and published figures only; a break-even states what would make VPBank better | Keeps the ranking honest whatever the state of the sources | Hard-coding fees; ranking on assumed figures |
-| AD-23 | The payment-complaint clock (Circular 15/2024/TT-NHNN, Article 6) is a labelled reference date from a table, used for double charges, provider claims and chargebacks. A merchant's own refund of a cancelled order gets a target of our own, 7 days from the cancellation, held as a parameter and labelled "our target, not a legal deadline" | Dates inform priority without becoming rules the case did not set; no general legal deadline for a merchant's own refund was found | Engine rules on statutory dates; Article 38 of the Consumer Protection Law 19/2023/QH15 as a general refund deadline (it covers only a consumer ending a distance contract over inaccurate or incomplete seller information) |
+| AD-23 | The payment-complaint clock (Circular 15/2024/TT-NHNN, Article 6) is a labelled reference date from a table, used for double charges and provider claims. A card dispute shows an estimated day to send its documents instead, from the shortest period two banks publish, labelled as an estimate. A merchant's own refund of a cancelled order gets a target of our own, 7 days from the cancellation, held as a parameter and labelled "our target, not a legal deadline" | Dates inform priority without becoming rules the case did not set; no general legal deadline for a merchant's own refund was found | Engine rules on statutory dates; Article 38 of the Consumer Protection Law 19/2023/QH15 as a general refund deadline (it covers only a consumer ending a distance contract over inaccurate or incomplete seller information) |
 | AD-24 | Deterministic mode builds the same result through the same checker; recorded runs stay in the machine's workflow database and are not committed (export and import are not built, section 4.9) | The journey must run with no key and no network; derived data stays out of the repository | Committing a recorded run; a separate demo path |
 | AD-25 | Merchant screens show a plain sentence with its evidence and accounting entries side by side; a journal correction is explained in words and shown as lines | The agreed customer is the multi-channel SME retailer and the primary user is its reconciliation accountant; a design decision that follows from it (research note 01) | Plain language first with the accounting one click away, for an owner with no accountant (the earlier focus) |
 | AD-26 | The deterministic engine is built by engineer A (matching, evidence, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini fixture); engineer B keeps the checker, the agent, the evaluation, the recommendation and the prompt document (14 December; D-23) | After four lost days everything from matching to the agent sat with one person, so the product's whole journey depended on one queue | Keep the split and accept the risk; pair on every item |

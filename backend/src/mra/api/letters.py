@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from mra.api.assembly import trail_head_of
 from mra.api.deps import MerchantContext
 from mra.api.engine import EngineMerchant
-from mra.api.investigations import references_of
+from mra.api.investigations import REFERENCE_DEADLINE, deadline_of, references_of
 from mra.api.schemas import (
     BilingualText,
     InvestigationReference,
@@ -17,6 +17,7 @@ from mra.api.schemas import (
     ProposalLetter,
     RecipientKind,
 )
+from mra.core.classify import CHARGEBACK
 from mra.core.evidence import OrderEvidence
 from mra.core.letter import (
     EXTERNAL,
@@ -72,8 +73,11 @@ def letter_of(
     until = approvals[0].occurred_at if approvals else None
     case = store.latest_case(ctx.merchant_id, str(order_id), engine.run_id, until=until)
     shown = None if case is None else case.shown_run
-    references: list[InvestigationReference] = [] if shown is None else references_of(shown)
-    draft = None if shown is None else _ai_draft(shown, references, recipient, amount, ev)
+    deadline = deadline_of(engine.decisions.get(order_id))
+    references: list[InvestigationReference] = (
+        [] if shown is None else references_of(shown, deadline)
+    )
+    draft = None if shown is None else _ai_draft(shown, references, cause, recipient, amount, ev)
     if draft is None:
         as_of = DEFAULT_PARAMS.cutoff_date.value
         body, references = _served(rules_letter(cause, recipient, name, amount, ev, as_of)), []
@@ -104,6 +108,7 @@ def _first_order(stored: Proposal) -> OrderId:
 def _ai_draft(
     shown: InvestigationView,
     references: list[InvestigationReference],
+    cause: str,
     recipient: Recipient,
     amount_vnd: int,
     ev: OrderEvidence,
@@ -115,6 +120,10 @@ def _ai_draft(
     action = stored.result.get("proposed_action")
     if not isinstance(action, dict) or action.get("recipient") != recipient.value:
         return None
+    known = {r.reference for r in references if r.value is not None or r.record_id is not None}
+    if cause == CHARGEBACK:
+        # The date of a dispute is an estimate the merchant works to, not one to give the bank.
+        known.discard(f"finding.{REFERENCE_DEADLINE}")
     return usable_draft(
         Bilingual(action["draft"]["vi"], action["draft"]["en"]),
         {
@@ -122,7 +131,7 @@ def _ai_draft(
             for r in references
             if r.value_type == "vnd" and isinstance(r.value, int)
         },
-        {r.reference for r in references if r.value is not None or r.record_id is not None},
+        known,
         amount_vnd,
         recipient,
         paid_by_customer(ev),

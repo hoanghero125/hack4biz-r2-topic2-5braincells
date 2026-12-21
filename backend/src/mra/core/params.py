@@ -1102,6 +1102,17 @@ class CaseParams:
             "id of a rule run stays as it is",
         )
     )
+    dispute_document_working_days: Param[int] = field(
+        default_factory=lambda: Param(
+            5,
+            Kind.OURS,
+            "An estimate, not a deadline: the shorter of two published card acceptance terms, "
+            "counted there from the bank's request (Vietbank, applied from 15 January 2026, "
+            "clause 3.3: 5 working days; Techcombank Smart POS, MB20-QT.CARD/09, clause 6.2: 7). "
+            "The data holds no request date, so it is counted from the day of the debit; the "
+            "merchant's own contract with its bank decides",
+        )
+    )
     claim_credit_match: Param[str] = field(
         default_factory=lambda: Param(
             "exactly one credit from the claim's recipient for exactly the claimed amount, "

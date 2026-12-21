@@ -343,9 +343,9 @@ def test_ac52_to_ac55_every_created_proposal_follows_the_rules_of_approvals_line
             for line in lines:
                 assert set(line) == {"account", "debitVnd", "creditVnd", "orderId"}
                 assert line["orderId"] and type(line["debitVnd"]) is int
-            # AC-54: a legal date names its source; our own target is never legal
+            # AC-54: a legal date names its source; an estimate or our own target is never legal
             for ref in proposal["referenceDates"]:
-                if ref["kind"] == "OUR_TARGET":
+                if ref["kind"] in {"OUR_TARGET", "DOCUMENTS_DUE"}:
                     assert ref["isLegal"] is False
                 else:
                     assert ref["isLegal"] is True

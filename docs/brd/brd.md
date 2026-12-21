@@ -4,10 +4,10 @@
 
 | Item | Detail |
 |---|---|
-| Version | 1.9 |
+| Version | 1.10 |
 | Date | 22 December 2026 |
-| Status | Final for submission, version 1.9, 22 December 2026 |
-| Version history | 1.9: sources, wording, definitions and stated limits corrected; no dataset figure changed. 1.8: restructured to the business analyst's outline; demonstration situations moved to Appendix F; no figure changed. 1.7: pains and market context in the body; screens and case follow-up as built. 1.5: the single BRD for submission. Earlier: the repository's history |
+| Status | Final for submission, version 1.10, 22 December 2026 |
+| Version history | 1.10: a card dispute shows an estimated day to send its documents, not the payment-complaint clock (R-30, two sources added); no dataset figure changed. 1.9: sources, wording, definitions and stated limits corrected; no dataset figure changed. 1.8: restructured to the business analyst's outline; demonstration situations moved to Appendix F; no figure changed. 1.7: pains and market context in the body; screens and case follow-up as built. 1.5: the single BRD for submission. Earlier: the repository's history |
 | Figures | From the rule engine on the data package (`docs/generated/figures.md`, `agent-eval.md`), frozen 18 December 2026 |
 | Case sponsor | VPBank |
 | Product name | REVIA, short for Revenue Intelligence Assistant |
@@ -336,7 +336,7 @@ The 20 exception codes, grouped; owner from the catalogue, allowed actions per c
 | R-40 | Open exposure | Owed and held never netted; refund owed is what the customer paid | Protects customer money |
 | R-23, R-24 | Ageing | 0–30, 31–60, 61–90, over 90 days, from when money was due | Architecture §6 |
 | R-26 | Priority | Customer money; chargebacks; overdue COD; provider money at risk; customer debt or missing money; books; not yet due. Then amount, age | Case §6.2, Appendix C |
-| R-29, R-30 | Refund target; legal clock | 7 days, "our target"; complaint clock 60 days, 30 and 5 working days, shown only | Team target [S42]; binding clock, Circular 15/2024 [S20] |
+| R-29, R-30 | Refund target; legal clock; dispute documents | 7 days, "our target"; complaint clock 60 days, 30 and 5 working days; dispute documents 5 working days from the debit, estimated | Team target [S42]; Circular 15/2024 [S20]; two banks' terms [S67, S68] |
 | R-22 | Small claims | One line each, not grouped | 45 cases, 44 groups |
 
 #### 5.3.4 Case lifecycle and closure conditions
@@ -391,7 +391,7 @@ The 20 exception codes, grouped; owner from the catalogue, allowed actions per c
 | Category | Content |
 |---|---|
 | Out of scope | Executing transactions; booking entries; replacing accounting software; tax returns; credit decisions; the bank's portfolio view; acquirer fraud signals |
-| MVP limitations | One batch run: no statement upload, live feeds or re-check after grace; replies typed in; differences by kind per channel and maximum payout days on no screen (API only); not built: verified revenue statement, hard-case routing, screens 13 and 14; no chargeback deadlines in the data. Every credit is tied, so Untied credits lists none; a sent claim closes on its bank credit when new statement lines load (the data ends on 2 December 2026) |
+| MVP limitations | One batch run: no statement upload, live feeds or re-check after grace; replies typed in; differences by kind per channel and maximum payout days on no screen (API only); not built: verified revenue statement, hard-case routing, screens 13 and 14; no bank request dates for chargebacks in the data (R-30). Every credit is tied, so Untied credits lists none; a sent claim closes on its bank credit when new statement lines load (the data ends on 2 December 2026) |
 | Future enhancements | Live connections (F18); RM page (F19); provider-behaviour forecasts; lending on verified revenue; grouped small claims; mobile app |
 
 ### 6.3 Assumptions and dependencies
@@ -510,7 +510,7 @@ Every requirement of the organisers' case that the BRD or the business analysis 
 | Case Appendix C note: cash may be left out if explained | Cash is in scope: B-20; Appendix F.2 (a cash shortage) |
 | Case Appendix C note: virtual accounts or a dynamic VietQR per order | R-41; Appendix F.1 (10 per-order QR verdicts) |
 | Case Appendix C note: cards handled by the bank as acquirer; e-wallets, marketplaces and carriers claimed by the merchant with evidence | BR-14, BR-15, BR-17; 5.3.2 |
-| Case Appendix C note: chargeback deadlines tracked | R-26 (chargebacks second); 6.2 (scheme deadlines not tracked, with the reason) |
+| Case Appendix C note: chargeback deadlines tracked | R-26 (chargebacks second); R-30 (an estimated day to send the dispute documents); 6.2 |
 | Case Appendix C note: marketplace terms checked against | B-03 |
 | Case Appendix C note: each intermediary's settlement cycle and its responsibility when late | BR-05, BR-15; R-37 to R-39; 5.3.2 |
 | Case Appendix C note: carriers unlicensed; early warning for overdue COD | R-26 (overdue COD third); PP02 (1.3) |
@@ -819,7 +819,7 @@ Dataset observations: records, amounts and dates from the data package, with the
 
 ### H.1 Market sources cited
 
-S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N68 were read on 21 December 2026; S50, N25 and N33 were opened again on 22 December 2026 to confirm the figures section 1.1 takes from them; N69 was read on 22 December 2026. Each web address leads to the page read, or to an archived copy where noted; the titles of the S sources and of N01 to N39 are in those lists.
+S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N68 were read on 21 December 2026; S50, N25 and N33 were opened again on 22 December 2026 to confirm the figures section 1.1 takes from them; S67, S68 and N69 were read on 22 December 2026. Each web address leads to the page read, or to an archived copy where noted; the titles of the S sources and of N01 to N39 are in those lists.
 
 | Id | Publisher | Date | Web address |
 |---|---|---|---|
@@ -834,6 +834,8 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | S55 | VietnamNet (YouNet ECI) | 12 Feb 2026 | https://vietnamnet.vn/en/online-shopping-rises-26-but-easy-growth-is-over-2490039.html |
 | S57 | VnEconomy | 24 Nov 2025 (print issue) | https://vneconomy.vn/tu-chuyen-khoan-ca-nhan-den-thanh-toan-thuong-mai-chuan-quoc-gia.htm |
 | S63 | SePay (vendor) | undated | https://sepay.vn/en/tai-khoan-ao-theo-don-hang.html |
+| S67 | Vietbank | 15 Jan 2026 (applied from) | https://static.vietbank.com.vn/web/CardWebsite/support/dieu-khoan-dieu-kien-dich-vu-thanh-toan-the/dieu-khoan-dieu-kien-dich-vu-thanh-toan-the.pdf |
+| S68 | Techcombank | undated | https://techcombank.com/content/dam/techcombank/public-site/documents/mb20-qtcard09-dieu-khoan-va-dieu-kien-smartpos.pdf |
 | N01 | Caselaw.vn (law text) | 26 Aug 2021 | https://caselaw.vn/van-ban-phap-luat/408197-nghi-dinh-so-80-2021-nd-cp-ngay-26-08-2021-cua-chinh-phu-huong-dan-luat-ho-tro-doanh-nghiep-nho-va-vua |
 | N02 | Statistics Office | 6 Oct 2026 | https://www.nso.gov.vn/wp-content/uploads/2026/10/Sach-trang-doanh-nghiep-Viet-Nam-nam-2026.pdf |
 | N03 | VECOM | 27 May 2026 | https://vecom.vn/bao-cao-chi-so-thuong-mai-dien-tu-viet-nam-2026 (survey figures: the full report linked there, Figures 9, 15, 16, 31 and 40) |

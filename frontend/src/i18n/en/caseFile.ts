@@ -491,17 +491,23 @@ export const caseFile: typeof vi = {
     journalLabel: 'Journal lines',
     journalColumns: { account: 'Account', debit: 'Debit', credit: 'Credit', order: 'Order' },
     datePassed: 'already past at the data date',
+    // What to do once a date of this kind has passed; a kind that is absent asks for nothing.
+    datePassedAdvice: {
+      DOCUMENTS_DUE: 'Ask the payment provider now whether it still accepts the documents.',
+    } as Record<string, string>,
     datesTitle: 'Reference dates',
     dateKinds: {
       LEGAL_COMPLAINT_UNTIL: 'Complaint deadline set by regulation',
       LEGAL_RESOLUTION_DUE: 'Date the recipient must respond by regulation',
       LEGAL_COMPENSATION_DUE: 'Compensation deadline set by regulation',
+      DOCUMENTS_DUE: 'Date to send the dispute documents (estimate)',
       OUR_TARGET: 'Target date suggested by REVIA',
     },
     dateCitations: {
       LEGAL_COMPLAINT_UNTIL: 'Basis: the complaint period in the recipient\'s terms and the law that applies.',
       LEGAL_RESOLUTION_DUE: 'Basis: the period to settle a complaint in the recipient\'s terms and the law that applies.',
       LEGAL_COMPENSATION_DUE: 'Basis: the compensation period in the recipient\'s terms and the law that applies.',
+      DOCUMENTS_DUE: 'Not a legal deadline: counted from the day of the debit, by the shortest period in the card acceptance terms that banks publish. The real one is in your own card acceptance contract.',
       OUR_TARGET: 'Not a legal deadline: this is a target date for follow-up.',
     },
     draftTitle: 'Proposal summary',
