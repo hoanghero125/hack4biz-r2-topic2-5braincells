@@ -4,7 +4,7 @@
 
 REVIA (Revenue Intelligence Assistant) tells a household business or micro enterprise selling on several channels what each order should have paid and when, explains each difference and drafts an action for named people to approve; it never moves money or changes the books.
 
-- **Video:** TODO-VIDEO
+- **Video:** [demo with English subtitles](https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/releases/tag/r2-submission), recorded from the submitted commit
 - **Status:** the rule engine classifies all 2,400 orders, the API runs on it, and the web app runs on the API.
 - Hack4Biz Season 1, Round 2, Topic 2 · Team 5 braincells · case sponsor VPBank
 
@@ -53,9 +53,9 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 | API behind the contract | Built in part | Only the regeneration of the recommendation is missing in engine mode |
 | Web app | Built | Screens 1 to 12 of BRD section 4.1, among them Receivables, Untied credits and Period revenue; screens 13 (rules and method) and 14 (Ask) are out of this round. The case file shows the evidence with time, amount, partner reference and status, every AI run and the question to confirm |
 | Case follow-up | Built and tested | Sent, replies, the steps of a reversal (a step is recorded done once; the books need a second person), closing and days open |
-| Investigation agent, its checker and `mra agent run` (`backend/src/mra/agent/`, `guard/`, `batch/`) | Built and tested | Investigates an order on the routine tier and once more on the upper tier when needed, checks every answer, falls back to the rules-only draft, and stores each case; it was run over every exception order of the organisers' data on 17 December 2026 and the results are in `docs/generated/agent-eval.md` (the store itself is not committed) |
+| Investigation agent and its checker | Built and tested | Asks the small model first and the larger one once when needed; a checked answer or the rules' text is stored for every exception of the organisers' data ([`agent-eval.md`](docs/generated/agent-eval.md)) |
 
-The investigation agent, its checker and the command that runs and stores it are built. Full detail: [`docs/status.md`](docs/status.md).
+Full detail: [`docs/status.md`](docs/status.md).
 
 ## Run it
 
@@ -75,9 +75,7 @@ The `mra` commands and the API read a `.env` file at the repository root when th
 ### Run the API
 
 `npm run dev:api` serves on http://127.0.0.1:8000. `MRA_SESSION_SECRET` signs the sign-in cookie (set your own outside development); `npm run gen:api` rewrites `docs/api/openapi.json` after a route change. Specification: [`docs/api/README.md`](docs/api/README.md).
-The investigation read serves stored investigations. Only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` in engine mode, and every write route answers `501` in sample mode.
-The investigation read and an order's latest investigation serve what `mra agent run` stored for the current rule run, and a run's text only when the checker accepted it unchanged. The overview and the measures answer from the engine's figures for the signed-in merchant.
-In engine mode the investigation read serves what `mra agent run` stored, only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` rather than invented content.
+With the data package, every read answers from the engine and the workflow store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET`. On sample data every write route answers `501`. An AI text is served only when the checker accepted it unchanged.
 
 ### Front end
 
@@ -91,7 +89,7 @@ uv run --project backend mra agent run --data DIR --merchant ID [--order ID] [--
 ```
 
 It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only, and the AI tab has no stored run to show: our stored run is not committed.
-Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)).
+Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case.
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default.
 
 ## Testing
@@ -137,7 +135,7 @@ Holidays, weekends and the cut-off hour to the second; a short payout inside and
 - The rules of the case's Appendix A and the contract file are taken as given; where silent, our own rule choices stand ([BRD 1.9](docs/brd/brd.md), section 6.3). The 4 card orders whose rail matches neither contract fee are priced on the domestic rail and labelled `ASSUMED_CARD_RAIL`.
 - The data is synthetic: it shows how the product behaves, not the market. VPBank figures are not in it, so each carries a dated source or an "assumption" label.
 - Every integration with a bank, provider, marketplace or carrier is simulated from the organisers' data package, the only data the product reads. Sign-in is simulated, and the product runs locally and is not deployed.
-- The AI runs only from the command line; channel verdicts come from the rules alone. Controls, a model comparison and repeated runs were not done.
+- The AI runs only from the command line; channel verdicts come from the rules alone. A comparison of models was not run.
 - A sent claim closes on its bank credit when new bank lines are loaded and `mra proposals create` is run; the data package ends on 2 December 2026, so this is shown by a test, not on the screen.
 - REVIA ties every customer credit in the package, so the Untied credits screen has none to show.
 - Five situations absent from the data are not typed precisely; each goes to a person. The audit trail has no key: see [Verify the audit trail](docs/running.md#verify-the-audit-trail).
@@ -162,7 +160,7 @@ Holidays, weekends and the cut-off hour to the second; a short payout inside and
 | 8 | Prompt Engineering Document | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md) |
 | 9 | Source code | This repository, tag `r2-submission` (hash in the submission form and the video) |
 | 10 | README | This page |
-| 11 | Video Demo (3 to 5 minutes) | TODO-VIDEO |
+| 11 | Video Demo (3 to 5 minutes) | [Release `r2-submission`](https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/releases/tag/r2-submission); script: [`demo-script.md`](docs/demo-script.md) |
 
 ## Team
 
