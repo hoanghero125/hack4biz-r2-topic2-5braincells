@@ -212,17 +212,17 @@ BR-48 and BR-49 come from the business analyst's feature list v2 of 21 December 
 
 | # | Requirement | BRD | Feature | Screen or API route | Test or evidence | State | Owner |
 |---|---|---|---|---|---|---|---|
-| RTM-63 | The period's revenue rebuilt from the money received, per channel and for all channels, non-sales credits apart; a view, not a tax return (Case Appendix C, stage 8; pain PP01) | BR-48 | F13, F14 | 8 Period revenue; `GET …/period-revenue` | `backend/tests/core/test_period_revenue.py`, `backend/tests/core/test_period_revenue_data.py` (needs the data package), `backend/tests/api/test_period_revenue_route.py`, `frontend/src/screens/period/PeriodRevenueScreen.test.tsx` | Built in part: the bridge, the credits apart and the 150 bps label are built and tested; only the lines On the way, Open owed and Open held open their orders (US-49 AC-2) | Fullstack engineer |
+| RTM-63 | The period's revenue rebuilt from the money received, per channel and for all channels, non-sales credits apart; a view, not a tax return (Case Appendix C, stage 8; pain PP01) | BR-48 | F13, F14 | 8 Period revenue; `GET …/period-revenue` | `backend/tests/core/test_period_revenue.py`, `backend/tests/core/test_period_revenue_data.py` (needs the data package), `backend/tests/api/test_period_revenue_route.py`, `frontend/src/screens/period/PeriodRevenueScreen.test.tsx` | Built and tested: the bridge, the orders behind every amount, the file for Excel, the credits apart and the 150 bps label | Fullstack engineer |
 | RTM-64 | Each case followed until it closes: draft, awaiting approval, approved, sent, closed; a claim closes on a matching credit or an approver's reasoned close, a reversal when its four legs (customer refunded once, fees recovered, books corrected, chargeback answered) are done or not applicable; days open shown (Case Appendix C, stage 7; pains PP02, PP04, PP05) | BR-49 | F20 | Screens 4 and 5 | `backend/tests/core/test_closure.py`, `backend/tests/workflow/test_ac_case_closure.py`, `backend/tests/api/test_case_lifecycle_routes.py`, `backend/tests/api/test_case_closure_credit.py`, `frontend/src/acceptance/uiCaseClosure.test.tsx`, TODO-TEST | Built and tested: states, days open, closing on a credit or with a reason, and the four legs; a step is recorded done once, and the books need a second person when one approval was enough | Fullstack engineer |
 
 ### Count by state
 
 | State | Rows RTM-01 to RTM-64 |
 |---|---|
-| Built and tested | 13 (RTM-02, RTM-04, RTM-05, RTM-08, RTM-11 to RTM-14, RTM-18, RTM-26, RTM-27, RTM-32, RTM-64) |
+| Built and tested | 14 (RTM-02, RTM-04, RTM-05, RTM-08, RTM-11 to RTM-14, RTM-18, RTM-26, RTM-27, RTM-32, RTM-63, RTM-64) |
 | Built (rules only) | 8 (RTM-19 to RTM-25, RTM-37) |
 | Built | 17 (RTM-40 to RTM-48, RTM-52 to RTM-59) |
-| Built in part | 24 (RTM-01, RTM-03, RTM-06, RTM-07, RTM-09, RTM-10, RTM-15 to RTM-17, RTM-28 to RTM-31, RTM-33 to RTM-36, RTM-38, RTM-39, RTM-49, RTM-50, RTM-61 to RTM-63) |
+| Built in part | 23 (RTM-01, RTM-03, RTM-06, RTM-07, RTM-09, RTM-10, RTM-15 to RTM-17, RTM-28 to RTM-31, RTM-33 to RTM-36, RTM-38, RTM-39, RTM-49, RTM-50, RTM-61, RTM-62) |
 | Planned | 2 (RTM-51, RTM-60) |
 | Total | 64 |
 

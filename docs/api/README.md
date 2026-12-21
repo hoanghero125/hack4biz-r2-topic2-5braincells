@@ -52,7 +52,7 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 | `POST {m}/proposals/{proposalId}/close` | Close a case | `reason`, required unless a reversal has its legs marked | `Proposal` | 401, 403, 404, 409, 422, 501 |
 | `POST {m}/proposals/{proposalId}/resubmit` | Draft a new proposal after a return | `note` (optional) | `201` `Proposal` | 401, 403, 404, 409, 422, 501 |
 | `GET {m}/receivables/holders` | Money not yet received, by who holds it and by age | None | `ReceivableHolders` | 401, 403, 422 |
-| `GET {m}/period-revenue` | The period's revenue rebuilt from the money received, per channel, non-sales credits apart | None | `PeriodRevenue` | 401, 403, 422 |
+| `GET {m}/period-revenue` | The period's revenue rebuilt from the money received, per channel, with each order's share of every line, and the non-sales credits apart | None | `PeriodRevenue` | 401, 403, 422 |
 | `GET {m}/measures` | Measures by channel or by provider: orders, money matched, fees, settlement speed, exposure, ageing | `groupBy` (`CHANNEL` or `PROVIDER`) | `MeasureSheet` | 401, 403, 422 |
 | `GET {m}/recommendation` | One verdict per listed channel, with the rule behind it and the VPBank block; merchant-level advice | None | `Recommendation` | 401, 403, 422 |
 | `POST {m}/recommendation/regenerate` | Not built: the rules-only recommendation is computed from the loaded data and not stored, so there is nothing to regenerate | None | `Recommendation` (never answered today) | 401, 403, 422, 501 |
