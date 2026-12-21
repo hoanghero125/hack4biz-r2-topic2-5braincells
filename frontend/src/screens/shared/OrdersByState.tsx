@@ -101,7 +101,7 @@ export function OrdersByState({
         />
         <ul className={`m-0 flex min-w-0 flex-1 list-none flex-col p-0 ${plain ? 'gap-1.5' : 'gap-2'}`}>
           {entries.map((e) => {
-            const detail = e.key === 'needsAction' ? (needsActionNote ?? s.needsActionNote) : e.amount ? <Money vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
+            const detail = e.key === 'needsAction' ? (needsActionNote ?? s.needsActionNote) : e.amount ? <Money start vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
             const inner = (
               <>
                 <i className="mt-1 size-3 rounded-[3px]" style={{ background: `var(${e.colorVar})` }} />

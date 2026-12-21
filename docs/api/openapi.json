@@ -5116,6 +5116,16 @@
             ],
             "title": "Producttext"
           },
+          "productLabel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sourceUrl": {
             "anyOf": [
               {

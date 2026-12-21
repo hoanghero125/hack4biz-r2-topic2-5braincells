@@ -148,6 +148,7 @@ DEFAULTED_FIELDS = {
     "Figure.excludesVat": "boolean",
     "Figure.termId": "null|string",
     "Figure.productText": "null|string",
+    "Figure.productLabel": "BilingualText|null",
     "Figure.sourceUrl": "null|string",
     "Figure.effectiveDate": "null|string:date",
     "Figure.retrievedOn": "null|string:date",

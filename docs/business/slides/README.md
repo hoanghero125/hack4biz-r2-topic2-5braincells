@@ -25,7 +25,7 @@ The script renders each slide with headless Chromium (`render.mjs`, through the 
 
 ## Retake the screens
 
-The screens show the product as it stood on 20 December 2026, on the small invented data set in `backend/tests/fixtures/mini`, never on the organisers' data (the rule of [`docs/design/README.md`](../../design/README.md)). They show what the product looks like; the case's own figures are written on the slides as text, with their sources. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
+The screens show the product as it stood on 22 December 2026, on the small invented data set in `backend/tests/fixtures/mini`, never on the organisers' data (the rule of [`docs/design/README.md`](../../design/README.md)). They show what the product looks like; the case's own figures are written on the slides as text, with their sources. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
 
 To retake them, from the repository root:
 
@@ -37,6 +37,7 @@ The script refuses an API that does not serve the invented businesses MCH-A, MCH
 
 ## What the slides show
 
+- Source ids in square brackets, such as [N03] or [S26], are those of Appendix H of the BRD (version 1.8); N06, N08 and N31 are in `docs/research/11-market-sme-multichannel-sources.csv`.
 - The diagrams of `docs/diagrams/` are redrawn in the deck's style on slides 3, 5 and 8, each with a pointer to its source, so that their text stays at 20 px or more.
 - The figures are those frozen on 18 December 2026; the model figures on slides 10, 11 and 12 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026.
 - On the slides, "BRD" is `docs/brd/brd.md`, the one BRD.

@@ -386,6 +386,21 @@ def _credit_cells(c: Credits) -> list[str]:
     ]
 
 
+def _cash_repeat_note(m: DatasetMeasures) -> list[str]:
+    """The sentence under the overview table on the cash its totals count twice, if any."""
+    repeats = [(x.merchant_id, x.cash_repeat_vnd) for x in m.merchants if x.cash_repeat_vnd]
+    if not repeats:
+        return []
+    named = "; ".join(f"{merchant_id} {_n(amount)}" for merchant_id, amount in repeats)
+    return [
+        "",
+        f"Earned and Received each count VND {_n(sum(amount for _, amount in repeats))} of cash "
+        f"twice ({named}): the order that reports a short cash day carries the whole day's cash, "
+        "and the day's other cash orders keep their own. Needs action amount, the exposure in "
+        "section 5 and period revenue are not affected.",
+    ]
+
+
 def figures_markdown(m: DatasetMeasures, p: RuleParams) -> str:
     buckets = _bucket_names(p)
     minimum = p.measure_min_sample_orders.value
@@ -421,6 +436,7 @@ def figures_markdown(m: DatasetMeasures, p: RuleParams) -> str:
     for heading, columns, cells in _TABLES:
         names = columns(p) if callable(columns) else columns
         lines += ["", heading, "", *_table((*scope_columns, *names), _group_rows(m, p, cells))]
+    lines += _cash_repeat_note(m)
     credit_rows = [
         [scope, "all", "ALL", *_credit_cells(credits)]
         for scope, credits in (

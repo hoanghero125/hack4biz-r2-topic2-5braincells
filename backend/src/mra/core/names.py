@@ -5,6 +5,7 @@ names, never by its code. They are the web app's names (`common.providerNames` a
 `common.channelNames` in the dictionaries); a code with no name here is written as it is.
 """
 
+import re
 from collections.abc import Mapping
 
 # code: (Vietnamese, English)
@@ -40,3 +41,22 @@ def display_name(code: str, lang: str) -> str:
     if names is None:
         return code
     return names[0] if lang == "vi" else names[1]
+
+
+_MARKER = re.compile(r"(\{\{[^{}]*\}\})")
+# A code stands alone: no letter, digit, underscore, dot or hyphen touches it (so an id such as
+# `PAY-000045` or a field path is left as it is), and a full stop after it ends a sentence.
+_CODES = re.compile(
+    r"(?<![\w.{-])("
+    + "|".join(sorted(map(re.escape, _NAMES), key=len, reverse=True))
+    + r")(?![\w}-])"
+)
+
+
+def name_codes(text: str, lang: str) -> str:
+    """`text` with each whole-word channel or provider code written as its name in `lang`. Only
+    these codes change; a `{{reference}}` marker is left as it is."""
+    parts = _MARKER.split(text)
+    for index in range(0, len(parts), 2):
+        parts[index] = _CODES.sub(lambda m: display_name(m.group(1), lang), parts[index])
+    return "".join(parts)

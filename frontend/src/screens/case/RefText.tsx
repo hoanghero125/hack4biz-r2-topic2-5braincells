@@ -6,10 +6,12 @@ import { pick } from '../../i18n/lookup'
 import { formatBps } from '../shared/formatRate'
 
 /** One referenced value as the reader should see it, by the type the API gives it; a reference that only names a record shows its id. */
-export function useRefValue(references: InvestigationReference[]): (key: string) => string {
+export function useRefValue(references: InvestigationReference[]): (key: string, excess?: boolean) => string {
   const { t, lang } = useT()
   const dash = t.common.emptyValue
-  return (key) => {
+  // A provider or sales channel code is shown by its name, as everywhere else in the product.
+  const providerOrChannel = (code: string) => pick(t.common.providerNames, code, pick(t.common.channelNames, code, code))
+  return (key, excess = false) => {
     const ref = references.find((r) => r.reference === key)
     if (!ref) return dash
     // A reference that names a whole record or block (no field, no value) is shown as the id the API gives for it.
@@ -17,7 +19,7 @@ export function useRefValue(references: InvestigationReference[]): (key: string)
     const { value, valueType } = ref
     switch (valueType) {
       case 'vnd':
-        return typeof value === 'number' ? moneyText(value) : dash
+        return typeof value === 'number' ? moneyText(excess ? Math.abs(value) : value) : dash
       case 'date':
         return formatDate(String(value))
       case 'datetime':
@@ -27,7 +29,7 @@ export function useRefValue(references: InvestigationReference[]): (key: string)
       case 'bps':
         return typeof value === 'number' ? formatBps(value, lang) : dash
       case 'code':
-        return pick(t.caseFile.investigation.codeValues, String(value).toUpperCase(), String(value))
+        return pick(t.caseFile.investigation.codeValues, String(value).toUpperCase(), providerOrChannel(String(value)))
       default:
         return String(value)
     }
@@ -37,5 +39,12 @@ export function useRefValue(references: InvestigationReference[]): (key: string)
 /** A sentence from the API with its `{{reference}}` markers replaced by the values the investigation lists. */
 export function RefText({ text, references }: { text: string; references: InvestigationReference[] }) {
   const value = useRefValue(references)
-  return <>{text.replace(/\{\{ *([A-Za-z0-9_.:-]+) *\}\}/g, (_m, key: string) => value(key))}</>
+  // An amount may be signed (the finding's is negative when the merchant holds an excess); right after the word "excess" the sign is already in the word.
+  return (
+    <>
+      {text.replace(/\{\{ *([A-Za-z0-9_.:-]+) *\}\}/g, (_m, key: string, offset: number, whole: string) =>
+        value(key, /(?:thừa|excess)\s+$/i.test(whole.slice(0, offset))),
+      )}
+    </>
+  )
 }
