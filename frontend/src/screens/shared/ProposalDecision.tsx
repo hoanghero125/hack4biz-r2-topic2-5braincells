@@ -93,7 +93,8 @@ export function ProposalDecision({
   const mine = proposal.approvalsGiven.some((a) => a.userId === user?.userId && a.decision === 'APPROVE')
   const canDecide = mayDecide && (proposal.state === 'PROPOSED' || (proposal.state === 'AWAITING_SECOND' && !mine))
   // A case marked sent before its pack was taken can still take it; the export leaves its state as it is.
-  const canExport = mayDecide && (proposal.state === 'APPROVED' || proposal.state === 'SENT' || proposal.state === 'CLOSED')
+  const sent = proposal.state === 'SENT' || proposal.state === 'CLOSED'
+  const canExport = mayDecide && pack === null && (proposal.state === 'APPROVED' || sent)
   const writes = meta?.availability.writesStored !== false
   // A proposal addressed outside the company has a letter to print or copy; the export pack is then the second way out.
   const hasLetter = proposal.recipientKind !== 'INTERNAL' && proposal.recipientKind !== 'BANK'
@@ -226,7 +227,8 @@ export function ProposalDecision({
         {waitingForOther && <p className="m-0">{r.approvedByMe}</p>}
         {pack && (
           <>
-            <p className="m-0">{pack.notice[lang]}</p>
+            {/* "Nothing was sent" speaks of the export; it is not true of a case someone has confirmed as sent. */}
+            {!sent && <p className="m-0">{pack.notice[lang]}</p>}
             <p className="m-0 text-muted">{interpolate(r.exported, { time: formatDateTime(pack.exportedAt) })}</p>
             <a
               className={hasLetter ? 'text-muted underline' : 'text-brand underline'}
