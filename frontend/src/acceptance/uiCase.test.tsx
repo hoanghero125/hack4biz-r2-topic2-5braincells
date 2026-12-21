@@ -456,6 +456,35 @@ describe('UI AC-18 evidence', () => {
     expect(app.pathname()).toBe(`${BASE}/orders/${code(N.loss)}`)
   })
 
+  it('UI AC-18 a record shows its state in words and the partner\'s own reference; a state with no word is a dash', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    order.evidence = [
+      { kind: 'SHIPMENT', recordId: 'T-SHP-1', occurredAt: '2026-09-04T10:00:00+07:00', amountVnd: 436_000, partnerRef: 'T-WAYBILL-9', status: 'COD_NOT_REMITTED' },
+      { kind: 'CONTRACT_ROW', recordId: 'T-CTR-1', occurredAt: '2026-01-01T00:00:00+07:00', amountVnd: null },
+    ]
+    await openCase(N.loss, 'evidence', { world })
+    const rows = within(await within(await tabPanel()).findByRole('table')).getAllByRole('row').slice(1).map((r) => textOf(r))
+    expect(rows[0]).toContain('T-WAYBILL-9')
+    expect(rows[0]).toContain('Chưa nộp tiền thu hộ')
+    expect(rows[0]).toContain('04/09/2026')
+    expect(rows[1], 'no state and no amount: two dashes').toMatch(/–.*01\/01\/2026.*–/)
+  })
+
+  it.each([
+    ['vi', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 16/09/2026'],
+    ['en', 'No credit on the bank statement', 'Due 16/09/2026'],
+  ] as const)('UI AC-18 when a credit never came, the last row says so with the amount and the date it was due (%s)', async (language, title, due) => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    Object.assign(order, { missingCredit: { expectedVnd: 418_460, dueDate: '2026-09-16', labels: [] } })
+    await openCase(N.loss, 'evidence', { world, language })
+    const last = textOf(within(await within(await tabPanel()).findByRole('table')).getAllByRole('row').at(-1)!)
+    expect(last).toContain(title)
+    expect(last).toContain(due)
+    expect(last).toContain(money(418_460))
+  })
+
   it('UI AC-18 an order with no evidence says there is no record', async () => {
     await openCase(N.blank, 'evidence')
     await pageHas('Chưa có bản ghi nào.')

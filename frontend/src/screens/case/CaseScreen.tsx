@@ -21,6 +21,7 @@ import { EvidenceTab } from './EvidenceTab'
 import { HistoryTab } from './HistoryTab'
 import { InvestigationTab } from './InvestigationTab'
 import { ProposalTab } from './ProposalTab'
+import { RefText } from './RefText'
 import { SectionTitle } from './SectionTitle'
 import { SummaryTab } from './SummaryTab'
 import { partyName } from '../shared/partyName'
@@ -89,9 +90,10 @@ function Rail({
   onRecorded: (result: DeterminationResult) => void
   error: ErrorCode | null
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const r = t.caseFile.rail
   const { finding, proposal, order } = data
+  const question = data.investigation?.result?.question
   const needsAnswer = finding !== null && needsAnswerOf(finding, proposal)
 
   let body
@@ -106,7 +108,13 @@ function Rail({
     body = (
       <>
         <SectionTitle>{r.title}</SectionTitle>
-        <ProposalDecision proposal={proposal} labels={finding?.labels} merchantId={merchantId} onChanged={onProposal} />
+        <ProposalDecision
+          proposal={proposal}
+          labels={finding?.labels}
+          merchantId={merchantId}
+          onChanged={onProposal}
+          question={question && <RefText text={question[lang]} references={data.investigation?.references ?? []} />}
+        />
       </>
     )
   } else {

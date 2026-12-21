@@ -1117,6 +1117,68 @@ class CaseParams:
 DEFAULT_CASE_PARAMS = CaseParams()
 
 
+# --- What the case file says beside the run ---
+
+
+@dataclass(frozen=True, slots=True)
+class CaseFileParams:
+    """What the case file shows of an AI answer beside the rules' own result. A class of its own,
+    beside `RuleParams`, so that `RuleParams`, and with it the id of a rule run, stay as they
+    are."""
+
+    date_question_causes: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"SETTLEMENT_LATE", "PROVIDER_HOLD"}),
+            Kind.OURS,
+            "Most stored questions of these two causes ask whether the payout date has passed. "
+            "The case file already answers that from the contract row and the data's cut-off "
+            "date, so asking a person again would hold up a claim for nothing",
+        )
+    )
+    refund_causes: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"DUPLICATE_CAPTURE", "CANCEL_NOT_REFUNDED"}),
+            Kind.OURS,
+            "The two causes where money goes back to the customer. The customer is owed what they "
+            "paid, not the net that reached the merchant, and an AI sentence may name the net, "
+            "so the rules' refund is stated beside it",
+        )
+    )
+    letter_closings_vi: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "Nội dung này chờ người có thẩm quyền duyệt.",
+                "Nội dung này chờ người có thẩm quyền duyệt trước khi gửi.",
+                "Nội dung này đang chờ người có thẩm quyền duyệt.",
+                "Nội dung này đang chờ người có thẩm quyền duyệt trước khi gửi.",
+                "Nội dung chờ người có thẩm quyền duyệt.",
+                "Thư này đang chờ người có thẩm quyền duyệt trước khi gửi.",
+            ),
+            Kind.OURS,
+            "The sentences the stored drafts close with. They are true until the proposal is "
+            "approved and false in the letter that is sent, so they are taken off then; a draft "
+            "that says it in other words gives way to the rules' letter",
+        )
+    )
+    letter_closings_en: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            (
+                "This message waits for a person's approval.",
+                "This message waits for a person's approval before it is sent.",
+                "This message is waiting for approval by an authorised person.",
+                "This message is waiting for approval from an authorised person.",
+                "This message is waiting for an authorised person's approval before it is sent.",
+                "This message waits for approval by an authorised person before it is sent.",
+            ),
+            Kind.OURS,
+            "The English of the same sentences",
+        )
+    )
+
+
+DEFAULT_CASE_FILE_PARAMS = CaseFileParams()
+
+
 # --- The control test of the investigating agent (design 4.10) ---
 
 

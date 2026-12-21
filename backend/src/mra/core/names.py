@@ -60,3 +60,58 @@ def name_codes(text: str, lang: str) -> str:
     for index in range(0, len(parts), 2):
         parts[index] = _CODES.sub(lambda m: display_name(m.group(1), lang), parts[index])
     return "".join(parts)
+
+
+# A trade word the AI writes in a Vietnamese text, and the words the product uses for it. The noun
+# in front of it decides the form, so the noun is never said twice; the longer form comes first.
+_WORDS: tuple[tuple[str, str], ...] = (
+    (r"(ngày|dòng|tiền|khoản|đợt|kỳ|mốc|quá hạn|trễ|chuyển khoản) payout", r"\1 chi trả"),
+    (r"trừ lại payout", "trừ lại trên đợt chi trả"),
+    (r"trừ payout", "trừ vào đợt chi trả"),
+    (r"payout", "đợt chi trả"),
+    (r"(dòng|kỳ|bản ghi|nội dung) settlement", r"\1 quyết toán"),
+    (r"settlement", "kỳ quyết toán"),
+    (r"net phải nhận", "phải nhận"),
+    (r"(tiền|số|khoản|tổng) net", r"\1 thực nhận"),
+    (r"^ net", " thực nhận"),  # right after an amount
+    (r"net", "số thực nhận"),
+    (r"merchant", "doanh nghiệp"),
+    (r"oms", "hệ thống bán hàng"),
+    (r"(lý do|thông tin|bản ghi|trường|trạng thái) hold", r"\1 tạm giữ"),
+    (r"hold", "lệnh tạm giữ"),
+    (r"ship", "vận chuyển"),
+    (r"(TikTok(?: Shop)?|GrabFood|ShopeeFood) escrow", r"ký quỹ \1"),
+    (r"escrow", "ký quỹ"),
+    (r"rail", "tuyến thanh toán"),
+    (r"log", "nhật ký"),
+    (r"ghi bank", "ghi tiền về ngân hàng"),
+    (r"bank", "ngân hàng"),
+    (r"chargeback", "khoản đòi bồi hoàn"),
+    (r"khấu trừ withholding", "khấu trừ"),
+    (r"chase", "đòi"),
+    (r"file", "tệp"),
+    (r"vat", "thuế GTGT"),
+)
+_ACCOUNTING_WORDS = tuple(
+    (re.compile(rf"(?<![\w.{{-])(?:{pattern})(?![\w}}-])", re.IGNORECASE), words)
+    for pattern, words in _WORDS
+)
+_SENTENCE_START = re.compile(r"(?:^|[.!?]\s+|\n\s*)$")
+
+
+def accounting_words(text: str) -> str:
+    """A Vietnamese `text` with each whole trade word written as the product's accounting word. A
+    `{{reference}}` marker is left as it is."""
+    parts = _MARKER.split(text)
+    for pattern, words in _ACCOUNTING_WORDS:
+        for index in range(0, len(parts), 2):
+            parts[index] = pattern.sub(lambda m, w=words: _written(m, w), parts[index])
+    return "".join(parts)
+
+
+def _written(found: re.Match[str], words: str) -> str:
+    """The new words, with a capital only where the old ones had one at the start of a sentence."""
+    new = found.expand(words)
+    if found.group()[0].isupper() and _SENTENCE_START.search(found.string[: found.start()]):
+        return new[0].upper() + new[1:]
+    return new

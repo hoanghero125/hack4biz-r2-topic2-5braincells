@@ -39,6 +39,7 @@ from mra.api.schemas import (
     JournalLine,
     LabelCode,
     LegStatus,
+    MissingCredit,
     MoneyPosition,
     NoRecheckReason,
     OrderDetail,
@@ -47,6 +48,7 @@ from mra.api.schemas import (
     ProposalRef,
     ProposalState,
     RecipientKind,
+    RecordStatus,
     ReferenceDate,
     ReferenceDateKind,
     ReplyOutcome,
@@ -59,6 +61,8 @@ from mra.api.schemas import (
 )
 from mra.api.schemas import Proposal as ProposalAnswer
 from mra.core.calendar import local_time
+from mra.core.evidence_rows import EvidenceRow
+from mra.core.evidence_rows import MissingCredit as CoreMissingCredit
 from mra.core.params import DEFAULT_CASE_PARAMS, RuleParams
 from mra.core.pipeline import MerchantRun
 from mra.core.policy import ProposalPlan, Wait
@@ -139,25 +143,28 @@ def money_position(a: OrderAssessment) -> MoneyPosition | None:
     )
 
 
-def evidence_records(a: OrderAssessment) -> list[EvidenceRecord]:
-    """Every record the order's findings cite, each once, in the order they are cited. A record is
-    named by its table and its id: two tables may give a row the same id."""
-    seen: set[tuple[str, str]] = set()
-    records: list[EvidenceRecord] = []
-    for finding in a.findings:
-        for ref in finding.evidence:
-            if (ref.table, ref.record_id) in seen:
-                continue
-            seen.add((ref.table, ref.record_id))
-            records.append(
-                EvidenceRecord(
-                    kind=EVIDENCE_KINDS[ref.table],
-                    record_id=ref.record_id,
-                    occurred_at=None,
-                    amount_vnd=None,
-                )
-            )
-    return records
+def evidence_records(rows: Sequence[EvidenceRow]) -> list[EvidenceRecord]:
+    return [
+        EvidenceRecord(
+            kind=EVIDENCE_KINDS[row.table],
+            record_id=row.record_id,
+            occurred_at=row.occurred_at,
+            amount_vnd=row.amount_vnd,
+            partner_ref=row.partner_ref,
+            status=None if row.status is None else RecordStatus(row.status.value),
+        )
+        for row in rows
+    ]
+
+
+def missing_credit_of(missing: CoreMissingCredit | None) -> MissingCredit | None:
+    if missing is None:
+        return None
+    return MissingCredit(
+        expected_vnd=missing.expected_vnd,
+        due_date=missing.due_date,
+        labels=[LabelCode(label.value) for label in missing.labels],
+    )
 
 
 def related_orders(a: OrderAssessment) -> list[str]:

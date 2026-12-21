@@ -106,6 +106,49 @@ class EvidenceKind(StrEnum):
     CASH_DAY = "CASH_DAY"
 
 
+class RecordStatus(StrEnum):
+    """The state of a record of the evidence trail, or what kind of line it is."""
+
+    DELIVERED = "DELIVERED"
+    IN_TRANSIT = "IN_TRANSIT"
+    CANCELLED = "CANCELLED"
+    RETURNED = "RETURNED"
+    SUCCESS = "SUCCESS"
+    PARTIAL = "PARTIAL"
+    PENDING = "PENDING"
+    COLLECTED_BY_CARRIER = "COLLECTED_BY_CARRIER"
+    HELD = "HELD"
+    FAILED = "FAILED"
+    SALE = "SALE"
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    WITHHOLDING = "WITHHOLDING"
+    SHIPPING_FEE = "SHIPPING_FEE"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+    REFUND = "REFUND"
+    PENALTY = "PENALTY"
+    ADJUSTMENT = "ADJUSTMENT"
+    PAYOUT = "PAYOUT"
+    CUSTOMER_TRANSFER = "CUSTOMER_TRANSFER"
+    ACQUIRER_DEBIT = "ACQUIRER_DEBIT"
+    BANK_INTEREST = "BANK_INTEREST"
+    BANK_FEE = "BANK_FEE"
+    OWNER_TOPUP = "OWNER_TOPUP"
+    OTHER = "OTHER"
+    COD_REMITTED = "COD_REMITTED"
+    COD_NOT_REMITTED = "COD_NOT_REMITTED"
+    REFUND_COMPLETED = "REFUND_COMPLETED"
+    REFUND_PENDING = "REFUND_PENDING"
+    IN_FORCE = "IN_FORCE"
+    ENDED = "ENDED"
+    OPEN_RECEIVABLE = "OPEN_RECEIVABLE"
+    BOOKED_LIABILITY = "BOOKED_LIABILITY"
+    BOOKED_REVENUE = "BOOKED_REVENUE"
+    CASH_SHORT = "CASH_SHORT"
+    CASH_OVER = "CASH_OVER"
+    CASH_EVEN = "CASH_EVEN"
+
+
 class Priority(StrEnum):
     HIGH = "HIGH"
     MEDIUM = "MEDIUM"
@@ -173,6 +216,32 @@ class RuleOutcome(StrEnum):
     FIRED = "FIRED"
     NOT_APPLICABLE = "NOT_APPLICABLE"
     NOT_RUN = "NOT_RUN"
+
+
+class CheckDisposition(StrEnum):
+    """What the checker made of one run's answer."""
+
+    PASS = "PASS"
+    PASS_WITH_WARNINGS = "PASS_WITH_WARNINGS"
+    ROUTE_TO_PERSON = "ROUTE_TO_PERSON"
+    REJECT = "REJECT"
+    FAILED = "FAILED"
+
+
+class StandInReason(StrEnum):
+    """Why the rules' answer is shown in place of the AI's."""
+
+    CHECK_FAILED = "CHECK_FAILED"
+    DISAGREEMENT = "DISAGREEMENT"
+    NO_OPINION = "NO_OPINION"
+    NO_ANSWER = "NO_ANSWER"
+
+
+class RefundDeductedOn(StrEnum):
+    """The sale whose fees and deductions a refund also gives back."""
+
+    EXTRA_PAYMENT = "EXTRA_PAYMENT"
+    CANCELLED_ORDER = "CANCELLED_ORDER"
 
 
 class HypothesisStatus(StrEnum):
@@ -664,12 +733,29 @@ class MoneyPosition(ApiModel):
 
 
 class EvidenceRecord(ApiModel):
-    """One record of the evidence trail: its kind and id, never its personal fields."""
+    """One record of the evidence trail: its kind, id and source values, never its personal
+    fields."""
 
     kind: EvidenceKind
     record_id: str
     occurred_at: AwareDatetime | None
     amount_vnd: int | None
+    partner_ref: str | None = Field(
+        default=None,
+        description="The reference the other party knows the record by: the channel's order"
+        " reference, the provider's transaction id, the waybill number or the bank's reference.",
+    )
+    status: RecordStatus | None = None
+
+
+class MissingCredit(ApiModel):
+    """A payout or a cash remittance that is past its date with no credit on the bank statement."""
+
+    expected_vnd: int
+    due_date: Day = Field(
+        description="The expected payout date under the contract, without the days of grace."
+    )
+    labels: list[LabelCode]
 
 
 class ReferenceDate(ApiModel):
@@ -775,6 +861,10 @@ class OrderDetail(OrderSummary):
     findings: list[Finding]
     money_position: MoneyPosition | None
     evidence: list[EvidenceRecord]
+    missing_credit: MissingCredit | None = Field(
+        default=None,
+        description="Set when the finding is that a credit never came: no record can be cited.",
+    )
     related_order_ids: list[str]
     latest_investigation: InvestigationRef | None
     proposal: ProposalRef | None
@@ -826,6 +916,49 @@ class InvestigationResult(ApiModel):
     explanation: BilingualText | None = None
     hypotheses: list[InvestigationHypothesis] = []
     conclusion_under_all_hypotheses: BilingualText | None = None
+    action_summary: BilingualText | None = None
+    question: BilingualText | None = Field(
+        default=None,
+        description="What a person is asked to confirm. Null when nothing is asked, or when the"
+        " question is about a date the case file already shows.",
+    )
+
+
+class FailedCheck(ApiModel):
+    """The issues of one kind that one rule of the checker raised on a run."""
+
+    rule: str
+    code: str
+    count: int
+
+
+class InvestigationAttempt(ApiModel):
+    """One live run of the case and what became of it. The text of a run that is not shown is not
+    served."""
+
+    position: int
+    model_served: str | None
+    disposition: CheckDisposition
+    agreement: Agreement
+    failed_checks: list[FailedCheck]
+    shown: bool
+
+
+class StandIn(ApiModel):
+    """Why the AI's answer is not shown and the rules' conclusion is, with the rules of the checker
+    the last answer failed."""
+
+    reason: StandInReason
+    rules: list[str]
+
+
+class CaseRefund(ApiModel):
+    """The refund the rules computed for a case where money goes back to the customer.
+    `deducted_vnd` is the part of it that never reached the merchant."""
+
+    amount_vnd: int
+    deducted_vnd: int
+    deducted_on: RefundDeductedOn
 
 
 class CheckResult(ApiModel):
@@ -875,6 +1008,11 @@ class Investigation(ApiModel):
     prompt_version: str
     usage: TokenUsage | None
     references: list[InvestigationReference] = []
+    attempts: list[InvestigationAttempt] = Field(
+        default=[], description="Every live run of the case, in order."
+    )
+    stand_in: StandIn | None = None
+    refund: CaseRefund | None = None
 
 
 class DeterminationRequest(RequestModel):
@@ -937,6 +1075,53 @@ class PartnerReply(ApiModel):
     recorded_at: AwareDatetime
 
 
+class LetterDetailKind(StrEnum):
+    """A row of a letter's reference block."""
+
+    ORDER = "ORDER"
+    CHANNEL_ORDER = "CHANNEL_ORDER"
+    WAYBILL = "WAYBILL"
+    TRANSACTION = "TRANSACTION"
+    REFUND_TRANSACTION = "REFUND_TRANSACTION"
+    PAYOUT = "PAYOUT"
+    CALCULATION = "CALCULATION"
+    AMOUNT = "AMOUNT"
+    DUE_DATE = "DUE_DATE"
+    CONTRACT = "CONTRACT"
+
+
+class LetterDetail(ApiModel):
+    kind: LetterDetailKind
+    value: BilingualText
+
+
+class ProposalLetter(ApiModel):
+    """The letter of a proposal addressed outside the company. A person sends it; REVIA does not."""
+
+    recipient_kind: RecipientKind
+    recipient: BilingualText = Field(
+        description="The partner's name; a customer is only named as the customer of the order."
+    )
+    sender_name: str = Field(description="The merchant's trade name.")
+    source: InvestigationSource = Field(
+        description="LIVE when the body is the AI's text, which was used because its amounts are "
+        "the proposal's; DETERMINISTIC when the rules wrote it."
+    )
+    body: BilingualText = Field(
+        description="An AI text may hold `{{reference}}` markers, filled from `references`. Its "
+        "closing sentence about waiting for approval is taken off once the proposal is approved."
+    )
+    references: list[InvestigationReference]
+    details: list[LetterDetail] = Field(
+        description="The reference block, written by the rules: identifiers, amount, dates."
+    )
+    labels: list[LabelCode] = Field(description="The labels the amount carries.")
+    audit_code: str | None = Field(
+        description="`<position>:<hash>` of the approval that completed the proposal in the "
+        "merchant's audit trail; null until it is approved, when the letter may be sent."
+    )
+
+
 class Proposal(ApiModel):
     proposal_id: str
     state: ProposalState
@@ -978,6 +1163,10 @@ class Proposal(ApiModel):
         default_factory=list, description="The four legs of a reversal; empty for any other case."
     )
     replies: list[PartnerReply] = Field(default_factory=list)
+    letter: ProposalLetter | None = Field(
+        default=None,
+        description="Null when nothing leaves the company, and in a list of proposals.",
+    )
 
 
 def _with_text(value: str | None, what: str) -> str | None:
@@ -1349,15 +1538,31 @@ class BankCreditBridge(ApiModel):
     sales_received_vnd: int
 
 
+class OrderRevenue(ApiModel):
+    """One order's share of the bridge. `lines` holds, in reading order, only the amounts that are
+    not zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still
+    stands (`standing`: neither cancelled nor returned) and 0 of any other."""
+
+    order_id: str
+    channel: str
+    order_date: date
+    standing: bool
+    lines: list[BridgeAmount]
+    gross_revenue_vnd: int
+
+
 class PeriodRevenue(ApiModel):
     """The merchant's revenue of the data period, bridged from the money received, for review.
-    It is not a tax return."""
+    It is not a tax return. `orders` holds every order's share, by order date: for each line and
+    channel, the amounts of the orders add up to the line. It is empty in the sample, whose totals
+    are invented."""
 
     merchant_id: str
     period_from: date | None
     period_to: date
     channels: list[RevenueBridge]
     total: RevenueBridge
+    orders: list[OrderRevenue]
     bank_credits: BankCreditBridge
 
 

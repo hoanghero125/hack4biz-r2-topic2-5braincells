@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { ApprovalRecord, ErrorCode, ExportPack, Label, Proposal } from '../../api/types'
@@ -43,6 +43,7 @@ export function ProposalDecision({
   onChanged,
   draftTo = '?tab=proposal',
   ask,
+  question,
 }: {
   proposal: Proposal
   /** The labels of the finding the amount rests on. */
@@ -53,6 +54,8 @@ export function ProposalDecision({
   draftTo?: string
   /** Opened from a list's Approve or Reject: the confirmation asks at once. */
   ask?: 'approve' | 'reject'
+  /** What the AI asks the person to confirm before anything is sent; shown while they may still decide. */
+  question?: ReactNode
 }) {
   const { t, lang } = useT()
   const { client, user, meta } = useSession()
@@ -92,6 +95,8 @@ export function ProposalDecision({
   // A case marked sent before its pack was taken can still take it; the export leaves its state as it is.
   const canExport = mayDecide && (proposal.state === 'APPROVED' || proposal.state === 'SENT' || proposal.state === 'CLOSED')
   const writes = meta?.availability.writesStored !== false
+  // A proposal addressed outside the company has a letter to print or copy; the export pack is then the second way out.
+  const hasLetter = proposal.recipientKind !== 'INTERNAL' && proposal.recipientKind !== 'BANK'
   const waitingForOther = proposal.state === 'AWAITING_SECOND' && mine
 
   function open(kind: Exclude<Asking, null>) {
@@ -224,7 +229,7 @@ export function ProposalDecision({
             <p className="m-0">{pack.notice[lang]}</p>
             <p className="m-0 text-muted">{interpolate(r.exported, { time: formatDateTime(pack.exportedAt) })}</p>
             <a
-              className="text-brand underline"
+              className={hasLetter ? 'text-muted underline' : 'text-brand underline'}
               download={`${pack.proposalId}.json`}
               href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(pack, null, 2))}`}
             >
@@ -238,6 +243,13 @@ export function ProposalDecision({
         <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
           {overtaken ? r.decidedElsewhere : t.common.errors[error]}
         </p>
+      )}
+
+      {canDecide && question && (
+        <div className="rounded-control bg-flag-bg px-3 py-2 text-[0.8125rem] leading-5">
+          <p className="m-0 font-semibold">{t.caseFile.investigation.question}</p>
+          <p className="m-0 mt-0.5">{question}</p>
+        </div>
       )}
 
       {(canDecide || canExport) && (
@@ -254,7 +266,7 @@ export function ProposalDecision({
               </>
             )}
             {canExport && (
-              <Button size="block" variant="primary" disabled={!writes || busy} onClick={() => void exportPack()}>
+              <Button size="block" variant={hasLetter ? 'secondary' : 'primary'} disabled={!writes || busy} onClick={() => void exportPack()}>
                 {r.exportPack}
               </Button>
             )}
@@ -266,9 +278,9 @@ export function ProposalDecision({
       {/* "After approval you export" is only true while approval or export is still ahead. */}
       {(proposal.state === 'PROPOSED' || proposal.state === 'AWAITING_SECOND' || proposal.state === 'APPROVED') && (
         <p className="m-0 text-xs leading-5 text-muted">
-          {r.nothingSent}{' '}
+          {hasLetter ? r.nothingSentLetter : r.nothingSent}{' '}
           <Link to={draftTo} className="text-brand underline">
-            {r.viewDraft}
+            {hasLetter ? r.viewLetter : r.viewDraft}
           </Link>
         </p>
       )}

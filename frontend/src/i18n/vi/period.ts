@@ -5,7 +5,18 @@ export const period = {
   context: 'Kỳ dữ liệu {from} – {to}',
   reviewNote: 'Doanh thu tính theo giá bán, đã gồm VAT, chưa gồm phí vận chuyển khách trả và trợ giá của sàn; hóa đơn và tài khoản 511 có thể gồm hai khoản này. Bảng dùng để rà soát trước khi kê khai, không thay thế tờ khai thuế.',
   // The table as a file for Excel.
-  sheet: { download: 'Tải bảng cho Excel', file: 'doanh-thu-theo-ky', notes: 'Ghi chú', orders: 'Số đơn' },
+  sheet: { download: 'Tải bảng cho Excel', file: 'doanh-thu-theo-ky', notes: 'Ghi chú', orders: 'Số đơn', byOrder: 'Chi tiết theo đơn', sale: 'Tình trạng bán', standing: 'Còn hiệu lực', notStanding: 'Đã hủy hoặc trả hàng' },
+  // The orders behind an amount of the table.
+  behind: {
+    title: '{line} · {column}',
+    summary: '{n} đơn, cộng lại đúng số tiền trên bảng.',
+    summaryOne: '{n} đơn, đúng số tiền trên bảng.',
+    tableLabel: 'Các đơn của khoản mục',
+    columns: { order: 'Mã đơn', date: 'Ngày đặt hàng', channel: 'Kênh', amount: 'Số tiền' },
+    total: 'Tổng cộng',
+    inOrders: 'Mở trong Đơn hàng',
+    close: 'Đóng danh sách đơn',
+  },
   bridge: {
     title: 'Đối chiếu từ tiền đã nhận đến doanh thu',
     tableLabel: 'Đối chiếu doanh thu theo kênh',
@@ -14,6 +25,7 @@ export const period = {
     orders: '{n} đơn',
     ordersOne: '{n} đơn',
     seeLineOrders: 'Xem các đơn: {line}, {column}',
+    openHint: 'Bấm vào một số tiền để xem các đơn tạo nên số tiền đó.',
     groups: {
       addBack: 'Cộng lại các khoản đã bị khấu trừ',
       outside: 'Trừ các khoản không thuộc giá bán',

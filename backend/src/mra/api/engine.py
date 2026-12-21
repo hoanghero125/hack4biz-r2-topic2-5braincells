@@ -22,6 +22,8 @@ from mra.core.credit_suggest import (
     books_paid_without_credit,
     suggest_orders_for_credits,
 )
+from mra.core.evidence import OrderEvidence
+from mra.core.evidence_rows import EvidenceTrail, missing_credit
 from mra.core.forecast import Forecast
 from mra.core.loader import Dataset
 from mra.core.match import MatchSet, match_scope
@@ -177,6 +179,8 @@ def _detail(
     forecast: Forecast,
     assessment: OrderAssessment,
     providers: Mapping[str, str],
+    trail: EvidenceTrail,
+    evidence: OrderEvidence,
     warning: BookedWithoutCredit | None = None,
 ) -> OrderDetail:
     """An order as the forecast and the assessment give it, before anything stored is read."""
@@ -213,7 +217,8 @@ def _detail(
         ),
         findings=[],
         money_position=assembly.money_position(assessment),
-        evidence=assembly.evidence_records(assessment),
+        evidence=assembly.evidence_records(trail.rows(assessment, evidence)),
+        missing_credit=assembly.missing_credit_of(missing_credit(assessment, evidence)),
         related_order_ids=assembly.related_orders(assessment),
         latest_investigation=None,
         proposal=None,
@@ -231,12 +236,15 @@ def build_view(
     books-paid-without-credit warning of the orders that carry one."""
     warnings = warnings or {}
     providers: dict[str, str] = {p.payment_id: p.provider_code for p in scope.payments}
+    trail = EvidenceTrail(scope, run.bank_lines)
     details: dict[str, OrderDetail] = {
         order_id: _detail(
             scope,
             run.evidence[order_id].forecast,
             run.assessments[order_id],
             providers,
+            trail,
+            run.evidence[order_id],
             warnings.get(order_id),
         )
         for order_id in scope.orders
