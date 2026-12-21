@@ -26,7 +26,7 @@ uv run --quiet --with pypandoc-binary python -c "
 import os, pypandoc, sys
 src, raw, here = sys.argv[1:4]
 pypandoc.convert_file(src, 'docx', format='markdown+pipe_tables-auto_identifiers-smart', outputfile=raw, extra_args=[
- '--reference-doc=' + here + '/reference.docx', '--toc', '--toc-depth=3', '--shift-heading-level-by=-1',
+ '--reference-doc=' + here + '/reference.docx', '--toc', '--toc-depth=2', '--shift-heading-level-by=-1',
  '--resource-path=' + os.path.dirname(src), '--metadata=lang:en-GB', '--columns=60'])" \
   "$SRC" "$TMP/raw.docx" "docs/brd/export"
 uv run --quiet --with python-docx python docs/brd/export/postprocess.py "$TMP/raw.docx" "$OUT" "$TEAM" "$SRC"

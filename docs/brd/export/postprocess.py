@@ -373,14 +373,14 @@ break_before(toch)
 
 # ---------- contents styles (pandoc's output has none; Word would otherwise add its plain defaults) ----------
 styles_el = d.styles.element
-for sid, (size, bold, indent, before) in {"TOC1": (10.5, True, 0, 120), "TOC2": (10, False, 340, 20), "TOC3": (9.5, False, 680, 0)}.items():
+for sid, (size, bold, indent, before) in {"TOC1": (10.5, True, 0, 60), "TOC2": (10, False, 340, 0), "TOC3": (9.5, False, 680, 0)}.items():
     for old in styles_el.findall(qn("w:style")):
         if old.get(qn("w:styleId")) == sid: styles_el.remove(old)
     styles_el.append(parse_xml(
         f'<w:style {nsdecls("w")} w:type="paragraph" w:styleId="{sid}"><w:name w:val="toc {sid[-1]}"/><w:basedOn w:val="Normal"/>'
         '<w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:unhideWhenUsed/><w:pPr>'
         f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{text_width_tw}"/></w:tabs>'
-        f'<w:spacing w:before="{before}" w:after="20" w:line="264" w:lineRule="auto"/><w:ind w:left="{indent}"/></w:pPr>'
+        f'<w:spacing w:before="{before}" w:after="20" w:line="250" w:lineRule="auto"/><w:ind w:left="{indent}"/></w:pPr>'
         f'<w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" w:cs="{FONT}" w:eastAsia="{FONT}"/>' + ("<w:b/><w:bCs/>" if bold else "")
         + f'<w:color w:val="000000"/><w:sz w:val="{int(size * 2)}"/><w:szCs w:val="{int(size * 2)}"/></w:rPr></w:style>'))
 
@@ -428,6 +428,23 @@ for i, h in enumerate(h1s):
     if i == 0 or heading_text(h).startswith("Appendix "): break_before(h)
 first_appendix = next((h for h in h1s if heading_text(h).startswith("Appendix ")), None)
 
+# The contents list chapters and sections (levels 1 and 2) on one page: an appendix's sections (B.1, E.2 ...) take a
+# copy of the Heading 2 style without an outline level, so the contents field leaves them out
+if first_appendix is not None:
+    h2_style = next(st for st in d.styles.element.findall(qn("w:style")) if st.get(qn("w:styleId")) == "Heading2")
+    app_style = copy.deepcopy(h2_style)
+    app_style.set(qn("w:styleId"), "AppendixHeading2")
+    app_style.find(qn("w:name")).set(qn("w:val"), "Appendix Heading 2")
+    for tag in ("w:link", "w:qFormat"):
+        for e in app_style.findall(qn(tag)): app_style.remove(e)
+    for e in app_style.iter(qn("w:outlineLvl")): e.getparent().remove(e)
+    d.styles.element.append(app_style)
+    in_appendix = False
+    for el in body:
+        if el is first_appendix: in_appendix = True
+        if in_appendix and el.tag == qn("w:p") and style_of(el) == "Heading2":
+            el.find(qn("w:pPr")).find(qn("w:pStyle")).set(qn("w:val"), "AppendixHeading2")
+
 # ---------- figures: in the body inline, in the appendices each diagram on its own landscape page ----------
 # A figure before the first appendix (the compact To-Be overview) stays in the portrait text, at most text width and
 # half a page high. An appendix diagram more than 4000 pixels wide goes on an A3 page, the others on A4: the dense
@@ -462,7 +479,7 @@ def sect_para(template, landscape=None):
 
 WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
-HEADINGS = ("Heading1", "Heading2", "Heading3")
+HEADINGS = ("Heading1", "Heading2", "AppendixHeading2", "Heading3")
 blocks = []   # (first element, last element, page edges) of every landscape section, found in document order below
 
 def lead_in(el):
