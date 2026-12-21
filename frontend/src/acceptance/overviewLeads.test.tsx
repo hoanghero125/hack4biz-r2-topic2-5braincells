@@ -22,8 +22,6 @@ import { FIRST_RENDER_MS } from './harness'
 const BASE = `/merchants/${MERCHANT_A}`
 const OVERVIEW = `${BASE}/overview`
 
-const code = (n: number) => `T-ORD-${String(n).padStart(4, '0')}`
-
 function overviewData(overrides: Partial<Overview> = {}): Overview {
   return makeOverview(MERCHANT_A, {
     earnedVnd: 7_654_321,
@@ -123,17 +121,8 @@ describe('the Overview', () => {
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld() })
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
     const card = await waitFor(() => cardOf('Đơn theo tình trạng'))
-    const link = await within(card).findByRole('link', { name: 'Xem phải thu trong hạn' })
+    const link = await within(card).findByRole('link', { name: 'Xem các khoản phải thu' })
     expect(link.getAttribute('href')).toBe(`${BASE}/watching`)
     expect(within(card).getAllByRole('link')).toHaveLength(1)
-  })
-
-  it('a row of the work list opens its case from anywhere on the row', async () => {
-    const app = await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld() })
-    await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
-    const row = (await screen.findAllByRole('row')).find((r) => textOf(r).includes(code(501)))!
-    expect(row.className).toContain('cursor-pointer')
-    await app.user.click(within(row).getAllByRole('cell')[2]!)
-    await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${code(501)}`))
   })
 })

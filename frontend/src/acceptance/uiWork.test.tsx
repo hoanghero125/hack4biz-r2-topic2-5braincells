@@ -2,9 +2,10 @@
 // Every id, name and figure here is made up for these tests.
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { MERCHANT_A, contractEnum, makeFinding, makeOrder, makeProposal, makeWorld, openApp, orderIdOf, type App, type World } from './test/contractApi'
+import { MERCHANT_A, contractEnum, dict, makeFinding, makeOrder, makeProposal, makeWorld, openApp, orderIdOf, type App, type World } from './test/contractApi'
 import { ACCOUNTANT_ID, BASE, ENGINE_META, N, OWNER_ID, SECOND_ID, buildCaseWorld, code } from './test/caseWorld'
-import { installDialogPolyfill, main, money, norm, textOf } from './test/ui'
+import { sortRows, type Row } from '../screens/watching/WatchingScreen'
+import { cardOf, installDialogPolyfill, main, money, norm, textOf } from './test/ui'
 
 vi.setConfig({ testTimeout: 30_000 })
 beforeAll(installDialogPolyfill)
@@ -217,6 +218,169 @@ describe('UI AC-26 work', () => {
     expect(page()).not.toContain('server words')
     expect(app.calls.length).toBeGreaterThan(0)
   })
+
+  // ---- the table itself (WorkTable), which the Overview no longer carries ---------------------------
+
+  const rowOf = (n: number) => rowsOf().find((r) => r.textContent?.includes(orderIdOf(n)))!
+  const rowButtons = (n: number) => within(rowOf(n)).getAllByRole('button')
+  const nameOf = (button: HTMLElement) => button.getAttribute('aria-label') ?? ''
+
+  it('UI AC-26 the order code is a link to the case', async () => {
+    await openWork('work')
+    await workReady()
+    expect(within(rowOf(910)).getByRole('link', { name: orderIdOf(910) })).toHaveAttribute('href', `${BASE}/orders/${orderIdOf(910)}`)
+  })
+
+  it('UI AC-26 on "Tất cả" the "Loại chênh lệch" column shows and each row shows its kind chip', async () => {
+    await openWork('work')
+    await workReady()
+    expect(within(main()).getAllByRole('columnheader').map((h) => textOf(h))).toContain('Loại chênh lệch')
+    expect(textOf(rowOf(910))).toContain(TABS.loss)
+    expect(textOf(rowOf(911))).toContain(TABS.excess)
+    expect(textOf(rowOf(912))).toContain(TABS.books)
+    expect(textOf(rowOf(901))).toContain(TABS.loss)
+  })
+
+  it.each([
+    ['excess', 'EXCESS', 911],
+    ['loss', 'LOSS', 910],
+    ['books', 'BOOKKEEPING', 912],
+  ] as const)('UI AC-26 on the tab for %s (%s) the "Loại chênh lệch" column and the kind chips are not rendered', async (tab, _kind, shown) => {
+    const app = await openWork('work')
+    await workReady()
+    await app.user.click(screen.getByRole('tab', { name: TABS[tab] }))
+    await waitFor(() => expect(codesIn(rowsOf())).toContain(orderIdOf(shown)))
+    expect(within(main()).getAllByRole('columnheader').map((h) => textOf(h))).not.toContain('Loại chênh lệch')
+    const chipNames = [TABS.excess, TABS.loss, TABS.books]
+    for (const row of rowsOf()) {
+      for (const cell of within(row).getAllByRole('cell')) expect(chipNames, textOf(row)).not.toContain(textOf(cell))
+    }
+    // the body has one cell fewer than on "Tất cả": code, cause, amount, actions
+    expect(within(rowOf(shown)).getAllByRole('cell')).toHaveLength(4)
+  })
+
+  it('UI AC-26 coming back to "Tất cả" brings the kind column back', async () => {
+    const app = await openWork('work')
+    await workReady()
+    await app.user.click(screen.getByRole('tab', { name: TABS.loss }))
+    await waitFor(() => expect(within(main()).getAllByRole('columnheader').map((h) => textOf(h))).not.toContain('Loại chênh lệch'))
+    await app.user.click(screen.getByRole('tab', { name: TABS.all }))
+    await waitFor(() => expect(within(main()).getAllByRole('columnheader').map((h) => textOf(h))).toContain('Loại chênh lệch'))
+  })
+
+  it('UI AC-26 each row shows the catalogue name of its cause (Vietnamese)', async () => {
+    const world = workWorld()
+    world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) =>
+      f.orderId === orderIdOf(910) ? { ...f, rootCause: 'T_CAUSE_ALPHA' } : f.orderId === orderIdOf(911) ? { ...f, rootCause: 'T_CAUSE_NO_ENGLISH' } : f.orderId === orderIdOf(912) ? { ...f, rootCause: 'T_CAUSE_GAMMA' } : f,
+    )
+    await openWork('work', world)
+    await workReady()
+    expect(textOf(rowOf(910))).toContain('Nguyên nhân thử nghiệm A')
+    expect(textOf(rowOf(911))).toContain('Nguyên nhân thử nghiệm B')
+    expect(textOf(rowOf(912))).toContain('Nguyên nhân thử nghiệm C')
+    expect(textOf(rowOf(910))).not.toContain('T_CAUSE_ALPHA')
+  })
+
+  it('UI AC-26 each row shows its amount: |exposureVnd| for customer money and losses, bookGapVnd for the books', async () => {
+    const world = workWorld()
+    world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) =>
+      f.orderId === orderIdOf(902) ? { ...f, exposureVnd: -250_000 } : f.orderId === orderIdOf(911) ? { ...f, exposureVnd: -922_807 } : f,
+    )
+    await openWork('work', world)
+    await workReady()
+    expect(textOf(rowOf(910))).toContain(money(7_910))
+    expect(textOf(rowOf(911))).toContain(money(922_807))
+    expect(textOf(rowOf(902))).toContain(money(250_000))
+    expect(textOf(rowOf(912))).toContain(money(1_212))
+    expect(norm(main().textContent)).not.toMatch(/(?<![A-Za-z0-9])[-−]\s?\d[\d.]* ₫/)
+  })
+
+  it('UI AC-26 the labels of a finding show as chips next to its amount', async () => {
+    const world = workWorld()
+    world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) =>
+      f.orderId === orderIdOf(901) ? { ...f, labels: ['CONFLICTING_EVIDENCE'] } : f.orderId === orderIdOf(910) ? { ...f, labels: ['PROJECTION'] } : f,
+    )
+    await openWork('work', world)
+    await workReady()
+    expect(textOf(rowOf(901)).toLowerCase()).toContain('chứng từ mâu thuẫn')
+    expect(textOf(rowOf(910)).toLowerCase()).toContain('tạm tính')
+    expect(textOf(rowOf(911)).toLowerCase()).not.toMatch(/tạm tính|chứng từ mâu thuẫn/)
+  })
+
+  it('UI AC-26 the proposal action names its verb, and the other two keep their names', async () => {
+    await openWork('work')
+    await workReady()
+    expect(nameOf(rowButtons(910)[2]!)).toMatch(/^Xem đề xuất: Khiếu nại/)
+    expect(nameOf(rowButtons(911)[2]!)).toMatch(/^Xem đề xuất: Hoàn tiền/)
+    expect(nameOf(rowButtons(910)[0]!)).toMatch(/^Mở hồ sơ/)
+    expect(nameOf(rowButtons(901)[1]!)).toMatch(/^Quyết định/)
+  })
+
+  it('UI AC-26 "Quyết định" is available where a finding awaits a decision, and dimmed with its reason elsewhere', async () => {
+    await openWork('work')
+    await workReady()
+    for (const n of AWAITING) expect(rowButtons(n)[1]).not.toHaveAttribute('aria-disabled')
+    const proposed = rowButtons(910)[1]!
+    expect(proposed).toHaveAttribute('aria-disabled', 'true')
+    expect(nameOf(proposed)).toContain('không có nội dung cần quyết định')
+    // a finding awaiting a decision has no proposal yet
+    expect(rowButtons(901)[2]).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('UI AC-26 "Xem đề xuất" of a proposed finding opens the case on its Đề xuất tab', async () => {
+    const app = await openWork('work')
+    await workReady()
+    await app.user.click(rowButtons(910)[2]!)
+    await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${orderIdOf(910)}`))
+    expect(app.search()).toContain('tab=proposal')
+  })
+
+  it('UI AC-26 "Quyết định" of a finding awaiting a decision opens the case on its summary', async () => {
+    const app = await openWork('work')
+    await workReady()
+    await app.user.click(rowButtons(901)[1]!)
+    await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${orderIdOf(901)}`))
+    expect(app.search()).not.toMatch(/tab=(proposal|evidence|investigation|history)/)
+  })
+
+  it('UI AC-26 a dimmed action does nothing when pressed', async () => {
+    const app = await openWork('work')
+    await workReady()
+    await app.user.click(rowButtons(910)[1]!)
+    expect(app.pathname()).toBe(`${BASE}/work`)
+  })
+
+  it('UI AC-26 a press anywhere on a row, not on its link or buttons, opens its case', async () => {
+    const app = await openWork('work')
+    await workReady()
+    const row = rowOf(901)
+    expect(row.className).toContain('cursor-pointer')
+    await app.user.click(within(row).getAllByRole('cell')[2]!)
+    await waitFor(() => expect(app.pathname()).toBe(`${BASE}/orders/${orderIdOf(901)}`))
+  })
+
+  it('UI AC-26 the proposals are read once to name the verbs', async () => {
+    const app = await openWork('work')
+    await workReady()
+    const calls = app.callsTo('GET', `${API}/proposals`)
+    expect(calls.length).toBeGreaterThan(0)
+    for (const c of calls) expect(c.status).toBe(200)
+  })
+
+  it('UI AC-26 in English the row actions are English too and still name their order', async () => {
+    await openApp({ path: `${BASE}/work`, signedInAs: OWNER_ID, world: workWorld(), language: 'en' })
+    await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
+    expect(textOf(rowOf(910))).toContain('Test cause A')
+    const names = rowButtons(910).map((b) => norm(nameOf(b)))
+    expect(names).toHaveLength(3)
+    expect(names[0]).toMatch(/^Open case/)
+    expect(names[1]).toMatch(/^Decide/)
+    expect(names[2]).toMatch(/^View proposal/)
+    for (const name of names) {
+      expect(name).toContain(orderIdOf(910))
+      expect(name).not.toMatch(/Khiếu nại|Mở hồ sơ|Quyết định/)
+    }
+  })
 })
 
 // ---- AC-27 on the way ------------------------------------------------------------------------------
@@ -228,15 +392,18 @@ async function watchingReady(): Promise<HTMLElement> {
 const cellsOf = (row: HTMLElement) => within(row).getAllByRole('cell').map((c) => textOf(c))
 
 describe('UI AC-27 on the way', () => {
-  it('UI AC-27 the sentence above the table says the money is inside its window and nothing is to be chased', async () => {
+  it('UI AC-27 the sentence above the table explains both statuses, and the sidebar entry is "Các khoản phải thu"', async () => {
     await openWork('watching')
     await watchingReady()
-    expect(page()).toContain('Các khoản phải thu dưới đây chưa đến hạn thanh toán theo hợp đồng nên chưa cần xử lý.')
-    const link = within(screen.getByRole('navigation')).getByRole('link', { name: /^Phải thu trong hạn/ })
+    expect(page()).toContain(
+      'Chưa đến hạn: chưa tới hạn thanh toán theo hợp đồng, chưa cần xử lý. Quá hạn: đã qua hạn thanh toán mà chưa thu đủ (các đơn Thiếu hụt).',
+    )
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => textOf(h))).toEqual(['Các khoản phải thu'])
+    const link = within(screen.getByRole('navigation')).getByRole('link', { name: /^Các khoản phải thu/ })
     expect(link).toHaveAttribute('aria-current', 'page')
   })
 
-  it('UI AC-27 the WATCHING findings come by expected date, ascending, whatever order the API gave them', async () => {
+  it('UI AC-27 the in-term (WATCHING) findings come by expected date, ascending, whatever order the API gave them', async () => {
     const app = await openWork('watching')
     const table = await watchingReady()
     expect(codesIn(rowsOf(table))).toEqual([orderIdOf(981), orderIdOf(982), orderIdOf(980)])
@@ -245,7 +412,7 @@ describe('UI AC-27 on the way', () => {
     expect(delay.length, 'the DELAY orders are read for channel, provider and dates').toBeGreaterThan(0)
   })
 
-  it('UI AC-27 each row: the code as a link, channel, provider, still due, expected, deadline and the day to look again', async () => {
+  it('UI AC-27 each row: the code as a link, status, channel, provider, still due, expected, deadline and the day to look again', async () => {
     await openWork('watching')
     const table = await watchingReady()
     const rows = rowsOf(table)
@@ -319,9 +486,158 @@ describe('UI AC-27 on the way', () => {
     for (const row of rowsOf(table)) expect(within(row).queryAllByRole('button'), textOf(row)).toHaveLength(0)
   })
 
-  it('UI AC-27 with no order on the way the screen says so', async () => {
+  // ---- the receivables page: in-term and overdue orders together -----------------------------------
+
+  /** The in-term world of `workWorld`, plus two overdue (LOSS) orders: 990 owes 450.000 and 991 owes 90.000. */
+  function receivablesWorld(): World {
+    const world = workWorld()
+    const loss = (n: number, expected: string, grace: string, exposureVnd: number) =>
+      makeOrder(n, { differenceType: 'LOSS', expectedPayoutDate: expected, graceEnds: grace, channel: 'CH_BETA', provider: 'PV_FOUR', insideWindow: false, isException: false, exposureVnd })
+    world.orders[MERCHANT_A] = [...world.orders[MERCHANT_A]!, loss(990, '2026-12-05', '2026-12-06', -450_000), loss(991, '2026-12-07', '2026-12-08', 90_000)]
+    return world
+  }
+  const headerOf = (table: HTMLElement, name: string) => within(table).getByRole('columnheader', { name: new RegExp(name) })
+  const sortButton = (table: HTMLElement, name: string) => within(headerOf(table, name)).getByRole('button')
+  const ids = (...ns: number[]) => ns.map(orderIdOf)
+
+  it('UI AC-27 three summary cards: the total, the in-term and the overdue receivables, each with its amount and its count of orders', async () => {
+    await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
+    const total = textOf(cardOf('Tổng phải thu'))
+    const inTerm = textOf(cardOf('Phải thu chưa đến hạn'))
+    const overdue = textOf(cardOf('Phải thu quá hạn'))
+    expect(total).toContain(money(212_005 + 120_990 + 387_559 + 450_000 + 90_000))
+    expect(total).toContain('5 đơn')
+    expect(inTerm).toContain(money(212_005 + 120_990 + 387_559))
+    expect(inTerm).toContain('3 đơn')
+    expect(overdue).toContain(money(540_000))
+    expect(overdue).toContain('2 đơn')
+  })
+
+  it('UI AC-27 with no overdue order the overdue card says 0 đơn and the totals are the in-term ones', async () => {
+    await openWork('watching')
+    await watchingReady()
+    expect(textOf(cardOf('Phải thu quá hạn'))).toContain('0 đơn')
+    expect(textOf(cardOf('Tổng phải thu'))).toContain(money(212_005 + 120_990 + 387_559))
+  })
+
+  it('UI AC-27 the columns are Mã đơn, Tình trạng, Kênh · nhà cung cấp, Số tiền phải thu, Ngày thu dự kiến, Hạn thanh toán, Ngày rà soát lại', async () => {
+    await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    expect(within(table).getAllByRole('columnheader').map((h) => textOf(h))).toEqual([
+      'Mã đơn',
+      'Tình trạng',
+      'Kênh · nhà cung cấp',
+      'Số tiền phải thu',
+      'Ngày thu dự kiến',
+      'Hạn thanh toán',
+      'Ngày rà soát lại',
+    ])
+  })
+
+  it('UI AC-27 an overdue (LOSS) order shows the "Quá hạn" badge, |exposureVnd| as its amount and a dash for the day to look again', async () => {
+    await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
+    const row = rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(990)))!
+    const badge = within(row).getByText('Quá hạn')
+    expect(badge.getAttribute('data-tone')).toBe('action')
+    expect(within(row).queryByText('Chưa đến hạn')).toBeNull()
+    const cells = cellsOf(row)
+    expect(cells[3]).toBe(money(450_000))
+    expect(cells[4]).toContain('05/12/2026')
+    expect(cells[5]).toContain('06/12/2026')
+    expect(cells[6]).toBe(dict.vi.common.emptyValue)
+    expect(cellsOf(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(991)))!)[3]).toBe(money(90_000))
+    // an in-term row has the other badge, in the neutral tone
+    const inTerm = within(rowsOf(table).find((r) => r.textContent?.includes(orderIdOf(980)))!).getByText('Chưa đến hạn')
+    expect(inTerm.getAttribute('data-tone')).toBe('neutral')
+  })
+
+  it('UI AC-27 by default the overdue rows come first, then the in-term ones by expected date ascending', async () => {
+    const app = await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
+    expect(codesIn(rowsOf(table))).toEqual(ids(990, 991, 981, 982, 980))
+    expect(headerOf(table, 'Tình trạng')).toHaveAttribute('aria-sort', 'ascending')
+    const loss = app.callsTo('GET', `${API}/orders`).filter((c) => c.params.get('differenceType') === 'LOSS')
+    expect(loss.length, 'the LOSS orders are read for the overdue rows').toBeGreaterThan(0)
+  })
+
+  it('UI AC-27 pressing "Số tiền phải thu" sorts the largest first, pressing it again the smallest first', async () => {
+    const app = await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
+    await app.user.click(sortButton(table, 'Số tiền phải thu'))
+    await waitFor(() => expect(codesIn(rowsOf(table))).toEqual(ids(990, 982, 980, 981, 991)))
+    expect(headerOf(table, 'Số tiền phải thu')).toHaveAttribute('aria-sort', 'descending')
+    await app.user.click(sortButton(table, 'Số tiền phải thu'))
+    await waitFor(() => expect(codesIn(rowsOf(table))).toEqual(ids(991, 981, 980, 982, 990)))
+    expect(headerOf(table, 'Số tiền phải thu')).toHaveAttribute('aria-sort', 'ascending')
+  })
+
+  it('UI AC-27 pressing "Tình trạng" again puts "Chưa đến hạn" first', async () => {
+    const app = await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
+    await app.user.click(sortButton(table, 'Tình trạng'))
+    await waitFor(() => expect(codesIn(rowsOf(table))).toEqual(ids(981, 982, 980, 990, 991)))
+    expect(headerOf(table, 'Tình trạng')).toHaveAttribute('aria-sort', 'descending')
+    await app.user.click(sortButton(table, 'Tình trạng'))
+    await waitFor(() => expect(codesIn(rowsOf(table))).toEqual(ids(990, 991, 981, 982, 980)))
+  })
+
+  it.each(['Ngày thu dự kiến', 'Hạn thanh toán'])('UI AC-27 pressing "%s" sorts by that date, earliest first and then latest first', async (name) => {
+    const app = await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    await waitFor(() => expect(rowsOf(table)).toHaveLength(5))
+    await app.user.click(sortButton(table, name))
+    await waitFor(() => expect(headerOf(table, name)).toHaveAttribute('aria-sort', 'ascending'))
+    expect(codesIn(rowsOf(table))).toEqual(ids(990, 991, 981, 982, 980))
+    await app.user.click(sortButton(table, name))
+    await waitFor(() => expect(headerOf(table, name)).toHaveAttribute('aria-sort', 'descending'))
+    expect(codesIn(rowsOf(table))).toEqual(ids(980, 982, 981, 991, 990))
+  })
+
+  it('UI AC-27 the columns that are not sortable have no sort button', async () => {
+    await openWork('watching', receivablesWorld())
+    const table = await watchingReady()
+    for (const name of ['Mã đơn', 'Kênh · nhà cung cấp', 'Ngày rà soát lại']) expect(within(headerOf(table, name)).queryAllByRole('button'), name).toHaveLength(0)
+  })
+
+  describe('sortRows', () => {
+    const row = (n: number, status: Row['status'], expected: string | null, amountVnd: number | null): Row =>
+      ({ key: `k${n}`, orderId: orderIdOf(n), status, order: makeOrder(n, { expectedPayoutDate: expected, graceEnds: expected }), amountVnd, labels: [], finding: undefined }) as unknown as Row
+    const rows = [row(3, 'IN_TERM', '2026-12-12', 30), row(1, 'OVERDUE', '2026-12-05', 10), row(2, 'IN_TERM', null, 20), row(4, 'IN_TERM', '2026-12-12', 40), row(5, 'OVERDUE', null, null)]
+    const order = (list: Row[]) => list.map((r) => r.orderId)
+
+    it('UI AC-27 status ascending: overdue first, ties by expected date ascending then order id, an absent date last', () => {
+      expect(order(sortRows(rows, 'status', 'asc'))).toEqual(ids(1, 5, 3, 4, 2))
+    })
+
+    it('UI AC-27 status descending: in-term first, the same ties', () => {
+      expect(order(sortRows(rows, 'status', 'desc'))).toEqual(ids(3, 4, 2, 1, 5))
+    })
+
+    it('UI AC-27 an absent date sorts last whichever way the date column is sorted', () => {
+      expect(order(sortRows(rows, 'expected', 'asc')).slice(-2)).toEqual(ids(2, 5))
+      expect(order(sortRows(rows, 'expected', 'desc')).slice(-2)).toEqual(ids(2, 5))
+      expect(order(sortRows(rows, 'expected', 'asc')).slice(0, 3)).toEqual(ids(1, 3, 4))
+      expect(order(sortRows(rows, 'expected', 'desc')).slice(0, 3)).toEqual(ids(3, 4, 1))
+    })
+
+    it('UI AC-27 an absent amount sorts last whichever way the amount is sorted, and the input is not changed', () => {
+      const before = order(rows)
+      expect(order(sortRows(rows, 'amount', 'desc'))).toEqual(ids(4, 3, 2, 1, 5))
+      expect(order(sortRows(rows, 'amount', 'asc'))).toEqual(ids(1, 2, 3, 4, 5))
+      expect(order(rows)).toEqual(before)
+    })
+  })
+
+  it('UI AC-27 with no receivable the screen says so', async () => {
     await openWork('watching', emptyWorld())
-    await screen.findByText('Không có khoản phải thu nào trong hạn.', {}, { timeout: 5000 })
+    await screen.findByText('Không có khoản phải thu nào.', {}, { timeout: 5000 })
   })
 })
 
