@@ -46,6 +46,7 @@ const INITIAL: Query = {
 const PAGE_SIZES = [25, 50, 100]
 /** The columns the table headers sort by, which are also the choices of the phone's sort list. */
 const SORT_COLUMNS = [
+  { by: 'differenceType', name: 'status' },
   { by: 'exposureVnd', name: 'exposure' },
   { by: 'contractualNetVnd', name: 'contractualNet' },
   { by: 'expectedPayoutDate', name: 'expectedPayoutDate' },
@@ -174,8 +175,13 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   }
   // What the exposure order means in words; shown only while it is the order of the rows on show, so it changes with them.
   const shownQuery = loaded !== null && 'query' in loaded ? loaded.query : query
+  const asc = shownQuery.sortOrder === 'ASC'
   const sortNote =
-    shownQuery.sortBy !== 'exposureVnd' ? null : shownQuery.sortOrder === 'DESC' ? o.sort.exposureDescending : o.sort.exposureAscending
+    shownQuery.sortBy === 'exposureVnd'
+      ? asc ? o.sort.exposureAscending : o.sort.exposureDescending
+      : shownQuery.sortBy === 'differenceType'
+        ? asc ? o.sort.statusAscending : o.sort.statusDescending
+        : null
   const sortState = (column: OrderSortBy) => (query.sortBy === column ? (query.sortOrder === 'ASC' ? 'asc' : 'desc') : null)
 
   function resetFilters() {
@@ -319,7 +325,9 @@ function OrdersView({ merchantId }: { merchantId: string }) {
                     <thead>
                       <tr>
                         <Th tight={beside} className={fit('@min-[48rem]/table:w-[12%]')}>{o.table.columns.orderId}</Th>
-                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[12%]')}>{o.table.columns.status}</Th>
+                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[12%]')} sort={sortState('differenceType')} onSort={() => sortBy('differenceType')}>
+                          {o.table.columns.status}
+                        </Th>
                         <Th tight={beside} className={fit('@min-[48rem]/table:w-[14%]')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                           {o.table.columns.exposure}
                         </Th>

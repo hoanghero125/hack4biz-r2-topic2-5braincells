@@ -281,7 +281,8 @@
                 "orderTime",
                 "expectedPayoutDate",
                 "contractualNetVnd",
-                "exposureVnd"
+                "exposureVnd",
+                "differenceType"
               ],
               "type": "string",
               "default": "orderTime",

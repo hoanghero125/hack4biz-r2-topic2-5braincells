@@ -114,6 +114,8 @@ export const orders = {
     descending: 'giảm dần',
     exposureDescending: 'Xếp theo số thiếu hụt, lớn nhất trước. Các khoản thu thừa và ngoại lệ có số tiền bằng 0 xếp sau.',
     exposureAscending: 'Xếp theo số chênh lệch từ nhỏ đến lớn. Các khoản thu thừa đứng đầu, rồi các đơn không chênh lệch, rồi số còn thiếu từ nhỏ đến lớn.',
+    statusAscending: 'Xếp theo trạng thái: Thiếu hụt, Thu thừa, Sai lệch sổ sách, Chưa đến hạn, Đã khớp, Chưa đánh giá.',
+    statusDescending: 'Xếp theo trạng thái ngược lại: Chưa đánh giá, Đã khớp, Chưa đến hạn, Sai lệch sổ sách, Thu thừa, Thiếu hụt.',
   },
   paging: {
     label: 'Phân trang',

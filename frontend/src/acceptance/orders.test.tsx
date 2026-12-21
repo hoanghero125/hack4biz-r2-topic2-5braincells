@@ -154,6 +154,7 @@ describe('AC-4 orders table', () => {
   // The contract sorts by order time (the default), expected payout date, contractual net and exposure.
   // Channel and provider are filters, so they are not sort columns (API AC-2).
   const sortable = [
+    ['status', 'differenceType'],
     ['contractualNet', 'contractualNetVnd'],
     ['expectedPayoutDate', 'expectedPayoutDate'],
   ] as const
