@@ -21,7 +21,7 @@ from typing import Any
 
 from mra.core.bank_lines import SALE_LINE, BankLineKind
 from mra.core.calendar import local_time
-from mra.core.entitlement import REFUND_LINE, MoneyLabel
+from mra.core.entitlement import REFUND_LINE, MoneyLabel, order_entitlement
 from mra.core.evidence import PARTIAL_STATUS, OrderEvidence, ProjectionKind
 from mra.core.forecast import Label
 from mra.core.params import RuleParams
@@ -220,6 +220,7 @@ class MerchantMeasures:
     by_channel: Mapping[str, MeasureTotals]  # keys in ascending order
     by_provider: Mapping[str, MeasureTotals]  # period costs included
     credits: Credits
+    cash_repeat_vnd: int  # cash that earned and received both count twice (`cash_day_repeat`)
 
 
 # --- pure helpers ---------------------------------------------------------------------------------
@@ -740,6 +741,19 @@ def _credits(run: MerchantRun) -> Credits:
     return Credits(sales, refunds, chargebacks, interest, topups, other)
 
 
+def cash_day_repeat(run: MerchantRun, p: RuleParams) -> int:
+    """Cash the merchant's earned and received totals both hold twice. The order that reports a
+    short cash day carries the whole day's cash, while the other cash orders of the day keep their
+    own: what the carrier shows above its own entitlement is therefore counted again."""
+    repeat = 0
+    for order_id, assessment in run.assessments.items():
+        if MoneyLabel.REPORTING_CONVENTION in assessment.labels:
+            own = order_entitlement(run.evidence[order_id], p)
+            assert own is not None and assessment.entitlement_vnd is not None
+            repeat += assessment.entitlement_vnd - own[0]
+    return repeat
+
+
 def merchant_measures(scope: MerchantScope, run: MerchantRun, p: RuleParams) -> MerchantMeasures:
     """One merchant's totals, per channel, per provider and as a whole, and its credits."""
     assert scope.merchant.merchant_id == run.merchant_id
@@ -776,6 +790,7 @@ def merchant_measures(scope: MerchantScope, run: MerchantRun, p: RuleParams) -> 
             {key: with_costs(key, by_provider[key]) for key in sorted(by_provider)}
         ),
         credits=_credits(run),
+        cash_repeat_vnd=cash_day_repeat(run, p),
     )
 
 
