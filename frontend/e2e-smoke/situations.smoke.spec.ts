@@ -153,7 +153,7 @@ test('D3 mirror: ORD-0028 is still inside its window: nothing to do, no button',
   }
 
   await goTo(page, 'Các khoản phải thu')
-  const table = page.getByRole('main').getByRole('table')
+  const table = page.getByRole('main').getByRole('table', { name: 'Các khoản phải thu', exact: true })
   await expect(table).toBeVisible()
   await expect(page.getByText('Chưa đến hạn: chưa tới hạn thanh toán theo hợp đồng, chưa cần xử lý. Quá hạn: đã qua hạn thanh toán mà chưa thu đủ (các đơn Thiếu hụt).')).toBeVisible()
   const row = rowWith(page, 'ORD-0028')

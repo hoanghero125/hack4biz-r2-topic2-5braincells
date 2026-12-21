@@ -10,6 +10,8 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { expect } from 'vitest'
 import { AppRoot } from '../../App'
 import { createApiClient } from '../../api/client'
+import { holdersOf } from '../../api/fixtures/holdersData'
+import type { Finding as ApiFinding, OrderSummary } from '../../api/types'
 import { LanguageProvider, interpolate, type Language } from '../../i18n'
 import { en } from '../../i18n/en'
 import { vi } from '../../i18n/vi'
@@ -1075,6 +1077,10 @@ function answerFor(world: World, session: { user: World['users'][number] | null 
     return json({ data: [], pagination: { page: 1, pageSize: 1, totalItems: 0, totalPages: 0 }, summary: none })
   }
   if (parts.length === 4 && parts[3] === 'measures') return measuresAnswer(world, merchantId, url.searchParams)
+  if (parts.length === 5 && parts[3] === 'receivables' && parts[4] === 'holders') {
+    const orders = (world.orders[merchantId] ?? []) as unknown as OrderSummary[]
+    return json(holdersOf(merchantId, String(world.meta.cutoffDate), orders, (world.findings[merchantId] ?? []) as unknown as ApiFinding[], (provider) => (provider === null ? 'UNKNOWN' : 'GATEWAY')))
+  }
   if (parts.length === 4 && parts[3] === 'consents') return json({ data: consentsOf(world, merchantId) })
   if (parts.length === 4 && parts[3] === 'recommendation') {
     const found = world.recommendation[merchantId]

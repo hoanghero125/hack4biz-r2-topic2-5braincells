@@ -42,6 +42,7 @@ FINAL_PATHS = {
     f"{BASE}/proposals/{{proposalId}}/approvals",
     f"{BASE}/proposals/{{proposalId}}/export",
     f"{BASE}/measures",
+    f"{BASE}/receivables/holders",
     f"{BASE}/period-revenue",
     f"{BASE}/recommendation",
     f"{BASE}/recommendation/regenerate",
@@ -90,6 +91,8 @@ NEW_ENUMS = {
     "FigureCode",
     "CreditStatus",
     "CreditDecisionKind",
+    "HolderKind",
+    "ReceivableStatus",
     "RevenueBridgeLine",
     "NonSalesCreditKind",
     "CreditReconcilingLine",
@@ -275,11 +278,11 @@ def test_ac4_the_investigation_start_is_not_in_the_contract() -> None:
     assert "InvestigationRequest" not in json.dumps(contract())
 
 
-def test_ac4_the_contract_has_30_operations_on_26_paths() -> None:
+def test_ac4_the_contract_has_31_operations_on_27_paths() -> None:
     document = contract()
-    assert len(document["paths"]) == 26
-    # 26 with the period revenue (the investigation start is not one), plus the four of F06
-    assert len(operations()) == 30
+    assert len(document["paths"]) == 27
+    # 27 with the period revenue and the receivables by holder, plus the four of F06
+    assert len(operations()) == 31
 
 
 def test_ac4_the_path_answers_404_in_sample_mode_and_stores_nothing(sample_app: Any) -> None:
@@ -412,7 +415,7 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_twelve_named_ones_with_their_values() -> None:
+def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
     assert now["NonSalesCreditKind"] == {
@@ -478,6 +481,8 @@ def test_ac141_the_new_enums_are_the_twelve_named_ones_with_their_values() -> No
         "PREPAID_AT_CHECKOUT",
         "DYNAMIC_QR_PER_ORDER",
     }
+    assert now["HolderKind"] == {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN"}
+    assert now["ReceivableStatus"] == {"OVERDUE", "IN_TERM"}
     from tests.core.recommend_support import FIGURE_CODES
 
     assert now["FigureCode"] == set(FIGURE_CODES)

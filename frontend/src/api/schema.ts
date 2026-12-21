@@ -322,6 +322,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchants/{merchantId}/receivables/holders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Receivable Holders
+         * @description The receivables of the list, grouped by holder, the overdue split by ageing band.
+         */
+        get: operations["get_receivable_holders_api_merchants__merchantId__receivables_holders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchants/{merchantId}/period-revenue": {
         parameters: {
             query?: never;
@@ -527,6 +547,13 @@ export interface components {
          * @enum {string}
          */
         AddMethod: "PREPAID_AT_CHECKOUT" | "DYNAMIC_QR_PER_ORDER" | "SEPARATE_BUSINESS_ACCOUNT";
+        /** AgeBand */
+        AgeBand: {
+            /** Fromdays */
+            fromDays: number;
+            /** Todays */
+            toDays: number | null;
+        };
         /** AgeingBucket */
         AgeingBucket: {
             /** Fromdays */
@@ -1259,6 +1286,33 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * HolderKind
+         * @description Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
+         *     gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
+         *     payment, cash, or payments from more than one group.
+         * @enum {string}
+         */
+        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "BANK" | "GATEWAY" | "UNKNOWN";
+        /**
+         * HolderRow
+         * @description One holder: its money not yet due, its overdue money and the overdue split by age band.
+         */
+        HolderRow: {
+            kind: components["schemas"]["HolderKind"];
+            /** Provider */
+            provider: string | null;
+            /** Notduevnd */
+            notDueVnd: number;
+            /** Notduecount */
+            notDueCount: number;
+            /** Overduevnd */
+            overdueVnd: number;
+            /** Overduecount */
+            overdueCount: number;
+            /** Overduebyagevnd */
+            overdueByAgeVnd: number[];
+        };
+        /**
          * HypothesisStatus
          * @enum {string}
          */
@@ -1921,6 +1975,59 @@ export interface components {
             /** Denominator */
             denominator: number;
         };
+        /**
+         * ReceivableHolders
+         * @description The merchant's receivables grouped by the holder of the money. The totals are those of the
+         *     receivables list: not yet due is the findings still being watched, overdue the orders with a
+         *     shortfall. `bands` are the ageing buckets, one amount per band in `overdueByAgeVnd`.
+         */
+        ReceivableHolders: {
+            /** Merchantid */
+            merchantId: string;
+            /**
+             * Cutoffdate
+             * Format: date
+             */
+            cutoffDate: string;
+            /** Bands */
+            bands: components["schemas"]["AgeBand"][];
+            /** Holders */
+            holders: components["schemas"]["HolderRow"][];
+            /** Items */
+            items: components["schemas"]["ReceivableItem"][];
+            /** Notduevnd */
+            notDueVnd: number;
+            /** Notduecount */
+            notDueCount: number;
+            /** Overduevnd */
+            overdueVnd: number;
+            /** Overduecount */
+            overdueCount: number;
+            /** Overduebyagevnd */
+            overdueByAgeVnd: number[];
+        };
+        /**
+         * ReceivableItem
+         * @description One receivable of the list below the holders: its holder and, when overdue, its age.
+         */
+        ReceivableItem: {
+            /** Orderid */
+            orderId: string;
+            status: components["schemas"]["ReceivableStatus"];
+            holderKind: components["schemas"]["HolderKind"];
+            /** Provider */
+            provider: string | null;
+            /** Amountvnd */
+            amountVnd: number;
+            /** Agedays */
+            ageDays: number | null;
+        };
+        /**
+         * ReceivableStatus
+         * @description OVERDUE: a shortfall past its payment term. IN_TERM: still inside the term or its grace.
+         * @enum {string}
+         */
+        ReceivableStatus: "OVERDUE" | "IN_TERM";
         /**
          * RecipientKind
          * @enum {string}
@@ -3215,6 +3322,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_receivable_holders_api_merchants__merchantId__receivables_holders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableHolders"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
         };

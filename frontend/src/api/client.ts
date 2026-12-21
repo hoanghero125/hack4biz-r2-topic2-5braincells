@@ -35,6 +35,7 @@ import type {
   OrderSummaryPage,
   ProposalPage,
   ProposalsQuery,
+  ReceivableHolders,
   RootCauseList,
 } from './types'
 
@@ -84,6 +85,8 @@ export interface ApiClient {
   getFindings(merchantId: string, query: FindingsQuery): Promise<FindingPage>
   getProposals(merchantId: string, query: ProposalsQuery): Promise<ProposalPage>
   getMeasures(merchantId: string, groupBy: MeasureGroupBy): Promise<MeasureSheet>
+  /** The receivables grouped by the holder of the money, the overdue split by ageing band. */
+  getReceivableHolders(merchantId: string): Promise<ReceivableHolders>
   getPeriodRevenue(merchantId: string): Promise<PeriodRevenue>
   getInvestigation(merchantId: string, investigationId: string): Promise<Investigation>
   getProposal(merchantId: string, proposalId: string): Promise<Proposal>
@@ -184,6 +187,7 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
       request<ProposalPage>(`/merchants/${seg(merchantId)}/proposals${queryString(query)}`),
     getMeasures: (merchantId, groupBy) =>
       request<MeasureSheet>(`/merchants/${seg(merchantId)}/measures${queryString({ groupBy })}`),
+    getReceivableHolders: (merchantId) => request<ReceivableHolders>(`/merchants/${seg(merchantId)}/receivables/holders`),
     getPeriodRevenue: (merchantId) => request<PeriodRevenue>(`/merchants/${seg(merchantId)}/period-revenue`),
     getInvestigation: (merchantId, investigationId) =>
       request<Investigation>(`/merchants/${seg(merchantId)}/investigations/${seg(investigationId)}`),

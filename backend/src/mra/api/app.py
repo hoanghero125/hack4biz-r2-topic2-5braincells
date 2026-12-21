@@ -15,6 +15,7 @@ from mra.api import (
     routes_orders,
     routes_period_revenue,
     routes_proposals,
+    routes_receivables,
     routes_reference,
     routes_session,
 )
@@ -71,6 +72,7 @@ def create_app(data_dir: Path | None, *, db_path: Path | None = None) -> FastAPI
         routes_findings,
         routes_proposals,
         routes_measures,
+        routes_receivables,
         routes_period_revenue,
         routes_governance,
         routes_bank,

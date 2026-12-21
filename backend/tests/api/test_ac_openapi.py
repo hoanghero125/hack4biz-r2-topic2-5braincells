@@ -55,6 +55,7 @@ ROUTES = [
         "UnmatchedCredit",
     ),
     ("get", "/api/merchants/{merchantId}/books-without-credit", "200", "BookedWithoutCreditList"),
+    ("get", "/api/merchants/{merchantId}/receivables/holders", "200", "ReceivableHolders"),
     ("get", "/api/merchants/{merchantId}/period-revenue", "200", "PeriodRevenue"),
     ("get", "/api/merchants/{merchantId}/recommendation", "200", "Recommendation"),
     ("post", "/api/merchants/{merchantId}/recommendation/regenerate", "200", "Recommendation"),
