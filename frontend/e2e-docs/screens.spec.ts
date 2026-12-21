@@ -216,6 +216,15 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await shot(page, 'shot-work-en')
   await goTo(page, 'Receivables')
   await shot(page, 'shot-watching-en')
+  // The revenue of the period, then the orders behind its last line, which every amount opens.
+  await goTo(page, 'Period revenue')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-period-revenue-en')
+  await main(page).getByRole('row', { name: /^Sales revenue/ }).getByRole('button').last().click()
+  await expect(page.getByRole('dialog').getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-period-revenue-orders-en')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await goTo(page, 'Proposals')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-proposals-en')
@@ -239,6 +248,13 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await expect(dialog).toHaveCount(0)
   await expect(main(page).getByRole('button', { name: 'Withdraw: Payment channel advice', exact: true })).toBeVisible()
   await shot(page, 'shot-channels-sharing-en')
+})
+
+test('the credits not tied to an order, as Owner MCH-C', async ({ page }) => {
+  await signIn(page, 'Owner MCH-C')
+  await goTo(page, 'Untied credits')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-credits-en')
 })
 
 test('the bank screen, as Bank staff', async ({ page }) => {
@@ -267,6 +283,15 @@ test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) 
   await page.getByRole('button', { name: 'Export case file' }).click()
   await expect(page.getByText(/Nothing .*sent/i).first()).toBeVisible()
   await shot(page, 'journey-1-exported')
+  // The letter to the carrier, which can be printed or copied from the approval on.
+  await main(page).getByRole('heading', { name: 'Letter to J&T Express' }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  await shot(page, 'journey-1-letter')
+  // The accountant sent it on their own and says so; the case then waits for its bank credit.
+  await main(page).getByRole('button', { name: /^Confirm as sent/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm as sent', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.evaluate(() => scrollTo(0, 0))
+  await shot(page, 'journey-1-sent')
 })
 
 test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH-A)', async ({ page }) => {
