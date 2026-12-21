@@ -4,6 +4,7 @@ export const period: typeof vi = {
   title: 'Period revenue',
   context: 'Data period {from} – {to}',
   reviewNote: 'A reconciliation for reviewing revenue before it is declared. It is not a tax return.',
+  sheet: { download: 'Download for Excel', file: 'period-revenue', notes: 'Notes', orders: 'Orders' },
   bridge: {
     title: 'From money received to revenue',
     tableLabel: 'Revenue reconciliation by channel',

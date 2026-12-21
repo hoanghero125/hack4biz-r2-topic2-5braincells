@@ -1,9 +1,10 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { DifferenceType, NonSalesCredit, PeriodRevenue, RevenueBridge, RevenueBridgeLine } from '../../api/types'
+import type { DifferenceType, NonSalesCredit, PeriodRevenue, RevenueBridge } from '../../api/types'
 import { Badge } from '../../components/Badge'
 import { SectionCard } from '../../components/Card'
-import { InfoIcon } from '../../components/Icons'
+import { outlineLinkClass } from '../../components/Button'
+import { DownloadIcon, InfoIcon } from '../../components/Icons'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine, Tooltip } from '../../components/Tooltip'
@@ -13,28 +14,9 @@ import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { partyName } from '../shared/partyName'
+import { GROUPS, LINE_STATUS, amountOf, lineShown, revenueRows, sheetHref } from './revenueSheet'
 
 export const periodKey = (merchantId: string) => `period-revenue:${merchantId}`
-
-/** The lines of the reconciliation in the order they are read, under the heading of their group. */
-const GROUPS: { key: 'start' | 'addBack' | 'outside' | 'adjust'; lines: RevenueBridgeLine[] }[] = [
-  { key: 'start', lines: ['SALES_RECEIVED'] },
-  { key: 'addBack', lines: ['PAYMENT_FEE', 'COMMISSION', 'CONTRACT_DEDUCTION', 'SELLER_SHIPPING', 'LATE_DELIVERY_PENALTY'] },
-  { key: 'outside', lines: ['PLATFORM_SUBSIDY', 'BUYER_SHIPPING'] },
-  { key: 'adjust', lines: ['RETURNS_AND_CANCELLATIONS', 'ON_THE_WAY', 'OPEN_OWED', 'OPEN_HELD', 'CASH_DAY_CONVENTION', 'NOT_ASSESSED'] },
-]
-
-/** Lines that only some businesses have: shown when a column holds an amount, left out when every column is zero. */
-const WHEN_PRESENT = new Set<RevenueBridgeLine>(['LATE_DELIVERY_PENALTY', 'CASH_DAY_CONVENTION', 'NOT_ASSESSED'])
-
-/** The lines made of whole orders of one status, which the Orders list can show; the other lines are parts of orders. */
-const LINE_STATUS: Partial<Record<RevenueBridgeLine, DifferenceType>> = {
-  ON_THE_WAY: 'DELAY',
-  OPEN_OWED: 'LOSS',
-  OPEN_HELD: 'EXCESS',
-}
-
-const amountOf = (bridge: RevenueBridge, line: RevenueBridgeLine) => bridge.lines.find((l) => l.line === line)
 
 /** The Orders list of a channel (or of every channel), with a status when one is given. */
 function ordersPath(merchantId: string, channel: string | null, status?: DifferenceType): string {
@@ -91,7 +73,20 @@ export function PeriodRevenueScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionCard title={p.bridge.title} meta={period}>
+      <SectionCard
+        title={p.bridge.title}
+        meta={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:justify-end">
+            {period}
+            {state.status === 'ready' && state.data.total.orders > 0 && (
+              <a className={outlineLinkClass} download={`REVIA-${p.sheet.file}-${merchantId}.csv`} href={sheetHref(revenueRows(t, state.data))}>
+                <DownloadIcon className="size-4" />
+                <span className="cap-centre">{p.sheet.download}</span>
+              </a>
+            )}
+          </span>
+        }
+      >
         {/* The mark is centred on the capitals of the first line: the words are trimmed to their letters, the paragraph
             gets the trimmed leading back as padding, and the mark rises to half the capital height. Without text-box it
             is centred on the first line box. */}
@@ -113,7 +108,6 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
     ...data.channels.map((c) => ({ bridge: c, channel: c.key, name: partyName(t, c.key) })),
     { bridge: data.total, channel: null, name: b.total },
   ]
-  const shown = (line: RevenueBridgeLine) => !WHEN_PRESENT.has(line) || columns.some((c) => (amountOf(c.bridge, line)?.amountVnd ?? 0) !== 0)
   const sticky = 'sticky left-0 z-[1] bg-sheet'
   // The column of all channels stands apart from the channels it adds up, and stays in view while they scroll.
   const pinned = 'sticky right-0 shadow-[inset_1px_0_0_var(--color-rule)]'
@@ -124,7 +118,7 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
       <table className={`${tableClass} [&_th]:align-middle`}>
         <thead>
           <tr>
-            <Th className="left-0 z-20 min-w-56">{b.item}</Th>
+            <Th className="left-0 z-20 min-w-40 sm:min-w-56">{b.item}</Th>
             {columns.map((c) => (
               <Th key={c.name} align="right" className={c.channel === null ? `${pinned} z-20` : ''}>
                 <span className="flex flex-col items-end gap-0.5 py-1">
@@ -142,7 +136,7 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
           </tr>
         </thead>
         {GROUPS.map((group) => {
-          const lines = group.lines.filter(shown)
+          const lines = group.lines.filter((line) => lineShown(data, line))
           return (
             <tbody key={group.key}>
               {group.key !== 'start' && (

@@ -4,6 +4,8 @@ export const period = {
   title: 'Doanh thu theo kỳ',
   context: 'Kỳ dữ liệu {from} – {to}',
   reviewNote: 'Bảng đối chiếu dùng để rà soát doanh thu trước khi kê khai, không thay thế tờ khai thuế.',
+  // The table as a file for Excel.
+  sheet: { download: 'Tải bảng cho Excel', file: 'doanh-thu-theo-ky', notes: 'Ghi chú', orders: 'Số đơn' },
   bridge: {
     title: 'Đối chiếu từ tiền đã nhận đến doanh thu',
     tableLabel: 'Đối chiếu doanh thu theo kênh',
