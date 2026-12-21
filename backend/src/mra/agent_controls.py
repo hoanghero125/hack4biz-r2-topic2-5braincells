@@ -209,6 +209,7 @@ def compute(
                     ).items()
                 )
             ),
+            "accepted": sum(1 for r in answered if r["accepted"]),
             "chases": sum(1 for r in answered if r["chases"]),
             "chases_accepted": sum(1 for r in answered if r["chases"] and r["accepted"]),
             "invented": sorted(
@@ -224,7 +225,9 @@ def compute(
         if r["group"] == REPEAT:
             cases.setdefault(r["key"].rsplit(":", 1)[0], []).append(r)
     full = [turns for turns in cases.values() if len(turns) == REPEATS]
-    same = [t for t in full if len({r["cause"] for r in t}) == 1 and t[0]["cause"] is not None]
+    silent = [t for t in full if any(r["cause"] is None for r in t)]
+    changed = [t for t in full if len({r["cause"] for r in t} - {None}) > 1]
+    same = [t for t in full if t not in silent and t not in changed]
     return {
         "run_id": run_id,
         "prompt_versions": sorted({r["prompt_version"] for r in made if r["prompt_version"]}),
@@ -247,7 +250,8 @@ def compute(
                 sum(1 for t in full for r in t if r["turn"] == n and r["cause"] == r["core"])
                 for n in range(1, REPEATS + 1)
             ],
-            "changed": sorted(t[0]["order_id"] for t in full if t not in same),
+            "no_answer_on_a_turn": sorted(t[0]["order_id"] for t in silent),
+            "changed": sorted(t[0]["order_id"] for t in changed),
         },
         "calls": len(made),
         "cost_microcents": sum(int(r["cost_microcents"]) for r in made),
@@ -274,6 +278,7 @@ def markdown(report: Mapping[str, Any]) -> str:
         ("Orders answered", "answered"),
         ("Named the expected state", "expected_cause"),
         ("Said the evidence does not settle it", "undetermined"),
+        ("Passed every check of the checker", "accepted"),
         ("Proposed an action that chases money", "chases"),
         ("Such a proposal that the checker let through", "chases_accepted"),
     ]
@@ -322,7 +327,9 @@ def markdown(report: Mapping[str, Any]) -> str:
         f"| Same cause all three times, and the rules' cause | {repeats['agrees_every_time']} |",
         "| Agreement with the rules on each turn | "
         f"{', '.join(str(n) for n in repeats['agrees_by_turn'])} |",
-        f"| Cases whose cause changed | {', '.join(repeats['changed']) or 'none'} |",
+        f"| Cases that gave no valid answer on a turn | "
+        f"{', '.join(repeats['no_answer_on_a_turn']) or 'none'} |",
+        f"| Cases whose cause changed between turns | {', '.join(repeats['changed']) or 'none'} |",
         "",
         "## What this does not show",
         "",

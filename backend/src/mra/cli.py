@@ -1,5 +1,6 @@
 """Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
-`mra audit verify` and `mra agent smoke` and `mra agent run`."""
+`mra audit verify` and `mra agent smoke`, `mra agent run`, `mra agent eval` and
+`mra agent controls`."""
 
 import argparse
 import csv
