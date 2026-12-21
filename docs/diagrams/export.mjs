@@ -3,7 +3,9 @@
 // Each diagram's source is an HTML page in this folder. On those pages:
 //   - every <svg data-file="NAME"> becomes NAME.svg and NAME.png;
 //   - a <div data-whole="NAME"> that holds several of those drawings also becomes
-//     NAME.svg and NAME.png, with its drawings stacked as the page shows them.
+//     NAME.svg and NAME.png, with its drawings stacked as the page shows them;
+//   - a drawing that also has data-pdf="NAME" becomes NAME.pdf as well: one A4
+//     landscape page, the drawing fitted inside 8 mm margins.
 //
 // The SVG files get a width and a height, and every colour is written into plain
 // attributes, so they show the same in a browser, an office program or an image
@@ -27,6 +29,8 @@ const requireFromFrontEnd = createRequire(path.join(repository, 'frontend', 'pac
 const { chromium } = requireFromFrontEnd('@playwright/test');
 
 const SCALE = 2; // PNG pixels per drawing unit
+const PAGE = [297, 210]; // A4 landscape, in millimetres
+const MARGIN = 8; // PDF page margin, in millimetres
 const GAP = 48; // space between stacked drawings, in drawing units; matches .stack in the pages
 
 // Runs inside the browser. Returns one drawing as standalone SVG text, with the
@@ -68,6 +72,7 @@ function standaloneSvg(svg, { prefix = '', offsetY = null } = {}) {
     target.removeAttribute('class');
     target.removeAttribute('style');
     target.removeAttribute('data-file');
+    target.removeAttribute('data-pdf');
     if (prefix) {
       if (target.id) target.id = prefix + target.id;
       for (const attribute of [...target.attributes]) {
@@ -124,6 +129,32 @@ function standaloneSvg(svg, { prefix = '', offsetY = null } = {}) {
 }
 
 const xmlHeader = '<?xml version="1.0" encoding="UTF-8"?>\n';
+
+// Prints one drawing on one landscape page, as large as the margins allow, centred.
+async function writePdf(browser, svgText, file) {
+  const [pageWidth, pageHeight] = PAGE;
+  const page = await browser.newPage();
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    @page { size: A4 landscape; margin: 0; }
+    html, body { margin: 0; background: #f8f7f4; }
+    body { width: ${pageWidth}mm; height: ${pageHeight}mm; display: flex; align-items: center; justify-content: center; }
+    svg { display: block; }
+  </style></head><body>${svgText}</body></html>`;
+  await page.setContent(html, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  // Fit by the side that binds: the drawing keeps its proportions.
+  await page.evaluate(([w, h]) => {
+    const svg = document.querySelector('svg');
+    const box = svg.viewBox.baseVal;
+    const scale = Math.min(w / box.width, h / box.height);
+    svg.setAttribute('width', box.width * scale + 'mm');
+    svg.setAttribute('height', box.height * scale + 'mm');
+  }, [pageWidth - 2 * MARGIN, pageHeight - 2 * MARGIN]);
+  await page.pdf({ path: file, width: `${pageWidth}mm`, height: `${pageHeight}mm`, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  await page.close();
+  console.log('wrote', path.basename(file));
+}
+
 const pages = (await readdir(folder)).filter((name) => name.endsWith('.html')).sort();
 const browser = await chromium.launch();
 try {
@@ -146,6 +177,8 @@ try {
       await writeFile(path.join(folder, file + '.svg'), xmlHeader + (await drawing.evaluate(standaloneSvg, {})));
       await drawing.screenshot({ path: path.join(folder, file + '.png') });
       console.log('wrote', file + '.svg', file + '.png');
+      const pdf = await drawing.getAttribute('data-pdf');
+      if (pdf) await writePdf(browser, await drawing.evaluate(standaloneSvg, {}), path.join(folder, pdf + '.pdf'));
     }
 
     for (const whole of await page.locator('[data-whole]').all()) {

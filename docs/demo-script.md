@@ -48,7 +48,7 @@ Lời thoại là gợi ý, đọc tự nhiên. Thời lượng cộng lại kho
 ### 0:20–0:40 · Màn của doanh nghiệp MCH-018
 
 - **Màn hình:** trang Đăng nhập → gõ `MCH-018` → Chủ doanh nghiệp. Trang Tổng quan đối soát.
-- **Lời:** "Chủ cửa hàng Organic Góc Bếp mở REVIA và thấy ngay số tiền còn thiếu, các khoản thu thừa phải trả khách, và việc cần xử lý."
+- **Lời:** "Chủ cửa hàng Organic Góc Bếp mở REVIA và thấy ngay số tiền còn thiếu, các khoản thu thừa phải trả khách, đơn theo tình trạng và lịch thu tiền dự kiến."
 
 ### 0:40–1:40 · Tình huống 1: tiền có rủi ro, ORD-00047
 
@@ -68,7 +68,7 @@ Lời thoại là gợi ý, đọc tự nhiên. Thời lượng cộng lại kho
 
 ### 1:40–2:05 · Tình huống 3: không mất tiền, không truy thu, ORD-02186
 
-- **Màn hình:** thanh bên → **Phải thu trong hạn** → dòng `ORD-02186`: WEB · GHTK, 120.990 ₫, hạn thanh toán 03/12/2026, ngày rà soát lại 04/12/2026.
+- **Màn hình:** thanh bên → **Các khoản phải thu** → dòng `ORD-02186` (nhãn **Chưa đến hạn**): WEB · GHTK, 120.990 ₫, hạn thanh toán 03/12/2026, ngày rà soát lại 04/12/2026.
 - **Lời:** "Đơn này cũng chưa có tiền về, nhưng vẫn trong hạn thanh toán của hợp đồng. REVIA không coi đây là khoản mất và không đề xuất truy thu; nó hẹn rà soát lại ngày 04/12. Đơn không phải ngoại lệ nên cũng không chạy AI: không tốn chi phí, không tạo việc thừa."
 
 ### 2:05–2:35 · Khuyến nghị kênh MCH-018 và phương án VPBank

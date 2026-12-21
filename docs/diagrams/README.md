@@ -1,6 +1,16 @@
 # Diagrams
 
-The diagrams for the submission: the business analyst's BPMN diagrams of the As-Is and To-Be processes, which are the ones in BRD §3 (deliverable 3); the As-Is and To-Be flows, whose slide cuts the deck uses (the BRD uses the BPMN diagrams); the sequence diagram (deliverable 6); and the system overview for the slides.
+The diagrams for the submission: the business flow diagrams, As-Is and To-Be, for BRD version 1.5 and the deck (deliverable 3), with the two PDF pages handed in; the business analyst's BPMN diagrams of the As-Is and To-Be processes; the sequence diagram (deliverable 6); and the system overview for the slides.
+
+## Deliverable 3: the files handed in
+
+| File | What it is | Page | Smallest text |
+|---|---|---|---|
+| `REVIA-business-flow-as-is.pdf` | As-Is business flow: the eight stages of Case Appendix C with the steps of the As-Is step table and their pain codes | One A4 landscape page | 7.5 pt |
+| `REVIA-business-flow-to-be.pdf` | To-Be business flow: the BRD 1.5 process from data intake to the period close, with where the AI acts and where people approve | One A4 landscape page | 7.5 pt |
+| `to-be-overview-brd.png` and `.svg` | Compact To-Be flow for the BRD body, sized for half an A4 portrait page (170 mm wide, 112 mm tall) | Image | 6.8 pt |
+
+Each PDF page carries the diagram's title, legend and source line. The export script (below) prints them from `as-is-flow.html` and `to-be-flow.html`: the drawing is fitted inside 8 mm margins, so 1600 drawing units take 281 mm and text of 15 units, the smallest on both pages, prints at 7.5 pt. The overview's smallest text is 17 units on a 1200-unit width.
 
 ## BPMN diagrams in the BRD
 
@@ -11,16 +21,16 @@ The diagrams for the submission: the business analyst's BPMN diagrams of the As-
 
 The PDF files are the business analyst's diagrams and are not edited. The PNG files are rendered from them at 150 dpi (`pdftoppm -png -r 150`); each To-Be image is the part of the page that holds one process, cropped with the `-x`, `-y`, `-W` and `-H` options of `pdftoppm`. The As-Is and BP-01 images are wide: fitted to an A4 portrait page, their smallest text is about 2 pt, so they are for zooming on screen; the PDF shows them at full size. BRD §3 holds the step tables that match the diagrams, and under each To-Be process says in what the MVP differs from it.
 
-## Earlier flows, sequence and overview
+## Business flows, sequence and overview
 
 | Diagram | Source (edit this) | Files |
 |---|---|---|
-| As-Is business flow | `as-is-flow.html` | `as-is-flow` (full), `as-is-flow-slide` (slide cut) |
-| To-Be business flow | `to-be-flow.html` | `to-be-flow` (three panels stacked), `to-be-flow-1`, `-2`, `-3` (one panel each), `to-be-flow-slide` (slide cut) |
+| As-Is business flow | `gen/make_asis.py`, which writes `as-is-flow.html` | `as-is-flow` (full, also printed as `REVIA-business-flow-as-is.pdf`), `as-is-flow-slide` (slide cut) |
+| To-Be business flow | `gen/make_tobe.py` with `gen/tobe_full.py` and `gen/tobe_small.py`, which write `to-be-flow.html` | `to-be-flow` (full, also printed as `REVIA-business-flow-to-be.pdf`), `to-be-flow-slide` (slide cut), `to-be-overview-brd` (BRD body) |
 | Sequence: one exception | `sequence-exception.html` | `sequence-exception` (three panels stacked), `sequence-exception-1`, `-2`, `-3` (one panel each), `sequence-exception-slide` (slide cut) |
 | System overview | `system-overview.html` | `system-overview` (full), `system-overview-slide` (slide cut) |
 
-Every file name above exists as `.svg` and as `.png`. The PNG files are 3200 pixels wide. The SVG files carry their width, height and colours in plain attributes, so they display the same in a browser, an office program or an image viewer.
+Every file name above exists as `.svg` and as `.png`. The PNG files are 3200 pixels wide, except `to-be-overview-brd.png`, which is 2400. The SVG files carry their width, height and colours in plain attributes, so they display the same in a browser, an office program or an image viewer.
 
 ## Which file for which use
 
@@ -28,18 +38,20 @@ The table gives the smallest text on the page, in points, when the image is fitt
 
 | Use | Files to use | Smallest text |
 |---|---|---|
+| Deliverable 3, as handed in | `REVIA-business-flow-as-is.pdf`, `REVIA-business-flow-to-be.pdf` | 7.5 pt |
+| BRD body, half an A4 portrait page | `to-be-overview-brd.png` | 6.8 pt |
 | Slide, As-Is | `as-is-flow-slide.png` | 10.1 pt |
 | Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |
 | Slide, sequence | `sequence-exception-slide.png` | 10.0 pt |
 | Slide, system overview | `system-overview-slide.png` | 10.1 pt |
-| Slide, a full panel, one per slide (for detail only) | `to-be-flow-1.png`, `-2`, `-3`; `sequence-exception-1.png`, `-2`, `-3` | To-Be 5.9, 5.6 and 5.9 pt; sequence 3.1, 4.3 and 5.6 pt |
-| A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow-1` to `-3`, `sequence-exception-1` to `-3`, `system-overview` | 4.2 pt (the width decides) |
+| Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3` | As-Is 6.0, To-Be 6.2 pt; sequence 3.1, 4.3 and 5.6 pt |
+| A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow`, `sequence-exception-1` to `-3`, `system-overview` | 4.5 pt for the business flows, 4.2 pt for the others (the width decides) |
 | A4 portrait, a slide cut | any `-slide` file | 5.4 pt |
-| A4 landscape | `as-is-flow` 5.0 pt; `to-be-flow-1` 6.4, `-2` 6.2, `-3` 6.4 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
-| A stacked whole on one page | `to-be-flow`, `sequence-exception` | 3.1 and 2.2 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
-| Editing | the `.html` source, then export again | |
+| A4 landscape | `as-is-flow` 6.6 pt; `to-be-flow` 6.7 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
+| A stacked whole on one page | `sequence-exception` | 2.2 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
+| Editing | the business flows: the generator in `gen/`; the other diagrams: the `.html` page; then export again | |
 
-On slides, use the four slide cuts. They keep the documents' wording, shortened where needed, and drop secondary rows: the As-Is drops "System"; the To-Be merges the steps into one row and leaves steps 11 and 13 to the full panel 3; the sequence shows one path through six lifelines. Each full panel carries its own title, legend and source line; each To-Be panel also carries the Appendix C stage strip.
+On slides, use the four slide cuts. They keep the documents' wording, shortened where needed, and drop secondary rows: the As-Is drops the step rows and the "System" row and keeps who, what, the difficulty and the stage's pain codes; the To-Be puts the process in one row of lanes without step numbers, tags or pain codes; the sequence shows one path through six lifelines. Each full diagram carries its own title, legend and source line; the To-Be also names the Appendix C stage above each column.
 
 ## Shared style
 
@@ -52,69 +64,55 @@ Two accent colours carry fixed meanings, and each also has a form that survives 
 | Violet | The AI acts here | The tag "AI", a stripe down the left edge of the box, and a dash-dot line for AI messages |
 | Brown | A person approves, decides or consents here | The tags "Person approves", "Person decides", "Person consents" (or "Approves", "Decides" on a message), and a double border |
 
-The rule engine and system steps are neutral, with the tag "Code". The wait path is dashed and tagged "Wait, no action". Every legend swatch carries its word inside it.
+The rule engine and system steps are neutral, with the tag "Code". The wait path is dashed and tagged "Wait, no action". Every legend swatch carries its word inside it. In the As-Is a neutral rounded mark such as "#3" names the pain of BRD §1.5 that a step suffers (#1 period close, #2 money not yet paid, #3 order matching, #4 deductions, #5 reversals).
 
 **Changing the palette or the type.** Colours are set in one place per page: the `:root { … }` block at the top of the `<style>` element in the page's `<head>`. The block is the same on all four pages. The type family is set in the `font-family` attribute of each `<svg>` element. After a change, export again (below): the export writes the resolved colours into the SVG and PNG files.
 
 ## As-Is business flow
 
-This flow and the To-Be flow below were drawn from the step tables of an earlier draft of the BRD, which the BPMN diagrams above replaced; "BRD §3.1" and "BRD §3.2" in the two source tables below mean that draft. They are kept because the slides use their slide cuts.
-
-The merchant's order-to-cash journey today, in the eight stages of Case Appendix C. Each stage shows who does it, what they do, on which system, and the difficulty. Two stages are marked as where money is found late or not recovered. Choosing collection channels is a side note, because it is not a stage of Appendix C.
+The merchant's order-to-cash journey today, drawn for BRD version 1.5. The eight stages of Case Appendix C are cards; inside each, the steps of the As-Is step table (BRD §3.1, which follows the business analyst's BPMN diagram), numbered 1 to 14 as there, with who does each step; then the system used and the difficulty. Each step where money or hours are lost carries the code of the pain it suffers. A tab above a stage says what is lost there.
 
 | Element | Source |
 |---|---|
-| The eight stages, their names and order | BRD §3.1 table; Case Appendix C as digested in `docs/research/01-assignment.md` |
-| Who, what, system and difficulty, with the pain points P01 to P07 | BRD §3.1 table, columns "Who", "What they do", "On which system", "Difficulty" |
-| "Money found late" on stage 4 | BRD §3.1, stage 4: "Found late, if at all" |
-| "Money not recovered" on stage 7 | BRD §3.1, stage 7: "Cases are dropped or closed before the money is recovered" |
-| Side note on choosing channels (P08) | BRD §3.1, the paragraph after the table |
+| The eight stages, their names and order | Case Appendix C |
+| Steps 1 to 14, who does each and what they do | BRD 1.5 §3.1 step table; the diagram's "reconciliation accountant" is the bookkeeper |
+| Pain codes: step 2 #3; step 5 #2; step 6 #3, #4; step 7 #2; step 8 #4; steps 9 and 11 #4, #5; step 10 #2, #4, #5; step 12 #2, #4, #5; steps 13 and 14 #1. Steps 1, 3 and 4 carry none | BRD 1.5 §3.1 step table, column "Where money or hours are lost" |
+| "Hours lost" on stages 3 and 5, "Money found late" on stage 4, "Money not recovered" on stage 7 | BRD §3.1 step table: "Hours are lost here" (steps 6, 8), "Money is lost here" (step 12); Case Appendix C, stage 4: "Found late, if at all" |
+| System and difficulty; COD remitted on the carrier's own schedule, from three times a week to monthly | BRD §3.1 step table and Case Appendix C; BRD §1.1 and step 5 of the step table, source [N46] (GHTK, 14 October 2025) |
+| The five pains | BRD 1.5 §1.5 |
 
 Left out on purpose:
 
-- The market figures behind the pain points (BRD §1.6).
-- In the slide cut, the "System" row. Its "What" and "Difficulty" lines are shortened forms of the full version's.
+- Choosing collection channels, which is not a stage of Appendix C (a note under the cards says so).
+- The bank's pain (PB), which the five codes do not cover.
+- In the slide cut: the step rows and the "System" row; each card shows who, what, the difficulty and the pains of the stage as a whole.
 
 ## To-Be business flow
 
-The journey with the solution: the thirteen steps of BRD §3.2 in order, in lanes for Person, Code (rule engine and system), AI (agent) and the audit trail, in three panels: steps 1 to 6, 7 to 10, and 11 to 13. A numbered circle at a panel's edge shows where the flow continues.
-
-Where the BRD names two actors for one step, the step appears in each actor's lane with the same number:
-
-- 5: the agent investigates; the checker checks.
-- 6: code compares and shows the result, which routes nothing; a person decides only what the rules' plan sends to a person.
-- 7: code proposes from the rules' plan and draft; the accountant prepares; the agent's wording belongs to the investigation, and the proposal is not made from it.
-- 8: people approve; the state machine counts the approvals.
-- 11: code computes the recommendation by rules, with no AI step; people decide.
-- 13: code checks consent; bank staff view.
-
-The audit trail (step 10) is a band at the foot of each panel, in its own lane, so that no arrow between the Code and AI lanes has to cross it. A small square under a step marks that the step writes an event to the trail.
+The journey with REVIA as BRD version 1.5 describes it, in two bands of lanes: Person (the bookkeeper and the named approvers), Code (rule engine, checker and workflow) and AI. The upper band holds steps 1 to 7 and Appendix C stages 1 to 5, the lower band steps 8 to 13 and stages 6 to 8; a circled 8 joins them. Step numbers are the thirteen steps of the BRD §3.2 table; where one step has two actors it appears in each lane with the same number. The audit trail is a strip under the lower band.
 
 | Element or step | Source |
 |---|---|
-| Steps 1 to 13: name, who, what happens, screen | BRD §3.2 table; screen names from Architecture §8.3 |
-| Lanes and role names | BRD §3.2, column "Who"; BRD §2.5 |
-| Stage strip: stages 1 and 2 provide the data, 3 to 7 are covered by the MVP, 8 is roadmap | BRD §3.2, opening paragraph |
-| Step 1 in the Code lane: loaded from the data package at start-up, the bank statement included, file upload on the roadmap; files checked, no personal or free-text field loaded, records scoped to one merchant | The product as built: Architecture §2.5; BRD §3.2 step 1 |
-| The wait path: step 3 to step 4, nothing proposed | BRD §3.2 steps 4 and 7; Architecture §5.2 |
-| Step 5: the agent runs in a batch before anyone opens a case, on the routine tier with at most one run on the upper tier; the checker checks every output, and when no live answer can be shown a checked "Rules only" stand-in is shown | The product as built: Architecture §4.6, §4.7; the sequence diagram |
-| Step 6: the comparison is shown and routes nothing; only the rules' plan sends a case to a named person (a mis-linked pair or unclear chargeback, a cause still pending, or a finding the action leaves out) | The product as built: Architecture §4.6, §5.2 |
-| Step 7: the proposal is the rules' plan and draft, made by `mra proposals create` or after a determination, whatever the agent answered; the figures come from the rules, only permitted actions, customer money first | The product as built: Architecture §4.4, §5.2 |
-| Step 8: one named approver; a second, different named person above VND 1,000,000 or for any change to the books; the state machine counts the approvals and refuses the same person twice, before export | BRD §3.2 step 8; Architecture §5.2; decisions log |
-| Step 9: export is a document; a person sends or posts it outside the product | BRD §3.2 step 9; Architecture §5.2 |
-| Step 10: the events and the chain; a role refused a write leaves an event, a refused bank request answers 403 and writes none | The product as built: Architecture §5.2 |
-| Steps 11 to 13: channels, consent, bank view; the recommendation is computed by rules, not stored, no event; without consent a bank request answers 403 | The product as built: Architecture §5.4 |
-| "What no step does" | BRD §2.5 (the agent's row); BRD §3.2 steps 4 and 9; Architecture §5.2 |
-
-The BRD uses the BPMN diagrams; the deck uses the slide cuts of this flow and of the As-Is flow. This flow, the sequence diagram and the system overview show the product as built. Of the screens, the drawing names only Orders, under the forecast step. "Bank view" in panel 3 is the name of step 13, not of a screen; the screens bank staff use are Businesses and Business summary.
+| 1 Data intake: no personal or free-text field; every record scoped to one merchant | BRD 1.5 §3.2, step 1; BR-02, BR-28, BR-29 |
+| 2 Expected amount and payout date under the contract line in force | §3.2 step 2; BR-09; B-03 to B-13 |
+| 3 Match both ways; each order matched, not yet due or exception; a person confirms the order suggested for an unmatched credit | §3.2 step 3; BR-10, BR-11 |
+| 4 Not yet due: in the payout window or its one business day of grace, by holder, aged, with the date to look again; no action; when grace ends it becomes an exception | §3.2 step 4; BR-07, BR-33; R-36 |
+| 5 The rule engine gives each exception a root cause, exposure and kind and tells an overcharge from an outdated book rate | §3.2 step 5; BR-12, BR-13 |
+| 6 The AI investigates each exception on read-only tools without the rule engine's answer; the checker rejects unsafe output; one re-run on a stronger model when needed; with no model, a labelled rules-only mode (subtitle) | §3.2 step 6; BR-35, BR-37; R-32, R-34 |
+| 7 Conflicting evidence waits for a named person's determination; nothing is proposed until then | §3.2 step 7; BR-36; R-08 |
+| 8 The rule engine sets the action, owner, amount, evidence and number of approvals; customer money first | §3.2 step 8; BR-14 to BR-18; R-26, R-27 |
+| 9 The AI explains the case in plain language; the checker checks the text, and where the agent still disagrees after the re-run the rule engine's text is shown | §3.2 step 9; BR-32; R-35 |
+| 10 The approver approves, or returns the proposal with a reason, which sends it back to drafting (the product has no separate reject; PR #117); two different named people above VND 1,000,000 or for any book change; the workflow refuses the same person twice; bank staff and the AI cannot approve | §3.2 step 10; BR-24, BR-25; R-27 |
+| 11 The approved pack is exported; REVIA sends and executes nothing; the person sends or applies the action outside REVIA and marks it sent | §3.2 step 11; BR-23, BR-26, BR-49 |
+| 12 Each case followed to close through draft, awaiting approval, approved, sent and closed, with days open; a claim closes on a matching bank credit or an approver's written reason; a reversal when each of its four legs is settled or not applicable | §3.2 step 12; BR-49 |
+| 13 Period revenue view: from the money received, non-sales credits apart; a view, not a tax return | §3.2 step 13; BR-08, BR-48 |
+| Audit trail | §3.2 step 11; BR-26 |
 
 Left out on purpose:
 
-- The rule numbers behind each step.
-- The model names.
-- Matched orders, which need nothing after step 3.
-- The detail of the channel advice (the VPBank alternative) and of the consent text.
-- In the slide cut: step numbers, screen names and the audit markers; channel advice and the bank's view (steps 11 and 13), which a footnote points to. The slide cut says "routine tier first, one upper-tier run at most" in its footnote.
+- Channel advice, the owner's consent and the bank's view (BP-02 to BP-04 of BRD §3.2); the slide cut's footnote points to them.
+- Model names, rule numbers other than those that name a control, screen names and the order of the work list beyond "customer money first".
+- In the slide cut: step numbers, tags, pain codes and the follow-up states; the approver's reasoned close is its own box. In the BRD overview: steps 1 to 13 of the reconciliation process (BP-01) only, with short body text; its step numbers match the §3.2 table.
 
 ## Sequence: one exception from start to finish
 
@@ -201,4 +199,15 @@ Then, after any change to a source page:
 node docs/diagrams/export.mjs
 ```
 
-The script reads every `.html` page in this folder and writes all the SVG and PNG files listed above. It uses the front end's installed Playwright (the `@playwright/test` package) and nothing else.
+The two business flow pages, `as-is-flow.html` and `to-be-flow.html`, are generated; do not edit them by hand. Their text, coordinates and layout rules are in `gen/` (Python 3 standard library only): `svglib.py` measures and wraps text and draws boxes, lanes and connectors; `page.py` holds the shared style and the page frame; `make_asis.py` draws the As-Is; `tobe_full.py` (full To-Be and its PDF) and `tobe_small.py` (slide cut and BRD overview) draw the To-Be, and `make_tobe.py` writes them into one page. To change one, edit the generator, then from the repository root:
+
+```bash
+python3 docs/diagrams/gen/make_asis.py
+python3 docs/diagrams/gen/make_tobe.py
+node docs/diagrams/export.mjs
+node docs/diagrams/gen/check.mjs docs/diagrams/to-be-flow.html <empty folder for check images>
+```
+
+Each `make_` script prints the drawing heights. Keep the full drawings at most 1104 units tall, or the PDF text drops below 7.5 pt; keep the overview at most 900. `check.mjs` reports the smallest text, text outside its box, overlapping text, and connectors that cross a box or text or touch each other, and writes a 1x PNG of each drawing for a look. The flags expected on these pages are the circled continuation numbers over their node and the T-junctions where the exception path branches.
+
+The script reads every `.html` page in this folder and writes all the SVG and PNG files listed above, and the two PDF pages of deliverable 3 from the drawings marked `data-pdf`. It uses the front end's installed Playwright (the `@playwright/test` package) and nothing else.

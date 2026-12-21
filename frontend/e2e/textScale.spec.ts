@@ -46,9 +46,9 @@ for (const width of [1280, 1440]) {
     test.describe(`${size} text at ${width}`, () => {
       test.use({ viewport: { width, height: 800 } })
 
-      test('Overview: the To do table shows its amount and action without sideways scroll, or the columns stack', async ({ page }) => {
+      test('To do: the table shows its amount and action without sideways scroll, or the columns stack', async ({ page }) => {
         await storeAppearance(page, 'light', size)
-        await openScreen(page, 'overview', 'vi')
+        await openScreen(page, 'work', 'vi')
         const table = page.getByRole('main').getByRole('table').first()
         await expect(table).toBeVisible()
         const state = await table.evaluate((el) => {

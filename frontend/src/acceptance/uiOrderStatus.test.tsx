@@ -39,9 +39,9 @@ describe('UI AC-4 status of an order', () => {
     expect(within(row).getAllByText(chip, { exact: true })).toHaveLength(1)
   })
 
-  it('UI AC-4 a delay shows "Trong hạn đến" with the last day of grace as dd/MM', async () => {
+  it('UI AC-4 a delay shows "Chưa đến hạn (hạn …)" with the last day of grace as dd/MM', async () => {
     const text = textOf(await statusOf(N.delay))
-    expect(text).toMatch(/Trong hạn đến 11\/12/)
+    expect(text).toMatch(/Chưa đến hạn \(hạn 11\/12\)/)
   })
 
   // Changed: every state is a chip, the matched one included (the green of "matched or received").
@@ -67,7 +67,7 @@ describe('UI AC-4 status of an order', () => {
     ['EXCESS', N.excess],
     ['BOOKKEEPING exception', N.booksException],
     ['not assessed', N.unassessed],
-  ])('UI AC-4 the row of a %s order has no "Quá hạn thanh toán", no "Trong hạn thanh toán" and no "Ngoại lệ" chip', async (_name, n) => {
+  ])('UI AC-4 the row of a %s order has no "Quá hạn thanh toán", no "Chưa đến hạn thanh toán" and no "Ngoại lệ" chip', async (_name, n) => {
     const text = textOf(await statusOf(n))
     expect(text).not.toContain(dict.vi.orders.status.pastWindow)
     expect(text).not.toContain(dict.vi.orders.status.insideWindow)

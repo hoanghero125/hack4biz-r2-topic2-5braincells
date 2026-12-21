@@ -121,7 +121,7 @@ export function WorkScreen() {
         <EmptyToOrders message={w.empty} merchantId={merchantId} />
       ) : (
         <>
-          <WorkTable merchantId={merchantId} rows={rows} proposals={references.state.data.proposals} causes={references.state.data.causes} lang={lang} />
+          <WorkTable merchantId={merchantId} rows={rows} proposals={references.state.data.proposals} causes={references.state.data.causes} lang={lang} showKind={kind === null} />
           <div role="group" aria-label={w.pagerLabel} className="flex flex-wrap items-center justify-between gap-3 pt-3 text-[0.8125rem]">
             <span className="text-muted">{counted(total, w.countOne, w.count)}</span>
             <div className="flex items-center gap-2">
