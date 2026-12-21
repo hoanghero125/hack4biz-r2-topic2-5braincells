@@ -651,7 +651,7 @@ describe('UI AC-27 on the way', () => {
     // receivablesWorld: PV_FOUR holds two overdue orders (450,000 aged 5 days, 90,000 aged 3 days); PV_ONE, PV_TWO and
     // PV_THREE each hold one amount not yet due (212,005; 120,990; 387,559).
     const holdersTable = () => screen.findByRole('table', { name: 'Số tiền phải thu theo bên đang giữ' }, { timeout: 5000 })
-    const holderButton = (name: string) => screen.getByRole('button', { name: new RegExp(`^Lọc bảng theo ${name},`) })
+    const holderButton = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
     const world = () => {
       const w = workWorld()
       const loss = (n: number, expected: string, grace: string, exposureVnd: number) =>

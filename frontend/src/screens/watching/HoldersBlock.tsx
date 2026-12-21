@@ -157,7 +157,6 @@ function HolderLine({
         <button
           type="button"
           aria-pressed={chosen}
-          aria-label={`${interpolate(h.pick, { holder: row.provider ? `${row.provider}, ${kind}` : kind })}. ${interpolate(h.counts, { overdue: row.overdueCount, notDue: row.notDueCount })}`}
           onClick={(e) => {
             e.stopPropagation()
             onSelect(chosen ? null : key)
@@ -168,6 +167,7 @@ function HolderLine({
             {name}
           </OneLine>
           {row.provider && <span className="text-xs text-muted">{kind}</span>}
+          <span className="sr-only">. {interpolate(h.pick, { holder: name })}. {interpolate(h.counts, { overdue: row.overdueCount, notDue: row.notDueCount })}</span>
         </button>
       </Td>
       <Td num className={ROW}>
