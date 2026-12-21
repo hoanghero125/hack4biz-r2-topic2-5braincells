@@ -44,10 +44,10 @@ The table gives the smallest text on the page, in points, when the image is fitt
 | Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |
 | Slide, sequence | `sequence-exception-slide.png` | 10.0 pt |
 | Slide, system overview | `system-overview-slide.png` | 10.1 pt |
-| Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3` | As-Is 6.3, To-Be 6.1 pt; sequence 3.1, 4.3 and 5.6 pt |
+| Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3` | As-Is 6.0, To-Be 6.1 pt; sequence 3.1, 4.3 and 5.6 pt |
 | A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow`, `sequence-exception-1` to `-3`, `system-overview` | 4.5 pt for the business flows, 4.2 pt for the others (the width decides) |
 | A4 portrait, a slide cut | any `-slide` file | 5.4 pt |
-| A4 landscape | `as-is-flow` 6.8 pt; `to-be-flow` 6.7 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
+| A4 landscape | `as-is-flow` 6.6 pt; `to-be-flow` 6.7 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
 | A stacked whole on one page | `sequence-exception` | 2.2 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
 | Editing | the `.html` source, then export again | |
 
@@ -70,15 +70,15 @@ The rule engine and system steps are neutral, with the tag "Code". The wait path
 
 ## As-Is business flow
 
-The merchant's order-to-cash journey today, drawn for BRD version 1.5. The eight stages of Case Appendix C are cards; inside each, the steps of the As-Is step table (BRD §3.1, detailed edition, which follows the business analyst's BPMN diagram), numbered 1 to 14 as there, with who does each step; then the system used and the difficulty. Each step where money or hours are lost carries the code of the pain it suffers. A tab above a stage says what is lost there.
+The merchant's order-to-cash journey today, drawn for BRD version 1.5. The eight stages of Case Appendix C are cards; inside each, the steps of the As-Is step table (BRD §3.1, which follows the business analyst's BPMN diagram), numbered 1 to 14 as there, with who does each step; then the system used and the difficulty. Each step where money or hours are lost carries the code of the pain it suffers. A tab above a stage says what is lost there.
 
 | Element | Source |
 |---|---|
 | The eight stages, their names and order | Case Appendix C |
-| Steps 1 to 14, who does each and what they do | BRD 1.5, detailed edition, §3.1 step table |
-| Pain codes: step 2 #3; steps 3 to 5 #2; step 6 #3, #4; step 7 #2; step 8 #4; step 12 #5; steps 13 and 14 #1. Added from the step table: steps 9 and 11 #4, #5; step 10 #2, #4, #5; step 12 #2, #4 | BRD 1.5, submission edition, §3.1 ("Where money or hours are lost"); detailed edition, §3.1 step table, column "Difficulty" |
-| "Hours lost" on stages 3 and 5, "Money found late" on stage 4, "Money not recovered" on stage 7 | Step table: "Hours are lost here" (steps 6, 8); "Differences are found late, if at all" (step 5); "Money is lost here" (step 12) |
-| System and difficulty | Step table, "Difficulty"; the paragraph under it on where records sit today and on COD (B-11) |
+| Steps 1 to 14, who does each and what they do | BRD 1.5 §3.1 step table; the diagram's "reconciliation accountant" is the bookkeeper |
+| Pain codes: step 2 #3; step 5 #2; step 6 #3, #4; step 7 #2; step 8 #4; steps 9 and 11 #4, #5; step 10 #2, #4, #5; step 12 #2, #4, #5; steps 13 and 14 #1. Steps 1, 3 and 4 carry none | BRD 1.5 §3.1 step table, column "Where money or hours are lost" |
+| "Hours lost" on stages 3 and 5, "Money found late" on stage 4, "Money not recovered" on stage 7 | BRD §3.1 step table: "Hours are lost here" (steps 6, 8), "Money is lost here" (step 12); Case Appendix C, stage 4: "Found late, if at all" |
+| System and difficulty; COD remitted on the carrier's own schedule, from three times a week to monthly | BRD §3.1 step table and Case Appendix C; BRD §1.1 and step 5 of the step table, source [N46] (GHTK, 14 October 2025) |
 | The five pains | BRD 1.5 §1.5 |
 
 Left out on purpose:
