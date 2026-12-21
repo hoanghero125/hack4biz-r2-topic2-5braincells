@@ -126,14 +126,15 @@ export function Th({
 }
 
 /**
- * A body cell: rows 2.5 rem tall (one line of text with room above and below), a 1 px rule between them; `num`
+ * A body cell: rows 3.5 rem tall, with at least 0.5 rem above and below the content, so a note under a figure never touches
+ * the rule; a 1 px rule between rows; `num`
  * right-aligns a figure and keeps it on one line. Cells pad 0.75 rem on each side, 1 rem at the outer edges, so
  * neighbouring columns never run together; `tight` halves the side padding where a panel takes part of the width.
  */
 export function Td({ num = false, tight = false, className = '', children, ...props }: ComponentProps<'td'> & { num?: boolean; tight?: boolean }) {
   return (
     <td
-      className={`h-10 border-b border-rule ${tight ? 'px-1.5' : 'px-3'} align-middle first:pl-4 last:pr-4 ${num ? 'tnum whitespace-nowrap text-right' : ''} ${className}`}
+      className={`h-14 border-b border-rule py-2 ${tight ? 'px-1.5' : 'px-3'} align-middle first:pl-4 last:pr-4 ${num ? 'tnum whitespace-nowrap text-right' : ''} ${className}`}
       {...props}
     >
       {/* A space of its own keeps a figure from running into the cell before it when the page text is read as one string. */}
