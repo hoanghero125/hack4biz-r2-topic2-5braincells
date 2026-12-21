@@ -8,7 +8,7 @@ The diagrams for the submission: the business flow diagrams, As-Is and To-Be, fo
 |---|---|---|---|
 | `REVIA-business-flow-as-is.pdf` | As-Is business flow: the eight stages of Case Appendix C with the steps of the As-Is step table and their pain codes | One A4 landscape page | 7.5 pt |
 | `REVIA-business-flow-to-be.pdf` | To-Be business flow: the BRD 1.5 process from data intake to the period close, with where the AI acts and where people approve | One A4 landscape page | 7.5 pt |
-| `to-be-overview-brd.png` and `.svg` | Compact To-Be flow for the BRD body, sized for half an A4 portrait page (170 mm wide, 109 mm tall) | Image | 6.8 pt |
+| `to-be-overview-brd.png` and `.svg` | Compact To-Be flow for the BRD body, sized for half an A4 portrait page (170 mm wide, 112 mm tall) | Image | 6.8 pt |
 
 Each PDF page carries the diagram's title, legend and source line. The export script (below) prints them from `as-is-flow.html` and `to-be-flow.html`: the drawing is fitted inside 8 mm margins, so 1600 drawing units take 281 mm and text of 15 units, the smallest on both pages, prints at 7.5 pt. The overview's smallest text is 17 units on a 1200-unit width.
 
@@ -47,7 +47,7 @@ The table gives the smallest text on the page, in points, when the image is fitt
 | Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3` | As-Is 6.0, To-Be 6.1 pt; sequence 3.1, 4.3 and 5.6 pt |
 | A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow`, `sequence-exception-1` to `-3`, `system-overview` | 4.5 pt for the business flows, 4.2 pt for the others (the width decides) |
 | A4 portrait, a slide cut | any `-slide` file | 5.4 pt |
-| A4 landscape | `as-is-flow` 6.6 pt; `to-be-flow` 6.7 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
+| A4 landscape | `as-is-flow` 6.6 pt; `to-be-flow` 6.6 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
 | A stacked whole on one page | `sequence-exception` | 2.2 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
 | Editing | the `.html` source, then export again | |
 
@@ -64,7 +64,7 @@ Two accent colours carry fixed meanings, and each also has a form that survives 
 | Violet | The AI acts here | The tag "AI", a stripe down the left edge of the box, and a dash-dot line for AI messages |
 | Brown | A person approves, decides or consents here | The tags "Person approves", "Person decides", "Person consents" (or "Approves", "Decides" on a message), and a double border |
 
-The rule engine and system steps are neutral, with the tag "Code". The wait path is dashed and tagged "Wait, no action". Every legend swatch carries its word inside it. In the two business flows a neutral rounded mark such as "#3" names one of the five pains of BRD §1.5 (#1 period close, #2 money in waiting, #3 order matching, #4 deductions, #5 reversals): in the As-Is, the pain a step suffers; in the To-Be, the pain a step answers.
+The rule engine and system steps are neutral, with the tag "Code". The wait path is dashed and tagged "Wait, no action". Every legend swatch carries its word inside it. In the As-Is a neutral rounded mark such as "#3" names the pain of BRD §1.5 that a step suffers (#1 period close, #2 money not yet paid, #3 order matching, #4 deductions, #5 reversals).
 
 **Changing the palette or the type.** Colours are set in one place per page: the `:root { … }` block at the top of the `<style>` element in the page's `<head>`. The block is the same on all four pages. The type family is set in the `font-family` attribute of each `<svg>` element. After a change, export again (below): the export writes the resolved colours into the SVG and PNG files.
 
@@ -89,30 +89,30 @@ Left out on purpose:
 
 ## To-Be business flow
 
-The journey with REVIA as BRD version 1.5 describes it, in two bands of lanes: Person (the person who does the books and the named approvers), Code (rule engine, checker and workflow) and AI. The upper band holds Appendix C stages 1 to 5, the lower band stages 6 to 8; a circled 6 joins them. Step numbers are the eight MVP steps of BRD §3.2; where one step has two actors it appears in each lane with the same number. The audit trail is a strip under the lower band. Each box that answers one of the five pains carries its code.
+The journey with REVIA as BRD version 1.5 describes it, in two bands of lanes: Person (the bookkeeper and the named approvers), Code (rule engine, checker and workflow) and AI. The upper band holds steps 1 to 7 and Appendix C stages 1 to 5, the lower band steps 8 to 13 and stages 6 to 8; a circled 8 joins them. Step numbers are the thirteen steps of the BRD §3.2 table; where one step has two actors it appears in each lane with the same number. The audit trail is a strip under the lower band.
 
 | Element or step | Source |
 |---|---|
-| 1 Data intake: no personal or free-text field; every record scoped to one merchant | BRD 1.5 §3.2, step 1 |
-| 2 Expected amount and date under the contract line in force | §3.2 step 2; BR-09; B-03 to B-13 |
-| 3 Match both ways; only a bank credit proves money arrived; a person confirms the order suggested for an unmatched credit | §3.2 step 3; BR-10; detailed edition §3.2, "What the MVP does differently" |
-| 3 Waiting, by holder: inside the payout window and one business day of grace, grouped by holder, aged, with a re-check date; nothing proposed; when grace ends it becomes an exception at the next run | BR-07, BR-11, BR-33; B-13; R-23, R-36; detailed edition §3.2 (F07) |
-| 4 The AI investigates each exception without the rules' answer, on read-only tools for one merchant, drafts its wording, and runs once more on a stronger model under R-32 | §3.2 step 4 and "What the MVP does differently"; BR-35; R-32 |
-| 4 The rules set cause, exposure and kind and tell an overcharge from a stale book rate; the checker blocks wrong AI output; with no model, a labelled rules-only mode (subtitle) | §3.2, opening sentence; BR-12, BR-13, BR-35, BR-37; R-34 |
-| 5 Conflicting evidence waits for a named person | §3.2 step 5; BR-36; R-08 |
-| 6 The rules set the action, owner, amount and number of approvals, customer money first; "no claim" and its reason where only the books are wrong | §3.2 step 6; BR-14, BR-18; R-26, R-27 |
-| 7 One named approver; two different named people above VND 1,000,000 or for any change to the books; a rejection needs a reason; the workflow refuses the same person twice; only then can the JSON pack be exported; bank staff and the AI cannot approve | §3.2 step 7; §2.2 "Roles"; BR-24, BR-25; R-27; UC-APPROVE |
-| 8 A person sends or applies the action outside REVIA and marks it sent; REVIA sends nothing | §3.2 step 7 ("nothing is sent"); detailed edition §3.2 ("a person confirms that the action was sent") |
-| 8 Each case followed: draft, awaiting approval, approved, sent, closed, with the days open; partners' replies simulated | §3.2 step 8; BR-49; detailed edition §3.2 |
-| 8 A claim closes on a matching bank credit or when an approver closes it with a reason; a reversal when its four legs (refund once, fees, books and invoice, chargeback) are settled or not applicable | BR-49; §1.5, pain #5; detailed edition §3.2 |
-| Period revenue view: per channel and in total, non-sales credits kept apart and unknown ones flagged; a view, not a tax return | BR-08, BR-48; §6.2 |
-| Audit trail | §3.2 step 7; BR-26 |
+| 1 Data intake: no personal or free-text field; every record scoped to one merchant | BRD 1.5 §3.2, step 1; BR-02, BR-28, BR-29 |
+| 2 Expected amount and payout date under the contract line in force | §3.2 step 2; BR-09; B-03 to B-13 |
+| 3 Match both ways; each order matched, not yet due or exception; a person confirms the order suggested for an unmatched credit | §3.2 step 3; BR-10, BR-11 |
+| 4 Not yet due: in the payout window or its one business day of grace, by holder, aged, with the date to look again; no action; when grace ends it becomes an exception | §3.2 step 4; BR-07, BR-33; R-36 |
+| 5 The rule engine gives each exception a root cause, exposure and kind and tells an overcharge from an outdated book rate | §3.2 step 5; BR-12, BR-13 |
+| 6 The AI investigates each exception on read-only tools without the rule engine's answer; the checker rejects unsafe output; one re-run on a stronger model when needed; with no model, a labelled rules-only mode (subtitle) | §3.2 step 6; BR-35, BR-37; R-32, R-34 |
+| 7 Conflicting evidence waits for a named person's determination; nothing is proposed until then | §3.2 step 7; BR-36; R-08 |
+| 8 The rule engine sets the action, owner, amount, evidence and number of approvals; customer money first | §3.2 step 8; BR-14 to BR-18; R-26, R-27 |
+| 9 The AI explains the case in plain language; the checker checks the text, and where the agent still disagrees after the re-run the rule engine's text is shown | §3.2 step 9; BR-32; R-35 |
+| 10 The approver approves, rejects with a reason, or returns with a reason, which sends the proposal back to drafting; two different named people above VND 1,000,000 or for any book change; the workflow refuses the same person twice; bank staff and the AI cannot approve | §3.2 step 10; BR-24, BR-25; R-27 |
+| 11 The approved pack is exported; REVIA sends and executes nothing; the person sends or applies the action outside REVIA and marks it sent | §3.2 step 11; BR-23, BR-26, BR-49 |
+| 12 Each case followed to close through draft, awaiting approval, approved, sent and closed, with days open; a claim closes on a matching bank credit or an approver's written reason; a reversal when each of its four legs is settled or not applicable | §3.2 step 12; BR-49 |
+| 13 Period revenue view: from the money received, non-sales credits apart; a view, not a tax return | §3.2 step 13; BR-08, BR-48 |
+| Audit trail | §3.2 step 11; BR-26 |
 
 Left out on purpose:
 
 - Channel advice, the owner's consent and the bank's view (BP-02 to BP-04 of BRD §3.2); the slide cut's footnote points to them.
 - Model names, rule numbers other than those that name a control, screen names and the order of the work list beyond "customer money first".
-- In the slide cut: step numbers, tags, pain codes and the follow-up states; the approver's reasoned close is its own box. In the BRD overview: the body text of most boxes; step numbers are kept.
+- In the slide cut: step numbers, tags, pain codes and the follow-up states; the approver's reasoned close is its own box. In the BRD overview: steps 1 to 13 of the reconciliation process (BP-01) only, with short body text; its step numbers match the §3.2 table.
 
 ## Sequence: one exception from start to finish
 

@@ -11,29 +11,30 @@
   <rect x="40" y="68" width="100" height="393" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
   <rect x="40" y="68" width="1520" height="393" fill="none" stroke="rgb(200, 203, 210)" stroke-width="1"/>
   <text x="50" y="97" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person</text>
-  <line x1="40" y1="243" x2="1560" y2="243" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
-  <text x="50" y="272" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
-  <line x1="40" y1="374" x2="1560" y2="374" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
-  <text x="50" y="403" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI</text>
-  <path id="tbs-e2" d="M 196 253 V 234" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="191.20,245.00 196.00,233.00 200.80,245.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e3" d="M 270.5 233 V 252" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="275.30,241.00 270.50,253.00 265.70,241.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e4" d="M 310.5 287 H 325.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="8, 5"/><polygon points="314.50,282.20 326.50,287.00 314.50,291.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e5" d="M 233.25 364 V 409.5 Q 233.25 417.5 241.25 417.5 H 510" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="499.00,412.70 511.00,417.50 499.00,422.30" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e6" d="M 403.75 364 V 416.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="408.55,405.50 403.75,417.50 398.95,405.50" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e7" d="M 496 417.5 V 342 Q 496 334 504 334 H 510" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="499.00,329.20 511.00,334.00 499.00,338.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="243.25" y="441.5" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Exception</text>
-  <text x="395.75" y="407.5" font-size="18" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Grace ends</text>
-  <path id="tbs-e8" d="M 588.25 384 V 365" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="583.45,376.00 588.25,364.00 593.05,376.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e9" d="M 588.25 253 V 234" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="583.45,245.00 588.25,233.00 593.05,245.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e10" d="M 665.5 287 H 680.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="669.50,282.20 681.50,287.00 669.50,291.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e11" d="M 836 334 H 841 Q 849 334 849 326 V 163.5 Q 849 155.5 857 155.5 H 861" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="850.00,150.70 862.00,155.50 850.00,160.30" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e12" d="M 939.25 233 V 252" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="944.05,241.00 939.25,253.00 934.45,241.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e13" d="M 1016.5 334 H 1021.5 Q 1029.5 334 1029.5 326 V 163.5 Q 1029.5 155.5 1037.5 155.5 H 1041.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1030.50,150.70 1042.50,155.50 1030.50,160.30" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e14" d="M 1119.75 233 V 252" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1124.55,241.00 1119.75,253.00 1114.95,241.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e15" d="M 1197 287 H 1222" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1211.00,282.20 1223.00,287.00 1211.00,291.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e16" d="M 1197 267 H 1202 Q 1210 267 1210 259 V 163.5 Q 1210 155.5 1218 155.5 H 1222" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1211.00,150.70 1223.00,155.50 1211.00,160.30" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e17" d="M 1300.25 233 V 252" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1305.05,241.00 1300.25,253.00 1295.45,241.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbs-e18" d="M 1377.5 287 H 1392.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1381.50,282.20 1393.50,287.00 1381.50,291.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <line x1="40" y1="199" x2="1560" y2="199" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <text x="50" y="228" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
+  <line x1="40" y1="330" x2="1560" y2="330" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <text x="50" y="359" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI</text>
+  <path id="tbs-e2" d="M 196 209 V 190" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="191.20,201.00 196.00,189.00 200.80,201.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e3" d="M 270.5 189 V 208" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="275.30,197.00 270.50,209.00 265.70,197.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e4" d="M 310.5 243 H 325.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="8, 5"/><polygon points="314.50,238.20 326.50,243.00 314.50,247.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e5" d="M 233.25 320 V 387.5 Q 233.25 395.5 241.25 395.5 H 510" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="499.00,390.70 511.00,395.50 499.00,400.30" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e6" d="M 403.75 320 V 394.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="408.55,383.50 403.75,395.50 398.95,383.50" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e7" d="M 496 395.5 V 298 Q 496 290 504 290 H 510" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="499.00,285.20 511.00,290.00 499.00,294.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="243.25" y="419.5" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Exception</text>
+  <text x="395.75" y="385.5" font-size="18" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Grace ends</text>
+  <path id="tbs-e8" d="M 588.25 340 V 321" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="583.45,332.00 588.25,320.00 593.05,332.00" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e9" d="M 588.25 209 V 190" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="583.45,201.00 588.25,189.00 593.05,201.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e10" d="M 665.5 243 H 680.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="669.50,238.20 681.50,243.00 669.50,247.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e11a" d="M 758.75 320 V 339" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="763.55,328.00 758.75,340.00 753.95,328.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e11" d="M 836 395.5 H 841 Q 849 395.5 849 387.5 V 141.5 Q 849 133.5 857 133.5 H 861" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="850.00,128.70 862.00,133.50 850.00,138.30" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e12" d="M 939.25 189 V 208" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="944.05,197.00 939.25,209.00 934.45,197.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e13" d="M 1016.5 290 H 1021.5 Q 1029.5 290 1029.5 282 V 141.5 Q 1029.5 133.5 1037.5 133.5 H 1041.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1030.50,128.70 1042.50,133.50 1030.50,138.30" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e14" d="M 1119.75 189 V 208" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1124.55,197.00 1119.75,209.00 1114.95,197.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e15" d="M 1197 243 H 1222" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1211.00,238.20 1223.00,243.00 1211.00,247.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e16" d="M 1197 223 H 1202 Q 1210 223 1210 215 V 141.5 Q 1210 133.5 1218 133.5 H 1222" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1211.00,128.70 1223.00,133.50 1211.00,138.30" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e17" d="M 1300.25 189 V 208" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1305.05,197.00 1300.25,209.00 1295.45,197.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbs-e18" d="M 1377.5 243 H 1392.5" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1381.50,238.20 1393.50,243.00 1381.50,247.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="40" y="495" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Every step writes an audit event. Channel advice, the owner’s consent and the bank’s view: BRD §3.2, BP-02 to BP-04.</text>
   <line x1="40" y1="515" x2="1560" y2="515" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
   <text x="40" y="547" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Legend</text>
@@ -46,76 +47,81 @@
   <rect x="880.23" y="529.6" width="106.03" height="27" rx="6" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="883.23" y="532.6" width="100.03" height="21" rx="4" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/><text x="933.24" y="547" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves</text>
   <text x="996.25" y="547" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A person approves or decides</text>
   <path d="M 136 571.24 H 180" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="8, 5"/><polygon points="169.00,566.44 181.00,571.24 169.00,576.04" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="190" y="577" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Wait: nothing is proposed</text>
-  <path d="M 419.09 571.24 H 463.09" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="452.09,566.44 464.09,571.24 452.09,576.04" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
-  <text x="473.09" y="577" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI output, checked</text>
+  <text x="190" y="577" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Wait: no action</text>
+  <path d="M 335.05 571.24 H 379.05" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="368.05,566.44 380.05,571.24 368.05,576.04" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <text x="389.05" y="577" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI output, checked</text>
   <text x="1560" y="577" font-size="18" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: BRD v1.5 §3.2</text>
-  <g transform="translate(156,253)">
+  <g transform="translate(156,209)">
     <rect id="tbs-c1" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Forecast,</text>
     <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">then match both</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">ways: order to</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">money and back</tspan></text>
   </g>
   <g transform="translate(156,78)">
-    <rect id="tbs-p1" width="154.5" height="155" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="147" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
+    <rect id="tbs-p1" width="154.5" height="111" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="103" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Confirms</text>
     <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the order</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">suggested for a</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">credit</tspan></text>
   </g>
-  <g transform="translate(326.5,253)">
+  <g transform="translate(326.5,209)">
     <rect id="tbs-w2" width="154.5" height="111" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="2" stroke-dasharray="8, 5"/>
-    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Waiting:</text>
-    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">by holder, aged;</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">nothing</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">proposed</tspan></text>
+    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Not yet due:</text>
+    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">by holder, aged;</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">no action</tspan></text>
   </g>
-  <g transform="translate(511,253)">
+  <g transform="translate(511,209)">
     <rect id="tbs-c3" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
-    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rules decide</text>
-    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the figures; a</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">checker guards</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the AI</tspan></text>
+    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine</text>
+    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">finds the cause;</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a checker</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">guards the AI</tspan></text>
   </g>
-  <g transform="translate(511,384)">
-    <rect id="tbs-a3" width="154.5" height="67" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="4" y="12" width="4" height="43" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <g transform="translate(511,340)">
+    <rect id="tbs-a3" width="154.5" height="111" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="4" y="12" width="4" height="87" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
     <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Investigates</text>
     <text x="16" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">each exception</text>
   </g>
   <g transform="translate(511,78)">
-    <rect id="tbs-p3" width="154.5" height="155" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="147" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
+    <rect id="tbs-p3" width="154.5" height="111" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="103" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Decides</text>
     <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">where evidence</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">conflicts</tspan></text>
   </g>
-  <g transform="translate(681.5,253)">
+  <g transform="translate(681.5,209)">
     <rect id="tbs-c4" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
-    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rules set</text>
-    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the action; “no</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">claim” with a</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">reason</tspan></text>
+    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine</text>
+    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">sets the action;</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">customer money</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">first</tspan></text>
+  </g>
+  <g transform="translate(681.5,340)">
+    <rect id="tbs-a4" width="154.5" height="111" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="4" y="12" width="4" height="87" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+    <text x="16" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Explains</text>
+    <text x="16" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the case in</tspan><tspan x="16" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">plain language;</tspan><tspan x="16" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">checked</tspan></text>
   </g>
   <g transform="translate(862,78)">
-    <rect id="tbs-p5" width="154.5" height="155" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="147" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
-    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves:</text>
-    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">one named; two</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">different above</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">VND 1,000,000</tspan><tspan x="10" y="121" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or a book</tspan><tspan x="10" y="143" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">change</tspan></text>
+    <rect id="tbs-p5" width="154.5" height="111" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="103" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
+    <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves,</text>
+    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or rejects or</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">returns with a</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">reason</tspan></text>
   </g>
-  <g transform="translate(862,253)">
+  <g transform="translate(862,209)">
     <rect id="tbs-c5" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approvals</text>
-    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">checked; JSON</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">pack, nothing</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">sent</tspan></text>
+    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">checked; pack</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">exported, REVIA</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">sends nothing</tspan></text>
   </g>
   <g transform="translate(1042.5,78)">
-    <rect id="tbs-p6" width="154.5" height="155" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+    <rect id="tbs-p6" width="154.5" height="111" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Marks it sent</text>
-    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">outside REVIA</text>
+    <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">after acting</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">outside REVIA</tspan></text>
   </g>
-  <g transform="translate(1042.5,253)">
+  <g transform="translate(1042.5,209)">
     <rect id="tbs-c6" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Follows</text>
     <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">each case; days</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">open shown</tspan></text>
   </g>
   <g transform="translate(1223,78)">
-    <rect id="tbs-p7" width="154.5" height="155" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="147" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
+    <rect id="tbs-p7" width="154.5" height="111" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="146.5" height="103" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Or closes it</text>
     <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">with a reason</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">(an approver)</tspan></text>
   </g>
-  <g transform="translate(1223,253)">
+  <g transform="translate(1223,209)">
     <rect id="tbs-c7" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Closes</text>
     <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">on a bank credit</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or four settled</tspan><tspan x="10" y="99" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">legs</tspan></text>
   </g>
-  <g transform="translate(1393.5,253)">
+  <g transform="translate(1393.5,209)">
     <rect id="tbs-c8" width="154.5" height="111" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <text x="10" y="30" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Period revenue</text>
     <text x="10" y="55" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="10" y="55" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">view; not a tax</tspan><tspan x="10" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">return</tspan></text>

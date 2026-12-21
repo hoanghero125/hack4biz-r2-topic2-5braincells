@@ -64,7 +64,7 @@
 <div class="stack">
 
 <div class="diagram-container">
-<svg data-file="to-be-flow" data-pdf="REVIA-business-flow-to-be" viewBox="0 0 1600 1085" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb-title tb-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+<svg data-file="to-be-flow" data-pdf="REVIA-business-flow-to-be" viewBox="0 0 1600 1090" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tb-title tb-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="tb-title">To-Be: where the AI acts and where people approve</title>
   <desc id="tb-desc">The merchant’s reconciliation with REVIA, in two bands of lanes for a person, code (rule engine, checker and workflow) and the AI. Band one: code loads the data with no personal field and computes each order’s expected amount and date under the contract in force; code matches both ways, and a person confirms the order suggested for a credit that has none; waiting money is grouped by holder with ageing and nothing is proposed; when grace ends it becomes an exception. For each exception the rules set cause, exposure and kind, the AI investigates without the rules’ answer, a checker guards its output, and a named person decides where evidence conflicts. Band two: the rules set the action, owner, amount and number of approvals, with no claim where only the books are wrong; one named approver, or two different named people above VND 1,000,000 or for any change to the books; the workflow checks the approvals before the JSON pack can be exported; a person sends the action outside REVIA and marks it sent; each case is followed until a matching bank credit, an approver’s reason or four settled legs close it; the period revenue view rebuilds revenue from the money received and keeps non-sales credits apart. Every step writes an event to the audit trail.</desc>
   <defs>
@@ -73,204 +73,205 @@
   </defs>
   <rect class="bg" width="100%" height="100%"/>
   <text x="40" y="44" font-size="24" font-weight="700">To-Be: where the AI acts and where people approve</text>
-  <text class="label" x="40" y="72" font-size="16">From data intake to the period close. The rules compute every figure, the AI investigates, a checker guards its output, people decide. With no model, a labelled rules-only mode runs.</text>
+  <text class="label" x="1560" y="44" font-size="15" text-anchor="end">Source: BRD v1.5 §3.2 (steps 1 to 13), BR-37, BR-49; Case Appendix C (stages 1 to 8)</text>
+  <text class="label" x="40" y="72" font-size="16">From data intake to the period close. The rule engine computes every figure, the AI investigates and explains, a checker guards its output, named people decide. With no model, a labelled rules-only mode runs.</text>
   <text x="160" y="106" font-size="15" font-weight="700">1–2 Data provided</text>
-  <line class="hair" x1="160" y1="113" x2="392" y2="113"/>
-  <text x="412" y="106" font-size="15" font-weight="700">3 Reconcile</text>
-  <line class="hair" x1="412" y1="113" x2="938" y2="113"/>
-  <text x="958" y="106" font-size="15" font-weight="700">4 Detect differences</text>
-  <line class="hair" x1="958" y1="113" x2="1206" y2="113"/>
-  <text x="1238" y="106" font-size="15" font-weight="700">5 Find the cause</text>
-  <line class="hair" x1="1238" y1="113" x2="1504" y2="113"/>
-  <rect class="lane-head" x="40" y="122" width="104" height="463"/>
-  <rect class="frame-line" x="40" y="122" width="1520" height="463"/>
-  <text x="52" y="148" font-size="17" font-weight="700">Person</text>
-  <text class="label" x="52" y="169" font-size="15"><tspan x="52" y="169">Bookkeeper,</tspan><tspan x="52" y="187">named</tspan><tspan x="52" y="205">approvers</tspan></text>
-  <line class="divider" x1="40" y1="251" x2="1560" y2="251"/>
-  <text x="52" y="277" font-size="17" font-weight="700">Code</text>
-  <text class="label" x="52" y="298" font-size="15"><tspan x="52" y="298">Rules,</tspan><tspan x="52" y="316">checker,</tspan><tspan x="52" y="334">workflow</tspan></text>
-  <line class="divider" x1="40" y1="418" x2="1560" y2="418"/>
-  <text x="52" y="444" font-size="17" font-weight="700">AI</text>
-  <text class="label" x="52" y="465" font-size="15">Agent</text>
-  <path id="tb-e1" class="conn" d="M 392 299 H 411" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e2" class="conn" d="M 656 299 H 675" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e3" class="conn" d="M 746 259 V 244" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e4" class="conn" d="M 868 243 V 258" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e5" class="conn conn-wait" d="M 938 299 H 957" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e6" class="conn" d="M 807 410 V 462 Q 807 470 815 470 H 1214 Q 1222 470 1222 462 V 367 Q 1222 359 1230 359 H 1237" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e8" class="conn" d="M 1222 470 H 1237" marker-end="url(#tb-arrow)"/>
-  <text x="819" y="462" font-size="15">Exception</text>
-  <path id="tb-e7" class="conn" d="M 1082 410 V 469" marker-end="url(#tb-arrow)"/>
-  <text x="1092" y="462" font-size="15">Grace ends</text>
-  <path id="tb-e9" class="conn conn-ai" d="M 1371 426 V 411" marker-end="url(#tb-arrow-ai)"/>
-  <path id="tb-e10" class="conn" d="M 1371 259 V 244" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e11" class="conn" d="M 1504 299 H 1517" marker-end="url(#tb-arrow)"/>
-  <path id="tb-e12" class="conn" d="M 1504 186.5 H 1524 Q 1532 186.5 1532 194.5 V 284" marker-end="url(#tb-arrow)"/>
-  <circle class="chip node" id="tb-toB" cx="1532" cy="299" r="14"/><text x="1532" y="304" font-size="15" font-weight="700" text-anchor="middle">6</text>
-  <text x="196" y="613" font-size="15" font-weight="700">6 Remediate</text>
-  <line class="hair" x1="196" y1="620" x2="730" y2="620"/>
-  <text x="750" y="613" font-size="15" font-weight="700">7 Track and close</text>
-  <line class="hair" x1="750" y1="620" x2="1274" y2="620"/>
-  <text x="1294" y="613" font-size="15" font-weight="700">8 Report and tax: a view only</text>
-  <line class="hair" x1="1294" y1="620" x2="1548" y2="620"/>
-  <rect class="lane-head" x="40" y="627" width="104" height="334"/>
-  <rect class="frame-line" x="40" y="627" width="1520" height="334"/>
-  <text x="52" y="653" font-size="17" font-weight="700">Person</text>
-  <text class="label" x="52" y="674" font-size="15"><tspan x="52" y="674">Bookkeeper,</tspan><tspan x="52" y="692">named</tspan><tspan x="52" y="710">approvers</tspan></text>
-  <line class="divider" x1="40" y1="794" x2="1560" y2="794"/>
-  <text x="52" y="820" font-size="17" font-weight="700">Code</text>
-  <text class="label" x="52" y="841" font-size="15"><tspan x="52" y="841">Rules,</tspan><tspan x="52" y="859">checker,</tspan><tspan x="52" y="877">workflow</tspan></text>
-  <circle class="chip node" id="tb-fromA" cx="168" cy="842" r="14"/><text x="168" y="847" font-size="15" font-weight="700" text-anchor="middle">6</text>
-  <path id="tb-f1" class="conn" d="M 182 842 H 195" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f2" class="conn" d="M 412 802 V 718.5 Q 412 710.5 420 710.5 H 471" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f3" class="conn" d="M 601 786 V 801" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f4" class="conn" d="M 730 842 H 732 Q 740 842 740 834 V 718.5 Q 740 710.5 748 710.5 H 749" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f5" class="conn" d="M 873 786 V 801" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f6" class="conn" d="M 996 892 H 1015" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f7" class="conn" d="M 996 842 H 998 Q 1006 842 1006 834 V 718.5 Q 1006 710.5 1014 710.5 H 1015" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f8" class="conn" d="M 1145 786 V 801" marker-end="url(#tb-arrow)"/>
-  <path id="tb-f9" class="conn" d="M 1274 892 H 1293" marker-end="url(#tb-arrow)"/>
-  <line class="hair" x1="40" y1="1021" x2="1560" y2="1021"/>
-  <g transform="translate(160,259)">
-    <rect class="node box-code" id="tb-C1" width="232" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">1</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Data intake</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Orders, payments, payouts,</tspan><tspan x="12" y="99">bank lines and books; no</tspan><tspan x="12" y="118">personal or free-text field; each</tspan><tspan x="12" y="137">record scoped to one merchant</tspan></text>
-  </g>
-  <g transform="translate(412,259)">
-    <rect class="node box-code" id="tb-C2" width="244" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">2</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <rect class="pill" x="166.64" y="12" width="30.68" height="24" rx="12"/><text x="181.98" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#2</text><rect class="pill" x="201.32" y="12" width="30.68" height="24" rx="12"/><text x="216.66" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#4</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Expected amount and date</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">The net due and the payout date</tspan><tspan x="12" y="99">of every order, under the</tspan><tspan x="12" y="118">contract line in force on its date</tspan><tspan x="12" y="137">(Appendix A)</tspan></text>
-  </g>
-  <g transform="translate(676,259)">
-    <rect class="node box-code" id="tb-C3" width="262" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">3</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <rect class="pill" x="219.32" y="12" width="30.68" height="24" rx="12"/><text x="234.66" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#3</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Match both ways</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Order to money, and money to</tspan><tspan x="12" y="99">order with suggested orders; only a</tspan><tspan x="12" y="118">bank credit proves payment.</tspan><tspan x="12" y="137">Matched, waiting or exception</tspan></text>
-  </g>
-  <g transform="translate(1238,259)">
-    <rect class="node box-code" id="tb-C4" width="266" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">4</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <rect class="pill" x="223.32" y="12" width="30.68" height="24" rx="12"/><text x="238.66" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#4</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Rules decide, checker guards</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Rules set cause, exposure and kind,</tspan><tspan x="12" y="99">telling an overcharge from a stale</tspan><tspan x="12" y="118">book rate. A checker blocks wrong</tspan><tspan x="12" y="137">AI output</tspan></text>
-  </g>
-  <g transform="translate(958,259)">
-    <rect class="node box-wait" id="tb-W3" width="248" height="151" rx="10"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">3</text>
-    <rect class="tag-wait" x="44" y="12" width="122.68" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Wait, no action</text>
-    <rect class="pill" x="205.32" y="12" width="30.68" height="24" rx="12"/><text x="220.66" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#2</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Waiting, by holder</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Inside the payout window and</tspan><tspan x="12" y="99">one business day of grace; by</tspan><tspan x="12" y="118">holder, aged, with a re-check</tspan><tspan x="12" y="137">date</tspan></text>
-  </g>
-  <g transform="translate(676,130)">
-    <rect class="node box-approve" id="tb-P3" width="262" height="113" rx="10"/><rect class="approve-inner" x="4" y="4" width="254" height="105" rx="7"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">3</text>
-    <rect class="tag-approve" x="44" y="12" width="126.88" height="24" rx="3"/><text class="on-dark" x="52" y="29.4" font-size="15" font-weight="700">Person decides</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Confirm the suggested order</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Picks the order an unmatched</tspan><tspan x="12" y="99">credit belongs to</tspan></text>
-  </g>
-  <g transform="translate(1238,130)">
-    <rect class="node box-approve" id="tb-P5" width="266" height="113" rx="10"/><rect class="approve-inner" x="4" y="4" width="258" height="105" rx="7"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">5</text>
-    <rect class="tag-approve" x="44" y="12" width="126.88" height="24" rx="3"/><text class="on-dark" x="52" y="29.4" font-size="15" font-weight="700">Person decides</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Decide on conflicting evidence</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">A named person decides (R-08);</tspan><tspan x="12" y="99">nothing is proposed until then</tspan></text>
-  </g>
-  <g transform="translate(1238,426)">
-    <rect class="node box-ai" id="tb-AI4" width="266" height="151" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="127" rx="2"/>
-    <rect class="num" x="16" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="28" y="29.4" font-size="15" font-weight="700" text-anchor="middle">4</text>
-    <rect class="tag-ai" x="48" y="12" width="30.18" height="24" rx="3"/><text class="on-dark" x="56" y="29.4" font-size="15" font-weight="700">AI</text>
-    <text x="16" y="58" font-size="16" font-weight="700">Investigate each exception</text>
-    <text x="16" y="80" font-size="15"><tspan x="16" y="80">Without the rules’ answer;</tspan><tspan x="16" y="99">read-only tools on one merchant;</tspan><tspan x="16" y="118">cites evidence, drafts wording; one</tspan><tspan x="16" y="137">re-run on a stronger model</tspan></text>
-  </g>
-  <g transform="translate(196,802)">
-    <rect class="node box-code" id="tb-C6" width="256" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">6</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <rect class="pill" x="178.64" y="12" width="30.68" height="24" rx="12"/><text x="193.98" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#4</text><rect class="pill" x="213.32" y="12" width="30.68" height="24" rx="12"/><text x="228.66" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#5</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Action set by the rules</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Action, owner, amount, approvals;</tspan><tspan x="12" y="99">customer money first. “No claim”,</tspan><tspan x="12" y="118">with its reason, where only the</tspan><tspan x="12" y="137">books are wrong</tspan></text>
-  </g>
-  <g transform="translate(472,802)">
-    <rect class="node box-code" id="tb-C7" width="258" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">7</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Approvals checked</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">The workflow refuses the same</tspan><tspan x="12" y="99">person twice; then the JSON pack</tspan><tspan x="12" y="118">can be exported. Bank staff and</tspan><tspan x="12" y="137">the AI cannot approve</tspan></text>
-  </g>
-  <g transform="translate(750,802)">
-    <rect class="node box-code" id="tb-C8" width="246" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">8</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Follow each case</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Draft, awaiting approval,</tspan><tspan x="12" y="99">approved, sent, closed; days</tspan><tspan x="12" y="118">open shown. Partners’ replies</tspan><tspan x="12" y="137">are simulated</tspan></text>
-  </g>
-  <g transform="translate(1016,802)">
-    <rect class="node box-code" id="tb-C8b" width="258" height="151" rx="2"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">8</text>
-    <rect class="tag-code" x="44" y="12" width="53.5" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Code</text>
-    <rect class="pill" x="145.96" y="12" width="30.68" height="24" rx="12"/><text x="161.3" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#2</text><rect class="pill" x="180.64" y="12" width="30.68" height="24" rx="12"/><text x="195.98" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#4</text><rect class="pill" x="215.32" y="12" width="30.68" height="24" rx="12"/><text x="230.66" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#5</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Close on evidence</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">A claim: a matching bank credit. A</tspan><tspan x="12" y="99">reversal: four legs settled or not</tspan><tspan x="12" y="118">applicable: refund once, fees,</tspan><tspan x="12" y="137">books and invoice, chargeback</tspan></text>
-  </g>
-  <g transform="translate(1294,802)">
-    <rect class="node box-code" id="tb-C9" width="254" height="151" rx="2"/>
-    <rect class="tag-code" x="12" y="12" width="53.5" height="24" rx="3"/><text x="20" y="29.4" font-size="15" font-weight="700">Code</text>
-    <rect class="pill" x="211.32" y="12" width="30.68" height="24" rx="12"/><text x="226.66" y="29.4" font-size="15" font-weight="700" text-anchor="middle">#1</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Period revenue view</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Revenue rebuilt from money</tspan><tspan x="12" y="99">received, per channel and in total;</tspan><tspan x="12" y="118">non-sales credits apart, unknown</tspan><tspan x="12" y="137">ones flagged. Not a tax return</tspan></text>
-  </g>
-  <g transform="translate(472,635)">
-    <rect class="node box-approve" id="tb-P7" width="258" height="151" rx="10"/><rect class="approve-inner" x="4" y="4" width="250" height="143" rx="7"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">7</text>
-    <rect class="tag-approve" x="44" y="12" width="137.71" height="24" rx="3"/><text class="on-dark" x="52" y="29.4" font-size="15" font-weight="700">Person approves</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Approve or reject</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">One named approver; two different</tspan><tspan x="12" y="99">named people above VND</tspan><tspan x="12" y="118">1,000,000 or for any change to the</tspan><tspan x="12" y="137">books. A rejection needs a reason</tspan></text>
-  </g>
-  <g transform="translate(750,635)">
-    <rect class="node box-person" id="tb-P8" width="246" height="151" rx="10"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">8</text>
-    <rect class="tag-person" x="44" y="12" width="66.85" height="24" rx="3"/><text x="52" y="29.4" font-size="15" font-weight="700">Person</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Mark as sent</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">Sends or applies the action</tspan><tspan x="12" y="99">outside REVIA, then marks it</tspan><tspan x="12" y="118">sent. REVIA sends nothing</tspan></text>
-  </g>
-  <g transform="translate(1016,635)">
-    <rect class="node box-approve" id="tb-P8b" width="258" height="151" rx="10"/><rect class="approve-inner" x="4" y="4" width="250" height="143" rx="7"/>
-    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">8</text>
-    <rect class="tag-approve" x="44" y="12" width="137.71" height="24" rx="3"/><text class="on-dark" x="52" y="29.4" font-size="15" font-weight="700">Person approves</text>
-    <text x="12" y="58" font-size="16" font-weight="700">Close with a reason</text>
-    <text x="12" y="80" font-size="15"><tspan x="12" y="80">An approver may close a claim,</tspan><tspan x="12" y="99">stating why</tspan></text>
-  </g>
-  <g transform="translate(40,971)">
+  <line class="hair" x1="160" y1="113" x2="367.67" y2="113"/>
+  <text x="387.67" y="106" font-size="15" font-weight="700">3 Reconcile</text>
+  <line class="hair" x1="387.67" y1="113" x2="823" y2="113"/>
+  <text x="843" y="106" font-size="15" font-weight="700">4 Detect differences</text>
+  <line class="hair" x1="843" y1="113" x2="1050.67" y2="113"/>
+  <text x="1070.67" y="106" font-size="15" font-weight="700">5 Find the cause</text>
+  <line class="hair" x1="1070.67" y1="113" x2="1506" y2="113"/>
+  <rect class="lane-head" x="40" y="122" width="104" height="394"/>
+  <rect class="frame-line" x="40" y="122" width="1520" height="394"/>
+  <text x="50" y="148" font-size="17" font-weight="700">Person</text>
+  <text class="label" x="50" y="169" font-size="15"><tspan x="50" y="169">Bookkeeper,</tspan><tspan x="50" y="187">named</tspan><tspan x="50" y="205">approvers</tspan></text>
+  <line class="divider" x1="40" y1="247" x2="1560" y2="247"/>
+  <text x="50" y="273" font-size="17" font-weight="700">Code</text>
+  <text class="label" x="50" y="294" font-size="15"><tspan x="50" y="294">Rule engine,</tspan><tspan x="50" y="312">checker,</tspan><tspan x="50" y="330">workflow</tspan></text>
+  <line class="divider" x1="40" y1="391" x2="1560" y2="391"/>
+  <text x="50" y="417" font-size="17" font-weight="700">AI</text>
+  <text class="label" x="50" y="438" font-size="15">Agent</text>
+  <path id="tb-e1" class="conn" d="M 367.67 291 H 386.67" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e2" class="conn" d="M 595.33 291 H 614.33" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e3" class="conn" d="M 665.33 255 V 240" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e4" class="conn" d="M 773 239 V 254" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e5" class="conn conn-wait" d="M 823 291 H 842" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e6" class="conn" d="M 719.17 383 V 427 Q 719.17 435 727.17 435 H 1297.33" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e7" class="conn" d="M 1174.5 435 V 384" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e8" class="conn" d="M 946.83 383 V 434" marker-end="url(#tb-arrow)"/>
+  <text x="729.17" y="427" font-size="15">Exception</text>
+  <text x="956.83" y="427" font-size="15">Grace ends</text>
+  <path id="tb-e9" class="conn" d="M 1278.33 291 H 1297.33" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e10" class="conn conn-ai" d="M 1402.17 399 V 384" marker-end="url(#tb-arrow-ai)"/>
+  <path id="tb-e11" class="conn" d="M 1402.17 255 V 240" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e12" class="conn" d="M 1506 291 H 1517" marker-end="url(#tb-arrow)"/>
+  <path id="tb-e13" class="conn" d="M 1506 184.5 H 1524 Q 1532 184.5 1532 192.5 V 276" marker-end="url(#tb-arrow)"/>
+  <circle class="chip node" id="tb-toB" cx="1532" cy="291" r="14"/><text x="1532" y="296" font-size="15" font-weight="700" text-anchor="middle">8</text>
+  <text x="196" y="540" font-size="15" font-weight="700">6 Remediate</text>
+  <line class="hair" x1="196" y1="547" x2="1066" y2="547"/>
+  <text x="1086" y="540" font-size="15" font-weight="700">7 Track and close</text>
+  <line class="hair" x1="1086" y1="547" x2="1352" y2="547"/>
+  <text x="1372" y="540" font-size="15" font-weight="700">8 Report and tax (a view)</text>
+  <line class="hair" x1="1372" y1="547" x2="1548" y2="547"/>
+  <rect class="lane-head" x="40" y="556" width="104" height="413"/>
+  <rect class="frame-line" x="40" y="556" width="1520" height="413"/>
+  <text x="50" y="582" font-size="17" font-weight="700">Person</text>
+  <text class="label" x="50" y="603" font-size="15"><tspan x="50" y="603">Bookkeeper,</tspan><tspan x="50" y="621">named</tspan><tspan x="50" y="639">approvers</tspan></text>
+  <line class="divider" x1="40" y1="700" x2="1560" y2="700"/>
+  <text x="50" y="726" font-size="17" font-weight="700">Code</text>
+  <text class="label" x="50" y="747" font-size="15"><tspan x="50" y="747">Rule engine,</tspan><tspan x="50" y="765">checker,</tspan><tspan x="50" y="783">workflow</tspan></text>
+  <line class="divider" x1="40" y1="844" x2="1560" y2="844"/>
+  <text x="50" y="870" font-size="17" font-weight="700">AI</text>
+  <text class="label" x="50" y="891" font-size="15">Agent</text>
+  <circle class="chip node" id="tb-fromA" cx="168" cy="744" r="14"/><text x="168" y="749" font-size="15" font-weight="700" text-anchor="middle">8</text>
+  <path id="tb-f1" class="conn" d="M 182 744 H 195" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f2" class="conn" d="M 406 812 H 408 Q 416 812 416 820 V 898.5 Q 416 906.5 424 906.5 H 425" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f3" class="conn conn-ai" d="M 524 852 V 837" marker-end="url(#tb-arrow-ai)"/>
+  <path id="tb-f4" class="conn" d="M 622 744 H 624 Q 632 744 632 736 V 636 Q 632 628 640 628 H 641" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f5" class="conn" d="M 749 692 V 707" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f6" class="conn" d="M 856 744 H 875" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f7" class="conn" d="M 971 708 V 693" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f8" class="conn" d="M 1066 628 H 1068 Q 1076 628 1076 636 V 736 Q 1076 744 1084 744 H 1085" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f9" class="conn" d="M 1219 692 V 707" marker-end="url(#tb-arrow)"/>
+  <path id="tb-f10" class="conn" d="M 1352 744 H 1371" marker-end="url(#tb-arrow)"/>
+  <g transform="translate(40,977)">
     <rect class="node box-code" id="tb-audit" width="1520" height="36" rx="2"/>
-    <rect class="tag-code" x="12" y="6" width="53.5" height="24" rx="3"/><text x="20" y="23" font-size="15" font-weight="700">Code</text><text x="76" y="24" font-size="16" font-weight="700">Audit trail:</text><text x="158.69" y="24" font-size="15">every check, determination, approval, rejection, export and close is an event chained to the one before; refused actions are logged (BR-26)</text>
+    <text x="12" y="24" font-size="16" font-weight="700">Audit trail:</text><text x="94.69" y="24" font-size="15">every check, determination, approval, rejection, return, export, mark and close is an event chained to the one before; refused actions are logged (BR-26)</text>
   </g>
-  <text class="label" x="40" y="1047" font-size="15" font-weight="700">Legend</text>
-  <rect class="box-code" x="120" y="1030" width="76" height="24" rx="2"/><text x="158" y="1047" font-size="15" font-weight="700" text-anchor="middle">Code</text>
-  <text x="206" y="1047" font-size="15">Rule engine, checker and workflow</text>
-  <rect class="box-ai" x="466.59" y="1030" width="76" height="24" rx="6"/><rect class="ai-stripe" x="470.59" y="1034" width="4" height="16" rx="2"/><text x="506.59" y="1047" font-size="15" font-weight="700" text-anchor="middle">AI</text>
-  <text x="552.59" y="1047" font-size="15">The AI acts here</text>
-  <rect class="box-person" x="690.64" y="1030" width="76" height="24" rx="6"/><text x="728.64" y="1047" font-size="15" font-weight="700" text-anchor="middle">Person</text>
-  <text x="776.64" y="1047" font-size="15">A person’s step</text>
-  <rect class="box-approve" x="908.02" y="1030" width="88.36" height="24" rx="6"/><rect class="approve-inner" x="911.02" y="1033" width="82.36" height="18" rx="4"/><text x="952.2" y="1047" font-size="15" font-weight="700" text-anchor="middle">Approves</text>
-  <text x="1006.38" y="1047" font-size="15">A person approves or decides here</text>
-  <circle class="chip" cx="1279.83" cy="1042" r="12"/><text x="1279.83" y="1047" font-size="15" font-weight="700" text-anchor="middle">6</text>
-  <text x="1299.83" y="1047" font-size="15">Continues at the same mark</text>
-  <path class="conn conn-wait no-check" d="M 120 1068 H 160" marker-end="url(#tb-arrow)"/>
-  <text x="172" y="1073" font-size="15">Wait: nothing is proposed</text>
-  <path class="conn conn-ai no-check" d="M 369.25 1068 H 409.25" marker-end="url(#tb-arrow-ai)"/>
-  <text x="421.25" y="1073" font-size="15">AI output, checked before use</text>
-  <rect class="pill" x="648.53" y="1056" width="31.5" height="24" rx="12"/><text x="664.29" y="1073.4" font-size="15" font-weight="700" text-anchor="middle">#n</text>
-  <text x="690.04" y="1073" font-size="15">Pain the step answers: #1 Period close, #2 Money in waiting, #3 Order matching, #4 Deductions, #5 Reversals</text>
-  <text class="label" x="1560" y="44" font-size="15" text-anchor="end">Source: BRD v1.5, §3.2 (MVP steps 1 to 8), BR-07, BR-08, BR-10, BR-48, BR-49; Case Appendix C</text>
+  <line class="hair" x1="40" y1="1025" x2="1560" y2="1025"/>
+  <text class="label" x="40" y="1051" font-size="15" font-weight="700">Legend</text>
+  <rect class="box-code" x="120" y="1036" width="61.5" height="24" rx="2"/><text x="150.75" y="1051" font-size="15" font-weight="700" text-anchor="middle">Code</text>
+  <text x="191.5" y="1051" font-size="15">Rule engine, checker and workflow</text>
+  <rect class="box-ai" x="450.09" y="1036" width="54.17" height="24" rx="6"/><rect class="ai-stripe" x="454.09" y="1040" width="4" height="16" rx="2"/><text x="479.18" y="1051" font-size="15" font-weight="700" text-anchor="middle">AI</text>
+  <text x="514.26" y="1051" font-size="15">The AI acts here</text>
+  <rect class="box-person" x="650.32" y="1036" width="74.85" height="24" rx="6"/><text x="687.74" y="1051" font-size="15" font-weight="700" text-anchor="middle">Person</text>
+  <text x="735.17" y="1051" font-size="15">A person’s step</text>
+  <rect class="box-approve" x="864.55" y="1036" width="92.36" height="24" rx="6"/><rect class="approve-inner" x="867.55" y="1039" width="86.36" height="18" rx="4"/><text x="910.73" y="1051" font-size="15" font-weight="700" text-anchor="middle">Approves</text>
+  <text x="966.9" y="1051" font-size="15">A person approves or decides here</text>
+  <rect class="num" x="1226.35" y="1036" width="26.68" height="24" rx="3"/><text class="on-dark" x="1239.69" y="1051" font-size="15" font-weight="700" text-anchor="middle">10</text>
+  <text x="1263.03" y="1051" font-size="15">Step of BRD §3.2</text>
+  <path class="conn conn-wait no-check" d="M 120 1072 H 160" marker-end="url(#tb-arrow)"/>
+  <text x="170" y="1077" font-size="15">Wait: no action</text>
+  <path class="conn conn-ai no-check" d="M 295.21 1072 H 335.21" marker-end="url(#tb-arrow-ai)"/>
+  <text x="345.21" y="1077" font-size="15">AI output, checked before use</text>
+  <circle class="chip" cx="582.5" cy="1072" r="12"/><text x="582.5" y="1077" font-size="15" font-weight="700" text-anchor="middle">8</text>
+  <text x="604.5" y="1077" font-size="15">Continues at the same mark</text>
+  <g transform="translate(160,255)">
+    <rect class="node box-code" id="tb-C1" width="207.67" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">1</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Data intake</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Orders, payments,</tspan><tspan x="12" y="76">payouts, bank lines, books;</tspan><tspan x="12" y="95">no personal field; one</tspan><tspan x="12" y="114">merchant per record</tspan></text>
+  </g>
+  <g transform="translate(387.67,255)">
+    <rect class="node box-code" id="tb-C2" width="207.67" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">2</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Expected amount</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Contractual net and payout</tspan><tspan x="12" y="76">date per order, under the</tspan><tspan x="12" y="95">contract line in force</tspan></text>
+  </g>
+  <g transform="translate(615.33,255)">
+    <rect class="node box-code" id="tb-C3" width="207.67" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">3</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Match both ways</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Order to money and money</tspan><tspan x="12" y="76">to order. Each order:</tspan><tspan x="12" y="95">matched, not yet due or</tspan><tspan x="12" y="114">exception</tspan></text>
+  </g>
+  <g transform="translate(615.33,130)">
+    <rect class="node box-approve" id="tb-P3" width="207.67" height="109" rx="10"/><rect class="approve-inner" x="4" y="4" width="199.67" height="101" rx="7"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">3</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Confirm the order</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Suggested for a credit with</tspan><tspan x="12" y="76">no order</tspan></text>
+  </g>
+  <g transform="translate(843,255)">
+    <rect class="node box-wait" id="tb-W4" width="207.67" height="128" rx="10"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">4</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Not yet due</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">In the payout window or</tspan><tspan x="12" y="76">one business day of grace;</tspan><tspan x="12" y="95">by holder, aged; date to</tspan><tspan x="12" y="114">look again; no action</tspan></text>
+  </g>
+  <g transform="translate(1070.67,255)">
+    <rect class="node box-code" id="tb-C5" width="207.67" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">5</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Root cause</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Cause code, exposure and</tspan><tspan x="12" y="76">kind; an overcharge told</tspan><tspan x="12" y="95">from an outdated book rate</tspan></text>
+  </g>
+  <g transform="translate(1298.33,255)">
+    <rect class="node box-code" id="tb-C6" width="207.67" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">6</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Checker</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Rejects unsafe AI output;</tspan><tspan x="12" y="76">one re-run on a stronger</tspan><tspan x="12" y="95">model when needed</tspan></text>
+  </g>
+  <g transform="translate(1298.33,399)">
+    <rect class="node box-ai" id="tb-A6" width="207.67" height="109" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="85" rx="2"/>
+    <rect class="num" x="16" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="28" y="29.4" font-size="15" font-weight="700" text-anchor="middle">6</text>
+    <text x="48" y="29.76" font-size="16" font-weight="700">Investigate</text>
+    <text x="16" y="57" font-size="15"><tspan x="16" y="57">Each exception, read-only,</tspan><tspan x="16" y="76">without the rule engine’s</tspan><tspan x="16" y="95">answer; cites records</tspan></text>
+  </g>
+  <g transform="translate(1298.33,130)">
+    <rect class="node box-approve" id="tb-P7" width="207.67" height="109" rx="10"/><rect class="approve-inner" x="4" y="4" width="199.67" height="101" rx="7"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">7</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Evidence conflicts</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">A named person decides;</tspan><tspan x="12" y="76">nothing is proposed until</tspan><tspan x="12" y="95">then</tspan></text>
+  </g>
+  <g transform="translate(196,708)">
+    <rect class="node box-code" id="tb-C8" width="210" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">8</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Set the action</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Action, owner, amount,</tspan><tspan x="12" y="76">evidence and number of</tspan><tspan x="12" y="95">approvals; customer money</tspan><tspan x="12" y="114">first</tspan></text>
+  </g>
+  <g transform="translate(426,852)">
+    <rect class="node box-ai" id="tb-A9" width="196" height="109" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="85" rx="2"/>
+    <rect class="num" x="16" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="28" y="29.4" font-size="15" font-weight="700" text-anchor="middle">9</text>
+    <text x="48" y="29.76" font-size="16" font-weight="700">Explain the case</text>
+    <text x="16" y="57" font-size="15"><tspan x="16" y="57">In plain language for the</tspan><tspan x="16" y="76">approver, citing the</tspan><tspan x="16" y="95">records</tspan></text>
+  </g>
+  <g transform="translate(426,708)">
+    <rect class="node box-code" id="tb-C9" width="196" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="24" height="24" rx="3"/><text class="on-dark" x="24" y="29.4" font-size="15" font-weight="700" text-anchor="middle">9</text>
+    <text x="44" y="29.76" font-size="16" font-weight="700">Checker</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Checks the AI’s text; if</tspan><tspan x="12" y="76">the agent still disagrees</tspan><tspan x="12" y="95">after the re-run, the rule</tspan><tspan x="12" y="114">engine’s text is shown</tspan></text>
+  </g>
+  <g transform="translate(642,564)">
+    <rect class="node box-approve" id="tb-P10" width="214" height="128" rx="10"/><rect class="approve-inner" x="4" y="4" width="206" height="120" rx="7"/>
+    <rect class="num" x="12" y="12" width="26.68" height="24" rx="3"/><text class="on-dark" x="25.34" y="29.4" font-size="15" font-weight="700" text-anchor="middle">10</text>
+    <text x="46.68" y="29.76" font-size="16" font-weight="700">Approver decides</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Approve; reject with a</tspan><tspan x="12" y="76">reason; or return with a</tspan><tspan x="12" y="95">reason, which sends it back</tspan><tspan x="12" y="114">to drafting</tspan></text>
+  </g>
+  <g transform="translate(642,708)">
+    <rect class="node box-code" id="tb-C10" width="214" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="26.68" height="24" rx="3"/><text class="on-dark" x="25.34" y="29.4" font-size="15" font-weight="700" text-anchor="middle">10</text>
+    <text x="46.68" y="29.76" font-size="16" font-weight="700">Approvals checked</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Two different people above</tspan><tspan x="12" y="76">VND 1,000,000 or for a</tspan><tspan x="12" y="95">book change; bank staff and</tspan><tspan x="12" y="114">the AI cannot approve</tspan></text>
+  </g>
+  <g transform="translate(876,708)">
+    <rect class="node box-code" id="tb-C11" width="190" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="26.68" height="24" rx="3"/><text class="on-dark" x="25.34" y="29.4" font-size="15" font-weight="700" text-anchor="middle">11</text>
+    <text x="46.68" y="29.76" font-size="16" font-weight="700">Export the pack</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Only after the approvals;</tspan><tspan x="12" y="76">REVIA sends and</tspan><tspan x="12" y="95">executes nothing</tspan></text>
+  </g>
+  <g transform="translate(876,564)">
+    <rect class="node box-person" id="tb-P11" width="190" height="128" rx="10"/>
+    <rect class="num" x="12" y="12" width="26.68" height="24" rx="3"/><text class="on-dark" x="25.34" y="29.4" font-size="15" font-weight="700" text-anchor="middle">11</text>
+    <text x="46.68" y="29.76" font-size="16" font-weight="700">Mark as sent</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Sends or applies the</tspan><tspan x="12" y="76">action outside REVIA,</tspan><tspan x="12" y="95">then marks it sent</tspan></text>
+  </g>
+  <g transform="translate(1086,708)">
+    <rect class="node box-code" id="tb-C12" width="266" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="26.68" height="24" rx="3"/><text class="on-dark" x="25.34" y="29.4" font-size="15" font-weight="700" text-anchor="middle">12</text>
+    <text x="46.68" y="29.76" font-size="16" font-weight="700">Follow each case to close</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">Draft, awaiting approval, approved,</tspan><tspan x="12" y="76">sent, closed; days open. A claim</tspan><tspan x="12" y="95">closes on a matching bank credit, a</tspan><tspan x="12" y="114">reversal when its four legs settle</tspan></text>
+  </g>
+  <g transform="translate(1086,564)">
+    <rect class="node box-approve" id="tb-P12" width="266" height="128" rx="10"/><rect class="approve-inner" x="4" y="4" width="258" height="120" rx="7"/>
+    <rect class="num" x="12" y="12" width="26.68" height="24" rx="3"/><text class="on-dark" x="25.34" y="29.4" font-size="15" font-weight="700" text-anchor="middle">12</text>
+    <text x="46.68" y="29.76" font-size="16" font-weight="700">Approver closes</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">A claim may be closed with a written</tspan><tspan x="12" y="76">reason</tspan></text>
+  </g>
+  <g transform="translate(1372,708)">
+    <rect class="node box-code" id="tb-C13" width="176" height="128" rx="2"/>
+    <rect class="num" x="12" y="12" width="26.68" height="24" rx="3"/><text class="on-dark" x="25.34" y="29.4" font-size="15" font-weight="700" text-anchor="middle">13</text>
+    <text x="46.68" y="29.76" font-size="16" font-weight="700">Period revenue</text>
+    <text x="12" y="57" font-size="15"><tspan x="12" y="57">From money received;</tspan><tspan x="12" y="76">non-sales credits</tspan><tspan x="12" y="95">apart; a view, not a tax</tspan><tspan x="12" y="114">return</tspan></text>
+  </g>
 </svg>
 </div>
 
@@ -287,29 +288,30 @@
   <rect class="lane-head" x="40" y="68" width="100" height="393"/>
   <rect class="frame-line" x="40" y="68" width="1520" height="393"/>
   <text x="50" y="97" font-size="20" font-weight="700">Person</text>
-  <line class="divider" x1="40" y1="243" x2="1560" y2="243"/>
-  <text x="50" y="272" font-size="20" font-weight="700">Code</text>
-  <line class="divider" x1="40" y1="374" x2="1560" y2="374"/>
-  <text x="50" y="403" font-size="20" font-weight="700">AI</text>
-  <path id="tbs-e2" class="conn" d="M 196 253 V 234" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e3" class="conn" d="M 270.5 233 V 252" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e4" class="conn conn-wait" d="M 310.5 287 H 325.5" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e5" class="conn" d="M 233.25 364 V 409.5 Q 233.25 417.5 241.25 417.5 H 510" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e6" class="conn" d="M 403.75 364 V 416.5" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e7" class="conn" d="M 496 417.5 V 342 Q 496 334 504 334 H 510" marker-end="url(#tbs-arrow)"/>
-  <text x="243.25" y="441.5" font-size="18">Exception</text>
-  <text x="395.75" y="407.5" font-size="18" text-anchor="end">Grace ends</text>
-  <path id="tbs-e8" class="conn conn-ai" d="M 588.25 384 V 365" marker-end="url(#tbs-arrow-ai)"/>
-  <path id="tbs-e9" class="conn" d="M 588.25 253 V 234" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e10" class="conn" d="M 665.5 287 H 680.5" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e11" class="conn" d="M 836 334 H 841 Q 849 334 849 326 V 163.5 Q 849 155.5 857 155.5 H 861" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e12" class="conn" d="M 939.25 233 V 252" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e13" class="conn" d="M 1016.5 334 H 1021.5 Q 1029.5 334 1029.5 326 V 163.5 Q 1029.5 155.5 1037.5 155.5 H 1041.5" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e14" class="conn" d="M 1119.75 233 V 252" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e15" class="conn" d="M 1197 287 H 1222" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e16" class="conn" d="M 1197 267 H 1202 Q 1210 267 1210 259 V 163.5 Q 1210 155.5 1218 155.5 H 1222" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e17" class="conn" d="M 1300.25 233 V 252" marker-end="url(#tbs-arrow)"/>
-  <path id="tbs-e18" class="conn" d="M 1377.5 287 H 1392.5" marker-end="url(#tbs-arrow)"/>
+  <line class="divider" x1="40" y1="199" x2="1560" y2="199"/>
+  <text x="50" y="228" font-size="20" font-weight="700">Code</text>
+  <line class="divider" x1="40" y1="330" x2="1560" y2="330"/>
+  <text x="50" y="359" font-size="20" font-weight="700">AI</text>
+  <path id="tbs-e2" class="conn" d="M 196 209 V 190" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e3" class="conn" d="M 270.5 189 V 208" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e4" class="conn conn-wait" d="M 310.5 243 H 325.5" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e5" class="conn" d="M 233.25 320 V 387.5 Q 233.25 395.5 241.25 395.5 H 510" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e6" class="conn" d="M 403.75 320 V 394.5" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e7" class="conn" d="M 496 395.5 V 298 Q 496 290 504 290 H 510" marker-end="url(#tbs-arrow)"/>
+  <text x="243.25" y="419.5" font-size="18">Exception</text>
+  <text x="395.75" y="385.5" font-size="18" text-anchor="end">Grace ends</text>
+  <path id="tbs-e8" class="conn conn-ai" d="M 588.25 340 V 321" marker-end="url(#tbs-arrow-ai)"/>
+  <path id="tbs-e9" class="conn" d="M 588.25 209 V 190" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e10" class="conn" d="M 665.5 243 H 680.5" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e11a" class="conn" d="M 758.75 320 V 339" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e11" class="conn conn-ai" d="M 836 395.5 H 841 Q 849 395.5 849 387.5 V 141.5 Q 849 133.5 857 133.5 H 861" marker-end="url(#tbs-arrow-ai)"/>
+  <path id="tbs-e12" class="conn" d="M 939.25 189 V 208" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e13" class="conn" d="M 1016.5 290 H 1021.5 Q 1029.5 290 1029.5 282 V 141.5 Q 1029.5 133.5 1037.5 133.5 H 1041.5" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e14" class="conn" d="M 1119.75 189 V 208" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e15" class="conn" d="M 1197 243 H 1222" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e16" class="conn" d="M 1197 223 H 1202 Q 1210 223 1210 215 V 141.5 Q 1210 133.5 1218 133.5 H 1222" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e17" class="conn" d="M 1300.25 189 V 208" marker-end="url(#tbs-arrow)"/>
+  <path id="tbs-e18" class="conn" d="M 1377.5 243 H 1392.5" marker-end="url(#tbs-arrow)"/>
   <text class="label" x="40" y="495" font-size="18">Every step writes an audit event. Channel advice, the owner’s consent and the bank’s view: BRD §3.2, BP-02 to BP-04.</text>
   <line class="hair" x1="40" y1="515" x2="1560" y2="515"/>
   <text class="label" x="40" y="547" font-size="18" font-weight="700">Legend</text>
@@ -322,76 +324,81 @@
   <rect class="box-approve" x="880.23" y="529.6" width="106.03" height="27" rx="6"/><rect class="approve-inner" x="883.23" y="532.6" width="100.03" height="21" rx="4"/><text x="933.24" y="547" font-size="18" font-weight="700" text-anchor="middle">Approves</text>
   <text x="996.25" y="547" font-size="18">A person approves or decides</text>
   <path class="conn conn-wait no-check" d="M 136 571.24 H 180" marker-end="url(#tbs-arrow)"/>
-  <text x="190" y="577" font-size="18">Wait: nothing is proposed</text>
-  <path class="conn conn-ai no-check" d="M 419.09 571.24 H 463.09" marker-end="url(#tbs-arrow-ai)"/>
-  <text x="473.09" y="577" font-size="18">AI output, checked</text>
+  <text x="190" y="577" font-size="18">Wait: no action</text>
+  <path class="conn conn-ai no-check" d="M 335.05 571.24 H 379.05" marker-end="url(#tbs-arrow-ai)"/>
+  <text x="389.05" y="577" font-size="18">AI output, checked</text>
   <text class="label" x="1560" y="577" font-size="18" text-anchor="end">Source: BRD v1.5 §3.2</text>
-  <g transform="translate(156,253)">
+  <g transform="translate(156,209)">
     <rect class="node box-code" id="tbs-c1" width="154.5" height="111" rx="2"/>
     <text x="10" y="30" font-size="18" font-weight="700">Forecast,</text>
     <text x="10" y="55" font-size="18"><tspan x="10" y="55">then match both</tspan><tspan x="10" y="77">ways: order to</tspan><tspan x="10" y="99">money and back</tspan></text>
   </g>
   <g transform="translate(156,78)">
-    <rect class="node box-approve" id="tbs-p1" width="154.5" height="155" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="147" rx="7"/>
+    <rect class="node box-approve" id="tbs-p1" width="154.5" height="111" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="103" rx="7"/>
     <text x="10" y="30" font-size="18" font-weight="700">Confirms</text>
     <text x="10" y="55" font-size="18"><tspan x="10" y="55">the order</tspan><tspan x="10" y="77">suggested for a</tspan><tspan x="10" y="99">credit</tspan></text>
   </g>
-  <g transform="translate(326.5,253)">
+  <g transform="translate(326.5,209)">
     <rect class="node box-wait" id="tbs-w2" width="154.5" height="111" rx="10"/>
-    <text x="10" y="30" font-size="18" font-weight="700">Waiting:</text>
-    <text x="10" y="55" font-size="18"><tspan x="10" y="55">by holder, aged;</tspan><tspan x="10" y="77">nothing</tspan><tspan x="10" y="99">proposed</tspan></text>
+    <text x="10" y="30" font-size="18" font-weight="700">Not yet due:</text>
+    <text x="10" y="55" font-size="18"><tspan x="10" y="55">by holder, aged;</tspan><tspan x="10" y="77">no action</tspan></text>
   </g>
-  <g transform="translate(511,253)">
+  <g transform="translate(511,209)">
     <rect class="node box-code" id="tbs-c3" width="154.5" height="111" rx="2"/>
-    <text x="10" y="30" font-size="18" font-weight="700">Rules decide</text>
-    <text x="10" y="55" font-size="18"><tspan x="10" y="55">the figures; a</tspan><tspan x="10" y="77">checker guards</tspan><tspan x="10" y="99">the AI</tspan></text>
+    <text x="10" y="30" font-size="18" font-weight="700">Rule engine</text>
+    <text x="10" y="55" font-size="18"><tspan x="10" y="55">finds the cause;</tspan><tspan x="10" y="77">a checker</tspan><tspan x="10" y="99">guards the AI</tspan></text>
   </g>
-  <g transform="translate(511,384)">
-    <rect class="node box-ai" id="tbs-a3" width="154.5" height="67" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="43" rx="2"/>
+  <g transform="translate(511,340)">
+    <rect class="node box-ai" id="tbs-a3" width="154.5" height="111" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="87" rx="2"/>
     <text x="16" y="30" font-size="18" font-weight="700">Investigates</text>
     <text x="16" y="55" font-size="18">each exception</text>
   </g>
   <g transform="translate(511,78)">
-    <rect class="node box-approve" id="tbs-p3" width="154.5" height="155" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="147" rx="7"/>
+    <rect class="node box-approve" id="tbs-p3" width="154.5" height="111" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="103" rx="7"/>
     <text x="10" y="30" font-size="18" font-weight="700">Decides</text>
     <text x="10" y="55" font-size="18"><tspan x="10" y="55">where evidence</tspan><tspan x="10" y="77">conflicts</tspan></text>
   </g>
-  <g transform="translate(681.5,253)">
+  <g transform="translate(681.5,209)">
     <rect class="node box-code" id="tbs-c4" width="154.5" height="111" rx="2"/>
-    <text x="10" y="30" font-size="18" font-weight="700">Rules set</text>
-    <text x="10" y="55" font-size="18"><tspan x="10" y="55">the action; “no</tspan><tspan x="10" y="77">claim” with a</tspan><tspan x="10" y="99">reason</tspan></text>
+    <text x="10" y="30" font-size="18" font-weight="700">Rule engine</text>
+    <text x="10" y="55" font-size="18"><tspan x="10" y="55">sets the action;</tspan><tspan x="10" y="77">customer money</tspan><tspan x="10" y="99">first</tspan></text>
+  </g>
+  <g transform="translate(681.5,340)">
+    <rect class="node box-ai" id="tbs-a4" width="154.5" height="111" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="87" rx="2"/>
+    <text x="16" y="30" font-size="18" font-weight="700">Explains</text>
+    <text x="16" y="55" font-size="18"><tspan x="16" y="55">the case in</tspan><tspan x="16" y="77">plain language;</tspan><tspan x="16" y="99">checked</tspan></text>
   </g>
   <g transform="translate(862,78)">
-    <rect class="node box-approve" id="tbs-p5" width="154.5" height="155" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="147" rx="7"/>
-    <text x="10" y="30" font-size="18" font-weight="700">Approves:</text>
-    <text x="10" y="55" font-size="18"><tspan x="10" y="55">one named; two</tspan><tspan x="10" y="77">different above</tspan><tspan x="10" y="99">VND 1,000,000</tspan><tspan x="10" y="121">or a book</tspan><tspan x="10" y="143">change</tspan></text>
+    <rect class="node box-approve" id="tbs-p5" width="154.5" height="111" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="103" rx="7"/>
+    <text x="10" y="30" font-size="18" font-weight="700">Approves,</text>
+    <text x="10" y="55" font-size="18"><tspan x="10" y="55">or rejects or</tspan><tspan x="10" y="77">returns with a</tspan><tspan x="10" y="99">reason</tspan></text>
   </g>
-  <g transform="translate(862,253)">
+  <g transform="translate(862,209)">
     <rect class="node box-code" id="tbs-c5" width="154.5" height="111" rx="2"/>
     <text x="10" y="30" font-size="18" font-weight="700">Approvals</text>
-    <text x="10" y="55" font-size="18"><tspan x="10" y="55">checked; JSON</tspan><tspan x="10" y="77">pack, nothing</tspan><tspan x="10" y="99">sent</tspan></text>
+    <text x="10" y="55" font-size="18"><tspan x="10" y="55">checked; pack</tspan><tspan x="10" y="77">exported, REVIA</tspan><tspan x="10" y="99">sends nothing</tspan></text>
   </g>
   <g transform="translate(1042.5,78)">
-    <rect class="node box-person" id="tbs-p6" width="154.5" height="155" rx="10"/>
+    <rect class="node box-person" id="tbs-p6" width="154.5" height="111" rx="10"/>
     <text x="10" y="30" font-size="18" font-weight="700">Marks it sent</text>
-    <text x="10" y="55" font-size="18">outside REVIA</text>
+    <text x="10" y="55" font-size="18"><tspan x="10" y="55">after acting</tspan><tspan x="10" y="77">outside REVIA</tspan></text>
   </g>
-  <g transform="translate(1042.5,253)">
+  <g transform="translate(1042.5,209)">
     <rect class="node box-code" id="tbs-c6" width="154.5" height="111" rx="2"/>
     <text x="10" y="30" font-size="18" font-weight="700">Follows</text>
     <text x="10" y="55" font-size="18"><tspan x="10" y="55">each case; days</tspan><tspan x="10" y="77">open shown</tspan></text>
   </g>
   <g transform="translate(1223,78)">
-    <rect class="node box-approve" id="tbs-p7" width="154.5" height="155" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="147" rx="7"/>
+    <rect class="node box-approve" id="tbs-p7" width="154.5" height="111" rx="10"/><rect class="approve-inner" x="4" y="4" width="146.5" height="103" rx="7"/>
     <text x="10" y="30" font-size="18" font-weight="700">Or closes it</text>
     <text x="10" y="55" font-size="18"><tspan x="10" y="55">with a reason</tspan><tspan x="10" y="77">(an approver)</tspan></text>
   </g>
-  <g transform="translate(1223,253)">
+  <g transform="translate(1223,209)">
     <rect class="node box-code" id="tbs-c7" width="154.5" height="111" rx="2"/>
     <text x="10" y="30" font-size="18" font-weight="700">Closes</text>
     <text x="10" y="55" font-size="18"><tspan x="10" y="55">on a bank credit</tspan><tspan x="10" y="77">or four settled</tspan><tspan x="10" y="99">legs</tspan></text>
   </g>
-  <g transform="translate(1393.5,253)">
+  <g transform="translate(1393.5,209)">
     <rect class="node box-code" id="tbs-c8" width="154.5" height="111" rx="2"/>
     <text x="10" y="30" font-size="18" font-weight="700">Period revenue</text>
     <text x="10" y="55" font-size="18"><tspan x="10" y="55">view; not a tax</tspan><tspan x="10" y="77">return</tspan></text>
@@ -400,7 +407,7 @@
 </div>
 
 <div class="diagram-container">
-<svg data-file="to-be-overview-brd" viewBox="0 0 1200 766" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tbo-title tbo-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+<svg data-file="to-be-overview-brd" viewBox="0 0 1200 789.12" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tbo-title tbo-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="tbo-title">To-Be overview for the BRD</title>
   <desc id="tbo-desc">Compact To-Be flow for half an A4 page: band one shows data intake and expected amounts, matching both ways with a person confirming suggested orders, waiting money, and for each exception the rules and checker, the AI investigation and a person deciding conflicts; band two shows the rules setting the action, approval by one or two named people, marking the action sent, following each case to close and the period revenue view.</desc>
   <defs>
@@ -409,145 +416,170 @@
   </defs>
   <rect class="bg" width="100%" height="100%"/>
   <text x="20" y="34" font-size="22" font-weight="700">To-Be: where the AI acts and where people approve</text>
-  <text class="label" x="1180" y="34" font-size="17" text-anchor="end">Source: BRD v1.5 §3.2</text>
-  <rect class="lane-head" x="20" y="50" width="84" height="339"/>
-  <rect class="frame-line" x="20" y="50" width="1160" height="339"/>
+  <text class="label" x="1180" y="34" font-size="17" text-anchor="end">Source: BRD v1.5 §3.2, steps 1 to 13</text>
+  <rect class="lane-head" x="20" y="50" width="84" height="312"/>
+  <rect class="frame-line" x="20" y="50" width="1160" height="312"/>
   <text x="30" y="77" font-size="18" font-weight="700">Person</text>
   <line class="divider" x1="20" y1="154" x2="1180" y2="154"/>
   <text x="30" y="181" font-size="18" font-weight="700">Code</text>
-  <line class="divider" x1="20" y1="282" x2="1180" y2="282"/>
-  <text x="30" y="309" font-size="18" font-weight="700">AI</text>
-  <path id="tbo-e1" class="conn" d="M 312 192 H 325" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e2" class="conn" d="M 376 162 V 147" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e3" class="conn" d="M 490 146 V 161" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e4" class="conn conn-wait" d="M 540 192 H 553" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e5" class="conn" d="M 433 274 V 310 Q 433 318 441 318 H 785" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e6" class="conn" d="M 771 318 V 258 Q 771 250 779 250 H 785" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e7" class="conn" d="M 655 274 V 317" marker-end="url(#tbo-arrow)"/>
-  <text x="441" y="310" font-size="17">Exception</text>
-  <text x="663" y="310" font-size="17">Grace ends</text>
-  <path id="tbo-e8" class="conn conn-ai" d="M 931 290 V 275" marker-end="url(#tbo-arrow-ai)"/>
-  <path id="tbo-e9" class="conn" d="M 931 162 V 147" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e10" class="conn" d="M 1076 192 H 1149" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-e11" class="conn" d="M 1076 102 H 1154 Q 1162 102 1162 110 V 179" marker-end="url(#tbo-arrow)"/>
-  <circle class="chip node" id="tbo-toB" cx="1162" cy="192" r="12"/><text x="1162" y="198" font-size="17" font-weight="700" text-anchor="middle">6</text>
-  <rect class="lane-head" x="20" y="403" width="84" height="277"/>
-  <rect class="frame-line" x="20" y="403" width="1160" height="277"/>
-  <text x="30" y="430" font-size="18" font-weight="700">Person</text>
-  <line class="divider" x1="20" y1="552" x2="1180" y2="552"/>
-  <text x="30" y="579" font-size="18" font-weight="700">Code</text>
-  <circle class="chip node" id="tbo-fromA" cx="124" cy="590" r="12"/><text x="124" y="596" font-size="17" font-weight="700" text-anchor="middle">6</text>
-  <path id="tbo-f1" class="conn" d="M 136 590 H 151" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f2" class="conn" d="M 314 560 V 485.5 Q 314 477.5 322 477.5 H 355" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f3" class="conn" d="M 463 544 V 559" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f4" class="conn" d="M 570 590 H 568 Q 576 590 576 582 V 485.5 Q 576 477.5 584 477.5 H 581" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f5" class="conn" d="M 678 544 V 559" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f6" class="conn" d="M 774 590 H 772 Q 780 590 780 582 V 485.5 Q 780 477.5 788 477.5 H 785" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f7" class="conn" d="M 774 652 H 785" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f8" class="conn" d="M 882 544 V 559" marker-end="url(#tbo-arrow)"/>
-  <path id="tbo-f9" class="conn" d="M 978 652 H 989" marker-end="url(#tbo-arrow)"/>
-  <line class="hair" x1="20" y1="694" x2="1180" y2="694"/>
-  <rect class="box-code" x="20" y="707.4" width="66.5" height="26" rx="2"/><text x="53.25" y="724" font-size="17" font-weight="700" text-anchor="middle">Code</text>
-  <text x="96.5" y="724" font-size="17">Rules, checker</text>
-  <rect class="box-ai" x="228.92" y="707.4" width="56.06" height="26" rx="6"/><rect class="ai-stripe" x="232.92" y="711.4" width="4" height="18" rx="2"/><text x="258.95" y="724" font-size="17" font-weight="700" text-anchor="middle">AI</text>
-  <text x="294.99" y="724" font-size="17">AI acts</text>
-  <rect class="box-person" x="366.95" y="707.4" width="81.63" height="26" rx="6"/><text x="407.77" y="724" font-size="17" font-weight="700" text-anchor="middle">Person</text>
-  <text x="458.58" y="724" font-size="17">Person’s step</text>
-  <rect class="box-approve" x="581.57" y="707.4" width="101.47" height="26" rx="6"/><rect class="approve-inner" x="584.57" y="710.4" width="95.47" height="20" rx="4"/><text x="632.31" y="724" font-size="17" font-weight="700" text-anchor="middle">Approves</text>
-  <text x="693.04" y="724" font-size="17">Approves or decides</text>
-  <path class="conn conn-wait no-check" d="M 20 748.56 H 64" marker-end="url(#tbo-arrow)"/>
-  <text x="74" y="754" font-size="17">Wait: nothing proposed</text>
-  <path class="conn conn-ai no-check" d="M 268.81 748.56 H 312.81" marker-end="url(#tbo-arrow-ai)"/>
-  <text x="322.81" y="754" font-size="17">AI output, checked</text>
-  <rect class="num" x="483.62" y="737.4" width="26" height="26" rx="3"/><text class="on-dark" x="496.62" y="754" font-size="17" font-weight="700" text-anchor="middle">6</text>
-  <text x="519.62" y="754" font-size="17">BRD §3.2 step</text>
-  <text class="label" x="1180" y="754" font-size="17" text-anchor="end">Every step is audited</text>
+  <line class="divider" x1="20" y1="258" x2="1180" y2="258"/>
+  <text x="30" y="285" font-size="18" font-weight="700">AI</text>
+  <path id="tbo-e1" class="conn" d="M 292 183 H 303" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e2" class="conn" d="M 344 162 V 147" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e3" class="conn" d="M 460 146 V 161" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e4" class="conn conn-wait" d="M 500 183 H 511" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e5" class="conn" d="M 402 250 V 279 Q 402 287 410 287 H 917" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e6" class="conn" d="M 808 287 V 251" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e7" class="conn" d="M 610 250 V 286" marker-end="url(#tbo-arrow)"/>
+  <text x="410" y="279" font-size="17">Exception</text>
+  <text x="618" y="279" font-size="17">Grace ends</text>
+  <path id="tbo-e8" class="conn" d="M 896 183 H 917" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e9" class="conn conn-ai" d="M 1032 266 V 251" marker-end="url(#tbo-arrow-ai)"/>
+  <path id="tbo-e10" class="conn" d="M 1032 162 V 147" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e11" class="conn" d="M 1146 183 H 1151" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-e12" class="conn" d="M 1146 102 H 1156 Q 1164 102 1164 110 V 170" marker-end="url(#tbo-arrow)"/>
+  <circle class="chip node" id="tbo-toB" cx="1164" cy="183" r="12"/><text x="1164" y="189" font-size="17" font-weight="700" text-anchor="middle">8</text>
+  <rect class="lane-head" x="20" y="376" width="84" height="327.12"/>
+  <rect class="frame-line" x="20" y="376" width="1160" height="327.12"/>
+  <text x="30" y="403" font-size="18" font-weight="700">Person</text>
+  <line class="divider" x1="20" y1="480" x2="1180" y2="480"/>
+  <text x="30" y="507" font-size="18" font-weight="700">Code</text>
+  <line class="divider" x1="20" y1="599.12" x2="1180" y2="599.12"/>
+  <text x="30" y="626.12" font-size="18" font-weight="700">AI</text>
+  <circle class="chip node" id="tbo-fromA" cx="122" cy="509" r="12"/><text x="122" y="515" font-size="17" font-weight="700" text-anchor="middle">8</text>
+  <path id="tbo-f1" class="conn" d="M 134 509 H 145" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f2" class="conn" d="M 318 571.12 H 316 Q 324 571.12 324 579.12 V 643.12 Q 324 651.12 332 651.12 H 329" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f3" class="conn conn-ai" d="M 400 607.12 V 592.12" marker-end="url(#tbo-arrow-ai)"/>
+  <path id="tbo-f4" class="conn" d="M 470 509 H 468 Q 476 509 476 501 V 436 Q 476 428 484 428 H 481" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f5" class="conn" d="M 575 472 V 487" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f6" class="conn" d="M 668 509 H 679" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f7" class="conn" d="M 760 488 V 473" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f8" class="conn" d="M 840 428 H 838 Q 846 428 846 436 V 501 Q 846 509 854 509 H 851" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f9" class="conn" d="M 943 472 V 487" marker-end="url(#tbo-arrow)"/>
+  <path id="tbo-f10" class="conn" d="M 1034 509 H 1045" marker-end="url(#tbo-arrow)"/>
+  <line class="hair" x1="20" y1="717.12" x2="1180" y2="717.12"/>
+  <rect class="box-code" x="20" y="730.52" width="66.5" height="26" rx="2"/><text x="53.25" y="747.12" font-size="17" font-weight="700" text-anchor="middle">Code</text>
+  <text x="96.5" y="747.12" font-size="17">Rule engine, checker</text>
+  <rect class="box-ai" x="276.18" y="730.52" width="56.06" height="26" rx="6"/><rect class="ai-stripe" x="280.18" y="734.52" width="4" height="18" rx="2"/><text x="306.21" y="747.12" font-size="17" font-weight="700" text-anchor="middle">AI</text>
+  <text x="342.25" y="747.12" font-size="17">AI acts</text>
+  <rect class="box-person" x="414.22" y="730.52" width="81.63" height="26" rx="6"/><text x="455.03" y="747.12" font-size="17" font-weight="700" text-anchor="middle">Person</text>
+  <text x="505.85" y="747.12" font-size="17">Person’s step</text>
+  <rect class="box-approve" x="628.83" y="730.52" width="101.47" height="26" rx="6"/><rect class="approve-inner" x="631.83" y="733.52" width="95.47" height="20" rx="4"/><text x="679.57" y="747.12" font-size="17" font-weight="700" text-anchor="middle">Approves</text>
+  <text x="740.3" y="747.12" font-size="17">Approves or decides</text>
+  <path class="conn conn-wait no-check" d="M 20 771.68 H 64" marker-end="url(#tbo-arrow)"/>
+  <text x="74" y="777.12" font-size="17">Wait: no action</text>
+  <path class="conn conn-ai no-check" d="M 206.44 771.68 H 250.44" marker-end="url(#tbo-arrow-ai)"/>
+  <text x="260.44" y="777.12" font-size="17">AI output, checked</text>
+  <rect class="num" x="421.25" y="760.52" width="26" height="26" rx="3"/><text class="on-dark" x="434.25" y="777.12" font-size="17" font-weight="700" text-anchor="middle">6</text>
+  <text x="457.25" y="777.12" font-size="17">BRD §3.2 step</text>
+  <text class="label" x="1180" y="777.12" font-size="17" text-anchor="end">Every step is audited</text>
   <g transform="translate(116,162)">
-    <rect class="node box-code" id="tbo-c1" width="196" height="112" rx="2"/>
+    <rect class="node box-code" id="tbo-c1" width="176" height="88" rx="2"/>
     <rect class="num" x="9" y="9" width="38.36" height="24" rx="3"/><text class="on-dark" x="28.18" y="27.12" font-size="17" font-weight="700" text-anchor="middle">1–2</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Data in</text>
-    <text x="9" y="80" font-size="17"><tspan x="9" y="80">Expected amount and</tspan><tspan x="9" y="101">date per contract</tspan></text>
+    <text x="55.36" y="27.12" font-size="17" font-weight="700">Data in</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">Expected amount</tspan><tspan x="9" y="77">and date</tspan></text>
   </g>
-  <g transform="translate(326,162)">
-    <rect class="node box-code" id="tbo-c3" width="214" height="112" rx="2"/>
+  <g transform="translate(304,162)">
+    <rect class="node box-code" id="tbo-c3" width="196" height="88" rx="2"/>
     <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">3</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Match both ways</text>
-    <text x="9" y="80" font-size="17"><tspan x="9" y="80">Matched, waiting or</tspan><tspan x="9" y="101">exception</tspan></text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Match both ways</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">Matched, not yet due</tspan><tspan x="9" y="77">or exception</tspan></text>
   </g>
-  <g transform="translate(326,58)">
-    <rect class="node box-approve" id="tbo-p3" width="214" height="88" rx="10"/><rect class="approve-inner" x="4" y="4" width="206" height="80" rx="7"/>
+  <g transform="translate(304,58)">
+    <rect class="node box-approve" id="tbo-p3" width="196" height="88" rx="10"/><rect class="approve-inner" x="4" y="4" width="188" height="80" rx="7"/>
     <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">3</text>
-    <text x="9" y="56" font-size="17" font-weight="700"><tspan x="9" y="56">Confirm the suggested</tspan><tspan x="9" y="77">order</tspan></text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Confirm the order</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">For a credit with no</tspan><tspan x="9" y="77">order</tspan></text>
   </g>
-  <g transform="translate(554,162)">
-    <rect class="node box-wait" id="tbo-w3" width="202" height="112" rx="10"/>
-    <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">3</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Waiting</text>
-    <text x="9" y="80" font-size="17"><tspan x="9" y="80">By holder, aged;</tspan><tspan x="9" y="101">nothing proposed</tspan></text>
-  </g>
-  <g transform="translate(786,162)">
-    <rect class="node box-code" id="tbo-c4" width="290" height="112" rx="2"/>
+  <g transform="translate(512,162)">
+    <rect class="node box-wait" id="tbo-w4" width="196" height="88" rx="10"/>
     <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">4</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Rules decide, checker guards</text>
-    <text x="9" y="80" font-size="17">Cause and figures from the rules</text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Not yet due</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">By holder, aged; no</tspan><tspan x="9" y="77">action</tspan></text>
   </g>
-  <g transform="translate(786,290)">
-    <rect class="node box-ai" id="tbo-a4" width="290" height="91" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="67" rx="2"/>
-    <rect class="num" x="16" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="28" y="27.12" font-size="17" font-weight="700" text-anchor="middle">4</text>
-    <text x="16" y="56" font-size="17" font-weight="700">Investigate each exception</text>
-    <text x="16" y="80" font-size="17">Without the rules’ answer</text>
-  </g>
-  <g transform="translate(786,58)">
-    <rect class="node box-approve" id="tbo-p5" width="290" height="88" rx="10"/><rect class="approve-inner" x="4" y="4" width="282" height="80" rx="7"/>
+  <g transform="translate(720,162)">
+    <rect class="node box-code" id="tbo-c5" width="176" height="88" rx="2"/>
     <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">5</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Decide on conflicting evidence</text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Root cause</text>
+    <text x="9" y="56" font-size="17">And exposure</text>
   </g>
-  <g transform="translate(152,560)">
-    <rect class="node box-code" id="tbo-c6" width="192" height="112" rx="2"/>
+  <g transform="translate(918,162)">
+    <rect class="node box-code" id="tbo-c6" width="228" height="88" rx="2"/>
     <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">6</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Rules set the action</text>
-    <text x="9" y="80" font-size="17"><tspan x="9" y="80">“No claim” with its</tspan><tspan x="9" y="101">reason</tspan></text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Checker</text>
+    <text x="9" y="56" font-size="17">Rejects unsafe AI output</text>
   </g>
-  <g transform="translate(356,411)">
-    <rect class="node box-approve" id="tbo-p7" width="214" height="133" rx="10"/><rect class="approve-inner" x="4" y="4" width="206" height="125" rx="7"/>
+  <g transform="translate(918,266)">
+    <rect class="node box-ai" id="tbo-a6" width="228" height="88" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="64" rx="2"/>
+    <rect class="num" x="16" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="28" y="27.12" font-size="17" font-weight="700" text-anchor="middle">6</text>
+    <text x="48" y="27.12" font-size="17" font-weight="700">Investigate</text>
+    <text x="16" y="56" font-size="17"><tspan x="16" y="56">Without the rule engine’s</tspan><tspan x="16" y="77">answer</tspan></text>
+  </g>
+  <g transform="translate(918,58)">
+    <rect class="node box-approve" id="tbo-p7" width="228" height="88" rx="10"/><rect class="approve-inner" x="4" y="4" width="220" height="80" rx="7"/>
     <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">7</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Approve</text>
-    <text x="9" y="80" font-size="17"><tspan x="9" y="80">One named; two different</tspan><tspan x="9" y="101">above VND 1,000,000 or</tspan><tspan x="9" y="122">a book change</tspan></text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Conflicting evidence</text>
+    <text x="9" y="56" font-size="17">A named person decides</text>
   </g>
-  <g transform="translate(356,560)">
-    <rect class="node box-code" id="tbo-c7" width="214" height="112" rx="2"/>
-    <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">7</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Approvals checked</text>
-    <text x="9" y="80" font-size="17">JSON pack; nothing sent</text>
-  </g>
-  <g transform="translate(582,411)">
-    <rect class="node box-person" id="tbo-p8" width="192" height="133" rx="10"/>
+  <g transform="translate(146,488)">
+    <rect class="node box-code" id="tbo-c8" width="172" height="103.12" rx="2"/>
     <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">8</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Mark as sent</text>
-    <text x="9" y="80" font-size="17">Done outside REVIA</text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Set the action</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">Customer money</tspan><tspan x="9" y="77">first</tspan></text>
   </g>
-  <g transform="translate(582,560)">
-    <rect class="node box-code" id="tbo-c8" width="192" height="112" rx="2"/>
-    <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">8</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Follow each case</text>
-    <text x="9" y="80" font-size="17">Days open shown</text>
+  <g transform="translate(330,488)">
+    <rect class="node box-code" id="tbo-c9" width="140" height="103.12" rx="2"/>
+    <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">9</text>
+    <text x="41" y="27.12" font-size="17" font-weight="700">Checker</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">Checks the AI’s</tspan><tspan x="9" y="77">text</tspan></text>
   </g>
-  <g transform="translate(786,411)">
-    <rect class="node box-approve" id="tbo-p8b" width="192" height="133" rx="10"/><rect class="approve-inner" x="4" y="4" width="184" height="125" rx="7"/>
-    <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">8</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Close with a reason</text>
-    <text x="9" y="80" font-size="17"><tspan x="9" y="80">An approver states</tspan><tspan x="9" y="101">why</tspan></text>
+  <g transform="translate(330,607.12)">
+    <rect class="node box-ai" id="tbo-a9" width="140" height="88" rx="10"/><rect class="ai-stripe" x="4" y="12" width="4" height="64" rx="2"/>
+    <rect class="num" x="16" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="28" y="27.12" font-size="17" font-weight="700" text-anchor="middle">9</text>
+    <text x="48" y="27.12" font-size="17" font-weight="700">Explain</text>
+    <text x="16" y="56" font-size="17"><tspan x="16" y="56">In plain</tspan><tspan x="16" y="77">language</tspan></text>
   </g>
-  <g transform="translate(786,560)">
-    <rect class="node box-code" id="tbo-c8b" width="192" height="112" rx="2"/>
-    <rect class="num" x="9" y="9" width="24" height="24" rx="3"/><text class="on-dark" x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle">8</text>
-    <text x="9" y="56" font-size="17" font-weight="700">Close on evidence</text>
-    <text x="9" y="80" font-size="17">Bank credit; four legs</text>
+  <g transform="translate(482,384)">
+    <rect class="node box-approve" id="tbo-p10" width="186" height="88" rx="10"/><rect class="approve-inner" x="4" y="4" width="178" height="80" rx="7"/>
+    <rect class="num" x="9" y="9" width="28.9" height="24" rx="3"/><text class="on-dark" x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle">10</text>
+    <text x="45.9" y="27.12" font-size="17" font-weight="700">Approve</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">Or reject or return,</tspan><tspan x="9" y="77">with a reason</tspan></text>
   </g>
-  <g transform="translate(990,560)">
-    <rect class="node box-code" id="tbo-c9" width="176" height="112" rx="2"/>
-    <text x="9" y="28" font-size="17" font-weight="700"><tspan x="9" y="28">Period revenue</tspan><tspan x="9" y="49">view</tspan></text>
-    <text x="9" y="73" font-size="17">Not a tax return</text>
+  <g transform="translate(482,488)">
+    <rect class="node box-code" id="tbo-c10" width="186" height="103.12" rx="2"/>
+    <rect class="num" x="9" y="9" width="28.9" height="24" rx="3"/><text class="on-dark" x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle">10</text>
+    <text x="45.9" y="27.12" font-size="17" font-weight="700"><tspan x="45.9" y="27.12">Approvals</tspan><tspan x="45.9" y="48.12">checked</tspan></text>
+    <text x="9" y="71.12" font-size="17"><tspan x="9" y="71.12">Two people above</tspan><tspan x="9" y="92.12">VND 1,000,000</tspan></text>
+  </g>
+  <g transform="translate(680,488)">
+    <rect class="node box-code" id="tbo-c11" width="160" height="103.12" rx="2"/>
+    <rect class="num" x="9" y="9" width="28.9" height="24" rx="3"/><text class="on-dark" x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle">11</text>
+    <text x="45.9" y="27.12" font-size="17" font-weight="700">Export</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">REVIA sends</tspan><tspan x="9" y="77">nothing</tspan></text>
+  </g>
+  <g transform="translate(680,384)">
+    <rect class="node box-person" id="tbo-p11" width="160" height="88" rx="10"/>
+    <rect class="num" x="9" y="9" width="28.9" height="24" rx="3"/><text class="on-dark" x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle">11</text>
+    <text x="45.9" y="27.12" font-size="17" font-weight="700">Mark as sent</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">Done outside</tspan><tspan x="9" y="77">REVIA</tspan></text>
+  </g>
+  <g transform="translate(852,488)">
+    <rect class="node box-code" id="tbo-c12" width="182" height="103.12" rx="2"/>
+    <rect class="num" x="9" y="9" width="28.9" height="24" rx="3"/><text class="on-dark" x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle">12</text>
+    <text x="45.9" y="27.12" font-size="17" font-weight="700">Follow to close</text>
+    <text x="9" y="56" font-size="17"><tspan x="9" y="56">States and days</tspan><tspan x="9" y="77">open</tspan></text>
+  </g>
+  <g transform="translate(852,384)">
+    <rect class="node box-approve" id="tbo-p12" width="182" height="88" rx="10"/><rect class="approve-inner" x="4" y="4" width="174" height="80" rx="7"/>
+    <rect class="num" x="9" y="9" width="28.9" height="24" rx="3"/><text class="on-dark" x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle">12</text>
+    <text x="45.9" y="27.12" font-size="17" font-weight="700">Close</text>
+    <text x="9" y="56" font-size="17">With a written reason</text>
+  </g>
+  <g transform="translate(1046,488)">
+    <rect class="node box-code" id="tbo-c13" width="134" height="103.12" rx="2"/>
+    <rect class="num" x="9" y="9" width="28.9" height="24" rx="3"/><text class="on-dark" x="23.45" y="27.12" font-size="17" font-weight="700" text-anchor="middle">13</text>
+    <text x="45.9" y="27.12" font-size="17" font-weight="700"><tspan x="45.9" y="27.12">Period</tspan><tspan x="45.9" y="48.12">revenue</tspan></text>
+    <text x="9" y="71.12" font-size="17"><tspan x="9" y="71.12">A view, not a</tspan><tspan x="9" y="92.12">tax return</tspan></text>
   </g>
 </svg>
 </div>

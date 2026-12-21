@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1093" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ai-title ai-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1093">
   <title id="ai-title">As-Is: the merchant’s order-to-cash journey today</title>
-  <desc id="ai-desc">The eight stages of Case Appendix C as worked today, each with the steps of the BRD’s As-Is step table (steps 1 to 14), the system used and the difficulty. Each step where money or hours are lost carries the code of the pain it suffers: #1 period close, #2 money in waiting, #3 order matching, #4 deductions, #5 reversals. Hours are lost at stages 3 and 5, money is found late at stage 4 and not recovered at stage 7.</desc>
+  <desc id="ai-desc">The eight stages of Case Appendix C as worked today, each with the steps of the BRD’s As-Is step table (steps 1 to 14), the system used and the difficulty. Each step where money or hours are lost carries the code of the pain it suffers: #1 period close, #2 money not yet paid, #3 order matching, #4 deductions, #5 reversals. Hours are lost at stages 3 and 5, money is found late at stage 4 and not recovered at stage 7.</desc>
   <defs>
     
     
@@ -152,5 +152,5 @@
   <rect x="120" y="1065" width="18.34" height="21" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="129.17" y="1079" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">6</text>
   <text x="148.34" y="1079" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Step of the As-Is step table</text>
   <rect x="360.44" y="1065" width="31.5" height="21" rx="10.5" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="376.2" y="1080.9" font-size="15" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">#n</text>
-  <text x="401.95" y="1079" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Pain the step suffers (BRD §1.5): #1 Period close, #2 Money in waiting, #3 Order matching, #4 Deductions, #5 Reversals</text>
+  <text x="401.95" y="1079" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Pain the step suffers (BRD §1.5): #1 Period close, #2 Money not yet paid, #3 Order matching, #4 Deductions, #5 Reversals</text>
 </svg>

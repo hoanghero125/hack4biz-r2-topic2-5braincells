@@ -100,6 +100,6 @@
   <path d="M 918.24 712 H 962.24" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="951.24,707.20 963.24,712.00 951.24,716.80" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="974.24" y="718" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Next stage</text>
   <rect x="136" y="730" width="35.01" height="26" rx="13" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.2"/><text x="153.5" y="749.48" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">#n</text>
-  <text x="181.01" y="750" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Pain: #1 Period close, #2 Money in waiting, #3 Order matching, #4 Deductions, #5 Reversals</text>
+  <text x="181.01" y="750" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Pain: #1 Period close, #2 Money not yet paid, #3 Order matching, #4 Deductions, #5 Reversals</text>
   <text x="1560" y="750" font-size="18" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: BRD v1.5 §3.1</text>
 </svg>
