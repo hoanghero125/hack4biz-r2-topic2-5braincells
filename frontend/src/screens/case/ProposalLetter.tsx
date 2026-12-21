@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Proposal, ProposalLetter as Letter } from '../../api/types'
 import logo from '../../assets/brand/revia-horizontal.svg'
-import { Badge, Tag } from '../../components/Badge'
+import { Tag } from '../../components/Badge'
 import { Button } from '../../components/Button'
 import { formatDateTime, formatTimestampDate } from '../../format'
 import { interpolate, useT } from '../../i18n'
@@ -145,11 +145,11 @@ export function ProposalLetter({ letter, proposal }: { letter: Letter; proposal:
 
   return (
     <section aria-label={title}>
-      {/* The row keeps the height of its buttons before they are there, so an approval does not move the letter. */}
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* The two lines of the title are as high as the buttons, so an approval does not move the letter. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div>
           <SectionTitle>{title}</SectionTitle>
-          <Badge tone="neutral">{c.sources[letter.source]}</Badge>
+          <p className="m-0 text-xs leading-5 text-muted">{c.sources[letter.source]}</p>
         </div>
         {approved && (
           <div className="title-in flex gap-2">
