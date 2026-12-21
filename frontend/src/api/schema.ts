@@ -1226,7 +1226,8 @@ export interface components {
         EvidenceKind: "ORDER" | "PAYMENT" | "PAYOUT_LINE" | "PAYOUT" | "BANK_LINE" | "JOURNAL_LINE" | "SHIPMENT" | "CONTRACT_ROW" | "BOOK_ROW" | "REFUND" | "CASH_DAY";
         /**
          * EvidenceRecord
-         * @description One record of the evidence trail: its kind and id, never its personal fields.
+         * @description One record of the evidence trail: its kind, id and source values, never its personal
+         *     fields.
          */
         EvidenceRecord: {
             kind: components["schemas"]["EvidenceKind"];
@@ -1236,6 +1237,12 @@ export interface components {
             occurredAt: string | null;
             /** Amountvnd */
             amountVnd: number | null;
+            /**
+             * Partnerref
+             * @description The reference the other party knows the record by: the channel's order reference, the provider's transaction id, the waybill number or the bank's reference.
+             */
+            partnerRef?: string | null;
+            status?: components["schemas"]["RecordStatus"] | null;
         };
         /**
          * ExportPack
@@ -1755,6 +1762,22 @@ export interface components {
             commit: string | null;
             availability: components["schemas"]["Availability"];
         };
+        /**
+         * MissingCredit
+         * @description A payout or a cash remittance that is past its date with no credit on the bank statement.
+         */
+        MissingCredit: {
+            /** Expectedvnd */
+            expectedVnd: number;
+            /**
+             * Duedate
+             * Format: date
+             * @description The expected payout date plus the days of grace.
+             */
+            dueDate: string;
+            /** Labels */
+            labels: components["schemas"]["LabelCode"][];
+        };
         /** MoneyPosition */
         MoneyPosition: {
             /** Entitlementvnd */
@@ -1881,6 +1904,8 @@ export interface components {
             moneyPosition: components["schemas"]["MoneyPosition"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRecord"][];
+            /** @description Set when the finding is that a credit never came: no record can be cited. */
+            missingCredit?: components["schemas"]["MissingCredit"] | null;
             /** Relatedorderids */
             relatedOrderIds: string[];
             latestInvestigation: components["schemas"]["InvestigationRef"] | null;
@@ -2265,6 +2290,12 @@ export interface components {
          * @enum {string}
          */
         RecommendationSource: "LIVE" | "DETERMINISTIC";
+        /**
+         * RecordStatus
+         * @description The state of a record of the evidence trail, or what kind of line it is.
+         * @enum {string}
+         */
+        RecordStatus: "DELIVERED" | "IN_TRANSIT" | "CANCELLED" | "RETURNED" | "SUCCESS" | "PARTIAL" | "PENDING" | "COLLECTED_BY_CARRIER" | "HELD" | "FAILED" | "SALE" | "PAYMENT_FEE" | "COMMISSION" | "WITHHOLDING" | "SHIPPING_FEE" | "PLATFORM_SUBSIDY" | "REFUND" | "PENALTY" | "ADJUSTMENT" | "PAYOUT" | "CUSTOMER_TRANSFER" | "ACQUIRER_DEBIT" | "BANK_INTEREST" | "BANK_FEE" | "OWNER_TOPUP" | "OTHER" | "COD_REMITTED" | "COD_NOT_REMITTED" | "REFUND_COMPLETED" | "REFUND_PENDING" | "IN_FORCE" | "ENDED" | "OPEN_RECEIVABLE" | "BOOKED_LIABILITY" | "BOOKED_REVENUE" | "CASH_SHORT" | "CASH_OVER" | "CASH_EVEN";
         /** ReferenceDate */
         ReferenceDate: {
             kind: components["schemas"]["ReferenceDateKind"];

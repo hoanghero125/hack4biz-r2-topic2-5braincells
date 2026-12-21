@@ -124,6 +124,8 @@ NEW_ENUMS = {
     "RevenueBridgeLine",
     "NonSalesCreditKind",
     "CreditReconcilingLine",
+    # the case file: the source values of the evidence
+    "RecordStatus",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -188,6 +190,10 @@ DEFAULTED_FIELDS = {
     "Proposal.closingCreditId": "null|string",
     "Proposal.legs": "list[CaseLeg]",
     "Proposal.replies": "list[PartnerReply]",
+    # the case file: the source values of the evidence
+    "EvidenceRecord.partnerRef": "null|string",
+    "EvidenceRecord.status": "RecordStatus|null",
+    "OrderDetail.missingCredit": "MissingCredit|null",
 }
 
 AVAILABILITY_PARTS = (

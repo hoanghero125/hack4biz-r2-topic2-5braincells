@@ -106,6 +106,49 @@ class EvidenceKind(StrEnum):
     CASH_DAY = "CASH_DAY"
 
 
+class RecordStatus(StrEnum):
+    """The state of a record of the evidence trail, or what kind of line it is."""
+
+    DELIVERED = "DELIVERED"
+    IN_TRANSIT = "IN_TRANSIT"
+    CANCELLED = "CANCELLED"
+    RETURNED = "RETURNED"
+    SUCCESS = "SUCCESS"
+    PARTIAL = "PARTIAL"
+    PENDING = "PENDING"
+    COLLECTED_BY_CARRIER = "COLLECTED_BY_CARRIER"
+    HELD = "HELD"
+    FAILED = "FAILED"
+    SALE = "SALE"
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    WITHHOLDING = "WITHHOLDING"
+    SHIPPING_FEE = "SHIPPING_FEE"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+    REFUND = "REFUND"
+    PENALTY = "PENALTY"
+    ADJUSTMENT = "ADJUSTMENT"
+    PAYOUT = "PAYOUT"
+    CUSTOMER_TRANSFER = "CUSTOMER_TRANSFER"
+    ACQUIRER_DEBIT = "ACQUIRER_DEBIT"
+    BANK_INTEREST = "BANK_INTEREST"
+    BANK_FEE = "BANK_FEE"
+    OWNER_TOPUP = "OWNER_TOPUP"
+    OTHER = "OTHER"
+    COD_REMITTED = "COD_REMITTED"
+    COD_NOT_REMITTED = "COD_NOT_REMITTED"
+    REFUND_COMPLETED = "REFUND_COMPLETED"
+    REFUND_PENDING = "REFUND_PENDING"
+    IN_FORCE = "IN_FORCE"
+    ENDED = "ENDED"
+    OPEN_RECEIVABLE = "OPEN_RECEIVABLE"
+    BOOKED_LIABILITY = "BOOKED_LIABILITY"
+    BOOKED_REVENUE = "BOOKED_REVENUE"
+    CASH_SHORT = "CASH_SHORT"
+    CASH_OVER = "CASH_OVER"
+    CASH_EVEN = "CASH_EVEN"
+
+
 class Priority(StrEnum):
     HIGH = "HIGH"
     MEDIUM = "MEDIUM"
@@ -664,12 +707,27 @@ class MoneyPosition(ApiModel):
 
 
 class EvidenceRecord(ApiModel):
-    """One record of the evidence trail: its kind and id, never its personal fields."""
+    """One record of the evidence trail: its kind, id and source values, never its personal
+    fields."""
 
     kind: EvidenceKind
     record_id: str
     occurred_at: AwareDatetime | None
     amount_vnd: int | None
+    partner_ref: str | None = Field(
+        default=None,
+        description="The reference the other party knows the record by: the channel's order"
+        " reference, the provider's transaction id, the waybill number or the bank's reference.",
+    )
+    status: RecordStatus | None = None
+
+
+class MissingCredit(ApiModel):
+    """A payout or a cash remittance that is past its date with no credit on the bank statement."""
+
+    expected_vnd: int
+    due_date: Day = Field(description="The expected payout date plus the days of grace.")
+    labels: list[LabelCode]
 
 
 class ReferenceDate(ApiModel):
@@ -775,6 +833,10 @@ class OrderDetail(OrderSummary):
     findings: list[Finding]
     money_position: MoneyPosition | None
     evidence: list[EvidenceRecord]
+    missing_credit: MissingCredit | None = Field(
+        default=None,
+        description="Set when the finding is that a credit never came: no record can be cited.",
+    )
     related_order_ids: list[str]
     latest_investigation: InvestigationRef | None
     proposal: ProposalRef | None
