@@ -519,6 +519,9 @@ export const caseFile = {
     journalLabel: 'Các dòng bút toán',
     journalColumns: { account: 'Tài khoản', debit: 'Nợ', credit: 'Có', order: 'Mã đơn' },
     datePassed: 'đã qua trước ngày chốt số liệu',
+    datePassedAdvice: {
+      DOCUMENTS_DUE: 'Liên hệ ngay nhà cung cấp thanh toán để hỏi còn nhận chứng từ không.',
+    } as Record<string, string>,
     datesTitle: 'Mốc thời gian',
     dateKinds: {
       LEGAL_COMPLAINT_UNTIL: 'Hạn khiếu nại theo quy định',

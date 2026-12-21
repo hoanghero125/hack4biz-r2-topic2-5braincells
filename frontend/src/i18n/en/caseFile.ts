@@ -491,6 +491,10 @@ export const caseFile: typeof vi = {
     journalLabel: 'Journal lines',
     journalColumns: { account: 'Account', debit: 'Debit', credit: 'Credit', order: 'Order' },
     datePassed: 'already past at the data date',
+    // What to do once a date of this kind has passed; a kind that is absent asks for nothing.
+    datePassedAdvice: {
+      DOCUMENTS_DUE: 'Ask the payment provider now whether it still accepts the documents.',
+    } as Record<string, string>,
     datesTitle: 'Reference dates',
     dateKinds: {
       LEGAL_COMPLAINT_UNTIL: 'Complaint deadline set by regulation',
