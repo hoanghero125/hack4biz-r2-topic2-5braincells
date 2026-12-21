@@ -206,7 +206,7 @@ for ti, t in enumerate(d.tables):
         sub(b, "w:" + side, w_val="single", w_sz=4, w_space=0, w_color=RULE)
     sub(pr, "w:tblLayout", w_type="fixed")
     m = sub(pr, "w:tblCellMar")
-    for side, w in (("top", 50), ("left", 100), ("bottom", 50), ("right", 100)):
+    for side, w in (("top", 30), ("left", 100), ("bottom", 30), ("right", 100)):
         sub(m, "w:" + side, w_w=w, w_type="dxa")
     ncols = len(t.columns)
     texts = [[row.cells[ci].text for row in t.rows] for ci in range(ncols)]
@@ -274,7 +274,7 @@ for ti, t in enumerate(d.tables):
             if ri == 0: sub(tcpr, "w:shd", w_val="clear", w_color="auto", w_fill="E4EEEB")
             for p in c.paragraphs:
                 pf = p.paragraph_format
-                pf.space_before = Pt(1.5); pf.space_after = Pt(1.5); pf.line_spacing = 1.1
+                pf.space_before = Pt(1); pf.space_after = Pt(1); pf.line_spacing = 1.05
                 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if ci in right else WD_ALIGN_PARAGRAPH.LEFT
                 for r in p.runs:
                     r.font.size = Pt(fs)
@@ -373,14 +373,14 @@ break_before(toch)
 
 # ---------- contents styles (pandoc's output has none; Word would otherwise add its plain defaults) ----------
 styles_el = d.styles.element
-for sid, (size, bold, indent, before) in {"TOC1": (10.5, True, 0, 60), "TOC2": (10, False, 340, 0), "TOC3": (9.5, False, 680, 0)}.items():
+for sid, (size, bold, indent, before) in {"TOC1": (10.5, True, 0, 30), "TOC2": (10, False, 340, 0), "TOC3": (9.5, False, 680, 0)}.items():
     for old in styles_el.findall(qn("w:style")):
         if old.get(qn("w:styleId")) == sid: styles_el.remove(old)
     styles_el.append(parse_xml(
         f'<w:style {nsdecls("w")} w:type="paragraph" w:styleId="{sid}"><w:name w:val="toc {sid[-1]}"/><w:basedOn w:val="Normal"/>'
         '<w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:unhideWhenUsed/><w:pPr>'
         f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{text_width_tw}"/></w:tabs>'
-        f'<w:spacing w:before="{before}" w:after="20" w:line="250" w:lineRule="auto"/><w:ind w:left="{indent}"/></w:pPr>'
+        f'<w:spacing w:before="{before}" w:after="10" w:line="240" w:lineRule="auto"/><w:ind w:left="{indent}"/></w:pPr>'
         f'<w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" w:cs="{FONT}" w:eastAsia="{FONT}"/>' + ("<w:b/><w:bCs/>" if bold else "")
         + f'<w:color w:val="000000"/><w:sz w:val="{int(size * 2)}"/><w:szCs w:val="{int(size * 2)}"/></w:rPr></w:style>'))
 
