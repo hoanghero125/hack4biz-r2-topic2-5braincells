@@ -42,6 +42,7 @@ FINAL_PATHS = {
     f"{BASE}/proposals/{{proposalId}}/approvals",
     f"{BASE}/proposals/{{proposalId}}/export",
     f"{BASE}/measures",
+    f"{BASE}/period-revenue",
     f"{BASE}/recommendation",
     f"{BASE}/recommendation/regenerate",
     f"{BASE}/consents",
@@ -80,6 +81,8 @@ NEW_ENUMS = {
     "NotRankedReason",
     "CoveredType",
     "FigureCode",
+    "RevenueBridgeLine",
+    "NonSalesCreditKind",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -259,10 +262,11 @@ def test_ac4_the_investigation_start_is_not_in_the_contract() -> None:
     assert "InvestigationRequest" not in json.dumps(contract())
 
 
-def test_ac4_the_contract_has_25_operations_on_22_paths() -> None:
+def test_ac4_the_contract_has_26_operations_on_23_paths() -> None:
     document = contract()
-    assert len(document["paths"]) == 22
-    assert len(operations()) == 25  # 26 before, less the investigation start
+    assert len(document["paths"]) == 23
+    # 26 before, less the investigation start, plus the period revenue
+    assert len(operations()) == 26
 
 
 def test_ac4_the_path_answers_404_in_sample_mode_and_stores_nothing(sample_app: Any) -> None:
@@ -395,9 +399,31 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_nine_named_ones_with_their_values() -> None:
+def test_ac141_the_new_enums_are_the_eleven_named_ones_with_their_values() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
+    assert now["NonSalesCreditKind"] == {
+        "OWNER_TOPUP",
+        "BANK_INTEREST",
+        "UNKNOWN_ORIGIN",
+        "UNATTRIBUTED_PAYOUT",
+    }
+    assert now["RevenueBridgeLine"] == {
+        "SALES_RECEIVED",
+        "PAYMENT_FEE",
+        "COMMISSION",
+        "CONTRACT_DEDUCTION",
+        "SELLER_SHIPPING",
+        "LATE_DELIVERY_PENALTY",
+        "PLATFORM_SUBSIDY",
+        "BUYER_SHIPPING",
+        "RETURNS_AND_CANCELLATIONS",
+        "ON_THE_WAY",
+        "OPEN_OWED",
+        "OPEN_HELD",
+        "CASH_DAY_CONVENTION",
+        "NOT_ASSESSED",
+    }
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
     assert now["RuleOutcome"] == {"PASSED", "FIRED", "NOT_APPLICABLE", "NOT_RUN"}
