@@ -1,15 +1,19 @@
 import { fixtureBankSummary, fixtureConsents, fixtureRecommendation } from './channelsData'
 import { fixtureAuditEvents, fixtureCaseOrder, fixtureInvestigation, fixtureProposal } from './caseData'
 import { fixtureMerchants, fixtureMeta, fixtureOrderDetails, fixtureRootCauses, fixtureUsers, toSummary } from './data'
+import { holdersOf } from './holdersData'
 import { fixtureFindings, fixtureMeasures, fixtureOverview, fixtureProposals } from './overviewData'
 import { fixturePeriodRevenue } from './periodData'
-import type { DemoUser, DifferenceType, ErrorCode, ErrorResponse, OrderSortBy, OrderSummary, SortOrder } from '../types'
+import type { DemoUser, DifferenceType, ErrorCode, HolderKind, ErrorResponse, OrderSortBy, OrderSummary, SortOrder } from '../types'
 
 // Typed against the contract, so a sort value the contract adds or drops fails the type check.
 const SORT_KEYS: Record<OrderSortBy, true> = { orderTime: true, expectedPayoutDate: true, contractualNetVnd: true, exposureVnd: true, differenceType: true }
 // Most urgent first, the same order as the API's status sort.
 const STATUS_PRIORITY: Record<DifferenceType, number> = { LOSS: 0, EXCESS: 1, BOOKKEEPING: 2, DELAY: 3, NONE: 4, NOT_ASSESSED: 5 }
 const SORT_ORDERS: Record<SortOrder, true> = { ASC: true, DESC: true }
+// The kind of holder of each sample provider; the API derives it from the payment method codes.
+const SAMPLE_HOLDER: Record<string, HolderKind> = { WALLET_TWO: 'WALLET' }
+const holderKindOf = (provider: string | null): HolderKind => (provider === null ? 'UNKNOWN' : (SAMPLE_HOLDER[provider] ?? 'GATEWAY'))
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -156,6 +160,9 @@ export function createFixtureFetch(): typeof fetch {
       })
     }
 
+    if (parts.length === 5 && parts[3] === 'receivables' && parts[4] === 'holders') {
+      return json(holdersOf(merchantId, fixtureMeta.cutoffDate, orders.map(toSummary), fixtureFindings(merchantId), holderKindOf))
+    }
     if (parts.length === 4 && parts[3] === 'overview') return json(fixtureOverview(merchantId))
     if (parts.length === 4 && parts[3] === 'recommendation') return json(fixtureRecommendation(merchantId))
     if (parts.length === 4 && parts[3] === 'consents') return json({ data: fixtureConsents(merchantId) })

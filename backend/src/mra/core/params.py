@@ -958,3 +958,23 @@ class RecommendParams:
 
 
 DEFAULT_RECOMMEND_PARAMS = RecommendParams()
+
+
+WALLET_METHODS: Param[frozenset[str]] = Param(
+    frozenset({"EWALLET"}),
+    Kind.OURS,
+    "Data dictionary method codes of an e-wallet: a payment provider whose method is in this "
+    "group is shown as a wallet, the rest of the payment providers as a gateway. It only names "
+    "the holder on the receivables screen and changes no figure, so it is not a rule parameter "
+    "and does not enter the run identity",
+)
+
+
+TRANSFER_METHODS: Param[frozenset[str]] = Param(
+    frozenset({"TRANSFER"}),
+    Kind.OURS,
+    "Data dictionary method code of a bank transfer: the customer pays into the merchant's own "
+    "account, so money not received on such an order is a transfer not made in full, not money "
+    "held by an intermediary. It only names the holder on the receivables screen and changes no "
+    "figure, so it is not a rule parameter and does not enter the run identity",
+)
