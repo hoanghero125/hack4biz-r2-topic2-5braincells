@@ -10,7 +10,7 @@ from collections import defaultdict
 
 from mra.core.measures import MeasureTotals, merchant_measures
 from mra.core.params import RuleParams
-from mra.core.period_revenue import BridgeLine, RevenueBridge, period_revenue
+from mra.core.period_revenue import BridgeLine, CreditToReceived, RevenueBridge, period_revenue
 from mra.core.pipeline import MerchantRun
 from mra.core.scope import MerchantScope
 
@@ -89,6 +89,12 @@ def tie_failures(scope: MerchantScope, run: MerchantRun, p: RuleParams) -> list[
         <= {line.statement_line_id for line in positive},
         "sales lines + non-sales lines are every credit": credits.sales_credit_lines + len(listed)
         == len(positive),
+        "sales credits and their reconciling lines come to the sales money received": (
+            credits.sales_credits_vnd + sum(credits.reconciling.values())
+            == result.total.lines[BridgeLine.SALES_RECEIVED]
+            == measures.total.received_vnd
+        ),
+        "the reconciliation names every line": set(credits.reconciling) == set(CreditToReceived),
     }
     found += [f"bank: {name}" for name, ok in bank_checks.items() if not ok]
     return found

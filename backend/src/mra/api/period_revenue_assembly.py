@@ -7,6 +7,8 @@ computes nothing; every figure comes from `mra.core.period_revenue`.
 from mra.api.schemas import (
     BankCreditBridge,
     BridgeAmount,
+    CreditReconcilingAmount,
+    CreditReconcilingLine,
     LabelCode,
     NonSalesCredit,
     NonSalesCreditKind,
@@ -51,6 +53,13 @@ def credits_of(credits: core.BankCredits) -> BankCreditBridge:
             )
             for c in credits.non_sales
         ],
+        reconciling=[
+            CreditReconcilingAmount(
+                line=CreditReconcilingLine(line.value), amount_vnd=credits.reconciling[line]
+            )
+            for line in core.CreditToReceived
+        ],
+        sales_received_vnd=credits.sales_credits_vnd + sum(credits.reconciling.values()),
     )
 
 

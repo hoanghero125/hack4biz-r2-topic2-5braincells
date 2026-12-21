@@ -38,7 +38,7 @@ from mra.core.forecast import FeeBreakdown
 from mra.core.measures import ExposurePart, exposure_part
 from mra.core.params import OMS_LINKED_ORDER, RuleParams
 from mra.core.pipeline import MerchantRun
-from mra.core.records import BankLineId, Order, OrderId
+from mra.core.records import BankLineId, Order, OrderId, SettlementId, SettlementLineId
 from mra.core.scope import MerchantScope
 
 
@@ -310,14 +310,28 @@ class NonSalesCredit:
     candidates: tuple[OrderId, ...] = ()
 
 
+class CreditToReceived(StrEnum):
+    """The lines from the statement's sales credits to the sales money received order by order,
+    in the order they are read. Each is a signed amount added to the sales credits."""
+
+    CASH_AT_COUNTER = "CASH_AT_COUNTER"  # cash orders' money, which no payout carries to the bank
+    REFUND_BATCHES = "REFUND_BATCHES"  # order lines of payouts with a negative net, debited
+    CHARGEBACKS = "CHARGEBACKS"  # acquirer debits tied to an order, taken from its money
+    COSTS_NETTED_IN_PAYOUTS = "COSTS_NETTED_IN_PAYOUTS"  # lines of a credited payout of no order
+    PAYOUT_DIFFERENCES = "PAYOUT_DIFFERENCES"  # a credited payout against the sum of its lines
+    NOT_RECONCILED_BY_LINE = "NOT_RECONCILED_BY_LINE"  # what the lines above leave
+
+
 @dataclass(frozen=True, slots=True)
 class BankCredits:
-    """Every credit of the statement, split into sales money and the rest."""
+    """Every credit of the statement, split into sales money and the rest, and the lines from the
+    sales credits to the sales money received (`reconciling`, one amount per `CreditToReceived`)."""
 
     total_credits_vnd: int
     sales_credits_vnd: int  # payouts linked to a payout, transfers matched to an order
     sales_credit_lines: int
     non_sales: tuple[NonSalesCredit, ...]  # by booking date, then statement line id
+    reconciling: Mapping[CreditToReceived, int]
 
     @property
     def non_sales_vnd(self) -> int:
@@ -337,7 +351,57 @@ def _credit_kind(kind: BankLineKind, linked: bool) -> CreditKind | None:
     return CreditKind.UNKNOWN_ORIGIN
 
 
-def bank_credits(run: MerchantRun) -> BankCredits:
+def credits_to_received(
+    scope: MerchantScope, run: MerchantRun, sales_credits_vnd: int
+) -> Mapping[CreditToReceived, int]:
+    """Why the statement's sales credits differ from the money received order by order (the
+    measures' `received_vnd`), from the structured records only. A cash order's money stays at the
+    counter. A non-cash order's money is the sum of its payout lines, its matched transfers and its
+    acquirer debits: its lines of a payout with a negative net were debited, not credited; its
+    debits are not credits; a credited payout also carries lines of no order (period costs and
+    adjustments) and may differ from the sum of its lines. What these leave is the last line."""
+    credited: dict[SettlementId, int] = {}
+    debited: set[SettlementId] = set()
+    for bank in run.bank_lines:
+        if bank.kind is BankLineKind.PAYOUT and bank.settlement_id is not None:
+            if bank.amount_vnd > 0:
+                credited[bank.settlement_id] = credited.get(bank.settlement_id, 0) + bank.amount_vnd
+            else:
+                debited.add(bank.settlement_id)
+    received = cash = chargebacks = 0
+    order_lines: set[SettlementLineId] = set()
+    for order_id, assessment in run.assessments.items():
+        if assessment.money_received_vnd is None:
+            continue
+        received += assessment.money_received_vnd
+        ev = run.evidence[order_id]
+        if ev.is_cash:
+            cash += assessment.money_received_vnd
+            continue
+        chargebacks += ev.bank_debit_vnd
+        order_lines.update(line.line_id for line in ev.payout_lines)
+    refunds = netted = 0
+    batch: dict[SettlementId, int] = {}
+    for line in scope.settlement_lines:
+        batch[line.settlement_id] = batch.get(line.settlement_id, 0) + line.amount_vnd
+        if line.line_id in order_lines:
+            if line.settlement_id in debited and line.settlement_id not in credited:
+                refunds += line.amount_vnd
+        elif line.settlement_id in credited:
+            netted -= line.amount_vnd
+    differences = sum(batch.get(s, 0) - amount for s, amount in credited.items())
+    known = {
+        CreditToReceived.CASH_AT_COUNTER: cash,
+        CreditToReceived.REFUND_BATCHES: refunds,
+        CreditToReceived.CHARGEBACKS: chargebacks,
+        CreditToReceived.COSTS_NETTED_IN_PAYOUTS: netted,
+        CreditToReceived.PAYOUT_DIFFERENCES: differences,
+    }
+    left = received - sales_credits_vnd - sum(known.values())
+    return MappingProxyType({**known, CreditToReceived.NOT_RECONCILED_BY_LINE: left})
+
+
+def bank_credits(scope: MerchantScope, run: MerchantRun) -> BankCredits:
     """The merchant's credits as classified by the run (`bank_lines.classify_bank_lines`)."""
     total = sales = sales_lines = 0
     rest: list[NonSalesCredit] = []
@@ -362,7 +426,8 @@ def bank_credits(run: MerchantRun) -> BankCredits:
             )
         )
     rest.sort(key=lambda c: (c.booking_date, c.statement_line_id))
-    return BankCredits(total, sales, sales_lines, tuple(rest))
+    reconciling = credits_to_received(scope, run, sales)
+    return BankCredits(total, sales, sales_lines, tuple(rest), reconciling)
 
 
 # --- a merchant -----------------------------------------------------------------------------------
@@ -392,5 +457,5 @@ def period_revenue(scope: MerchantScope, run: MerchantRun, p: RuleParams) -> Per
             {key: combine_bridges(key, (b for b in every if b.channel == key)) for key in channels}
         ),
         total=combine_bridges("ALL", every),
-        credits=bank_credits(run),
+        credits=bank_credits(scope, run),
     )

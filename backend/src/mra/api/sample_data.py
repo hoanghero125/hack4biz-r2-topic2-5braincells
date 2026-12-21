@@ -30,6 +30,8 @@ from mra.api.schemas import (
     Consent,
     ConsentPurpose,
     ConsentStatus,
+    CreditReconcilingAmount,
+    CreditReconcilingLine,
     CreditSummary,
     DeductionBreakdown,
     DemoUser,
@@ -891,6 +893,19 @@ def _period_revenue(merchant: str, channels: tuple[str, str]) -> PeriodRevenue:
             sales_credit_lines=58,
             non_sales_credits_vnd=non_sales,
             items=items,
+            # 44.0M + 1.2M - 0.35M - 0.48M + 0.13M = 44.5M, the sample's money received.
+            reconciling=[
+                CreditReconcilingAmount(line=line, amount_vnd=amount)
+                for line, amount in (
+                    (CreditReconcilingLine.CASH_AT_COUNTER, 1_200_000),
+                    (CreditReconcilingLine.REFUND_BATCHES, -350_000),
+                    (CreditReconcilingLine.CHARGEBACKS, -480_000),
+                    (CreditReconcilingLine.COSTS_NETTED_IN_PAYOUTS, 130_000),
+                    (CreditReconcilingLine.PAYOUT_DIFFERENCES, 0),
+                    (CreditReconcilingLine.NOT_RECONCILED_BY_LINE, 0),
+                )
+            ],
+            sales_received_vnd=44_500_000,
         ),
     )
 

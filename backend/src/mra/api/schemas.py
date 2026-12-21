@@ -1059,15 +1059,35 @@ class NonSalesCredit(ApiModel):
     candidate_order_ids: list[str]
 
 
+class CreditReconcilingLine(StrEnum):
+    CASH_AT_COUNTER = "CASH_AT_COUNTER"
+    REFUND_BATCHES = "REFUND_BATCHES"
+    CHARGEBACKS = "CHARGEBACKS"
+    COSTS_NETTED_IN_PAYOUTS = "COSTS_NETTED_IN_PAYOUTS"
+    PAYOUT_DIFFERENCES = "PAYOUT_DIFFERENCES"
+    NOT_RECONCILED_BY_LINE = "NOT_RECONCILED_BY_LINE"
+
+
+class CreditReconcilingAmount(ApiModel):
+    """One line from the statement's sales credits to the sales money received, signed."""
+
+    line: CreditReconcilingLine
+    amount_vnd: int
+
+
 class BankCreditBridge(ApiModel):
     """Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +
-    `nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`."""
+    `nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`. Then
+    `salesCreditsVnd` plus the `reconciling` lines, in reading order, is `salesReceivedVnd`, the
+    sales money received order by order (the first line of the revenue bridge)."""
 
     total_credits_vnd: int
     sales_credits_vnd: int
     sales_credit_lines: int
     non_sales_credits_vnd: int
     items: list[NonSalesCredit]
+    reconciling: list[CreditReconcilingAmount]
+    sales_received_vnd: int
 
 
 class PeriodRevenue(ApiModel):

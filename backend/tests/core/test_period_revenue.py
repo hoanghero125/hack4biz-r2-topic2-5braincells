@@ -115,7 +115,7 @@ def test_an_owner_top_up_is_recorded_as_a_non_sales_credit_that_needs_no_check()
     from mra.core.pipeline import run_merchant
 
     scope = _with_line("MCH-A", _credit("TEST-TOPUP", 5_000_000, CounterpartyKind.OWN_ACCOUNT))
-    credits = bank_credits(run_merchant(scope, P))
+    credits = bank_credits(scope, run_merchant(scope, P))
     found = [c for c in credits.non_sales if c.statement_line_id == "TEST-TOPUP"]
     assert [(c.kind, c.amount_vnd, c.needs_verification) for c in found] == [
         (CreditKind.OWNER_TOPUP, 5_000_000, False)
@@ -128,7 +128,7 @@ def test_a_credit_of_unknown_origin_is_kept_and_flagged_for_a_check() -> None:
 
     scope = _with_line("MCH-A", _credit("TEST-UNKNOWN", 777_777, CounterpartyKind.OTHER))
     run = run_merchant(scope, P)
-    credits = bank_credits(run)
+    credits = bank_credits(scope, run)
     found = [c for c in credits.non_sales if c.statement_line_id == "TEST-UNKNOWN"]
     assert [(c.kind, c.needs_verification) for c in found] == [(CreditKind.UNKNOWN_ORIGIN, True)]
     assert tie_failures(scope, run, P) == []
@@ -138,7 +138,7 @@ def test_the_credit_list_is_in_booking_date_order() -> None:
     from mra.core.period_revenue import bank_credits
 
     for merchant in MERCHANTS:
-        listed = bank_credits(mini_run(merchant)).non_sales
+        listed = bank_credits(mini_scope(merchant), mini_run(merchant)).non_sales
         keys = [(c.booking_date, c.statement_line_id) for c in listed]
         assert keys == sorted(keys)
 
@@ -149,3 +149,26 @@ def test_the_result_is_read_only() -> None:
     result = period_revenue(mini_scope("MCH-A"), mini_run("MCH-A"), P)
     assert isinstance(result.by_channel, MappingProxyType)
     assert isinstance(result.total.lines, MappingProxyType)
+
+
+def test_the_mini_set_leaves_nothing_unreconciled_between_bank_and_orders() -> None:
+    from mra.core.period_revenue import CreditToReceived, bank_credits
+
+    for merchant in MERCHANTS:
+        lines = bank_credits(mini_scope(merchant), mini_run(merchant)).reconciling
+        assert isinstance(lines, MappingProxyType)
+        assert lines[CreditToReceived.NOT_RECONCILED_BY_LINE] == 0, merchant
+
+
+def test_cash_taken_at_the_counter_is_a_reconciling_line() -> None:
+    from mra.core.period_revenue import CreditToReceived, bank_credits
+
+    for merchant in MERCHANTS:
+        run = mini_run(merchant)
+        cash = sum(
+            a.money_received_vnd or 0
+            for order_id, a in run.assessments.items()
+            if run.evidence[order_id].is_cash
+        )
+        lines = bank_credits(mini_scope(merchant), run).reconciling
+        assert lines[CreditToReceived.CASH_AT_COUNTER] == cash

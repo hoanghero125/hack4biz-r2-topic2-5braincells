@@ -83,6 +83,7 @@ NEW_ENUMS = {
     "FigureCode",
     "RevenueBridgeLine",
     "NonSalesCreditKind",
+    "CreditReconcilingLine",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -399,7 +400,7 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_eleven_named_ones_with_their_values() -> None:
+def test_ac141_the_new_enums_are_the_twelve_named_ones_with_their_values() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
     assert now["NonSalesCreditKind"] == {
@@ -407,6 +408,14 @@ def test_ac141_the_new_enums_are_the_eleven_named_ones_with_their_values() -> No
         "BANK_INTEREST",
         "UNKNOWN_ORIGIN",
         "UNATTRIBUTED_PAYOUT",
+    }
+    assert now["CreditReconcilingLine"] == {
+        "CASH_AT_COUNTER",
+        "REFUND_BATCHES",
+        "CHARGEBACKS",
+        "COSTS_NETTED_IN_PAYOUTS",
+        "PAYOUT_DIFFERENCES",
+        "NOT_RECONCILED_BY_LINE",
     }
     assert now["RevenueBridgeLine"] == {
         "SALES_RECEIVED",

@@ -2507,6 +2507,17 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "reconciling": {
+            "items": {
+              "$ref": "#/components/schemas/CreditReconcilingAmount"
+            },
+            "type": "array",
+            "title": "Reconciling"
+          },
+          "salesReceivedVnd": {
+            "type": "integer",
+            "title": "Salesreceivedvnd"
           }
         },
         "type": "object",
@@ -2515,10 +2526,12 @@
           "salesCreditsVnd",
           "salesCreditLines",
           "nonSalesCreditsVnd",
-          "items"
+          "items",
+          "reconciling",
+          "salesReceivedVnd"
         ],
         "title": "BankCreditBridge",
-        "description": "Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +\n`nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`."
+        "description": "Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +\n`nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`. Then\n`salesCreditsVnd` plus the `reconciling` lines, in reading order, is `salesReceivedVnd`, the\nsales money received order by order (the first line of the revenue bridge)."
       },
       "BankMerchantSummary": {
         "properties": {
@@ -2958,6 +2971,36 @@
           "DYNAMIC_QR_PER_ORDER"
         ],
         "title": "CoveredType"
+      },
+      "CreditReconcilingAmount": {
+        "properties": {
+          "line": {
+            "$ref": "#/components/schemas/CreditReconcilingLine"
+          },
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "amountVnd"
+        ],
+        "title": "CreditReconcilingAmount",
+        "description": "One line from the statement's sales credits to the sales money received, signed."
+      },
+      "CreditReconcilingLine": {
+        "type": "string",
+        "enum": [
+          "CASH_AT_COUNTER",
+          "REFUND_BATCHES",
+          "CHARGEBACKS",
+          "COSTS_NETTED_IN_PAYOUTS",
+          "PAYOUT_DIFFERENCES",
+          "NOT_RECONCILED_BY_LINE"
+        ],
+        "title": "CreditReconcilingLine"
       },
       "CreditSummary": {
         "properties": {

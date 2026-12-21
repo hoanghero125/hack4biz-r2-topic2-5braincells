@@ -66,3 +66,31 @@ def test_each_open_line_is_made_of_whole_orders_of_one_status(data: DataRun) -> 
                 if (lines[line] != 0) != (assessment.difference_type is status):
                     mismatches.append((str(order_id), line.value))
     assert mismatches == []
+
+
+def test_the_bank_sales_credits_reconcile_to_the_sales_money_received_line_by_line(
+    data: DataRun,
+) -> None:
+    """On the package every part of the gap between the statement's sales credits and the money
+    received order by order is named: nothing is left unreconciled, and each part equals the
+    figure the measures compute on their own."""
+    from mra.core.measures import merchant_measures
+    from mra.core.period_revenue import CreditToReceived, period_revenue
+
+    left = {}
+    apart = []
+    for merchant_id, run in data.run.merchant_runs.items():
+        scope = data.dataset.scope(merchant_id)
+        lines = period_revenue(scope, run, P).credits.reconciling
+        measures = merchant_measures(scope, run, P)
+        if lines[CreditToReceived.NOT_RECONCILED_BY_LINE]:
+            left[str(merchant_id)] = lines[CreditToReceived.NOT_RECONCILED_BY_LINE]
+        expected = {
+            CreditToReceived.REFUND_BATCHES: -measures.credits.refund_batches_vnd,
+            CreditToReceived.CHARGEBACKS: -measures.credits.chargebacks_vnd,
+            CreditToReceived.COSTS_NETTED_IN_PAYOUTS: measures.total.period_costs_vnd,
+        }
+        apart += [(str(merchant_id), k.value) for k, v in expected.items() if lines[k] != v]
+        assert lines[CreditToReceived.CASH_AT_COUNTER] >= 0
+    assert left == {}
+    assert apart == []

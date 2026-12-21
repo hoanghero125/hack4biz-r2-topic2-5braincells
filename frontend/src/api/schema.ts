@@ -592,7 +592,9 @@ export interface components {
         /**
          * BankCreditBridge
          * @description Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +
-         *     `nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`.
+         *     `nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`. Then
+         *     `salesCreditsVnd` plus the `reconciling` lines, in reading order, is `salesReceivedVnd`, the
+         *     sales money received order by order (the first line of the revenue bridge).
          */
         BankCreditBridge: {
             /** Totalcreditsvnd */
@@ -605,6 +607,10 @@ export interface components {
             nonSalesCreditsVnd: number;
             /** Items */
             items: components["schemas"]["NonSalesCredit"][];
+            /** Reconciling */
+            reconciling: components["schemas"]["CreditReconcilingAmount"][];
+            /** Salesreceivedvnd */
+            salesReceivedVnd: number;
         };
         /** BankMerchantSummary */
         BankMerchantSummary: {
@@ -751,6 +757,20 @@ export interface components {
          * @enum {string}
          */
         CoveredType: "VIETQR" | "TRANSFER" | "QR_GATEWAY" | "EWALLET" | "CARD" | "COD" | "ESCROW" | "PREPAID_AT_CHECKOUT" | "DYNAMIC_QR_PER_ORDER";
+        /**
+         * CreditReconcilingAmount
+         * @description One line from the statement's sales credits to the sales money received, signed.
+         */
+        CreditReconcilingAmount: {
+            line: components["schemas"]["CreditReconcilingLine"];
+            /** Amountvnd */
+            amountVnd: number;
+        };
+        /**
+         * CreditReconcilingLine
+         * @enum {string}
+         */
+        CreditReconcilingLine: "CASH_AT_COUNTER" | "REFUND_BATCHES" | "CHARGEBACKS" | "COSTS_NETTED_IN_PAYOUTS" | "PAYOUT_DIFFERENCES" | "NOT_RECONCILED_BY_LINE";
         /**
          * CreditSummary
          * @description Credits at merchant level; they cannot be assigned to a channel.

@@ -30,6 +30,15 @@ LINES = [
     "NOT_ASSESSED",
 ]
 
+RECONCILING = [
+    "CASH_AT_COUNTER",
+    "REFUND_BATCHES",
+    "CHARGEBACKS",
+    "COSTS_NETTED_IN_PAYOUTS",
+    "PAYOUT_DIFFERENCES",
+    "NOT_RECONCILED_BY_LINE",
+]
+
 
 def period(app: FastAPI, merchant: str) -> Json:
     response = client_of(app, "MERCHANT_OWNER", merchant).get(
@@ -54,6 +63,13 @@ def assert_ties(body: Json) -> None:
     credits = body["bankCredits"]
     assert credits["totalCreditsVnd"] == credits["salesCreditsVnd"] + credits["nonSalesCreditsVnd"]
     assert credits["nonSalesCreditsVnd"] == sum(i["amountVnd"] for i in credits["items"])
+    # From the statement's sales credits to the sales money received of the first line.
+    assert [r["line"] for r in credits["reconciling"]] == RECONCILING
+    received = body["total"]["lines"][0]["amountVnd"]
+    assert credits["salesReceivedVnd"] == received
+    assert (
+        credits["salesCreditsVnd"] + sum(r["amountVnd"] for r in credits["reconciling"]) == received
+    )
 
 
 def test_the_route_answers_the_core_figures_on_mini(mini_app_shared: FastAPI) -> None:
@@ -77,6 +93,9 @@ def test_the_route_answers_the_core_figures_on_mini(mini_app_shared: FastAPI) ->
     }
     credits = body["bankCredits"]
     assert credits["salesCreditsVnd"] == core.credits.sales_credits_vnd
+    assert {r["line"]: r["amountVnd"] for r in credits["reconciling"]} == {
+        str(k): v for k, v in core.credits.reconciling.items()
+    }
     assert [i["statementLineId"] for i in credits["items"]] == [
         c.statement_line_id for c in core.credits.non_sales
     ]
