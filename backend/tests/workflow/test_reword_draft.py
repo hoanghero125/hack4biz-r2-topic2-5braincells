@@ -7,17 +7,27 @@ proposal keeps the words that were decided on.
 """
 
 import hashlib
+from dataclasses import replace
 
 import pytest
 
 from mra.workflow import (
     AuditEventType,
+    DeterminationAnswer,
     InvalidState,
     ProposalState,
     RoleNotAllowed,
 )
 from tests.workflow.conftest import Env
-from tests.workflow.support import MERCHANT_A, OWNER_A, SYSTEM, make_state, n_events
+from tests.workflow.support import (
+    AGENT,
+    MERCHANT_A,
+    OWNER_A,
+    SYSTEM,
+    make_state,
+    mislinked_proposal,
+    n_events,
+)
 
 S = ProposalState
 NEW_VI = "Đề xuất cho đơn hàng O-T-1: tiền thu hộ chưa được đơn vị vận chuyển chuyển về."
@@ -106,3 +116,67 @@ def test_only_the_system_rewords(env: Env) -> None:
         )
     kept = store.get_proposal(MERCHANT_A, before.proposal_id)
     assert kept.draft_vi == before.draft_vi
+
+
+# --- the line that asks for a determination, once one is recorded -----------------------------
+
+
+HELD_VI = "Bản nháp. Cần ghi nhận một quyết định xác nhận trước khi đề xuất được phê duyệt."
+HELD_EN = "Draft. A determination must be recorded before the proposal can be approved."
+
+
+def test_a_release_by_an_answer_gives_the_released_proposal_the_answered_plans_words(
+    env: Env,
+) -> None:
+    store = env.store()
+    held = store.create_proposal(
+        MERCHANT_A, mislinked_proposal("F-HELD", draft_vi=HELD_VI, draft_en=HELD_EN), AGENT
+    )
+    answered = mislinked_proposal("F-HELD", draft_vi="Bản nháp.", draft_en="Draft.")
+
+    _, shown = store.record_determination_and_propose(
+        MERCHANT_A,
+        "F-HELD",
+        "Which?",
+        DeterminationAnswer.ACCEPT_RULES,
+        "n",
+        OWNER_A,
+        answered,
+        SYSTEM,
+    )
+
+    assert shown is not None and shown.proposal_id == held.proposal_id
+    assert shown.state is S.PROPOSED
+    assert (shown.draft_vi, shown.draft_en) == ("Bản nháp.", "Draft.")
+    types = [e.event_type for e in store.audit_events(MERCHANT_A)][-2:]
+    assert types == [
+        AuditEventType.DETERMINATION_RECORDED,
+        AuditEventType.PROPOSAL_DRAFT_REWORDED,
+    ]
+    assert store.audit_events(MERCHANT_A)[-1].actor_kind.value == "SYSTEM"
+    assert store.verify_chain().ok
+
+
+def test_a_release_keeps_the_words_when_the_answered_plan_rests_on_something_else(
+    env: Env,
+) -> None:
+    store = env.store()
+    store.create_proposal(
+        MERCHANT_A, mislinked_proposal("F-HELD", draft_vi=HELD_VI, draft_en=HELD_EN), AGENT
+    )
+    other = replace(
+        mislinked_proposal("F-HELD", draft_vi="Khác.", draft_en="Other."),
+        finding_snapshot={"finding_id": "F-HELD", "orders": ["O-T-9"]},
+    )
+    _, shown = store.record_determination_and_propose(
+        MERCHANT_A,
+        "F-HELD",
+        "Which?",
+        DeterminationAnswer.ACCEPT_RULES,
+        "n",
+        OWNER_A,
+        other,
+        SYSTEM,
+    )
+    assert shown is not None and (shown.draft_vi, shown.draft_en) == (HELD_VI, HELD_EN)
+    assert store.audit_events(MERCHANT_A)[-1].event_type is AuditEventType.DETERMINATION_RECORDED

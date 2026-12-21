@@ -1256,27 +1256,42 @@ class WorkflowStore:
                 raise InvalidState(f"the proposal is {proposal.state.value}")
             if proposal.finding_snapshot_hash != snapshot_hash:
                 raise InvalidState("what the proposal rests on has changed")
-            if (proposal.draft_vi, proposal.draft_en) == (draft_vi, draft_en):
+            if not self._reword_in_tx(now, merchant_id, actor, proposal, draft_vi, draft_en):
                 return None
-            self._conn.execute(
-                "UPDATE proposals SET draft_vi = ?, draft_en = ? WHERE proposal_id = ?",
-                (draft_vi, draft_en, proposal_id),
-            )
-            self._insert_event(
-                now,
-                merchant_id,
-                actor,
-                AuditEventType.PROPOSAL_DRAFT_REWORDED,
-                SubjectType.PROPOSAL,
-                proposal_id,
-                {
-                    "previous_draft_vi_hash": sha256_hex(proposal.draft_vi),
-                    "previous_draft_en_hash": sha256_hex(proposal.draft_en),
-                    "draft_vi_hash": sha256_hex(draft_vi),
-                    "draft_en_hash": sha256_hex(draft_en),
-                },
-            )
         return self.get_proposal(merchant_id, proposal_id)
+
+    def _reword_in_tx(
+        self,
+        now: datetime,
+        merchant_id: str,
+        actor: Actor,
+        proposal: Proposal,
+        draft_vi: str,
+        draft_en: str,
+    ) -> bool:
+        """Inside a write: put these words in the proposal's draft with one event; False, and
+        nothing written, when they are already its words."""
+        if (proposal.draft_vi, proposal.draft_en) == (draft_vi, draft_en):
+            return False
+        self._conn.execute(
+            "UPDATE proposals SET draft_vi = ?, draft_en = ? WHERE proposal_id = ?",
+            (draft_vi, draft_en, proposal.proposal_id),
+        )
+        self._insert_event(
+            now,
+            merchant_id,
+            actor,
+            AuditEventType.PROPOSAL_DRAFT_REWORDED,
+            SubjectType.PROPOSAL,
+            proposal.proposal_id,
+            {
+                "previous_draft_vi_hash": sha256_hex(proposal.draft_vi),
+                "previous_draft_en_hash": sha256_hex(proposal.draft_en),
+                "draft_vi_hash": sha256_hex(draft_vi),
+                "draft_en_hash": sha256_hex(draft_en),
+            },
+        )
+        return True
 
     # --- following a case until it is closed (feature list F20) ------------------------------
 
@@ -1694,8 +1709,10 @@ class WorkflowStore:
     ) -> tuple[Determination, Proposal | None]:
         """Record the one determination of a subject and, in the same transaction, release the
         proposals waiting on it or create `new`. Both audit events are written in order: the
-        person's DETERMINATION_RECORDED, then the system's PROPOSAL_CREATED. If any step fails,
-        nothing of either is kept (an ACCESS_DENIED event for a refused role excepted)."""
+        person's DETERMINATION_RECORDED, then the system's PROPOSAL_CREATED. A released proposal
+        that rests on what `new` rests on takes `new`'s words, which no longer ask for the answer
+        just recorded (the system's PROPOSAL_DRAFT_REWORDED). If any step fails, nothing of
+        either is kept (an ACCESS_DENIED event for a refused role excepted)."""
         _merchant(merchant_id)
         check_id("subject_id", subject_id)
         answer = as_enum(DeterminationAnswer, answer, "answer")
@@ -1721,6 +1738,14 @@ class WorkflowStore:
                 and not self._has_live_proposal(merchant_id, subject_id)
             ):
                 created_id = self._create_in_tx(now, merchant_id, new, system)
+            if new is not None:
+                new_hash = sha256_hex(canonical_json(new.finding_snapshot))
+                for moved_id in moved:
+                    released = self._load_proposal(merchant_id, moved_id)
+                    if released.finding_snapshot_hash == new_hash:
+                        self._reword_in_tx(
+                            now, merchant_id, system, released, new.draft_vi, new.draft_en
+                        )
         determination = self.get_determination(merchant_id, subject_id)
         assert determination is not None
         shown = created_id if created_id is not None else (moved[0] if moved else None)

@@ -26,7 +26,7 @@ from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import run_merchant
 from mra.core.policy import ProposalPlan, decide
 from mra.core.records import MerchantId
-from mra.workflow import WorkflowStore, verify_file
+from mra.workflow import DeterminationAnswer, WorkflowStore, verify_file
 from tests.api.proposal_support import (
     ACCOUNTANT,
     MINI_A,
@@ -1074,3 +1074,68 @@ def test_the_command_rewords_the_drafts_of_proposals_awaiting_a_decision_and_onl
     added = event_types(mini_db, MINI_A)[len(events_before) :]
     assert added == ["PROPOSAL_DRAFT_REWORDED"] * 10
     assert created_run(mini_db).reworded == 0
+
+
+# --- the line that asks for a determination, once one is recorded ------------------------------
+
+ASKS_FOR_AN_ANSWER = (
+    "A determination must be recorded before the proposal can be approved.",
+    "Cần ghi nhận một quyết định xác nhận trước khi đề xuất được phê duyệt.",
+)
+RELEASED = (
+    (MINI_A, "ORD-0012", OWNER),
+    (MINI_C, "ORD-0050", OWNER),
+    (MINI_C, "ORD-0053", ACCOUNTANT),
+)
+
+
+def released_drafts(app: FastAPI, db: Path) -> list[tuple[str, str]]:
+    out = []
+    with store_on(db) as store:
+        for merchant, order, _ in RELEASED:
+            pid = proposals_by_order(app, merchant)[order]
+            p = store.get_proposal(merchant, pid)
+            out.append((p.draft_vi, p.draft_en))
+    return out
+
+
+def test_a_proposal_released_by_an_answer_no_longer_asks_for_one(
+    mini_app: FastAPI, mini_db: Path, tmp_path: Path
+) -> None:
+    created_run(mini_db)
+    before = released_drafts(mini_app, mini_db)
+    assert all(ASKS_FOR_AN_ANSWER[1] in vi and ASKS_FOR_AN_ANSWER[0] in en for vi, en in before)
+
+    release_by_rules(mini_app, mini_db, tmp_path)
+
+    for vi, en in released_drafts(mini_app, mini_db):
+        assert ASKS_FOR_AN_ANSWER[1] not in vi and ASKS_FOR_AN_ANSWER[0] not in en
+    assert created_run(mini_db).reworded == 0  # the answer's words are already the plan's
+
+
+def test_the_command_drops_the_line_from_a_proposal_released_before_this_fix(
+    mini_app: FastAPI, mini_db: Path, tmp_path: Path
+) -> None:
+    created_run(mini_db)
+    # The store as the earlier code left it: released by the answer, still asking for it.
+    for merchant, order, role in RELEASED:
+        with store_on(mini_db) as store:
+            key = finding_of(client_of(mini_app, role, merchant), merchant, order)["findingId"]
+            store.record_determination(
+                merchant,
+                key,
+                "q",
+                DeterminationAnswer.ACCEPT_RULES,
+                "n",
+                actor_for(mini_app, role, merchant),
+            )
+    assert all(ASKS_FOR_AN_ANSWER[0] in en for _, en in released_drafts(mini_app, mini_db))
+
+    report = created_run(mini_db)
+
+    assert report.reworded == 3 and report.created == 0 and report.superseded == 0
+    for vi, en in released_drafts(mini_app, mini_db):
+        assert ASKS_FOR_AN_ANSWER[1] not in vi and ASKS_FOR_AN_ANSWER[0] not in en
+    assert created_run(mini_db).reworded == 0
+    with store_on(mini_db) as store:
+        assert store.verify_chain().ok
