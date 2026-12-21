@@ -9,6 +9,7 @@ export const shell = {
     work: 'Việc cần làm',
     watching: 'Phải thu trong hạn',
     proposals: 'Đề xuất và phê duyệt',
+    period: 'Doanh thu theo kỳ',
     channels: 'Phân tích kênh',
   },
   navGroups: {

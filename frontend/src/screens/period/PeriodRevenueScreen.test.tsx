@@ -1,0 +1,107 @@
+// The period revenue screen read as an accountant reads it: one column per channel and one for all channels, the
+// lines from money received to revenue, the credits that are not sales, and the way from a line to its orders.
+import { screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { fixturePeriodRevenue } from '../../api/fixtures/periodData'
+import { ACCOUNTANT, M1, dict, interpolate, setup, vnd } from '../../acceptance/harness'
+
+const PATH = `/merchants/${M1}/period-revenue`
+
+async function openBridge(language: 'vi' | 'en' = 'vi') {
+  const app = await setup({ path: PATH, signedInAs: ACCOUNTANT, language })
+  const region = await screen.findByRole('region', { name: dict[language].period.bridge.tableLabel }, { timeout: 5000 })
+  return { app, table: within(region).getByRole('table') }
+}
+
+const rowNamed = (table: HTMLElement, name: string) => {
+  const row = within(table).getAllByRole('row').find((r) => within(r).queryAllByRole('rowheader')[0]?.textContent?.includes(name))
+  expect(row, `a row named ${name}`).toBeDefined()
+  return row!
+}
+
+for (const language of ['vi', 'en'] as const) {
+  const p = dict[language].period
+  describe(`Period revenue (${language})`, () => {
+    it('is reached from the side bar', async () => {
+      await setup({ path: `/merchants/${M1}/overview`, signedInAs: ACCOUNTANT, language })
+      const nav = await screen.findByRole('navigation', { name: dict[language].shell.navigationLabel })
+      const link = within(nav).getByRole('link', { name: dict[language].shell.nav.period })
+      expect(link.getAttribute('href')).toBe(PATH)
+    })
+
+    it('has one column per channel, then all channels, and says it is not a tax return', async () => {
+      const { table } = await openBridge(language)
+      const data = fixturePeriodRevenue(M1)
+      const heads = within(table).getAllByRole('columnheader').map((h) => h.textContent ?? '')
+      expect(heads).toHaveLength(data.channels.length + 2)
+      data.channels.forEach((c, i) => expect(heads[i + 1]).toContain(c.key))
+      expect(heads.at(-1)).toContain(p.bridge.total)
+      expect(screen.getByText(p.reviewNote)).toBeTruthy()
+    })
+
+    it('ends every column at its gross revenue', async () => {
+      const { table } = await openBridge(language)
+      const data = fixturePeriodRevenue(M1)
+      const cells = within(rowNamed(table, p.bridge.gross)).getAllByRole('cell')
+      const columns = [...data.channels, data.total]
+      expect(cells).toHaveLength(columns.length)
+      columns.forEach((c, i) => expect(cells[i]!.textContent).toContain(vnd(c.grossRevenueVnd)))
+    })
+
+    it('names the platform deduction a contract deduction, never a tax', async () => {
+      const { table } = await openBridge(language)
+      expect(rowNamed(table, p.bridge.lines.CONTRACT_DEDUCTION.label)).toBeTruthy()
+      const names = within(table).getAllByRole('rowheader').map((h) => h.textContent ?? '')
+      expect(names.join(' ')).not.toMatch(language === 'vi' ? /thuế/i : /\btax\b/i)
+    })
+
+    it('keeps the assumed card rail label on the payment fee it rests on', async () => {
+      const { table } = await openBridge(language)
+      const row = rowNamed(table, p.bridge.lines.PAYMENT_FEE.label)
+      expect(row.textContent).toContain(dict[language].orders.labels.ASSUMED_CARD_RAIL.label)
+    })
+
+    it('links a channel and an open line to the orders behind it', async () => {
+      const { table } = await openBridge(language)
+      const data = fixturePeriodRevenue(M1)
+      const channel = data.channels[0]!.key
+      const head = within(table).getByRole('link', { name: channel })
+      expect(head.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(channel)}`)
+      // The shortfall of a channel that has one leads to that channel's shortfalls; a zero is not a link.
+      const owing = data.channels.find((c) => c.lines.some((l) => l.line === 'OPEN_OWED' && l.amountVnd !== 0))!
+      const owedRow = rowNamed(table, p.bridge.lines.OPEN_OWED.label)
+      const owed = within(owedRow).getByRole('link', { name: interpolate(p.bridge.seeLineOrders, { line: p.bridge.lines.OPEN_OWED.label, column: owing.key }) })
+      expect(owed.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(owing.key)}&status=LOSS`)
+      const zeros = data.channels.filter((c) => c.lines.some((l) => l.line === 'OPEN_OWED' && l.amountVnd === 0))
+      expect(within(owedRow).getAllByRole('link')).toHaveLength(data.channels.length - zeros.length + 1)
+      const all = within(rowNamed(table, p.bridge.lines.ON_THE_WAY.label)).getAllByRole('link').at(-1)!
+      expect(all.getAttribute('href')).toBe(`/merchants/${M1}/orders?status=DELAY`)
+    })
+
+    it('lists the credits that are not sales, flags the one of unknown origin, and ties them to the statement', async () => {
+      await openBridge(language)
+      const data = fixturePeriodRevenue(M1).bankCredits
+      const table = within(screen.getByRole('region', { name: p.credits.tableLabel })).getByRole('table')
+      const rows = within(table).getAllByRole('row').slice(1)
+      expect(rows).toHaveLength(data.items.length)
+      const unknown = rows.find((r) => r.textContent?.includes(p.credits.kinds.UNKNOWN_ORIGIN))!
+      expect(within(unknown).getByText(p.credits.toCheck)).toBeTruthy()
+      const summary = screen.getByRole('list', { name: p.credits.summaryLabel })
+      expect(summary.textContent).toContain(vnd(data.totalCreditsVnd))
+      expect(summary.textContent).toContain(vnd(data.nonSalesCreditsVnd))
+      expect(summary.textContent).toContain(vnd(data.salesCreditsVnd))
+    })
+  })
+}
+
+describe('Period revenue states', () => {
+  it('says so when the reconciliation cannot be read, and offers to try again', async () => {
+    await setup({
+      path: PATH,
+      signedInAs: ACCOUNTANT,
+      intercept: (call) => (call.path.endsWith('/period-revenue') ? new Response(JSON.stringify({ code: 'INTERNAL', message: 'x' }), { status: 500, headers: { 'Content-Type': 'application/json' } }) : undefined),
+    })
+    await waitFor(() => expect(screen.getByText(dict.vi.period.bridge.error)).toBeTruthy(), { timeout: 5000 })
+    expect(screen.getByRole('button', { name: dict.vi.common.retry })).toBeTruthy()
+  })
+})

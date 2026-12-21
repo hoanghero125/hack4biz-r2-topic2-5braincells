@@ -88,6 +88,15 @@ export function ProposalsIcon({ className }: IconProps) {
   )
 }
 
+/** A ledger page with a closing double rule: the period's figures added to one total. */
+export function PeriodIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3 1.5h10v13H3zM5.5 4.5h5M5.5 7h5M5.5 10.5h5M5.5 12.5h5" />
+    </svg>
+  )
+}
+
 export function ChannelsIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>

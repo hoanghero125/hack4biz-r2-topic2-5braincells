@@ -101,6 +101,7 @@ export const orders = {
     channel: 'Kênh',
     provider: 'Nhà cung cấp',
     exceptions: 'Ngoại lệ',
+    status: 'Trạng thái',
     all: 'Tất cả',
     exceptionsOnly: 'Chỉ ngoại lệ',
     withoutExceptions: 'Không có ngoại lệ',

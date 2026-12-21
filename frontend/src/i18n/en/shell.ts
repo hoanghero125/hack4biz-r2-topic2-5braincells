@@ -11,6 +11,7 @@ export const shell: typeof vi = {
     work: 'To do',
     watching: 'Not yet due',
     proposals: 'Proposals',
+    period: 'Period revenue',
     channels: 'Channel analysis',
   },
   navGroups: {

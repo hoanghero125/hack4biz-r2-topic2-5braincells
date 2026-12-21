@@ -16,6 +16,7 @@ import { OrdersScreen } from './screens/Orders'
 import { BankSummary } from './screens/bank/BankSummary'
 import { CaseScreen } from './screens/case/CaseScreen'
 import { ChannelsScreen } from './screens/channels/ChannelsScreen'
+import { PeriodRevenueScreen } from './screens/period/PeriodRevenueScreen'
 import { OverviewScreen } from './screens/overview/OverviewScreen'
 import { ProposalsScreen } from './screens/proposals/ProposalsScreen'
 import { SignIn } from './screens/SignIn'
@@ -194,6 +195,7 @@ export function AppRoot({ client }: { client: ApiClient }) {
         <Route path="watching" element={<WatchingScreen />} />
         <Route path="proposals" element={<ProposalsScreen />} />
         <Route path="channels" element={<ChannelsScreen />} />
+        <Route path="period-revenue" element={<PeriodRevenueScreen />} />
         <Route path=":module" element={<NotAvailable />} />
       </Route>
       <Route

@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { FIXTURE_IDS } from '../src/api/fixtures/data'
 import { dict, followNavEntry, openSurface, pressAccountItem, signInMerchant, switchLanguage, type Lang } from './helpers'
 
-export const SCREENS = ['signIn', 'overview', 'orders', 'orderPanel', 'case', 'work', 'watching', 'proposals', 'channels', 'bank', 'signOut', 'settings', 'settingsOrders'] as const
+export const SCREENS = ['signIn', 'overview', 'orders', 'orderPanel', 'case', 'work', 'watching', 'proposals', 'channels', 'period', 'bank', 'signOut', 'settings', 'settingsOrders'] as const
 export type Screen = (typeof SCREENS)[number]
 
 /** Stores the settings before the first page loads, as a returning visitor would have them. */
@@ -19,6 +19,7 @@ const ENTRY: Record<string, { vi: RegExp; en: RegExp; title: (l: Lang) => string
   watching: { vi: /^Phải thu trong hạn/, en: /^On the way/, title: (l) => dict[l].watching.title },
   proposals: { vi: /^Đề xuất và phê duyệt/, en: /^Proposals/, title: (l) => dict[l].proposals.title },
   channels: { vi: /^Phân tích kênh/, en: /^Channel/, title: (l) => dict[l].channels.title },
+  period: { vi: /^Doanh thu theo kỳ/, en: /^Period revenue/, title: (l) => dict[l].period.title },
 }
 
 async function openSideBarIfClosed(page: Page, lang: Lang) {
