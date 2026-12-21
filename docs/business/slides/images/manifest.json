@@ -1,8 +1,9 @@
 {
-  "about": "Screens of the product used in the deck, all on the small invented data set (backend/tests/fixtures/mini), never on the organisers' data. capture.mjs signs in as the demo user named, opens the page, and the tab named, and takes the clip at twice the pixel density. The clip is in CSS pixels of the window, 1440 x 900 unless viewport says otherwise. The slides use these screens only to show what the product looks like; the case's own figures are written on the slides as text, with their sources.",
+  "about": "Screens of the product used in the deck. Each names its data set: \"mini\" is the small invented one (backend/tests/fixtures/mini); \"case\" is the organisers' data package, used only for the orders and the merchant the case names, and it shows no buyer data. capture.mjs signs in as the demo user named, opens the page and the tab or the folded part named, and takes the clip at twice the pixel density. The clip is in CSS pixels of the window, 1440 x 900 unless viewport says otherwise.",
   "shots": [
     {
       "file": "demo-order-overdue.png",
+      "data": "mini",
       "slide": 3,
       "use": "Two orders that look alike: a cash-on-delivery order past its contractual payment date (shortfall)",
       "user": "Accountant MCH-C",
@@ -20,6 +21,7 @@
     },
     {
       "file": "demo-order-on-the-way.png",
+      "data": "mini",
       "slide": 3,
       "use": "Two orders that look alike: an order still before its contractual payment date (not yet due)",
       "user": "Owner MCH-B",
@@ -37,6 +39,7 @@
     },
     {
       "file": "demo-case-timeline.png",
+      "data": "mini",
       "slide": 5,
       "use": "How the rules date an order: the timeline of a case file, grace days included",
       "user": "Accountant MCH-C",
@@ -54,6 +57,7 @@
     },
     {
       "file": "demo-product-overview.png",
+      "data": "mini",
       "slide": 6,
       "use": "The product as a window: the reconciliation overview of a merchant, with the shortfall, the orders by status and the expected receipts",
       "user": "Owner MCH-B",
@@ -71,6 +75,7 @@
     },
     {
       "file": "demo-proposal-claim.png",
+      "data": "mini",
       "slide": 7,
       "use": "What the proposal card looks like: a claim from the carrier, one approver",
       "user": "Accountant MCH-C",
@@ -88,6 +93,7 @@
     },
     {
       "file": "demo-proposal-refund.png",
+      "data": "mini",
       "slide": 7,
       "use": "What the proposal card looks like: a refund to the customer, two approvers",
       "user": "Owner MCH-A",
@@ -105,6 +111,7 @@
     },
     {
       "file": "demo-proposal-wait.png",
+      "data": "mini",
       "slide": 7,
       "use": "What the proposal card looks like: nothing to do, look again after the window",
       "user": "Owner MCH-B",
@@ -122,6 +129,7 @@
     },
     {
       "file": "demo-proposal-books.png",
+      "data": "mini",
       "slide": 7,
       "use": "What the proposal card looks like: correct the books, two approvers",
       "user": "Owner MCH-A",
@@ -139,6 +147,7 @@
     },
     {
       "file": "demo-ai-investigation.png",
+      "data": "mini",
       "slide": 8,
       "use": "The AI analysis tab in rules-only mode: the stand-in stored when no model is asked",
       "user": "Accountant MCH-C",
@@ -157,6 +166,7 @@
     },
     {
       "file": "demo-advice-add-account.png",
+      "data": "mini",
       "slide": 9,
       "use": "The one change the product advises on the invented demo data set: add a separate business account",
       "user": "Owner MCH-B",
