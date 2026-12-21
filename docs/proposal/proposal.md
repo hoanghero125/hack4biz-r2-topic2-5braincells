@@ -640,4 +640,4 @@ Replies to help questions on the platform send no notification, so someone must 
 | The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |
 | Market research and its 65 sources | `docs/research/09-market-research.md` |
 | Market note on multi-channel SME retailers, 39 sources | `docs/research/11-market-sme-multichannel.md` |
-| The BRD | `docs/brd/brd.md` (the one BRD, `REVIA-BRD-v1.6.docx`; body at most 20 pages, cover and appendices not counted) |
+| The BRD | `docs/brd/brd.md` (the one BRD, `REVIA-BRD-v1.7.docx` and its PDF; body at most 20 pages, cover and appendices not counted) |
