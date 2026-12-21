@@ -4,15 +4,15 @@ Bản này thay kịch bản quay tay trước đây. Video gồm ba phần ghé
 
 - **Giọng đọc AI** tiếng Việt (Microsoft `vi-VN-HoaiMyNeural`, tốc độ +5%), kèm **phụ đề tiếng Anh**.
 - **Màn hình sản phẩm** do một script Playwright tự bấm trên app thật, không có người thao tác.
-- **Đồ họa chuyển động** (MOTION) cho mở đầu, thẻ commit, chú thích và phần kết, chiếm 25,6% thời lượng (74,5 trên 290,5 giây), chưa kể các thẻ và chú thích đè lên màn hình.
+- **Đồ họa chuyển động** (MOTION) cho mở đầu, thẻ commit, chú thích và phần kết, chiếm 25,6% thời lượng (74,5 trên 291 giây), chưa kể các thẻ và chú thích đè lên màn hình.
 
-Tổng thời lượng: **4:50,5**. Mỗi khoảng thời gian dưới đây lấy từ độ dài file giọng đọc đã đo, cộng thời gian thao tác trên màn hình.
+Tổng thời lượng: **4:51,0**. Mỗi khoảng thời gian dưới đây lấy từ độ dài file giọng đọc đã đo, cộng thời gian thao tác trên màn hình.
 
 ## Đề bài yêu cầu gì, video đáp ứng ở đâu
 
 | Yêu cầu (đề bài mục 7 và mục 8, dòng 11) | Cảnh |
 |---|---|
-| Dài 3 đến 5 phút | Cả video: 4:50,5 |
+| Dài 3 đến 5 phút | Cả video: 4:51,0 |
 | Sản phẩm thật chạy từ đúng commit nộp, có nêu mã commit | C03: thẻ `{COMMIT}` đè lên app đang chạy |
 | ORD-00047 (MCH-018): tiền có rủi ro | C05 đến C08 |
 | ORD-00373 (MCH-011): tiền của khách, có phê duyệt | C13 đến C15 |
@@ -28,11 +28,11 @@ Tiêu chí chấm có một dòng riêng cho AI: *"Meaningful AI: value beyond d
 
 | Phần | Ai làm | Thấy ở đâu trong video |
 |---|---|---|
-| Tính số tiền phải thu, ngày thu, chênh lệch, phân loại từng đơn | Bộ quy tắc (code, không dùng AI) | C04, C05 (Tóm tắt), C09, C11 |
-| Điều tra từng đơn ngoại lệ: tự chọn trong 6 công cụ chỉ đọc để mở hồ sơ, nêu giả thuyết, cân bằng chứng ủng hộ và phản bác, chọn nguyên nhân, viết giải thích | AI: Claude Haiku 5.5 trước; Claude Opus 5.5 khi câu trả lời đầu chưa đạt | C06, C17 (tab **Phân tích AI**) |
+| Tính số tiền phải thu, ngày thu, chênh lệch, phân loại từng đơn, gắn khoản chuyển khoản vào đơn | Bộ quy tắc (code, không dùng AI) | C04, C05 (Tóm tắt), C09, C11, C12 |
+| Điều tra từng đơn ngoại lệ: tự chọn trong 6 công cụ chỉ đọc để mở hồ sơ, nêu giả thuyết, cân bằng chứng ủng hộ và phản bác, chọn nguyên nhân, viết giải thích | AI: Claude Haiku 5.5 trước; Claude Opus 5.5 khi câu trả lời đầu chưa đạt | C06, C12, C17 (tab **Phân tích AI**) |
 | Kiểm tra câu trả lời của AI trước khi hiện: 11 phép (C1 đến C11), như tham chiếu có thật, mọi con số có dẫn chiếu, thao tác đúng chính sách | Bộ kiểm tra (code) | C07 (mục **Kiểm tra của bộ quy tắc**), C17 |
 | Khi AI vẫn chưa đạt sau lần chạy lại: hiện văn bản của bộ quy tắc thay lời AI | Code | C18 (34 đơn) |
-| Lập đề xuất và số tiền đề xuất | Bộ quy tắc; người có tên duyệt | C08, C13, C14 |
+| Lập đề xuất và số tiền đề xuất | Bộ quy tắc; người có tên duyệt | C08, C12, C13, C14 |
 | Gửi ra ngoài, hoàn tiền, sửa sổ | Con người, ngoài REVIA; REVIA chỉ ghi nhận | C08, C15 |
 | Khuyến nghị kênh và so sánh VPBank | Bộ quy tắc (nhãn **Chỉ bộ quy tắc**) | C10, C16 |
 
@@ -85,15 +85,15 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`.
 | C09 | 1:54,5–2:11,0 | 16,5 | 14,98 | SCREEN | Tình huống 3: Các khoản phải thu, ORD-02186 |
 | C10 | 2:11,0–2:31,5 | 20,5 | 18,94 | SCREEN | Khuyến nghị kênh MCH-018, so sánh VPBank |
 | C11 | 2:31,5–2:44,5 | 13,0 | 11,06 | SCREEN | Doanh thu theo kỳ MCH-018 |
-| C12 | 2:44,5–2:57,0 | 12,5 | 10,56 | SCREEN | Khớp đơn: MCH-031, ORD-01482, người chọn liên kết |
-| C13 | 2:57,0–3:19,5 | 22,5 | 19,63 | SCREEN | Tình huống 2: MCH-011, ORD-00373 |
-| C14 | 3:19,5–3:28,5 | 9,0 | 5,59 | SCREEN | Hai người duyệt |
-| C15 | 3:28,5–3:40,0 | 11,5 | 9,86 | SCREEN | Xuất hồ sơ, đã gửi, bốn phần việc hoàn trả |
-| C16 | 3:40,0–3:47,5 | 7,5 | 5,93 | SCREEN | Khuyến nghị kênh MCH-011 |
-| C17 | 3:47,5–4:12,5 | 25,0 | 22,06 | SCREEN + chú thích | Tình huống 4: MCH-030, ORD-02095, chạy lại bằng mô hình lớn |
-| C18 | 4:12,5–4:32,0 | 19,5 | 17,83 | MOTION | Kết quả AI trên 367 đơn ngoại lệ |
-| C19 | 4:32,0–4:50,5 | 18,5 | 15,07 | MOTION | Nguyên tắc; lợi ích; thẻ kết |
-| | **Tổng** | **290,5** | **250,88** | | MOTION 74,5 giây (25,6%): C01, C02, C18, C19 |
+| C12 | 2:44,5–2:57,5 | 13,0 | 11,50 | SCREEN | Khớp đơn: MCH-036, ORD-00186, tiền chuyển khoản không ghi đơn |
+| C13 | 2:57,5–3:20,0 | 22,5 | 19,63 | SCREEN | Tình huống 2: MCH-011, ORD-00373 |
+| C14 | 3:20,0–3:29,0 | 9,0 | 5,59 | SCREEN | Hai người duyệt |
+| C15 | 3:29,0–3:40,5 | 11,5 | 9,86 | SCREEN | Xuất hồ sơ, đã gửi, bốn phần việc hoàn trả |
+| C16 | 3:40,5–3:48,0 | 7,5 | 5,93 | SCREEN | Khuyến nghị kênh MCH-011 |
+| C17 | 3:48,0–4:13,0 | 25,0 | 22,06 | SCREEN + chú thích | Tình huống 4: MCH-030, ORD-02095, chạy lại bằng mô hình lớn |
+| C18 | 4:13,0–4:32,5 | 19,5 | 17,83 | MOTION | Kết quả AI trên 367 đơn ngoại lệ |
+| C19 | 4:32,5–4:51,0 | 18,5 | 15,07 | MOTION | Nguyên tắc; lợi ích; thẻ kết |
+| | **Tổng** | **291,0** | **251,82** | | MOTION 74,5 giây (25,6%): C01, C02, C18, C19 |
 
 ## Cảnh chi tiết
 
@@ -259,31 +259,32 @@ Quy ước cho script Playwright:
 
 **Phụ đề:** At period end, REVIA rebuilds revenue from the money received: VND 13,225,000. The owner's own VND 80,000,000 top-up is kept apart and not counted as revenue.
 
-### C12 · 2:44,5–2:57,0 · SCREEN · Khớp đơn: sổ ghi đã thu, sao kê không có, ORD-01482 (MCH-031)
+### C12 · 2:44,5–2:57,5 · SCREEN · Khớp đơn: tiền chuyển khoản không ghi đơn nào, ORD-00186 (MCH-036)
 
-**Thẻ góc (MOTION, 3 giây):** "Khớp đơn · Tiền và đơn không khớp · ORD-01482 · MCH-031".
+**Thẻ góc (MOTION, 3 giây):** "Khớp đơn · Tiền về mà không biết của đơn nào · ORD-00186 · MCH-036".
 
 **Màn hình:**
 
-1. Ngoài khung hình (người dựng cắt, nối bằng chuyển cảnh 0,5 giây): đăng xuất khỏi MCH-018 (nút tài khoản `{ name: /Organic Góc Bếp/ }` → **Đăng xuất** → **Đăng xuất**), gõ `MCH-031`, bấm **Đăng nhập: Chủ doanh nghiệp, MCH-031**.
-2. Thanh bên: bấm **Ghi có chưa gắn đơn**. Trang **Khoản ghi có chưa gắn đơn**, dòng "Điện Máy Mini Tân Bình · Dữ liệu đến 02/12/2026". Bấm tab **Ghi sổ, chưa có ghi có (1)**. Bảng: "ORD-01482 · Website · 1.889.230 ₫ · 25/10/2026 · Gắn nhầm mã đơn". Dừng 2 giây.
-3. Bấm liên kết **ORD-01482** trong bảng. Trang **Hồ sơ đơn ORD-01482** ("Thiếu hụt · Chờ quyết định"). Chờ chữ `Hai đơn liên kết mâu thuẫn`, cuộn tới đó. Dừng 2 giây.
-4. Khung bên phải **Cần quyết định** ("Cần ghi nhận quyết định trước khi tạo đề xuất."): chọn ô **Chấp nhận liên kết của cổng thanh toán** (`getByRole('radio', ...)`); nút **Ghi nhận quyết định** còn mờ. Gõ vào ô **Ghi chú (bắt buộc)**: `Theo chứng từ của cổng thanh toán.` (`pressSequentially`, 25 ms mỗi ký tự); nút sáng lên. Bấm **Ghi nhận quyết định**.
-5. Khung chuyển sang đề xuất "Sửa liên kết · Số tiền đề xuất 1.918.000 ₫ · Chứng từ mâu thuẫn · Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên. · Chờ duyệt". Dừng 1,5 giây.
+1. Ngoài khung hình (người dựng cắt, nối bằng chuyển cảnh 0,5 giây): đăng xuất khỏi MCH-018 (nút tài khoản `{ name: /Organic Góc Bếp/ }` → mục **Đăng xuất** → trong hộp bấm **Đăng xuất**), gõ `MCH-036`, bấm **Đăng nhập: Chủ doanh nghiệp, MCH-036**.
+2. Thanh bên: bấm **Việc cần làm** (dòng "Đồ Chơi Gỗ Nhỏ · Dữ liệu đến 02/12/2026"), bấm liên kết **ORD-00186** (dòng "Sai lệch sổ sách"). Trang **Hồ sơ đơn ORD-00186**, tab **Tóm tắt**: "Sai lệch sổ sách · POS · Đặt lúc 08/09/2026 10:27". Chờ chữ `Báo có chưa gắn được vào đơn`. Dừng 2 giây.
+3. Bấm tab **Phân tích AI**. Chờ chữ `ứng viên duy nhất`, cuộn tới đoạn **Giả thuyết**. Dừng 3 giây.
+4. Khung bên phải **Đề xuất**: "Ghi nhận khoản thu · Số tiền đề xuất 734.000 ₫ · Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên. · Chờ duyệt". Bấm **Duyệt**; trong hộp **Duyệt đề xuất này?** bấm **Xác nhận duyệt**. Khung hiện "Chờ người duyệt thứ hai", dòng tên người duyệt "Owner MCH-036 · Chủ doanh nghiệp · <ngày giờ>" và "Bạn đã duyệt. Cần người phê duyệt thứ hai." Dừng 1,5 giây.
 
-**Làm nổi bật:** câu "Sổ đã ghi thu 1.889.230 ₫ (lần gần nhất ngày 25/10/2026) nhưng sao kê không có khoản ghi có nào làm căn cứ."; bảng **Hai đơn liên kết mâu thuẫn** (ORD-01482: Đã thu 0 ₫; ORD-01483 · MoMo: Đã thu 1.889.230 ₫); ba lựa chọn và ô ghi chú bắt buộc; sau khi ghi nhận, đề xuất "Sửa liên kết" cần hai người duyệt.
+**Làm nổi bật:** ở Tóm tắt: "Nguyên nhân: Báo có chưa gắn được vào đơn", "Lý do chưa có số liệu: Chưa ghi nhận thu tiền", "Có thanh toán nhưng chưa có giao dịch ghi nhận thu tiền thành công." Ở Phân tích AI: "khách đã chuyển 734.000 ₫ vào ngân hàng ngày 08/09/2026", "thanh toán PAY-000183 vẫn ở trạng thái chờ và công nợ mở vẫn là 734.000 ₫", và câu "Nội dung chuyển khoản không được ghi nhận là có nêu mã đơn, nên việc gắn đơn dựa trên số tiền, thời điểm và việc đây là ứng viên duy nhất." Ở khung Đề xuất: "Ghi nhận khoản thu 734.000 ₫" và dòng tên người duyệt. Không phóng to bảng **Bằng chứng ủng hộ** (xem mục (g) của danh sách kiểm).
 
-**Lời đọc:** Tiền và đơn không khớp: sổ sách ghi đã thu, ngân hàng không có, vì bên thanh toán ghi tiền cho đơn khác. Rê-vi-a không đoán; một người chọn, kèm ghi chú bắt buộc.
+**Vì sao là ứng viên duy nhất (cho người dựng, không đọc):** bộ quy tắc gắn một khoản khách chuyển vào một đơn chờ chuyển khoản khi cùng số tiền và ngày ghi có từ 0 đến 3 ngày sau lúc tạo thanh toán, và chỉ khi đơn đó và khoản đó là ứng viên duy nhất của nhau (`backend/src/mra/core/bank_lines.py`, `_match_transfers`; `core/params.py`, `transfer_match_window_days` = 3). Bộ quy tắc không đọc nội dung chuyển khoản. Ở đơn này khoản BNK-001779 734.000 ₫ ghi có ngày 08/09/2026, cùng ngày đặt đơn. Lần phân tích AI dùng ba công cụ chỉ đọc: `get_order_dossier`, `list_unlinked_bank_lines`, `search_orders`.
 
-**Phụ đề:** Money and orders that do not match: the books say paid, the bank shows nothing, because the payment provider recorded the money against another order. REVIA does not guess; a person chooses, with a required note.
+**Lời đọc:** Tiền chuyển khoản không ghi đơn nào. Đơn vẫn chờ, dù bảy trăm ba mươi tư nghìn đồng đã về cùng ngày. Rê-vi-a gắn vì chỉ một khoản khớp số tiền và ngày; người có tên duyệt.
 
-### C13 · 2:57,0–3:19,5 · SCREEN · Tình huống 2: tiền của khách, ORD-00373 (MCH-011)
+**Phụ đề:** The transfer names no order. The order still shows pending, though VND 734,000 arrived the same day. REVIA ties them because only one credit fits the amount and the date; a named person approves.
+
+### C13 · 2:57,5–3:20,0 · SCREEN · Tình huống 2: tiền của khách, ORD-00373 (MCH-011)
 
 **Thẻ góc (MOTION, 3 giây):** "Tình huống 2 · Tiền của khách · ORD-00373 · MCH-011".
 
 **Màn hình:**
 
-1. Đăng xuất: bấm nút tài khoản ở cuối thanh bên (`{ name: /Điện Máy Mini Tân Bình/ }`), chọn mục **Đăng xuất**, trong hộp **Đăng xuất khỏi REVIA?** bấm **Đăng xuất**. Người dựng có thể cắt đoạn này bằng chuyển cảnh 0,5 giây.
+1. Đăng xuất: bấm nút tài khoản ở cuối thanh bên (`{ name: /Đồ Chơi Gỗ Nhỏ/ }`), chọn mục **Đăng xuất**, trong hộp **Đăng xuất khỏi REVIA?** bấm **Đăng xuất**. Người dựng có thể cắt đoạn này bằng chuyển cảnh 0,5 giây.
 2. Ô **Tìm tài khoản**: gõ `MCH-011`; bấm **Đăng nhập: Chủ doanh nghiệp, MCH-011**.
 3. Thanh bên: **Việc cần làm** → liên kết **ORD-00373**. Trang **Hồ sơ đơn ORD-00373**: "Thu thừa · Website · Nhà cung cấp VNPAY", tab **Tóm tắt**. Dừng 4 giây.
 4. Bấm tab **Đề xuất**, cuộn tới **Mốc thời gian**: "13/11/2026 · Hạn khiếu nại theo quy định · đã qua trước ngày chốt số liệu". Dừng 3 giây.
@@ -294,7 +295,7 @@ Quy ước cho script Playwright:
 
 **Phụ đề:** Situation 2: customer money. A customer of merchant MCH-011 was charged twice by VNPAY, VND 931,000 each time. The full amount must be refunded: the excess already in the account, plus the fee of the extra transaction. This is the customer's money, not revenue. The complaint deadline has passed, but the money is still owed.
 
-### C14 · 3:19,5–3:28,5 · SCREEN · Hai người duyệt
+### C14 · 3:20,0–3:29,0 · SCREEN · Hai người duyệt
 
 **Màn hình:**
 
@@ -308,7 +309,7 @@ Quy ước cho script Playwright:
 
 **Phụ đề:** A refund changes the books, so two different people must approve: the owner, then the accountant.
 
-### C15 · 3:28,5–3:40,0 · SCREEN · Xuất hồ sơ và bốn phần việc hoàn trả
+### C15 · 3:29,0–3:40,5 · SCREEN · Xuất hồ sơ và bốn phần việc hoàn trả
 
 **Màn hình:**
 
@@ -324,7 +325,7 @@ Quy ước cho script Playwright:
 
 **Phụ đề:** The case closes only when all four legs are done: refund exactly once, recover fees, correct the books, answer the chargeback. Each records who did it and when.
 
-### C16 · 3:40,0–3:47,5 · SCREEN · Khuyến nghị kênh MCH-011
+### C16 · 3:40,5–3:48,0 · SCREEN · Khuyến nghị kênh MCH-011
 
 **Màn hình:**
 
@@ -336,7 +337,7 @@ Quy ước cho script Playwright:
 
 **Phụ đề:** For merchant MCH-011, the website should also move to prepayment; Shopee and TikTok Shop stay as they are.
 
-### C17 · 3:47,5–4:12,5 · SCREEN + chú thích · Tình huống 4 do đội chọn: khi AI sai, ORD-02095 (MCH-030)
+### C17 · 3:48,0–4:13,0 · SCREEN + chú thích · Tình huống 4 do đội chọn: khi AI sai, ORD-02095 (MCH-030)
 
 **Thẻ góc (MOTION, 3 giây):** "Tình huống 4 (đội chọn) · Khi AI sai · ORD-02095 · MCH-030".
 
@@ -361,7 +362,7 @@ Nguồn của chú thích: kho kết quả AI, bảng `investigation_case_runs` 
 
 **Phụ đề:** Situation 4, the team's choice: when the AI is wrong. On order ORD-02095, the small model's first answer cited a record not in the case, so it was rejected and re-run on the larger model. Conclusion: MoMo charged the right fee under the new contract, while the books still use the old fee, a VND 6,712 difference. The proposal is a book correction, not a claim.
 
-### C18 · 4:12,5–4:32,0 · MOTION · Kết quả AI trên 367 đơn ngoại lệ
+### C18 · 4:13,0–4:32,5 · MOTION · Kết quả AI trên 367 đơn ngoại lệ
 
 **Hình:** nền `#024A3F`, chữ trắng, số lớn hiện lần lượt theo giọng đọc:
 
@@ -377,7 +378,7 @@ Nguồn nhỏ ở góc: "docs/generated/agent-eval.md".
 
 **Phụ đề:** Across 367 exception orders, the small model's first answer matched the rules on 93.06% of valid answers (335 of 360). 140 orders were re-run on the larger model. 34 show the rules' own text. Total cost: about USD 10.75.
 
-### C19 · 4:32,0–4:50,5 · MOTION · Nguyên tắc, lợi ích, thẻ kết
+### C19 · 4:32,5–4:51,0 · MOTION · Nguyên tắc, lợi ích, thẻ kết
 
 **Hình:** nền trắng. Câu nguyên tắc ở giữa: "AI giải thích và đề xuất. Không tự viết con số. Không bao giờ tự thực hiện." Dưới đó hai cột:
 
@@ -399,7 +400,7 @@ Nguồn nhỏ ở góc: "docs/generated/agent-eval.md".
    - API: `env -u ANTHROPIC_API_KEY MRA_SESSION_SECRET="$(head -c 32 /dev/urandom | base64)" MRA_DATA_DIR=<thư mục dữ liệu BTC> MRA_DB_PATH=<bản sao> uv run --project backend mra serve --port <cổng API>`. Không đặt khóa API: video chỉ đọc kết quả AI đã lưu, không gọi mô hình.
    - Web: `npm --prefix frontend run build -- --outDir <thư mục dist>`, rồi một máy chủ tĩnh chuyển `/api` sang cổng API (như `serve.mjs` của bản chia sẻ tạm).
 4. **Playwright:** Chromium; `viewport: { width: 1440, height: 810 }`, `deviceScaleFactor: 4/3`, `recordVideo: { size: { width: 1920, height: 1080 } }`; `locale: 'vi-VN'`, `timezoneId: 'Asia/Ho_Chi_Minh'`, `colorScheme: 'light'`. Ở chiều rộng 1440 px, hồ sơ đơn hiện khung Đề xuất cố định bên phải như mô tả ở trên. Video Playwright chỉ ghi nội dung trang, không có thanh địa chỉ hay tab trình duyệt. Mỗi lần quay một context mới.
-5. **Chạy thử trước:** một lượt khô (không ghi video) trên bản sao khác, kiểm tra từng chữ trong cột "Làm nổi bật" có trên màn hình (`expect(...).toContainText(...)`). Lượt khô ngày 22/12/2026 trên commit `83d3584` đi hết các cảnh màn hình không lỗi thao tác (C12 chạy riêng trên bản sao mới: 1,4 giây đăng xuất và đăng nhập ngoài khung hình, 8,6 giây thao tác trong khung hình); hai lần đọc số (C04, C11) chạy trước khi dữ liệu tải xong, nên script phải chờ chữ như quy ước ở mục "Cảnh chi tiết".
+5. **Chạy thử trước:** một lượt khô (không ghi video) trên bản sao khác, kiểm tra từng chữ trong cột "Làm nổi bật" có trên màn hình (`expect(...).toContainText(...)`). Lượt khô ngày 22/12/2026 trên commit `83d3584` đi hết các cảnh màn hình không lỗi thao tác (C12 chạy riêng trên bản sao mới: 1,6 giây đăng xuất và đăng nhập ngoài khung hình, 8,6 giây thao tác trong khung hình); hai lần đọc số (C04, C11) chạy trước khi dữ liệu tải xong, nên script phải chờ chữ như quy ước ở mục "Cảnh chi tiết".
 6. **Giọng đọc:** tạo 19 file `vo/C01.mp3` … `vo/C19.mp3` bằng lệnh ở mục "Giọng đọc", đo lại độ dài; nếu lời đọc đổi, cập nhật bảng thời gian. Phụ đề xuất thành `.srt` từ cột "Phụ đề", mỗi câu một dòng phụ đề, thời điểm theo bảng thời gian.
 7. **Dữ liệu cá nhân:** sản phẩm không nạp tên, số điện thoại, địa chỉ của người mua, nên không có gì cần che trên màn hình. Đồ họa không được chèn dữ liệu nào khác ngoài các con số trong bảng "Nguồn của từng con số".
 
@@ -408,16 +409,17 @@ Nguồn nhỏ ở góc: "docs/generated/agent-eval.md".
 Các lỗi dưới đây thấy ngày 22/12/2026 và đang được sửa trên nhánh riêng. Trước khi quay, chạy lượt khô và đánh dấu từng dòng đã hết; dòng nào còn thì dừng, không quay.
 
 - [ ] **(a) Tiến trình hồ sơ cập nhật ngay sau khi duyệt ở khung bên phải.** Lỗi cũ: duyệt ORD-00047 rồi bấm tab Đề xuất, thanh bước vẫn ghi "Chờ duyệt" cho tới khi tải lại trang. Cảnh C08.
-- [ ] **(b) Giờ duyệt, giờ gửi hiện theo giờ Việt Nam.** Lỗi cũ: thao tác lúc 01:27 ngày 22/12/2026 giờ Việt Nam hiện "21/12/2026 18:27". Cảnh C08, C14, C15.
+- [ ] **(b) Giờ duyệt, giờ gửi hiện theo giờ Việt Nam.** Lỗi cũ: thao tác lúc 01:27 ngày 22/12/2026 giờ Việt Nam hiện "21/12/2026 18:27". Cảnh C08, C12, C14, C15.
 - [ ] **(c) So sánh VPBank không còn chữ tiếng Anh** ("Card on the website; domestic debit card", "QR payment; VietQR Pay", "Every acceptance service", "Reconciliation files or data given to the merchant"). Cảnh C10.
 - [ ] **(d) Lời AI dùng tên hiển thị và không có dấu âm:** ORD-00047 không còn "hãng JNT"; ORD-00373 không còn "khoản thừa -922.807 ₫". Cảnh C06, C13.
 - [ ] **(e) Nhật ký không còn "Investigating agent".** Video không mở tab Nhật ký, nhưng vẫn kiểm.
-- [ ] **(f) Kho không bị khóa sau khi ghi quyết định.** Một lần trong năm lần thử, mỗi lần trên một bản sao mới: sau khi ghi quyết định ở ORD-01482 (MCH-031) rồi tải lại trang, mọi yêu cầu của mọi doanh nghiệp trả lỗi 500 "database is locked" cho tới khi khởi động lại API (lỗi nổ ở lệnh COMMIT khi mở kho, trong `WorkflowStore.__init__`). Bốn lần sau không lặp lại: ba lần bằng trình duyệt, một lần bằng 5 đợt 8 yêu cầu song song trước và sau khi ghi quyết định. Cảnh C12: nếu lượt khô gặp lỗi này, khởi động lại API trên bản sao mới.
+- [ ] **(f) Kho không bị khóa sau khi ghi quyết định.** Một lần trong năm lần thử, mỗi lần trên một bản sao mới: sau khi ghi quyết định ở ORD-01482 (MCH-031, đơn của bản kịch bản trước) rồi tải lại trang, mọi yêu cầu của mọi doanh nghiệp trả lỗi 500 "database is locked" cho tới khi khởi động lại API (lỗi nổ ở lệnh COMMIT khi mở kho, trong `WorkflowStore.__init__`). Bốn lần sau không lặp lại: ba lần bằng trình duyệt, một lần bằng 5 đợt 8 yêu cầu song song trước và sau khi ghi quyết định. Kịch bản không còn ghi quyết định, nhưng C08, C12, C14 vẫn ghi vào kho khi duyệt. Nếu lượt khô gặp lỗi này, khởi động lại API trên bản sao mới.
+- [ ] **(g) Bảng Bằng chứng ủng hộ của ORD-00186 đọc được.** Hiện có "Tied order id" (tiếng Anh), mã "CUSTOMER_TRANSFER" và dòng "Số đơn có thể khớp 0": số 0 ở đây là số đơn còn tranh nhau khoản này, nên khi đã gắn được thì luôn bằng 0, nhưng người xem dễ đọc là "không có đơn nào khớp". Cảnh C12 không phóng to bảng này; nếu chưa sửa, giữ bảng ngoài khung hình khi cuộn.
 
 ## Kiểm tra sau khi quay
 
 - Mã commit trên thẻ C03 và C19 trùng mã trên form nộp và trùng commit của bản dựng đã quay.
-- Đủ bốn tình huống (ORD-00047, ORD-00373, ORD-02186, ORD-02095) và cảnh khớp đơn ORD-01482, có màn Tổng quan, Khuyến nghị kênh của MCH-018 và MCH-011, có so sánh VPBank.
+- Đủ bốn tình huống (ORD-00047, ORD-00373, ORD-02186, ORD-02095) và cảnh khớp đơn ORD-00186, có màn Tổng quan, Khuyến nghị kênh của MCH-018 và MCH-011, có so sánh VPBank.
 - Mọi con số trên màn hình và trong phụ đề trùng bảng "Nguồn của từng con số" dưới đây.
 - Giọng đọc khớp hình: mỗi lời nói về một vùng đang được làm nổi bật.
 - Không lộ đường dẫn máy cá nhân, thông báo hệ thống hay dữ liệu cá nhân.
@@ -442,7 +444,7 @@ Tất cả đã đọc trên app chạy từ commit `83d3584` (develop, 22/12/20
 | 10.435.640 + 253.601 − 830.000 + 1.511.869 + 1.853.890 = 13.225.000 | C11 | Doanh thu theo kỳ MCH-018, cột Tất cả kênh |
 | 80.000.000 ₫ tiền chủ nạp | C10, C11 | Doanh thu theo kỳ (dòng BNK-000865); Khuyến nghị, thẻ Cả doanh nghiệp |
 | 28,75%; 1.161.970 ₫; 92.570 ₫; 0,3%; 5.139 ₫ | C10 | Khuyến nghị MCH-018, thẻ Website và so sánh VPBank (MerchantQR, VietQR) |
-| ORD-01482: 1.889.230 ₫ ghi sổ ngày 25/10/2026, sao kê không có; ORD-01483 (MoMo) đã thu 1.889.230 ₫; đề xuất "Sửa liên kết" 1.918.000 ₫, cần hai người duyệt | C12 | Ghi có chưa gắn đơn MCH-031, tab Ghi sổ, chưa có ghi có; hồ sơ ORD-01482; khung Đề xuất sau khi ghi quyết định (bản sao kho riêng) |
+| ORD-00186: 734.000 ₫ phải thu và đã về; BNK-001779 ghi có ngày 08/09/2026, đơn đặt 08/09/2026 10:27; PAY-000183 đang chờ; đề xuất "Ghi nhận khoản thu" 734.000 ₫ (Nợ 112, Có 131), hai người duyệt | C12 | Hồ sơ ORD-00186 (MCH-036): Tóm tắt, Phân tích AI, khung Đề xuất và tab Đề xuất (Bút toán dự kiến); kho kết quả AI, bảng `investigations` (`BNK-001779.booking_date` = 2026-09-08); `core/bank_lines.py` và `core/params.py` cho quy tắc 0 đến 3 ngày |
 | 922.807 ₫, 1.845.614 ₫, 8.193 ₫, 931.000 ₫; TK 112, 642, 3387 | C13 | Hồ sơ ORD-00373, Tóm tắt và Đề xuất |
 | 13/11/2026 hạn khiếu nại đã qua | C13 | Hồ sơ ORD-00373, tab Đề xuất, Mốc thời gian và bản nháp |
 | 1/2, hai người duyệt | C14 | Đề xuất và phê duyệt MCH-011 |
@@ -462,4 +464,4 @@ So sánh hai giọng trên cùng 18 lời đọc, tốc độ +5% (bản lời n
 | `vi-VN-HoaiMyNeural` (nữ) | 238,88 giây | 94/697 = 13,5% |
 | `vi-VN-NamMinhNeural` (nam) | 239,52 giây | 94/697 = 13,5% |
 
-Hai giọng rõ như nhau theo phép đo này, và dài gần bằng nhau. Video dùng HoaiMy vì bảng thời gian đã đo trên giọng này; nếu chọn NamMinh, đo lại từng cảnh trước khi dựng. Phép đo không tách được lỗi của giọng đọc với lỗi của mô hình nhận dạng, ví dụ "chênh lệch" bị nhận lại thành "trên lịch" ở cả hai giọng. Các từ đã đổi cách viết ở bảng "Giọng đọc" là những chỗ cách viết nguyên chữ bị nhận lại sai với HoaiMy (đã thử từng từ, mỗi cách viết một file). C12 thêm sau, chỉ đo với HoaiMy: bản đầu ("sổ ghi đã thu, sao kê không có, vì cổng thanh toán gắn tiền…") bị nhận lại thành "sau kê", "thanh quán", "cắn tiền", nên đổi sang cách viết hiện tại; bản này chỉ còn "sổ sách" thành "số sách" và "vì" thành "vị". Trước khi dựng, một người nghe lại 19 file để chắc chắn.
+Hai giọng rõ như nhau theo phép đo này, và dài gần bằng nhau. Video dùng HoaiMy vì bảng thời gian đã đo trên giọng này; nếu chọn NamMinh, đo lại từng cảnh trước khi dựng. Phép đo không tách được lỗi của giọng đọc với lỗi của mô hình nhận dạng, ví dụ "chênh lệch" bị nhận lại thành "trên lịch" ở cả hai giọng. Các từ đã đổi cách viết ở bảng "Giọng đọc" là những chỗ cách viết nguyên chữ bị nhận lại sai với HoaiMy (đã thử từng từ, mỗi cách viết một file). C12 thêm sau, chỉ đo với HoaiMy: bản dài hơn đo 13,39 giây nên rút gọn; bản hiện tại được nhận lại đúng, trừ "khoản" thành "khoảng", "khớp" thành "khắp" và "Rê-vi-a" thành "Trevia". Trước khi dựng, một người nghe lại 19 file để chắc chắn.
