@@ -142,8 +142,8 @@ def test_ac203_the_investigation_route_documents_401_403_404_422_and_no_501() ->
 
 def test_ac203_the_document_has_the_same_paths_as_before() -> None:
     document = json.loads(SPEC.read_text(encoding="utf-8"))
-    # the 22 paths of before and the receivables-by-holder path
-    assert len(document["paths"]) == 23
+    # the period revenue and the receivables by holder are the two paths added since
+    assert len(document["paths"]) == 24
     assert ROUTE in document["paths"]
 
 

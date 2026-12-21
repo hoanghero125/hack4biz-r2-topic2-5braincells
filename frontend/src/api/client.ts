@@ -21,6 +21,7 @@ import type {
   Proposal,
   MeasureGroupBy,
   MeasureSheet,
+  PeriodRevenue,
   MerchantList,
   MerchantOverview,
   Meta,
@@ -81,6 +82,7 @@ export interface ApiClient {
   getMeasures(merchantId: string, groupBy: MeasureGroupBy): Promise<MeasureSheet>
   /** The receivables grouped by the holder of the money, the overdue split by ageing band. */
   getReceivableHolders(merchantId: string): Promise<ReceivableHolders>
+  getPeriodRevenue(merchantId: string): Promise<PeriodRevenue>
   getInvestigation(merchantId: string, investigationId: string): Promise<Investigation>
   getProposal(merchantId: string, proposalId: string): Promise<Proposal>
   getAuditEvents(merchantId: string, query: AuditEventsQuery): Promise<AuditEventPage>
@@ -177,6 +179,7 @@ export function createApiClient(fetchImpl: typeof fetch = fetch): ApiClient {
     getMeasures: (merchantId, groupBy) =>
       request<MeasureSheet>(`/merchants/${seg(merchantId)}/measures${queryString({ groupBy })}`),
     getReceivableHolders: (merchantId) => request<ReceivableHolders>(`/merchants/${seg(merchantId)}/receivables/holders`),
+    getPeriodRevenue: (merchantId) => request<PeriodRevenue>(`/merchants/${seg(merchantId)}/period-revenue`),
     getInvestigation: (merchantId, investigationId) =>
       request<Investigation>(`/merchants/${seg(merchantId)}/investigations/${seg(investigationId)}`),
     getProposal: (merchantId, proposalId) =>

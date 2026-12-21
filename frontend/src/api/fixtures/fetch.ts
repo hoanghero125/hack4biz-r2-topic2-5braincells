@@ -3,6 +3,7 @@ import { fixtureAuditEvents, fixtureCaseOrder, fixtureInvestigation, fixtureProp
 import { fixtureMerchants, fixtureMeta, fixtureOrderDetails, fixtureRootCauses, fixtureUsers, toSummary } from './data'
 import { holdersOf } from './holdersData'
 import { fixtureFindings, fixtureMeasures, fixtureOverview, fixtureProposals } from './overviewData'
+import { fixturePeriodRevenue } from './periodData'
 import type { DemoUser, DifferenceType, ErrorCode, HolderKind, ErrorResponse, OrderSortBy, OrderSummary, SortOrder } from '../types'
 
 // Typed against the contract, so a sort value the contract adds or drops fails the type check.
@@ -165,6 +166,7 @@ export function createFixtureFetch(): typeof fetch {
     if (parts.length === 4 && parts[3] === 'overview') return json(fixtureOverview(merchantId))
     if (parts.length === 4 && parts[3] === 'recommendation') return json(fixtureRecommendation(merchantId))
     if (parts.length === 4 && parts[3] === 'consents') return json({ data: fixtureConsents(merchantId) })
+    if (parts.length === 4 && parts[3] === 'period-revenue') return json(fixturePeriodRevenue(merchantId))
 
     if (parts.length === 4 && parts[3] === 'measures') {
       const groupBy = url.searchParams.get('groupBy') ?? 'CHANNEL'
