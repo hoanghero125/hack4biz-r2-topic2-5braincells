@@ -31,7 +31,7 @@ mkdir -p out && uv run --project backend mra assess --out out/assess.csv
 grep ORD-00047 out/assess.csv
 ```
 
-On screen, each entry is walked from sign-in to the approval or the export by `npm --prefix frontend run test:walk` (see [Front end](running.md#front-end)); [`design/ui-mockup.md`](design/ui-mockup.md), part 3, shows the same journeys on the mini data set.
+On screen, each entry is walked from sign-in to the approval or the export by `npm --prefix frontend run test:walk`, with the agent's stored answers or, with no API key, on the rules alone (see [Front end](running.md#front-end)); [`design/ui-mockup.md`](design/ui-mockup.md), part 3, shows the same journeys on the mini data set.
 
 ### 1. Money at risk: ORD-00047, merchant MCH-018
 
@@ -121,7 +121,7 @@ Measured as agreement of the answer's primary cause with the rule engine, not as
 - the latest answer, after at most one run on the upper tier when the routine run ends in a refusal, or its answer does not fit the schema, is rejected, agrees only in part, disagrees or gives no opinion, agrees on 367 of 367.
 
 The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. A control test was run on 220 orders waiting for a payout that is not due and 100 clean orders that look like an exception, 320 in all: the agent proposed chasing money on none ([`agent-controls.md`](generated/agent-controls.md)). Repeated runs: 60 exceptions, three of each of the 20 causes, were each asked three times on the small model. 161 of the 180 answers were valid (the other 19 did not fit the schema), and 159 of the 161 named the rules' cause. In 2 cases the cause changed between turns; in 15 cases at least one turn gave no valid answer, which the product sends to the larger model. The same cause came back all three times in 43 of 60. The whole control test was 500 calls and cost USD 1.28. The comparison of models was not done.
-The checker and the rules-only stand-in are tested without a model (`backend/tests/guard/`, `backend/tests/agent/`, `backend/tests/batch/`).
+The checker and the rules-only stand-in are tested without a model (`backend/tests/guard/`, `backend/tests/agent/`, `backend/tests/batch/`). With no API key, `mra agent rules-only` stores that stand-in for every exception; `backend/tests/batch/test_rules_only.py` checks that each case says so, that an answer of the agent is never replaced, and that the agent can still run afterwards.
 
 ## Edge cases covered by tests today
 

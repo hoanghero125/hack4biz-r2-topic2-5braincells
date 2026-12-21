@@ -1,6 +1,6 @@
 """Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
-`mra audit verify` and `mra agent smoke`, `mra agent run`, `mra agent eval`,
-`mra agent cases` and `mra agent controls`."""
+`mra audit verify` and `mra agent smoke`, `mra agent run`, `mra agent rules-only`,
+`mra agent eval`, `mra agent cases` and `mra agent controls`."""
 
 import argparse
 import csv
@@ -33,6 +33,7 @@ from mra.figures import (
     write_texts,
 )
 from mra.proposals import (
+    SYSTEM_ACTOR,
     CreationReport,
     DecisionRefused,
     close_claims_with_credit,
@@ -174,6 +175,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--force", action="store_true", help="ask the model again for every case already stored"
     )
     run.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
+    rules_only = agent_sub.add_parser(
+        "rules-only",
+        help="store the rules' own reading of every exception that has none (no model, no key)",
+    )
+    rules_only.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    rules_only.add_argument(
         "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
     )
     evaluate = agent_sub.add_parser(
@@ -586,6 +595,27 @@ def _usd(microcents: int) -> str:
     return f"{Decimal(microcents) / Decimal(unit):.8f}"
 
 
+def _unusable_database(path: Path) -> int | None:
+    """The exit code, with its message printed, when a file at `path` must not be written to: it is
+    not a workflow database, or its audit chain is broken. None when there is no file yet."""
+    if not path.is_file():
+        return None
+    try:
+        checked = verify_file(path)
+    except (DatabaseUnavailable, NotAWorkflowDatabase):
+        print(f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    if not checked.ok:
+        where = (
+            ""
+            if checked.first_bad_sequence is None
+            else f" at sequence {checked.first_bad_sequence}"
+        )
+        print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
+        return EXIT_GATE_FAILED
+    return None
+
+
 def _agent_run(
     data: Path,
     merchant: str,
@@ -616,22 +646,9 @@ def _agent_run(
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_NO_DATA
     path = db if db is not None else default_db_path()
-    if path.is_file():
-        try:
-            checked = verify_file(path)
-        except (DatabaseUnavailable, NotAWorkflowDatabase):
-            print(
-                f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr
-            )
-            return EXIT_NO_DATA
-        if not checked.ok:
-            where = (
-                ""
-                if checked.first_bad_sequence is None
-                else f" at sequence {checked.first_bad_sequence}"
-            )
-            print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
-            return EXIT_GATE_FAILED
+    unusable = _unusable_database(path)
+    if unusable is not None:
+        return unusable
     run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
     settings = Settings(
         pool=pool,
@@ -678,6 +695,50 @@ def _agent_run(
             on_case=show,
         )
     return _print_run_summary(report, settings)
+
+
+def _agent_rules_only(data: Path | None, db: Path | None) -> int:
+    """Store the rules' own reading of every exception that has no case yet, merchant by merchant,
+    and print counts only. No model is asked and no key is needed. Running it again stores
+    nothing."""
+    from mra.batch.rules_only import store_rules_only
+    from mra.core.policy_table import PolicyError
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    path = db if db is not None else default_db_path()
+    unusable = _unusable_database(path)
+    if unusable is not None:
+        return unusable
+    run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
+    try:
+        opened = WorkflowStore(path)
+    except (sqlite3.Error, OSError, WorkflowError):
+        print(f"error: the workflow database cannot be opened: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    stored = kept = not_shown = 0
+    merchants = sorted(dataset.merchant_ids())
+    with opened as store:
+        for merchant_id in merchants:
+            scope = dataset.scope(merchant_id)
+            try:
+                report = store_rules_only(
+                    store, run_merchant(scope, DEFAULT_PARAMS), scope, run_id, SYSTEM_ACTOR
+                )
+            except PolicyError:
+                print(f"error: policy refused an order of merchant {merchant_id}", file=sys.stderr)
+                return EXIT_GATE_FAILED
+            stored += report.stored
+            kept += report.kept
+            not_shown += report.not_shown
+    print(f"Run {run_id}: {len(merchants)} merchants")
+    print(f"Stored {stored} rules-only cases; {kept} exceptions already had a case")
+    if not_shown:
+        print(f"Not shown, because the checker did not accept the text: {not_shown}")
+    return EXIT_OK
 
 
 def _agent_controls(
@@ -886,22 +947,9 @@ def _proposals_create(dataset: Dataset, db: Path | None) -> int:
     """Store the proposals the policy plans, merchant by merchant, and print what was done: ids
     and counts only. Running it again on the same data stores nothing."""
     path = db if db is not None else default_db_path()
-    if path.is_file():
-        try:
-            checked = verify_file(path)
-        except (DatabaseUnavailable, NotAWorkflowDatabase):
-            print(
-                f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr
-            )
-            return EXIT_NO_DATA
-        if not checked.ok:
-            where = (
-                ""
-                if checked.first_bad_sequence is None
-                else f" at sequence {checked.first_bad_sequence}"
-            )
-            print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
-            return EXIT_GATE_FAILED
+    unusable = _unusable_database(path)
+    if unusable is not None:
+        return unusable
     run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
     reports: list[CreationReport] = []
     refusals: list[tuple[str, str, str]] = []
@@ -961,6 +1009,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _agent_run(
                 args.data, args.merchant, args.order, args.limit, args.pool, args.force, args.db
             )
+        if args.agent_command == "rules-only":
+            return _agent_rules_only(args.data, args.db)
         if args.agent_command == "controls":
             return _agent_controls(args.data, args.results, args.budget_cents, args.pool, args.out)
         if args.agent_command == "cases":
