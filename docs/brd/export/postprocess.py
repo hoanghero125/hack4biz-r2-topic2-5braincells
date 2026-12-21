@@ -299,8 +299,8 @@ for tbl in body.findall(qn("w:tbl")):
 title = next(p for p in body.iter(qn("w:p")) if style_of(p) == "Title")
 for tag in ("Subtitle", "Date"):
     for p in [p for p in body.iter(qn("w:p")) if style_of(p) == tag]: p.getparent().remove(p)
-# a line that follows the title in the Markdown before the first heading (for the submission edition: which edition
-# this is and where the other one is) moves from the page after the contents to the cover, under the title
+# a line that follows the title in the Markdown before the first heading, if there is one, moves from the page after
+# the contents to the cover, under the title
 lead = None
 for el in title.itersiblings():
     if el.tag == qn("w:p") and style_of(el) in ("FirstParagraph", "BodyText"): lead = el; break
@@ -419,20 +419,25 @@ def fill(paragraph, left_text, right_items, border):
 fill(sec.header.paragraphs[0], "REVIA: Business Requirements Document", ["Version " + control["Version"]], "bottom")
 fill(sec.footer.paragraphs[0], TEAM, ["Page ", field_runs("PAGE"), " of ", field_runs("NUMPAGES")], "top")
 
-# ---------- headings: chapters start on a new page ----------
+# ---------- headings: the body runs on, each appendix starts a new page ----------
+# Document control starts the page after the contents; the summary and chapters 1 to 7 follow on (the body is limited
+# to 20 pages); each appendix, outside that limit, starts its own page
 h1s = [p for p in body.findall(qn("w:p")) if style_of(p) == "Heading1"]
-# the submission edition's summary follows Document control on the same page (the detailed edition's starts its page)
-NO_BREAK_HEADINGS = ("Summary of the solution",) if SOURCE.endswith("brd-submission.md") else ()
-# the submission edition (at most 20 pages) runs its chapters on after the first one; the detailed edition breaks each
-SUBMISSION = SOURCE.endswith("brd-submission.md")
+def heading_text(h): return "".join(t.text or "" for t in h.iter(qn("w:t"))).strip()
 for i, h in enumerate(h1s):
-    if SUBMISSION and i > 0: continue
-    if "".join(t.text or "" for t in h.iter(qn("w:t"))).strip() not in NO_BREAK_HEADINGS: break_before(h)
+    if i == 0 or heading_text(h).startswith("Appendix "): break_before(h)
+first_appendix = next((h for h in h1s if heading_text(h).startswith("Appendix ")), None)
 
-# ---------- figures: each diagram on its own landscape page ----------
-# A diagram more than 4000 pixels wide goes on an A3 page, the others on A4: the dense ones are unreadable at A4.
+# ---------- figures: in the body inline, in the appendices each diagram on its own landscape page ----------
+# A figure before the first appendix (the compact To-Be overview) stays in the portrait text, at most text width and
+# half a page high. An appendix diagram more than 4000 pixels wide goes on an A3 page, the others on A4: the dense
+# ones are unreadable at A4.
 sect = body.find(qn("w:sectPr"))
-figs = [p for p in body.findall(qn("w:p")) if style_of(p) == "CaptionedFigure"]
+all_figs = [p for p in body.findall(qn("w:p")) if style_of(p) == "CaptionedFigure"]
+position = {id(el): i for i, el in enumerate(body)}
+def before_appendices(el): return first_appendix is None or position[id(el)] < position[id(first_appendix)]
+inline_figs = [f for f in all_figs if before_appendices(f)]
+figs = [f for f in all_figs if not before_appendices(f)]
 blocks_expected = bool(figs or landscape_tables)
 first_sect = copy.deepcopy(sect)  # the cover's section keeps the "different first page" header and footer
 later_portrait = copy.deepcopy(sect)
@@ -469,6 +474,18 @@ def lead_in(el):
         start = prev; prev = start.getprevious()
     return start
 
+INLINE_MAX_H = 12 * 360000   # EMU: half of the 24.7 cm text height
+for fig in inline_figs:
+    caption = fig.getnext()
+    if caption is None or style_of(caption) != "ImageCaption":
+        fail("a figure is not followed by its caption")
+    text_w = int(sec.page_width) - margin_l - margin_r   # EMU
+    ext = fig.find(".//" + WP + "extent")
+    if ext is None: fail("a figure of the body has no image")
+    cx, cy = int(ext.get("cx")), int(ext.get("cy"))
+    new_cx = min(text_w, int(INLINE_MAX_H * cx / cy)); new_cy = int(cy * new_cx / cx)
+    ext.set("cx", str(new_cx)); ext.set("cy", str(new_cy))
+    for a in fig.iter(A + "ext"): a.set("cx", str(new_cx)); a.set("cy", str(new_cy))
 for fig in figs:
     caption = fig.getnext()
     if caption is None or style_of(caption) != "ImageCaption":
@@ -537,7 +554,7 @@ for tbl in body.findall(qn("w:tbl")):   # a paragraph before a table stays with 
     trs = tbl.findall(qn("w:tr"))
     for tr in trs[:4 if len(trs) >= 6 else 1]:
         for p in tr.iter(qn("w:p")): keep(p)
-for fig in figs:
+for fig in all_figs:
     prev = fig.getprevious()
     if prev is not None and prev.tag == qn("w:p"): keep(prev)
 

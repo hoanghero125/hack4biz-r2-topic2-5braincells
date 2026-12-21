@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
-# Step 1 of 2: exports a BRD Markdown file to Word. Run from anywhere; paths are relative to the repository root.
+# Step 1 of 2: exports the BRD Markdown to Word. Run from anywhere; paths are relative to the repository root.
 # The version, date, status and case sponsor on the cover and the version in the running header are read from the
 # Document control table of the Markdown. The file name follows the version.
 # Usage: docs/brd/export/export.sh [-s source.md] [output.docx]
-#   no arguments:   the submission edition, docs/brd/brd-submission.md -> docs/brd/REVIA-BRD-v<version>.docx
-#   -s docs/brd/brd.md:  the detailed edition -> docs/brd/REVIA-BRD-v<version>-detailed.docx
+#   no arguments:   the BRD, docs/brd/brd.md -> docs/brd/REVIA-BRD-v<version>.docx
+#   -s other.md:    another source; give the output file too
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$HERE/../../.."
-SRC=docs/brd/brd-submission.md
+SRC=docs/brd/brd.md
 if [ "${1:-}" = "-s" ]; then SRC=${2:?export.sh: -s needs a source file}; shift 2; fi
 [ -f "$SRC" ] || { echo "export.sh: no such source file: $SRC" >&2; exit 1; }
 TEAM="Team 5 braincells"   # the team name for the cover and the file properties; not part of the Markdown
 VER=$(sed -n 's/^| Version | \(.*\) |$/\1/p' "$SRC" | head -1)
 [ -n "$VER" ] || { echo "export.sh: no Version row in the Document control table of $SRC" >&2; exit 1; }
 case "$SRC" in
-  *brd-submission.md) DEFAULT_OUT=docs/brd/REVIA-BRD-v$VER.docx ;;
-  */brd.md|brd.md)          DEFAULT_OUT=docs/brd/REVIA-BRD-v$VER-detailed.docx ;;
-  *)                   DEFAULT_OUT= ;;
+  docs/brd/brd.md) DEFAULT_OUT=docs/brd/REVIA-BRD-v$VER.docx ;;
+  *)               DEFAULT_OUT= ;;
 esac
 OUT=${1:-$DEFAULT_OUT}
 [ -n "$OUT" ] || { echo "export.sh: give an output file for $SRC" >&2; exit 1; }
