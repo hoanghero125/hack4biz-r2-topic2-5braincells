@@ -21,14 +21,34 @@ from mra.core.params import DEFAULT_PARAMS as PARAMS
 
 router = APIRouter(prefix="/api/merchants/{merchantId}", tags=["orders"])
 
-OrderSortBy = Literal["orderTime", "expectedPayoutDate", "contractualNetVnd", "exposureVnd"]
+OrderSortBy = Literal[
+    "orderTime", "expectedPayoutDate", "contractualNetVnd", "exposureVnd", "differenceType"
+]
 OrderIdPath = Annotated[str, Path(alias="orderId")]
+
+# The status column reads most urgent first, so it sorts in this order, not by the codes.
+STATUS_PRIORITY = {
+    kind: rank
+    for rank, kind in enumerate(
+        (
+            DifferenceType.LOSS,
+            DifferenceType.EXCESS,
+            DifferenceType.BOOKKEEPING,
+            DifferenceType.DELAY,
+            DifferenceType.NONE,
+            DifferenceType.NOT_ASSESSED,
+        )
+    )
+}
 
 SORT_KEYS: dict[str, Callable[[OrderSummary], Any]] = {
     "orderTime": lambda o: o.order_time,
     "expectedPayoutDate": lambda o: o.expected_payout_date,
     "contractualNetVnd": lambda o: o.contractual_net_vnd,
     "exposureVnd": lambda o: o.exposure_vnd,
+    "differenceType": lambda o: (
+        None if o.difference_type is None else STATUS_PRIORITY[o.difference_type]
+    ),
 }
 
 

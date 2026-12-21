@@ -796,7 +796,10 @@ function listAnswer(world: World, merchantId: string, q: URLSearchParams): Respo
   if (difference !== null && !contractEnum('DifferenceType').includes(difference)) return bad('differenceType')
   const channel = q.get('channel')
   const provider = q.get('provider')
-  const key = sortBy as 'orderTime' | 'expectedPayoutDate' | 'contractualNetVnd' | 'exposureVnd'
+  const key = sortBy as 'orderTime' | 'expectedPayoutDate' | 'contractualNetVnd' | 'exposureVnd' | 'differenceType'
+  // The contract orders the status by urgency, not by the letters of its code.
+  const urgency = ['LOSS', 'EXCESS', 'BOOKKEEPING', 'DELAY', 'NONE', 'NOT_ASSESSED']
+  const sortValue = (o: (typeof world.orders)[string][number]) => (key === 'differenceType' ? (o.differenceType === null ? null : urgency.indexOf(o.differenceType)) : o[key])
   const sign = sortOrder === 'ASC' ? 1 : -1
   const rows = (world.orders[merchantId] ?? [])
     .filter((o) => channel === null || o.channel === channel)
@@ -804,8 +807,8 @@ function listAnswer(world: World, merchantId: string, q: URLSearchParams): Respo
     .filter((o) => exc === null || o.isException === (exc === 'true'))
     .filter((o) => difference === null || o.differenceType === difference)
     .sort((a, b) => {
-      const av = a[key]
-      const bv = b[key]
+      const av = sortValue(a)
+      const bv = sortValue(b)
       if (av === null && bv === null) return a.orderId.localeCompare(b.orderId)
       if (av === null) return 1
       if (bv === null) return -1

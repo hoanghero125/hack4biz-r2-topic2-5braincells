@@ -97,7 +97,7 @@ describe('API AC-2 the order date column', () => {
 })
 
 describe('API AC-2 sorting offers exactly what the contract sorts by', () => {
-  it('API AC-2 four columns can be sorted, and each asks for a different contract sortBy value', async () => {
+  it('API AC-2 five columns can be sorted, and each asks for a different contract sortBy value', async () => {
     const { app, table } = await open()
     const seen: string[] = []
     for (const header of sortableHeaders(table)) {
@@ -122,9 +122,13 @@ describe('API AC-2 sorting offers exactly what the contract sorts by', () => {
   })
 
   it('API AC-2 each sortable column sorts ascending, then descending, with ASC and DESC, and the rows follow the answer', async () => {
-    const { app, table } = await open()
+    // The generated orders have no status, so give them a few: sorting by status has to move rows.
+    const world = makeWorld()
+    const kinds = ['NONE', 'LOSS', 'EXCESS', 'DELAY']
+    world.orders[MERCHANT_A] = world.orders[MERCHANT_A]!.map((o, i) => ({ ...o, differenceType: kinds[i % kinds.length]! }))
+    const { app, table } = await open('vi', world)
     const columns = sortableHeaders(table)
-    expect(columns).toHaveLength(4)
+    expect(columns).toHaveLength(5)
     for (let i = 0; i < columns.length; i += 1) {
       const header = () => sortableHeaders(screen.getByRole('table'))[i]!
       await pressHeader(app, header())

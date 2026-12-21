@@ -104,6 +104,23 @@ describe('Orders table', () => {
     expect(await screen.findByText(t.orders.sort.exposureAscending)).toBeVisible()
     expect(screen.queryByText(t.orders.sort.exposureDescending)).toBeNull()
   })
+
+  it('sorts by status from the header, most urgent first, and says the order in words', async () => {
+    const { app, table } = await open()
+    const head = headers(table).find((h) => (h.textContent ?? '').includes(c.status))!
+    expect(head.getAttribute('aria-sort')).toBeNull()
+    await app.user.click(within(head).getByRole('button'))
+    await vi.waitFor(() => {
+      const last = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!
+      expect(last.params.get('sortBy')).toBe('differenceType')
+      expect(last.params.get('sortOrder')).toBe('ASC')
+    })
+    const sorted = headers(await ordersTable()).find((h) => (h.textContent ?? '').includes(c.status))!
+    expect(sorted.getAttribute('aria-sort')).toBe('ascending')
+    expect(await screen.findByText(t.orders.sort.statusAscending)).toBeVisible()
+    await app.user.click(within(sorted).getByRole('button'))
+    expect(await screen.findByText(t.orders.sort.statusDescending)).toBeVisible()
+  })
 })
 
 describe('Orders on a phone', () => {
@@ -161,7 +178,7 @@ describe('Orders on a phone', () => {
       await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
       const select = screen.getByRole('combobox', { name: t.orders.sort.label })
       const names = within(select).getAllByRole('option').map((o) => o.textContent ?? '')
-      for (const column of [c.exposure, c.contractualNet, c.expectedPayoutDate, c.orderTime]) {
+      for (const column of [c.status, c.exposure, c.contractualNet, c.expectedPayoutDate, c.orderTime]) {
         expect(names.filter((n) => n.includes(column)), column).toHaveLength(2)
       }
       expect((select as HTMLSelectElement).value).toBe('exposureVnd:DESC')
