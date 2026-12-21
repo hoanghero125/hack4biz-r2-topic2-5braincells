@@ -2,7 +2,7 @@
 // Every id, name and figure here is made up for these tests.
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { MERCHANT_A, contractEnum, dict, makeFinding, makeOrder, makeProposal, makeWorld, openApp, orderIdOf, type App, type World } from './test/contractApi'
+import { MERCHANT_A, contractEnum, dict, makeFinding, makeOrder, makeProposal, makeWorld, openApp, orderIdOf, proposalIdOf, type App, type World } from './test/contractApi'
 import { ACCOUNTANT_ID, BASE, ENGINE_META, N, OWNER_ID, SECOND_ID, buildCaseWorld, code } from './test/caseWorld'
 import { sortRows, type Row } from '../screens/watching/WatchingScreen'
 import { cardOf, installDialogPolyfill, main, money, norm, textOf } from './test/ui'
@@ -293,6 +293,20 @@ describe('UI AC-26 work', () => {
     expect(textOf(rowOf(902))).toContain(money(250_000))
     expect(textOf(rowOf(912))).toContain(money(1_212))
     expect(norm(main().textContent)).not.toMatch(/(?<![A-Za-z0-9])[-−]\s?\d[\d.]* ₫/)
+  })
+
+  // A bookkeeping cause with no gap between the books and the money (a refund the books never reversed) shows the amount
+  // of the correction its proposal makes, never a dash.
+  it('UI AC-26 a book row with no book gap shows the amount of the correction its proposal makes', async () => {
+    const world = workWorld()
+    world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) => (f.orderId === orderIdOf(912) ? { ...f, bookGapVnd: null } : f))
+    world.proposals[MERCHANT_A] = world.proposals[MERCHANT_A]!.map((p) =>
+      p.proposalId === proposalIdOf(912) ? { ...p, components: ['BOOK_CORRECTION'], actionAmountVnd: 3_156_000 } : p,
+    )
+    await openWork('work', world)
+    await workReady()
+    expect(textOf(rowOf(912))).toContain(money(3_156_000))
+    expect(cellsOf(rowOf(912))).not.toContain('–')
   })
 
   it('UI AC-26 the labels of a finding show as chips next to its amount', async () => {

@@ -18,6 +18,7 @@ import { useSession } from '../session'
 import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
 import { StatusBadge } from './orderParts'
+import { partyName } from './shared/partyName'
 
 type ExceptionFilter = '' | 'true' | 'false'
 /** The statuses an order can be filtered by, in the order of the list: what needs work first, then what does not. */
@@ -245,7 +246,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
           />
           <datalist id="orders-channels">
             {known.channels.map((key) => (
-              <option key={key} value={key} />
+              <option key={key} value={key} label={partyName(t, key)} />
             ))}
           </datalist>
           <TextField
@@ -258,7 +259,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
           />
           <datalist id="orders-providers">
             {known.providers.map((key) => (
-              <option key={key} value={key} />
+              <option key={key} value={key} label={partyName(t, key)} />
             ))}
           </datalist>
           <Select
@@ -549,9 +550,9 @@ function OrderRow({
       <Td className={`tnum ${nowrap} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
       {/* One line: the channel, then the provider in a quieter tone; a long code ends in an ellipsis, the whole pair in a tooltip. */}
       <Td className={`${CHANNEL_CELL} ${lowCol}`}>
-        <OneLine text={row.provider ? `${row.channel} · ${row.provider}` : row.channel}>
-          {row.channel}
-          {row.provider && <span className="text-muted"> · {row.provider}</span>}
+        <OneLine text={row.provider ? `${partyName(t, row.channel)} · ${partyName(t, row.provider)}` : partyName(t, row.channel)}>
+          {partyName(t, row.channel)}
+          {row.provider && <span className="text-muted"> · {partyName(t, row.provider)}</span>}
         </OneLine>
       </Td>
     </tr>

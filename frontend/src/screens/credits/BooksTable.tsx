@@ -12,6 +12,7 @@ import { useSession } from '../../session'
 import { causeName } from '../shared/WorkTable'
 import { Failed, Loading } from '../shared/states'
 import type { Loaded } from '../shared/useLoad'
+import { partyName } from '../shared/partyName'
 
 /** Orders the books recorded as received through the bank with no credit behind them, each linking to its order. */
 export function BooksTable({ merchantId, state, retry }: { merchantId: string; state: Loaded<BookedWithoutCreditList>; retry: () => void }) {
@@ -60,7 +61,7 @@ export function BooksTable({ merchantId, state, retry }: { merchantId: string; s
                       </Link>
                     </Td>
                     <Td>
-                      <Code value={row.channel} />
+                      <Code value={partyName(t, row.channel)} />
                     </Td>
                     <Td num className="font-medium">
                       <Money vnd={row.bookedVnd} />

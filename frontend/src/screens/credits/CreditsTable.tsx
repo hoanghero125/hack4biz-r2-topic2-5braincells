@@ -14,6 +14,7 @@ import { interpolate, useT } from '../../i18n'
 import { useSession } from '../../session'
 import { ACTION_ICON_CLASS } from '../shared/actionIcon'
 import { KIND_COLUMN } from '../shared/KindBadge'
+import { partyName } from '../shared/partyName'
 
 /** A row as the person left it: the credit the API answered with, and the sentence that says what was done. */
 export interface Patch {
@@ -88,7 +89,7 @@ function Suggestion({
             {suggestion.orderId}
           </Link>
           <span className="text-xs text-muted">
-            <Code value={suggestion.channel} />
+            <Code value={partyName(t, suggestion.channel)} />
           </span>
         </span>
         <span className="text-xs text-muted">

@@ -57,3 +57,58 @@ describe('providers on the channel: the owed column says whose owed it is', () =
     })
   }
 })
+
+// Added (demo wording): the card's title and move line name channels and providers, never their codes.
+describe('a move verdict names the providers it moves', () => {
+  const move = {
+    ...verdict,
+    channel: 'WEB',
+    verdict: 'CHANGE_PROVIDER',
+    alternativeProvider: 'VIETQR',
+    movedProviders: ['JNT', 'BANK_TRANSFER'],
+    providers: [],
+  } as unknown as ChannelVerdict
+  for (const [language, line] of [
+    ['vi', 'Đổi J&T Express, Chuyển khoản sang VietQR'],
+    ['en', 'Move J&T Express, Bank transfer to VietQR'],
+  ] as const) {
+    it(`${language}: the move line reads the names`, () => {
+      const { container } = render(
+        <LanguageProvider initialLanguage={language}>
+          <VerdictCard verdict={move} />
+        </LanguageProvider>,
+      )
+      const text = (container.textContent ?? '').replace(/\s+/g, ' ')
+      expect(text).toContain(line)
+      expect(text).toContain('Website')
+      expect(text).not.toMatch(/\b(WEB|JNT|VIETQR|BANK_TRANSFER)\b/)
+    })
+  }
+})
+
+// Added (demo wording): a separate business account is not a collection method, so the card does not call it one.
+describe('the separate business account card', () => {
+  const separate = {
+    ...verdict,
+    channel: 'ALL',
+    verdict: 'ADD',
+    rule: 'ADD_SEPARATE_BUSINESS_ACCOUNT',
+    addMethod: 'SEPARATE_BUSINESS_ACCOUNT',
+    providers: [],
+  } as unknown as ChannelVerdict
+  for (const [language, dict] of [['vi', viDict], ['en', en]] as const) {
+    it(`${language}: carries its own badge, no collection-method line and no channel code`, () => {
+      const { container } = render(
+        <LanguageProvider initialLanguage={language}>
+          <VerdictCard verdict={separate} wholeBusiness />
+        </LanguageProvider>,
+      )
+      const text = container.textContent ?? ''
+      expect(text).toContain(dict.channels.advice.wholeBusiness)
+      expect(text).toContain(dict.channels.advice.separateAccount)
+      expect(text).not.toContain(dict.channels.advice.verdicts.ADD)
+      expect(text).not.toContain(dict.channels.advice.addMethodLine.split('{')[0]!.trim())
+      expect(text).not.toMatch(/\bALL\b/)
+    })
+  }
+})

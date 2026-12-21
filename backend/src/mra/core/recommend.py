@@ -1223,16 +1223,18 @@ def _reason(
             )
         )
     else:
+        topups = _vnd(_figure_of(ev, FigureCode.OWNER_TOPUPS))
+        other = _vnd(_figure_of(ev, FigureCode.OTHER_UNEXPLAINED_CREDITS))
+        key = "ADD_SEPARATE_BUSINESS_ACCOUNT"
+        if other == 0:
+            key += "_TOPUPS"
+        elif topups == 0:
+            key += "_OTHER"
         parts.append(
             render(
-                "ADD_SEPARATE_BUSINESS_ACCOUNT",
+                key,
                 values(
-                    lambda lang: {
-                        "topups": vnd_text(_vnd(_figure_of(ev, FigureCode.OWNER_TOPUPS)), lang),
-                        "other": vnd_text(
-                            _vnd(_figure_of(ev, FigureCode.OTHER_UNEXPLAINED_CREDITS)), lang
-                        ),
-                    }
+                    lambda lang: {"topups": vnd_text(topups, lang), "other": vnd_text(other, lang)}
                 ),
             )
         )
@@ -1321,7 +1323,8 @@ def _move_parts(chosen: Candidate, sheet: ChannelSheet | None, p: RuleParams) ->
     fee_change = change.vnd or 0
     payable = change.ratio[1] if change.ratio else 0
     saving = -fee_change
-    cutoff = p.cutoff_date.value.isoformat()
+    day = p.cutoff_date.value
+    cutoff = f"{day.day:02d}/{day.month:02d}/{day.year:04d}"  # dd/MM/yyyy, as every date shown
     sla_current = _need(ev, FigureCode.SLA_CURRENT).business_days or 0
     sla_alternative = _need(ev, FigureCode.SLA_ALTERNATIVE).business_days or 0
     exceptions = 0

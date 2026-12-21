@@ -7,6 +7,7 @@ import { OneLine } from '../../components/Tooltip'
 import { interpolate, useT } from '../../i18n'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
+import { partyName } from '../shared/partyName'
 
 /** How much of the money due was matched by itself, for each sales channel: one row per measures row. */
 export function ChannelMatch({ client, merchantId }: { client: ApiClient; merchantId: string }) {
@@ -36,7 +37,7 @@ export function ChannelMatch({ client, merchantId }: { client: ApiClient; mercha
             {state.data.rows.map((row) => (
               <tr key={row.key} className="hover:bg-tint">
                 <Td className="max-w-0 font-semibold">
-                  <OneLine text={row.key} />
+                  <OneLine text={partyName(t, row.key)} />
                 </Td>
                 <Td num>{row.orders}</Td>
                 <Td num>

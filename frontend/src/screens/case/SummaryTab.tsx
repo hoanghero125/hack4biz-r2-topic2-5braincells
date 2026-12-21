@@ -77,7 +77,10 @@ function Head({ first }: { first: string }) {
   )
 }
 
-/** The date steps in the order the contract counts them; a step with no date says why, from the order's blank reason. */
+/**
+ * The date steps in the order the contract counts them, with the data cut-off placed where its date falls, so that the dates
+ * never read backwards; a step with no date says why, from the order's blank reason.
+ */
 function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: string | null; blank: string | null }) {
   const { t } = useT()
   const s = t.caseFile.summary.steps
@@ -94,18 +97,23 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
   const window =
     order.insideWindow === true ? s.inWindow : order.insideWindow === false ? s.pastWindow : ''
 
-  const steps: { title: string; date: string; note: string; missing: boolean }[] = [
-    { title: s.start, date: formatDateTime(order.clockStartedAt), note: '', missing: !order.clockStartedAt },
-    { title: s.baseDay, date: formatDate(order.baseDay), note: baseReasons.join('; '), missing: !order.baseDay },
+  type Step = { title: string; day: string | null; date: string; note: string; missing: boolean; cutoff?: boolean }
+  const contract: Step[] = [
+    { title: s.start, day: order.clockStartedAt?.slice(0, 10) ?? null, date: formatDateTime(order.clockStartedAt), note: '', missing: !order.clockStartedAt },
+    { title: s.baseDay, day: order.baseDay, date: formatDate(order.baseDay), note: baseReasons.join('; '), missing: !order.baseDay },
     {
       title: s.expected,
+      day: order.expectedPayoutDate,
       date: formatDate(order.expectedPayoutDate),
       note: order.slaBusinessDays === null || !order.expectedPayoutDate ? '' : counted(order.slaBusinessDays, s.expectedDaysOne, s.expectedDays),
       missing: !order.expectedPayoutDate,
     },
-    { title: s.grace, date: formatDate(order.graceEnds), note: '', missing: !order.graceEnds },
-    { title: s.cutoff, date: formatDate(cutoffDate), note: window, missing: !cutoffDate },
+    { title: s.grace, day: order.graceEnds, date: formatDate(order.graceEnds), note: '', missing: !order.graceEnds },
   ]
+  const cutoff: Step = { title: s.cutoff, day: cutoffDate, date: formatDate(cutoffDate), note: window, missing: !cutoffDate, cutoff: true }
+  // ISO days compare as strings; the cut-off goes before the first dated step that is later than it, else last.
+  const later = cutoffDate === null ? -1 : contract.findIndex((step) => step.day !== null && step.day > cutoffDate)
+  const steps = later < 0 ? [...contract, cutoff] : [...contract.slice(0, later), cutoff, ...contract.slice(later)]
 
   return (
     <ol className="m-0 list-none p-0">
@@ -114,7 +122,7 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
           <span
             aria-hidden="true"
             className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
-              i === steps.length - 1 ? 'border border-accent bg-accent-soft text-brand' : 'text-muted'
+              step.cutoff ? 'border border-accent bg-accent-soft text-brand' : 'text-muted'
             }`}
           >
             {i + 1}
@@ -135,7 +143,7 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
 export function SummaryTab({ data }: { data: CaseData }) {
   const { t, lang } = useT()
   const { meta } = useSession()
-  const { order, finding, investigation, related, causes } = data
+  const { order, finding, investigation, proposal, related, causes } = data
   const c = t.caseFile
   const dash = t.common.emptyValue
   const kind = order.differenceType ?? finding?.differenceType ?? null
@@ -162,6 +170,14 @@ export function SummaryTab({ data }: { data: CaseData }) {
         : { label: c.summary.difference, vnd: 0 }
     : null
 
+  // An excess refunded at more than what arrived (a duplicate capture refunds the customer's whole payment, fee included):
+  // the gap is shown as the fee only when it equals one of the order's fees and the proposed entry debits exactly it.
+  const excess = difference && position && position.exposureVnd < 0 ? difference.vnd : null
+  const refundVnd = proposal?.components.includes('REFUND_CUSTOMER') ? proposal.actionAmountVnd : null
+  const gap = excess !== null && refundVnd !== null ? refundVnd - excess : 0
+  const feeLine = gap > 0 && feeLines.some((line) => line.vnd === gap) ? proposal?.journalLines.find((line) => line.debitVnd === gap) : undefined
+  const refund = feeLine && excess !== null && refundVnd !== null ? { excess, fee: gap, account: feeLine.account, total: refundVnd } : null
+
   return (
     <div className="flex flex-col gap-5">
       <section>
@@ -176,18 +192,8 @@ export function SummaryTab({ data }: { data: CaseData }) {
           {causeCode === null ? (
             dash
           ) : (
-            <>
-              {causeLabel(t, lang, causeCode, cause) ?? <Code value={causeCode} />}
-              {causeLabel(t, lang, causeCode, cause) !== null && (
-                <>
-                  {' '}
-                  {/* The code and its brackets move as one: they stay on the line, or go whole to the next. Plain text: a <wbr> would let it break. */}
-                  <span data-cause-code className="inline-block break-normal whitespace-nowrap text-muted">
-                    ({causeCode})
-                  </span>
-                </>
-              )}
-            </>
+            // The merchant reads the cause's name; the code shows only when the cause has no name.
+            (causeLabel(t, lang, causeCode, cause) ?? <Code value={causeCode} />)
           )}
         </Fact>
         {investigation?.status === 'COMPLETED' && <Fact label={c.summary.facts.agreement}>{c.agreements[investigation.agreement]}</Fact>}
@@ -223,9 +229,23 @@ export function SummaryTab({ data }: { data: CaseData }) {
                   <Row label={position && position.moneyReceivedVnd < 0 ? c.summary.receivedNet : c.summary.received}>
                     {position ? <Money vnd={position.moneyReceivedVnd} /> : dash}
                   </Row>
-                  <Row label={difference?.label ?? c.summary.difference} total>
-                    {difference ? <Money vnd={difference.vnd} labels={labels} /> : dash}
-                  </Row>
+                  {refund ? (
+                    <>
+                      <Row label={c.summary.excessReceived}>
+                        <Money vnd={refund.excess} labels={labels} />
+                      </Row>
+                      <Row label={interpolate(c.summary.refundFee, { account: refund.account })}>
+                        <Money vnd={refund.fee} />
+                      </Row>
+                      <Row label={c.summary.refundOwed} total>
+                        <Money vnd={refund.total} labels={labels} />
+                      </Row>
+                    </>
+                  ) : (
+                    <Row label={difference?.label ?? c.summary.difference} total>
+                      {difference ? <Money vnd={difference.vnd} labels={labels} /> : dash}
+                    </Row>
+                  )}
                 </tbody>
               </table>
             )}

@@ -12,6 +12,7 @@ import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { actionSentence } from './actionSentence'
 import { ProposalStateBadge } from './StateBadge'
+import { partyName } from './partyName'
 
 const DECIDERS = ['MERCHANT_OWNER', 'MERCHANT_ACCOUNTANT', 'SECOND_APPROVER']
 
@@ -163,7 +164,7 @@ export function ProposalDecision({
     <div className="flex flex-col gap-3">
       <div>
         <p className="m-0 text-[0.9375rem] font-semibold leading-6">{actionSentence(t, proposal)}</p>
-        {proposal.recipientRef && <p className="m-0 text-[0.8125rem] text-muted">{proposal.recipientRef}</p>}
+        {proposal.recipientRef && <p className="m-0 text-[0.8125rem] text-muted">{partyName(t, proposal.recipientRef)}</p>}
       </div>
       <div>
         <p className="m-0 text-xs text-muted">{r.amount}</p>

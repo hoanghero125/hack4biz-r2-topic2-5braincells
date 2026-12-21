@@ -11,6 +11,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from mra.core.measures import half_days_text
+from mra.core.names import display_name
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,10 +31,8 @@ def _grouped(n: int, separator: str) -> str:
 
 
 def vnd_text(n: int, lang: Lang) -> str:
-    """Whole VND: `VND 1,723,585` in English, `1.723.585 đồng` in Vietnamese."""
-    if lang == "vi":
-        return f"{_grouped(n, '.')} đồng"
-    return f"VND {_grouped(n, ',')}"
+    """Whole VND as the web app prints it in both languages: `1.723.585 ₫`."""
+    return f"{_grouped(n, '.')} ₫"
 
 
 def bps_text(n: int, lang: Lang) -> str:
@@ -240,6 +239,23 @@ PHRASES: Mapping[str, Text] = {
         "{topups} in owner top-ups and {other} in other credits of unclear origin; keeping "
         "them apart makes sales easier to reconcile and to verify.",
     ),
+    # The same advice when one of the two amounts is zero: a clause about nothing is left out.
+    "ADD_SEPARATE_BUSINESS_ACCOUNT_TOPUPS": Text(
+        vi="Mở tài khoản riêng cho hoạt động kinh doanh. Trong kỳ, tài khoản nhận tiền bán "
+        "hàng có {topups} tiền chủ nạp vào; tách riêng giúp đối soát và xác minh doanh thu dễ "
+        "hơn.",
+        en="Open a separate account for the business. This period the sales account received "
+        "{topups} in owner top-ups; keeping them apart makes sales easier to reconcile and to "
+        "verify.",
+    ),
+    "ADD_SEPARATE_BUSINESS_ACCOUNT_OTHER": Text(
+        vi="Mở tài khoản riêng cho hoạt động kinh doanh. Trong kỳ, tài khoản nhận tiền bán "
+        "hàng có {other} khoản ghi có khác chưa rõ nguồn; tách riêng giúp đối soát và xác "
+        "minh doanh thu dễ hơn.",
+        en="Open a separate account for the business. This period the sales account received "
+        "{other} in credits of unclear origin; keeping them apart makes sales easier to "
+        "reconcile and to verify.",
+    ),
     "ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS": Text(
         vi="Thêm mã QR hoặc tài khoản định danh riêng cho từng đơn, cố định số tiền và mã đơn. "
         "Trong kỳ có {n} khoản ghi có từ khách, tổng {amount}, không gắn được vào đơn nào theo "
@@ -350,11 +366,28 @@ RULE_SHORT_NAMES: Mapping[str, Text] = {
 }
 
 
+# The placeholders that hold channel or provider codes; a sentence shows their names instead.
+_NAMED = ("channel", "provider", "alternative", "option")
+
+
 def render(key: str, values: Callable[[Lang], Mapping[str, str]]) -> Text:
     """The phrase `key` in both languages; `values(lang)` gives the placeholders of one language
-    (an amount is formatted per language, a code is the same in both)."""
+    (an amount is formatted per language; a channel or provider code is written by its name)."""
     phrase = PHRASES[key]
-    return Text(vi=phrase.vi.format(**values("vi")), en=phrase.en.format(**_english(values("en"))))
+    return Text(
+        vi=phrase.vi.format(**_named(values("vi"), "vi")),
+        en=phrase.en.format(**_english(_named(values("en"), "en"))),
+    )
+
+
+def _named(values: Mapping[str, str], lang: Lang) -> dict[str, str]:
+    """The placeholders with each code of a `_NAMED` one (a list is joined by ", ") replaced by
+    its name in `lang`."""
+    out = dict(values)
+    for name in _NAMED:
+        if out.get(name):
+            out[name] = ", ".join(display_name(code, lang) for code in out[name].split(", "))
+    return out
 
 
 def _english(values: Mapping[str, str]) -> dict[str, str]:

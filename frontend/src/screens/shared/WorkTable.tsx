@@ -66,10 +66,14 @@ export function WorkTable({
 
   const items = rows.map((f) => {
     const awaiting = f.state === 'AWAITING_DETERMINATION'
-    const lead = awaiting ? null : leadAction(proposals.find((p) => p.proposalId === f.proposalId))
+    const proposal = proposals.find((p) => p.proposalId === f.proposalId)
+    const lead = awaiting ? null : leadAction(proposal)
     const action = awaiting ? w.decide : lead ? pick(t.common.actions, lead, w.openCase) : w.openCase
-    // customer money and losses show their size without a sign; the books show the gap
-    const amount = f.differenceType === 'BOOKKEEPING' ? f.bookGapVnd : Math.abs(f.exposureVnd)
+    // Customer money and losses show their size without a sign; the books show what is to be corrected in them: the gap
+    // between the books and the money, or, for a cause that has no such gap (a refund the books never reversed), the
+    // amount of the correction the proposal makes.
+    const amount =
+      f.differenceType === 'BOOKKEEPING' ? (f.bookGapVnd ?? (proposal?.components.includes('BOOK_CORRECTION') ? proposal.actionAmountVnd : null)) : Math.abs(f.exposureVnd)
     const cause = causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), w.unknownCause)
     const orderId = f.orderId
     const link =

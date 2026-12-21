@@ -23,6 +23,7 @@ import { InvestigationTab } from './InvestigationTab'
 import { ProposalTab } from './ProposalTab'
 import { SectionTitle } from './SectionTitle'
 import { SummaryTab } from './SummaryTab'
+import { partyName } from '../shared/partyName'
 
 const TABS = ['summary', 'evidence', 'investigation', 'proposal', 'history'] as const
 type TabId = (typeof TABS)[number]
@@ -186,8 +187,8 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
         {stateChip}
         <span className="text-[0.8125rem] text-muted">
           {order.provider
-            ? interpolate(c.contextWithProvider, { channel: order.channel, provider: order.provider, time })
-            : interpolate(c.context, { channel: order.channel, time })}
+            ? interpolate(c.contextWithProvider, { channel: partyName(t, order.channel), provider: partyName(t, order.provider), time })
+            : interpolate(c.context, { channel: partyName(t, order.channel), time })}
         </span>
       </div>
       <div className="grid items-start gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">

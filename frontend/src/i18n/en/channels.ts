@@ -78,6 +78,8 @@ export const channels: typeof vi = {
     unknownRule: 'other',
     switchTo: 'Move to {to}',
     switchFromTo: 'Move {from} to {to}',
+    // a separate business account is not a way to collect, so its card carries its own badge and no method line
+    separateAccount: 'Separate business account',
     addMethodLine: 'Proposed additional collection method: {method}',
     addMethods: {
       PREPAID_AT_CHECKOUT: 'prepayment at checkout',

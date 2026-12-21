@@ -51,8 +51,9 @@ def vnd_vi(amount: int) -> str:
 
 
 def vnd_en(amount: int) -> str:
-    """Whole VND in English: the code first, commas between thousands."""
-    return f"VND {amount:,}"
+    """Whole VND in English, as the web app prints it in both languages: dots between thousands,
+    the dong sign after."""
+    return f"{amount:,}".replace(",", ".") + " ₫"
 
 
 def dmy(day: date) -> str:

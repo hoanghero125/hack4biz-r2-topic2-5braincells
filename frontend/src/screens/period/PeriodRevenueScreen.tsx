@@ -12,6 +12,7 @@ import { interpolate, useT } from '../../i18n'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
+import { partyName } from '../shared/partyName'
 
 export const periodKey = (merchantId: string) => `period-revenue:${merchantId}`
 
@@ -106,7 +107,7 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
   const { t } = useT()
   const b = t.period.bridge
   const columns: { bridge: RevenueBridge; channel: string | null; name: string }[] = [
-    ...data.channels.map((c) => ({ bridge: c, channel: c.key, name: c.key })),
+    ...data.channels.map((c) => ({ bridge: c, channel: c.key, name: partyName(t, c.key) })),
     { bridge: data.total, channel: null, name: b.total },
   ]
   const shown = (line: RevenueBridgeLine) => !WHEN_PRESENT.has(line) || columns.some((c) => (amountOf(c.bridge, line)?.amountVnd ?? 0) !== 0)

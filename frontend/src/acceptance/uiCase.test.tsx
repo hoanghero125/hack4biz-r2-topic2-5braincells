@@ -193,11 +193,11 @@ describe('UI AC-17 summary', () => {
     expect(new Set(texts).size, 'six situations, six sentences').toBe(6)
   })
 
-  it('UI AC-17 the facts name the kind, the cause with its code, the priority and the agreement of the investigation', async () => {
+  it('UI AC-17 the facts name the kind, the cause by its name (never its code), the priority and the agreement of the investigation', async () => {
     await openCase(N.loss)
     await pageHas('Nguyên nhân thử nghiệm A')
     const text = page()
-    expect(text).toContain('T_CAUSE_ALPHA')
+    expect(text).not.toContain('T_CAUSE_ALPHA')
     expect(text).toContain('Nguyên nhân thử nghiệm A')
     const kindFact = within(panel()).getByText('Loại chênh lệch:', { exact: false }).parentElement!
     expect(textOf(kindFact)).toBe(`Loại chênh lệch: ${KIND.LOSS}`)
@@ -246,6 +246,63 @@ describe('UI AC-17 summary', () => {
     expect([label, label.parentElement, label.parentElement?.parentElement].some((a) => a && textOf(a).includes(money(922_807)))).toBe(true)
     expect(textOf(p)).not.toMatch(/[-−–]\s?922\.807/)
     expect(textOf(p)).toContain(money(1_845_614))
+  })
+
+  // A duplicate capture refunds the customer's whole payment, while what arrived was net of the fee taken on it: the table
+  // explains the gap as that fee, which the proposed entry debits, so the refund it proposes matches the table.
+  it('UI AC-17 an excess refunded with the fee taken on it shows the excess, the fee and the refund that adds them up', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.excess))!
+    order.fees = { processingFeeVnd: 8_193, commissionVnd: 0, payoutDeductionVnd: 0 }
+    const proposal = world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.excess))!
+    proposal.journalLines = [
+      { account: '112', debitVnd: 922_807, creditVnd: 0, orderId: code(N.excess) },
+      { account: '642', debitVnd: 8_193, creditVnd: 0, orderId: code(N.excess) },
+      { account: '3387', debitVnd: 0, creditVnd: 931_000, orderId: code(N.excess) },
+    ]
+    for (const language of ['vi', 'en'] as const) {
+      await openCase(N.excess, undefined, { world, language })
+      await pageHas(money(931_000))
+      const rows = within(panel()).getAllByRole('table')[0]!.querySelectorAll('tbody tr')
+      const lines = [...rows].map((row) => norm(row.textContent))
+      expect(lines).toEqual(
+        language === 'vi'
+          ? [
+              `Phải thu theo hợp đồng ${money(922_807)}`,
+              `Đã thu ${money(1_845_614)}`,
+              `Thu thừa đã về tài khoản ${money(922_807)}`,
+              `Cộng: phí của giao dịch thừa (bút toán đề xuất ghi Nợ TK 642) ${money(8_193)}`,
+              `Phải hoàn trả khách ${money(931_000)}`,
+            ]
+          : [
+              `Due under the contract ${money(922_807)}`,
+              `Received ${money(1_845_614)}`,
+              `Excess received in the account ${money(922_807)}`,
+              `Add: fee on the extra payment (the proposed entry debits account 642) ${money(8_193)}`,
+              `Refund owed to the customer ${money(931_000)}`,
+            ],
+      )
+      cleanup()
+    }
+  })
+
+  it('UI AC-17 the case header names the channel and the provider, never their codes', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    order.channel = 'WEB'
+    order.provider = 'JNT'
+    for (const [language, line] of [['vi', 'Website · Nhà cung cấp J&T Express ·'], ['en', 'Website · Paid through J&T Express ·']] as const) {
+      await openCase(N.loss, undefined, { world, language })
+      expect(page(), language).toContain(line)
+      cleanup()
+    }
+  })
+
+  it('UI AC-17 an excess whose refund gap is not one of its fees keeps the one line "Thu thừa phải trả khách"', async () => {
+    await openCase(N.excess)
+    await pageHas(money(922_807))
+    expect(textOf(panel())).not.toContain('Phải hoàn trả khách')
+    expect(within(panel()).getAllByText('Thu thừa phải trả khách', { exact: true }).length).toBeGreaterThan(0)
   })
 
   it('UI AC-17 a zero exposure is named "Chênh lệch"', async () => {
@@ -331,16 +388,31 @@ describe('UI AC-17 summary', () => {
     expect(textOf(dateSteps()[2])).not.toMatch(/working day\(s\)/)
   })
 
-  it('UI AC-17 the last step says "sau hạn thanh toán" past the window and "trước hạn thanh toán" inside it', async () => {
+  it('UI AC-17 the cut-off step says "sau hạn thanh toán" past the window and "trước hạn thanh toán" inside it', async () => {
+    const cutoffStep = () => dateSteps().find((step) => textOf(step).includes('Ngày chốt số liệu'))!
     await openCase(N.loss)
     await pageHas('Bắt đầu tính')
-    expect(textOf(dateSteps()[4])).toContain('sau hạn thanh toán')
-    expect(textOf(dateSteps()[4])).not.toContain('trước hạn thanh toán')
+    expect(textOf(cutoffStep())).toContain('sau hạn thanh toán')
+    expect(textOf(cutoffStep())).not.toContain('trước hạn thanh toán')
     cleanup()
     await openCase(N.insideWindowDelay)
     await screen.findByRole('heading', { name: 'Kết luận' })
-    expect(textOf(dateSteps()[4])).toContain('trước hạn thanh toán')
-    expect(textOf(dateSteps()[4])).not.toContain('sau hạn thanh toán')
+    expect(textOf(cutoffStep())).toContain('trước hạn thanh toán')
+    expect(textOf(cutoffStep())).not.toContain('sau hạn thanh toán')
+  })
+
+  it('UI AC-17 the steps read in date order: a cut-off before the payment date comes before that step', async () => {
+    for (const name of [N.loss, N.insideWindowDelay]) {
+      await openCase(name)
+      await screen.findByRole('heading', { name: 'Kết luận' })
+      const days = dateSteps()
+        .map((step) => /(\d{2})\/(\d{2})\/(\d{4})/.exec(textOf(step)))
+        .filter((m) => m !== null)
+        .map((m) => `${m[3]}-${m[2]}-${m[1]}`)
+      expect(days.length, String(name)).toBe(5)
+      expect(days, String(name)).toEqual([...days].sort())
+      cleanup()
+    }
   })
 
   it('UI AC-17 a field the API leaves null shows a dash, and the reason the API gives', async () => {
@@ -675,6 +747,17 @@ describe('UI AC-20 proposal tab', () => {
     const el = within(panel()).getAllByText(/13\/11\/2026/)[0]!
     const holder = textOf(el.closest('li, tr, div') ?? el)
     expect(holder.replace('13/11/2026', '').trim().length, 'a citation beside the date').toBeGreaterThan(10)
+  })
+
+  it('UI AC-20 a reference date before the data date says it is already past; a later one does not', async () => {
+    await openCase(N.loss, 'proposal')
+    await pageHas('13/11/2026')
+    expect(page()).toContain('13/11/2026 · Hạn khiếu nại theo quy định · đã qua trước ngày chốt số liệu')
+    cleanup()
+    const world = buildCaseWorld({ ...ENGINE_META, cutoffDate: '2026-11-13' })
+    await openCase(N.loss, 'proposal', { world })
+    await pageHas('13/11/2026')
+    expect(page()).not.toContain('đã qua trước ngày chốt số liệu')
   })
 
   it('UI AC-20 the draft keeps its line breaks, and the English-only explanation is not shown', async () => {

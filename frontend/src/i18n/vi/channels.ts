@@ -88,6 +88,8 @@ export const channels = {
     unknownRule: 'khác',
     switchTo: 'Đổi sang {to}',
     switchFromTo: 'Đổi {from} sang {to}',
+    // a separate business account is not a way to collect, so its card carries its own badge and no method line
+    separateAccount: 'Tách tài khoản kinh doanh',
     addMethodLine: 'Phương thức thu đề xuất bổ sung: {method}',
     addMethods: {
       PREPAID_AT_CHECKOUT: 'trả trước khi đặt hàng',

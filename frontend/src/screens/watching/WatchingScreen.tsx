@@ -14,6 +14,7 @@ import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { HolderFilterLine, HoldersBlock, HoldersSkeleton, holderKey } from './HoldersBlock'
+import { partyName } from '../shared/partyName'
 
 type Status = 'OVERDUE' | 'IN_TERM'
 
@@ -241,7 +242,7 @@ export function WatchingScreen() {
                     <Td tight className={`${CHANNEL_COLUMN} whitespace-nowrap`}>
                       {order ? (
                         <span className="block">
-                          {order.channel}
+                          {partyName(t, order.channel)}
                           {order.provider && <span className="block text-xs text-muted">{providerName(order.provider)}</span>}
                         </span>
                       ) : (

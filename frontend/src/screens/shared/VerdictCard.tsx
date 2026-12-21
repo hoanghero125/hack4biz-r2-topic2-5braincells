@@ -8,6 +8,7 @@ import { pick } from '../../i18n/lookup'
 import { FigureTable } from './FigureTable'
 import { Fold } from './Fold'
 import { VpbankSection } from './VpbankSection'
+import { partyName } from './partyName'
 
 function Providers({ providers }: { providers: ProviderFacts[] }) {
   const { t } = useT()
@@ -35,7 +36,7 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
               {providers.map((provider) => (
                 <tr key={provider.provider} role="row" className="@max-[38rem]:block @max-[38rem]:border-b @max-[38rem]:border-rule @max-[38rem]:py-2 @max-[38rem]:last:border-b-0">
                   <Td role="cell" className={`whitespace-nowrap ${block} @max-[38rem]:first:pl-0 @max-[38rem]:whitespace-normal`}>
-                    <span className="font-semibold">{provider.provider}</span>
+                    <span className="font-semibold">{partyName(t, provider.provider)}</span>
                     {provider.providerLowVolume && (
                       <span className="ml-2">
                         <Badge tone="neutral" title={t.channels.measures.lowVolumeHint}>
@@ -84,20 +85,21 @@ export function VerdictCard({ verdict, wholeBusiness = false }: { verdict: Chann
   if (verdict.alternativeProvider) {
     lines.push(
       verdict.movedProviders.length > 0
-        ? interpolate(a.switchFromTo, { from: verdict.movedProviders.join(', '), to: verdict.alternativeProvider })
-        : interpolate(a.switchTo, { to: verdict.alternativeProvider }),
+        ? interpolate(a.switchFromTo, { from: verdict.movedProviders.map((code) => partyName(t, code)).join(', '), to: partyName(t, verdict.alternativeProvider) })
+        : interpolate(a.switchTo, { to: partyName(t, verdict.alternativeProvider) }),
     )
   }
-  if (verdict.addMethod) lines.push(interpolate(a.addMethodLine, { method: pick(a.addMethods, verdict.addMethod, verdict.addMethod) }))
+  const separateAccount = verdict.addMethod === 'SEPARATE_BUSINESS_ACCOUNT'
+  if (verdict.addMethod && !separateAccount) lines.push(interpolate(a.addMethodLine, { method: pick(a.addMethods, verdict.addMethod, verdict.addMethod) }))
 
   return (
     <article aria-labelledby={titleId} className="min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={titleId} className="m-0 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold leading-5">
-          {wholeBusiness ? a.wholeBusiness : verdict.channel}
-          {(wholeBusiness || verdict.provider) && <span className="text-[0.8125rem] font-normal text-muted">{wholeBusiness ? verdict.channel : verdict.provider}</span>}
+          {wholeBusiness ? a.wholeBusiness : partyName(t, verdict.channel)}
+          {!wholeBusiness && verdict.provider && <span className="text-[0.8125rem] font-normal text-muted">{partyName(t, verdict.provider)}</span>}
         </h2>
-        <Badge tone="neutral">{pick(a.verdicts, verdict.verdict, verdict.verdict)}</Badge>
+        <Badge tone="neutral">{separateAccount ? a.separateAccount : pick(a.verdicts, verdict.verdict, verdict.verdict)}</Badge>
       </div>
       <p className="m-0 mt-1 text-[0.8125rem] text-muted">
         {interpolate(a.rule, { rule: pick(a.rules, verdict.rule, a.unknownRule) })}

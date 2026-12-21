@@ -39,7 +39,7 @@ Counts quoted in this document are the dataset study's figures. Nothing in the s
 | Stored state | SQLite through the standard `sqlite3` module, one file, for what people do: proposals (the system's included), approvals, determinations, consents, audit events, and the agent's investigation, check and agreement events |
 | AI | Anthropic Python SDK, Messages API, a hand-written tool loop. As designed, `claude-haiku-5-5` for routine cases and `claude-opus-5-5` for hard ones; as built, every case starts on `claude-haiku-5-5` and only the one re-run reaches `claude-opus-5-5` |
 | Front end | React with TypeScript, built by Vite; Tailwind CSS with the project's own components (`frontend/src/components/`); React Router. No component, query or chart library |
-| Languages on screen | Two typed dictionaries (`vi`, `en`) with the same keys, checked by the compiler; amounts as `d.ddd ₫` and dates as `dd/MM/yyyy` in both languages (`frontend/src/format.ts`) |
+| Languages on screen | Two typed dictionaries (`vi`, `en`) with the same keys, checked by the compiler; amounts as `d.ddd ₫` and dates as `dd/MM/yyyy` in both languages (`frontend/src/format.ts`), and the same in the texts the backend writes (drafts, recommendation reasons); a channel or provider is shown by its name, never its code (`core/names.py`, `common.providerNames` and `common.channelNames`) |
 | Tests and lint | pytest, ruff (lint and format), mypy; Vitest, ESLint, `tsc`; Playwright for a local end-to-end smoke |
 | Tooling | uv for Python, npm for the front end, npm scripts at the repository root as the one task runner, GitHub Actions with one job |
 

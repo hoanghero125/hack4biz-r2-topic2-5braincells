@@ -72,6 +72,10 @@ export const caseFile: typeof vi = {
     receivedNet: 'Net received',
     shortfall: 'Shortfall',
     held: 'Overpayment to refund',
+    // An excess whose refund is larger than what arrived: the fee taken on the extra payment is refunded too.
+    excessReceived: 'Excess received in the account',
+    refundFee: 'Add: fee on the extra payment (the proposed entry debits account {account})',
+    refundOwed: 'Refund owed to the customer',
     difference: 'Difference',
     deductionsTitle: 'Taken by the contract',
     fees: { processing: 'Processing fee', commission: 'Commission', payoutDeduction: 'Deducted at payout' },
@@ -346,6 +350,7 @@ export const caseFile: typeof vi = {
     journalTitle: 'Planned journal lines',
     journalLabel: 'Journal lines',
     journalColumns: { account: 'Account', debit: 'Debit', credit: 'Credit', order: 'Order' },
+    datePassed: 'already past at the data date',
     datesTitle: 'Reference dates',
     dateKinds: {
       LEGAL_COMPLAINT_UNTIL: 'Complaint deadline set by regulation',

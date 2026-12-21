@@ -86,9 +86,9 @@ def test_two_credits_are_below_the_default_threshold_and_the_threshold_is_a_para
 def test_the_reason_names_the_count_the_amount_and_the_trade_off_in_both_languages() -> None:
     _, rec = sheet_and_rec(world(3))
     v = next(v for v in rec.merchant_verdicts if str(v.chosen.rule) == RULE)
-    assert "3 transfers" in v.reason.en and "VND 900,000" in v.reason.en
+    assert "3 transfers" in v.reason.en and "900.000 ₫" in v.reason.en
     assert "per order" in v.reason.en and "assumption" in v.reason.en
-    assert "3 khoản ghi có" in v.reason.vi and "900.000 đồng" in v.reason.vi
+    assert "3 khoản ghi có" in v.reason.vi and "900.000 ₫" in v.reason.vi
     assert "giả định" in v.reason.vi
 
 
