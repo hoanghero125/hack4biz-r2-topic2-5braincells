@@ -139,7 +139,7 @@ function Runs({ attempts }: { attempts: InvestigationAttempt[] }) {
                         </ul>
                       )}
                     </Td>
-                    <Td className="whitespace-nowrap">{outcome === 'noAnswer' ? t.common.emptyValue : c.runs.agreements[a.agreement]}</Td>
+                    <Td>{outcome === 'noAnswer' ? t.common.emptyValue : c.runs.agreements[a.agreement]}</Td>
                     <Td className={`whitespace-nowrap ${a.shown ? 'font-semibold' : 'text-muted'}`}>{a.shown ? c.runs.shown : c.runs.notShown}</Td>
                   </tr>
                 )

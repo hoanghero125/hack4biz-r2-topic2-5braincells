@@ -62,7 +62,8 @@ function Stepper({ p }: { p: Proposal }) {
       {STAGES.map((stage, i) => {
         const done = i < at || (i === at && stage === 'CLOSED')
         const current = i === at && stage !== 'CLOSED'
-        const date = i <= at ? reachedOn(p, stage) : null
+        const reached = i <= at ? reachedOn(p, stage) : null
+        const date = reached ? formatTimestampDate(reached) : ''
         return (
           <li key={stage} aria-current={current ? 'step' : undefined} className="relative flex min-w-0 flex-col items-center gap-1 text-center">
             {/* The rule to the next step fills once this step is behind the case. */}
@@ -79,9 +80,13 @@ function Stepper({ p }: { p: Proposal }) {
             >
               {done ? <CheckCircleIcon className="size-3.5" /> : <span className="cap-centre tnum">{i + 1}</span>}
             </span>
-            <span className={`text-xs leading-4 ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
-            {/* The line is kept when empty, so a step that gains its date does not push the row down. */}
-            <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">{date ? formatTimestampDate(date) : ''}</span>
+            {/* On a phone a name may take two lines, so every name keeps room for two and the dates stand in one row. */}
+            <span className={`text-xs leading-4 max-sm:min-h-8 max-sm:text-[0.6875rem] ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
+            {/* The line is kept when empty, so a step that gains its date does not push the row down. A phone has no room for the year. */}
+            <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">
+              {date.slice(0, 5)}
+              <span className="max-sm:hidden">{date.slice(5)}</span>
+            </span>
           </li>
         )
       })}
