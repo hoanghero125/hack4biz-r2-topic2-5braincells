@@ -19,6 +19,7 @@ from mra.core.forecast import (
     PAYMENT_FEE_LINE,
     PENDING_STATUS,
     BlankReason,
+    FeeBreakdown,
     Forecast,
     forecast_order,
     price_under_contract,
@@ -80,7 +81,8 @@ class ProjectedFigure:
     as if the payment had been captured. For a partial payment the fee is on the part collected
     and the net is on the full payable (design 3.6). For an order awaiting delivery nothing has
     started the clock, so the window is taken as open. For a pending bank transfer the window is
-    the transfer-matching window after initiation."""
+    the transfer-matching window after initiation. `fees` are the fees inside `net_vnd`: for a
+    partial payment the processing fee is the one on the part collected."""
 
     kind: ProjectionKind
     net_vnd: int
@@ -88,6 +90,7 @@ class ProjectedFigure:
     grace_ends: date
     inside_window: bool
     assumed_card_rail: bool
+    fees: FeeBreakdown | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -286,10 +289,12 @@ def _project(
     ):
         return None
     net = figure.contractual_net_vnd
+    fees = figure.fees
     if kind is ProjectionKind.PARTIAL and figure.fees is not None:
         row = next(c for c in scope.contracts if c.contract_id == figure.contract_id)
         on_part = price_under_contract(order, row, payment.amount_vnd).processing_fee_vnd
         net = net + figure.fees.processing_fee_vnd - on_part
+        fees = replace(figure.fees, processing_fee_vnd=on_part)
     if kind is ProjectionKind.TRANSFER:
         due = local_time(payment.initiated_at).date() + timedelta(
             days=p.transfer_match_window_days.value
@@ -301,6 +306,7 @@ def _project(
             grace_ends=due,
             inside_window=due >= p.cutoff_date.value,
             assumed_card_rail=bool(figure.labels),
+            fees=fees,
         )
     return ProjectedFigure(
         kind=kind,
@@ -309,6 +315,7 @@ def _project(
         grace_ends=figure.grace_ends,
         inside_window=True if kind is ProjectionKind.AWAITING_DELIVERY else figure.inside_window,
         assumed_card_rail=bool(figure.labels),
+        fees=fees,
     )
 
 
