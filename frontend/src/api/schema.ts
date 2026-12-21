@@ -322,6 +322,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchants/{merchantId}/period-revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Period Revenue
+         * @description The revenue of the data period, per channel and for all channels, bridged from the money
+         *     received, with the bank credits that are not sales. For review; it is not a tax return.
+         */
+        get: operations["get_period_revenue_api_merchants__merchantId__period_revenue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchants/{merchantId}/consents": {
         parameters: {
             query?: never;
@@ -568,6 +589,29 @@ export interface components {
             /** Writesstored */
             writesStored: boolean;
         };
+        /**
+         * BankCreditBridge
+         * @description Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +
+         *     `nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`. Then
+         *     `salesCreditsVnd` plus the `reconciling` lines, in reading order, is `salesReceivedVnd`, the
+         *     sales money received order by order (the first line of the revenue bridge).
+         */
+        BankCreditBridge: {
+            /** Totalcreditsvnd */
+            totalCreditsVnd: number;
+            /** Salescreditsvnd */
+            salesCreditsVnd: number;
+            /** Salescreditlines */
+            salesCreditLines: number;
+            /** Nonsalescreditsvnd */
+            nonSalesCreditsVnd: number;
+            /** Items */
+            items: components["schemas"]["NonSalesCredit"][];
+            /** Reconciling */
+            reconciling: components["schemas"]["CreditReconcilingAmount"][];
+            /** Salesreceivedvnd */
+            salesReceivedVnd: number;
+        };
         /** BankMerchantSummary */
         BankMerchantSummary: {
             merchant: components["schemas"]["MerchantRef"];
@@ -587,6 +631,14 @@ export interface components {
          * @enum {string}
          */
         BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE";
+        /** BridgeAmount */
+        BridgeAmount: {
+            line: components["schemas"]["RevenueBridgeLine"];
+            /** Amountvnd */
+            amountVnd: number;
+            /** Labels */
+            labels: components["schemas"]["LabelCode"][];
+        };
         /**
          * BusinessType
          * @enum {string}
@@ -705,6 +757,20 @@ export interface components {
          * @enum {string}
          */
         CoveredType: "VIETQR" | "TRANSFER" | "QR_GATEWAY" | "EWALLET" | "CARD" | "COD" | "ESCROW" | "PREPAID_AT_CHECKOUT" | "DYNAMIC_QR_PER_ORDER";
+        /**
+         * CreditReconcilingAmount
+         * @description One line from the statement's sales credits to the sales money received, signed.
+         */
+        CreditReconcilingAmount: {
+            line: components["schemas"]["CreditReconcilingLine"];
+            /** Amountvnd */
+            amountVnd: number;
+        };
+        /**
+         * CreditReconcilingLine
+         * @enum {string}
+         */
+        CreditReconcilingLine: "CASH_AT_COUNTER" | "REFUND_BATCHES" | "CHARGEBACKS" | "COSTS_NETTED_IN_PAYOUTS" | "PAYOUT_DIFFERENCES" | "NOT_RECONCILED_BY_LINE";
         /**
          * CreditSummary
          * @description Credits at merchant level; they cannot be assigned to a channel.
@@ -1327,6 +1393,32 @@ export interface components {
          */
         NoRecheckReason: "AWAITING_DELIVERY";
         /**
+         * NonSalesCredit
+         * @description A bank credit that is not sales money, kept and classified. `needsVerification` flags a
+         *     credit of unknown origin for a person to check; it is never a finding of a breach.
+         */
+        NonSalesCredit: {
+            /** Statementlineid */
+            statementLineId: string;
+            kind: components["schemas"]["NonSalesCreditKind"];
+            /** Amountvnd */
+            amountVnd: number;
+            /**
+             * Bookingdate
+             * Format: date
+             */
+            bookingDate: string;
+            /** Needsverification */
+            needsVerification: boolean;
+            /** Candidateorderids */
+            candidateOrderIds: string[];
+        };
+        /**
+         * NonSalesCreditKind
+         * @enum {string}
+         */
+        NonSalesCreditKind: "OWNER_TOPUP" | "BANK_INTEREST" | "UNKNOWN_ORIGIN" | "UNATTRIBUTED_PAYOUT";
+        /**
          * NotRankedReason
          * @enum {string}
          */
@@ -1473,6 +1565,26 @@ export interface components {
          * @enum {string}
          */
         PartStatus: "REAL" | "SAMPLE" | "NOT_AVAILABLE";
+        /**
+         * PeriodRevenue
+         * @description The merchant's revenue of the data period, bridged from the money received, for review.
+         *     It is not a tax return.
+         */
+        PeriodRevenue: {
+            /** Merchantid */
+            merchantId: string;
+            /** Periodfrom */
+            periodFrom: string | null;
+            /**
+             * Periodto
+             * Format: date
+             */
+            periodTo: string;
+            /** Channels */
+            channels: components["schemas"]["RevenueBridge"][];
+            total: components["schemas"]["RevenueBridge"];
+            bankCredits: components["schemas"]["BankCreditBridge"];
+        };
         /**
          * Pile
          * @description Orders in one pile, their amount and what the amount rests on.
@@ -1664,6 +1776,35 @@ export interface components {
          * @enum {string}
          */
         ReferenceDateKind: "LEGAL_COMPLAINT_UNTIL" | "LEGAL_RESOLUTION_DUE" | "LEGAL_COMPENSATION_DUE" | "OUR_TARGET";
+        /**
+         * RevenueBridge
+         * @description One channel's bridge, or all channels' (key `ALL`). `lines` holds every line in reading
+         *     order, zero amounts included; they add up to `grossRevenueVnd`, the seller basis of the
+         *     `standingOrders` (orders neither cancelled nor returned).
+         */
+        RevenueBridge: {
+            /** Key */
+            key: string;
+            /** Orders */
+            orders: number;
+            /** Standingorders */
+            standingOrders: number;
+            /** Lines */
+            lines: components["schemas"]["BridgeAmount"][];
+            /** Grossrevenuevnd */
+            grossRevenueVnd: number;
+        };
+        /**
+         * RevenueBridgeLine
+         * @description A line of the period revenue bridge, in reading order. Its amount is what it adds: money
+         *     received, the fees, commission, contract deduction, seller shipping and penalty taken out of
+         *     it (positive), the platform subsidy and the buyer's shipping inside it (negative), the orders
+         *     whose sale no longer stands, money on the way inside its window, the open amounts owed
+         *     (positive) and held for a customer (negative), the cash-day reporting convention, and the
+         *     standing orders not yet assessed.
+         * @enum {string}
+         */
+        RevenueBridgeLine: "SALES_RECEIVED" | "PAYMENT_FEE" | "COMMISSION" | "CONTRACT_DEDUCTION" | "SELLER_SHIPPING" | "LATE_DELIVERY_PENALTY" | "PLATFORM_SUBSIDY" | "BUYER_SHIPPING" | "RETURNS_AND_CANCELLATIONS" | "ON_THE_WAY" | "OPEN_OWED" | "OPEN_HELD" | "CASH_DAY_CONVENTION" | "NOT_ASSESSED";
         /** RootCause */
         RootCause: {
             /** Code */
@@ -2816,6 +2957,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_period_revenue_api_merchants__merchantId__period_revenue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodRevenue"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
         };

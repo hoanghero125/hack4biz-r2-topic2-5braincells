@@ -998,6 +998,110 @@ class MeasureSheet(ApiModel):
     credits: CreditSummary
 
 
+class RevenueBridgeLine(StrEnum):
+    """A line of the period revenue bridge, in reading order. Its amount is what it adds: money
+    received, the fees, commission, contract deduction, seller shipping and penalty taken out of
+    it (positive), the platform subsidy and the buyer's shipping inside it (negative), the orders
+    whose sale no longer stands, money on the way inside its window, the open amounts owed
+    (positive) and held for a customer (negative), the cash-day reporting convention, and the
+    standing orders not yet assessed."""
+
+    SALES_RECEIVED = "SALES_RECEIVED"
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    CONTRACT_DEDUCTION = "CONTRACT_DEDUCTION"
+    SELLER_SHIPPING = "SELLER_SHIPPING"
+    LATE_DELIVERY_PENALTY = "LATE_DELIVERY_PENALTY"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+    BUYER_SHIPPING = "BUYER_SHIPPING"
+    RETURNS_AND_CANCELLATIONS = "RETURNS_AND_CANCELLATIONS"
+    ON_THE_WAY = "ON_THE_WAY"
+    OPEN_OWED = "OPEN_OWED"
+    OPEN_HELD = "OPEN_HELD"
+    CASH_DAY_CONVENTION = "CASH_DAY_CONVENTION"
+    NOT_ASSESSED = "NOT_ASSESSED"
+
+
+class BridgeAmount(ApiModel):
+    line: RevenueBridgeLine
+    amount_vnd: int
+    labels: list[LabelCode]
+
+
+class RevenueBridge(ApiModel):
+    """One channel's bridge, or all channels' (key `ALL`). `lines` holds every line in reading
+    order, zero amounts included; they add up to `grossRevenueVnd`, the seller basis of the
+    `standingOrders` (orders neither cancelled nor returned)."""
+
+    key: str
+    orders: int
+    standing_orders: int
+    lines: list[BridgeAmount]
+    gross_revenue_vnd: int
+
+
+class NonSalesCreditKind(StrEnum):
+    OWNER_TOPUP = "OWNER_TOPUP"
+    BANK_INTEREST = "BANK_INTEREST"
+    UNKNOWN_ORIGIN = "UNKNOWN_ORIGIN"
+    UNATTRIBUTED_PAYOUT = "UNATTRIBUTED_PAYOUT"
+
+
+class NonSalesCredit(ApiModel):
+    """A bank credit that is not sales money, kept and classified. `needsVerification` flags a
+    credit of unknown origin for a person to check; it is never a finding of a breach."""
+
+    statement_line_id: str
+    kind: NonSalesCreditKind
+    amount_vnd: int
+    booking_date: date
+    needs_verification: bool
+    candidate_order_ids: list[str]
+
+
+class CreditReconcilingLine(StrEnum):
+    CASH_AT_COUNTER = "CASH_AT_COUNTER"
+    REFUND_BATCHES = "REFUND_BATCHES"
+    CHARGEBACKS = "CHARGEBACKS"
+    COSTS_NETTED_IN_PAYOUTS = "COSTS_NETTED_IN_PAYOUTS"
+    PAYOUT_DIFFERENCES = "PAYOUT_DIFFERENCES"
+    NOT_RECONCILED_BY_LINE = "NOT_RECONCILED_BY_LINE"
+
+
+class CreditReconcilingAmount(ApiModel):
+    """One line from the statement's sales credits to the sales money received, signed."""
+
+    line: CreditReconcilingLine
+    amount_vnd: int
+
+
+class BankCreditBridge(ApiModel):
+    """Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +
+    `nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`. Then
+    `salesCreditsVnd` plus the `reconciling` lines, in reading order, is `salesReceivedVnd`, the
+    sales money received order by order (the first line of the revenue bridge)."""
+
+    total_credits_vnd: int
+    sales_credits_vnd: int
+    sales_credit_lines: int
+    non_sales_credits_vnd: int
+    items: list[NonSalesCredit]
+    reconciling: list[CreditReconcilingAmount]
+    sales_received_vnd: int
+
+
+class PeriodRevenue(ApiModel):
+    """The merchant's revenue of the data period, bridged from the money received, for review.
+    It is not a tax return."""
+
+    merchant_id: str
+    period_from: date | None
+    period_to: date
+    channels: list[RevenueBridge]
+    total: RevenueBridge
+    bank_credits: BankCreditBridge
+
+
 class Ratio(ApiModel):
     """A rate as two integers; it is compared by cross-multiplication, never by a float."""
 

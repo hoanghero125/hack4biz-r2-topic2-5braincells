@@ -101,6 +101,7 @@ export const orders: typeof vi = {
     channel: 'Channel',
     provider: 'Provider',
     exceptions: 'Exceptions',
+    status: 'Status',
     all: 'All',
     exceptionsOnly: 'Exceptions only',
     withoutExceptions: 'Without exceptions',
