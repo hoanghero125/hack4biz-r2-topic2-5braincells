@@ -237,14 +237,14 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 **Màn hình:**
 
-1. Thanh bên: **Doanh thu theo kỳ**. Chờ `13.225.000 ₫`. Dừng 3 giây.
+1. Thanh bên: **Doanh thu theo kỳ**. Chờ `13.225.000 ₫`. Dừng 3 giây. Rê chuột lên nút **Tải bảng cho Excel**, dừng 1 giây, không bấm.
 2. Cuộn tới **Khoản ghi có ngoài bán hàng**, dòng "Tiền chủ cửa hàng chuyển vào · 80.000.000 ₫". Dừng 3 giây.
 
 **Làm nổi bật:** cột **Tất cả kênh**; thẻ phép cộng (MOTION): "10.435.640 + 253.601 − 830.000 + 1.511.869 + 1.853.890 = 13.225.000"; dòng 80.000.000 ₫.
 
-**Lời đọc:** Cuối kỳ, doanh thu được dựng lại từ tiền đã nhận. Tám mươi triệu đồng chủ cửa hàng tự nạp vào được tách riêng.
+**Lời đọc:** Cuối kỳ, doanh thu được dựng lại từ tiền đã nhận, tách từng kênh, tải về được để kê khai. Tám mươi triệu đồng chủ cửa hàng tự nạp vào được tách riêng.
 
-**Phụ đề:** At period end, revenue is rebuilt from the money received. The VND 80,000,000 the owner paid in is kept apart.
+**Phụ đề:** At period end, revenue is rebuilt from the money received, channel by channel, and can be saved for the declaration. The VND 80,000,000 the owner paid in is kept apart.
 
 ### C12 · SCREEN · Khớp đơn: chuyển khoản không ghi mã đơn, ORD-00186 (MCH-036)
 
