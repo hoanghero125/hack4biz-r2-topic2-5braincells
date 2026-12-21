@@ -92,14 +92,14 @@ def test_the_ai_draft_is_the_letter_when_its_amount_is_the_proposals(
     store_cases(mini_db, MINI_C, drafted(mini_app, COD, "CARRIER", 383_000))
     letter = proposal(mini_app, MINI_C, seed_proposal(mini_db, MINI_ROOT, COD))["letter"]
     assert (letter["source"], letter["recipientKind"]) == ("LIVE", "CARRIER")
-    assert letter["recipientName"] == {"vi": "J&T Express", "en": "J&T Express"}
+    assert letter["recipient"] == {"vi": "J&T Express", "en": "J&T Express"}
     # in the product's words, with the marker left for the page to fill, and still waiting
     assert letter["body"]["vi"] == (
         "Kính gửi J&T Express, đề nghị chuyển khoản thực nhận {{T-1.amount_vnd}}. " + CLOSING
     )
     assert "T-1.amount_vnd" in {r["reference"] for r in letter["references"]}
     assert letter["auditCode"] is None
-    rows = {row["kind"]: row["text"]["vi"] for row in letter["details"]}
+    rows = {row["kind"]: row["value"]["vi"] for row in letter["details"]}
     assert (rows["WAYBILL"], rows["AMOUNT"]) == ("TRK-0001", "383.000 ₫")
 
 
@@ -162,7 +162,7 @@ def test_a_letter_that_waits_for_a_second_approval_is_not_approved_yet(
     assert approve(owner, MINI_A, proposal_id).status_code == 201
     first = proposal(mini_app, MINI_A, proposal_id)
     assert first["state"] == "AWAITING_SECOND" and first["letter"]["auditCode"] is None
-    assert first["letter"]["recipientName"]["vi"] == f"khách hàng của đơn {DOUBLE}"
+    assert first["letter"]["recipient"]["vi"] == f"khách hàng của đơn {DOUBLE}"
     second = client_of(mini_app, SECOND, MINI_A)
     assert approve(second, MINI_A, proposal_id).status_code == 201
     done = proposal(mini_app, MINI_A, proposal_id)["letter"]

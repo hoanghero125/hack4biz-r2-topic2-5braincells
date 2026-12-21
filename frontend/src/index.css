@@ -600,7 +600,7 @@ html.lang-switching dialog[open] > * {
   /* The margins of the page take the colour of the root, so on the dark theme they too go back to white. */
   :root:has(.letter-sheet),
   :root:has(.letter-sheet) body {
-    background: #ffffff;
+    background: transparent;
     color-scheme: light;
   }
   body:has(> .letter-sheet) > :not(.letter-sheet) {

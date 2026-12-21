@@ -195,7 +195,7 @@ def _answer(ctx: MerchantContext, store: WorkflowStore, stored: StoredProposal) 
     engine = ctx.engine
     assert engine is not None
     (answer,) = assembly.proposals_of(store, ctx, engine.run, engine.run_id, [stored], PARAMS)
-    return answer.model_copy(update={"letter": letter_of(store, engine, stored)})
+    return answer.model_copy(update={"letter": letter_of(ctx, store, engine, stored)})
 
 
 def _step(

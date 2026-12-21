@@ -6180,14 +6180,14 @@
           "kind": {
             "$ref": "#/components/schemas/LetterDetailKind"
           },
-          "text": {
+          "value": {
             "$ref": "#/components/schemas/BilingualText"
           }
         },
         "type": "object",
         "required": [
           "kind",
-          "text"
+          "value"
         ],
         "title": "LetterDetail"
       },
@@ -7884,7 +7884,7 @@
           "recipientKind": {
             "$ref": "#/components/schemas/RecipientKind"
           },
-          "recipientName": {
+          "recipient": {
             "$ref": "#/components/schemas/BilingualText",
             "description": "The partner's name; a customer is only named as the customer of the order."
           },
@@ -7940,7 +7940,7 @@
         "type": "object",
         "required": [
           "recipientKind",
-          "recipientName",
+          "recipient",
           "senderName",
           "source",
           "body",

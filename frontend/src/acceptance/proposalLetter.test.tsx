@@ -11,16 +11,16 @@ afterEach(() => vi.restoreAllMocks())
 
 const LETTER = {
   recipientKind: 'CARRIER',
-  recipientName: { vi: 'J&T Express', en: 'J&T Express' },
+  recipient: { vi: 'J&T Express', en: 'J&T Express' },
   senderName: 'Cửa Hàng Thử',
   source: 'LIVE',
   body: { vi: 'Kính gửi J&T Express, đề nghị chuyển {{T-1.amount}} của đơn T-WEB-1.', en: 'Dear J&T Express, please remit {{T-1.amount}} for order T-WEB-1.' },
   references: [{ reference: 'T-1.amount', recordId: 'T-1', table: 't', field: 'amount', value: -418_460, valueType: 'vnd', labels: [], isDerived: false, isNamedByField: false, subjectIds: [] }],
   details: [
-    { kind: 'WAYBILL', text: { vi: 'T-WAYBILL-1', en: 'T-WAYBILL-1' } },
-    { kind: 'CALCULATION', text: { vi: '436.000 ₫ (thu hộ) − 17.540 ₫ (phí) = 418.460 ₫', en: '436.000 ₫ (collected) − 17.540 ₫ (fee) = 418.460 ₫' } },
-    { kind: 'AMOUNT', text: { vi: '418.460 ₫', en: '418.460 ₫' } },
-    { kind: 'DUE_DATE', text: { vi: '14/09/2026', en: '14/09/2026' } },
+    { kind: 'WAYBILL', value: { vi: 'T-WAYBILL-1', en: 'T-WAYBILL-1' } },
+    { kind: 'CALCULATION', value: { vi: '436.000 ₫ (thu hộ) − 17.540 ₫ (phí) = 418.460 ₫', en: '436.000 ₫ (collected) − 17.540 ₫ (fee) = 418.460 ₫' } },
+    { kind: 'AMOUNT', value: { vi: '418.460 ₫', en: '418.460 ₫' } },
+    { kind: 'DUE_DATE', value: { vi: '14/09/2026', en: '14/09/2026' } },
   ],
   labels: [] as string[],
   auditCode: null as string | null,

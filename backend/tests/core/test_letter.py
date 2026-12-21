@@ -222,6 +222,6 @@ def test_every_external_proposal_of_the_package_has_a_letter_that_can_be_sent(
     assert len(letters) == 173
     for row in letters:
         assert_a_letter_that_can_be_sent(*row)
-    assert sum("CALCULATION" in row[-1] for row in letters) == 140
+    assert sum("CALCULATION" in row[-1] for row in letters) == 132
     (cod,) = [row for row in letters if row[0] == "ORD-00047"]
     assert cod[-1]["CALCULATION"].endswith("= 418.460 ₫") and cod[-1]["DUE_DATE"] == "14/09/2026"

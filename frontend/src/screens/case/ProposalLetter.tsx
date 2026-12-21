@@ -17,10 +17,10 @@ function useLetterText(letter: Letter) {
   const fill = useFilledText(letter.references)
   const c = t.caseFile.letter
   return {
-    title: interpolate(c.title, { to: letter.recipientName[lang] }),
+    title: interpolate(c.title, { to: letter.recipient[lang] }),
     body: fill(letter.body[lang], true),
     // a sign of the calculation stays on the line of the amount after it
-    rows: letter.details.map((d) => ({ kind: d.kind, label: c.details[d.kind], value: d.text[lang].replace(/ ([−+=]) /g, ' $1\u00a0') })),
+    rows: letter.details.map((d) => ({ kind: d.kind, label: c.details[d.kind], value: d.value[lang].replace(/ ([−+=]) /g, ' $1\u00a0') })),
     /** What the amount rests on, such as an assumption: its label goes with the figure wherever the letter does. */
     labels: letter.labels.map((label) => pick(t.orders.labels, label, t.orders.unknownLabel)),
   }

@@ -178,7 +178,8 @@ def _terms(cause: str, ev: OrderEvidence, amount_vnd: int) -> tuple[_Term, ...]:
         fees = ev.projection.fees
     payable = _Term(order.customer_payable_vnd, Bilingual("giá trị đơn hàng", "order total"))
     if cause in (COD_NOT_REMITTED, SETTLEMENT_LATE, PROVIDER_HOLD) and fees is not None:
-        # the terms of the contractual net (`net_under_contract`)
+        # What was paid less the fees. Where the merchant also bears the shipping, these do not add
+        # up to the net, which only `net_under_contract` works out, and the line is left out.
         gross = order.seller_basis_vnd + order.discount_platform_vnd + order.shipping_customer_vnd
         if gross != order.customer_payable_vnd:
             name = Bilingual("giá trị đơn gồm trợ giá của sàn", "order total with platform subsidy")
@@ -196,7 +197,6 @@ def _terms(cause: str, ev: OrderEvidence, amount_vnd: int) -> tuple[_Term, ...]:
             ),
             _Term(-fees.commission_vnd, Bilingual("hoa hồng", "commission")),
             _Term(-fees.payout_deduction_vnd, Bilingual("khấu trừ", "withholding")),
-            _Term(-order.shipping_merchant_vnd, Bilingual("phí vận chuyển", "shipping")),
         )
     if cause == FEE_OVERCHARGE and ev.charged_fee_vnd is not None and fees is not None:
         return (

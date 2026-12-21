@@ -1692,7 +1692,7 @@ export interface components {
         /** LetterDetail */
         LetterDetail: {
             kind: components["schemas"]["LetterDetailKind"];
-            text: components["schemas"]["BilingualText"];
+            value: components["schemas"]["BilingualText"];
         };
         /**
          * LetterDetailKind
@@ -2220,7 +2220,7 @@ export interface components {
         ProposalLetter: {
             recipientKind: components["schemas"]["RecipientKind"];
             /** @description The partner's name; a customer is only named as the customer of the order. */
-            recipientName: components["schemas"]["BilingualText"];
+            recipient: components["schemas"]["BilingualText"];
             /**
              * Sendername
              * @description The merchant's trade name.

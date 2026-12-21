@@ -1086,14 +1086,14 @@ class LetterDetailKind(StrEnum):
 
 class LetterDetail(ApiModel):
     kind: LetterDetailKind
-    text: BilingualText
+    value: BilingualText
 
 
 class ProposalLetter(ApiModel):
     """The letter of a proposal addressed outside the company. A person sends it; REVIA does not."""
 
     recipient_kind: RecipientKind
-    recipient_name: BilingualText = Field(
+    recipient: BilingualText = Field(
         description="The partner's name; a customer is only named as the customer of the order."
     )
     sender_name: str = Field(description="The merchant's trade name.")

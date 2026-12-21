@@ -41,6 +41,12 @@ NEW_FIELDS = {
     "InvestigationResult.hypotheses": "list[InvestigationHypothesis]",
     "InvestigationResult.conclusionUnderAllHypotheses": "BilingualText|null",
     "Investigation.references": "list[InvestigationReference]",
+    # the case file: what the AI asks, every run of the case and why the rules stand in
+    "InvestigationResult.actionSummary": "BilingualText|null",
+    "InvestigationResult.question": "BilingualText|null",
+    "Investigation.attempts": "list[InvestigationAttempt]",
+    "Investigation.standIn": "StandIn|null",
+    "Investigation.refund": "CaseRefund|null",
     "InvestigationStep.recordIds": "list[string]",
     "InvestigationStep.isError": "boolean",
     "InvestigationHypothesis.cause": "string",
