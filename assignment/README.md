@@ -17,7 +17,7 @@ The data package and the platform guide are kept out of git. See the root [`READ
 
 When two sources disagree, the case sets this order:
 
-1. The organisers' **published clarifications log**. None had been seen as of 9 December 2026. Questions go to the official Q&A channel, and answers are published to all teams.
+1. The organisers' **published clarifications log**. Received so far: the deck may have at most 12 slides, cover and closing included (20 December 2026); the BRD body is at most 20 pages, cover and appendices not counted. Questions go to the official Q&A channel, and answers are published to all teams.
 2. **The case PDF.** Appendix A (payout rules) and the contract file it points to are binding.
 3. **The data package.** Its own README says the case takes priority where the two differ.
 
