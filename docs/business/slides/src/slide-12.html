@@ -5,15 +5,14 @@
 <title>REVIA: the ask and the team</title>
 <link rel="stylesheet" href="deck.css">
 <style>
-  .board { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: auto 1fr auto auto; gap: 20px; }
-  .wide { grid-row: 1 / 3; grid-column: 2; }
-  .after { grid-column: 1; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr auto auto auto; gap: 20px; }
+  .after { grid-column: 1 / 4; flex-direction: row; align-items: baseline; gap: 32px; padding-top: 16px; padding-bottom: 16px; }
+  .after h2 { flex: none; }
+  .size { display: flex; gap: 24px; }
   .bets { display: flex; flex-direction: column; gap: 10px; }
   .bets div { display: grid; grid-template-columns: 116px 1fr; align-items: baseline; gap: 14px; }
   .bets .mid { font-size: 40px; color: var(--amber); }
-  .people, .banner { grid-column: 1 / 3; }
-  .groups3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .groups3 h3 { margin: 0 0 6px; font-size: 22px; font-weight: 650; color: var(--green-bright); }
+  .people, .banner { grid-column: 1 / 4; }
   .people { flex-direction: row; align-items: center; gap: 32px; padding-top: 16px; padding-bottom: 16px; }
   .people h2 { flex: none; margin: 0; }
   .crew { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
@@ -26,44 +25,50 @@
 <section class="slide">
   <header class="head">
     <h1>The ask and the team</h1>
-    <p class="claim">A pilot with VPBank merchants that measures what the business case only assumes.</p>
+    <p class="claim">A 90-day pilot with 200 VPBank merchants, with three gates taken from the business case and one rule that stops it.</p>
   </header>
 
   <main class="board">
     <article class="panel">
-      <h2><span class="n">01</span>What the pilot measures</h2>
-      <div class="groups3">
-        <div><h3>Merchant</h3><ul class="facts"><li>Hours a week reconciling, about 6 today</li><li>Days from overdue to flagged</li><li>Claimed money recovered</li></ul></div>
-        <div><h3>Customer</h3><ul class="facts"><li>Days from a cancellation to its close</li></ul></div>
-        <div><h3>VPBank</h3><ul class="facts"><li>Collections moved to VPBank QR</li><li>Extra average balance</li><li>Active merchants who consent</li></ul></div>
-      </div>
-      <p class="src push">BRD §7.2, §7.3, §7.4</p>
+      <h2><span class="n">01</span>The pilot we propose</h2>
+      <div class="size"><span class="hero">200<small>merchants</small></span><span class="hero">90<small>days</small></span></div>
+      <ul class="facts">
+        <li>Our team loads each merchant's files, with the owner's consent; no link to core banking.</li>
+        <li>Merchants: hours a week reconciling, days from overdue to flagged, money recovered.</li>
+        <li>Their customers: days from a cancellation to its close.</li>
+      </ul>
+      <p class="src push">Size and length: the team's proposal. BRD §7.2</p>
     </article>
 
-    <article class="panel wide">
-      <h2><span class="n">02</span>What it tests</h2>
+    <article class="panel">
+      <h2><span class="n">02</span>Three gates</h2>
       <div class="bets">
-        <div><span class="mid">100%</span><p>of merchants consent to bank advice, a placeholder; at half, the base NPV falls to −VND 5.5bn</p></div>
-        <div><span class="mid">70%</span><p>of reconciliation time saved</p></div>
-        <div><span class="mid">20%</span><p>of collections moved to VPBank QR</p></div>
-        <div><span class="mid">50%</span><p>of the QR fee kept by VPBank; below about 27% the base NPV turns negative</p></div>
-        <div><span class="mid">3%</span><p>margin on balances; below about 1.9% the base NPV turns negative</p></div>
+        <div><span class="mid">80%</span><p>of merchants consent to bank advice; the base case assumes all do</p></div>
+        <div><span class="mid">16%</span><p>of collections move to VPBank QR; the base case assumes 20%</p></div>
+        <div><span class="mid">14.4</span><p>days moved money stays in the account; the base case assumes 22.8</p></div>
       </div>
-      <p class="src push">BRD App. E.2 (A-14); financial model, Sensitivity</p>
+      <p class="lead">Below any one of them, the base NPV turns negative. <strong>If fewer than 80% consent, we stop.</strong></p>
+      <p class="src push">Each with the other inputs at base. Financial model, Sensitivity; BRD App. E.2 (A-14)</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">03</span>Only VPBank can tell us</h2>
+      <ul class="facts">
+        <li>Its share of the QR fee: we assume 50%, and need about 27%.</li>
+        <li>Its margin on SME balances: we assume 3%, and need about 1.9%.</li>
+        <li>How soon MerchantQR pays out.</li>
+        <li>Whether a QR made for one order returns its reference.</li>
+      </ul>
+      <p class="src push">BRD §7.4, App. E.2 (A-02, A-14)</p>
     </article>
 
     <article class="panel after">
-      <h2><span class="n">03</span>After the pilot</h2>
-      <ul class="facts">
-        <li>The bank's portfolio view of all consenting merchants</li>
-        <li>Live connections to banks, payment providers, marketplaces and carriers</li>
-        <li>Lending on verified revenue</li>
-      </ul>
-      <p class="src push">BRD §4.2, BR-43 to BR-45, §6.2; not built in this round</p>
+      <h2><span class="n">04</span>After the pilot</h2>
+      <p>The bank's portfolio view of consenting merchants, live connections to banks, payment providers, marketplaces and carriers, and lending on verified revenue. <span class="src">Not built in this round. BRD §4.2, BR-43 to BR-45</span></p>
     </article>
 
     <article class="panel people">
-      <h2><span class="n">04</span>Team 5 braincells</h2>
+      <h2><span class="n">05</span>Team 5 braincells</h2>
       <div class="crew">
         <div><b>Nguyễn Như An</b><span>Project manager</span></div>
         <div><b>Nguyễn Mỹ Dung</b><span>Business analyst</span></div>
@@ -73,7 +78,7 @@
       </div>
     </article>
 
-    <div class="banner"><div>The ask: a pilot with VPBank merchants, and VPBank's figures for its QR fee share and SME deposit margin.</div></div>
+    <div class="banner"><div>The ask: 200 merchants, 90 days, and four answers only VPBank has.</div></div>
   </main>
 
   <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">12 / 12</span></footer>
