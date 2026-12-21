@@ -40,7 +40,7 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 | `POST {m}/findings/{findingId}/determinations` | Record a person's answer to a finding, and in the same transaction the proposal that follows | `answer` (`ACCEPT_RULES`, `ACCEPT_GATEWAY_LINK`, `ACCEPT_OMS_LINK`, `DEFER`; `ACCEPT_AGENT` is in the enum, but in engine mode it is always refused with `422 VALIDATION_ERROR`, because the agent's reading cannot be the basis of an action); `note` | `201` `DeterminationResult` | 401, 403, 404, 409, 422, 501 |
 | `GET {m}/proposals` | The proposed actions | Filters `state`, `awaitingMe`; `sortBy` `createdAt` or `actionAmountVnd`; paging | `ProposalPage` | 401, 403, 422 |
 | `GET {m}/proposals/{proposalId}` | One proposal: components, amount, approvals required and given, journal lines, reference dates, draft | None | `Proposal` | 401, 403, 404, 422 |
-| `POST {m}/proposals/{proposalId}/approvals` | Approve, or reject with a reason. A proposal whose finding has changed since it was made is refused | `decision` (`APPROVE` or `REJECT`); `note`, required with something in it for a rejection | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/proposals/{proposalId}/approvals` | Approve, or return with a reason, which sends it back to drafting (the decision `REJECT`, shown as "Returned"). A proposal whose finding has changed since it was made is refused | `decision` (`APPROVE` or `REJECT`); `note`, required with something in it for a return | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |
 | `POST {m}/proposals/{proposalId}/export` | Hand over an approved proposal as one pack. Nothing is sent; asking again answers the same pack | None | `ExportPack` | 401, 403, 404, 409, 422, 501 |
 | `GET {m}/measures` | Measures by channel or by provider: orders, money matched, fees, settlement speed, exposure, ageing | `groupBy` (`CHANNEL` or `PROVIDER`) | `MeasureSheet` | 401, 403, 422 |
 | `GET {m}/recommendation` | One verdict per listed channel, with the rule behind it and the VPBank block; merchant-level advice | None | `Recommendation` | 401, 403, 422 |
@@ -52,7 +52,7 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 | `GET /api/reference/root-causes` | The catalogue of causes | None | `RootCauseList` | 401 |
 | `GET /api/reference/rules` | The rule parameters, each with its value, kind and source or reason | None | `RuleParameterList` | 401 |
 
-Who may write: an approval or a rejection, the owner, the accountant or the designated second approver; a determination, the owner or the accountant; an export, any of the three; a consent, the owner only. Any other role answers `403 ROLE_NOT_ALLOWED` and the refusal is written to the audit trail as `ACCESS_DENIED`. Bank staff may write nothing.
+Who may write: an approval or a return, the owner, the accountant or the designated second approver; a determination, the owner or the accountant; an export, any of the three; a consent, the owner only. Any other role answers `403 ROLE_NOT_ALLOWED` and the refusal is written to the audit trail as `ACCESS_DENIED`. Bank staff may write nothing.
 
 ## Sample mode and engine mode
 

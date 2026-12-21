@@ -513,7 +513,7 @@ for fig in figs:
     page_w = A3_LONG if a3 else A4_LONG       # long edge of the page, twips
     page_h = A3_SHORT if a3 else A4_SHORT
     land_w = page_w * 635 - margin_l - margin_r   # EMU
-    max_h = (19 if a3 else 12.8) * 360000
+    max_h = (19 if a3 else 11.5) * 360000   # an A4 page also holds the heading, the note on the MVP and the caption
     ext = fig.find(".//" + WP + "extent")
     cx, cy = int(ext.get("cx")), int(ext.get("cy"))
     new_cx = min(land_w, int(max_h * cx / cy)); new_cy = int(cy * new_cx / cx)
@@ -581,8 +581,10 @@ for start, end, page in sorted(blocks, key=lambda b: order[id(b[0])]):
     if style_of(start) == "Heading1":
         ppr = start.find(qn("w:pPr"))
         for e in ppr.findall(qn("w:pageBreakBefore")): ppr.remove(e)  # the section break already starts the page
-    if prev_end is not None and start.getprevious() is prev_end[0] and prev_end[1] == page:
-        prev_end[0].getparent().remove(prev_end[0])   # the two landscape sections are one
+    if prev_end is not None and start.getprevious() is prev_end[0]:
+        if prev_end[1] == page:
+            prev_end[0].getparent().remove(prev_end[0])   # the two landscape sections are one
+        # otherwise the next landscape section follows directly, with no empty portrait page between them
     else:
         start.addprevious(sect_para(first_sect if first_break else later_portrait))
         first_break = False

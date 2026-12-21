@@ -34,7 +34,7 @@ Desk research on 10, 15 and 21 December 2026. A survey figure describes those wh
 | About 15 million VietQR transfers a day; a personal transfer carries no order reference | VnEconomy [S57], 24 Nov 2025 |
 | TikTok Shop settles 1, 3, 8 or 15 days after delivery by shop tier; GHTK pays COD from three times a week to monthly | TikTok Shop [N45], 1 Jul 2026; GHTK [N46], 14 Oct 2025 |
 | Marketplace fees are netted before payout and changed three times in May 2026; a ministry draft puts reference fees, advertising included, at 25.5% to 34.3% of order value | VietTimes [N51], 28 May 2026; Thương hiệu & Công luận [N44], 16 May 2026; Dân trí [N47], 8 Nov 2026 |
-| 61.2% of 150 northern SMEs surveyed work by hand because their systems do not connect; one firm advertises for an accountant to match four marketplaces' payouts with bank statements | Tạp chí Kinh tế - Tài chính [N48], 26 Jun 2026; Halocom job advertisement [N49], 19 Nov 2026 |
+| 61.2% of 150 northern SMEs surveyed find their systems hard to integrate for lack of connection standards, which leaves data handled by hand; one firm advertises for an accountant to match four marketplaces' payouts with bank statements | Tạp chí Kinh tế - Tài chính [N48], 26 Jun 2026; Halocom job advertisement [N49], 19 Nov 2026 |
 | Households declare actual revenue since lump-sum tax ended on 5 March 2026; those with 2026 revenue of VND 1bn or less notify it by 31 January 2027, summing every channel | Thời báo Tài chính [S15], 10 Mar 2026; Báo Pháp luật [N41], 29 Nov 2026; [N23], 3 Dec 2026 |
 | Đắk Lắk: VND 487M of back tax and fines in 31 cases whose electronic receipts exceeded declared revenue (cause of the gaps not stated) | Thời báo Tài chính Việt Nam [N50], 25 Jun 2026 |
 | VPBank: about 200,000 SME customers, a 2026 merchant pillar, a household package (V20000); Shop Thịnh Vượng Pro reconciles its own account by sales channel | VPBank Annual Report 2025 [S26], Mar 2026; VPBank [N30], 2 Jul 2026 |
@@ -421,7 +421,7 @@ Market facts, each dated, with what it does and does not show. None measures how
 | #3 | SePay offers a virtual account per order with a webhook for transfer matching, with several banks; VPBank is not in its list. It serves new orders paid that way | [S63], undated |
 | #4 | Shopee nets its fixed, transaction and service fees from revenue before the money reaches the seller's wallet. Fees changed three times in May 2026 (Shopee on 1 and 29 May, TikTok Shop on 9 May) | [N51], 28 May 2026; [N44], 16 May 2026 |
 | #4 | A Ministry of Industry and Trade draft puts the reference total of mandatory and programme fees at 25.5% to 34.3% of order value (Shopee 33.3% to 34.3%, TikTok Shop 30.5% to 32%, Lazada 27% to 31%, Tiki 25.5% to 29%), advertising included. A reference total, not what every shop pays | [N47], 8 Nov 2026 |
-| #4 | 61.2% of 150 SMEs surveyed in the north find their systems hard to integrate and handle the work by hand | [N48], 26 Jun 2026 |
+| #4 | 61.2% of 150 SMEs surveyed in the north find their systems hard to integrate for lack of connection standards, which leaves data handled by hand | [N48], 26 Jun 2026 |
 | #4 | A firm in Ho Chi Minh City advertises for an accountant to follow late or held money on four marketplaces and match it with bank statements, at VND 10M to 14M a month. One job advertisement, not a statistic | [N49], 19 Nov 2026 |
 | #4 | The Region I minimum wage from 1 January 2026 is VND 25,500 an hour (Decree 293/2025/NĐ-CP); it values an hour in the business case and sizes the cost of a small claim | [S41], 11 Nov 2025 |
 | #5 | A return after the invoice was issued needs an adjustment invoice (Circular 91/2026/TT-BTC, Art. 10(5)(c.1)), and a platform offsets the tax it withheld on cancelled or returned transactions (Decree 252/2026/NĐ-CP, Art. 45(2)), as reported | [N56], 9 Dec 2026 |
@@ -831,7 +831,7 @@ The comparison with VPBank's services for MCH-018 is in Proposal §10. The illus
 
 ### H.1 Market sources cited
 
-S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N60 were read on 21 December 2026. Titles are as recorded, without diacritics where the source list has none. "Not recorded" means the team's notes kept the publisher and date but not the address.
+S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N60 were read on 21 December 2026. Titles are as recorded, without diacritics where the source list has none.
 
 | Id | Publisher | Title | Date | Web address |
 |---|---|---|---|---|
@@ -870,7 +870,7 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | N45 | TikTok Shop Seller University (Vietnam) | Settlement period tiers (knowledge article 8831988245645057) | 1 Jul 2026 (last updated) | https://seller-vn.tiktok.com/university/essay?knowledge_id=8831988245645057&lang=en |
 | N46 | GHTK (carrier) | ghtk.vn: COD payment sessions | 14 Oct 2025 | https://ghtk.vn/blog/ship-cod-bao-lau-nhan-duoc-tien/ |
 | N47 | Dân trí | Phi san vuot 34% gia tri don hang, cach nao giam ganh nang cho nguoi ban | 8 Nov 2026 | https://dantri.com.vn/kinh-doanh/phi-san-vuot-34-gia-tri-don-hang-cach-nao-giam-ganh-nang-cho-nguoi-ban-20261108185103976.htm |
-| N48 | Tạp chí Kinh tế - Tài chính | Survey of 150 SMEs in the north (title not recorded in the team's notes) | 26 Jun 2026 | Not recorded |
+| N48 | Tạp chí Kinh tế - Tài chính (research section) | Ung dung cong nghe so trong to chuc cong tac ke toan va khai bao thue tai doanh nghiep | 26 Jun 2026 | https://nghiencuu.tapchikinhtetaichinh.vn/ung-dung-cong-nghe-so-trong-to-chuc-cong-tac-ke-toan-va-khai-bao-thue-tai-doanh-nghiep-160150.html |
 | N49 | freehire.me (job advertisement by Halocom) | Ke toan doi soat san | 19 Nov 2026 | https://freehire.me/jobs/ke-toan-doi-soat-san-halocom-n2sbfm5y |
 | N50 | Thời báo Tài chính Việt Nam | Thue tinh Dak Lak day manh thanh toan khong dung tien mat trong ho kinh doanh | 25 Jun 2026 | https://thoibaotaichinhvietnam.vn/thue-tinh-dak-lak-day-manh-thanh-toan-khong-dung-tien-mat-trong-ho-kinh-doanh-199628.html |
 | N51 | VietTimes | Uy ban Canh tranh Quoc gia yeu cau Shopee khong ap dung cac loai phi moi | 28 May 2026 | https://viettimes.vn/uy-ban-canh-tranh-quoc-gia-yeu-cau-shopee-khong-ap-dung-cac-loai-phi-moi-post200946.html |
@@ -881,8 +881,8 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | N56 | Báo Pháp luật Việt Nam (Doanh nhân section) | Xu ly hoa don dieu chinh va bu tru thue khi khach hoan tra mot phan don hang thuong mai dien tu | 9 Dec 2026 | https://doanhnhan.baophapluat.vn/xu-ly-hoa-don-dieu-chinh-va-bu-tru-thue-khi-khach-hoan-tra-mot-phan-don-hang-thuong-mai-dien-tu.html |
 | N57 | Doanh nghiệp Hội nhập | Gia tang khieu nai trong thuong mai dien tu: hoan tien va khoa tai khoan chiem ty le cao nhat | 21 Oct 2025 | https://doanhnghiephoinhap.vn/gia-tang-khieu-nai-trong-thuong-mai-dien-tu-hoan-tien-va-khoa-tai-khoan-chiem-ty-le-cao-nhat-119115.html |
 | N58 | VnEconomy | Hoan thien mat xich phan luong giao dich trong thanh toan so | 27 Oct 2025 | https://vneconomy.vn/hoan-thien-mat-xich-phan-luong-giao-dich-trong-thanh-toan-so.htm |
-| N59 | Đình Đại (reconciliation service provider) | Marketplace reconciliation service (title not recorded in the team's notes) | 2026 | Not recorded |
-| N60 | VnExpress | KiotViet free tax and accounting software for households (title not recorded in the team's notes) | 26 Sep 2025 | Not recorded |
+| N59 | Đình Đại (dinhdai.tech, an operations and profit tool for Shopee and TikTok Shop sellers) | Nen tang van hanh shop Shopee & TikTok Shop | undated (copyright 2026) | https://dinhdai.tech/nen-tang |
+| N60 | VnExpress | Nen tang KiotViet co them phan mem ke toan mien phi | 26 Sep 2025 | https://vnexpress.net/nen-tang-kiotviet-co-them-phan-mem-ke-toan-mien-phi-4944022.html |
 
 ### H.2 Organisers' material and team documents
 
