@@ -95,7 +95,7 @@ describe('the Overview', () => {
     expect(made).toContain('Theo hợp đồng')
     expect(made).toContain(money(1_922_221))
     expect(made).toContain(money(300_000))
-    expect(made).toContain('tạm tính')
+    expect(made).toContain('Tạm tính')
     const link = within(owed).getByRole('link', { name: 'Xem các khoản cần xử lý' })
     expect(link.getAttribute('href')).toBe(`${BASE}/work`)
   })

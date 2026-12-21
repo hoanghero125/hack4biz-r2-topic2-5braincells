@@ -27,9 +27,9 @@ describe('proposal amounts carry the labels of their finding', () => {
   it('table: the amount of a labelled finding shows its chip, a plain one shows none', async () => {
     await openApp({ path: `${BASE}/proposals`, signedInAs: OWNER_ID, world: labelledWorld() })
     await waitFor(() => expect(within(main()).getAllByRole('row').length).toBeGreaterThan(2), { timeout: 5000 })
-    expect(rowFor(N.loss).textContent).toContain('giả định')
-    expect(rowFor(N.excess).textContent).toContain('quy ước báo cáo')
-    expect(rowFor(N.noInvestigation).textContent).not.toMatch(/giả định|quy ước báo cáo/)
+    expect(rowFor(N.loss).textContent).toContain('Giả định')
+    expect(rowFor(N.excess).textContent).toContain('Quy ước báo cáo')
+    expect(rowFor(N.noInvestigation).textContent).not.toMatch(/Giả định|Quy ước báo cáo/)
   })
 
   it('stacked list: the chip stays with the amount', async () => {
@@ -44,7 +44,7 @@ describe('proposal amounts carry the labels of their finding', () => {
     const item = within(list)
       .getAllByRole('listitem')
       .find((li) => li.textContent?.includes(code(N.loss)))!
-    expect(item.textContent).toContain('giả định')
+    expect(item.textContent).toContain('Giả định')
   })
 
   it('panel: the amount in the panel shows the chip', async () => {
@@ -53,13 +53,13 @@ describe('proposal amounts carry the labels of their finding', () => {
     // A press on the row's task opens the proposal (its buttons now open the case, approve and reject).
     await app.user.click(within(rowFor(N.loss)).getAllByRole('cell')[1]!)
     const panel = await screen.findByRole('complementary', {}, { timeout: 5000 }).catch(() => screen.getAllByRole('dialog').at(-1)!)
-    expect(panel.textContent).toContain('giả định')
+    expect(panel.textContent).toContain('Giả định')
   })
 
   it('case file rail: the amount shows the chip', async () => {
     await openApp({ path: `${BASE}/orders/${code(N.loss)}`, signedInAs: OWNER_ID, world: labelledWorld() })
     const rail = await screen.findByRole('complementary', {}, { timeout: 5000 })
     await waitFor(() => expect(rail.textContent).toContain('407.070'))
-    expect(rail.textContent).toContain('giả định')
+    expect(rail.textContent).toContain('Giả định')
   })
 })
