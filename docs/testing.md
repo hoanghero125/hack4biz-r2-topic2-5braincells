@@ -5,7 +5,7 @@ The full testing detail: what the suites cover, the four demonstration situation
 ## Test counts
 
 Run the commands under [Checks](running.md#checks).
-On the tree of 18 December 2026, without the data package, backend 8715 passed and 447 skipped, front end 754 passed; with it, backend 9152 passed and 10 skipped.
+Results on the submitted commit: TODO-COUNT.
 Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 ## What the suites cover
@@ -99,7 +99,7 @@ The rule engine's action policy decides them and its tests check them (`backend/
 The case asks for the merchant view and the channel recommendation, with the VPBank alternative, for MCH-018 and MCH-011.
 The merchant view is built: the Overview and the Measures and Advice tabs of Channel analysis show it, on `GET …/overview`, `GET …/measures` and `GET …/recommendation`, which answer from the engine, and `docs/generated/figures.md` holds both merchants' measures by channel and by provider.
 
-- MCH-018: 45 orders matched, 6 on the way, 8 needing action (VND 1,853,890 owed); money matched 46 of 53 due orders (86.79%).
+- MCH-018: 45 orders matched, 6 not yet due, 8 needing action (VND 1,853,890 owed); money matched 46 of 53 due orders (86.79%).
 - MCH-011: owed VND 1,838,585 and overpayments to refund VND 1,720,047, never netted.
 
 The tests are `backend/tests/core/test_ac_measures_data.py` and `backend/tests/api/test_ac_routes_measures.py` (the figures of the package need it).
@@ -108,6 +108,8 @@ The channel recommendation is built from the rules only (`backend/tests/core/tes
 
 - MCH-018's WEB channel is CHANGE_PROVIDER by `CHANGE_PROVIDER_COD_TO_PREPAID` and its POS channel is KEEP by `KEEP_NO_SUPPORTED_ALTERNATIVE`, with the merchant-level `ADD_SEPARATE_BUSINESS_ACCOUNT`;
 - MCH-011's WEB is CHANGE_PROVIDER by the same COD rule, SHOPEE is KEEP (`KEEP_NO_SUPPORTED_ALTERNATIVE`) and TIKTOK is KEEP (`KEEP_SOUND`).
+
+Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day and carries the order reference; VPBank publishes no settlement time. Stores keep their provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
 
 ## The agent
 
@@ -118,11 +120,13 @@ Measured as agreement of the answer's primary cause with the rule engine, not as
 - the routine tier's first answer agrees on 335 of 360 cases (93.06%, 95% interval 89.95% to 95.25%);
 - the latest answer, after at most one run on the upper tier when the routine run ends in a refusal, or its answer does not fit the schema, is rejected, agrees only in part, disagrees or gives no opinion, agrees on 367 of 367.
 
-The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. The control orders, the comparison of models and repeated runs were not done.
+The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. A control test was run on 220 orders waiting for a payout that is not due and 100 clean orders that look like an exception, 320 in all: the agent proposed chasing money on none ([`agent-controls.md`](generated/agent-controls.md)). Repeated runs: 60 exceptions, three of each of the 20 causes, were each asked three times on the small model. 161 of the 180 answers were valid (the other 19 did not fit the schema), and 159 of the 161 named the rules' cause. In 2 cases the cause changed between turns; in 15 cases at least one turn gave no valid answer, which the product sends to the larger model. The same cause came back all three times in 43 of 60. The whole control test was 500 calls and cost USD 1.28. The comparison of models was not done.
 The checker and the rules-only stand-in are tested without a model (`backend/tests/guard/`, `backend/tests/agent/`, `backend/tests/batch/`).
 
 ## Edge cases covered by tests today
 
+- Case file and controls: the evidence values match the source records; a refused AI answer is listed without its text; a letter cites the approved amount; a reversal step is recorded done once, and a correction of the books needs a second person when one approval was enough (`backend/tests/api/test_evidence_trail.py`, `test_ac_investigations_read.py`, `test_proposal_letter.py`; `backend/tests/core/test_letter.py`; `backend/tests/workflow/test_control_gaps.py`).
+- The letter of a proposal: the AI's text is used only when its amounts are the proposal's; it stays as it stood when it was first approved, whatever the AI answers later; it cannot be printed or copied before the approval; an amount on an assumed card rail keeps its label on paper (`backend/tests/api/test_proposal_letter.py`, `frontend/src/acceptance/proposalLetter.test.tsx`).
 - Calendar: the 2 September holiday, weekends, a start exactly at the cut-off hour and one second before, cut-off hours 15 and 24, an SLA of 0 and 7 days, the last overdue day and the first day inside grace (`backend/tests/core/test_ac_calendar.py`).
 - Payout window: an order paid in full inside its window is matched; money received above what is owed is an excess at once; a short payout inside the window is in transit for the part still due, and outside it is a loss (`backend/tests/core/test_ac_causes_window.py`).
 - Matched means clean: an order is matched only with one of three clean shapes, and a situation the catalogue does not name goes to a person (`backend/tests/core/test_clean_shape.py`, `test_ac_causes_matrix.py`).

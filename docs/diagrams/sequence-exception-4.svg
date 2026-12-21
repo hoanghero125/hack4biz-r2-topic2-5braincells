@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1600 730" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq4-title sq4-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="730">
+  <title id="sq4-title">Sequence, panel 4 of 4: following the case to close</title>
+  <desc id="sq4-desc">A person confirms the approved case was sent, records the partner's reply, marks the four legs of a reversal, and the case closes by a matching bank credit, by an approver's written reason, or once every leg is done or not applicable. A returned proposal can be resubmitted as a new one with no approval carried over.</desc>
+  <defs>
+    
+  </defs>
+  <rect width="1600" height="730" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 4 of 4: following the case to close</text>
+  <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Starts from an approved proposal. REVIA sends nothing: people act outside the product and record what happened.</text>
+  <line x1="228" y1="176" x2="228" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="608" y1="176" x2="608" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="988" y1="176" x2="988" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1368" y1="176" x2="1368" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <path id="sq4-a0" d="M 228 232 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,228.00 608.00,232.00 598.00,236.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="220" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Confirm the case was sent</text>
+  <path id="sq4-b0" d="M 608 232 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,228.00 988.00,232.00 978.00,236.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="220" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST sent</text>
+  <path id="sq4-c0" d="M 988 232 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,228.00 1368.00,232.00 1358.00,236.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="220" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">SENT</text>
+  <path id="sq4-a1" d="M 228 304 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,300.00 608.00,304.00 598.00,308.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="292" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record the partner's reply</text>
+  <path id="sq4-b1" d="M 608 304 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,300.00 988.00,304.00 978.00,308.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="292" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST replies</text>
+  <path id="sq4-c1" d="M 988 304 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,300.00 1368.00,304.00 1358.00,308.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="292" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">ACCEPTED or DISPUTED</text>
+  <path id="sq4-a2" d="M 228 376 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,372.00 608.00,376.00 598.00,380.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="364" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Mark the legs of a reversal</text>
+  <path id="sq4-b2" d="M 608 376 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,372.00 988.00,376.00 978.00,380.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="364" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST legs</text>
+  <path id="sq4-c2" d="M 988 376 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,372.00 1368.00,376.00 1358.00,380.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="364" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Refund, fees, books, chargeback</text>
+  <path id="sq4-a3" d="M 228 448 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,444.00 608.00,448.00 598.00,452.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="436" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Close with a written reason</text>
+  <path id="sq4-b3" d="M 608 448 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,444.00 988.00,448.00 978.00,452.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="436" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST close</text>
+  <path id="sq4-c3" d="M 988 448 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,444.00 1368.00,448.00 1358.00,452.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="436" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">CLOSED (a reversal: four legs marked)</text>
+  <path id="sq4-a4" d="M 228 520 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,516.00 608.00,520.00 598.00,524.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="508" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A returned case: resubmit</text>
+  <path id="sq4-b4" d="M 608 520 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,516.00 988.00,520.00 978.00,524.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="508" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST resubmit</text>
+  <path id="sq4-c4" d="M 988 520 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,516.00 1368.00,520.00 1358.00,524.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="508" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A new proposal, no approval carried over</text>
+  <g transform="translate(40,580)">
+    <rect width="1520" height="44" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="16" y="28" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A claim also closes when the bank statement shows a credit of the exact amount (checked when mra proposals create runs on new data).</text>
+  </g>
+  <g transform="translate(116,100)">
+    <rect width="224" height="76" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">User</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="48" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Accountant, owner or</tspan><tspan x="12" y="66" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">second approver</tspan></text>
+  </g>
+  <g transform="translate(496,100)">
+    <rect width="224" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Web app</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">The screens</text>
+  </g>
+  <g transform="translate(876,100)">
+    <rect width="224" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">API</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="48" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Routes, sign-in,</tspan><tspan x="12" y="66" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">merchant scope</tspan></text>
+  </g>
+  <g transform="translate(1256,100)">
+    <rect width="224" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Workflow store</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="48" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">and audit trail; the</tspan><tspan x="12" y="66" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">only writer</tspan></text>
+  </g>
+  <text x="1560" y="700" font-size="14" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: Architecture §8.2; BRD R-49</text>
+</svg>

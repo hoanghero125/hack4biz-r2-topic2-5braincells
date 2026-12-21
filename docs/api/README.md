@@ -6,7 +6,7 @@ The contract is [`openapi.json`](openapi.json) (OpenAPI 3, title "REVIA API", ve
 
 - Every route answers under `/api`. Run locally, the API serves on `http://127.0.0.1:8000` (README, "Run the API").
 - Requests and answers are JSON. Field names are in camelCase. Money is a whole number of VND in a field ending in `Vnd`. Dates are ISO 8601.
-- The contract has 31 operations on 27 paths: no `PUT` or `PATCH`, and two `DELETE` (sign-out, and the undo of a decision on a credit).
+- The contract has 36 operations on 32 paths: no `PUT` or `PATCH`, and two `DELETE` (sign-out, and the undo of a decision on a credit).
 - List routes are paged with `page` (from 1, default 1) and `pageSize` (1 to 100, default 25), sorted with `sortBy` and `sortOrder` (`ASC` or `DESC`), and answer a `pagination` object with `page`, `pageSize`, `totalItems` and `totalPages`.
 - There is no route that starts an investigation. Investigations are run and stored by the command `mra agent run`; the API only reads them.
 
@@ -34,33 +34,40 @@ The roles are `MERCHANT_OWNER`, `MERCHANT_ACCOUNTANT`, `SECOND_APPROVER` (the de
 | `GET /api/merchants` | The merchants open to the user: a merchant user's own; for bank staff, the merchants whose latest bank-advisory consent is a grant | None | `MerchantList` | 401 |
 | `GET {m}/overview` | The merchant's figures: what it earned and received, the piles (matched, on the way, needs action, not assessed) and the next things to do | None | `MerchantOverview` | 401, 403, 422 |
 | `GET {m}/orders` | The orders, with their forecast and assessment | Filters `differenceType`, `rootCause`, `channel`, `provider`, `isException`; `sortBy` `orderTime`, `expectedPayoutDate`, `contractualNetVnd` or `exposureVnd`; paging | `OrderSummaryPage` | 401, 403, 422 |
-| `GET {m}/orders/{orderId}` | One order: how its net and date were worked out, the evidence records, the finding, the proposal and the latest investigation | None | `OrderDetail` | 401, 403, 404, 422 |
+| `GET {m}/orders/{orderId}` | One order: how its net and date were worked out, the evidence records with their time, amount, partner reference and status, the credit that never came where that is the finding (`missingCredit`), the finding, the proposal and the latest investigation | None | `OrderDetail` | 401, 403, 404, 422 |
 | `GET {m}/investigations/{investigationId}` | One stored investigation: steps, hypotheses, checks, agreement with the rule engine, source (agent or rules only), and the facts its texts cite, each with `isDerived` (the system worked it out from loaded records), `isNamedByField` (the page shows it by the name of its field: derived facts and ledger rows) and `subjectIds` (the other records the fact refers to or was built from, not itself) | None | `Investigation` | 401, 403, 404, 422 |
 | `GET {m}/findings` | The action queue, customer money first | Filters `state`, `differenceType`, `priority`; `sortBy` `priority` or `exposureVnd`; paging | `FindingPage` | 401, 403, 422 |
 | `POST {m}/findings/{findingId}/determinations` | Record a person's answer to a finding, and in the same transaction the proposal that follows | `answer` (`ACCEPT_RULES`, `ACCEPT_GATEWAY_LINK`, `ACCEPT_OMS_LINK`, `DEFER`; `ACCEPT_AGENT` is in the enum, but in engine mode it is always refused with `422 VALIDATION_ERROR`, because the agent's reading cannot be the basis of an action); `note` | `201` `DeterminationResult` | 401, 403, 404, 409, 422, 501 |
-| `GET {m}/proposals` | The proposed actions | Filters `state`, `awaitingMe`; `sortBy` `createdAt` or `actionAmountVnd`; paging | `ProposalPage` | 401, 403, 422 |
-| `GET {m}/proposals/{proposalId}` | One proposal: components, amount, approvals required and given, journal lines, reference dates, draft | None | `Proposal` | 401, 403, 404, 422 |
-| `POST {m}/proposals/{proposalId}/approvals` | Approve, or reject with a reason. A proposal whose finding has changed since it was made is refused | `decision` (`APPROVE` or `REJECT`); `note`, required with something in it for a rejection | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |
-| `POST {m}/proposals/{proposalId}/export` | Hand over an approved proposal as one pack. Nothing is sent; asking again answers the same pack | None | `ExportPack` | 401, 403, 404, 409, 422, 501 |
+| `GET {m}/proposals` | The proposed actions | Filters `state`, `awaitingMe`; `sortBy` `createdAt`, `actionAmountVnd` or `daysOpen`; filter `open`; paging | `ProposalPage` | 401, 403, 422 |
+| `GET {m}/proposals/{proposalId}` | One proposal: components, amount, approvals required and given, journal lines, reference dates, draft, and `letter` when it is addressed outside the company: recipient, sender, text (`source` says whether the AI or the rules wrote it), a reference block written by the rules, and, once approved, the code of the approval in the audit trail (`auditCode`). The list leaves `letter` out | None | `Proposal` | 401, 403, 404, 422 |
+| `POST {m}/proposals/{proposalId}/approvals` | Approve, or return with a reason, which sends it back to drafting (the decision `REJECT`, shown as "Returned"). A proposal whose finding has changed since it was made is refused | `decision` (`APPROVE` or `REJECT`); `note`, required with something in it for a return | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/proposals/{proposalId}/export` | Hand over an approved proposal as one pack, also after it is sent or closed. Nothing is sent; asking again answers the same pack | None | `ExportPack` | 401, 403, 404, 409, 422, 501 |
 | `GET {m}/unmatched-credits` | Customer credits on the bank statement that no order is tied to, each with its ranked suggestions, the standing decision and the counts of the list | `status` (`OPEN`, `CONFIRMED`, `NO_MATCH`); `sortBy` `bookingDate` or `amountVnd`; paging | `UnmatchedCreditPage` | 401, 403, 422 |
 | `POST {m}/unmatched-credits/{statementLineId}/decision` | Confirm a suggested order for the credit (`CONFIRM`), reject one (`REJECT`), or mark that none fits (`NONE_FITS`). Recorded with the person and the time. Owner, accountant or second approver | `{"decision", "orderId"}`; `orderId` is required for `CONFIRM` and `REJECT`, and must be one of the credit's suggestions | `UnmatchedCredit` (201) | 401, 403, 404, 409, 422, 501 |
-| `DELETE {m}/unmatched-credits/{statementLineId}/decision` | Undo the latest decision on the credit | None | `UnmatchedCredit` | 401, 403, 404, 409, 501 |
+| `DELETE {m}/unmatched-credits/{statementLineId}/decision` | Undo the latest decision on the credit | None | `UnmatchedCredit` | 401, 403, 404, 409, 422, 501 |
 | `GET {m}/books-without-credit` | Orders the books recorded as received through the bank account with no bank credit behind them | None | `BookedWithoutCreditList` | 401, 403, 422 |
+| `POST {m}/proposals/{proposalId}/sent` | A person confirms they sent the approved case; the system sends nothing | `note` (optional) | `Proposal` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/proposals/{proposalId}/replies` | Record the other side's answer | `outcome` (`ACCEPTED` or `DISPUTED`) and `note`, both required | `Proposal` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/proposals/{proposalId}/legs` | Mark one leg of a reversal. A leg marked done cannot be marked done again (`409`), and the person who gave the only approval cannot mark the books leg done | `leg` (`CUSTOMER_REFUND`, `FEES`, `BOOKS`, `CHARGEBACK`); `status` (`OPEN`, `DONE`, `NOT_APPLICABLE`); `note`, required for `NOT_APPLICABLE` | `Proposal` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/proposals/{proposalId}/close` | Close a case | `reason`, required unless a reversal has its legs marked | `Proposal` | 401, 403, 404, 409, 422, 501 |
+| `POST {m}/proposals/{proposalId}/resubmit` | Draft a new proposal after a return | `note` (optional) | `201` `Proposal` | 401, 403, 404, 409, 422, 501 |
+| `GET {m}/receivables/holders` | Money not yet received, by who holds it and by age | None | `ReceivableHolders` | 401, 403, 422 |
+| `GET {m}/period-revenue` | The period's revenue rebuilt from the money received, per channel, with each order's share of every line, and the non-sales credits apart | None | `PeriodRevenue` | 401, 403, 422 |
 | `GET {m}/measures` | Measures by channel or by provider: orders, money matched, fees, settlement speed, exposure, ageing | `groupBy` (`CHANNEL` or `PROVIDER`) | `MeasureSheet` | 401, 403, 422 |
 | `GET {m}/recommendation` | One verdict per listed channel, with the rule behind it and the VPBank block; merchant-level advice | None | `Recommendation` | 401, 403, 422 |
 | `POST {m}/recommendation/regenerate` | Not built: the rules-only recommendation is computed from the loaded data and not stored, so there is nothing to regenerate | None | `Recommendation` (never answered today) | 401, 403, 422, 501 |
 | `GET {m}/consents` | One consent per purpose (`BANK_ADVISORY`, `FINANCING_PRECHECK`); `NOT_ASKED` where nothing is stored | None | `ConsentList` | 401, 403, 422 |
-| `POST {m}/consents` | Grant or withdraw consent for one purpose | `purpose`; `decision` (`GRANT` or `WITHDRAW`); `textVersion`, the version of the consent text shown | `201` `Consent` | 401, 403, 422, 501 |
+| `POST {m}/consents` | Grant or withdraw consent for one purpose | `purpose`; `decision` (`GRANT` or `WITHDRAW`); `textVersion`, the version of the consent text shown (a version the server does not know is `422`) | `201` `Consent` | 401, 403, 422, 501 |
 | `GET {m}/audit-events` | The merchant's own audit trail | Filters `subjectType`, `subjectId`; `sortBy` `sequence` or `occurredAt`; paging | `AuditEventPage` | 401, 403, 422 |
 | `GET /api/bank/merchants/{merchantId}/summary` | Bank staff only: one consenting merchant's figures and, in engine mode, its rules-only channel verdicts with the VPBank blocks, without the merchant-level advice | None | `BankMerchantSummary` | 401, 403, 404, 422 |
 | `GET /api/reference/root-causes` | The catalogue of causes | None | `RootCauseList` | 401 |
 | `GET /api/reference/rules` | The rule parameters, each with its value, kind and source or reason | None | `RuleParameterList` | 401 |
 
-Who may write: an approval or a rejection, the owner, the accountant or the designated second approver; a determination, the owner or the accountant; an export, any of the three; a consent, the owner only. Any other role answers `403 ROLE_NOT_ALLOWED` and the refusal is written to the audit trail as `ACCESS_DENIED`. Bank staff may write nothing.
+Who may write: an approval or a return, the owner, the accountant or the designated second approver; a determination, the owner or the accountant; an export, any of the three; marking sent, a reply, a leg and a resubmission, the owner or the accountant; closing a case, any of the three; a consent, the owner only. Any other role answers `403 ROLE_NOT_ALLOWED` and the refusal is written to the audit trail as `ACCESS_DENIED`. Bank staff may write nothing.
 
 ## Credits not tied to an order
 
-Pain 3 of the case: a customer's transfer carries no order id. The existing matcher ties a credit to an order only when each is the other's only candidate (same amount, credit dated 0 to 3 days after the payment was initiated). A credit left with several candidates, or none, stays untied. `core/credit_suggest.py` ranks orders for those credits and the accountant decides.
+Pain PP03 of the BRD (section 1.3): a customer's transfer carries no order id. The existing matcher ties a credit to an order only when each is the other's only candidate (same amount, credit dated 0 to 3 days after the payment was initiated). A credit left with several candidates, or none, stays untied. `core/credit_suggest.py` ranks orders for those credits and the accountant decides.
 
 **What is suggested.** For each customer credit of the statement that no order is tied to, the orders of the same merchant that fit by structured fields only: the amount the order still owes (what the customer owes less the payments that arrived) within `credit_match_amount_tolerance_vnd` of the credit; the order placed 0 to `credit_match_window_days` days before the credit; a payment method that can arrive as a transfer (`credit_match_methods`); not cancelled or returned; not already paid; not tied to another credit. No description or memo is read. Only a bank credit proves money arrived: an order's own "paid" flag is not used. At most `credit_match_max_suggestions` are returned, with the count of all candidates beside them. The parameters are in `core/params.py`, each with its reason, and are listed by `GET /api/reference/rules`.
 
@@ -83,7 +90,7 @@ Pain 3 of the case: a customer's transfer carries no order id. The existing matc
 
 ## Operations that answer 501
 
-Seven operations document `501 NOT_AVAILABLE_YET`: the determination, the approval, the export, the consent write, the decision on a credit, its undo and the regeneration of the recommendation. In sample mode all seven answer it. In engine mode only the regeneration of the recommendation does. A `501` is answered only to a user who has passed the sign-in and merchant checks.
+Twelve operations document `501 NOT_AVAILABLE_YET`: the determination, the approval, the export, sent, replies, legs, close, resubmit, the consent write, the decision on a credit, its undo and the regeneration of the recommendation. In sample mode all twelve answer it. In engine mode only the regeneration of the recommendation does. A `501` is answered only to a user who has passed the sign-in and merchant checks.
 
 ## Errors
 
@@ -106,6 +113,7 @@ A request that is not valid answers `422` with `code` `VALIDATION_ERROR` and `de
 | 409 | `INVALID_STATE` | The request does not fit the current state, for example exporting a proposal that is not approved |
 | 409 | `SECOND_APPROVER_MUST_DIFFER` | The second approval comes from the person who gave the first |
 | 409 | `ALREADY_DECIDED` | The same person repeats the same decision |
+| 409 | `BOOKS_NEED_SECOND_PERSON` | The person who gave the only approval of a reversal marks its books step |
 | 409 | `STALE_FINDING` | The finding changed after the proposal was made |
 | 409 | `DETERMINATION_REQUIRED` | A person must record a determination first |
 | 422 | `VALIDATION_ERROR` | A body, path or query value that is not valid |
@@ -124,4 +132,4 @@ After a change to the routes or their models, run from the repository root:
 npm run gen:api
 ```
 
-It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. `backend/tests/api/test_ac_openapi.py` (`test_ac8_the_committed_file_equals_what_the_code_generates`) fails when the committed file differs from what the code generates, and `backend/tests/api/test_ac_routes_contract.py` holds the contract's shape: the 25 operations, the five operations with a `501`, and the error codes.
+It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. `backend/tests/api/test_ac_openapi.py` (`test_ac8_the_committed_file_equals_what_the_code_generates`) fails when the committed file differs from what the code generates, and `backend/tests/api/test_ac_routes_contract.py` holds the contract's shape: the 36 operations, the twelve operations with a `501`, and the error codes.

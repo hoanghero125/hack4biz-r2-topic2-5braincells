@@ -38,7 +38,7 @@ Lý do: đây là kết luận của đề xuất sản phẩm của nhóm. Dữ
 
 Điểm yếu cần nói thẳng trong BRD: chưa có nguồn nào đếm nhóm SME bán lẻ đa kênh (chỉ nêu được mức trần, không nêu được quy mô), chưa có nghiên cứu Việt Nam nào đo thời gian đối soát, và ngân hàng không nhìn thấy tiền COD. Vì thế nhóm không giới thiệu sản phẩm như một dịch vụ phụ thuộc vào việc ngân hàng đã nắm dòng tiền thu của merchant. Nhóm giới thiệu nó như cách để VPBank thu hút merchant và hiểu merchant hơn: sản phẩm đối soát mọi dữ liệu merchant đưa vào, chỉ ra mỗi kênh thật sự tốn bao nhiêu và tiền về nhanh hay chậm, rồi khuyến nghị chuyển dòng tiền thu sang những kênh mà ngân hàng nhìn thấy được.
 
-Bằng chứng thị trường cho nhóm khách hàng này nằm ở ghi chú nghiên cứu 11 (ngày 15/12, 39 nguồn). BRD (`docs/brd/brd.md`) ghi rõ bằng chứng chưa chứng minh được điều gì ở mục 1.3, và để ngỏ cách gọi người dùng chính cho nhóm quyết định (Phụ lục C, điểm C25).
+Bằng chứng thị trường cho nhóm khách hàng này nằm ở ghi chú nghiên cứu 11 (ngày 15/12, 39 nguồn). BRD (`docs/brd/brd.md`) ghi rõ bằng chứng chưa chứng minh được điều gì ở mục 1.2, và nêu lại cách gọi người dùng chính ở mục 1.4 (trước đó để ngỏ cho nhóm quyết định ở Phụ lục C, điểm C25; Phụ lục C đã được gỡ ngày 21/12/2026 khi chỉ còn một BRD).
 
 ## Vì sao có thể thắng
 
