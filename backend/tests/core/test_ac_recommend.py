@@ -317,8 +317,8 @@ def test_ac35_the_rule_parameters_are_the_fields_of_develop() -> None:
 
 
 def test_ac35_the_run_identity_with_default_parameters_is_the_one_of_develop() -> None:
-    assert run_identity("abc123", DEFAULT_PARAMS) == "9e9f83303f0d5743"
-    assert run_identity("", DEFAULT_PARAMS) == "6c2a92ee816340fe"
+    assert run_identity("abc123", DEFAULT_PARAMS) == "6d716563397dbb31"
+    assert run_identity("", DEFAULT_PARAMS) == "4a49a0012efa3169"
 
 
 def test_ac35_the_pipeline_module_is_unchanged() -> None:
@@ -335,7 +335,7 @@ def test_ac35_the_recommendation_parameters_do_not_enter_the_run_identity() -> N
     assert RuleParams.__dataclass_fields__.keys().isdisjoint(
         f.name for f in dataclasses.fields(DEFAULT_RECOMMEND_PARAMS)
     )
-    assert run_identity("abc123", DEFAULT_PARAMS) == "9e9f83303f0d5743"
+    assert run_identity("abc123", DEFAULT_PARAMS) == "6d716563397dbb31"
 
 
 # --- AC-11: the new modules are under the no-float scan ------------------------------

@@ -73,25 +73,21 @@ class RuleParams:
                 "IN_TRANSIT",
             ),
             Kind.OURS,
-            "Architecture section 3.6 and the dataset study: a conflict a person must settle "
-            "first, then "
+            "Design 3.6 and the dataset study: a conflict a person must settle first, then "
             "findings that move money, then a book gap, then a delay; every catalogue code is "
             "listed",
         )
     )
     amount_tolerance_vnd: Param[int] = field(
         default_factory=lambda: Param(
-            0,
-            Kind.OURS,
-            "Architecture section 3.2: amounts are integers; a tolerance would hide a difference",
+            0, Kind.OURS, "Design 3.2: amounts are integers; a tolerance would hide a difference"
         )
     )
     mislinked_exposure_placement: Param[str] = field(
         default_factory=lambda: Param(
             OMS_LINKED_ORDER,
             Kind.OURS,
-            "Architecture section 3.5 and the dataset study: one payable, placed provisionally on "
-            "the "
+            "Design 3.5 and the dataset study: one payable, placed provisionally on the "
             "OMS-linked order",
         )
     )
@@ -99,8 +95,7 @@ class RuleParams:
         default_factory=lambda: Param(
             3,
             Kind.OURS,
-            "Architecture section 3.2: a credit dated 0 to 3 days after initiation; observed 0 to "
-            "2 days, "
+            "Design 3.2: a credit dated 0 to 3 days after initiation; observed 0 to 2 days, "
             "and the measured result decides",
         )
     )
@@ -114,16 +109,12 @@ class RuleParams:
     )
     dispute_look_back_days: Param[int] = field(
         default_factory=lambda: Param(
-            120,
-            Kind.OURS,
-            "Architecture section 3.2: days after the payout; observed 17 to 35 days",
+            120, Kind.OURS, "Design 3.2: days after the payout; observed 17 to 35 days"
         )
     )
     hold_extra_days: Param[int] = field(
         default_factory=lambda: Param(
-            0,
-            Kind.OURS,
-            "Architecture section 3.2: a hold is the provider's act; the case grants no extension",
+            0, Kind.OURS, "Design 3.2: a hold is the provider's act; the case grants no extension"
         )
     )
     direct_sales_channels: Param[frozenset[str]] = field(
@@ -162,8 +153,7 @@ class RuleParams:
         default_factory=lambda: Param(
             7,
             Kind.OURS,
-            "Architecture section 5.5: our target for refunding a cancelled order, counted in "
-            "calendar days "
+            "Design 5.5: our target for refunding a cancelled order, counted in calendar days "
             "from the cancellation; our target, not a legal deadline",
         )
     )
@@ -171,8 +161,7 @@ class RuleParams:
         default_factory=lambda: Param(
             1,
             Kind.OURS,
-            "Architecture section 5.2 and the overdue rule: the first calendar day after the last "
-            "day of grace, "
+            "Design 5.2 and the overdue rule: the first calendar day after the last day of grace, "
             "the first day on which the cut-off date is later than the expected date plus grace",
         )
     )
@@ -232,19 +221,15 @@ class RuleParams:
                 ("en", "Circular 15/2024/TT-NHNN, Article 6"),
             ),
             Kind.BINDING,
-            "Architecture section 5.5: the citation of the legal complaint clock, as a text per "
-            "language",
+            "Design 5.5: the citation of the legal complaint clock, as a text per language",
         )
     )
     identifier_max_length: Param[int] = field(
         default_factory=lambda: Param(
-            48,
+            64,
             Kind.OURS,
-            "Architecture section 3.2: an identifier or code that reaches a text is one short "
-            "token; "
-            "the longest identifier of the data package is far below this, so a longer one is "
-            "refused. 48 is the longest merchant id for which the demo user id, with its longest "
-            "prefix `DEMO-ACCOUNTANT-` (16 characters), still fits the 64 of the sign-in field",
+            "Design 5.5: an identifier or code that reaches a text is one short token; the longest "
+            "identifier of the data package is far below this, so a longer one is refused",
         )
     )
     ledger_accounts: Param[tuple[tuple[str, str], ...]] = field(
@@ -669,8 +654,7 @@ class AgentParams:
         default_factory=lambda: Param(
             1_500,
             Kind.OURS,
-            "Hard cap of one `mra agent run`, in whole US cents. Architecture section 4.5 "
-            "estimates a routed "
+            "Hard cap of one `mra agent run`, in whole US cents. Design 4.5 estimates a routed "
             "pass of the 367 exceptions at USD 8.01 and of 467 cases at USD 10.19; the first real "
             "call cost 21% above the per-case estimate on the upper tier with a cold cache (USD "
             "0.1083 against 0.0898), so USD 15 covers one routed pass of the exceptions with "
@@ -688,16 +672,13 @@ class AgentParams:
         )
     )
     run_pool_default: Param[int] = field(
-        default_factory=lambda: Param(
-            4, Kind.OURS, "Architecture section 4.5: a pool of four conversations"
-        )
+        default_factory=lambda: Param(4, Kind.OURS, "Design 4.5: a pool of four conversations")
     )
     run_pool_max: Param[int] = field(
         default_factory=lambda: Param(
             8,
             Kind.OURS,
-            "Architecture section 4.5's time table goes to eight at a time; the account's rate "
-            "limits are not "
+            "Design 4.5's time table goes to eight at a time; the account's rate limits are not "
             "known",
         )
     )
@@ -713,8 +694,7 @@ class AgentParams:
         default_factory=lambda: Param(
             196,
             Kind.OURS,
-            "Architecture section 4.10: the headline agreement carries a 95% interval. The "
-            "two-sided 95% point "
+            "Design 4.10: the headline agreement carries a 95% interval. The two-sided 95% point "
             "of the normal distribution is 1.96, written in hundredths so that no float is "
             "stored; the Wilson interval is computed from it in exact arithmetic",
         )
@@ -723,8 +703,7 @@ class AgentParams:
         default_factory=lambda: Param(
             30,
             Kind.OURS,
-            "Architecture section 4.10: per-cause figures rest on 15 to 30 cases and are "
-            "indicative; the "
+            "Design 4.10: per-cause figures rest on 15 to 30 cases and are indicative; the "
             "evaluation report marks a group of fewer than this many cases as indicative (a "
             "group below the measures' minimum sample, measure_min_sample_orders, is marked low "
             "volume)",
@@ -1102,6 +1081,16 @@ class CaseParams:
             Kind.OURS,
             "Feature list F20: the customer refunded exactly once, the fees and deductions "
             "returned, the books corrected, the chargeback answered",
+        )
+    )
+    merchant_id_max_length: Param[int] = field(
+        default_factory=lambda: Param(
+            48,
+            Kind.OURS,
+            "The demo user id is its longest prefix, `DEMO-ACCOUNTANT-` (16 characters), and the "
+            "merchant id; it must fit the 64 characters of the sign-in field, so a longer "
+            "merchant id is refused by the loader. Held here, not in `RuleParams`, so that the "
+            "id of a rule run stays as it is",
         )
     )
     claim_credit_match: Param[str] = field(
