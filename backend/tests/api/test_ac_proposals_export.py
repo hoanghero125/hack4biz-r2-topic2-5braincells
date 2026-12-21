@@ -288,7 +288,11 @@ def test_ac77_the_pack_and_the_list_show_no_number_or_hash_of_the_whole_database
     assert (
         owner_b.post(
             f"/api/merchants/{MINI_B}/consents",
-            json={"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"},
+            json={
+                "purpose": "BANK_ADVISORY",
+                "decision": "GRANT",
+                "textVersion": "bank-advisory-2026-12-18-v2-vi",
+            },
         ).status_code
         == 201
     )
@@ -316,7 +320,11 @@ def test_ac77_the_head_is_the_same_whatever_other_merchants_wrote(
         client_of(mini_app, OWNER, MINI_B)
         .post(
             f"/api/merchants/{MINI_B}/consents",
-            json={"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"},
+            json={
+                "purpose": "BANK_ADVISORY",
+                "decision": "GRANT",
+                "textVersion": "bank-advisory-2026-12-18-v2-vi",
+            },
         )
         .status_code
         == 201

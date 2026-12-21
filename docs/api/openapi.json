@@ -4711,6 +4711,7 @@
           "INVALID_STATE",
           "SECOND_APPROVER_MUST_DIFFER",
           "ALREADY_DECIDED",
+          "BOOKS_NEED_SECOND_PERSON",
           "STALE_FINDING",
           "DETERMINATION_REQUIRED",
           "VALIDATION_ERROR",
@@ -5435,10 +5436,11 @@
           "WALLET",
           "BANK",
           "GATEWAY",
+          "CUSTOMER",
           "UNKNOWN"
         ],
         "title": "HolderKind",
-        "description": "Who holds money not yet received: the carrier of a COD order, a marketplace, a payment\ngateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no\npayment, cash, or payments from more than one group."
+        "description": "Who holds money not yet received: the carrier of a COD order, a marketplace, a payment\ngateway or a wallet. BANK: a bank transfer not made in full, which no one holds. CUSTOMER: an\nunderpaid order, the customer still owes. UNKNOWN: no payment, cash, payments from more than\none group, or a payment that only reported success."
       },
       "HolderRow": {
         "properties": {

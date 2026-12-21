@@ -3,7 +3,7 @@ import type { CreditReconcilingLine, NonSalesCreditKind, RevenueBridgeLine } fro
 export const period = {
   title: 'Doanh thu theo kỳ',
   context: 'Kỳ dữ liệu {from} – {to}',
-  reviewNote: 'Bảng đối chiếu dùng để rà soát doanh thu trước khi kê khai, không thay thế tờ khai thuế.',
+  reviewNote: 'Doanh thu tính theo giá bán, đã gồm VAT, chưa gồm phí vận chuyển khách trả và trợ giá của sàn; hóa đơn và tài khoản 511 có thể gồm hai khoản này. Bảng dùng để rà soát trước khi kê khai, không thay thế tờ khai thuế.',
   // The table as a file for Excel.
   sheet: { download: 'Tải bảng cho Excel', file: 'doanh-thu-theo-ky', notes: 'Ghi chú', orders: 'Số đơn' },
   bridge: {

@@ -74,12 +74,12 @@ def test_bank_staff_do_not_open_it(mini_app_shared: FastAPI) -> None:
 def test_mini_b_overdue_is_the_seven_shortfalls_by_holder(mini_app_shared: FastAPI) -> None:
     body = holders(mini_app_shared, MINI_B)
     # 99,120 + 356,832 (settlement late) + 5,000 (fee) + 30,000 (shipping) + 90,000 (false payment
-    # success, one VIETQR payment) on a payment provider; 150,000 + 130,000 on orders with no
-    # payment
+    # success, one VIETQR payment), held by no known party, like the 150,000 + 130,000 on orders
+    # with no payment
     assert (body["overdueVnd"], body["overdueCount"]) == (860_952, 7)
     unknown = [r for r in body["holders"] if r["kind"] == "UNKNOWN"]
     assert [(r["provider"], r["overdueVnd"], r["overdueCount"]) for r in unknown] == [
-        (None, 280_000, 2)
+        (None, 370_000, 3)
     ]
     assert {r["kind"] for r in body["holders"]} == {"GATEWAY", "UNKNOWN"}
     assert_adds_up(body)
@@ -175,8 +175,8 @@ def test_org_mch_018_holders(engine_app: FastAPI) -> None:
     assert rows[("CARRIER", "GHN")]["overdueVnd"] == 743_510
     assert rows[("WALLET", "ZALOPAY")]["overdueVnd"] == 335_920
     assert rows[("GATEWAY", "ONEPAY")]["overdueVnd"] == 70_000
-    # ORD-01676 is a bank transfer paid short: no intermediary holds it
-    assert rows[("BANK", "BANK_TRANSFER")]["overdueVnd"] == 23_000
+    # ORD-01676 is a bank transfer paid short: the customer still owes it
+    assert rows[("CUSTOMER", None)]["overdueVnd"] == 23_000
     assert body["holders"][0]["provider"] == "GHN"  # the largest overdue first
 
 

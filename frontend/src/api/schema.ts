@@ -1214,7 +1214,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "NOT_SIGNED_IN" | "FORBIDDEN_MERCHANT" | "CONSENT_REQUIRED" | "ROLE_NOT_ALLOWED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INVALID_STATE" | "SECOND_APPROVER_MUST_DIFFER" | "ALREADY_DECIDED" | "STALE_FINDING" | "DETERMINATION_REQUIRED" | "VALIDATION_ERROR" | "INTERNAL" | "NOT_AVAILABLE_YET";
+        ErrorCode: "NOT_SIGNED_IN" | "FORBIDDEN_MERCHANT" | "CONSENT_REQUIRED" | "ROLE_NOT_ALLOWED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INVALID_STATE" | "SECOND_APPROVER_MUST_DIFFER" | "ALREADY_DECIDED" | "BOOKS_NEED_SECOND_PERSON" | "STALE_FINDING" | "DETERMINATION_REQUIRED" | "VALIDATION_ERROR" | "INTERNAL" | "NOT_AVAILABLE_YET";
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
@@ -1433,11 +1433,12 @@ export interface components {
         /**
          * HolderKind
          * @description Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
-         *     gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
-         *     payment, cash, or payments from more than one group.
+         *     gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. CUSTOMER: an
+         *     underpaid order, the customer still owes. UNKNOWN: no payment, cash, payments from more than
+         *     one group, or a payment that only reported success.
          * @enum {string}
          */
-        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "BANK" | "GATEWAY" | "UNKNOWN";
+        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "BANK" | "GATEWAY" | "CUSTOMER" | "UNKNOWN";
         /**
          * HolderRow
          * @description One holder: its money not yet due, its overdue money and the overdue split by age band.

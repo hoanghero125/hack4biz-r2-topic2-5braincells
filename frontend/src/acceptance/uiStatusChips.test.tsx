@@ -44,7 +44,7 @@ describe('status chips: one colour for one meaning', () => {
 
   it('a matched order is the only kind that is green', async () => {
     await openCase(N.matched)
-    expect(await toneOf('Khớp')).toBe('ok')
+    expect(await toneOf('Đã khớp')).toBe('ok')
   })
 
   it('money held for the customer is neither green nor amber', async () => {
