@@ -237,7 +237,8 @@ def shipping_misuse(source: str) -> list[str]:
 
 def core_shipping_problems(sources: dict[str, str]) -> list[str]:
     """The rule over a set of core files (name to source): `forecast.py` reads it once, inside
-    `net_under_contract`; `measures.py` may show it as a component; no other file reads it."""
+    `net_under_contract`; `measures.py` and `period_revenue.py` may show it as a component; no
+    other file reads it."""
     problems: list[str] = []
     for name, source in sorted(sources.items()):
         lines = shipping_reads(source)
@@ -246,7 +247,7 @@ def core_shipping_problems(sources: dict[str, str]) -> list[str]:
             inside = {n.lineno for n in ast.walk(function) if isinstance(n, ast.Attribute)}
             if len(lines) != 1 or lines[0] not in inside:
                 problems.append(f"{name}: reads at {lines}, not once inside net_under_contract")
-        elif name == "measures.py":
+        elif name in ("measures.py", "period_revenue.py"):
             problems += [f"{name}: {why}" for why in shipping_misuse(source)]
         elif lines:
             problems.append(f"{name}: reads the merchant's shipping at {lines}")
@@ -259,8 +260,9 @@ def core_sources() -> dict[str, str]:
 
 def test_ac1_the_merchants_shipping_is_netted_once_in_the_core_inside_the_function() -> None:
     """The net expression exists once: `forecast.py` reads the merchant's shipping once, inside
-    `net_under_contract`. `measures.py` shows it as one component of the deductions and never
-    subtracts it; no other core file reads it."""
+    `net_under_contract`. `measures.py` shows it as one component of the deductions, and
+    `period_revenue.py` as one line of the revenue bridge; neither subtracts it, and no other core
+    file reads it."""
     sources = core_sources()
     assert "measures.py" in sources and "forecast.py" in sources
     assert core_shipping_problems(sources) == []

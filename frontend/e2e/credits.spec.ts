@@ -5,7 +5,7 @@ import { dict, fill, followNavEntry, signInMerchant, switchLanguage } from './he
 const t = dict.vi.credits
 const open = async (page: import('@playwright/test').Page) => {
   await signInMerchant(page)
-  await followNavEntry(page, /^Khoản ghi có chưa gắn đơn/)
+  await followNavEntry(page, /^(Khoản )?[Gg]hi có chưa gắn đơn/)
   await expect(page.getByRole('heading', { level: 1, name: t.title })).toBeVisible()
 }
 
@@ -48,6 +48,20 @@ test('a decision shows on the order and the books tab lists the order without a 
   await expect(page.locator('[data-statement-check]')).toContainText('620.000')
 })
 
+test('each tab carries its count, and the side bar entry carries the open ones, which follow a decision', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page)
+  await expect(page.getByRole('tab', { name: `${t.tabs.OPEN} (4)` })).toBeVisible()
+  await expect(page.getByRole('tab', { name: `${t.tabs.CONFIRMED} (0)` })).toBeVisible()
+  await expect(page.getByRole('tab', { name: `${t.tabs.books} (1)` })).toBeVisible()
+  const entry = page.getByRole('navigation', { name: dict.vi.shell.navigationLabel }).getByRole('link', { name: /^(Khoản )?[Gg]hi có chưa gắn đơn/ })
+  await expect(entry.locator('[data-count-badge]')).toContainText('4')
+  await page.locator('[data-credit="FXT-BANK-0103"]').getByRole('button', { name: fill(t.actions.noneFitsFor, { line: 'FXT-BANK-0103' }) }).click()
+  await expect(page.getByRole('tab', { name: `${t.tabs.OPEN} (3)` })).toBeVisible()
+  await expect(page.getByRole('tab', { name: `${t.tabs.NO_MATCH} (1)` })).toBeVisible()
+  await expect(entry.locator('[data-count-badge]')).toContainText('3')
+})
+
 test('a tab with no credits shows its empty state', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 800 })
   await open(page)
@@ -62,7 +76,7 @@ for (const [width, height] of [[1440, 900], [1280, 800], [390, 844]] as const) {
         await page.addInitScript((th) => localStorage.setItem('revia.theme', th), theme)
         await page.setViewportSize({ width, height })
         await signInMerchant(page)
-        await followNavEntry(page, /^Khoản ghi có chưa gắn đơn/)
+        await followNavEntry(page, /^(Khoản )?[Gg]hi có chưa gắn đơn/)
         if (lang === 'en') await switchLanguage(page, 'en')
         await expect(page.locator('[data-credit]').first()).toBeVisible()
         await page.waitForTimeout(500)

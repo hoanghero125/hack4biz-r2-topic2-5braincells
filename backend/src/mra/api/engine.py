@@ -27,6 +27,7 @@ from mra.core.loader import Dataset
 from mra.core.match import MatchSet, match_scope
 from mra.core.measures import MerchantMeasures, merchant_measures
 from mra.core.params import DEFAULT_CREDIT_PARAMS, DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS
+from mra.core.period_revenue import PeriodRevenue, period_revenue
 from mra.core.pipeline import MerchantRun, run_merchant
 from mra.core.queue import PolicyDecision, QueueEntry, queue_entries
 from mra.core.recommend import fact_sheet, recommend
@@ -60,6 +61,7 @@ class EngineMerchant:
     view: EngineView
     measures: MerchantMeasures
     recommendation: Recommendation
+    period: PeriodRevenue
     credits: tuple[CreditSuggestions, ...] = ()
     """The customer credits tied to no order, each with every order that qualifies for it."""
 
@@ -89,6 +91,7 @@ def build_engine_merchant(scope: MerchantScope, run_id: str) -> EngineMerchant:
             sheet.channels,
             DEFAULT_PARAMS,
         ),
+        period=period_revenue(scope, run, DEFAULT_PARAMS),
     )
 
 

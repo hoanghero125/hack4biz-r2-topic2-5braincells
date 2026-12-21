@@ -83,13 +83,16 @@ def credit_of(
     )
 
 
-def summary_of(credits: list[UnmatchedCredit]) -> UnmatchedCreditSummary:
+def summary_of(
+    credits: list[UnmatchedCredit], booked_without_credit: int
+) -> UnmatchedCreditSummary:
     open_ = [c for c in credits if c.status is CreditStatus.OPEN]
     return UnmatchedCreditSummary(
         open_count=len(open_),
         open_amount_vnd=sum(c.amount_vnd for c in open_),
         confirmed_count=sum(1 for c in credits if c.status is CreditStatus.CONFIRMED),
         no_match_count=sum(1 for c in credits if c.status is CreditStatus.NO_MATCH),
+        booked_without_credit_count=booked_without_credit,
     )
 
 

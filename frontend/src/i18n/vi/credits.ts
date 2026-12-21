@@ -5,7 +5,6 @@ export const credits = {
   intro:
     'Sao kê ngân hàng có khoản tiền khách chuyển về nhưng chưa gắn được vào đơn nào. Hệ thống gợi ý các đơn có thể khớp theo số tiền, thời điểm đặt hàng và phương thức thanh toán; kế toán xác nhận hoặc loại từng gợi ý.',
   summary: '{count} khoản chưa xử lý, tổng {amount}',
-  summaryNone: 'Không còn khoản ghi có nào chưa xử lý.',
   loading: 'Đang tải các khoản ghi có…',
   error: 'Không tải được các khoản ghi có chưa gắn đơn.',
   empty: {

@@ -6,7 +6,7 @@ The contract is [`openapi.json`](openapi.json) (OpenAPI 3, title "REVIA API", ve
 
 - Every route answers under `/api`. Run locally, the API serves on `http://127.0.0.1:8000` (README, "Run the API").
 - Requests and answers are JSON. Field names are in camelCase. Money is a whole number of VND in a field ending in `Vnd`. Dates are ISO 8601.
-- The contract has 29 operations on 25 paths: no `PUT` or `PATCH`, and two `DELETE` (sign-out, and the undo of a decision on a credit).
+- The contract has 30 operations on 26 paths: no `PUT` or `PATCH`, and two `DELETE` (sign-out, and the undo of a decision on a credit).
 - List routes are paged with `page` (from 1, default 1) and `pageSize` (1 to 100, default 25), sorted with `sortBy` and `sortOrder` (`ASC` or `DESC`), and answer a `pagination` object with `page`, `pageSize`, `totalItems` and `totalPages`.
 - There is no route that starts an investigation. Investigations are run and stored by the command `mra agent run`; the API only reads them.
 

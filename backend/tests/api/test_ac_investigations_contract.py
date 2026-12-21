@@ -142,7 +142,9 @@ def test_ac203_the_investigation_route_documents_401_403_404_422_and_no_501() ->
 
 def test_ac203_the_document_has_the_same_paths_as_before() -> None:
     document = json.loads(SPEC.read_text(encoding="utf-8"))
-    assert len(document["paths"]) == 25
+    assert (
+        len(document["paths"]) == 26
+    )  # the period revenue and the three paths of F06 are the ones added since
     assert ROUTE in document["paths"]
 
 

@@ -20,8 +20,10 @@ from mra.api.schemas import (
     ApprovalRule,
     AuditEvent,
     AuditEventType,
+    BankCreditBridge,
     BilingualText,
     BookedWithoutCredit,
+    BridgeAmount,
     BusinessType,
     ChannelVerdict,
     CheckResult,
@@ -29,6 +31,8 @@ from mra.api.schemas import (
     Consent,
     ConsentPurpose,
     ConsentStatus,
+    CreditReconcilingAmount,
+    CreditReconcilingLine,
     CreditStatus,
     CreditSuggestion,
     CreditSummary,
@@ -59,8 +63,11 @@ from mra.api.schemas import (
     MerchantOverview,
     MerchantRef,
     MoneyPosition,
+    NonSalesCredit,
+    NonSalesCreditKind,
     OrderDetail,
     OverviewTotals,
+    PeriodRevenue,
     Pile,
     Piles,
     Priority,
@@ -74,6 +81,8 @@ from mra.api.schemas import (
     RecommendationSource,
     ReferenceDate,
     ReferenceDateKind,
+    RevenueBridge,
+    RevenueBridgeLine,
     RootCause,
     SettlementSpeed,
     StepKind,
@@ -160,6 +169,7 @@ class SampleMerchant:
     consents: tuple[Consent, ...]
     measures: tuple[MeasureSheet, ...]
     recommendation: Recommendation
+    period_revenue: PeriodRevenue
     credits: tuple[UnmatchedCredit, ...] = ()
     booked_without_credit: tuple[BookedWithoutCredit, ...] = ()
 
@@ -782,6 +792,130 @@ def _measures(
     return tuple(sheets)
 
 
+# The sample's period revenue: two channels whose lines add up to their gross revenue. Money
+# received, on the way, owed and held add up to the overview's figures (44.5, 3.1, 3.4 and 1.25
+# million VND); the rest is invented. Each line is the signed amount it adds.
+_DIRECT_LINES = {
+    RevenueBridgeLine.SALES_RECEIVED: 26_700_000,
+    RevenueBridgeLine.PAYMENT_FEE: 380_000,
+    RevenueBridgeLine.BUYER_SHIPPING: -640_000,
+    RevenueBridgeLine.RETURNS_AND_CANCELLATIONS: -450_000,
+    RevenueBridgeLine.ON_THE_WAY: 1_900_000,
+    RevenueBridgeLine.OPEN_OWED: 2_100_000,
+    RevenueBridgeLine.OPEN_HELD: -800_000,
+}
+_PLATFORM_LINES = {
+    RevenueBridgeLine.SALES_RECEIVED: 17_800_000,
+    RevenueBridgeLine.PAYMENT_FEE: 260_000,
+    RevenueBridgeLine.COMMISSION: 1_240_000,
+    RevenueBridgeLine.CONTRACT_DEDUCTION: 310_000,
+    RevenueBridgeLine.SELLER_SHIPPING: 420_000,
+    RevenueBridgeLine.LATE_DELIVERY_PENALTY: 20_000,
+    RevenueBridgeLine.PLATFORM_SUBSIDY: -530_000,
+    RevenueBridgeLine.RETURNS_AND_CANCELLATIONS: -310_000,
+    RevenueBridgeLine.ON_THE_WAY: 1_200_000,
+    RevenueBridgeLine.OPEN_OWED: 1_300_000,
+    RevenueBridgeLine.OPEN_HELD: -450_000,
+}
+_DIRECT_LABELS = {
+    RevenueBridgeLine.PAYMENT_FEE: [LabelCode.ASSUMED_CARD_RAIL],
+    RevenueBridgeLine.ON_THE_WAY: [LabelCode.PROJECTION],
+    RevenueBridgeLine.OPEN_OWED: [LabelCode.ASSUMED_CARD_RAIL],
+}
+
+
+def _bridge(
+    key: str,
+    orders: int,
+    standing: int,
+    amounts: dict[RevenueBridgeLine, int],
+    labels: dict[RevenueBridgeLine, list[LabelCode]],
+) -> RevenueBridge:
+    lines = [
+        BridgeAmount(line=line, amount_vnd=amounts.get(line, 0), labels=labels.get(line, []))
+        for line in RevenueBridgeLine
+    ]
+    return RevenueBridge(
+        key=key,
+        orders=orders,
+        standing_orders=standing,
+        lines=lines,
+        gross_revenue_vnd=sum(line.amount_vnd for line in lines),
+    )
+
+
+def _period_revenue(merchant: str, channels: tuple[str, str]) -> PeriodRevenue:
+    first = _bridge(channels[0], 80, 77, _DIRECT_LINES, _DIRECT_LABELS)
+    second = _bridge(channels[1], 54, 52, _PLATFORM_LINES, {})
+    total_amounts = {
+        line: _DIRECT_LINES.get(line, 0) + _PLATFORM_LINES.get(line, 0)
+        for line in RevenueBridgeLine
+    }
+    total = _bridge("ALL", 134, 129, total_amounts, _DIRECT_LABELS)
+    items = [
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-01",
+            kind=NonSalesCreditKind.OWNER_TOPUP,
+            amount_vnd=1_500_000,
+            booking_date=date(2026, 9, 14),
+            needs_verification=False,
+            candidate_order_ids=[],
+        ),
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-02",
+            kind=NonSalesCreditKind.BANK_INTEREST,
+            amount_vnd=12_000,
+            booking_date=date(2026, 9, 30),
+            needs_verification=False,
+            candidate_order_ids=[],
+        ),
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-03",
+            kind=NonSalesCreditKind.UNKNOWN_ORIGIN,
+            amount_vnd=300_000,
+            booking_date=date(2026, 10, 21),
+            needs_verification=True,
+            candidate_order_ids=[],
+        ),
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-04",
+            kind=NonSalesCreditKind.OWNER_TOPUP,
+            amount_vnd=500_000,
+            booking_date=date(2026, 11, 3),
+            needs_verification=False,
+            candidate_order_ids=[],
+        ),
+    ]
+    non_sales = sum(item.amount_vnd for item in items)
+    return PeriodRevenue(
+        merchant_id=f"DEMO-SHOP-{merchant}",
+        period_from=date(2026, 9, 1),
+        period_to=CUTOFF_DATE,
+        channels=[first, second],
+        total=total,
+        bank_credits=BankCreditBridge(
+            total_credits_vnd=44_000_000 + non_sales,
+            sales_credits_vnd=44_000_000,
+            sales_credit_lines=58,
+            non_sales_credits_vnd=non_sales,
+            items=items,
+            # 44.0M + 1.2M - 0.35M - 0.48M + 0.13M = 44.5M, the sample's money received.
+            reconciling=[
+                CreditReconcilingAmount(line=line, amount_vnd=amount)
+                for line, amount in (
+                    (CreditReconcilingLine.CASH_AT_COUNTER, 1_200_000),
+                    (CreditReconcilingLine.REFUND_BATCHES, -350_000),
+                    (CreditReconcilingLine.CHARGEBACKS, -480_000),
+                    (CreditReconcilingLine.COSTS_NETTED_IN_PAYOUTS, 130_000),
+                    (CreditReconcilingLine.PAYOUT_DIFFERENCES, 0),
+                    (CreditReconcilingLine.NOT_RECONCILED_BY_LINE, 0),
+                )
+            ],
+            sales_received_vnd=44_500_000,
+        ),
+    )
+
+
 def _figure(label: str, vnd: int | None, bps: int | None, status: FigureStatus) -> Figure:
     return Figure(
         label=label,
@@ -1396,6 +1530,7 @@ def _company() -> SampleMerchant:
             _not_asked(MERCHANT_COMPANY, ConsentPurpose.FINANCING_PRECHECK),
         ),
         measures=_measures(m, ("WEB", "MARKETPLACE"), ("PAYGATE", "WALLET")),
+        period_revenue=_period_revenue(m, ("WEB", "MARKETPLACE")),
         recommendation=_recommendation(
             m,
             [
@@ -1563,6 +1698,7 @@ def _household() -> SampleMerchant:
             _not_asked(MERCHANT_HOUSEHOLD, ConsentPurpose.FINANCING_PRECHECK),
         ),
         measures=_measures(m, ("POS", "FOOD_DELIVERY"), ("ACQUIRER-ONE", "FOOD-PLATFORM")),
+        period_revenue=_period_revenue(m, ("POS", "FOOD_DELIVERY")),
         recommendation=_recommendation(
             m,
             [

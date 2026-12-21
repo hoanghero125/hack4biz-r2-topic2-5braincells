@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
-import { ChannelsIcon, CloseIcon, CreditsIcon, OrdersIcon, OverviewIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
+import { ChannelsIcon, CloseIcon, CreditsIcon, OrdersIcon, OverviewIcon, PeriodIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
 import { useDataCache } from '../dataCache'
 import { trapTab } from '../focus'
 import { useT } from '../i18n'
@@ -32,13 +32,14 @@ const GROUPS: { key: GroupKey; entries: Entry[] }[] = [
       { key: 'overview', path: 'overview', icon: <OverviewIcon /> },
       { key: 'orders', path: 'orders', icon: <OrdersIcon /> },
       { key: 'watching', path: 'watching', icon: <WatchingIcon /> },
-      { key: 'credits', path: 'credits', icon: <CreditsIcon /> },
+      { key: 'period', path: 'period-revenue', icon: <PeriodIcon /> },
     ],
   },
   {
     key: 'act',
     entries: [
       { key: 'work', path: 'work', icon: <WorkIcon /> },
+      { key: 'credits', path: 'credits', icon: <CreditsIcon /> },
       { key: 'proposals', path: 'proposals', icon: <ProposalsIcon /> },
     ],
   },
@@ -98,7 +99,7 @@ export function SideNav({
   const counts = useNavCounts()
   /** The number beside an entry, when it has one and it is not zero. */
   const count = (key: EntryKey): number | null => {
-    const n = key === 'work' ? counts.work : key === 'proposals' ? counts.proposals : null
+    const n = key === 'work' ? counts.work : key === 'proposals' ? counts.proposals : key === 'credits' ? counts.credits : null
     return n !== null && n > 0 ? n : null
   }
 

@@ -493,7 +493,8 @@ def test_ac31_the_operations_are_as_before_and_the_get_documents_no_501() -> Non
     path = document["paths"]["/api/merchants/{merchantId}/recommendation"]["get"]
     assert "501" not in path["responses"]  # it answers the engine's result or the sample's
     assert "200" in path["responses"]
-    assert sum(len(ops) for ops in document["paths"].values()) == 29
+    # 26 with the period revenue read, plus the four of F06
+    assert sum(len(ops) for ops in document["paths"].values()) == 30
 
 
 # --- AC-151: the GET answers 200 in both modes and documents no 501 -------------------------------

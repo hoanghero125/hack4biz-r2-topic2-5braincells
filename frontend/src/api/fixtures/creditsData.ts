@@ -111,6 +111,7 @@ export function createCreditsFixture(): CreditsFixture {
         openAmountVnd: all.filter((c) => c.status === 'OPEN').reduce((sum, c) => sum + c.amountVnd, 0),
         confirmedCount: all.filter((c) => c.status === 'CONFIRMED').length,
         noMatchCount: all.filter((c) => c.status === 'NO_MATCH').length,
+        bookedWithoutCreditCount: merchantId === FIXTURE_IDS.merchant1 && fixtureOrderDetails(merchantId)[29] ? 1 : 0,
       }
       const byAmount = query.get('sortBy') === 'amountVnd'
       const sign = query.get('sortOrder') === 'DESC' ? -1 : 1

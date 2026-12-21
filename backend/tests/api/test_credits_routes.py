@@ -55,6 +55,7 @@ def test_the_untied_credits_are_listed_with_the_order_that_fits(mini_app: FastAP
         "openAmountVnd": 350_000,
         "confirmedCount": 0,
         "noMatchCount": 0,
+        "bookedWithoutCreditCount": 0,
     }
     assert body["pagination"]["totalItems"] == 2
 

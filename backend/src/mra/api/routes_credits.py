@@ -46,6 +46,17 @@ def _all_credits(ctx: MerchantContext) -> list[UnmatchedCredit]:
     return [credit_of(ctx.engine.scope, c, states, PARAMS) for c in ctx.engine.credits]
 
 
+def _booked_rows(ctx: MerchantContext) -> list[BookedWithoutCredit]:
+    if ctx.engine is None:
+        assert ctx.sample is not None
+        return list(ctx.sample.booked_without_credit)
+    return [
+        d.booked_without_credit
+        for d in ctx.engine.view.details.values()
+        if d.booked_without_credit is not None
+    ]
+
+
 @router.get(
     "/unmatched-credits",
     response_model=UnmatchedCreditPage,
@@ -62,7 +73,9 @@ def list_unmatched_credits(
     every = _all_credits(ctx)
     kept = [c for c in every if status is None or c.status is status]
     page, pagination = paginate(kept, paging, SORT_KEYS[sort_by])
-    return UnmatchedCreditPage(data=page, pagination=pagination, summary=summary_of(every))
+    return UnmatchedCreditPage(
+        data=page, pagination=pagination, summary=summary_of(every, len(_booked_rows(ctx)))
+    )
 
 
 @router.post(
@@ -129,13 +142,4 @@ def undo_credit_decision(ctx: MerchantDep, statement_line_id: LinePath) -> Unmat
 )
 def list_books_without_credit(ctx: MerchantDep) -> BookedWithoutCreditList:
     """Orders whose books record a bank receipt while no bank credit supports it, by order id."""
-    if ctx.engine is None:
-        assert ctx.sample is not None
-        rows: list[BookedWithoutCredit] = list(ctx.sample.booked_without_credit)
-    else:
-        rows = [
-            d.booked_without_credit
-            for d in ctx.engine.view.details.values()
-            if d.booked_without_credit is not None
-        ]
-    return BookedWithoutCreditList(data=sorted(rows, key=lambda r: r.order_id))
+    return BookedWithoutCreditList(data=sorted(_booked_rows(ctx), key=lambda r: r.order_id))
