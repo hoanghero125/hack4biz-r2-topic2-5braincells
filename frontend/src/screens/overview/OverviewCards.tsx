@@ -21,8 +21,9 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
   const c = t.overview.cards
   const labelled = labelledParts(parts)
   if (labelled.length === 0) return null
-  // Label and amount share a baseline: the note's words are smaller than the amount.
-  const row = 'flex items-baseline justify-between gap-3'
+  // Label and amount share a baseline: the note's words are smaller than the amount. In a narrow card an amount that does
+  // not fit beside its label goes under it, still on the right, instead of running out of the card.
+  const row = 'flex flex-wrap items-baseline justify-between gap-x-3'
   return (
     <div className={`mt-3 border-t border-rule pt-2 ${withContract ? BESIDE : ''}`}>
       <p className="sr-only">{c.composition}</p>
@@ -32,7 +33,7 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
         {withContract && (
           <div className={row}>
             <dt className="text-muted">{c.contractual}</dt>
-            <dd className="m-0 font-medium">
+            <dd className="m-0 ml-auto font-medium">
               <Money vnd={parts.contractualVnd} />
             </dd>
           </div>
@@ -43,7 +44,7 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
             <dt>
               <LabelChip label={part.label} />
             </dt>
-            <dd className="m-0 min-w-0 font-medium">
+            <dd className="m-0 ml-auto min-w-0 font-medium">
               <Money vnd={part.vnd} />
             </dd>
           </div>

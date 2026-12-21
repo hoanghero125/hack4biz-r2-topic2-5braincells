@@ -59,7 +59,7 @@ class Walk:
         self.texts: list[str] = []
         self.writes = 0
 
-    def get(self, client: TestClient, url: str, **params: object) -> Json:
+    def get(self, client: TestClient, url: str, **params: str | int) -> Json:
         response = client.get(url, params=params)
         self.texts.append(response.text)
         body: Json = response.json() if response.status_code == 200 else {}

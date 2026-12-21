@@ -48,8 +48,9 @@ MEANING = (
     " timeout, a refusal, an answer that does not fit the schema) are reported apart in their own"
     " tables and are never counted as a wrong answer. Each exception order is counted once, by its"
     " latest stored case; earlier attempts are counted separately. Not in this report"
-    " (architecture 4.10): the 100 control orders, the model comparison and the routed result,"
-    " repeated runs, the oracle and null-agent wiring checks, the hand-verified cases, the"
+    " (architecture 4.10): the control orders and the repeated runs, which have their own report"
+    " (`docs/generated/agent-controls.md`), the model comparison and the routed result, the"
+    " oracle and null-agent wiring checks, the hand-verified cases, the"
     " separate metrics other than those below, and the commit in the stamp. A rate is shown as a"
     " count over"
     " a total and a percentage with two decimals. The interval is the Wilson score interval; where"
@@ -307,6 +308,18 @@ _STAT_COLUMNS = (
     Column("median", "Median", Kind.MICROCENTS),
     Column("max", "Maximum", Kind.MICROCENTS),
 )
+
+
+def _cache_write_gap(runs: Iterable[RunFacts], agent: AgentParams) -> int:
+    """What the runs would cost more, in micro-cents, with cache writes at their published price."""
+    prices = {name: price_in for name, price_in, _, _ in agent.model_prices.value}
+    extra_bps = agent.cache_write_bps.value - BPS_PER_UNIT
+    unit = agent.tokens_per_price_unit.value * BPS_PER_UNIT
+    total = 0
+    for run in runs:
+        model = run.model_served if run.model_served in prices else run.model_asked
+        total += run.cache_write_tokens * prices.get(model or "", 0) * extra_bps
+    return total * MICROCENTS_PER_CENT // unit
 
 
 def _stat_cells(values: Sequence[int]) -> dict[str, Cell]:
@@ -1079,7 +1092,9 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
             "not_live",
             section,
             "Cases shown from the rule engine's own text",
-            "Each case is in one row, in the first group that fits.",
+            "Each case is in one row, in the first group that fits. C11 looks for words about"
+            " collecting money and does not read a negation, so a sentence advising not to ask the"
+            " customer to pay again is replaced too.",
             (text("group", "Group"), text("detail", "Detail"), count("cases", "Cases")),
             tuple(
                 {"group": group, "detail": detail, "cases": number}
@@ -1139,6 +1154,23 @@ def compute(report_input: EvalInput, rule: RuleParams, agent: AgentParams) -> Ev
             ),
             {"label": "All stored runs of these orders", "total": sum(all_cost.values())},
             ("total",),
+        )
+    )
+    gap = _cache_write_gap(live, agent)
+    tables.append(
+        Table(
+            "cost_cache_writes",
+            section,
+            "The latest cases with cache writes at their published price",
+            "The stored costs price a token written to the prompt cache as an input token; the"
+            " published price of a five-minute cache write is higher (`cache_write_bps`).",
+            (text("label", "Part"), Column("total", "Total", Kind.MICROCENTS)),
+            (
+                {"label": "As stored: a cache write priced as input", "total": latest_cost},
+                {"label": "At the published prices", "total": latest_cost + gap},
+            ),
+            None,
+            (),
         )
     )
     token_rows: list[dict[str, Cell]] = []
