@@ -12,7 +12,7 @@ File này là nơi duy nhất giữ lời đọc và phụ đề. Công cụ d�
 
 | Yêu cầu (đề bài mục 7 và mục 8, dòng 11) | Cảnh |
 |---|---|
-| Dài 3 đến 5 phút | Cả video, mục tiêu 4:20 đến 4:50 |
+| Dài 3 đến 5 phút | Cả video, mục tiêu 4:10 đến 4:30 |
 | Sản phẩm thật chạy từ đúng commit nộp, có nêu mã commit | C03, C20 |
 | ORD-00047 (MCH-018): tiền có rủi ro | C05 đến C08 |
 | ORD-00373 (MCH-011): tiền của khách, có phê duyệt | C13 đến C15 |
@@ -119,7 +119,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C04 · SCREEN · Màn của doanh nghiệp MCH-018
 
-**Nhịp:** trước 1,2; sau 0,8
+**Nhịp:** trước 1,2; sau 1,2
 
 **Màn hình:**
 
@@ -135,7 +135,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C05 · SCREEN · Tình huống 1: tiền có rủi ro, ORD-00047
 
-**Nhịp:** trước 0,6; sau 1,0
+**Nhịp:** trước 0,8; sau 1,6
 
 **Thẻ góc:** "Tình huống 1 · Tiền có rủi ro · ORD-00047 · MCH-018".
 
@@ -153,7 +153,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C06 · SCREEN · AI điều tra
 
-**Nhịp:** trước 0,5; sau 1,0
+**Nhịp:** trước 0,5; sau 1,2
 
 **Màn hình:**
 
@@ -169,7 +169,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C07 · SCREEN · Bộ kiểm tra
 
-**Nhịp:** trước 0,4; sau 1,6
+**Nhịp:** trước 0,4; sau 1,8
 
 **Màn hình:** bấm **Xem từng kiểm tra**; tiêu đề **Kiểm tra của bộ quy tắc** ở đầu màn hình, "Đạt 10/10 kiểm tra áp dụng · 1 không áp dụng".
 
@@ -181,7 +181,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C08 · SCREEN · Duyệt, và lá thư gửi hãng vận chuyển
 
-**Nhịp:** trước 0,5; sau 2,4
+**Nhịp:** trước 0,5; sau 4,2
 
 **Màn hình:**
 
@@ -199,7 +199,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C09 · SCREEN · Tình huống 3: không mất tiền, không truy thu, ORD-02186
 
-**Nhịp:** trước 0,6; sau 2,4
+**Nhịp:** trước 0,6; sau 2,6
 
 **Thẻ góc:** "Tình huống 3 · Không mất tiền, không truy thu · ORD-02186 · MCH-018".
 
@@ -218,7 +218,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C10 · SCREEN · Khuyến nghị kênh MCH-018 và phương án VPBank
 
-**Nhịp:** trước 0,5; sau 1,0
+**Nhịp:** trước 0,5; sau 1,2
 
 **Màn hình:**
 
@@ -233,7 +233,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C11 · SCREEN · Doanh thu theo kỳ
 
-**Nhịp:** trước 0,5; sau 1,0
+**Nhịp:** trước 0,5; sau 1,4
 
 **Màn hình:**
 
@@ -248,13 +248,13 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C12 · SCREEN · Khớp đơn: chuyển khoản không ghi mã đơn, ORD-00186 (MCH-036)
 
-**Nhịp:** trước 0,6; sau 1,0
+**Nhịp:** trước 1,2; sau 1,8
 
 **Thẻ góc:** "Khớp đơn · Tiền về mà không biết của đơn nào · ORD-00186 · MCH-036".
 
-**Màn hình:** (đăng nhập **Chủ doanh nghiệp, MCH-036** ngoài khung hình) **Việc cần làm**, liên kết **ORD-00186**, tab **Phân tích AI**, đoạn kết luận. Dừng 4 giây.
+**Màn hình:** (đăng nhập **Chủ doanh nghiệp, MCH-036** ngoài khung hình) **Việc cần làm**, liên kết **ORD-00186**, tab **Phân tích AI**: vùng **Kết luận**, rồi cuộn tới giả thuyết "Được ủng hộ". Dừng 4 giây.
 
-**Làm nổi bật:** "734.000 ₫", "08/09/2026" và câu nói việc gắn đơn dựa trên số tiền, thời điểm và ứng viên duy nhất.
+**Làm nổi bật:** ở Kết luận, "734.000 ₫" và "08/09/2026"; ở giả thuyết, câu nói việc gắn đơn dựa trên số tiền, thời điểm và ứng viên duy nhất, và dòng "Đơn khác cũng khớp: 0".
 
 **Vì sao là ứng viên duy nhất (cho người dựng, không đọc):** bộ quy tắc gắn một khoản khách chuyển vào một đơn chờ chuyển khoản khi cùng số tiền và ngày ghi có từ 0 đến 3 ngày sau lúc tạo thanh toán, và chỉ khi đơn đó và khoản đó là ứng viên duy nhất của nhau (`backend/src/mra/core/bank_lines.py`, `_match_transfers`; `core/params.py`, `transfer_match_window_days`). Bộ quy tắc không đọc nội dung chuyển khoản.
 
@@ -264,7 +264,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C13 · SCREEN · Tình huống 2: tiền của khách, ORD-00373 (MCH-011)
 
-**Nhịp:** trước 0,8; sau 1,0
+**Nhịp:** trước 1,0; sau 1,4
 
 **Thẻ góc:** "Tình huống 2 · Tiền của khách · ORD-00373 · MCH-011".
 
@@ -281,7 +281,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C14 · SCREEN · Hai người duyệt
 
-**Nhịp:** trước 0,5; sau 2,6
+**Nhịp:** trước 0,5; sau 3,6
 
 **Màn hình:**
 
@@ -298,7 +298,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C15 · SCREEN · Bốn phần việc hoàn trả
 
-**Nhịp:** trước 0,5; sau 1,2
+**Nhịp:** trước 0,6; sau 2,8
 
 **Màn hình:**
 
@@ -314,7 +314,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C16 · SCREEN · Khuyến nghị kênh MCH-011
 
-**Nhịp:** trước 0,5; sau 1,0
+**Nhịp:** trước 1,0; sau 1,6
 
 **Màn hình:** **Phân tích kênh**, tab **Khuyến nghị**. Ba thẻ: **Shopee** "Giữ nguyên", **TikTok Shop** "Giữ nguyên", **Website** "Đổi nhà cung cấp", có "So sánh tham khảo với VPBank".
 
@@ -326,7 +326,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C17 · SCREEN · Tình huống 4 do đội chọn: khi câu trả lời AI không đạt kiểm tra, ORD-02095 (MCH-030)
 
-**Nhịp:** trước 0,8; sau 2,4
+**Nhịp:** trước 1,2; sau 2,8
 
 **Thẻ góc:** "Tình huống 4 (đội chọn) · Khi câu trả lời AI không đạt kiểm tra · ORD-02095 · MCH-030".
 
@@ -356,7 +356,7 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 ### C19 · SCREEN · Chủ doanh nghiệp đồng ý, ngân hàng mới thấy
 
-**Nhịp:** trước 0,6; sau 1,0
+**Nhịp:** trước 1,4; sau 1,6
 
 **Màn hình:**
 
