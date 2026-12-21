@@ -11,6 +11,8 @@
   .wide { grid-column: 2 / 4; flex-direction: row; gap: 26px; }
   .wide .txt { display: flex; flex-direction: column; gap: 12px; flex: 1; }
   .banner { grid-column: 1 / 4; }
+  .two { display: grid; grid-template-columns: 134px 1fr; column-gap: 14px; row-gap: 10px; align-items: center; }
+  .two .hero { font-size: 58px; }
   .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; flex: none; width: 744px; }
   .shot img { width: 651px; height: auto; display: block; }
   .shot .screen { width: 654px; }
@@ -52,9 +54,12 @@
     </article>
 
     <article class="panel">
-      <h2><span class="n">03</span>The agent agrees</h2>
-      <div class="stat"><div class="hero green">93.06%</div><p>of first answers match the rules, 335 of 360 (95% interval 89.95% to 95.25%)</p></div>
-      <p class="src push">BRD §7.1; agent evaluation report</p>
+      <h2><span class="n">03</span>Tested both ways</h2>
+      <div class="two">
+        <div class="hero green">93%</div><p>of first answers on exceptions match the rules</p>
+        <div class="hero green">0</div><p>claims proposed on 320 orders with nothing to claim</p>
+      </div>
+      <p class="src push">335 of 360, 95% interval 89.95% to 95.25%</p>
     </article>
 
     <article class="panel wide">
@@ -65,7 +70,7 @@
       <div class="txt">
         <h2><span class="n">04</span>Every draft checked</h2>
         <p>The checker rejected <strong>141 of 507</strong> live runs. The agent's own answer is shown for 333 of 367 exceptions; the other 34 show the rules' text, labelled.</p>
-        <p class="src push">Agent evaluation report; BRD §7.1</p>
+        <p class="src push">Agent and control test reports; BRD §7.1</p>
       </div>
     </article>
 
