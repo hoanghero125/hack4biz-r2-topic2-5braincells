@@ -7,7 +7,7 @@ export const shell = {
     overview: 'Tổng quan',
     orders: 'Đơn hàng',
     work: 'Việc cần làm',
-    watching: 'Phải thu trong hạn',
+    watching: 'Các khoản phải thu',
     proposals: 'Đề xuất và phê duyệt',
     period: 'Doanh thu theo kỳ',
     channels: 'Phân tích kênh',

@@ -7,7 +7,6 @@ import { useLoad } from '../shared/useLoad'
 import { ChannelMatch } from './ChannelMatch'
 import { OverviewCards } from './OverviewCards'
 import { PayoutDays } from './PayoutDays'
-import { WorkHead } from './WorkHead'
 
 export const overviewKey = (merchantId: string) => `overview:${merchantId}`
 export const loadOverview = (client: ApiClient, merchantId: string) => client.getOverview(merchantId)
@@ -26,20 +25,17 @@ function OverviewView({ merchantId }: { merchantId: string }) {
   return (
     <>
       <OverviewCards overview={state} retry={retry} merchantId={merchantId} />
-      <div className="grid gap-4 @min-[86.25rem]:grid-cols-[minmax(0,1fr)_22.5rem] @min-[86.25rem]:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          <WorkHead client={client} merchantId={merchantId} />
-          <ChannelMatch client={client} merchantId={merchantId} />
+      {/* The orders by state and the payout calendar share one frame right under the figures, side by side where there
+          is room, so both are on the first screen; the To do list has its own page. */}
+      <div className="mb-4 grid min-w-0 gap-4 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5 @min-[70rem]:grid-cols-2 @min-[70rem]:gap-0">
+        <div className="min-w-0 @min-[70rem]:pr-5">
+          <OrdersByState overview={state} retry={retry} plain seeOnTheWay={`/merchants/${encodeURIComponent(merchantId)}/watching`} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <OrdersByState
-            overview={state}
-            retry={retry}
-            seeOnTheWay={`/merchants/${encodeURIComponent(merchantId)}/watching`}
-          />
-          <PayoutDays client={client} merchantId={merchantId} cutoffDate={meta?.cutoffDate} />
+        <div className="min-w-0 border-t border-rule pt-4 @min-[70rem]:border-l @min-[70rem]:border-t-0 @min-[70rem]:pl-5 @min-[70rem]:pt-0">
+          <PayoutDays client={client} merchantId={merchantId} cutoffDate={meta?.cutoffDate} plain />
         </div>
       </div>
+      <ChannelMatch client={client} merchantId={merchantId} />
     </>
   )
 }

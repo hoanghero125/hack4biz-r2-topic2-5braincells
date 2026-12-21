@@ -18,10 +18,10 @@ interface Segment {
 }
 
 /** A ring drawn from counts: each slice's length is its share of the total. The centre text and the legend carry the numbers. */
-function Donut({ segments, total, centre, label }: { segments: Segment[]; total: number; centre: ReactNode; label: string }) {
+function Donut({ segments, total, centre, label, small }: { segments: Segment[]; total: number; centre: ReactNode; label: string; small: boolean }) {
   let offset = 0
   return (
-    <div role="img" aria-label={label} className="relative size-28 flex-none">
+    <div role="img" aria-label={label} className={`relative flex-none ${small ? 'size-24' : 'size-28'}`}>
       <svg viewBox="0 0 132 132" aria-hidden="true" focusable="false" className="block size-full">
         <g transform="rotate(-90 66 66)" fill="none" strokeWidth="20">
           {total === 0 && <circle cx="66" cy="66" r={RADIUS} style={{ stroke: 'var(--color-tint)' }} />}
@@ -59,12 +59,15 @@ export function OrdersByState({
   retry,
   needsActionNote,
   seeOnTheWay,
+  plain = false,
 }: {
   overview: Loaded<MerchantOverview>
   retry: () => void
   needsActionNote?: string
   /** Where the money on the way is listed; a plain link under the piles, worded as navigation. */
   seeOnTheWay?: string
+  /** Inside a frame shared with another block: no frame of its own, and a smaller ring. */
+  plain?: boolean
 }) {
   const { t } = useT()
   const s = t.overview.state
@@ -88,15 +91,15 @@ export function OrdersByState({
       parts: segments.map((seg) => `${seg.label} ${seg.value}`).join(', '),
     })
     body = (
-      <div className="flex flex-wrap items-center gap-x-[1.125rem] gap-y-2">
-        <Donut segments={segments} total={total} label={ringLabel} centre={
+      <div className={`flex items-center gap-x-[1.125rem] gap-y-2 ${plain ? 'flex-wrap @min-[70rem]:flex-nowrap' : 'flex-wrap'}`}>
+        <Donut segments={segments} total={total} label={ringLabel} small={plain} centre={
             <>
               <span className="block font-display text-[1.375rem] font-semibold leading-6">{total}</span>{' '}
               <span className="block text-xs font-medium leading-4 text-muted">{total === 1 ? s.unitOne : s.unit}</span>
             </>
           }
         />
-        <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0">
+        <ul className={`m-0 flex min-w-0 flex-1 list-none flex-col p-0 ${plain ? 'gap-1.5' : 'gap-2'}`}>
           {entries.map((e) => {
             const detail = e.key === 'needsAction' ? (needsActionNote ?? s.needsActionNote) : e.amount ? <Money vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
             const inner = (
@@ -118,14 +121,24 @@ export function OrdersByState({
             )
           })}
         </ul>
-        {seeOnTheWay && (
-          <Link to={seeOnTheWay} className="basis-full text-[0.8125rem] font-medium text-brand underline">
-            {s.seeOnTheWay}
-          </Link>
-        )}
       </div>
     )
+    // The link sits under the ring and the legend, on a line of its own whatever their layout.
+    if (seeOnTheWay) {
+      body = (
+        <>
+          {body}
+          <Link to={seeOnTheWay} className="mt-2 inline-block text-[0.8125rem] font-medium text-brand underline">
+            {s.seeOnTheWay}
+          </Link>
+        </>
+      )
+    }
   }
 
-  return <SectionCard title={s.title}>{body}</SectionCard>
+  return (
+    <SectionCard title={s.title} plain={plain}>
+      {body}
+    </SectionCard>
+  )
 }

@@ -66,7 +66,7 @@ describe('AC-4 orders table', () => {
       LOSS: /Thiếu hụt/,
       EXCESS: /Thu thừa/,
       BOOKKEEPING: /Sai lệch sổ sách/,
-      DELAY: /Trong hạn đến \d{2}\/\d{2}/,
+      DELAY: /Chưa đến hạn \(hạn \d{2}\/\d{2}\)/,
     }
     for (const row of bodyRows(table)) {
       const id = /FXT-ORD-\d{4}/.exec(row.textContent ?? '')![0]
