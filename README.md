@@ -213,8 +213,8 @@ Details: [`docs/status.md`](docs/status.md#assumptions).
 | No. | Deliverable | State |
 |---|---|---|
 | 1 | [Project Overview](docs/business/slides/) (.pptx) | Built |
-| 2 | [BRD](docs/brd/brd-submission.md), REVIA-BRD-v1.4 ([.pdf](docs/brd/REVIA-BRD-v1.4.pdf), [.docx](docs/brd/REVIA-BRD-v1.4.docx)) | The BRD handed in is the submission edition, within the organisers' 20-page limit. The detailed edition is [`docs/brd/brd.md`](docs/brd/brd.md) ([.docx](docs/brd/REVIA-BRD-v1.4-detailed.docx)). Both .docx files are built by `docs/brd/export/export.sh`, then `docs/brd/export/update_contents.sh` |
-| 3 | [Business Flow Diagram](docs/diagrams/), As-Is and To-Be | BPMN, in BRD §3 |
+| 2 | [BRD](docs/brd/brd.md), REVIA-BRD-v1.8 ([.docx](docs/brd/REVIA-BRD-v1.8.docx), [.pdf](docs/brd/REVIA-BRD-v1.8.pdf)) | One BRD; its body is at most 20 pages, with the cover and the appendices outside the organisers' limit. The .docx file is built from `docs/brd/brd.md` by `docs/brd/export/export.sh`, then `docs/brd/export/update_contents.sh` |
+| 3 | [Business Flow Diagram](docs/diagrams/), As-Is and To-Be | The business analyst's BPMN diagrams `REVIA-BPMN-as-is.pdf` and `REVIA-BPMN-to-be.pdf`, at full size in BRD Appendix D; steps in BRD §3. The team's `REVIA-business-flow-*.pdf` show the same journey from the AI's role |
 | 4 | [Use Cases and User Stories](docs/requirements/use-cases.md) | Version 1.3, final |
 | 5 | [Wireframe or UI Mockup](docs/design/ui-mockup.md) | Complete |
 | 6 | [Sequence Diagram](docs/diagrams/) | Drawn |
