@@ -25,15 +25,14 @@ The script renders each slide with headless Chromium (`render.mjs`, through the 
 
 ## Retake the screens
 
-Slides 3, 5 and 6 show the small invented data set in `backend/tests/fixtures/mini`. Slides 7, 8 and 9 show the case's own orders and merchants, because the judges look for exactly those: ORD-00047, ORD-00373, ORD-02186 and ORD-02095, and the channel advice for MCH-018. No buyer data can appear on them, because the loader does not read it. On the screens money is written the Vietnamese way, so 383.000 ₫ is VND 383,000.
+The screens show the organisers' data, only the orders and the merchants the case names (ORD-00047, ORD-00373, ORD-02186, and MCH-018) and the team's fourth order, ORD-02095. No buyer data can appear on them, because the loader does not read it. On the screens money is written the Vietnamese way, so 418.460 ₫ is VND 418,460.
 
-`images/manifest.json` names the data set, demo user, page and clip of each screen. To retake them, from the repository root:
+`images/manifest.json` names the demo user, page and clip of each screen. To retake them, from the repository root:
 
-1. **Invented data.** Make a new store: `uv run --project backend mra proposals create --data backend/tests/fixtures/mini --db <store>`, then store the rules-only investigations with the `STAND_IN` script of `frontend/e2e-docs/screens.spec.ts` (`uv run --project backend python -c "<STAND_IN>" backend/tests/fixtures/mini <store>`). Start the API on it (`MRA_DATA_DIR=backend/tests/fixtures/mini MRA_DB_PATH=<store> uv run --project backend mra serve --port 8000`) and a web app that calls it (see [`docs/running.md`](../../running.md#front-end)).
-2. **The case's data.** Start a second API on a copy of the store that holds the AI answers, with `MRA_DATA_DIR` set to the organisers' data package, and a second web app that calls it.
-3. Run `node docs/business/slides/capture.mjs --mini <web app URL> --case <web app URL>`. With one address only, the screens of the other data set stay as they are.
+1. Start the API on a copy of the store that holds the AI answers, with `MRA_DATA_DIR` set to the organisers' data package, and the web app that calls it (see [`docs/running.md`](../../running.md#front-end)).
+2. Run `node docs/business/slides/capture.mjs <web app URL>`.
 
-The script checks which data each address serves and stops if it is not the one named. It signs in as the demo user of each entry, opens the page and the tab, and saves the clip at twice the pixel density over the files in `images/`. It only reads: it approves, returns or changes nothing. Then rebuild the deck; the build stops if a screen is shown smaller than its own size, so its text stays readable.
+The script checks which data the address serves and stops if it is not the organisers'. It signs in as the demo user of each entry, opens the page and the tab, and saves the clip at twice the pixel density over the files in `images/`. It only reads: it approves, returns or changes nothing. Then rebuild the deck; the build stops if a screen is shown smaller than its own size, so its text stays readable.
 
 ## What the slides show
 

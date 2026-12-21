@@ -10,7 +10,7 @@ Deliverable 5 of the case. The document is [`ui-mockup.md`](ui-mockup.md). This 
 | The screenshots of the running product, English (and Vietnamese for the Overview and the Case summary) | Files starting with `shot-`, for example [`images/shot-overview-en.png`](images/shot-overview-en.png) and [`images/shot-overview-vi.png`](images/shot-overview-vi.png) |
 | The journey steps of the four situations and the edge case | Files starting with `journey-`, for example [`images/journey-1-overview.png`](images/journey-1-overview.png) |
 
-The screenshots in this folder come from the small invented data set in `backend/tests/fixtures/mini`. The README and three slides of the deck show the orders and merchants the case names instead, on the organisers' data and without buyer data ([`docs/business/slides/README.md`](../business/slides/README.md#retake-the-screens)). Each is 1440 × 900 at scale 1 and under 400 KB.
+The screenshots in this folder come from the small invented data set in `backend/tests/fixtures/mini`. The README and the slides of the deck show the orders and merchants the case names instead, on the organisers' data and without buyer data ([`docs/business/slides/README.md`](../business/slides/README.md#retake-the-screens)). Each is 1440 × 900 at scale 1 and under 400 KB.
 
 ## Retaking the screenshots
 
