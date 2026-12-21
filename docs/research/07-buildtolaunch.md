@@ -1,3 +1,5 @@
+Working notes of the team, not part of the submission.
+
 # 07. Working on BuildToLaunch
 
 Sources: the organisers' guide, `assignment/Hướng-dẫn-sử-dụng-Buildtolaunch-Hack4Biz-Vòng-2.pdf` (5 pages, in Vietnamese; kept out of git, see [`assignment/README.md`](../../assignment/README.md)), read on 9 December 2026; the organisers' mentor guide in the Space's Dumper (`Huong-dan-mentor.pdf`, 8 pages); a read-only look at the team's Space and the Hack4Biz pages on 10 December 2026, and the platform's own help text read on 14 December 2026, after the Space was connected to the repository.
@@ -15,7 +17,7 @@ The guide closes with four things for the whole team in Round 2:
 
 ## The team's Space
 
-Address: <https://buildtolaunch.org/p/5-braincells> (sign-in required).
+The team's Space needs a sign-in.
 
 | Part | Vietnamese label | What it is for |
 |---|---|---|

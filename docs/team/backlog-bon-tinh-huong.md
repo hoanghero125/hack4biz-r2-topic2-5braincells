@@ -1,3 +1,5 @@
+Working notes of the team, not part of the submission.
+
 # Backlog triển khai bốn tình huống demo
 
 Tài liệu cho buổi họp nhóm lúc 22:00 ngày 15/12/2026 (việc PM-13). Mã việc và tiêu đề lấy từ [tasks/all-tasks.csv](tasks/all-tasks.csv); cột trạng thái ghi tình hình sáng ngày 15/12. Sau buổi họp, các việc còn thiếu được đưa lên bảng theo mục 6 của [hướng dẫn nhóm](README.md).
