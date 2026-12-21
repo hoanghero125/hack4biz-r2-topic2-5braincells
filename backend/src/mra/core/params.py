@@ -613,8 +613,17 @@ class AgentParams:
             ),
             Kind.OURS,
             "docs/research/10-model-cost.md, prices per million tokens, written in whole US "
-            "cents so that no float is stored: (model, input, output, cache read); the note "
-            "gives no cache-write price, so a cache write is priced at the input price",
+            "cents so that no float is stored: (model, input, output, cache read); a cache write "
+            "is priced at the input price, and cache_write_bps says what that leaves out",
+        )
+    )
+    cache_write_bps: Param[int] = field(
+        default_factory=lambda: Param(
+            12_500,
+            Kind.OURS,
+            "The vendor's price list, read on 22 December 2026: writing a five-minute cache costs "
+            "1.25 times the input price. Stored costs price a write as input; the evaluation "
+            "report states the difference, so the stored runs stay as they were recorded",
         )
     )
     latin_letter_blocks: Param[tuple[tuple[int, int], ...]] = field(
