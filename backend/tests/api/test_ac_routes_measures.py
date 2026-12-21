@@ -52,7 +52,11 @@ PARTS_KEYS = (
 
 def consent(app: FastAPI, merchant: str, decision: str = "GRANT") -> None:
     owner = client_of(app, "MERCHANT_OWNER", merchant)
-    body = {"purpose": ADVISORY, "decision": decision, "textVersion": "v1"}
+    body = {
+        "purpose": ADVISORY,
+        "decision": decision,
+        "textVersion": "bank-advisory-2026-12-18-v2-vi",
+    }
     assert owner.post(f"/api/merchants/{merchant}/consents", json=body).status_code == 201
 
 

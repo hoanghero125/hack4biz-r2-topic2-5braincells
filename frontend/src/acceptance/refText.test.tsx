@@ -52,11 +52,12 @@ describe('RefText', () => {
     expect(shown).not.toContain('{{')
   })
 
-  it('an amount right after the word for an excess is shown without the minus sign; anywhere else the sign stays', () => {
+  describe('the sign of a negative amount', () => {
     const refs: InvestigationReference[] = [
       { reference: 'finding.exposure_vnd', recordId: null, table: null, field: 'exposure_vnd', value: -922_807, valueType: 'vnd', labels: [], isDerived: true, isNamedByField: true, subjectIds: [] },
     ]
-    const shownWith = (text: string) => {
+    const shownIn = (lang: 'vi' | 'en', text: string) => {
+      localStorage.setItem('revia.language', lang)
       const view = render(
         <LanguageProvider>
           <p data-testid="out">
@@ -66,11 +67,42 @@ describe('RefText', () => {
       )
       const out = view.getByTestId('out').textContent ?? ''
       view.unmount()
+      localStorage.removeItem('revia.language')
       return out
     }
-    expect(shownWith('khoản thừa {{finding.exposure_vnd}} chưa ghi')).toBe('khoản thừa 922.807 ₫ chưa ghi')
-    expect(shownWith('the extra excess {{finding.exposure_vnd}} is')).toContain('excess 922.807 ₫')
-    expect(shownWith('Chênh lệch là {{finding.exposure_vnd}}.')).toContain('-922.807')
+
+    it.each([
+      ['vi', 'khoản thừa'],
+      ['vi', 'ngày đó thiếu'],
+      ['vi', 'bị trừ'],
+      ['vi', 'hoa hồng sàn'],
+      ['vi', 'phí cổng'],
+      ['vi', 'ngân hàng ghi nợ'],
+      ['vi', 'báo nợ ngân hàng'],
+      ['vi', 'khoản hoàn'],
+      ['vi', 'Phần thiếu quỹ tiền mặt ngày {{x}} là'],
+      ['vi', 'Thiếu hụt quỹ tiền mặt ngày {{x}} là'],
+      ['en', 'the extra excess'],
+      ['en', 'an excess net of'],
+      ['en', 'a shortfall of'],
+      ['en', 'the penalty line of'],
+      ['en', 'the drawer is short by'],
+      ['en', 'the bank debited'],
+      ['en', 'is below the expected cash by'],
+    ] as const)('is dropped after words that already say which way the money went (%s: %s)', (lang, words) => {
+      expect(shownIn(lang, `${words} {{finding.exposure_vnd}}.`)).toMatch(/ 922\.807\s₫\.$/)
+    })
+
+    it.each([
+      ['vi', 'Chênh lệch là'],
+      ['vi', 'tiền thực nhận của đơn là'],
+      ['vi', 'số tiền thực giữ được là'],
+      ['en', 'a variance of'],
+      ['en', 'the money received for the order is'],
+      ['en', 'a difference of'],
+    ] as const)('stays where it carries meaning (%s: %s)', (lang, words) => {
+      expect(shownIn(lang, `${words} {{finding.exposure_vnd}}.`)).toContain('-922.807')
+    })
   })
 
   it('a provider code a text cites is shown by its name', () => {

@@ -109,7 +109,7 @@ test('D2 customer money: ORD-00373, held, refund, two different approvers', asyn
   await signInAs(page, 'Accountant MCH-011')
   await openFromOverview(page, 'ORD-00373', 'Hoàn tiền')
   await tab(page, 'Tóm tắt')
-  await expectAll(page, ['Thu thừa', 'Thu thừa phải trả khách', money(922_807), 'Đã thu', money(1_845_614), money(8_193)])
+  await expectAll(page, ['Thu thừa', 'Thu thừa đã về tài khoản', money(922_807), 'Đã thu', money(1_845_614), money(8_193)])
   const summary = await mainText(page)
   expect(summary, 'the customer\'s money is not a shortfall').not.toContain('Thiếu hụt')
   expect(summary, 'held money has no minus sign').not.toMatch(/[-−–]\s?922\.807/)

@@ -12,11 +12,31 @@ from mra.api.schemas import (
     LabelCode,
     NonSalesCredit,
     NonSalesCreditKind,
+    OrderRevenue,
     PeriodRevenue,
     RevenueBridge,
     RevenueBridgeLine,
 )
 from mra.core import period_revenue as core
+
+
+def order_of(order: core.OrderBridge) -> OrderRevenue:
+    return OrderRevenue(
+        order_id=order.order_id,
+        channel=order.channel,
+        order_date=order.order_date,
+        standing=order.standing,
+        lines=[
+            BridgeAmount(
+                line=RevenueBridgeLine(line.value),
+                amount_vnd=order.lines[line],
+                labels=[LabelCode(label.value) for label in order.labels.get(line, ())],
+            )
+            for line in core.BridgeLine
+            if order.lines[line] != 0
+        ],
+        gross_revenue_vnd=order.gross_vnd,
+    )
 
 
 def bridge_of(bridge: core.RevenueBridge) -> RevenueBridge:
@@ -70,5 +90,6 @@ def period_revenue_of(merchant_id: str, period: core.PeriodRevenue) -> PeriodRev
         period_to=period.period_to,
         channels=[bridge_of(bridge) for bridge in period.by_channel.values()],
         total=bridge_of(period.total),
+        orders=[order_of(order) for order in period.orders],
         bank_credits=credits_of(period.credits),
     )

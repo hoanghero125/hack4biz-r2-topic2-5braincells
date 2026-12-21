@@ -3874,6 +3874,29 @@
         "title": "CaseLeg",
         "description": "One leg of a reversal as its latest mark leaves it; OPEN with no one when never marked."
       },
+      "CaseRefund": {
+        "properties": {
+          "amountVnd": {
+            "type": "integer",
+            "title": "Amountvnd"
+          },
+          "deductedVnd": {
+            "type": "integer",
+            "title": "Deductedvnd"
+          },
+          "deductedOn": {
+            "$ref": "#/components/schemas/RefundDeductedOn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amountVnd",
+          "deductedVnd",
+          "deductedOn"
+        ],
+        "title": "CaseRefund",
+        "description": "The refund the rules computed for a case where money goes back to the customer.\n`deducted_vnd` is the part of it that never reached the merchant."
+      },
       "CaseStage": {
         "type": "string",
         "enum": [
@@ -3998,6 +4021,18 @@
           "vpbank"
         ],
         "title": "ChannelVerdict"
+      },
+      "CheckDisposition": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "PASS_WITH_WARNINGS",
+          "ROUTE_TO_PERSON",
+          "REJECT",
+          "FAILED"
+        ],
+        "title": "CheckDisposition",
+        "description": "What the checker made of one run's answer."
       },
       "CheckResult": {
         "properties": {
@@ -4711,6 +4746,7 @@
           "INVALID_STATE",
           "SECOND_APPROVER_MUST_DIFFER",
           "ALREADY_DECIDED",
+          "BOOKS_NEED_SECOND_PERSON",
           "STALE_FINDING",
           "DETERMINATION_REQUIRED",
           "VALIDATION_ERROR",
@@ -4779,6 +4815,28 @@
               }
             ],
             "title": "Amountvnd"
+          },
+          "partnerRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partnerref",
+            "description": "The reference the other party knows the record by: the channel's order reference, the provider's transaction id, the waybill number or the bank's reference."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4789,7 +4847,7 @@
           "amountVnd"
         ],
         "title": "EvidenceRecord",
-        "description": "One record of the evidence trail: its kind and id, never its personal fields."
+        "description": "One record of the evidence trail: its kind, id and source values, never its personal\nfields."
       },
       "ExportPack": {
         "properties": {
@@ -4930,6 +4988,30 @@
         ],
         "title": "ExposureBreakdown",
         "description": "A total and its labelled parts; the parts add up to the total."
+      },
+      "FailedCheck": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule",
+          "code",
+          "count"
+        ],
+        "title": "FailedCheck",
+        "description": "The issues of one kind that one rule of the checker raised on a run."
       },
       "FeeBreakdown": {
         "properties": {
@@ -5435,10 +5517,11 @@
           "WALLET",
           "BANK",
           "GATEWAY",
+          "CUSTOMER",
           "UNKNOWN"
         ],
         "title": "HolderKind",
-        "description": "Who holds money not yet received: the carrier of a COD order, a marketplace, a payment\ngateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no\npayment, cash, or payments from more than one group."
+        "description": "Who holds money not yet received: the carrier of a COD order, a marketplace, a payment\ngateway or a wallet. BANK: a bank transfer not made in full, which no one holds. CUSTOMER: an\nunderpaid order, the customer still owes. UNKNOWN: no payment, cash, payments from more than\none group, or a payment that only reported success."
       },
       "HolderRow": {
         "properties": {
@@ -5594,6 +5677,35 @@
             "type": "array",
             "title": "References",
             "default": []
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationAttempt"
+            },
+            "type": "array",
+            "title": "Attempts",
+            "description": "Every live run of the case, in order.",
+            "default": []
+          },
+          "standIn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StandIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseRefund"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5613,6 +5725,53 @@
           "usage"
         ],
         "title": "Investigation"
+      },
+      "InvestigationAttempt": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "modelServed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelserved"
+          },
+          "disposition": {
+            "$ref": "#/components/schemas/CheckDisposition"
+          },
+          "agreement": {
+            "$ref": "#/components/schemas/Agreement"
+          },
+          "failedChecks": {
+            "items": {
+              "$ref": "#/components/schemas/FailedCheck"
+            },
+            "type": "array",
+            "title": "Failedchecks"
+          },
+          "shown": {
+            "type": "boolean",
+            "title": "Shown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "modelServed",
+          "disposition",
+          "agreement",
+          "failedChecks",
+          "shown"
+        ],
+        "title": "InvestigationAttempt",
+        "description": "One live run of the case and what became of it. The text of a run that is not shown is not\nserved."
       },
       "InvestigationHypothesis": {
         "properties": {
@@ -5829,6 +5988,27 @@
                 "type": "null"
               }
             ]
+          },
+          "actionSummary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BilingualText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person is asked to confirm. Null when nothing is asked, or when the question is about a date the case file already shows."
           }
         },
         "type": "object",
@@ -5996,6 +6176,39 @@
           "NOT_APPLICABLE"
         ],
         "title": "LegStatus"
+      },
+      "LetterDetail": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LetterDetailKind"
+          },
+          "value": {
+            "$ref": "#/components/schemas/BilingualText"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "LetterDetail"
+      },
+      "LetterDetailKind": {
+        "type": "string",
+        "enum": [
+          "ORDER",
+          "CHANNEL_ORDER",
+          "WAYBILL",
+          "TRANSACTION",
+          "REFUND_TRANSACTION",
+          "PAYOUT",
+          "CALCULATION",
+          "AMOUNT",
+          "DUE_DATE",
+          "CONTRACT"
+        ],
+        "title": "LetterDetailKind",
+        "description": "A row of a letter's reference block."
       },
       "MeasureGroupBy": {
         "type": "string",
@@ -6438,6 +6651,35 @@
         ],
         "title": "Meta"
       },
+      "MissingCredit": {
+        "properties": {
+          "expectedVnd": {
+            "type": "integer",
+            "title": "Expectedvnd"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Duedate",
+            "description": "The expected payout date under the contract, without the days of grace."
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expectedVnd",
+          "dueDate",
+          "labels"
+        ],
+        "title": "MissingCredit",
+        "description": "A payout or a cash remittance that is past its date with no credit on the bank statement."
+      },
       "MoneyPosition": {
         "properties": {
           "entitlementVnd": {
@@ -6841,6 +7083,17 @@
             "type": "array",
             "title": "Evidence"
           },
+          "missingCredit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MissingCredit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the finding is that a credit never came: no record can be cited."
+          },
           "relatedOrderIds": {
             "items": {
               "type": "string"
@@ -6923,6 +7176,49 @@
           "proposal"
         ],
         "title": "OrderDetail"
+      },
+      "OrderRevenue": {
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "Orderid"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "orderDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Orderdate"
+          },
+          "standing": {
+            "type": "boolean",
+            "title": "Standing"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BridgeAmount"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "grossRevenueVnd": {
+            "type": "integer",
+            "title": "Grossrevenuevnd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orderId",
+          "channel",
+          "orderDate",
+          "standing",
+          "lines",
+          "grossRevenueVnd"
+        ],
+        "title": "OrderRevenue",
+        "description": "One order's share of the bridge. `lines` holds, in reading order, only the amounts that are\nnot zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still\nstands (`standing`: neither cancelled nor returned) and 0 of any other."
       },
       "OrderSummary": {
         "properties": {
@@ -7253,6 +7549,13 @@
           "total": {
             "$ref": "#/components/schemas/RevenueBridge"
           },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderRevenue"
+            },
+            "type": "array",
+            "title": "Orders"
+          },
           "bankCredits": {
             "$ref": "#/components/schemas/BankCreditBridge"
           }
@@ -7264,10 +7567,11 @@
           "periodTo",
           "channels",
           "total",
+          "orders",
           "bankCredits"
         ],
         "title": "PeriodRevenue",
-        "description": "The merchant's revenue of the data period, bridged from the money received, for review.\nIt is not a tax return."
+        "description": "The merchant's revenue of the data period, bridged from the money received, for review.\nIt is not a tax return. `orders` holds every order's share, by order date: for each line and\nchannel, the amounts of the orders add up to the line. It is empty in the sample, whose totals\nare invented."
       },
       "Pile": {
         "properties": {
@@ -7591,6 +7895,17 @@
             },
             "type": "array",
             "title": "Replies"
+          },
+          "letter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalLetter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when nothing leaves the company, and in a list of proposals."
           }
         },
         "type": "object",
@@ -7616,6 +7931,79 @@
           "createdAt"
         ],
         "title": "Proposal"
+      },
+      "ProposalLetter": {
+        "properties": {
+          "recipientKind": {
+            "$ref": "#/components/schemas/RecipientKind"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/BilingualText",
+            "description": "The partner's name; a customer is only named as the customer of the order."
+          },
+          "senderName": {
+            "type": "string",
+            "title": "Sendername",
+            "description": "The merchant's trade name."
+          },
+          "source": {
+            "$ref": "#/components/schemas/InvestigationSource",
+            "description": "LIVE when the body is the AI's text, which was used because its amounts are the proposal's; DETERMINISTIC when the rules wrote it."
+          },
+          "body": {
+            "$ref": "#/components/schemas/BilingualText",
+            "description": "An AI text may hold `{{reference}}` markers, filled from `references`. Its closing sentence about waiting for approval is taken off once the proposal is approved."
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationReference"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/LetterDetail"
+            },
+            "type": "array",
+            "title": "Details",
+            "description": "The reference block, written by the rules: identifiers, amount, dates."
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelCode"
+            },
+            "type": "array",
+            "title": "Labels",
+            "description": "The labels the amount carries."
+          },
+          "auditCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditcode",
+            "description": "`<position>:<hash>` of the approval that completed the proposal in the merchant's audit trail; null until it is approved, when the letter may be sent."
+          }
+        },
+        "type": "object",
+        "required": [
+          "recipientKind",
+          "recipient",
+          "senderName",
+          "source",
+          "body",
+          "references",
+          "details",
+          "labels",
+          "auditCode"
+        ],
+        "title": "ProposalLetter",
+        "description": "The letter of a proposal addressed outside the company. A person sends it; REVIA does not."
       },
       "ProposalPage": {
         "properties": {
@@ -7999,6 +8387,51 @@
         ],
         "title": "RecommendationSource"
       },
+      "RecordStatus": {
+        "type": "string",
+        "enum": [
+          "DELIVERED",
+          "IN_TRANSIT",
+          "CANCELLED",
+          "RETURNED",
+          "SUCCESS",
+          "PARTIAL",
+          "PENDING",
+          "COLLECTED_BY_CARRIER",
+          "HELD",
+          "FAILED",
+          "SALE",
+          "PAYMENT_FEE",
+          "COMMISSION",
+          "WITHHOLDING",
+          "SHIPPING_FEE",
+          "PLATFORM_SUBSIDY",
+          "REFUND",
+          "PENALTY",
+          "ADJUSTMENT",
+          "PAYOUT",
+          "CUSTOMER_TRANSFER",
+          "ACQUIRER_DEBIT",
+          "BANK_INTEREST",
+          "BANK_FEE",
+          "OWNER_TOPUP",
+          "OTHER",
+          "COD_REMITTED",
+          "COD_NOT_REMITTED",
+          "REFUND_COMPLETED",
+          "REFUND_PENDING",
+          "IN_FORCE",
+          "ENDED",
+          "OPEN_RECEIVABLE",
+          "BOOKED_LIABILITY",
+          "BOOKED_REVENUE",
+          "CASH_SHORT",
+          "CASH_OVER",
+          "CASH_EVEN"
+        ],
+        "title": "RecordStatus",
+        "description": "The state of a record of the evidence trail, or what kind of line it is."
+      },
       "ReferenceDate": {
         "properties": {
           "kind": {
@@ -8044,6 +8477,15 @@
         ],
         "title": "ReferenceDateKind",
         "description": "The legal clock and our own target are kept apart."
+      },
+      "RefundDeductedOn": {
+        "type": "string",
+        "enum": [
+          "EXTRA_PAYMENT",
+          "CANCELLED_ORDER"
+        ],
+        "title": "RefundDeductedOn",
+        "description": "The sale whose fees and deductions a refund also gives back."
       },
       "ReplyOutcome": {
         "type": "string",
@@ -8422,6 +8864,38 @@
           "DESC"
         ],
         "title": "SortOrder"
+      },
+      "StandIn": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/StandInReason"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "rules"
+        ],
+        "title": "StandIn",
+        "description": "Why the AI's answer is not shown and the rules' conclusion is, with the rules of the checker\nthe last answer failed."
+      },
+      "StandInReason": {
+        "type": "string",
+        "enum": [
+          "CHECK_FAILED",
+          "DISAGREEMENT",
+          "NO_OPINION",
+          "NO_ANSWER"
+        ],
+        "title": "StandInReason",
+        "description": "Why the rules' answer is shown in place of the AI's."
       },
       "StepKind": {
         "type": "string",

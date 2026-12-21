@@ -45,6 +45,7 @@ export const watching: typeof vi = {
       BANK: 'Customer transfer',
       WALLET: 'E-wallet',
       GATEWAY: 'Payment gateway',
+      CUSTOMER: 'Customer, still owes',
       UNKNOWN: 'Holder not identified',
     },
     band: '{from} – {to}',

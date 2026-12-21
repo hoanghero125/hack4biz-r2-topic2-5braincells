@@ -33,7 +33,7 @@ export function SectionCard({
   const id = useId()
   return (
     <section aria-labelledby={id} className={plain ? 'min-w-0' : 'min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5'}>
-      <div className="mb-2.5 flex min-h-6 items-center justify-between gap-3">
+      <div className="mb-2.5 flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 sm:flex-nowrap">
         <h2 id={id} className={`${bar} text-sm font-semibold leading-5`}>
           {title}
         </h2>

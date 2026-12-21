@@ -15,9 +15,9 @@ function Block({ block }: { block: VpbankBlock }) {
   return (
     <section aria-labelledby={titleId} className="rounded-control border border-rule px-3 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* The API names the VPBank service in English only. */}
-        <h4 id={titleId} lang="en" className="m-0 text-sm font-semibold">
-          {block.service}
+        {/* The API names the VPBank service in English only; a name this language words itself is not marked as English. */}
+        <h4 id={titleId} lang={pick(v.serviceNames, block.service, block.service) === block.service ? 'en' : undefined} className="m-0 text-sm font-semibold">
+          {pick(v.serviceNames, block.service, block.service)}
         </h4>
         <span className="inline-flex flex-wrap items-center gap-1">
           <Badge tone="neutral">{v.fit[block.fit]}</Badge>

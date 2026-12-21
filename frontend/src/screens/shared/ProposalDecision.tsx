@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { ApprovalRecord, ErrorCode, ExportPack, Label, Proposal } from '../../api/types'
@@ -43,6 +43,7 @@ export function ProposalDecision({
   onChanged,
   draftTo = '?tab=proposal',
   ask,
+  question,
 }: {
   proposal: Proposal
   /** The labels of the finding the amount rests on. */
@@ -53,6 +54,8 @@ export function ProposalDecision({
   draftTo?: string
   /** Opened from a list's Approve or Reject: the confirmation asks at once. */
   ask?: 'approve' | 'reject'
+  /** What the AI asks the person to confirm before anything is sent; shown while they may still decide. */
+  question?: ReactNode
 }) {
   const { t, lang } = useT()
   const { client, user, meta } = useSession()
@@ -66,6 +69,8 @@ export function ProposalDecision({
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ErrorCode | null>(null)
+  // Set when the refusal came from someone else's decision: the card then shows that decision.
+  const [overtaken, setOvertaken] = useState(false)
   const [pack, setPack] = useState<ExportPack | null>(null)
   // Set after a decision so focus moves to the status line once it shows the new state.
   const [focusStatus, setFocusStatus] = useState(0)
@@ -87,8 +92,11 @@ export function ProposalDecision({
   const mayDecide = user !== null && DECIDERS.includes(user.role)
   const mine = proposal.approvalsGiven.some((a) => a.userId === user?.userId && a.decision === 'APPROVE')
   const canDecide = mayDecide && (proposal.state === 'PROPOSED' || (proposal.state === 'AWAITING_SECOND' && !mine))
-  const canExport = mayDecide && proposal.state === 'APPROVED'
+  // A case marked sent before its pack was taken can still take it; the export leaves its state as it is.
+  const canExport = mayDecide && (proposal.state === 'APPROVED' || proposal.state === 'SENT' || proposal.state === 'CLOSED')
   const writes = meta?.availability.writesStored !== false
+  // A proposal addressed outside the company has a letter to print or copy; the export pack is then the second way out.
+  const hasLetter = proposal.recipientKind !== 'INTERNAL' && proposal.recipientKind !== 'BANK'
   const waitingForOther = proposal.state === 'AWAITING_SECOND' && mine
 
   function open(kind: Exclude<Asking, null>) {
@@ -123,6 +131,7 @@ export function ProposalDecision({
   async function decide(decision: 'APPROVE' | 'REJECT') {
     setBusy(true)
     setError(null)
+    setOvertaken(false)
     try {
       const result = await client.postApproval(merchantId, proposal.proposalId, decision === 'REJECT' ? { decision, note: note.trim() } : { decision })
       const approvalsGiven: ApprovalRecord[] = [...proposal.approvalsGiven, result.approval]
@@ -138,9 +147,20 @@ export function ProposalDecision({
         setFocusStatus((n) => n + 1)
       })
     } catch (e) {
-      returnFocus.current = true
+      // Someone else may have decided first: the case is read again, so the card shows who did and when.
+      const next =
+        e instanceof ApiError && e.status === 409 ? await client.getProposal(merchantId, proposal.proposalId).catch(() => null) : null
+      returnFocus.current = next === null
       setAsking(null)
-      run(() => setError(errorCode(e)))
+      run(() => {
+        setError(errorCode(e))
+        setOvertaken(next !== null && next.approvalsGiven.some((a) => a.userId !== user?.userId && !proposal.approvalsGiven.some((b) => b.userId === a.userId)))
+        if (next) {
+          onChanged(next)
+          // The buttons that opened the dialog are gone once decided, so focus goes to the status line.
+          setFocusStatus((n) => n + 1)
+        }
+      })
     } finally {
       setBusy(false)
     }
@@ -154,7 +174,7 @@ export function ProposalDecision({
       const next = await client.postExport(merchantId, proposal.proposalId)
       run(() => {
         setPack(next)
-        onChanged({ ...proposal, state: 'EXPORTED' })
+        if (proposal.state === 'APPROVED') onChanged({ ...proposal, state: 'EXPORTED' })
         setFocusStatus((n) => n + 1)
       })
     } catch (e) {
@@ -209,7 +229,7 @@ export function ProposalDecision({
             <p className="m-0">{pack.notice[lang]}</p>
             <p className="m-0 text-muted">{interpolate(r.exported, { time: formatDateTime(pack.exportedAt) })}</p>
             <a
-              className="text-brand underline"
+              className={hasLetter ? 'text-muted underline' : 'text-brand underline'}
               download={`${pack.proposalId}.json`}
               href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(pack, null, 2))}`}
             >
@@ -221,8 +241,15 @@ export function ProposalDecision({
 
       {error && (
         <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
-          {t.common.errors[error]}
+          {overtaken ? r.decidedElsewhere : t.common.errors[error]}
         </p>
+      )}
+
+      {canDecide && question && (
+        <div className="rounded-control bg-flag-bg px-3 py-2 text-[0.8125rem] leading-5">
+          <p className="m-0 font-semibold">{t.caseFile.investigation.question}</p>
+          <p className="m-0 mt-0.5">{question}</p>
+        </div>
       )}
 
       {(canDecide || canExport) && (
@@ -239,7 +266,7 @@ export function ProposalDecision({
               </>
             )}
             {canExport && (
-              <Button size="block" variant="primary" disabled={!writes || busy} onClick={() => void exportPack()}>
+              <Button size="block" variant={hasLetter ? 'secondary' : 'primary'} disabled={!writes || busy} onClick={() => void exportPack()}>
                 {r.exportPack}
               </Button>
             )}
@@ -251,9 +278,9 @@ export function ProposalDecision({
       {/* "After approval you export" is only true while approval or export is still ahead. */}
       {(proposal.state === 'PROPOSED' || proposal.state === 'AWAITING_SECOND' || proposal.state === 'APPROVED') && (
         <p className="m-0 text-xs leading-5 text-muted">
-          {r.nothingSent}{' '}
+          {hasLetter ? r.nothingSentLetter : r.nothingSent}{' '}
           <Link to={draftTo} className="text-brand underline">
-            {r.viewDraft}
+            {hasLetter ? r.viewLetter : r.viewDraft}
           </Link>
         </p>
       )}

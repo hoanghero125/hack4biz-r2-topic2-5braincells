@@ -43,6 +43,7 @@ export const watching = {
       BANK: 'Khách chuyển khoản',
       WALLET: 'Ví điện tử',
       GATEWAY: 'Cổng thanh toán',
+      CUSTOMER: 'Khách hàng còn thiếu',
       UNKNOWN: 'Chưa xác định bên giữ',
     },
     band: '{from} – {to}',

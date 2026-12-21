@@ -238,11 +238,11 @@ describe('UI AC-17 summary', () => {
     expect(within(p).queryByText('Đã thu', { exact: true })).toBeNull()
   })
 
-  it('UI AC-17 a negative exposure is the customer\'s money: named "Thu thừa phải trả khách", shown without a minus sign', async () => {
+  it('UI AC-17 a negative exposure is the customer\'s money: named "Thu thừa đã về tài khoản", shown without a minus sign', async () => {
     await openCase(N.excess)
     await pageHas(money(922_807))
     const p = panel()
-    const label = within(p).getAllByText('Thu thừa phải trả khách', { exact: true })[0]!
+    const label = within(p).getAllByText('Thu thừa đã về tài khoản', { exact: true })[0]!
     expect([label, label.parentElement, label.parentElement?.parentElement].some((a) => a && textOf(a).includes(money(922_807)))).toBe(true)
     expect(textOf(p)).not.toMatch(/[-−–]\s?922\.807/)
     expect(textOf(p)).toContain(money(1_845_614))
@@ -291,18 +291,18 @@ describe('UI AC-17 summary', () => {
     const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
     order.channel = 'WEB'
     order.provider = 'JNT'
-    for (const [language, line] of [['vi', 'Website · Nhà cung cấp J&T Express ·'], ['en', 'Website · Paid through J&T Express ·']] as const) {
+    for (const [language, line] of [['vi', 'Website · Nhà cung cấp J&T Express ·'], ['en', 'Website · Provider: J&T Express ·']] as const) {
       await openCase(N.loss, undefined, { world, language })
       expect(page(), language).toContain(line)
       cleanup()
     }
   })
 
-  it('UI AC-17 an excess whose refund gap is not one of its fees keeps the one line "Thu thừa phải trả khách"', async () => {
+  it('UI AC-17 an excess whose refund gap is not one of its fees keeps the one line "Thu thừa đã về tài khoản"', async () => {
     await openCase(N.excess)
     await pageHas(money(922_807))
     expect(textOf(panel())).not.toContain('Phải hoàn trả khách')
-    expect(within(panel()).getAllByText('Thu thừa phải trả khách', { exact: true }).length).toBeGreaterThan(0)
+    expect(within(panel()).getAllByText('Thu thừa đã về tài khoản', { exact: true }).length).toBeGreaterThan(0)
   })
 
   it('UI AC-17 a zero exposure is named "Chênh lệch"', async () => {
@@ -454,6 +454,35 @@ describe('UI AC-18 evidence', () => {
     expect(shipment).toContain('T-SHP-801')
     expect((shipment ?? '').split(EMPTY).length - 1, 'time and amount are both dashes').toBeGreaterThanOrEqual(2)
     expect(app.pathname()).toBe(`${BASE}/orders/${code(N.loss)}`)
+  })
+
+  it('UI AC-18 a record shows its state in words and the partner\'s own reference; a state with no word is a dash', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    order.evidence = [
+      { kind: 'SHIPMENT', recordId: 'T-SHP-1', occurredAt: '2026-09-04T10:00:00+07:00', amountVnd: 436_000, partnerRef: 'T-WAYBILL-9', status: 'COD_NOT_REMITTED' },
+      { kind: 'CONTRACT_ROW', recordId: 'T-CTR-1', occurredAt: '2026-01-01T00:00:00+07:00', amountVnd: null },
+    ]
+    await openCase(N.loss, 'evidence', { world })
+    const rows = within(await within(await tabPanel()).findByRole('table')).getAllByRole('row').slice(1).map((r) => textOf(r))
+    expect(rows[0]).toContain('T-WAYBILL-9')
+    expect(rows[0]).toContain('Chưa nộp tiền thu hộ')
+    expect(rows[0]).toContain('04/09/2026')
+    expect(rows[1], 'no state and no amount: two dashes').toMatch(/–.*01\/01\/2026.*–/)
+  })
+
+  it.each([
+    ['vi', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 16/09/2026'],
+    ['en', 'No credit on the bank statement', 'Due 16/09/2026'],
+  ] as const)('UI AC-18 when a credit never came, the last row says so with the amount and the date it was due (%s)', async (language, title, due) => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    Object.assign(order, { missingCredit: { expectedVnd: 418_460, dueDate: '2026-09-16', labels: [] } })
+    await openCase(N.loss, 'evidence', { world, language })
+    const last = textOf(within(await within(await tabPanel()).findByRole('table')).getAllByRole('row').at(-1)!)
+    expect(last).toContain(title)
+    expect(last).toContain(due)
+    expect(last).toContain(money(418_460))
   })
 
   it('UI AC-18 an order with no evidence says there is no record', async () => {
@@ -1193,13 +1222,16 @@ describe('UI AC-23 pair view', () => {
 describe('UI AC-24 history', () => {
   it('UI AC-24 the events of the proposal, the investigation and the finding are read by their own ids', async () => {
     const app = await openCase(N.loss, 'history')
-    await pageHas('Actor One')
+    await pageHas('Actor Three')
     const subjects = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/audit-events`).map((c) => c.params.get('subjectId'))
     expect(subjects).toEqual(expect.arrayContaining(['T-PRP-0801', 'T-INV-0801', 'T-FND-0801']))
   })
 
   it('UI AC-24 the events are merged by sequence, whatever subject they belong to, and others are left out', async () => {
-    await openCase(N.loss, 'history')
+    const world = buildCaseWorld()
+    // The system is named by the product, so every actor is made a person here to keep its own name.
+    for (const event of world.audit) event.actorKind = 'USER'
+    await openCase(N.loss, 'history', { world })
     await pageHas('Actor Six')
     const text = textOf(panel())
     const at = ['Actor One', 'Actor Two', 'Actor Three', 'Actor Four', 'Actor Five', 'Actor Six'].map((n) => text.indexOf(n))

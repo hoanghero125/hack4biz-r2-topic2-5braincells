@@ -1,9 +1,12 @@
 // The period revenue screen read as an accountant reads it: one column per channel and one for all channels, the
 // lines from money received to revenue, the credits that are not sales, and the way from a line to its orders.
 import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { fixturePeriodRevenue } from '../../api/fixtures/periodData'
-import { ACCOUNTANT, M1, dict, interpolate, setup, vnd } from '../../acceptance/harness'
+import { ACCOUNTANT, M1, dict, setup, vnd } from '../../acceptance/harness'
+import { installDialogPolyfill } from '../../acceptance/test/ui'
+
+beforeAll(installDialogPolyfill)
 
 const PATH = `/merchants/${M1}/period-revenue`
 
@@ -61,22 +64,47 @@ for (const language of ['vi', 'en'] as const) {
       expect(row.textContent).toContain(dict[language].orders.labels.ASSUMED_CARD_RAIL.label)
     })
 
-    it('links a channel and an open line to the orders behind it', async () => {
+    it('links a channel to its orders', async () => {
       const { table } = await openBridge(language)
+      const channel = fixturePeriodRevenue(M1).channels[0]!.key
+      expect(within(table).getByRole('link', { name: channel }).getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(channel)}`)
+    })
+
+    it('opens from any amount the orders behind it, which add up to the amount', async () => {
+      const { app, table } = await openBridge(language)
       const data = fixturePeriodRevenue(M1)
-      const channel = data.channels[0]!.key
-      const head = within(table).getByRole('link', { name: channel })
-      expect(head.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(channel)}`)
-      // The shortfall of a channel that has one leads to that channel's shortfalls; a zero is not a link.
-      const owing = data.channels.find((c) => c.lines.some((l) => l.line === 'OPEN_OWED' && l.amountVnd !== 0))!
-      const owedRow = rowNamed(table, p.bridge.lines.OPEN_OWED.label)
-      const says = interpolate(p.bridge.seeLineOrders, { line: p.bridge.lines.OPEN_OWED.label, column: owing.key })
-      const owed = within(owedRow).getAllByRole('link').find((l) => l.textContent?.includes(says))!
-      expect(owed.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(owing.key)}&status=LOSS`)
-      const zeros = data.channels.filter((c) => c.lines.some((l) => l.line === 'OPEN_OWED' && l.amountVnd === 0))
-      expect(within(owedRow).getAllByRole('link')).toHaveLength(data.channels.length - zeros.length + 1)
-      const all = within(rowNamed(table, p.bridge.lines.ON_THE_WAY.label)).getAllByRole('link').at(-1)!
-      expect(all.getAttribute('href')).toBe(`/merchants/${M1}/orders?status=DELAY`)
+      const columns = [...data.channels, data.total]
+      for (const name of [p.bridge.lines.PAYMENT_FEE.label, p.bridge.lines.OPEN_OWED.label, p.bridge.gross]) {
+        const cells = within(rowNamed(table, name)).getAllByRole('cell')
+        for (const [i, column] of columns.entries()) {
+          const line = Object.entries(p.bridge.lines).find(([, l]) => l.label === name)?.[0]
+          const amount = line ? column.lines.find((l) => l.line === line)!.amountVnd : column.grossRevenueVnd
+          const button = within(cells[i]!).queryByRole('button', { name: new RegExp(vnd(amount).replace(/[.\s]/g, '.')) })
+          // An amount of zero has no orders to show.
+          if (amount === 0) {
+            expect(button).toBeNull()
+            continue
+          }
+          await app.user.click(button!)
+          const dialog = await screen.findByRole('dialog')
+          const rows = within(dialog).getAllByRole('row').slice(1)
+          const behind = data.orders.filter((o) => column.key === 'ALL' || o.channel === column.key).filter((o) => (line ? o.lines.some((l) => l.line === line) : o.grossRevenueVnd !== 0))
+          expect(rows).toHaveLength(behind.length + 1)
+          behind.forEach((o, n) => expect(within(rows[n]!).getByRole('link', { name: o.orderId }).getAttribute('href')).toBe(`/merchants/${M1}/orders/${o.orderId}`))
+          expect(rows.at(-1)!.textContent).toContain(vnd(amount))
+          await app.user.click(within(dialog).getByRole('button', { name: p.behind.close }))
+          await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+        }
+      }
+    })
+
+    it('leads from an open line to the same orders in the Orders list', async () => {
+      const { app, table } = await openBridge(language)
+      const data = fixturePeriodRevenue(M1)
+      const owing = data.channels.findIndex((c) => c.lines.some((l) => l.line === 'OPEN_OWED' && l.amountVnd !== 0))
+      await app.user.click(within(within(rowNamed(table, p.bridge.lines.OPEN_OWED.label)).getAllByRole('cell')[owing]!).getByRole('button'))
+      const link = within(await screen.findByRole('dialog')).getByRole('link', { name: p.behind.inOrders })
+      expect(link.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(data.channels[owing]!.key)}&status=LOSS`)
     })
 
     it('lists the credits that are not sales, flags the one of unknown origin, and ties them to the statement', async () => {
@@ -111,6 +139,40 @@ for (const language of ['vi', 'en'] as const) {
       const first = within(table).getAllByRole('row').find((r) => r.textContent?.includes(p.bridge.lines.SALES_RECEIVED.label))!
       expect(within(first).getAllByRole('cell').at(-1)!.textContent).toContain(vnd(bank.salesReceivedVnd))
       expect(screen.getByText(p.credits.reconcilingNote)).toBeTruthy()
+    })
+
+    it('gives the table as a file whose columns, amounts and labels are those on the screen', async () => {
+      const { table } = await openBridge(language)
+      const data = fixturePeriodRevenue(M1)
+      const link = screen.getByRole('link', { name: p.sheet.download })
+      expect(link.getAttribute('download')).toBe(`REVIA-${p.sheet.file}-${M1}.csv`)
+      const [kind, content] = link.getAttribute('href')!.split(',') as [string, string]
+      expect(kind).toBe('data:text/csv;charset=utf-16le;base64')
+      const text = new TextDecoder('utf-16le', { ignoreBOM: true }).decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0)))
+      expect(text.charCodeAt(0)).toBe(0xfeff)
+      const rows = text.slice(1).split('\r\n').map((line) => line.split('\t'))
+      const rowOf = (name: string) => rows.find((r) => r[0] === name)!
+      const columns = [...data.channels, data.total]
+      expect(rowOf(p.bridge.item)).toHaveLength(columns.length + 2)
+      // The same lines as on the screen, each a whole number, and every column still ends at its revenue.
+      const onScreen = Object.values(p.bridge.lines).filter((l) => within(table).queryAllByRole('rowheader').some((h) => h.textContent?.includes(l.label)))
+      const lines = onScreen.map((l) => rowOf(l.label))
+      expect(lines.every((r) => r !== undefined)).toBe(true)
+      columns.forEach((c, i) => {
+        expect(lines.reduce((sum, r) => sum + Number(r[i + 1]), 0)).toBe(c.grossRevenueVnd)
+        expect(Number(rowOf(p.bridge.gross)[i + 1])).toBe(c.grossRevenueVnd)
+      })
+      // An amount that rests on an assumption keeps its label.
+      expect(rowOf(p.bridge.lines.PAYMENT_FEE.label).at(-1)).toContain(dict[language].orders.labels.ASSUMED_CARD_RAIL.label)
+      expect(text).toContain(p.reviewNote)
+      // Then every order with its share of each line: down the orders, a line adds up to its amount for all channels.
+      const heads = rows.find((r) => r[0] === p.behind.columns.order)!
+      const orders = data.orders.map((o) => rowOf(o.orderId))
+      for (const l of onScreen) {
+        const at = heads.indexOf(l.label)
+        expect(orders.reduce((sum, r) => sum + Number(r[at]), 0)).toBe(Number(rowOf(l.label).at(-2)))
+      }
+      for (const item of data.bankCredits.items) expect(rowOf(item.statementLineId).at(-1)).toBe(String(item.amountVnd))
     })
 
     it('makes a credit to verify stand out from the classified ones', async () => {
