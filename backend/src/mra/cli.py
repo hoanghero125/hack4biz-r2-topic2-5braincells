@@ -673,7 +673,7 @@ def _agent_controls(
 ) -> int:
     """Ask what is not in the results file yet, then write `agent-controls.md` and `.json`. With
     every call in the file no model is asked and no key is needed."""
-    from mra.agent_controls import ask_all, compute, markdown, read_results, select
+    from mra.batch.controls import ask_all, compute, markdown, read_results, select
 
     try:
         dataset = load_dataset(_data_root(data))

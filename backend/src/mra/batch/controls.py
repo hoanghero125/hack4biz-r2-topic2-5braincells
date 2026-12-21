@@ -262,7 +262,7 @@ def compute(
 
 
 def _usd(microcents: int) -> str:
-    cents = microcents // MICROCENTS_PER_CENT
+    cents = (microcents + MICROCENTS_PER_CENT // 2) // MICROCENTS_PER_CENT
     per_dollar = DEFAULT_AGENT_PARAMS.cents_per_dollar.value
     return f"{cents // per_dollar}.{cents % per_dollar:02d}"
 
@@ -297,7 +297,7 @@ def markdown(report: Mapping[str, Any]) -> str:
         "The agent was given orders that need no action, in the same way as any exception and "
         "without being told. Each order was asked once on the routine model, with no second run "
         "on the larger one, so these are the model's own first answers. The orders were chosen by "
-        "a written rule in `backend/src/mra/agent_controls.py` before the first call.",
+        "a written rule in `backend/src/mra/batch/controls.py` before the first call.",
         "",
         "## Orders with nothing to chase",
         "",

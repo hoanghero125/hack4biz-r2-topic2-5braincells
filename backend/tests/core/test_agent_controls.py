@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from mra.agent_controls import (
+from mra.batch.controls import (
     CASES_PER_CAUSE,
     LOOKALIKES,
     REPEATS,
