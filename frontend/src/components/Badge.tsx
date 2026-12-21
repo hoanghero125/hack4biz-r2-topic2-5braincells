@@ -21,7 +21,7 @@ const tones: Record<Tone, string> = {
 }
 
 /**
- * A 24 px pill. The text sits directly in the pill, so the pill reads as one phrase and never relies on colour alone.
+ * A 24 px pill, its words centred by their letters (`pill-words`). The text sits directly in the pill, so the pill reads as one phrase and never relies on colour alone.
  * With `dot`, a live state (to act on, done, refused) leads with a dot in its own colour, so it stands out in a column.
  */
 export function Badge({ tone, title, dot = false, children }: { tone: Tone; title?: string; dot?: boolean; children: ReactNode }) {
@@ -29,9 +29,9 @@ export function Badge({ tone, title, dot = false, children }: { tone: Tone; titl
     <span
       data-tone={tone}
       title={title}
-      className={`inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold leading-4 ${tones[tone]}`}
+      className={`pill-words inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold leading-4 ${tones[tone]}`}
     >
-      {dot && tone !== 'neutral' && <span aria-hidden="true" className="mr-1.5 size-1.5 flex-none rounded-full bg-current" />}
+      {dot && tone !== 'neutral' && <span aria-hidden="true" className="pill-dot mr-1.5 size-1.5 flex-none rounded-full bg-current" />}
       {children}
     </span>
   )
@@ -47,9 +47,11 @@ export function Tag({ title, children }: { title?: string; children: ReactNode }
     <span
       data-tone="label"
       aria-description={title}
-      className={`inline-flex flex-none items-center gap-1 whitespace-nowrap font-sans text-[0.6875rem] font-medium leading-4 text-muted ${title ? 'cursor-help' : ''}`}
+      className={`inline-block flex-none whitespace-nowrap font-sans text-[0.6875rem] font-medium leading-4 text-muted ${title ? 'cursor-help' : ''}`}
     >
-      <InfoIcon className="size-3 flex-none" />
+      {/* One line of text: the note sits on the baseline of the words, level with a figure beside it, and the mark is
+          raised to the middle of the capitals. */}
+      <InfoIcon className="mr-1 inline-block size-3 align-[calc(0.5cap-0.375rem)]" />
       <span className="underline decoration-dotted decoration-1 underline-offset-2">{children}</span>
     </span>
   )

@@ -63,8 +63,8 @@ Lời thoại là gợi ý, đọc tự nhiên. Thời lượng cộng lại kho
   - "Đơn giao ngày 03/09, hãng JNT đã thu hộ 436.000 đồng nhưng chưa chuyển về. Theo hợp đồng, ngày thu dự kiến là 14/09, nên đến ngày dữ liệu chốt khoản này đã quá hạn."
   - "Đây là phần AI làm. AI không tóm tắt lại báo cáo: nó tự mở hồ sơ, đặt các giả thuyết, đối chiếu bằng chứng ủng hộ và phản bác, rồi bác bỏ hai giả thuyết không khớp."
   - "Mọi con số trong lời giải thích đều trỏ tới bản ghi thật, và câu trả lời phải qua bộ kiểm tra trước khi hiện ra."
-- **Kết cảnh:** khung Đề xuất bên phải: "Khiếu nại hãng vận chuyển, 418.460 ₫, cần một người phê duyệt" → bấm **Duyệt** → xác nhận.
-- **Lời:** "418.460 đồng là số còn lại sau khi trừ phí hãng. Hệ thống đề xuất, người có tên duyệt; REVIA không tự gửi gì ra ngoài."
+- **Kết cảnh:** khung Đề xuất bên phải: "Khiếu nại hãng vận chuyển, 418.460 ₫, cần một người phê duyệt" → bấm **Duyệt** → xác nhận. Mở tab **Đề xuất**: khối **Tiến trình hồ sơ** đứng ở bước "Đã duyệt" → bấm biểu tượng **Xác nhận đã gửi** → xác nhận. Thanh bước chuyển sang "Đã gửi", dòng dưới ghi cách hồ sơ được đóng.
+- **Lời:** "418.460 đồng là số còn lại sau khi trừ phí hãng. Hệ thống đề xuất, người có tên duyệt; REVIA không tự gửi gì ra ngoài: người dùng tự gửi rồi xác nhận đã gửi. Hồ sơ đòi tiền chỉ tự đóng khi sao kê có khoản ghi có đúng số tiền, từ đúng hãng, sau ngày gửi. Dữ liệu thử không có sao kê sau ngày chốt, nên hồ sơ dừng ở bước Đã gửi."
 
 ### 1:40–2:05 · Tình huống 3: không mất tiền, không truy thu, ORD-02186
 
@@ -89,7 +89,8 @@ Lời thoại là gợi ý, đọc tự nhiên. Thời lượng cộng lại kho
   4. Khung Đề xuất: "Hoàn tiền khách hàng, 931.000 ₫", dòng "Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên." Bấm **Duyệt**: trạng thái còn chờ người thứ hai.
   5. Đăng xuất → đăng nhập Kế toán của MCH-011 → Đề xuất và phê duyệt → duyệt `ORD-00373`.
   6. Mở lại hồ sơ → **Xuất hồ sơ**.
-- **Lời:** "Khách bị VNPAY thu hai lần cùng một khoản 931.000 đồng. Phần thu thừa là tiền của khách, không phải doanh thu, và không bao giờ được bù trừ với khoản còn thiếu. Hoàn tiền làm thay đổi sổ sách nên cần hai người khác nhau duyệt; chỉ khi đủ hai người, hồ sơ mới được xuất để gửi đi."
+  7. Tab **Đề xuất** → **Xác nhận đã gửi**. Khối **Bốn phần việc hoàn trả** hiện ra; bấm **Đánh dấu đã xong** ở "Hoàn tiền cho khách hàng, đúng một lần". Biểu tượng **Đóng hồ sơ** vẫn mờ, chú thích "còn phần việc hoàn trả chưa xong".
+- **Lời:** "Khách bị VNPAY thu hai lần cùng một khoản 931.000 đồng. Phần thu thừa là tiền của khách, không phải doanh thu, và không bao giờ được bù trừ với khoản còn thiếu. Hoàn tiền làm thay đổi sổ sách nên cần hai người khác nhau duyệt; chỉ khi đủ hai người, hồ sơ mới được xuất để gửi đi. Hồ sơ hoàn trả chỉ đóng khi đủ bốn việc: hoàn tiền cho khách đúng một lần, thu hồi phí, điều chỉnh sổ và trả lời bồi hoàn, mỗi việc ghi rõ ai làm, lúc nào."
 
 ### 3:25–3:40 · Khuyến nghị kênh MCH-011
 

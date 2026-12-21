@@ -12,6 +12,7 @@ ORD-0052 and ORD-0053 are held in NEEDS_DETERMINATION.
 """
 
 import hashlib
+import json
 import re
 from collections import Counter
 from collections.abc import Callable
@@ -26,7 +27,8 @@ from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import run_merchant
 from mra.core.policy import ProposalPlan, decide
 from mra.core.records import MerchantId
-from mra.workflow import WorkflowStore, verify_file
+from mra.workflow import DeterminationAnswer, WorkflowStore, verify_file
+from mra.workflow.db import canonical_json, sha256_hex
 from tests.api.proposal_support import (
     ACCOUNTANT,
     MINI_A,
@@ -130,14 +132,14 @@ def determine(client: TestClient, merchant: str, finding: str, answer: str) -> A
 # --- AC-157, AC-42, AC-47: what the first run prints and stores -------------------
 
 
-def test_ac157_the_first_run_prints_exactly_the_six_lines_with_the_counts_of_mini(
+def test_ac157_the_first_run_prints_exactly_the_eight_lines_with_the_counts_of_mini(
     mini_db: Path,
 ) -> None:
     run = run_create(MINI_ROOT, mini_db)
     assert run.code == 0, run.out + run.err
     assert run.err == ""
     lines = run.out.rstrip("\n").split("\n")
-    assert len(lines) == 6, lines
+    assert len(lines) == 8, lines
     report = report_of(run.out)
     assert re.fullmatch(r"Run [0-9a-f]{16}: 3 merchants", lines[0])
     assert lines[1] == "Created 26 proposals, 4 of them held for a determination"
@@ -146,7 +148,9 @@ def test_ac157_the_first_run_prints_exactly_the_six_lines_with_the_counts_of_min
     )
     assert lines[3] == "Already stored and unchanged: 0"
     assert lines[4] == "Not stored: 7 waits, 2 awaiting a person's answer, 0 deferred"
-    assert lines[5] == "Refused: 0"
+    assert lines[5] == "Closed 0 sent claims on a matching bank credit"
+    assert lines[6] == "Reworded the draft of 0 proposals awaiting a decision"
+    assert lines[7] == "Refused: 0"
     assert report.merchants == 3
 
 
@@ -222,7 +226,9 @@ def test_ac43_a_second_run_stores_nothing_and_writes_no_event(mini_db: Path) -> 
     assert lines[2].startswith("Superseded 0 proposals")
     assert lines[3] == "Already stored and unchanged: 26"
     assert lines[4] == "Not stored: 7 waits, 2 awaiting a person's answer, 0 deferred"
-    assert lines[5] == "Refused: 0"
+    assert lines[5] == "Closed 0 sent claims on a matching bank credit"
+    assert lines[6] == "Reworded the draft of 0 proposals awaiting a decision"
+    assert lines[7] == "Refused: 0"
     assert db_state(mini_db) == state
     assert db_rows(mini_db) == rows
 
@@ -1022,3 +1028,186 @@ def test_ac160_the_run_id_printed_by_the_command_is_the_one_mra_assess_prints(
 ) -> None:
     _, run, root = org_created
     assert report_of(run.out).run_id == run_id_of(root)
+
+
+# --- F20 review: a store made before a change of wording ---------------------------------------
+
+
+def test_the_command_rewords_the_drafts_of_proposals_awaiting_a_decision_and_only_those(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    created_run(mini_db)
+    owner = client_of(mini_app, OWNER, MINI_A)
+    with store_on(mini_db) as store:
+        decided = next(
+            p.proposal_id
+            for p in store.list_proposals(MINI_A)
+            if p.state.value == "PROPOSED" and p.approvals_required == 1
+        )
+    assert approve(owner, MINI_A, decided).status_code == 201  # one approval: decided
+    with store_on(mini_db) as store:
+        fresh = {p.proposal_id: (p.draft_vi, p.draft_en) for p in store.list_proposals(MINI_A)}
+        undecided = [
+            p.proposal_id
+            for p in store.list_proposals(MINI_A)
+            if p.state.value in ("PROPOSED", "AWAITING_SECOND", "NEEDS_DETERMINATION")
+        ]
+    assert decided not in undecided and len(undecided) == 10  # precondition: 11 stored, 1 decided
+    # The store as an older wording left it: the cause code in brackets after its name.
+    with without_triggers(mini_db) as conn:
+        conn.execute(
+            "UPDATE proposals SET draft_vi = draft_vi || ' (COD_NOT_REMITTED)',"
+            " draft_en = draft_en || ' (COD_NOT_REMITTED)' WHERE merchant_id = ?",
+            (MINI_A,),
+        )
+    events_before = event_types(mini_db, MINI_A)
+
+    report = created_run(mini_db)
+
+    assert report.reworded == 10
+    assert report.created == 0 and report.superseded == 0
+    with store_on(mini_db) as store:
+        now = {p.proposal_id: p for p in store.list_proposals(MINI_A)}
+        assert store.verify_chain().ok
+    for pid in undecided:
+        assert (now[pid].draft_vi, now[pid].draft_en) == fresh[pid]
+    # the decided proposal keeps the words it was decided on
+    assert now[decided].draft_vi == fresh[decided][0] + " (COD_NOT_REMITTED)"
+    added = event_types(mini_db, MINI_A)[len(events_before) :]
+    assert added == ["PROPOSAL_DRAFT_REWORDED"] * 10
+    assert created_run(mini_db).reworded == 0
+
+
+# PR #120 review: a change of wording alone (the approval sentence, the source cited by a date)
+# rewords the proposal in place; it never reads as a changed finding, so nothing is superseded.
+
+
+def older_wording(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """The snapshot as an older wording of the rules wrote it: other words, the same substance."""
+    old = json.loads(json.dumps(snapshot))
+    old["approval"]["text_vi"] += " (cũ)"
+    old["approval"]["text_en"] += " (old)"
+    for d in old["reference_dates"]:
+        d["source"] += " (old)"
+    return cast(dict[str, Any], old)
+
+
+def test_a_change_of_wording_alone_rewords_in_place_and_supersedes_nothing(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    created_run(mini_db)
+    with store_on(mini_db) as store:
+        fresh = {p.proposal_id: p for p in store.list_proposals(MINI_A)}
+    # The store as an older wording left it, its hash taken over the whole snapshot as it was then.
+    with without_triggers(mini_db) as conn:
+        for pid, p in fresh.items():
+            old = older_wording(p.finding_snapshot)
+            conn.execute(
+                "UPDATE proposals SET approval_rule_text = ?, finding_snapshot = ?,"
+                " finding_snapshot_hash = ? WHERE proposal_id = ?",
+                (
+                    p.approval_rule_text + " (old)",
+                    canonical_json(old),
+                    sha256_hex(canonical_json(old)),
+                    pid,
+                ),
+            )
+    # a person can still approve: the wording is not what the finding check compares
+    owner = client_of(mini_app, OWNER, MINI_A)
+    decided = next(
+        pid for pid, p in fresh.items() if p.state.value == "PROPOSED" and p.approvals_required == 1
+    )
+    assert approve(owner, MINI_A, decided).status_code == 201
+    undecided = [
+        pid
+        for pid, p in fresh.items()
+        if pid != decided
+        and p.state.value in ("PROPOSED", "AWAITING_SECOND", "NEEDS_DETERMINATION")
+    ]
+    events_before = event_types(mini_db, MINI_A)
+
+    report = created_run(mini_db)
+
+    assert report.superseded == 0 and report.created == 0
+    assert report.reworded == len(undecided) > 0
+    with store_on(mini_db) as store:
+        now = {p.proposal_id: p for p in store.list_proposals(MINI_A)}
+        assert store.verify_chain().ok
+    assert set(now) == set(fresh)  # same ids, none added
+    for pid in undecided:
+        after, before = now[pid], fresh[pid]
+        assert after.state is before.state
+        assert after.approval_rule_text == before.approval_rule_text
+        assert after.finding_snapshot == before.finding_snapshot
+        assert after.finding_snapshot_hash == before.finding_snapshot_hash
+    # the decided proposal keeps the words it was decided on
+    assert now[decided].approval_rule_text == fresh[decided].approval_rule_text + " (old)"
+    added = event_types(mini_db, MINI_A)[len(events_before) :]
+    assert added == ["PROPOSAL_DRAFT_REWORDED"] * len(undecided)
+    again = created_run(mini_db)
+    assert (again.reworded, again.superseded, again.created) == (0, 0, 0)
+
+
+# --- the line that asks for a determination, once one is recorded ------------------------------
+
+ASKS_FOR_AN_ANSWER = (
+    "A determination must be recorded before the proposal can be approved.",
+    "Cần ghi nhận một quyết định xác nhận trước khi đề xuất được phê duyệt.",
+)
+RELEASED = (
+    (MINI_A, "ORD-0012", OWNER),
+    (MINI_C, "ORD-0050", OWNER),
+    (MINI_C, "ORD-0053", ACCOUNTANT),
+)
+
+
+def released_drafts(app: FastAPI, db: Path) -> list[tuple[str, str]]:
+    out = []
+    with store_on(db) as store:
+        for merchant, order, _ in RELEASED:
+            pid = proposals_by_order(app, merchant)[order]
+            p = store.get_proposal(merchant, pid)
+            out.append((p.draft_vi, p.draft_en))
+    return out
+
+
+def test_a_proposal_released_by_an_answer_no_longer_asks_for_one(
+    mini_app: FastAPI, mini_db: Path, tmp_path: Path
+) -> None:
+    created_run(mini_db)
+    before = released_drafts(mini_app, mini_db)
+    assert all(ASKS_FOR_AN_ANSWER[1] in vi and ASKS_FOR_AN_ANSWER[0] in en for vi, en in before)
+
+    release_by_rules(mini_app, mini_db, tmp_path)
+
+    for vi, en in released_drafts(mini_app, mini_db):
+        assert ASKS_FOR_AN_ANSWER[1] not in vi and ASKS_FOR_AN_ANSWER[0] not in en
+    assert created_run(mini_db).reworded == 0  # the answer's words are already the plan's
+
+
+def test_the_command_drops_the_line_from_a_proposal_released_before_this_fix(
+    mini_app: FastAPI, mini_db: Path, tmp_path: Path
+) -> None:
+    created_run(mini_db)
+    # The store as the earlier code left it: released by the answer, still asking for it.
+    for merchant, order, role in RELEASED:
+        with store_on(mini_db) as store:
+            key = finding_of(client_of(mini_app, role, merchant), merchant, order)["findingId"]
+            store.record_determination(
+                merchant,
+                key,
+                "q",
+                DeterminationAnswer.ACCEPT_RULES,
+                "n",
+                actor_for(mini_app, role, merchant),
+            )
+    assert all(ASKS_FOR_AN_ANSWER[0] in en for _, en in released_drafts(mini_app, mini_db))
+
+    report = created_run(mini_db)
+
+    assert report.reworded == 3 and report.created == 0 and report.superseded == 0
+    for vi, en in released_drafts(mini_app, mini_db):
+        assert ASKS_FOR_AN_ANSWER[1] not in vi and ASKS_FOR_AN_ANSWER[0] not in en
+    assert created_run(mini_db).reworded == 0
+    with store_on(mini_db) as store:
+        assert store.verify_chain().ok

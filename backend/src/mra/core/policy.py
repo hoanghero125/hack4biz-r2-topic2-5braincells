@@ -670,6 +670,7 @@ def _plan(
         resolution_days=p.complaint_resolution_working_days.value,
         compensation_days=p.complaint_compensation_working_days.value,
         citation=p.legal_clock_citation.value,
+        as_of=as_of,
     )
     drafts = {lang: render_plan(lang, plan, context) for lang in (_VIETNAMESE, _ENGLISH)}
     return replace(plan, draft_vi=drafts[_VIETNAMESE], draft_en=drafts[_ENGLISH])

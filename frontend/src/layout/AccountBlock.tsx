@@ -144,7 +144,7 @@ export function AccountBlock({
         }`}
       >
         <span className="grid size-8 flex-none place-items-center rounded-full bg-accent-soft text-xs font-semibold text-brand" aria-hidden="true">
-          {initials(name)}
+          <span className="cap-centre">{initials(name)}</span>
         </span>
         <span className="min-w-0 flex-1">
           <span title={name} className="block truncate text-[0.8125rem] font-semibold leading-[1.125rem]">
@@ -170,12 +170,12 @@ export function AccountBlock({
         >
           <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(() => setSettingsOpen(true))}>
             <GearIcon className="text-muted" />
-            {t.settings.open}
+            <span className="cap-centre">{t.settings.open}</span>
           </button>
           <div role="separator" className="mx-1 my-1 h-px bg-rule" />
           <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(() => setAsking(true))}>
             <SignOutIcon className="text-muted" />
-            {t.shell.topBar.signOut}
+            <span className="cap-centre">{t.shell.topBar.signOut}</span>
           </button>
         </div>
       )}

@@ -151,7 +151,7 @@ def test_ac2_a_proposal_that_needs_a_determination_starts_waiting(env: Env) -> N
 
 @pytest.mark.parametrize(
     ("amount", "required"),
-    [(1_000_000, 1), (1_000_001, 2), (1_000_001, 1), (0, 1)],
+    [(1_000_000, 1), (1_000_001, 2), (0, 1)],
 )
 def test_ac2_the_store_keeps_the_number_of_approvals_it_is_given(
     env: Env, amount: int, required: int

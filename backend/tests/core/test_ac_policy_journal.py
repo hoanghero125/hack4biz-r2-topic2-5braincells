@@ -274,6 +274,20 @@ def test_ac6_a_refund_equal_to_the_revenue_and_vat_reverses_both_as_booked() -> 
     assert plan.uncovered == ()
 
 
+# Added (demo wording): the sentence under the entry names VAT only when the entry reverses some.
+def test_ac6_the_refund_entry_sentence_names_vat_only_when_the_entry_has_a_vat_line() -> None:
+    with_vat = plan_in(refund_scope(revenue=109_091, vat=10_909), "ORD-0011")
+    assert "reverses revenue and VAT" in with_vat.draft_en
+    assert "doanh thu và thuế GTGT" in with_vat.draft_vi
+    no_vat = plan_in(scope_of("ORD-0011"), "ORD-0011")  # 120,000 of revenue booked, no VAT
+    assert sorted(line.account_code for line in no_vat.journal_lines) == ["112", "511"]
+    assert "reverses revenue for the refund" in no_vat.draft_en
+    assert "VAT" not in no_vat.draft_en.replace("no VAT on this order, so there is no VAT line", "")
+    assert "the books carry no VAT on this order, so there is no VAT line" in no_vat.draft_en
+    assert "Bút toán đảo doanh thu cho khoản hoàn tiền" in no_vat.draft_vi
+    assert "nên không có dòng thuế" in no_vat.draft_vi
+
+
 def test_ac6_a_smaller_refund_takes_its_share_of_the_vat_rounded_half_up() -> None:
     scope = refund_scope(revenue=109_091, vat=10_909, refund=60_000)
     a = assessment_in(scope, "ORD-0011")

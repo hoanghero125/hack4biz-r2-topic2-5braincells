@@ -7,22 +7,26 @@ other. It imports `mra.core` and `mra.workflow` only, and no function of it take
 each takes a `MerchantRun` built from one merchant's scope.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from mra.core.calendar import local_time
 from mra.core.classify import EvidenceRef
+from mra.core.closure import claim_credit
 from mra.core.params import RuleParams
 from mra.core.pipeline import RULES_VERSION, MerchantRun
 from mra.core.policy import PolicyError, ProposalPlan, Wait, decide
 from mra.core.queue import PolicyDecision, deciding_order
-from mra.core.records import OrderId
+from mra.core.records import BankLine, OrderId
 from mra.workflow import (
     Actor,
     ActorKind,
     ApprovalRule,
+    ClosureKind,
     Component,
     ComponentKind,
+    CreditSeen,
     DeterminationAnswer,
     DeterminationRequired,
     InvalidState,
@@ -34,7 +38,7 @@ from mra.workflow import (
     WorkflowError,
     WorkflowStore,
 )
-from mra.workflow.db import canonical_json, sha256_hex
+from mra.workflow.db import snapshot_identity_hash
 
 # The actor of every proposal the product creates or supersedes by itself.
 SYSTEM_ACTOR = Actor(
@@ -217,12 +221,13 @@ def current_snapshot_hash(
     answer: DeterminationAnswer | None,
     p: RuleParams,
 ) -> str:
-    """The hash of what the run says now for a stored proposal, or `NO_CURRENT_PLAN` when it gives
-    no plan for it. Never None, and never raises for a stored answer the policy refuses."""
+    """The hash of what the run says now for a stored proposal, without its wording (compared with
+    the proposal's `substance_hash`), or `NO_CURRENT_PLAN` when it gives no plan for it. Never
+    None, and never raises for a stored answer the policy refuses."""
     plan = plan_for(run, proposal.finding_ids, answer, p)
     if plan is None:
         return NO_CURRENT_PLAN
-    return sha256_hex(canonical_json(finding_snapshot(plan, run, run_id)))
+    return snapshot_identity_hash(finding_snapshot(plan, run, run_id))
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,6 +239,7 @@ class CreationReport:
     superseded: tuple[str, ...]  # open proposals superseded because their snapshot changed
     replaced: int  # of those, the ones whose finding got a new proposal in the same run
     unchanged: int  # plans already stored
+    reworded: int  # undecided proposals given the rules' current wording of the same plan
     waits: int  # waits: nothing to store
     awaiting_answer: int  # plans not stored until a person answers
     deferred: int  # subjects a person deferred: nothing stored
@@ -263,17 +269,44 @@ def create_proposals(
     is gone is superseded, and every other plan already stored is left as it is."""
     merchant_id = run.merchant_id
     superseded: list[Proposal] = []
+    reworded = 0
     for stored in store.list_proposals(merchant_id):
-        if stored.state not in _OPEN_STATES:
+        if stored.state not in (*_OPEN_STATES, ProposalState.NEEDS_DETERMINATION):
             continue
         answer = _stored_answer(store, run, stored.determination_subject)
-        current = current_snapshot_hash(stored, run, run_id, answer, p)
-        if current != stored.finding_snapshot_hash:
+        plan = plan_for(run, stored.finding_ids, answer, p)
+        snapshot = None if plan is None else finding_snapshot(plan, run, run_id)
+        # Wording is left out of what is compared: a change in how the rules word the same plan
+        # rewords the proposal below and never reads as a changed finding.
+        current = NO_CURRENT_PLAN if snapshot is None else snapshot_identity_hash(snapshot)
+        if current != stored.substance_hash:
+            if stored.state is ProposalState.NEEDS_DETERMINATION:
+                continue  # held for a person's answer: what happens to it is the answer's
             try:
                 store.supersede_if_changed(merchant_id, stored.proposal_id, current, system)
             except InvalidState:
                 continue  # a person decided it meanwhile: it is no longer open, leave it
             superseded.append(stored)
+            continue
+        # Unchanged in substance: a proposal no one has decided yet takes the words the current
+        # plan gives it with the answer recorded for it, if any (a store made before a change of
+        # wording, or a proposal released by an answer while it still asked for one): its drafts,
+        # its approval sentence and the wording its snapshot keeps.
+        assert plan is not None and snapshot is not None  # the hashes match, so there is a plan
+        try:
+            if store.reword_draft(
+                merchant_id,
+                stored.proposal_id,
+                current,
+                plan.draft_vi,
+                plan.draft_en,
+                system,
+                approval_rule_text=plan.approval.text_en,
+                finding_snapshot=snapshot,
+            ):
+                reworded += 1
+        except InvalidState:
+            continue  # a person decided it meanwhile: it keeps the words it was decided on
 
     created: list[Proposal] = []
     refused: list[tuple[str, str]] = []
@@ -323,8 +356,57 @@ def create_proposals(
         superseded=tuple(s.proposal_id for s in superseded),
         replaced=sum(1 for s in superseded if s.finding_ids in made),
         unchanged=unchanged,
+        reworded=reworded,
         waits=waits,
         awaiting_answer=awaiting,
         deferred=deferred,
         refused=tuple(refused),
     )
+
+
+def close_claims_with_credit(
+    store: WorkflowStore,
+    lines: Sequence[BankLine],
+    run: MerchantRun,
+    *,
+    system: Actor = SYSTEM_ACTOR,
+) -> tuple[str, ...]:
+    """Close every sent claim of the run's merchant that one bank credit matches (feature list
+    F20, `CaseParams.claim_credit_match`): from the claim's recipient, for the claimed amount,
+    booked on or after the day it was sent, and not a line the run already explains or another case
+    closed on. The system is the actor; nothing is closed on anything but a statement line. Returns
+    the ids closed, oldest proposal first."""
+    merchant_id = run.merchant_id
+    explained = {
+        c.statement_line_id
+        for c in run.bank_lines
+        if c.settlement_id is not None or c.order_id is not None
+    }
+    stored = store.list_proposals(merchant_id)
+    taken = explained | {p.closing_credit_id for p in stored if p.closing_credit_id is not None}
+    closed: list[str] = []
+    for proposal in stored:
+        if proposal.state is not ProposalState.SENT or proposal.closure_kind is not (
+            ClosureKind.CLAIM
+        ):
+            continue
+        assert proposal.sent_at is not None
+        claimed = next(c for c in proposal.components if c.kind is ComponentKind.CLAIM)
+        found = claim_credit(
+            lines,
+            amount_vnd=claimed.amount_vnd,
+            provider=claimed.recipient_ref,
+            sent_on=local_time(proposal.sent_at).date(),
+            taken=taken,
+        )
+        if found is None:
+            continue
+        store.close_by_credit(
+            merchant_id,
+            proposal.proposal_id,
+            system,
+            CreditSeen(found.statement_line_id, found.amount_vnd, found.booking_date),
+        )
+        taken.add(found.statement_line_id)
+        closed.append(proposal.proposal_id)
+    return tuple(closed)

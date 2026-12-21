@@ -41,17 +41,29 @@ FINAL_PATHS = {
     f"{BASE}/proposals/{{proposalId}}",
     f"{BASE}/proposals/{{proposalId}}/approvals",
     f"{BASE}/proposals/{{proposalId}}/export",
+    # following a case until it is closed (feature list F20)
+    f"{BASE}/proposals/{{proposalId}}/sent",
+    f"{BASE}/proposals/{{proposalId}}/replies",
+    f"{BASE}/proposals/{{proposalId}}/legs",
+    f"{BASE}/proposals/{{proposalId}}/close",
+    f"{BASE}/proposals/{{proposalId}}/resubmit",
     f"{BASE}/measures",
+    f"{BASE}/receivables/holders",
+    f"{BASE}/period-revenue",
     f"{BASE}/recommendation",
     f"{BASE}/recommendation/regenerate",
     f"{BASE}/consents",
     f"{BASE}/audit-events",
+    # F06: customer credits that no order is tied to, and the books-paid check
+    f"{BASE}/unmatched-credits",
+    f"{BASE}/unmatched-credits/{{statementLineId}}/decision",
+    f"{BASE}/books-without-credit",
     "/api/bank/merchants/{merchantId}/summary",
     "/api/reference/root-causes",
     "/api/reference/rules",
 }
 
-# The five operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
+# The twelve operations that document 501 NOT_AVAILABLE_YET (a version's limit, not a mistake).
 # The recommendation read is not among them: it answers the engine's result or the sample's.
 NOT_AVAILABLE_OPERATIONS = {
     f"POST {BASE}/recommendation/regenerate",
@@ -59,6 +71,14 @@ NOT_AVAILABLE_OPERATIONS = {
     f"POST {BASE}/proposals/{{proposalId}}/approvals",
     f"POST {BASE}/proposals/{{proposalId}}/export",
     f"POST {BASE}/consents",
+    f"POST {BASE}/proposals/{{proposalId}}/sent",
+    f"POST {BASE}/proposals/{{proposalId}}/replies",
+    f"POST {BASE}/proposals/{{proposalId}}/legs",
+    f"POST {BASE}/proposals/{{proposalId}}/close",
+    f"POST {BASE}/proposals/{{proposalId}}/resubmit",
+    # F06: a decision on a credit is stored only in engine mode
+    f"POST {BASE}/unmatched-credits/{{statementLineId}}/decision",
+    f"DELETE {BASE}/unmatched-credits/{{statementLineId}}/decision",
 }
 
 # What each enum gains, and nothing else (the removals are in REMOVED_ENUM_VALUES).
@@ -69,6 +89,16 @@ ADDED_ENUM_VALUES = {
     "DifferenceType": {"NOT_ASSESSED"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
+    # following a case until it is closed (feature list F20)
+    "ProposalState": {"SENT", "CLOSED"},
+    "AuditEventType": {
+        "PROPOSAL_SENT",
+        "PARTNER_REPLY_RECORDED",
+        "LEG_RECORDED",
+        "PROPOSAL_CLOSED",
+        "PROPOSAL_RESUBMITTED",
+        "PROPOSAL_DRAFT_REWORDED",
+    },
 }
 NEW_ENUMS = {
     "PartStatus",
@@ -80,6 +110,20 @@ NEW_ENUMS = {
     "NotRankedReason",
     "CoveredType",
     "FigureCode",
+    # following a case until it is closed (feature list F20)
+    "CaseStage",
+    "ClosureKind",
+    "CloseBasis",
+    "ReversalLeg",
+    "LegStatus",
+    "ReplyOutcome",
+    "CreditStatus",
+    "CreditDecisionKind",
+    "HolderKind",
+    "ReceivableStatus",
+    "RevenueBridgeLine",
+    "NonSalesCreditKind",
+    "CreditReconcilingLine",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -119,6 +163,9 @@ DEFAULTED_FIELDS = {
     "ChannelVerdict.providers": "list[ProviderFacts]",
     "ChannelVerdict.vpbankBlocks": "list[VpbankBlock]",
     "Recommendation.merchantVerdicts": "list[ChannelVerdict]",
+    # F06: what the bank statement says about an order
+    "OrderDetail.bookedWithoutCredit": "BookedWithoutCredit|null",
+    "OrderDetail.creditMatch": "OrderCreditMatch|null",
     # the investigation store
     "CheckResult.outcome": "RuleOutcome|null",
     "InvestigationResult.explanation": "BilingualText|null",
@@ -127,6 +174,19 @@ DEFAULTED_FIELDS = {
     "Investigation.references": "list[InvestigationReference]",
     "InvestigationStep.recordIds": "list[string]",
     "InvestigationStep.isError": "boolean",
+    # following a case until it is closed (feature list F20)
+    "Proposal.lifecycle": "CaseStage|null",
+    "Proposal.closureKind": "ClosureKind",
+    "Proposal.daysOpen": "integer",
+    "Proposal.sentAt": "null|string:date-time",
+    "Proposal.sentBy": "null|string",
+    "Proposal.closedAt": "null|string:date-time",
+    "Proposal.closedBy": "null|string",
+    "Proposal.closeBasis": "CloseBasis|null",
+    "Proposal.closeReason": "null|string",
+    "Proposal.closingCreditId": "null|string",
+    "Proposal.legs": "list[CaseLeg]",
+    "Proposal.replies": "list[PartnerReply]",
 }
 
 AVAILABILITY_PARTS = (
@@ -259,10 +319,12 @@ def test_ac4_the_investigation_start_is_not_in_the_contract() -> None:
     assert "InvestigationRequest" not in json.dumps(contract())
 
 
-def test_ac4_the_contract_has_25_operations_on_22_paths() -> None:
+def test_ac4_the_contract_has_36_operations_on_32_paths() -> None:
     document = contract()
-    assert len(document["paths"]) == 22
-    assert len(operations()) == 25  # 26 before, less the investigation start
+    assert len(document["paths"]) == 32
+    # 27 with the period revenue and the receivables by holder, plus the four of F06 and the five
+    # steps of a case after approval (F20)
+    assert len(operations()) == 36
 
 
 def test_ac4_the_path_answers_404_in_sample_mode_and_stores_nothing(sample_app: Any) -> None:
@@ -395,9 +457,39 @@ def test_ac141_each_enum_gains_exactly_the_values_the_change_names() -> None:
         assert now[name] == expected, name
 
 
-def test_ac141_the_new_enums_are_the_nine_named_ones_with_their_values() -> None:
+def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
     now = enums_now()
     assert set(now) - set(ENUMS) == NEW_ENUMS
+    assert now["NonSalesCreditKind"] == {
+        "OWNER_TOPUP",
+        "BANK_INTEREST",
+        "UNKNOWN_ORIGIN",
+        "UNATTRIBUTED_PAYOUT",
+    }
+    assert now["CreditReconcilingLine"] == {
+        "CASH_AT_COUNTER",
+        "REFUND_BATCHES",
+        "CHARGEBACKS",
+        "COSTS_NETTED_IN_PAYOUTS",
+        "PAYOUT_DIFFERENCES",
+        "NOT_RECONCILED_BY_LINE",
+    }
+    assert now["RevenueBridgeLine"] == {
+        "SALES_RECEIVED",
+        "PAYMENT_FEE",
+        "COMMISSION",
+        "CONTRACT_DEDUCTION",
+        "SELLER_SHIPPING",
+        "LATE_DELIVERY_PENALTY",
+        "PLATFORM_SUBSIDY",
+        "BUYER_SHIPPING",
+        "RETURNS_AND_CANCELLATIONS",
+        "ON_THE_WAY",
+        "OPEN_OWED",
+        "OPEN_HELD",
+        "CASH_DAY_CONVENTION",
+        "NOT_ASSESSED",
+    }
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
     assert now["RuleOutcome"] == {"PASSED", "FIRED", "NOT_APPLICABLE", "NOT_RUN"}
@@ -431,6 +523,8 @@ def test_ac141_the_new_enums_are_the_nine_named_ones_with_their_values() -> None
         "PREPAID_AT_CHECKOUT",
         "DYNAMIC_QR_PER_ORDER",
     }
+    assert now["HolderKind"] == {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN"}
+    assert now["ReceivableStatus"] == {"OVERDUE", "IN_TERM"}
     from tests.core.recommend_support import FIGURE_CODES
 
     assert now["FigureCode"] == set(FIGURE_CODES)
@@ -474,7 +568,7 @@ def test_ac142_a_wait_and_an_uncovered_finding_have_their_fields() -> None:
 # --- the 501 and the availability of the parts -------------------------------------------------
 
 
-def test_ac143_not_available_is_documented_on_exactly_five_operations() -> None:
+def test_ac143_not_available_is_documented_on_exactly_twelve_operations() -> None:
     found = set()
     for path, ops in contract()["paths"].items():
         for method, operation in ops.items():
@@ -558,10 +652,13 @@ def test_ac144_meta_gains_the_required_availability() -> None:
 # --- no route changes or deletes what the trail holds ------------------------------------------
 
 
-def test_ac96_the_contract_has_no_put_or_patch_and_one_delete() -> None:
+def test_ac96_the_contract_has_no_put_or_patch_and_two_deletes() -> None:
     methods = {(method, path) for path, ops in contract()["paths"].items() for method in ops}
     assert not {m for m, _ in methods if m in ("put", "patch")}
-    assert {p for m, p in methods if m == "delete"} == {"/api/session"}
+    assert {p for m, p in methods if m == "delete"} == {
+        "/api/session",
+        f"{BASE}/unmatched-credits/{{statementLineId}}/decision",
+    }
 
 
 def test_the_mini_data_set_exists_for_the_engine_tests() -> None:

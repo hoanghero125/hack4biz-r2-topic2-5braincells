@@ -1,0 +1,42 @@
+"""The names a merchant reads for the data package's channel and provider codes.
+
+A sentence the product writes (a draft, a recommendation) names a channel or a provider by these
+names, never by its code. They are the web app's names (`common.providerNames` and
+`common.channelNames` in the dictionaries); a code with no name here is written as it is.
+"""
+
+from collections.abc import Mapping
+
+# code: (Vietnamese, English)
+_NAMES: Mapping[str, tuple[str, str]] = {
+    # sales channels (`channel_code`)
+    "POS": ("POS", "POS"),
+    "WEB": ("Website", "Website"),
+    "SHOPEE": ("Shopee", "Shopee"),
+    "TIKTOK": ("TikTok Shop", "TikTok Shop"),
+    "LAZADA": ("Lazada", "Lazada"),
+    "SFOOD": ("ShopeeFood", "ShopeeFood"),
+    "GRAB": ("GrabFood", "GrabFood"),
+    # providers and carriers (`provider_code`, `carrier`)
+    "JNT": ("J&T Express", "J&T Express"),
+    "GHN": ("Giao Hàng Nhanh", "Giao Hàng Nhanh"),
+    "GHTK": ("Giao Hàng Tiết Kiệm", "Giao Hàng Tiết Kiệm"),
+    "MOMO": ("MoMo", "MoMo"),
+    "ZALOPAY": ("ZaloPay", "ZaloPay"),
+    "VNPAY": ("VNPAY", "VNPAY"),
+    "ONEPAY": ("OnePay", "OnePay"),
+    "VIETQR": ("VietQR", "VietQR"),
+    "BANK_TRANSFER": ("Chuyển khoản", "Bank transfer"),
+    "GRABFOOD": ("GrabFood", "GrabFood"),
+    "SHOPEEFOOD": ("ShopeeFood", "ShopeeFood"),
+    "CASH": ("Tiền mặt", "Cash"),
+}
+
+
+def display_name(code: str, lang: str) -> str:
+    """The name of a channel or provider code in `lang` ("vi" or "en"); the code itself when it
+    has none."""
+    names = _NAMES.get(code)
+    if names is None:
+        return code
+    return names[0] if lang == "vi" else names[1]

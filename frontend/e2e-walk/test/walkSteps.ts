@@ -138,13 +138,13 @@ export async function actionButtons(page: Page): Promise<string[]> {
   )
 }
 
-/** Presses Duyệt (or Từ chối) and confirms in the dialog. */
-export async function decide(page: Page, button: 'Duyệt' | 'Từ chối', note?: string): Promise<void> {
+/** Presses Duyệt (or Trả lại) and confirms in the dialog. */
+export async function decide(page: Page, button: 'Duyệt' | 'Trả lại', note?: string): Promise<void> {
   await page.getByRole('button', { name: button, exact: true }).click()
   const dialog = page.getByRole('dialog').last()
   await expect(dialog).toBeVisible()
   if (note) await dialog.getByRole('textbox').fill(note)
-  await dialog.getByRole('button', { name: /^(Xác nhận|Duyệt|Từ chối)/ }).click()
+  await dialog.getByRole('button', { name: /^(Xác nhận|Duyệt|Trả lại)/ }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 

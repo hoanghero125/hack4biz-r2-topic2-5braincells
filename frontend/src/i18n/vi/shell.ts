@@ -8,7 +8,9 @@ export const shell = {
     orders: 'Đơn hàng',
     work: 'Việc cần làm',
     watching: 'Các khoản phải thu',
+    credits: 'Ghi có chưa gắn đơn',
     proposals: 'Đề xuất và phê duyệt',
+    period: 'Doanh thu theo kỳ',
     channels: 'Phân tích kênh',
   },
   navGroups: {

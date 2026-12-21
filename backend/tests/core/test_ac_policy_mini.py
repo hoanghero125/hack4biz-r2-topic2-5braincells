@@ -277,12 +277,20 @@ def test_ac13_a_fee_overcharge_with_a_missing_subsidy_names_the_subsidy() -> Non
     assert plan.approval.approvals_required == 1
 
 
+# Changed (F20 review): the other finding is named in words, not by its internal code.
+OTHER_FINDING_NAME = {
+    "ORD-0017": ("đơn đã hủy nhưng chưa hoàn tiền", "cancelled order not refunded"),
+    "ORD-0050": ("trợ giá của sàn chưa ghi sổ", "platform subsidy not booked"),
+}
+
+
 @pytest.mark.parametrize("order_id", TWO_FINDINGS)
 def test_ac13_an_order_with_two_findings_names_the_other_in_its_draft(order_id: str) -> None:
     plan = plan_of(order_id)
+    vi, en = OTHER_FINDING_NAME[order_id]
+    assert vi in plan.draft_vi and en in plan.draft_en
     for item in plan.uncovered:
-        assert item.code in plan.draft_vi
-        assert item.code in plan.draft_en
+        assert item.code not in plan.draft_vi + plan.draft_en
 
 
 @pytest.mark.parametrize("order_id", TWO_FINDINGS)

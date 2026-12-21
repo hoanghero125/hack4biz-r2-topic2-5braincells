@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
-import { ChannelsIcon, CloseIcon, OrdersIcon, OverviewIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
+import { ChannelsIcon, CloseIcon, CreditsIcon, OrdersIcon, OverviewIcon, PeriodIcon, ProposalsIcon, WatchingIcon, WorkIcon } from '../components/Icons'
 import { useDataCache } from '../dataCache'
 import { trapTab } from '../focus'
 import { useT } from '../i18n'
@@ -32,12 +32,14 @@ const GROUPS: { key: GroupKey; entries: Entry[] }[] = [
       { key: 'overview', path: 'overview', icon: <OverviewIcon /> },
       { key: 'orders', path: 'orders', icon: <OrdersIcon /> },
       { key: 'watching', path: 'watching', icon: <WatchingIcon /> },
+      { key: 'period', path: 'period-revenue', icon: <PeriodIcon /> },
     ],
   },
   {
     key: 'act',
     entries: [
       { key: 'work', path: 'work', icon: <WorkIcon /> },
+      { key: 'credits', path: 'credits', icon: <CreditsIcon /> },
       { key: 'proposals', path: 'proposals', icon: <ProposalsIcon /> },
     ],
   },
@@ -97,7 +99,7 @@ export function SideNav({
   const counts = useNavCounts()
   /** The number beside an entry, when it has one and it is not zero. */
   const count = (key: EntryKey): number | null => {
-    const n = key === 'work' ? counts.work : key === 'proposals' ? counts.proposals : null
+    const n = key === 'work' ? counts.work : key === 'proposals' ? counts.proposals : key === 'credits' ? counts.credits : null
     return n !== null && n > 0 ? n : null
   }
 
@@ -162,21 +164,22 @@ export function SideNav({
                         className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
                       >
                         <span className="flex-none">{entry.icon}</span>
-                        <span className="min-w-0 flex-1 truncate">{t.shell.nav[entry.key]}</span>
+                        {/* The clipping box reaches 0.1em past the words, where the bar of a Đ starts; the label keeps its place. */}
+                        <span className="-mx-[0.1em] min-w-0 flex-1 truncate px-[0.1em]">{t.shell.nav[entry.key]}</span>
                         {count(entry.key) !== null && (
                           <span
                             data-count-badge
-                            className="flex flex-none items-center gap-1 rounded-full bg-band px-1.5 py-0.5 text-xs font-semibold tabular-nums text-text"
+                            className="flex h-5 flex-none items-center gap-1 rounded-full bg-band px-1.5 text-xs font-semibold tabular-nums text-text"
                           >
                             <span data-count-dot aria-hidden="true" className="size-1.5 rounded-full bg-amber" />
-                            {count(entry.key)}
+                            <span className="cap-centre">{count(entry.key)}</span>
                           </span>
                         )}
                       </NavLink>
                     ) : (
                       <span className={`${rowBase} ${rowIdle}`}>
                         <span className="flex-none">{entry.icon}</span>
-                        <span className="min-w-0 flex-1 truncate">{t.shell.nav[entry.key]}</span>
+                        <span className="-mx-[0.1em] min-w-0 flex-1 truncate px-[0.1em]">{t.shell.nav[entry.key]}</span>
                       </span>
                     )}
                   </li>

@@ -127,7 +127,7 @@ export function Hypotheses({ hypotheses, investigation }: { hypotheses: Investig
               aria-expanded={showRejected}
               aria-controls={listId}
               onClick={() => setShowRejected((v) => !v)}
-              className="self-start rounded-control px-1 py-1 text-[0.8125rem] font-medium text-accent hover:underline"
+              className="-mx-1 self-start rounded-control px-1 py-1 text-[0.8125rem] font-medium text-accent hover:underline"
             >
               {showRejected ? c.rejectedHide : counted(rejected.length, c.rejectedShowOne, c.rejectedShow)}
             </button>

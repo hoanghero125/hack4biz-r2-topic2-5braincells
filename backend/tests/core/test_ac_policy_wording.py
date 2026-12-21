@@ -221,20 +221,36 @@ NEED_A_PERSON = ("need a person to look at them", "cần một người xem xét
 NOT_FOR_A_WAIT = (SENT[0], SENT[1], "This action")  # a wait has no proposal and no determination
 
 
+# Changed (F20 review): the findings a wait leaves to a person are named in words, without
+# their internal code or finding id.
 @pytest.mark.parametrize(
-    ("scope", "order"),
-    [(chasing_wait_scope(), "ORD-0007"), (part_payment_wait_scope(), "ORD-0013")],
+    ("scope", "order", "names"),
+    [
+        (
+            chasing_wait_scope(),
+            "ORD-0007",
+            ("fee charged above the contract", "phí bị thu cao hơn hợp đồng"),
+        ),
+        (
+            part_payment_wait_scope(),
+            "ORD-0013",
+            ("customer paid only part", "khách mới thanh toán một phần"),
+        ),
+    ],
     ids=["overcharge", "part-payment"],
 )
 def test_ac9_a_wait_with_uncovered_findings_says_they_need_a_person_and_names_them(
-    scope: MerchantScope, order: str
+    scope: MerchantScope, order: str, names: tuple[str, str]
 ) -> None:
     w = wait_in(scope, order)
     assert w.uncovered  # precondition
     vi, en = both(w)
     assert has(en, NEED_A_PERSON[0]) and has(vi, NEED_A_PERSON[1])
+    last_en, last_vi = en.split("\n")[-1], vi.split("\n")[-1]
+    assert has(last_en, names[0]) and has(last_vi, names[1])
     for item in w.uncovered:
-        assert item.code in en and item.code in vi
+        for text in (en, vi):
+            assert item.code not in text and item.finding_id not in text
     for text in (vi, en):
         for phrase in NOT_FOR_A_WAIT:
             assert not has(text, phrase), phrase
@@ -277,10 +293,16 @@ def name_of(line: str, order_id: str, code: str) -> str:
     return re.sub(r"\s+", " ", line.replace(order_id, "").replace(code, "")).strip()
 
 
-def test_ac9_the_heading_has_the_cause_code_in_both_languages() -> None:
+# Changed (F20 review): the text is read by the merchant, so it names the cause in words and
+# shows no internal code (it used to put the cause code in brackets after the name).
+INTERNAL_CODE = re.compile(r"\b[A-Z]+(?:_[A-Z]+)+\b")
+
+
+def test_ac9_no_text_shows_an_internal_code_in_either_language() -> None:
     for _, label, decision in all_decisions():
         for text in both(decision):
-            assert decision.cause_code in head(text), label
+            assert decision.cause_code not in text, label
+            assert INTERNAL_CODE.search(text) is None, (label, INTERNAL_CODE.findall(text))
 
 
 def test_ac9_the_heading_names_each_cause_in_its_own_words_in_each_language() -> None:
@@ -401,17 +423,54 @@ def test_ac9_a_wait_note_does_not_name_the_circular() -> None:
 # --- the complaint sentence (design 5.5) ----------------------------------------------------------
 
 
+# ORD-0008's complaint window ends on 7 November; the mini data's cut-off is later, so these
+# sentences are read on a day the window is still open.
+WINDOW_ENDS = date(2026, 11, 7)
+
+
 def test_ac9_the_complaint_sentence_says_the_customer_can_complain_until_at_least_the_date() -> (
     None
 ):
-    plan = plan_of("ORD-0008")
-    until = dmy(date(2026, 11, 7))
+    plan = plan_of("ORD-0008", as_of=WINDOW_ENDS)
+    until = dmy(WINDOW_ENDS)
     assert has(plan.draft_en, f"until at least {until}")
     assert has(plan.draft_vi, f"ít nhất đến ngày {until}")
 
 
+# Added (complaint window over): a window that ended before the data date is never written as a
+# date the customer can still complain until; the draft says it ended and that the refund stands.
+def test_ac9_a_complaint_window_over_before_the_data_date_is_said_to_have_ended() -> None:
+    plan = plan_of("ORD-0008", as_of=date(2026, 11, 8))
+    until = dmy(WINDOW_ENDS)
+    assert has(
+        plan.draft_en,
+        "Legal deadline: the customer's window to raise a payment complaint ended on "
+        f"{until}, before the data date",
+    )
+    assert has(
+        plan.draft_en, "the excess is still owed back to the customer, so the refund stands."
+    )
+    assert has(
+        plan.draft_vi,
+        "Hạn pháp lý: thời hạn khiếu nại về thanh toán của khách hàng đã kết thúc ngày "
+        f"{until}, trước ngày chốt số liệu",
+    )
+    assert has(
+        plan.draft_vi,
+        "khoản thu thừa vẫn là tiền phải trả lại khách, nên đề xuất hoàn tiền giữ nguyên.",
+    )
+    for text in both(plan):
+        assert "at least" not in text and "ít nhất" not in text
+        assert "working days" not in text and "ngày làm việc" not in text
+
+
+def test_ac9_the_complaint_window_is_still_open_on_its_last_day() -> None:
+    plan = plan_of("ORD-0008", as_of=WINDOW_ENDS)
+    assert "ended on" not in plan.draft_en and "đã kết thúc" not in plan.draft_vi
+
+
 def test_ac9_the_compensation_counts_from_the_result() -> None:
-    plan = plan_of("ORD-0008")
+    plan = plan_of("ORD-0008", as_of=WINDOW_ENDS)
     assert has(plan.draft_en, "of giving the result")
     assert has(plan.draft_vi, "kể từ khi thông báo kết quả")
 
@@ -452,14 +511,14 @@ def numbers_in(text: str) -> set[str]:
 
 
 def test_ac9_the_complaint_sentence_gives_the_default_resolution_and_compensation_days() -> None:
-    plan = plan_of("ORD-0008")
+    plan = plan_of("ORD-0008", as_of=WINDOW_ENDS)
     for text in both(plan):
         assert {"30", "5"} <= numbers_in(text)
 
 
 def test_ac9_the_complaint_sentence_takes_its_days_from_the_parameters() -> None:
     p = with_params(complaint_resolution_working_days=31, complaint_compensation_working_days=6)
-    plan = plan_of("ORD-0008", p=p)
+    plan = plan_of("ORD-0008", p=p, as_of=WINDOW_ENDS)
     for text in both(plan):
         found = numbers_in(text)
         assert {"31", "6"} <= found

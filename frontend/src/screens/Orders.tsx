@@ -1,8 +1,8 @@
 import { useBelowXl, useNarrow } from '../focus'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import type { ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
+import type { DifferenceType, ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
 import { EmptyState } from '../components/EmptyState'
 import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
@@ -18,13 +18,18 @@ import { useSession } from '../session'
 import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
 import { StatusBadge } from './orderParts'
+import { partyCode, partyName } from './shared/partyName'
 
 type ExceptionFilter = '' | 'true' | 'false'
+/** The statuses an order can be filtered by, in the order of the list: what needs work first, then what does not. */
+const STATUSES = ['LOSS', 'EXCESS', 'BOOKKEEPING', 'DELAY', 'NONE'] as const satisfies readonly DifferenceType[]
+type StatusFilter = '' | (typeof STATUSES)[number]
 
 interface Query {
   channel: string
   provider: string
   isException: ExceptionFilter
+  status: StatusFilter
   page: number
   pageSize: number
   sortBy: OrderSortBy
@@ -35,6 +40,7 @@ const INITIAL: Query = {
   channel: '',
   provider: '',
   isException: '',
+  status: '',
   page: 1,
   pageSize: 25,
   // Ordered by exposure, the largest amount owed first. The sort is on the signed value, so money held for a customer
@@ -54,6 +60,23 @@ const SORT_COLUMNS = [
 ] as const
 const FILTER_DELAY_MS = 300
 
+/**
+ * The filters an address gives (`?channel=…&provider=…&isException=…&status=…`), so a figure elsewhere can open the
+ * orders it is made of. A value the list does not offer is left out.
+ */
+function queryOf(search: string): Query {
+  const params = new URLSearchParams(search)
+  const isException = params.get('isException')
+  const status = params.get('status')
+  return {
+    ...INITIAL,
+    channel: params.get('channel')?.trim() ?? '',
+    provider: params.get('provider')?.trim() ?? '',
+    isException: isException === 'true' || isException === 'false' ? isException : '',
+    status: STATUSES.find((s) => s === status) ?? '',
+  }
+}
+
 type Loaded =
   | { key: string; query: Query; rows: OrderSummary[]; pagination: Pagination }
   | { key: string; code: ErrorCode; status: number }
@@ -66,15 +89,18 @@ const CHANNEL_CELL = 'w-full min-w-32 max-w-0'
 
 export function OrdersScreen() {
   const { merchantId = '' } = useParams()
-  return <OrdersView key={merchantId} merchantId={merchantId} />
+  // A new address (another business, or a link with other filters) starts the list again from what it gives.
+  const { search } = useLocation()
+  return <OrdersView key={`${merchantId}${search}`} merchantId={merchantId} search={search} />
 }
 
-function OrdersView({ merchantId }: { merchantId: string }) {
+function OrdersView({ merchantId, search }: { merchantId: string; search: string }) {
   const { t } = useT()
   const { client } = useSession()
-  const [query, setQuery] = useState<Query>(INITIAL)
-  const [channelText, setChannelText] = useState('')
-  const [providerText, setProviderText] = useState('')
+  const [query, setQuery] = useState<Query>(() => queryOf(search))
+  // The fields show the names the screens use; a code from the address shows as its name
+  const [channelText, setChannelText] = useState(() => (query.channel ? partyName(t, query.channel) : ''))
+  const [providerText, setProviderText] = useState(() => (query.provider ? partyName(t, query.provider) : ''))
   const [reload, setReload] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   // The open order belongs to the filtered list it was opened on: when a filter changes it closes (paging and sorting keep it).
@@ -85,7 +111,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   const [resultsRef, swapResults] = useSwapScope()
 
   // The channels and providers this business has, offered as suggestions under the two text filters. Typing stays
-  // free (a code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
+  // free (a name or code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
   const [known, setKnown] = useState<{ channels: string[]; providers: string[] }>({ channels: [], providers: [] })
   useEffect(() => {
     let cancelled = false
@@ -105,21 +131,21 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   // Typing in a text filter waits for a pause before asking the API, then returns to page 1.
   useEffect(() => {
     const handle = setTimeout(() => {
-      const channel = channelText.trim()
+      const channel = partyCode('channel', channelText)
       setQuery((q) => (q.channel === channel ? q : { ...q, channel, page: 1 }))
     }, FILTER_DELAY_MS)
     return () => clearTimeout(handle)
   }, [channelText])
   useEffect(() => {
     const handle = setTimeout(() => {
-      const provider = providerText.trim()
+      const provider = partyCode('provider', providerText)
       setQuery((q) => (q.provider === provider ? q : { ...q, provider, page: 1 }))
     }, FILTER_DELAY_MS)
     return () => clearTimeout(handle)
   }, [providerText])
 
   const key = `${JSON.stringify(query)}#${reload}`
-  const list = `${query.channel}|${query.provider}|${query.isException}`
+  const list = `${query.channel}|${query.provider}|${query.isException}|${query.status}`
   // Dropped during render, so coming back to the same list later does not bring the panel back.
   if (picked !== null && picked.list !== list) setPicked(null)
   const selected = picked !== null && picked.list === list ? picked.orderId : null
@@ -130,6 +156,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
         channel: query.channel || undefined,
         provider: query.provider || undefined,
         isException: query.isException === '' ? undefined : query.isException === 'true',
+        differenceType: query.status || undefined,
         page: query.page,
         pageSize: query.pageSize,
         sortBy: query.sortBy,
@@ -147,7 +174,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   }, [client, merchantId, query, key, swapResults])
 
   const o = t.orders
-  const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== ''
+  const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== '' || query.status !== ''
   const refreshing = loaded !== null && loaded.key !== key
   const emptyList = loaded !== null && 'rows' in loaded && loaded.rows.length === 0
   // With the panel open on a wide screen: columns take the width they need, and the low-value ones go (the channel and
@@ -187,7 +214,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
   function resetFilters() {
     setChannelText('')
     setProviderText('')
-    setQuery((q) => ({ ...q, channel: '', provider: '', isException: '', page: 1 }))
+    setQuery((q) => ({ ...q, channel: '', provider: '', isException: '', status: '', page: 1 }))
   }
 
   /** Beside the list (from `xl`) the panel takes width from the table, so the change cross-fades in the block; over the screen it is a sheet. */
@@ -220,7 +247,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           />
           <datalist id="orders-channels">
             {known.channels.map((key) => (
-              <option key={key} value={key} />
+              <option key={key} value={partyName(t, key)} />
             ))}
           </datalist>
           <TextField
@@ -233,7 +260,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
           />
           <datalist id="orders-providers">
             {known.providers.map((key) => (
-              <option key={key} value={key} />
+              <option key={key} value={partyName(t, key)} />
             ))}
           </datalist>
           <Select
@@ -244,6 +271,18 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             <option value="">{o.filters.all}</option>
             <option value="true">{o.filters.exceptionsOnly}</option>
             <option value="false">{o.filters.withoutExceptions}</option>
+          </Select>
+          <Select
+            label={o.filters.status}
+            value={query.status}
+            onChange={(e) => setQuery((q) => ({ ...q, status: e.target.value as StatusFilter, page: 1 }))}
+          >
+            <option value="">{o.filters.all}</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {t.common.kinds[status]}
+              </option>
+            ))}
           </Select>
           {filtersActive && !emptyList && <Button onClick={resetFilters}>{o.filters.reset}</Button>}
         </fieldset>
@@ -512,9 +551,9 @@ function OrderRow({
       <Td className={`tnum ${nowrap} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
       {/* One line: the channel, then the provider in a quieter tone; a long code ends in an ellipsis, the whole pair in a tooltip. */}
       <Td className={`${CHANNEL_CELL} ${lowCol}`}>
-        <OneLine text={row.provider ? `${row.channel} · ${row.provider}` : row.channel}>
-          {row.channel}
-          {row.provider && <span className="text-muted"> · {row.provider}</span>}
+        <OneLine text={row.provider ? `${partyName(t, row.channel)} · ${partyName(t, row.provider)}` : partyName(t, row.channel)}>
+          {partyName(t, row.channel)}
+          {row.provider && <span className="text-muted"> · {partyName(t, row.provider)}</span>}
         </OneLine>
       </Td>
     </tr>

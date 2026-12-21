@@ -268,6 +268,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Sent
+         * @description A person confirms they sent the approved case. REVIA sends nothing.
+         */
+        post: operations["mark_sent_api_merchants__merchantId__proposals__proposalId__sent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Reply
+         * @description A person records the partner's reply to a sent case. Nothing is received by itself.
+         */
+        post: operations["record_reply_api_merchants__merchantId__proposals__proposalId__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/legs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Leg
+         * @description A person marks one leg of a sent reversal done, not applicable, or open again.
+         */
+        post: operations["record_leg_api_merchants__merchantId__proposals__proposalId__legs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Case
+         * @description A person who may approve closes a sent case: a reversal once its four legs are marked, a
+         *     claim or any other action with a reason.
+         */
+        post: operations["close_case_api_merchants__merchantId__proposals__proposalId__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/proposals/{proposalId}/resubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resubmit
+         * @description The preparer resubmits a returned case: a new proposal from what the run plans now, with no
+         *     approval carried over; the returned one is superseded.
+         */
+        post: operations["resubmit_api_merchants__merchantId__proposals__proposalId__resubmit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchants/{merchantId}/measures": {
         parameters: {
             query?: never;
@@ -316,6 +418,47 @@ export interface paths {
          * @description The rules-only recommendation is computed once from the loaded data and not stored, so there is nothing to regenerate.
          */
         post: operations["regenerate_recommendation_api_merchants__merchantId__recommendation_regenerate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/receivables/holders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Receivable Holders
+         * @description The receivables of the list, grouped by holder, the overdue split by ageing band.
+         */
+        get: operations["get_receivable_holders_api_merchants__merchantId__receivables_holders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/period-revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Period Revenue
+         * @description The revenue of the data period, per channel and for all channels, bridged from the money
+         *     received, with the bank credits that are not sales. For review; it is not a tax return.
+         */
+        get: operations["get_period_revenue_api_merchants__merchantId__period_revenue_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -383,6 +526,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchants/{merchantId}/unmatched-credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Unmatched Credits
+         * @description The merchant's customer credits that no order is tied to, with the orders that may be the
+         *     sale behind each, best first. Reads change nothing.
+         */
+        get: operations["list_unmatched_credits_api_merchants__merchantId__unmatched_credits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/unmatched-credits/{statementLineId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Credit
+         * @description Confirm an order for the credit, reject a suggested order, or say none fits. The order must
+         *     be one the credit's list qualifies; the decision is one audit event with the actor and time.
+         */
+        post: operations["decide_credit_api_merchants__merchantId__unmatched_credits__statementLineId__decision_post"];
+        /**
+         * Undo Credit Decision
+         * @description Take back the latest decision of the credit that still stands; the undo is an audit event
+         *     of its own and the earlier event stays in the trail.
+         */
+        delete: operations["undo_credit_decision_api_merchants__merchantId__unmatched_credits__statementLineId__decision_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchants/{merchantId}/books-without-credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Books Without Credit
+         * @description Orders whose books record a bank receipt while no bank credit supports it, by order id.
+         */
+        get: operations["list_books_without_credit_api_merchants__merchantId__books_without_credit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reference/root-causes": {
         parameters: {
             query?: never;
@@ -439,6 +649,13 @@ export interface components {
          * @enum {string}
          */
         AddMethod: "PREPAID_AT_CHECKOUT" | "DYNAMIC_QR_PER_ORDER" | "SEPARATE_BUSINESS_ACCOUNT";
+        /** AgeBand */
+        AgeBand: {
+            /** Fromdays */
+            fromDays: number;
+            /** Todays */
+            toDays: number | null;
+        };
         /** AgeingBucket */
         AgeingBucket: {
             /** Fromdays */
@@ -548,7 +765,7 @@ export interface components {
          * AuditEventType
          * @enum {string}
          */
-        AuditEventType: "INVESTIGATION_COMPLETED" | "CHECK_REPORTED" | "AGREEMENT_COMPUTED" | "DETERMINATION_RECORDED" | "PROPOSAL_CREATED" | "APPROVAL_GRANTED" | "APPROVAL_REJECTED" | "PROPOSAL_SUPERSEDED" | "PROPOSAL_EXPORTED" | "CONSENT_GRANTED" | "CONSENT_WITHDRAWN" | "RECOMMENDATION_GENERATED" | "ACCESS_DENIED";
+        AuditEventType: "INVESTIGATION_COMPLETED" | "CHECK_REPORTED" | "AGREEMENT_COMPUTED" | "DETERMINATION_RECORDED" | "PROPOSAL_CREATED" | "APPROVAL_GRANTED" | "APPROVAL_REJECTED" | "PROPOSAL_SUPERSEDED" | "PROPOSAL_EXPORTED" | "PROPOSAL_SENT" | "PARTNER_REPLY_RECORDED" | "LEG_RECORDED" | "PROPOSAL_CLOSED" | "PROPOSAL_RESUBMITTED" | "PROPOSAL_DRAFT_REWORDED" | "CONSENT_GRANTED" | "CONSENT_WITHDRAWN" | "RECOMMENDATION_GENERATED" | "CREDIT_MATCH_RECORDED" | "CREDIT_MATCH_UNDONE" | "ACCESS_DENIED";
         /**
          * Availability
          * @description What each part of the product answers from, and whether a write is stored.
@@ -567,6 +784,29 @@ export interface components {
             rootCauses: components["schemas"]["PartStatus"];
             /** Writesstored */
             writesStored: boolean;
+        };
+        /**
+         * BankCreditBridge
+         * @description Every credit of the statement: `totalCreditsVnd` = `salesCreditsVnd` +
+         *     `nonSalesCreditsVnd`, and the non-sales items add up to `nonSalesCreditsVnd`. Then
+         *     `salesCreditsVnd` plus the `reconciling` lines, in reading order, is `salesReceivedVnd`, the
+         *     sales money received order by order (the first line of the revenue bridge).
+         */
+        BankCreditBridge: {
+            /** Totalcreditsvnd */
+            totalCreditsVnd: number;
+            /** Salescreditsvnd */
+            salesCreditsVnd: number;
+            /** Salescreditlines */
+            salesCreditLines: number;
+            /** Nonsalescreditsvnd */
+            nonSalesCreditsVnd: number;
+            /** Items */
+            items: components["schemas"]["NonSalesCredit"][];
+            /** Reconciling */
+            reconciling: components["schemas"]["CreditReconcilingAmount"][];
+            /** Salesreceivedvnd */
+            salesReceivedVnd: number;
         };
         /** BankMerchantSummary */
         BankMerchantSummary: {
@@ -588,10 +828,72 @@ export interface components {
          */
         BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE";
         /**
+         * BookedWithoutCredit
+         * @description An order whose bank receipt the books record while no bank credit supports it: no payout of
+         *     the order reached the bank and no customer credit is tied to it. Only a bank credit proves money
+         *     arrived, so this is a warning to look at the order, not a finding of its own.
+         */
+        BookedWithoutCredit: {
+            /** Orderid */
+            orderId: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Bookedvnd
+             * @description Debits to the bank deposit account for this order.
+             */
+            bookedVnd: number;
+            /**
+             * Lastpostedon
+             * Format: date
+             */
+            lastPostedOn: string;
+            /**
+             * Rootcause
+             * @description The order's primary cause in the run, when the rules found one.
+             */
+            rootCause: string | null;
+        };
+        /** BookedWithoutCreditList */
+        BookedWithoutCreditList: {
+            /** Data */
+            data: components["schemas"]["BookedWithoutCredit"][];
+        };
+        /** BridgeAmount */
+        BridgeAmount: {
+            line: components["schemas"]["RevenueBridgeLine"];
+            /** Amountvnd */
+            amountVnd: number;
+            /** Labels */
+            labels: components["schemas"]["LabelCode"][];
+        };
+        /**
          * BusinessType
          * @enum {string}
          */
         BusinessType: "COMPANY" | "HOUSEHOLD";
+        /**
+         * CaseLeg
+         * @description One leg of a reversal as its latest mark leaves it; OPEN with no one when never marked.
+         */
+        CaseLeg: {
+            leg: components["schemas"]["ReversalLeg"];
+            status: components["schemas"]["LegStatus"];
+            /** Note */
+            note?: string | null;
+            /** Displayname */
+            displayName?: string | null;
+            role?: components["schemas"]["UserRole"] | null;
+            /** Recordedat */
+            recordedAt?: string | null;
+        };
+        /**
+         * CaseStage
+         * @description Where a case stands: draft (a returned proposal is back here), awaiting approval, approved,
+         *     sent (a person confirmed it), closed.
+         * @enum {string}
+         */
+        CaseStage: "DRAFT" | "AWAITING_APPROVAL" | "APPROVED" | "SENT" | "CLOSED";
         /** ChannelVerdict */
         ChannelVerdict: {
             /** Channel */
@@ -639,6 +941,26 @@ export interface components {
             message: string | null;
             outcome?: components["schemas"]["RuleOutcome"] | null;
         };
+        /**
+         * CloseBasis
+         * @enum {string}
+         */
+        CloseBasis: "BANK_CREDIT" | "APPROVER" | "LEGS";
+        /**
+         * CloseRequest
+         * @description A claim or any other action needs a reason; a reversal closes on its legs.
+         */
+        CloseRequest: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * ClosureKind
+         * @description How a case closes: a claim on a matching bank credit or an approver's reason, a reversal on
+         *     its four legs, any other action on an approver's reason.
+         * @enum {string}
+         */
+        ClosureKind: "CLAIM" | "REVERSAL" | "ACTION";
         /**
          * ComponentDetail
          * @description One part of an action: what, for whom, how much, and whether it changes the books.
@@ -705,6 +1027,83 @@ export interface components {
          * @enum {string}
          */
         CoveredType: "VIETQR" | "TRANSFER" | "QR_GATEWAY" | "EWALLET" | "CARD" | "COD" | "ESCROW" | "PREPAID_AT_CHECKOUT" | "DYNAMIC_QR_PER_ORDER";
+        /**
+         * CreditDecisionKind
+         * @enum {string}
+         */
+        CreditDecisionKind: "CONFIRM" | "REJECT" | "NONE_FITS";
+        /**
+         * CreditDecisionRecord
+         * @description The latest decision of a credit that still stands.
+         */
+        CreditDecisionRecord: {
+            /** Decidedbyid */
+            decidedById: string;
+            /** Decidedbyname */
+            decidedByName: string;
+            /**
+             * Decidedat
+             * Format: date-time
+             */
+            decidedAt: string;
+        };
+        /** CreditDecisionRequest */
+        CreditDecisionRequest: {
+            decision: components["schemas"]["CreditDecisionKind"];
+            /** Orderid */
+            orderId?: string | null;
+        };
+        /**
+         * CreditReconcilingAmount
+         * @description One line from the statement's sales credits to the sales money received, signed.
+         */
+        CreditReconcilingAmount: {
+            line: components["schemas"]["CreditReconcilingLine"];
+            /** Amountvnd */
+            amountVnd: number;
+        };
+        /**
+         * CreditReconcilingLine
+         * @enum {string}
+         */
+        CreditReconcilingLine: "CASH_AT_COUNTER" | "REFUND_BATCHES" | "CHARGEBACKS" | "COSTS_NETTED_IN_PAYOUTS" | "PAYOUT_DIFFERENCES" | "NOT_RECONCILED_BY_LINE";
+        /**
+         * CreditStatus
+         * @description OPEN: no decision closes the credit. CONFIRMED: a person named the order. NO_MATCH: a person
+         *     found that no suggested order fits.
+         * @enum {string}
+         */
+        CreditStatus: "OPEN" | "CONFIRMED" | "NO_MATCH";
+        /**
+         * CreditSuggestion
+         * @description An order that may be the sale behind a credit, ranked by structured fields only: the amount,
+         *     the days between the order and the credit, the payment method and whether it is already paid.
+         */
+        CreditSuggestion: {
+            /** Orderid */
+            orderId: string;
+            /** Rank */
+            rank: number;
+            /**
+             * Ordertime
+             * Format: date-time
+             */
+            orderTime: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Duevnd
+             * @description What the order still owes.
+             */
+            dueVnd: number;
+            /**
+             * Amountdifferencevnd
+             * @description The credit less what the order owes.
+             */
+            amountDifferenceVnd: number;
+            /** Daysbeforecredit */
+            daysBeforeCredit: number;
+        };
         /**
          * CreditSummary
          * @description Credits at merchant level; they cannot be assigned to a channel.
@@ -962,7 +1361,7 @@ export interface components {
          * FigureCode
          * @enum {string}
          */
-        FigureCode: "SETTLED_ORDERS" | "SHARE_OF_GROSS_SALES" | "TOTAL_DEDUCTION_RATE" | "CONTRACT_FEE_RATE" | "ON_TIME_RATE" | "MEDIAN_DAYS_TO_CASH" | "MONEY_NOT_RIGHT_RATE" | "ATTRIBUTABLE_EXCEPTIONS" | "OPEN_OWED" | "OPEN_HELD" | "COD_SHARE" | "COD_SAMPLE" | "COD_PAID_LATE" | "COD_UNREMITTED" | "COD_OWED" | "COD_PRICED" | "COD_NOT_PRICED" | "CURRENT_CONTRACT_COST" | "ALTERNATIVE_CONTRACT_COST" | "FEE_CHANGE" | "ALTERNATIVE_SETTLED_ORDERS" | "SLA_CURRENT" | "SLA_ALTERNATIVE" | "ALTERNATIVE_EXCEPTIONS" | "UNAPPLIED_ORDERS" | "SHORT_ORDERS" | "REFERENCE_AMOUNT" | "BUYER_ACCEPTANCE" | "OWNER_TOPUPS" | "OTHER_UNEXPLAINED_CREDITS" | "TOP_CHOICE_COST" | "VPBANK_RATE" | "VPBANK_PER_TRANSACTION_FEE" | "VPBANK_MONTHLY_FEE_TERM" | "VPBANK_FEES" | "VPBANK_MONTHLY_FEES" | "VPBANK_DIFFERENCE" | "VPBANK_NOT_PRICED" | "CONTRACT_SETTLEMENT_DAYS" | "VPBANK_SETTLEMENT_TIME" | "VPBANK_RECONCILIATION_DATA" | "VPBANK_ELIGIBILITY";
+        FigureCode: "SETTLED_ORDERS" | "SHARE_OF_GROSS_SALES" | "TOTAL_DEDUCTION_RATE" | "CONTRACT_FEE_RATE" | "ON_TIME_RATE" | "MEDIAN_DAYS_TO_CASH" | "MONEY_NOT_RIGHT_RATE" | "ATTRIBUTABLE_EXCEPTIONS" | "OPEN_OWED" | "OPEN_HELD" | "COD_SHARE" | "COD_SAMPLE" | "COD_PAID_LATE" | "COD_UNREMITTED" | "COD_OWED" | "COD_PRICED" | "COD_NOT_PRICED" | "CURRENT_CONTRACT_COST" | "ALTERNATIVE_CONTRACT_COST" | "FEE_CHANGE" | "ALTERNATIVE_SETTLED_ORDERS" | "SLA_CURRENT" | "SLA_ALTERNATIVE" | "ALTERNATIVE_EXCEPTIONS" | "UNAPPLIED_ORDERS" | "SHORT_ORDERS" | "REFERENCE_AMOUNT" | "BUYER_ACCEPTANCE" | "OWNER_TOPUPS" | "OTHER_UNEXPLAINED_CREDITS" | "UNTIED_CREDITS" | "UNTIED_CREDITS_AMOUNT" | "TOP_CHOICE_COST" | "VPBANK_RATE" | "VPBANK_PER_TRANSACTION_FEE" | "VPBANK_MONTHLY_FEE_TERM" | "VPBANK_FEES" | "VPBANK_MONTHLY_FEES" | "VPBANK_DIFFERENCE" | "VPBANK_NOT_PRICED" | "CONTRACT_SETTLEMENT_DAYS" | "VPBANK_SETTLEMENT_TIME" | "VPBANK_RECONCILIATION_DATA" | "VPBANK_ELIGIBILITY";
         /**
          * FigureStatus
          * @description What a figure rests on.
@@ -1025,6 +1424,38 @@ export interface components {
          * @enum {string}
          */
         FindingState: "WATCHING" | "AWAITING_DETERMINATION" | "OPEN" | "PROPOSED" | "CLOSED";
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HolderKind
+         * @description Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
+         *     gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
+         *     payment, cash, or payments from more than one group.
+         * @enum {string}
+         */
+        HolderKind: "CARRIER" | "MARKETPLACE" | "WALLET" | "BANK" | "GATEWAY" | "UNKNOWN";
+        /**
+         * HolderRow
+         * @description One holder: its money not yet due, its overdue money and the overdue split by age band.
+         */
+        HolderRow: {
+            kind: components["schemas"]["HolderKind"];
+            /** Provider */
+            provider: string | null;
+            /** Notduevnd */
+            notDueVnd: number;
+            /** Notduecount */
+            notDueCount: number;
+            /** Overduevnd */
+            overdueVnd: number;
+            /** Overduecount */
+            overdueCount: number;
+            /** Overduebyagevnd */
+            overdueByAgeVnd: number[];
+        };
         /**
          * HypothesisStatus
          * @enum {string}
@@ -1178,6 +1609,21 @@ export interface components {
          */
         LabelCode: "ASSUMED_CARD_RAIL" | "PROJECTION" | "REPORTING_CONVENTION" | "CONFLICTING_EVIDENCE" | "NOT_YET_ASSESSED" | "CAUSE_PENDING";
         /**
+         * LegRequest
+         * @description A step of a reversal marked; "not applicable" needs a note that says why.
+         */
+        LegRequest: {
+            leg: components["schemas"]["ReversalLeg"];
+            status: components["schemas"]["LegStatus"];
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * LegStatus
+         * @enum {string}
+         */
+        LegStatus: "OPEN" | "DONE" | "NOT_APPLICABLE";
+        /**
          * MeasureGroupBy
          * @enum {string}
          */
@@ -1327,10 +1773,60 @@ export interface components {
          */
         NoRecheckReason: "AWAITING_DELIVERY";
         /**
+         * NonSalesCredit
+         * @description A bank credit that is not sales money, kept and classified. `needsVerification` flags a
+         *     credit of unknown origin for a person to check; it is never a finding of a breach.
+         */
+        NonSalesCredit: {
+            /** Statementlineid */
+            statementLineId: string;
+            kind: components["schemas"]["NonSalesCreditKind"];
+            /** Amountvnd */
+            amountVnd: number;
+            /**
+             * Bookingdate
+             * Format: date
+             */
+            bookingDate: string;
+            /** Needsverification */
+            needsVerification: boolean;
+            /** Candidateorderids */
+            candidateOrderIds: string[];
+        };
+        /**
+         * NonSalesCreditKind
+         * @enum {string}
+         */
+        NonSalesCreditKind: "OWNER_TOPUP" | "BANK_INTEREST" | "UNKNOWN_ORIGIN" | "UNATTRIBUTED_PAYOUT";
+        /**
          * NotRankedReason
          * @enum {string}
          */
         NotRankedReason: "NOT_DIRECT" | "NOT_ALL_PRICED" | "RESTS_ON_ASSUMPTION" | "LOW_VOLUME" | "MONTHLY_FEES_NOT_COMPUTED";
+        /**
+         * OrderCreditMatch
+         * @description The credit a person confirmed as the payment of this order, and who confirmed it.
+         */
+        OrderCreditMatch: {
+            /** Statementlineid */
+            statementLineId: string;
+            /**
+             * Bookingdate
+             * Format: date
+             */
+            bookingDate: string;
+            /** Amountvnd */
+            amountVnd: number;
+            /** Decidedbyid */
+            decidedById: string;
+            /** Decidedbyname */
+            decidedByName: string;
+            /**
+             * Decidedat
+             * Format: date-time
+             */
+            decidedAt: string;
+        };
         /** OrderDetail */
         OrderDetail: {
             /** Orderid */
@@ -1388,6 +1884,9 @@ export interface components {
             relatedOrderIds: string[];
             latestInvestigation: components["schemas"]["InvestigationRef"] | null;
             proposal: components["schemas"]["ProposalRef"] | null;
+            bookedWithoutCredit?: components["schemas"]["BookedWithoutCredit"] | null;
+            /** @description A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it. */
+            creditMatch?: components["schemas"]["OrderCreditMatch"] | null;
         };
         /** OrderSummary */
         OrderSummary: {
@@ -1474,6 +1973,43 @@ export interface components {
          */
         PartStatus: "REAL" | "SAMPLE" | "NOT_AVAILABLE";
         /**
+         * PartnerReply
+         * @description The partner's reply as a person recorded it: the system receives nothing by itself.
+         */
+        PartnerReply: {
+            outcome: components["schemas"]["ReplyOutcome"];
+            /** Note */
+            note: string;
+            /** Displayname */
+            displayName: string;
+            role: components["schemas"]["UserRole"];
+            /**
+             * Recordedat
+             * Format: date-time
+             */
+            recordedAt: string;
+        };
+        /**
+         * PeriodRevenue
+         * @description The merchant's revenue of the data period, bridged from the money received, for review.
+         *     It is not a tax return.
+         */
+        PeriodRevenue: {
+            /** Merchantid */
+            merchantId: string;
+            /** Periodfrom */
+            periodFrom: string | null;
+            /**
+             * Periodto
+             * Format: date
+             */
+            periodTo: string;
+            /** Channels */
+            channels: components["schemas"]["RevenueBridge"][];
+            total: components["schemas"]["RevenueBridge"];
+            bankCredits: components["schemas"]["BankCreditBridge"];
+        };
+        /**
          * Pile
          * @description Orders in one pile, their amount and what the amount rests on.
          */
@@ -1549,6 +2085,36 @@ export interface components {
              */
             createdAt: string;
             approvalRuleText?: components["schemas"]["BilingualText"] | null;
+            /** @description The case's stage; null for a superseded or deferred proposal. */
+            lifecycle?: components["schemas"]["CaseStage"] | null;
+            /** @default ACTION */
+            closureKind: components["schemas"]["ClosureKind"];
+            /**
+             * Daysopen
+             * @description Calendar days in package time from the proposal's creation to its closing, or to today while it is open.
+             * @default 0
+             */
+            daysOpen: number;
+            /** Sentat */
+            sentAt?: string | null;
+            /** Sentby */
+            sentBy?: string | null;
+            /** Closedat */
+            closedAt?: string | null;
+            /** Closedby */
+            closedBy?: string | null;
+            closeBasis?: components["schemas"]["CloseBasis"] | null;
+            /** Closereason */
+            closeReason?: string | null;
+            /** Closingcreditid */
+            closingCreditId?: string | null;
+            /**
+             * Legs
+             * @description The four legs of a reversal; empty for any other case.
+             */
+            legs?: components["schemas"]["CaseLeg"][];
+            /** Replies */
+            replies?: components["schemas"]["PartnerReply"][];
         };
         /** ProposalPage */
         ProposalPage: {
@@ -1566,7 +2132,7 @@ export interface components {
          * ProposalState
          * @enum {string}
          */
-        ProposalState: "NEEDS_DETERMINATION" | "PROPOSED" | "AWAITING_SECOND" | "APPROVED" | "REJECTED" | "SUPERSEDED" | "DEFERRED" | "EXPORTED";
+        ProposalState: "NEEDS_DETERMINATION" | "PROPOSED" | "AWAITING_SECOND" | "APPROVED" | "REJECTED" | "SUPERSEDED" | "DEFERRED" | "EXPORTED" | "SENT" | "CLOSED";
         /**
          * ProviderFacts
          * @description What the rules know of one provider on a channel.
@@ -1616,6 +2182,59 @@ export interface components {
             denominator: number;
         };
         /**
+         * ReceivableHolders
+         * @description The merchant's receivables grouped by the holder of the money. The totals are those of the
+         *     receivables list: not yet due is the findings still being watched, overdue the orders with a
+         *     shortfall. `bands` are the ageing buckets, one amount per band in `overdueByAgeVnd`.
+         */
+        ReceivableHolders: {
+            /** Merchantid */
+            merchantId: string;
+            /**
+             * Cutoffdate
+             * Format: date
+             */
+            cutoffDate: string;
+            /** Bands */
+            bands: components["schemas"]["AgeBand"][];
+            /** Holders */
+            holders: components["schemas"]["HolderRow"][];
+            /** Items */
+            items: components["schemas"]["ReceivableItem"][];
+            /** Notduevnd */
+            notDueVnd: number;
+            /** Notduecount */
+            notDueCount: number;
+            /** Overduevnd */
+            overdueVnd: number;
+            /** Overduecount */
+            overdueCount: number;
+            /** Overduebyagevnd */
+            overdueByAgeVnd: number[];
+        };
+        /**
+         * ReceivableItem
+         * @description One receivable of the list below the holders: its holder and, when overdue, its age.
+         */
+        ReceivableItem: {
+            /** Orderid */
+            orderId: string;
+            status: components["schemas"]["ReceivableStatus"];
+            holderKind: components["schemas"]["HolderKind"];
+            /** Provider */
+            provider: string | null;
+            /** Amountvnd */
+            amountVnd: number;
+            /** Agedays */
+            ageDays: number | null;
+        };
+        /**
+         * ReceivableStatus
+         * @description OVERDUE: a shortfall past its payment term. IN_TERM: still inside the term or its grace.
+         * @enum {string}
+         */
+        ReceivableStatus: "OVERDUE" | "IN_TERM";
+        /**
          * RecipientKind
          * @enum {string}
          */
@@ -1664,6 +2283,56 @@ export interface components {
          * @enum {string}
          */
         ReferenceDateKind: "LEGAL_COMPLAINT_UNTIL" | "LEGAL_RESOLUTION_DUE" | "LEGAL_COMPENSATION_DUE" | "OUR_TARGET";
+        /**
+         * ReplyOutcome
+         * @enum {string}
+         */
+        ReplyOutcome: "ACCEPTED" | "DISPUTED";
+        /** ReplyRequest */
+        ReplyRequest: {
+            outcome: components["schemas"]["ReplyOutcome"];
+            /** Note */
+            note: string;
+        };
+        /** ResubmitRequest */
+        ResubmitRequest: {
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * RevenueBridge
+         * @description One channel's bridge, or all channels' (key `ALL`). `lines` holds every line in reading
+         *     order, zero amounts included; they add up to `grossRevenueVnd`, the seller basis of the
+         *     `standingOrders` (orders neither cancelled nor returned).
+         */
+        RevenueBridge: {
+            /** Key */
+            key: string;
+            /** Orders */
+            orders: number;
+            /** Standingorders */
+            standingOrders: number;
+            /** Lines */
+            lines: components["schemas"]["BridgeAmount"][];
+            /** Grossrevenuevnd */
+            grossRevenueVnd: number;
+        };
+        /**
+         * RevenueBridgeLine
+         * @description A line of the period revenue bridge, in reading order. Its amount is what it adds: money
+         *     received, the fees, commission, contract deduction, seller shipping and penalty taken out of
+         *     it (positive), the platform subsidy and the buyer's shipping inside it (negative), the orders
+         *     whose sale no longer stands, money on the way inside its window, the open amounts owed
+         *     (positive) and held for a customer (negative), the cash-day reporting convention, and the
+         *     standing orders not yet assessed.
+         * @enum {string}
+         */
+        RevenueBridgeLine: "SALES_RECEIVED" | "PAYMENT_FEE" | "COMMISSION" | "CONTRACT_DEDUCTION" | "SELLER_SHIPPING" | "LATE_DELIVERY_PENALTY" | "PLATFORM_SUBSIDY" | "BUYER_SHIPPING" | "RETURNS_AND_CANCELLATIONS" | "ON_THE_WAY" | "OPEN_OWED" | "OPEN_HELD" | "CASH_DAY_CONVENTION" | "NOT_ASSESSED";
+        /**
+         * ReversalLeg
+         * @enum {string}
+         */
+        ReversalLeg: "CUSTOMER_REFUND" | "FEES" | "BOOKS" | "CHARGEBACK";
         /** RootCause */
         RootCause: {
             /** Code */
@@ -1706,6 +2375,14 @@ export interface components {
         RuleParameterList: {
             /** Data */
             data: components["schemas"]["RuleParameter"][];
+        };
+        /**
+         * SentRequest
+         * @description A person confirms they sent the approved case; nothing is sent by the system.
+         */
+        SentRequest: {
+            /** Note */
+            note?: string | null;
         };
         /** SessionRequest */
         SessionRequest: {
@@ -1756,7 +2433,7 @@ export interface components {
          * SubjectType
          * @enum {string}
          */
-        SubjectType: "ORDER" | "FINDING" | "INVESTIGATION" | "PROPOSAL" | "CONSENT" | "RECOMMENDATION";
+        SubjectType: "ORDER" | "FINDING" | "INVESTIGATION" | "PROPOSAL" | "CONSENT" | "RECOMMENDATION" | "BANK_LINE";
         /**
          * TieStrength
          * @enum {string}
@@ -1783,6 +2460,57 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** UnmatchedCredit */
+        UnmatchedCredit: {
+            /** Statementlineid */
+            statementLineId: string;
+            /**
+             * Bookingdate
+             * Format: date
+             */
+            bookingDate: string;
+            /** Amountvnd */
+            amountVnd: number;
+            status: components["schemas"]["CreditStatus"];
+            /** Confirmedorderid */
+            confirmedOrderId: string | null;
+            /**
+             * Suggestions
+             * @description The best candidates not rejected and not confirmed for another credit.
+             */
+            suggestions: components["schemas"]["CreditSuggestion"][];
+            /**
+             * Candidatecount
+             * @description Every order that qualifies, before the list is cut.
+             */
+            candidateCount: number;
+            /** Rejectedorderids */
+            rejectedOrderIds: string[];
+            decision: components["schemas"]["CreditDecisionRecord"] | null;
+        };
+        /** UnmatchedCreditPage */
+        UnmatchedCreditPage: {
+            /** Data */
+            data: components["schemas"]["UnmatchedCredit"][];
+            pagination: components["schemas"]["Pagination"];
+            summary: components["schemas"]["UnmatchedCreditSummary"];
+        };
+        /**
+         * UnmatchedCreditSummary
+         * @description Counts over every untied credit of the merchant, whatever the filter.
+         */
+        UnmatchedCreditSummary: {
+            /** Opencount */
+            openCount: number;
+            /** Openamountvnd */
+            openAmountVnd: number;
+            /** Confirmedcount */
+            confirmedCount: number;
+            /** Nomatchcount */
+            noMatchCount: number;
+            /** Bookedwithoutcreditcount */
+            bookedWithoutCreditCount: number;
+        };
         /**
          * UserRole
          * @enum {string}
@@ -1797,6 +2525,19 @@ export interface components {
             field: string;
             /** Message */
             message: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
         /** ValidationErrorBody */
         ValidationErrorBody: {
@@ -2392,9 +3133,11 @@ export interface operations {
     list_proposals_api_merchants__merchantId__proposals_get: {
         parameters: {
             query?: {
-                sortBy?: "createdAt" | "actionAmountVnd";
+                sortBy?: "createdAt" | "actionAmountVnd" | "daysOpen";
                 state?: components["schemas"]["ProposalState"] | null;
                 awaitingMe?: boolean | null;
+                /** @description Only the cases not closed yet, superseded or deferred. */
+                open?: boolean | null;
                 page?: number;
                 pageSize?: number;
                 sortOrder?: components["schemas"]["SortOrder"];
@@ -2662,6 +3405,411 @@ export interface operations {
             };
         };
     };
+    mark_sent_api_merchants__merchantId__proposals__proposalId__sent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_reply_api_merchants__merchantId__proposals__proposalId__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_leg_api_merchants__merchantId__proposals__proposalId__legs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    close_case_api_merchants__merchantId__proposals__proposalId__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resubmit_api_merchants__merchantId__proposals__proposalId__resubmit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_measures_api_merchants__merchantId__measures_get: {
         parameters: {
             query?: {
@@ -2816,6 +3964,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_receivable_holders_api_merchants__merchantId__receivables_holders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableHolders"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    get_period_revenue_api_merchants__merchantId__period_revenue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodRevenue"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
         };
@@ -3041,6 +4287,268 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    list_unmatched_credits_api_merchants__merchantId__unmatched_credits_get: {
+        parameters: {
+            query?: {
+                sortBy?: "bookingDate" | "amountVnd";
+                status?: components["schemas"]["CreditStatus"] | null;
+                page?: number;
+                pageSize?: number;
+                sortOrder?: components["schemas"]["SortOrder"];
+            };
+            header?: never;
+            path: {
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnmatchedCreditPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+        };
+    };
+    decide_credit_api_merchants__merchantId__unmatched_credits__statementLineId__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statementLineId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnmatchedCredit"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    undo_credit_decision_api_merchants__merchantId__unmatched_credits__statementLineId__decision_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statementLineId: string;
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnmatchedCredit"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_books_without_credit_api_merchants__merchantId__books_without_credit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                merchantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookedWithoutCreditList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -44,6 +44,9 @@ def is_personal_key(key: str) -> bool:
 
 # The reason a signed-in person typed when deciding is shown with that decision (and only there).
 APPROVAL_NOTE = "ApprovalRecord.note"
+# Feature list F20: what a signed-in person typed when marking a reversal step or recording a
+# partner's reply is shown with that step or that reply, as the approval note is with its decision.
+CASE_NOTES = {"CaseLeg.note", "PartnerReply.note"}
 
 
 def personal_keys_of(node: Json) -> set[str]:
@@ -79,7 +82,7 @@ def test_ac10_no_model_has_a_personal_field() -> None:
     }
     assert len(properties) > 100
     personal = {p for p in properties if is_personal_key(p.split(".", 1)[1])}
-    assert sorted(personal - {APPROVAL_NOTE}) == []
+    assert sorted(personal - {APPROVAL_NOTE} - CASE_NOTES) == []
 
 
 def test_ac10_response_models_do_not_echo_a_submitted_note() -> None:

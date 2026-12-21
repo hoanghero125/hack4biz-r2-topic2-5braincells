@@ -20,14 +20,23 @@ from mra.api.schemas import (
     ApprovalRule,
     AuditEvent,
     AuditEventType,
+    BankCreditBridge,
     BilingualText,
+    BookedWithoutCredit,
+    BridgeAmount,
     BusinessType,
+    CaseStage,
     ChannelVerdict,
     CheckResult,
+    ClosureKind,
     Confidence,
     Consent,
     ConsentPurpose,
     ConsentStatus,
+    CreditReconcilingAmount,
+    CreditReconcilingLine,
+    CreditStatus,
+    CreditSuggestion,
     CreditSummary,
     DeductionBreakdown,
     DemoUser,
@@ -56,8 +65,11 @@ from mra.api.schemas import (
     MerchantOverview,
     MerchantRef,
     MoneyPosition,
+    NonSalesCredit,
+    NonSalesCreditKind,
     OrderDetail,
     OverviewTotals,
+    PeriodRevenue,
     Pile,
     Piles,
     Priority,
@@ -71,12 +83,15 @@ from mra.api.schemas import (
     RecommendationSource,
     ReferenceDate,
     ReferenceDateKind,
+    RevenueBridge,
+    RevenueBridgeLine,
     RootCause,
     SettlementSpeed,
     StepKind,
     SubjectType,
     TieStrength,
     TokenUsage,
+    UnmatchedCredit,
     UserRole,
     Verdict,
     VpbankBlock,
@@ -84,9 +99,13 @@ from mra.api.schemas import (
 )
 from mra.core.calendar import Calendar, expected_payout_date, is_overdue, local_time
 from mra.core.forecast import BlankReason
+from mra.core.holders import HolderKind as CoreHolderKind
+from mra.core.holders import Receivable
 from mra.core.measures import ratio_bps
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.records import PACKAGE_TZ
+from mra.workflow import ProposalState as StoredState
+from mra.workflow import case_stage
 
 MERCHANT_COMPANY = "DEMO-SHOP-A"
 MERCHANT_HOUSEHOLD = "DEMO-SHOP-B"
@@ -156,6 +175,9 @@ class SampleMerchant:
     consents: tuple[Consent, ...]
     measures: tuple[MeasureSheet, ...]
     recommendation: Recommendation
+    period_revenue: PeriodRevenue
+    credits: tuple[UnmatchedCredit, ...] = ()
+    booked_without_credit: tuple[BookedWithoutCredit, ...] = ()
 
     @property
     def has_bank_consent(self) -> bool:
@@ -417,7 +439,16 @@ def _proposal(
         reference_dates=list(dates),
         source=InvestigationSource.DETERMINISTIC,
         created_at=_at(2026, 12, day, 8),
+        lifecycle=_stage(state),
+        closure_kind=(
+            ClosureKind.CLAIM if ActionComponent.CLAIM in components else ClosureKind.ACTION
+        ),
     )
+
+
+def _stage(state: ProposalState) -> CaseStage | None:
+    stage = case_stage(StoredState(state.value))
+    return None if stage is None else CaseStage(stage.value)
 
 
 def _investigation(
@@ -776,6 +807,130 @@ def _measures(
     return tuple(sheets)
 
 
+# The sample's period revenue: two channels whose lines add up to their gross revenue. Money
+# received, on the way, owed and held add up to the overview's figures (44.5, 3.1, 3.4 and 1.25
+# million VND); the rest is invented. Each line is the signed amount it adds.
+_DIRECT_LINES = {
+    RevenueBridgeLine.SALES_RECEIVED: 26_700_000,
+    RevenueBridgeLine.PAYMENT_FEE: 380_000,
+    RevenueBridgeLine.BUYER_SHIPPING: -640_000,
+    RevenueBridgeLine.RETURNS_AND_CANCELLATIONS: -450_000,
+    RevenueBridgeLine.ON_THE_WAY: 1_900_000,
+    RevenueBridgeLine.OPEN_OWED: 2_100_000,
+    RevenueBridgeLine.OPEN_HELD: -800_000,
+}
+_PLATFORM_LINES = {
+    RevenueBridgeLine.SALES_RECEIVED: 17_800_000,
+    RevenueBridgeLine.PAYMENT_FEE: 260_000,
+    RevenueBridgeLine.COMMISSION: 1_240_000,
+    RevenueBridgeLine.CONTRACT_DEDUCTION: 310_000,
+    RevenueBridgeLine.SELLER_SHIPPING: 420_000,
+    RevenueBridgeLine.LATE_DELIVERY_PENALTY: 20_000,
+    RevenueBridgeLine.PLATFORM_SUBSIDY: -530_000,
+    RevenueBridgeLine.RETURNS_AND_CANCELLATIONS: -310_000,
+    RevenueBridgeLine.ON_THE_WAY: 1_200_000,
+    RevenueBridgeLine.OPEN_OWED: 1_300_000,
+    RevenueBridgeLine.OPEN_HELD: -450_000,
+}
+_DIRECT_LABELS = {
+    RevenueBridgeLine.PAYMENT_FEE: [LabelCode.ASSUMED_CARD_RAIL],
+    RevenueBridgeLine.ON_THE_WAY: [LabelCode.PROJECTION],
+    RevenueBridgeLine.OPEN_OWED: [LabelCode.ASSUMED_CARD_RAIL],
+}
+
+
+def _bridge(
+    key: str,
+    orders: int,
+    standing: int,
+    amounts: dict[RevenueBridgeLine, int],
+    labels: dict[RevenueBridgeLine, list[LabelCode]],
+) -> RevenueBridge:
+    lines = [
+        BridgeAmount(line=line, amount_vnd=amounts.get(line, 0), labels=labels.get(line, []))
+        for line in RevenueBridgeLine
+    ]
+    return RevenueBridge(
+        key=key,
+        orders=orders,
+        standing_orders=standing,
+        lines=lines,
+        gross_revenue_vnd=sum(line.amount_vnd for line in lines),
+    )
+
+
+def _period_revenue(merchant: str, channels: tuple[str, str]) -> PeriodRevenue:
+    first = _bridge(channels[0], 80, 77, _DIRECT_LINES, _DIRECT_LABELS)
+    second = _bridge(channels[1], 54, 52, _PLATFORM_LINES, {})
+    total_amounts = {
+        line: _DIRECT_LINES.get(line, 0) + _PLATFORM_LINES.get(line, 0)
+        for line in RevenueBridgeLine
+    }
+    total = _bridge("ALL", 134, 129, total_amounts, _DIRECT_LABELS)
+    items = [
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-01",
+            kind=NonSalesCreditKind.OWNER_TOPUP,
+            amount_vnd=1_500_000,
+            booking_date=date(2026, 9, 14),
+            needs_verification=False,
+            candidate_order_ids=[],
+        ),
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-02",
+            kind=NonSalesCreditKind.BANK_INTEREST,
+            amount_vnd=12_000,
+            booking_date=date(2026, 9, 30),
+            needs_verification=False,
+            candidate_order_ids=[],
+        ),
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-03",
+            kind=NonSalesCreditKind.UNKNOWN_ORIGIN,
+            amount_vnd=300_000,
+            booking_date=date(2026, 10, 21),
+            needs_verification=True,
+            candidate_order_ids=[],
+        ),
+        NonSalesCredit(
+            statement_line_id=f"DEMO-BANK-{merchant}-04",
+            kind=NonSalesCreditKind.OWNER_TOPUP,
+            amount_vnd=500_000,
+            booking_date=date(2026, 11, 3),
+            needs_verification=False,
+            candidate_order_ids=[],
+        ),
+    ]
+    non_sales = sum(item.amount_vnd for item in items)
+    return PeriodRevenue(
+        merchant_id=f"DEMO-SHOP-{merchant}",
+        period_from=date(2026, 9, 1),
+        period_to=CUTOFF_DATE,
+        channels=[first, second],
+        total=total,
+        bank_credits=BankCreditBridge(
+            total_credits_vnd=44_000_000 + non_sales,
+            sales_credits_vnd=44_000_000,
+            sales_credit_lines=58,
+            non_sales_credits_vnd=non_sales,
+            items=items,
+            # 44.0M + 1.2M - 0.35M - 0.48M + 0.13M = 44.5M, the sample's money received.
+            reconciling=[
+                CreditReconcilingAmount(line=line, amount_vnd=amount)
+                for line, amount in (
+                    (CreditReconcilingLine.CASH_AT_COUNTER, 1_200_000),
+                    (CreditReconcilingLine.REFUND_BATCHES, -350_000),
+                    (CreditReconcilingLine.CHARGEBACKS, -480_000),
+                    (CreditReconcilingLine.COSTS_NETTED_IN_PAYOUTS, 130_000),
+                    (CreditReconcilingLine.PAYOUT_DIFFERENCES, 0),
+                    (CreditReconcilingLine.NOT_RECONCILED_BY_LINE, 0),
+                )
+            ],
+            sales_received_vnd=44_500_000,
+        ),
+    )
+
+
 def _figure(label: str, vnd: int | None, bps: int | None, status: FigureStatus) -> Figure:
     return Figure(
         label=label,
@@ -825,6 +980,39 @@ def _verdict(
 
 
 # --- Merchant A: a company -----------------------------------------------------------------------
+
+
+def _credit(
+    merchant: str,
+    number: int,
+    booked: date,
+    amount_vnd: int,
+    candidates: list[tuple[int, str, datetime, int]],
+) -> UnmatchedCredit:
+    """A customer credit tied to no order, with the orders suggested for it: (order number, channel,
+    order time, amount the order owes), best first."""
+    return UnmatchedCredit(
+        statement_line_id=f"DEMO-BANK-{merchant}-{number:02d}",
+        booking_date=booked,
+        amount_vnd=amount_vnd,
+        status=CreditStatus.OPEN,
+        confirmed_order_id=None,
+        suggestions=[
+            CreditSuggestion(
+                order_id=f"DEMO-ORDER-{merchant}-{order:02d}",
+                rank=rank,
+                order_time=placed,
+                channel=channel,
+                due_vnd=due,
+                amount_difference_vnd=amount_vnd - due,
+                days_before_credit=(booked - placed.date()).days,
+            )
+            for rank, (order, channel, placed, due) in enumerate(candidates, 1)
+        ],
+        candidate_count=len(candidates),
+        rejected_order_ids=[],
+        decision=None,
+    )
 
 
 def _company() -> SampleMerchant:
@@ -1307,6 +1495,35 @@ def _company() -> SampleMerchant:
         for f in findings
         if f.state in (FindingState.PROPOSED, FindingState.AWAITING_DETERMINATION)
     ][:3]
+    credits = (
+        _credit("A", 1, date(2026, 10, 8), 950_000, [(8, "WEB", _at(2026, 10, 6, 11), 950_000)]),
+        _credit(
+            "A",
+            2,
+            date(2026, 10, 9),
+            1_250_000,
+            [
+                (9, "WEB", _at(2026, 10, 7, 11), 1_250_000),
+                (7, "WEB", _at(2026, 10, 5, 10), 1_250_500),
+            ],
+        ),
+        _credit("A", 3, date(2026, 11, 20), 570_000, []),
+    )
+    booked_without_credit = (
+        BookedWithoutCredit(
+            order_id="DEMO-ORDER-A-04",
+            channel="WEB",
+            booked_vnd=450_000,
+            last_posted_on=date(2026, 11, 10),
+            root_cause="FALSE_PAYMENT_SUCCESS",
+        ),
+    )
+    orders = tuple(
+        o.model_copy(update={"booked_without_credit": booked_without_credit[0]})
+        if o.order_id == booked_without_credit[0].order_id
+        else o
+        for o in orders
+    )
     return SampleMerchant(
         ref=MerchantRef(
             merchant_id=MERCHANT_COMPANY,
@@ -1317,6 +1534,8 @@ def _company() -> SampleMerchant:
         ),
         overview=_overview(m, priorities, 1),
         orders=orders,
+        credits=credits,
+        booked_without_credit=booked_without_credit,
         findings=tuple(findings),
         proposals=tuple(proposals),
         investigations=investigations,
@@ -1326,6 +1545,7 @@ def _company() -> SampleMerchant:
             _not_asked(MERCHANT_COMPANY, ConsentPurpose.FINANCING_PRECHECK),
         ),
         measures=_measures(m, ("WEB", "MARKETPLACE"), ("PAYGATE", "WALLET")),
+        period_revenue=_period_revenue(m, ("WEB", "MARKETPLACE")),
         recommendation=_recommendation(
             m,
             [
@@ -1493,6 +1713,7 @@ def _household() -> SampleMerchant:
             _not_asked(MERCHANT_HOUSEHOLD, ConsentPurpose.FINANCING_PRECHECK),
         ),
         measures=_measures(m, ("POS", "FOOD_DELIVERY"), ("ACQUIRER-ONE", "FOOD-PLATFORM")),
+        period_revenue=_period_revenue(m, ("POS", "FOOD_DELIVERY")),
         recommendation=_recommendation(
             m,
             [
@@ -1614,3 +1835,53 @@ ROOT_CAUSES: tuple[RootCause, ...] = tuple(
     )
     for code, vi, en, exception, difficulty, stage, owner in _CATALOGUE
 )
+
+
+# --- Receivables by holder ------------------------------------------------------------------------
+
+# The sample's providers are invented names, so the kind of holder is written here, not derived.
+_SAMPLE_HOLDERS: dict[str, CoreHolderKind] = {
+    "PAYGATE": CoreHolderKind.GATEWAY,
+    "WALLET": CoreHolderKind.WALLET,
+    "ACQUIRER-ONE": CoreHolderKind.GATEWAY,
+    "FOOD-PLATFORM": CoreHolderKind.MARKETPLACE,
+}
+
+
+def sample_receivables(sample: SampleMerchant) -> tuple[Receivable, ...]:
+    """The sample's receivables as the receivables list shows them: the orders with a shortfall
+    as overdue, aged from the expected payout date (else the order date), and the watched
+    findings as not yet due, at the order's contractual net."""
+    by_id = {o.order_id: o for o in sample.orders}
+    rows: list[Receivable] = []
+    for o in sample.orders:
+        if o.difference_type != DifferenceType.LOSS:
+            continue
+        anchor = o.expected_payout_date or local_time(o.order_time).date()
+        kind = _SAMPLE_HOLDERS.get(o.provider or "", CoreHolderKind.UNKNOWN)
+        rows.append(
+            Receivable(
+                o.order_id,
+                kind,
+                o.provider,
+                True,
+                abs(o.exposure_vnd or 0),
+                max((CUTOFF_DATE - anchor).days, 0),
+            )
+        )
+    for f in sample.findings:
+        if f.state != FindingState.WATCHING or f.order_id is None:
+            continue
+        o = by_id[f.order_id]
+        kind = _SAMPLE_HOLDERS.get(o.provider or "", CoreHolderKind.UNKNOWN)
+        rows.append(
+            Receivable(
+                o.order_id,
+                kind,
+                o.provider,
+                False,
+                o.contractual_net_vnd or 0,
+                None,
+            )
+        )
+    return tuple(rows)

@@ -18,7 +18,7 @@ from types import MappingProxyType
 from typing import Any
 
 from mra.core.identifier_rule import NAME_PART, PADDED_TOKEN, TOKEN
-from mra.core.params import DEFAULT_PARAMS
+from mra.core.params import DEFAULT_CASE_PARAMS, DEFAULT_PARAMS
 from mra.core.records import (
     PACKAGE_TZ,
     Account,
@@ -119,6 +119,15 @@ def _token(key: str, value: str) -> str:
 
 def _id(row: Row, key: str) -> str:
     return _token(key, row[key])
+
+
+def _merchant_id(row: Row, key: str) -> str:
+    """A merchant id: an identifier, and short enough for the demo user id built from it."""
+    value = _id(row, key)
+    limit = DEFAULT_CASE_PARAMS.merchant_id_max_length.value
+    if len(value) > limit:
+        raise _CellError(key, f"is longer than {limit} characters")
+    return value
 
 
 def _oid(row: Row, key: str) -> str | None:
@@ -406,7 +415,7 @@ def _unique[K, V](name: str, items: list[V], key: Callable[[V], K]) -> Mapping[K
 
 def _merchant(r: Row) -> Merchant:
     return Merchant(
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         trade_name=_text(r, "trade_name"),
         business_type=_id(r, "business_type"),
         industry_code=_id(r, "industry_code"),
@@ -424,7 +433,7 @@ def _merchant(r: Row) -> Merchant:
 def _order(r: Row) -> Order:
     return Order(
         order_id=OrderId(_id(r, "order_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         channel_code=_id(r, "channel_code"),
         channel_order_ref_raw=_ref(r, "channel_order_ref"),
         channel_order_ref=r["channel_order_ref"].strip(),
@@ -458,7 +467,7 @@ def _order(r: Row) -> Order:
 def _payment(r: Row) -> Payment:
     return Payment(
         payment_id=PaymentId(_id(r, "payment_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         order_id=OrderId(_id(r, "order_id")),
         channel_code=_id(r, "channel_code"),
         provider_code=_id(r, "provider_code"),
@@ -479,7 +488,7 @@ def _payment(r: Row) -> Payment:
 def _settlement(r: Row) -> Settlement:
     return Settlement(
         settlement_id=SettlementId(_id(r, "settlement_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         provider_code=_id(r, "provider_code"),
         settlement_date=_d(r, "settlement_date"),
         status=_id(r, "status"),
@@ -496,7 +505,7 @@ def _settlement_line(r: Row) -> SettlementLine:
     return SettlementLine(
         line_id=SettlementLineId(_id(r, "line_id")),
         settlement_id=SettlementId(_id(r, "settlement_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         provider_code=_id(r, "provider_code"),
         channel_order_ref_raw=ref,
         channel_order_ref=(ref.strip() or None) if ref else None,
@@ -546,7 +555,7 @@ def _bank_line(
     )
     return BankLine(
         statement_line_id=BankLineId(_id(r, "statement_line_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         bank_name=_text(r, "bank_name"),
         booking_date=_d(r, "booking_date"),
         value_date=_d(r, "value_date"),
@@ -564,7 +573,7 @@ def _journal_line(r: Row) -> JournalLine:
     return JournalLine(
         journal_id=JournalId(_id(r, "journal_id")),
         line_no=_i(r, "line_no"),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         order_id=OrderId(_id(r, "order_id")),
         posted_at=_dt(r, "posted_at"),
         account_code=_id(r, "account_code"),
@@ -575,7 +584,7 @@ def _journal_line(r: Row) -> JournalLine:
 
 def _receivable(r: Row) -> ReceivableRow:
     return ReceivableRow(
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         order_id=OrderId(_id(r, "order_id")),
         invoice_ar_vnd=_i(r, "invoice_ar_vnd"),
         vat_amount_vnd=_i(r, "vat_amount_vnd"),
@@ -596,7 +605,7 @@ def _shipment(r: Row) -> Shipment:
     return Shipment(
         shipment_id=ShipmentId(_id(r, "shipment_id")),
         order_id=OrderId(_id(r, "order_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         carrier=_id(r, "carrier"),
         tracking_no=_id(r, "tracking_no"),
         picked_at=_dt(r, "picked_at"),
@@ -614,7 +623,7 @@ def _refund(r: Row) -> Refund:
         refund_id=RefundId(_id(r, "refund_id")),
         payment_id=PaymentId(_id(r, "payment_id")),
         order_id=OrderId(_id(r, "order_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         provider_refund_id=_id(r, "provider_refund_id"),
         requested_at=_dt(r, "requested_at"),
         completed_at=_odt(r, "completed_at"),
@@ -626,7 +635,7 @@ def _refund(r: Row) -> Refund:
 
 def _cash_day(r: Row) -> CashDay:
     return CashDay(
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         business_date=_d(r, "business_date"),
         expected_cash_vnd=_i(r, "expected_cash_vnd"),
         counted_cash_vnd=_i(r, "counted_cash_vnd"),
@@ -637,7 +646,7 @@ def _cash_day(r: Row) -> CashDay:
 def _contract(r: Row) -> ContractRow:
     return ContractRow(
         contract_id=ContractId(_id(r, "contract_id")),
-        merchant_id=MerchantId(_id(r, "merchant_id")),
+        merchant_id=MerchantId(_merchant_id(r, "merchant_id")),
         rail_code=_id(r, "rail_code"),
         provider_code=_id(r, "provider_code"),
         method_code=_id(r, "method_code"),
@@ -693,7 +702,7 @@ def _reference(tables: Mapping[str, list[dict[str, str]]]) -> Reference:
 
 def _merchant_of(name: str, number: int, row: Row) -> MerchantId:
     """The row's merchant id, held to the identifier rule before it is looked up."""
-    return MerchantId(_build(name, number, lambda r: _id(r, "merchant_id"), row))
+    return MerchantId(_build(name, number, lambda r: _merchant_id(r, "merchant_id"), row))
 
 
 def _by_merchant[T](

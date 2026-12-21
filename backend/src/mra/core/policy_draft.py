@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from mra.core.identifier_rule import TOKEN
+from mra.core.names import display_name
 from mra.core.policy_table import (
     Action,
     ApprovalRule,
@@ -38,13 +39,11 @@ def check_token(value: str, what: str, max_length: int | None = None) -> None:
 
 
 def format_vnd(amount_vnd: int, lang: str) -> str:
-    """Whole VND: dots between thousands and the dong sign after in Vietnamese, the code first and
-    commas in English; a negative amount keeps its sign before the digits."""
-    if lang == "vi":
-        return f"{amount_vnd:,}".replace(",", ".") + " ₫"
-    if lang == "en":
-        return f"VND {amount_vnd:,}"
-    raise PolicyError(f"unknown language {lang!r}")
+    """Whole VND as the web app prints it in both languages: dots between thousands and the dong
+    sign after; a negative amount keeps its sign before the digits."""
+    if lang not in ("vi", "en"):
+        raise PolicyError(f"unknown language {lang!r}")
+    return f"{amount_vnd:,}".replace(",", ".") + " ₫"
 
 
 def format_day(day: date) -> str:
@@ -60,7 +59,8 @@ class DraftContext:
     the contract's expected remittance day of a carrier claim; `link` is, after a link answer, the
     order the payment belongs to and the order confirmed unpaid; `no_cancellation_time` says that a
     cancelled order has no cancellation time to count a target from; the two day counts are the
-    legal resolution and compensation periods.
+    legal resolution and compensation periods; `as_of` is the data date, against which a legal
+    date is said to be still open or already over.
     """
 
     account_names: Mapping[str, str]
@@ -71,6 +71,7 @@ class DraftContext:
     resolution_days: int
     compensation_days: int
     citation: tuple[tuple[str, str], ...]
+    as_of: date
 
 
 _APPROVAL: dict[str, dict[ApprovalRule, str]] = {
@@ -118,7 +119,7 @@ _RECIPIENT: dict[str, dict[Recipient, str]] = {
     },
 }
 
-# The name of each cause in the product's own words; the code stands beside it in a heading.
+# The name of each cause in the product's own words; the merchant reads the name, never the code.
 _CAUSE: dict[str, dict[str, str]] = {
     "vi": {
         "IN_TRANSIT": "tiền đang trên đường về trong thời hạn thanh toán",
@@ -261,6 +262,21 @@ _DATE_LABEL: dict[str, dict[ReferenceDateKind, str]] = {
     },
 }
 
+# A complaint window that ended before the data date: the provider's duties on a complaint no
+# longer apply, while the excess is still owed back to the customer and the refund stands.
+_COMPLAINT_ENDED: dict[str, str] = {
+    "vi": (
+        "Hạn pháp lý: thời hạn khiếu nại về thanh toán của khách hàng đã kết thúc ngày {day}, "
+        "trước ngày chốt số liệu ({source}); khoản thu thừa vẫn là tiền phải trả lại khách, nên "
+        "đề xuất hoàn tiền giữ nguyên."
+    ),
+    "en": (
+        "Legal deadline: the customer's window to raise a payment complaint ended on {day}, "
+        "before the data date ({source}); the excess is still owed back to the customer, so the "
+        "refund stands."
+    ),
+}
+
 _ACCOUNT: dict[str, dict[str, str]] = {
     "vi": {
         "cash": "tiền mặt",
@@ -314,6 +330,11 @@ _ENTRY: dict[str, dict[str, str]] = {
             "Bút toán đảo doanh thu và thuế GTGT cho khoản hoàn tiền đã trả lại khách, "
             "ghi có vào tiền gửi hoặc tiền mặt đã chi trả."
         ),
+        # The books carry no VAT on the order, so the entry has no VAT line to reverse.
+        "REFUND_NOT_SYNCED_NO_VAT": (
+            "Bút toán đảo doanh thu cho khoản hoàn tiền đã trả lại khách, ghi có vào tiền gửi "
+            "hoặc tiền mặt đã chi trả; sổ không ghi thuế GTGT cho đơn này nên không có dòng thuế."
+        ),
         "DUPLICATE_CAPTURE": (
             "Bút toán ghi nhận khoản tiền và phí của giao dịch thừa, và ghi nhận số tiền "
             "phải trả lại khách vì giao dịch thừa."
@@ -355,6 +376,11 @@ _ENTRY: dict[str, dict[str, str]] = {
             "The entry reverses revenue and VAT for the refund already paid back to the "
             "customer, crediting the bank or the cash that paid it."
         ),
+        "REFUND_NOT_SYNCED_NO_VAT": (
+            "The entry reverses revenue for the refund already paid back to the customer, "
+            "crediting the bank or the cash that paid it; the books carry no VAT on this order, "
+            "so there is no VAT line."
+        ),
         "DUPLICATE_CAPTURE": (
             "The entry books the money and the fee of the extra capture and records what is "
             "owed back to the customer for it."
@@ -375,7 +401,7 @@ _ENTRY: dict[str, dict[str, str]] = {
 
 _TEXT: dict[str, dict[str, str]] = {
     "vi": {
-        "head": "Đề xuất cho đơn hàng {order}: {name} ({cause}).",
+        "head": "Đề xuất cho đơn hàng {order}: {name}.",
         "orders": "Các đơn hàng liên quan: {orders}.",
         "amount": "Số tiền cần phê duyệt: {amount}.",
         "review_amount": "Số tiền liên quan là {amount}.",
@@ -402,11 +428,11 @@ _TEXT: dict[str, dict[str, str]] = {
         ),
         "person": ("Cần ghi nhận một quyết định xác nhận trước khi đề xuất được phê duyệt."),
         "approval": "Phê duyệt: {text}",
-        "note_head": "Đơn hàng {order} đang được theo dõi: {name} ({cause}).",
+        "note_head": "Đơn hàng {order} đang được theo dõi: {name}.",
         "note_none": "Hiện chưa có hành động nào được đề xuất.",
     },
     "en": {
-        "head": "Proposal for order {order}: {name} ({cause}).",
+        "head": "Proposal for order {order}: {name}.",
         "orders": "Orders involved: {orders}.",
         "amount": "Amount to approve: {amount}.",
         "review_amount": "The amount involved is {amount}.",
@@ -436,14 +462,15 @@ _TEXT: dict[str, dict[str, str]] = {
         ),
         "person": "A determination must be recorded before the proposal can be approved.",
         "approval": "Approval: {text}",
-        "note_head": "Order {order} is on the watch list: {name} ({cause}).",
+        "note_head": "Order {order} is on the watch list: {name}.",
         "note_none": "No action is proposed now.",
     },
 }
 
 
-def _uncovered_items(uncovered: Sequence[UncoveredFinding]) -> str:
-    return ", ".join(f"{u.code} ({u.finding_id})" for u in uncovered)
+def _uncovered_items(lang: str, uncovered: Sequence[UncoveredFinding]) -> str:
+    """The causes left to a person, by name, each once; the codes and finding ids stay inside."""
+    return "; ".join(dict.fromkeys(_cause_name(lang, u.code) for u in uncovered))
 
 
 def _cause_name(lang: str, cause: str) -> str:
@@ -472,18 +499,18 @@ def render_wait(
     findings that a wait does not cover."""
     text = _TEXT[lang]
     lines = [
-        text["note_head"].format(order=order, name=_cause_name(lang, cause), cause=cause),
+        text["note_head"].format(order=order, name=_cause_name(lang, cause)),
         _waiting_line(lang, waiting),
         text["note_none"],
     ]
     if uncovered:
-        lines.append(text["wait_uncovered"].format(items=_uncovered_items(uncovered)))
+        lines.append(text["wait_uncovered"].format(items=_uncovered_items(lang, uncovered)))
     return "\n".join(lines)
 
 
 def _recipient_phrase(lang: str, kind: Recipient, ref: str | None) -> str:
     phrase = _RECIPIENT[lang][kind]
-    return phrase if ref is None else f"{phrase} {ref}"
+    return phrase if ref is None else f"{phrase} {display_name(ref, lang)}"
 
 
 def render_plan(lang: str, plan: ProposalPlan, context: DraftContext) -> str:
@@ -492,11 +519,7 @@ def render_plan(lang: str, plan: ProposalPlan, context: DraftContext) -> str:
     order = str(plan.order_id)
     all_orders = ", ".join(str(o) for o in plan.order_ids)
     entry_orders = ", ".join(dict.fromkeys(str(line.order_id) for line in plan.journal_lines))
-    lines = [
-        text["head"].format(
-            order=order, name=_cause_name(lang, plan.cause_code), cause=plan.cause_code
-        )
-    ]
+    lines = [text["head"].format(order=order, name=_cause_name(lang, plan.cause_code))]
     if len(plan.order_ids) > 1:
         lines.append(text["orders"].format(orders=all_orders))
     for component in plan.components:
@@ -530,12 +553,17 @@ def render_plan(lang: str, plan: ProposalPlan, context: DraftContext) -> str:
                     amount=format_vnd(line.debit_vnd if debit else line.credit_vnd, lang),
                 )
             )
-        explanation = _ENTRY[lang].get(plan.cause_code)
+        names = {context.account_names.get(line.account_code) for line in plan.journal_lines}
+        key = plan.cause_code
+        if key == "REFUND_NOT_SYNCED" and "output_vat" not in names:
+            key = "REFUND_NOT_SYNCED_NO_VAT"
+        explanation = _ENTRY[lang].get(key)
         if explanation is not None:
             lines.append(explanation)
     for ref in plan.reference_dates:
+        ended = ref.kind is ReferenceDateKind.LEGAL_COMPLAINT_UNTIL and ref.on < context.as_of
         lines.append(
-            _DATE_LABEL[lang][ref.kind].format(
+            (_COMPLAINT_ENDED[lang] if ended else _DATE_LABEL[lang][ref.kind]).format(
                 day=format_day(ref.on),
                 source=dict(context.citation)[lang],
                 resolution=context.resolution_days,
@@ -556,7 +584,7 @@ def render_plan(lang: str, plan: ProposalPlan, context: DraftContext) -> str:
     approval = plan.approval.text_vi if lang == "vi" else plan.approval.text_en
     lines.append(text["approval"].format(text=approval))
     if plan.uncovered:
-        lines.append(text["uncovered"].format(items=_uncovered_items(plan.uncovered)))
+        lines.append(text["uncovered"].format(items=_uncovered_items(lang, plan.uncovered)))
     if plan.needs_person:
         lines.append(text["person"])
     return "\n".join(lines)

@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+from collections.abc import Mapping
 from pathlib import Path
 
 DEFAULT_DB_PATH = Path("var/mra.sqlite3")
@@ -86,6 +87,27 @@ def json_text_problem(text: str, depth_limit: int) -> str | None:
 
 def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def snapshot_identity_hash(snapshot: Mapping[str, object]) -> str:
+    """The hash of what a finding snapshot rests on: the snapshot without its wording.
+
+    The wording is the approval sentence in each language (`approval.text_vi`, `approval.text_en`)
+    and the source cited beside each reference date (`reference_dates[].source`): how the rules
+    word the substance, not the substance. A change of wording therefore never reads as a changed
+    finding: the system rewords the stored proposal in place and supersedes nothing. A snapshot
+    without these keys hashes as its whole canonical JSON."""
+    body = dict(snapshot)
+    approval = body.get("approval")
+    if isinstance(approval, Mapping):
+        body["approval"] = {k: v for k, v in approval.items() if k not in ("text_vi", "text_en")}
+    dates = body.get("reference_dates")
+    if isinstance(dates, list):
+        body["reference_dates"] = [
+            {k: v for k, v in d.items() if k != "source"} if isinstance(d, Mapping) else d
+            for d in dates
+        ]
+    return sha256_hex(canonical_json(body))
 
 
 SCHEMA = (
@@ -230,6 +252,49 @@ SCHEMA = (
     BEGIN SELECT RAISE(ABORT, 'proposal_findings rows cannot be deleted'); END
     """,
     """
+    CREATE TABLE IF NOT EXISTS case_legs (
+        mark_id INTEGER PRIMARY KEY,
+        proposal_id TEXT NOT NULL REFERENCES proposals (proposal_id),
+        leg TEXT NOT NULL,
+        status TEXT NOT NULL,
+        note TEXT,
+        user_id TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        recorded_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_case_legs_proposal ON case_legs (proposal_id)",
+    """
+    CREATE TRIGGER IF NOT EXISTS case_legs_no_update BEFORE UPDATE ON case_legs
+    BEGIN SELECT RAISE(ABORT, 'case_legs rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS case_legs_no_delete BEFORE DELETE ON case_legs
+    BEGIN SELECT RAISE(ABORT, 'case_legs rows cannot be deleted'); END
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS partner_replies (
+        reply_id INTEGER PRIMARY KEY,
+        proposal_id TEXT NOT NULL REFERENCES proposals (proposal_id),
+        outcome TEXT NOT NULL,
+        note TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        recorded_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_partner_replies_proposal ON partner_replies (proposal_id)",
+    """
+    CREATE TRIGGER IF NOT EXISTS partner_replies_no_update BEFORE UPDATE ON partner_replies
+    BEGIN SELECT RAISE(ABORT, 'partner_replies rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS partner_replies_no_delete BEFORE DELETE ON partner_replies
+    BEGIN SELECT RAISE(ABORT, 'partner_replies rows cannot be deleted'); END
+    """,
+    """
     CREATE TABLE IF NOT EXISTS investigations (
         merchant_id TEXT NOT NULL,
         investigation_id TEXT NOT NULL,
@@ -334,6 +399,38 @@ SCHEMA = (
     BEGIN SELECT RAISE(ABORT, 'investigation_case_runs rows cannot be deleted'); END
     """,
 )
+
+
+# Columns added to `proposals` after its first release (feature list F20: following a case until
+# it is closed). A store made before has them added when it is opened; a new store gets them the
+# same way, so there is one definition. Each is nullable: an older proposal has none of them.
+PROPOSAL_COLUMNS_ADDED = (
+    "closure_kind",
+    "sent_at",
+    "sent_by_id",
+    "sent_by_name",
+    "closed_at",
+    "closed_by_id",
+    "closed_by_name",
+    "close_basis",
+    "close_reason",
+    "closing_credit_id",
+)
+
+
+# The name of every table, index and trigger SCHEMA creates. A file holding all of them, with no
+# added column missing, needs no schema work when it is opened.
+SCHEMA_OBJECTS = frozenset(
+    match.group(1)
+    for statement in SCHEMA
+    if (match := re.search(r"CREATE (?:TABLE|INDEX|TRIGGER) IF NOT EXISTS (\w+)", statement))
+)
+
+
+def missing_proposal_columns(conn: sqlite3.Connection) -> list[str]:
+    """The added columns `proposals` does not have yet, in the order they are added."""
+    have = {str(row[1]) for row in conn.execute("PRAGMA table_info(proposals)")}
+    return [name for name in PROPOSAL_COLUMNS_ADDED if name not in have]
 
 
 def normalised_sql(sql: str) -> str:

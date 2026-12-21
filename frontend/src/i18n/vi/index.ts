@@ -2,9 +2,11 @@ import { bank } from './bank'
 import { caseFile } from './caseFile'
 import { channels } from './channels'
 import { common } from './common'
+import { credits } from './credits'
 import { notAvailable } from './notAvailable'
 import { orders } from './orders'
 import { overview } from './overview'
+import { period } from './period'
 import { proposals } from './proposals'
 import { settings } from './settings'
 import { shell } from './shell'
@@ -12,4 +14,4 @@ import { signIn } from './signIn'
 import { watching } from './watching'
 import { work } from './work'
 
-export const vi = { common, bank, shell, signIn, orders, notAvailable, overview, caseFile, work, watching, proposals, channels, settings }
+export const vi = { common, bank, shell, signIn, orders, notAvailable, overview, caseFile, work, watching, proposals, channels, period, settings, credits }

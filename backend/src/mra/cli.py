@@ -27,7 +27,13 @@ from mra.figures import (
     write_figures,
     write_texts,
 )
-from mra.proposals import CreationReport, DecisionRefused, create_proposals, decisions_of
+from mra.proposals import (
+    CreationReport,
+    DecisionRefused,
+    close_claims_with_credit,
+    create_proposals,
+    decisions_of,
+)
 from mra.workflow import (
     ChainHead,
     DatabaseUnavailable,
@@ -780,6 +786,7 @@ def _proposals_create(dataset: Dataset, db: Path | None) -> int:
     run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
     reports: list[CreationReport] = []
     refusals: list[tuple[str, str, str]] = []
+    closed = 0
     merchants = sorted(dataset.merchant_ids())
     try:
         opened = WorkflowStore(path)
@@ -788,7 +795,8 @@ def _proposals_create(dataset: Dataset, db: Path | None) -> int:
         return EXIT_NO_DATA
     with opened as store:
         for merchant_id in merchants:
-            run = run_merchant(dataset.scope(merchant_id), DEFAULT_PARAMS)
+            scope = dataset.scope(merchant_id)
+            run = run_merchant(scope, DEFAULT_PARAMS)
             try:
                 decisions = decisions_of(run, DEFAULT_PARAMS)
             except DecisionRefused as exc:
@@ -799,6 +807,7 @@ def _proposals_create(dataset: Dataset, db: Path | None) -> int:
                 return EXIT_GATE_FAILED
             report = create_proposals(store, run, decisions, run_id, DEFAULT_PARAMS)
             reports.append(report)
+            closed += len(close_claims_with_credit(store, scope.bank_lines, run))
             refusals += [(merchant_id, subject, error) for subject, error in report.refused]
     held = sum(len(r.held) for r in reports)
     print(f"Run {run_id}: {len(merchants)} merchants")
@@ -814,6 +823,8 @@ def _proposals_create(dataset: Dataset, db: Path | None) -> int:
         f" {sum(r.awaiting_answer for r in reports)} awaiting a person's answer,"
         f" {sum(r.deferred for r in reports)} deferred"
     )
+    print(f"Closed {closed} sent claims on a matching bank credit")
+    print(f"Reworded the draft of {sum(r.reworded for r in reports)} proposals awaiting a decision")
     print(f"Refused: {len(refusals)}")
     for owner, subject, error in refusals:
         print(f"  {owner} {subject}: {error}")

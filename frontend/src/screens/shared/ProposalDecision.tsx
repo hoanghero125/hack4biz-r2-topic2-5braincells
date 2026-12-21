@@ -12,6 +12,7 @@ import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { actionSentence } from './actionSentence'
 import { ProposalStateBadge } from './StateBadge'
+import { partyName } from './partyName'
 
 const DECIDERS = ['MERCHANT_OWNER', 'MERCHANT_ACCOUNTANT', 'SECOND_APPROVER']
 
@@ -125,10 +126,15 @@ export function ProposalDecision({
     try {
       const result = await client.postApproval(merchantId, proposal.proposalId, decision === 'REJECT' ? { decision, note: note.trim() } : { decision })
       const approvalsGiven: ApprovalRecord[] = [...proposal.approvalsGiven, result.approval]
+      // The case is read again, so everything that follows from the decision (the stage on the step bar, its date) moves
+      // with it; if that read fails, the answer to the decision still changes the card.
+      const next = await client
+        .getProposal(merchantId, proposal.proposalId)
+        .catch((): Proposal => ({ ...proposal, state: result.state, approvalsGiven }))
       // The card changes in place: its new state cross-fades in as the dialog leaves.
       run(() => {
         setAsking(null)
-        onChanged({ ...proposal, state: result.state, approvalsGiven })
+        onChanged(next)
         setFocusStatus((n) => n + 1)
       })
     } catch (e) {
@@ -163,7 +169,7 @@ export function ProposalDecision({
     <div className="flex flex-col gap-3">
       <div>
         <p className="m-0 text-[0.9375rem] font-semibold leading-6">{actionSentence(t, proposal)}</p>
-        {proposal.recipientRef && <p className="m-0 text-[0.8125rem] text-muted">{proposal.recipientRef}</p>}
+        {proposal.recipientRef && <p className="m-0 text-[0.8125rem] text-muted">{partyName(t, proposal.recipientRef)}</p>}
       </div>
       <div>
         <p className="m-0 text-xs text-muted">{r.amount}</p>
@@ -189,8 +195,8 @@ export function ProposalDecision({
                 <span className="font-medium">{a.displayName}</span>
                 {' · '}
                 {a.role ? pick(t.common.roles, a.role, t.common.unknownRole) : t.common.unknownRole}
-                {' · '}
-                <span className="tnum">{formatDateTime(a.decidedAt)}</span>
+                {/* The time has a line of its own: in the narrow rail it would otherwise wrap and leave a dot at a line's end. */}
+                <span className="tnum block">{formatDateTime(a.decidedAt)}</span>
                 {a.decision === 'REJECT' && a.note && <span className="block text-muted">{interpolate(r.rejectedNote, { note: a.note })}</span>}
                 {a.decision === 'APPROVE' && a.note && <span className="block text-muted">{a.note}</span>}
               </li>

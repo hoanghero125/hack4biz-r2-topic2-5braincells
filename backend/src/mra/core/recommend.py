@@ -22,6 +22,7 @@ from functools import cmp_to_key
 from types import MappingProxyType
 
 from mra.core.calendar import local_time
+from mra.core.credit_suggest import untied_credits
 from mra.core.entitlement import MoneyLabel
 from mra.core.forecast import INTERNATIONAL_RAIL, Label, price_under_contract
 from mra.core.measures import (
@@ -38,7 +39,7 @@ from mra.core.measures import (
     ratio_bps,
 )
 from mra.core.money import pct
-from mra.core.params import RecommendParams, RuleParams
+from mra.core.params import DEFAULT_CREDIT_PARAMS, CreditParams, RecommendParams, RuleParams
 from mra.core.pipeline import MerchantRun
 from mra.core.recommend_text import (
     RULE_SHORT_NAMES,
@@ -90,6 +91,7 @@ class Rule(StrEnum):
     KEEP_SOUND = "KEEP_SOUND"
     KEEP_NO_SUPPORTED_ALTERNATIVE = "KEEP_NO_SUPPORTED_ALTERNATIVE"
     ADD_SEPARATE_BUSINESS_ACCOUNT = "ADD_SEPARATE_BUSINESS_ACCOUNT"
+    ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS = "ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS"
 
 
 RULE_KIND: Mapping[Rule, VerdictKind] = MappingProxyType(
@@ -104,6 +106,7 @@ RULE_KIND: Mapping[Rule, VerdictKind] = MappingProxyType(
         Rule.KEEP_SOUND: VerdictKind.KEEP,
         Rule.KEEP_NO_SUPPORTED_ALTERNATIVE: VerdictKind.KEEP,
         Rule.ADD_SEPARATE_BUSINESS_ACCOUNT: VerdictKind.ADD,
+        Rule.ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS: VerdictKind.ADD,
     }
 )
 
@@ -160,6 +163,8 @@ class FigureCode(StrEnum):
     BUYER_ACCEPTANCE = "BUYER_ACCEPTANCE"
     OWNER_TOPUPS = "OWNER_TOPUPS"
     OTHER_UNEXPLAINED_CREDITS = "OTHER_UNEXPLAINED_CREDITS"
+    UNTIED_CREDITS = "UNTIED_CREDITS"
+    UNTIED_CREDITS_AMOUNT = "UNTIED_CREDITS_AMOUNT"
     TOP_CHOICE_COST = "TOP_CHOICE_COST"
     VPBANK_RATE = "VPBANK_RATE"
     VPBANK_PER_TRANSACTION_FEE = "VPBANK_PER_TRANSACTION_FEE"
@@ -240,6 +245,8 @@ class FactSheet:
     credits: Credits
     by_provider: Mapping[str, MeasureTotals]
     period: tuple[date, date]  # first order local date, cut-off date
+    untied_credits: int = 0  # customer credits no order is tied to
+    untied_credits_vnd: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -526,12 +533,15 @@ def fact_sheet(
             )
         )
     cutoff = p.cutoff_date.value
+    untied = untied_credits(run.bank_lines)
     return FactSheet(
         merchant_id=scope.merchant.merchant_id,
         channels=tuple(channels),
         credits=m.credits,
         by_provider=m.by_provider,
         period=(first_day if first_day is not None else cutoff, cutoff),
+        untied_credits=len(untied),
+        untied_credits_vnd=sum(c.amount_vnd for c in untied),
     )
 
 
@@ -1008,6 +1018,73 @@ def merchant_candidates(fs: FactSheet, r: RecommendParams) -> tuple[Candidate, .
     )
 
 
+def untied_credit_candidates(fs: FactSheet, c: CreditParams) -> tuple[Candidate, ...]:
+    """The merchant-level advice for credits that carry no order: a QR code, or a dedicated account,
+    per order, when at least `untied_credits_min_count` customer credits are tied to no order. The
+    evidence is their count and their amount. This reads no description: a credit is untied when
+    no order matches it by structured fields (`core/bank_lines.py`)."""
+    if fs.untied_credits < c.untied_credits_min_count.value:
+        return ()
+    return (
+        Candidate(
+            rule=Rule.ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS,
+            channel=MERCHANT_LEVEL,
+            add_method=AddMethod.DYNAMIC_QR_PER_ORDER,
+            money_at_stake_vnd=fs.untied_credits_vnd,
+            evidence=(
+                _fig(FigureCode.UNTIED_CREDITS, count=fs.untied_credits),
+                _fig(FigureCode.UNTIED_CREDITS_AMOUNT, vnd=fs.untied_credits_vnd),
+                _BUYER_ACCEPTANCE,
+            ),
+        ),
+    )
+
+
+def per_order_qr_block(ref: VpbankReference) -> Block | None:
+    """VPBank's per-order QR (MerchantQR, the service map's row for a dynamic QR per order) as a
+    reference beside the advice: the published rate, the eligibility assumption (whether the order
+    reference comes back in a statement) and the settlement and reconciliation facts it lists.
+    There is no cost comparison to rank: the block is never ranked, and it is not an offer."""
+    mapping = service_row(ref, "*", CoveredType.DYNAMIC_QR_PER_ORDER, "*")
+    if mapping is None:
+        return None
+    terms = ref.terms
+    status = mapping.mapping_status
+    figures: list[Fig] = []
+    for term_id in mapping.fee_terms:
+        t = terms[term_id]
+        figures.append(
+            _term_figure(
+                FigureCode.VPBANK_RATE, t, bps=t.value_min, bps_high=t.value_max, excludes_vat=True
+            )
+        )
+        status = weakest(status, t.status)
+    by_type = {
+        TermType.SETTLEMENT_TIME: FigureCode.VPBANK_SETTLEMENT_TIME,
+        TermType.RECONCILIATION_DATA: FigureCode.VPBANK_RECONCILIATION_DATA,
+    }
+    for term_id in mapping.info_terms:
+        t = terms[term_id]
+        if t.term_type in by_type:
+            figures.append(_term_figure(by_type[t.term_type], t))
+    for term_id in mapping.eligibility_terms:
+        t = terms[term_id]
+        figures.append(_term_figure(FigureCode.VPBANK_ELIGIBILITY, t))
+        status = weakest(status, t.status)
+    if mapping.buyer_change:
+        figures.append(_BUYER_ACCEPTANCE)
+    reasons = [NotRankedReason.RESTS_ON_ASSUMPTION] if status is Status.ASSUMPTION else []
+    return Block(
+        service=mapping.service,
+        fit=mapping.fit,
+        covers=CoveredType.DYNAMIC_QR_PER_ORDER,
+        figures=tuple(figures),
+        ranking=Ranking.NOT_RANKED,
+        not_ranked=tuple(reasons),
+        better_if=_better_if(mapping.fit, None, None, 0, [], None),
+    )
+
+
 # --- the choice -----------------------------------------------------------------------------
 
 
@@ -1083,9 +1160,11 @@ def _reason(
 
     parts: list[Text] = []
     if rule is Rule.NOT_ENOUGH_DATA_LOW_VOLUME:
+        settled = _count(_figure_of(ev, FigureCode.SETTLED_ORDERS))
         parts.append(
             render(
-                "NOT_ENOUGH_DATA_LOW_VOLUME",
+                # a channel with no settled order is said to have none, not "only 0"
+                "NOT_ENOUGH_DATA_LOW_VOLUME" if settled else "NOT_ENOUGH_DATA_NO_ORDERS",
                 values(
                     lambda lang: {
                         "channel": channel,
@@ -1130,17 +1209,34 @@ def _reason(
         parts.append(_keep_sound(chosen, r))
     elif rule is Rule.KEEP_NO_SUPPORTED_ALTERNATIVE:
         parts.extend(_keep_parts(scope, fs, sheet, chosen, p, r))
-    else:
+    elif rule is Rule.ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS:
+        count = number(_figure_of(ev, FigureCode.UNTIED_CREDITS))
         parts.append(
             render(
-                "ADD_SEPARATE_BUSINESS_ACCOUNT",
+                "ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS",
                 values(
                     lambda lang: {
-                        "topups": vnd_text(_vnd(_figure_of(ev, FigureCode.OWNER_TOPUPS)), lang),
-                        "other": vnd_text(
-                            _vnd(_figure_of(ev, FigureCode.OTHER_UNEXPLAINED_CREDITS)), lang
+                        "n": count,
+                        "amount": vnd_text(
+                            _vnd(_figure_of(ev, FigureCode.UNTIED_CREDITS_AMOUNT)), lang
                         ),
                     }
+                ),
+            )
+        )
+    else:
+        topups = _vnd(_figure_of(ev, FigureCode.OWNER_TOPUPS))
+        other = _vnd(_figure_of(ev, FigureCode.OTHER_UNEXPLAINED_CREDITS))
+        key = "ADD_SEPARATE_BUSINESS_ACCOUNT"
+        if other == 0:
+            key += "_TOPUPS"
+        elif topups == 0:
+            key += "_OTHER"
+        parts.append(
+            render(
+                key,
+                values(
+                    lambda lang: {"topups": vnd_text(topups, lang), "other": vnd_text(other, lang)}
                 ),
             )
         )
@@ -1229,7 +1325,8 @@ def _move_parts(chosen: Candidate, sheet: ChannelSheet | None, p: RuleParams) ->
     fee_change = change.vnd or 0
     payable = change.ratio[1] if change.ratio else 0
     saving = -fee_change
-    cutoff = p.cutoff_date.value.isoformat()
+    day = p.cutoff_date.value
+    cutoff = f"{day.day:02d}/{day.month:02d}/{day.year:04d}"  # dd/MM/yyyy, as every date shown
     sla_current = _need(ev, FigureCode.SLA_CURRENT).business_days or 0
     sla_alternative = _need(ev, FigureCode.SLA_ALTERNATIVE).business_days or 0
     exceptions = 0
@@ -1843,6 +1940,7 @@ def recommend(
     ref: VpbankReference,
     p: RuleParams,
     r: RecommendParams,
+    credit: CreditParams = DEFAULT_CREDIT_PARAMS,
 ) -> MerchantRecommendation:
     fs = fact_sheet(scope, run, m, p, r)
     verdicts: list[Verdict] = []
@@ -1860,6 +1958,7 @@ def recommend(
                 blocks=vpbank_blocks(scope, run, fs, sheet, chosen, ref, p, r, held=held),
             )
         )
+    qr_block = per_order_qr_block(ref)
     merchant_verdicts = tuple(
         Verdict(
             channel=MERCHANT_LEVEL,
@@ -1867,9 +1966,11 @@ def recommend(
             candidates=(c,),
             decided_by_code=False,
             reason=_reason(scope, fs, None, c, (c,), p, r),
-            blocks=(),
+            blocks=(qr_block,)
+            if qr_block is not None and c.rule is Rule.ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS
+            else (),
         )
-        for c in merchant_candidates(fs, r)
+        for c in (*merchant_candidates(fs, r), *untied_credit_candidates(fs, credit))
     )
     rec = MerchantRecommendation(
         merchant_id=fs.merchant_id,

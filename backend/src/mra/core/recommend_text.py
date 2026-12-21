@@ -11,6 +11,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from mra.core.measures import half_days_text
+from mra.core.names import display_name
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,10 +31,8 @@ def _grouped(n: int, separator: str) -> str:
 
 
 def vnd_text(n: int, lang: Lang) -> str:
-    """Whole VND: `VND 1,723,585` in English, `1.723.585 đồng` in Vietnamese."""
-    if lang == "vi":
-        return f"{_grouped(n, '.')} đồng"
-    return f"VND {_grouped(n, ',')}"
+    """Whole VND as the web app prints it in both languages: `1.723.585 ₫`."""
+    return f"{_grouped(n, '.')} ₫"
 
 
 def bps_text(n: int, lang: Lang) -> str:
@@ -69,10 +68,18 @@ def direction_text(
 
 PHRASES: Mapping[str, Text] = {
     "NOT_ENOUGH_DATA_LOW_VOLUME": Text(
-        vi="Chưa đủ dữ liệu cho kênh {channel}: {settled} đơn đã quyết toán, ít hơn {min}. "
+        vi="Chưa đủ dữ liệu cho kênh {channel}: mới có {settled} đơn đã quyết toán, dưới mức "
+        "tối thiểu {min} đơn để kết luận. "
         "Số liệu vẫn được hiển thị; không đưa ra kết luận.",
-        en="Not enough data on {channel}: {settled} settled order{settled_s}, fewer than {min}. "
+        en="Not enough data on {channel}: only {settled} settled order{settled_s}, below the "
+        "minimum of {min} needed for a verdict. "
         "The figures are shown; no verdict is given.",
+    ),
+    "NOT_ENOUGH_DATA_NO_ORDERS": Text(
+        vi="Chưa đủ dữ liệu cho kênh {channel}: chưa có đơn nào đã quyết toán, dưới mức tối "
+        "thiểu {min} đơn để kết luận. Số liệu vẫn được hiển thị; không đưa ra kết luận.",
+        en="Not enough data on {channel}: no settled orders yet, below the minimum of {min} "
+        "needed for a verdict. The figures are shown; no verdict is given.",
     ),
     "DROP_SMALL_AND_COSTLY": Text(
         vi="Cân nhắc dừng kênh {channel}. Kênh chỉ chiếm {share} doanh thu gộp của bạn; "
@@ -134,13 +141,15 @@ PHRASES: Mapping[str, Text] = {
         "trả tiền khi nhận hàng. Thu hộ COD chiếm {cod_share} doanh thu gộp của kênh. Đơn vị "
         "vận chuyển giữ tiền COD không phải tổ chức trung gian thanh toán được cấp phép. Các "
         "phương thức trả trước kênh đang nhận có quá ít đơn đã quyết toán để so sánh (mỗi "
-        "phương thức ít hơn {min} đơn trên tất cả các kênh của bạn). Việc khách chấp nhận trả "
+        "phương thức dưới mức tối thiểu {min} đơn, tính trên tất cả các kênh của bạn). Việc "
+        "khách chấp nhận trả "
         "trước là giả định.",
         en="On {channel}, make paying at checkout the default for buyers who now pay cash on "
         "delivery. Cash on delivery is {cod_share} of the channel's gross sales. A carrier "
         "holding COD money is not a licensed payment intermediary. The prepaid methods this "
-        "channel already takes have too few settled orders to compare (fewer than {min} each "
-        "across all your channels). That buyers will pay before delivery is an assumption.",
+        "channel already takes have too few settled orders to compare (each below the minimum "
+        "of {min}, across all your channels). That buyers will pay before delivery is an "
+        "assumption.",
     ),
     "ADD_PREPAID_NEUTRAL": Text(
         vi="Trên kênh {channel}, đặt thanh toán khi đặt hàng làm cách mặc định cho khách đang "
@@ -217,20 +226,25 @@ PHRASES: Mapping[str, Text] = {
         "queue.",
     ),
     "LATE": Text(
-        vi="{ot_num} trên {ot_den} đơn đến hạn chi trả được trả đúng hạn, thấp hơn {min_pct}.",
-        en="{ot_num} of the {ot_den} orders due for payout were paid on time, below {min_pct}.",
+        vi="{ot_num} trên {ot_den} đơn đến hạn chi trả được trả đúng hạn, dưới mức tối thiểu "
+        "{min_pct}.",
+        en="{ot_num} of the {ot_den} orders due for payout were paid on time, below the minimum "
+        "of {min_pct}.",
     ),
     "CHEAPER_CURRENT_FEW": Text(
         vi="Có kênh thanh toán đã ký hợp đồng rẻ hơn {saving_pct} cho các khoản {provider}, "
-        "nhưng {provider} chỉ có {n} đơn đã quyết toán, ít hơn {min}.",
+        "nhưng {provider} mới có {n} đơn đã quyết toán, dưới mức tối thiểu {min} đơn để so "
+        "sánh.",
         en="A contracted rail would cost {saving_pct} less on {provider} payments, but "
-        "{provider} has only {n} settled order{n_s}, fewer than {min}.",
+        "{provider} has only {n} settled order{n_s}, below the minimum of {min} needed to "
+        "compare.",
     ),
     "CHEAPER_ALTERNATIVE_FEW": Text(
         vi="Có kênh thanh toán đã ký hợp đồng rẻ hơn {saving_pct} cho các khoản {provider}, "
-        "nhưng không nhà cung cấp rẻ hơn nào có đủ {min} đơn đã quyết toán.",
+        "nhưng không nhà cung cấp rẻ hơn nào đạt mức tối thiểu {min} đơn đã quyết toán để so "
+        "sánh.",
         en="A contracted rail would cost {saving_pct} less on {provider} payments, but no "
-        "cheaper provider has {min} settled orders.",
+        "cheaper provider reaches the minimum of {min} settled orders needed to compare.",
     ),
     "ADD_SEPARATE_BUSINESS_ACCOUNT": Text(
         vi="Mở tài khoản riêng cho hoạt động kinh doanh. Trong kỳ, tài khoản nhận tiền bán "
@@ -239,6 +253,42 @@ PHRASES: Mapping[str, Text] = {
         en="Open a separate account for the business. This period the sales account received "
         "{topups} in owner top-ups and {other} in other credits of unclear origin; keeping "
         "them apart makes sales easier to reconcile and to verify.",
+    ),
+    # The same advice when one of the two amounts is zero: a clause about nothing is left out.
+    "ADD_SEPARATE_BUSINESS_ACCOUNT_TOPUPS": Text(
+        vi="Mở tài khoản riêng cho hoạt động kinh doanh. Trong kỳ, tài khoản nhận tiền bán "
+        "hàng có {topups} tiền chủ nạp vào; tách riêng giúp đối soát và xác minh doanh thu dễ "
+        "hơn.",
+        en="Open a separate account for the business. This period the sales account received "
+        "{topups} in owner top-ups; keeping them apart makes sales easier to reconcile and to "
+        "verify.",
+    ),
+    "ADD_SEPARATE_BUSINESS_ACCOUNT_OTHER": Text(
+        vi="Mở tài khoản riêng cho hoạt động kinh doanh. Trong kỳ, tài khoản nhận tiền bán "
+        "hàng có {other} khoản ghi có khác chưa rõ nguồn; tách riêng giúp đối soát và xác "
+        "minh doanh thu dễ hơn.",
+        en="Open a separate account for the business. This period the sales account received "
+        "{other} in credits of unclear origin; keeping them apart makes sales easier to "
+        "reconcile and to verify.",
+    ),
+    "ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS": Text(
+        vi="Thêm mã QR hoặc tài khoản định danh riêng cho từng đơn, cố định số tiền và mã đơn. "
+        "Trong kỳ có {n} khoản ghi có từ khách, tổng {amount}, không gắn được vào đơn nào theo "
+        "số tiền và ngày. Khi mỗi đơn có mã hoặc tài khoản riêng, khoản ghi có mang tham chiếu "
+        "của đơn và kế toán không phải dò sao kê. Đổi lại, khách phải quét mã hoặc chuyển đúng "
+        "vào tài khoản của từng đơn thay vì chuyển vào tài khoản chung; mã QR của VPBank có phí "
+        "công bố (xem so sánh bên dưới), còn phí tài khoản định danh chưa có trong biểu phí "
+        "tham chiếu. Việc tham chiếu của đơn có quay lại trong sao kê và việc khách chấp nhận "
+        "cách trả này là giả định.",
+        en="Add a QR code or a dedicated account per order, fixing the amount and the order "
+        "reference. This period {n} transfer{n_s} from customers, {amount} in all, could not be "
+        "applied to any order by amount and date. With a code or an account for each order, the "
+        "credit carries the order's reference and the accountant does not search the statement. "
+        "The trade-off is that buyers must scan the code or pay into that order's own account "
+        "instead of the shared one; VPBank's QR carries a published fee (see the comparison "
+        "below), while a dedicated account's fee is not in the reference schedule. That the "
+        "order reference returns in the statement and that buyers will pay this way are "
+        "assumptions.",
     ),
     "SUFFIX": Text(
         vi="Các quy tắc cũng ủng hộ: {rules}.",
@@ -331,11 +381,28 @@ RULE_SHORT_NAMES: Mapping[str, Text] = {
 }
 
 
+# The placeholders that hold channel or provider codes; a sentence shows their names instead.
+_NAMED = ("channel", "provider", "alternative", "option")
+
+
 def render(key: str, values: Callable[[Lang], Mapping[str, str]]) -> Text:
     """The phrase `key` in both languages; `values(lang)` gives the placeholders of one language
-    (an amount is formatted per language, a code is the same in both)."""
+    (an amount is formatted per language; a channel or provider code is written by its name)."""
     phrase = PHRASES[key]
-    return Text(vi=phrase.vi.format(**values("vi")), en=phrase.en.format(**_english(values("en"))))
+    return Text(
+        vi=phrase.vi.format(**_named(values("vi"), "vi")),
+        en=phrase.en.format(**_english(_named(values("en"), "en"))),
+    )
+
+
+def _named(values: Mapping[str, str], lang: Lang) -> dict[str, str]:
+    """The placeholders with each code of a `_NAMED` one (a list is joined by ", ") replaced by
+    its name in `lang`."""
+    out = dict(values)
+    for name in _NAMED:
+        if out.get(name):
+            out[name] = ", ".join(display_name(code, lang) for code in out[name].split(", "))
+    return out
 
 
 def _english(values: Mapping[str, str]) -> dict[str, str]:

@@ -37,7 +37,7 @@ export function fixtureCaseOrder(merchantId: string, order: OrderDetail): OrderD
       source: 'LIVE',
       reused: false,
     },
-    proposal: finding.proposalId ? { proposalId: finding.proposalId, state: 'PROPOSED' } : null,
+    proposal: finding.proposalId ? { proposalId: finding.proposalId, state: fixtureProposal(merchantId, finding.proposalId)?.state ?? 'PROPOSED' } : null,
   }
 }
 
@@ -128,8 +128,20 @@ export function fixtureAuditEvents(merchantId: string, subjectId: string): Audit
   const findings = fixtureFindings(merchantId)
   const base = { actorKind: 'SYSTEM' as const, actorId: 'FXT-SYSTEM', actorDisplayName: 'REVIA', actorRole: null, merchantId, payload: {}, previousHash: null, hash: '' }
   const proposed = findings.find((f) => f.proposalId === subjectId)
-  if (proposed) {
-    return [{ ...base, sequence: 2, occurredAt: '2026-12-10T08:00:02+07:00', eventType: 'PROPOSAL_CREATED', subjectType: 'PROPOSAL', subjectId }]
+  const proposal = proposed ? fixtureProposal(merchantId, subjectId) : null
+  if (proposal) {
+    // Each step a person took on the sample case, in the order it was taken.
+    const by = (displayName: string, role: AuditEvent['actorRole']) => ({ actorKind: 'USER' as const, actorId: displayName, actorDisplayName: displayName, actorRole: role })
+    const steps: Omit<AuditEvent, 'sequence' | 'merchantId' | 'previousHash' | 'hash' | 'subjectType' | 'subjectId'>[] = [
+      { ...base, occurredAt: proposal.createdAt, eventType: 'PROPOSAL_CREATED' },
+      ...proposal.approvalsGiven.map((a) => ({ ...base, ...by(a.displayName, a.role ?? null), occurredAt: a.decidedAt, eventType: 'APPROVAL_GRANTED' as const })),
+      ...(proposal.sentAt && proposal.sentBy ? [{ ...base, ...by(proposal.sentBy, 'MERCHANT_ACCOUNTANT'), occurredAt: proposal.sentAt, eventType: 'PROPOSAL_SENT' as const }] : []),
+      ...(proposal.legs ?? []).flatMap((l) => (l.recordedAt && l.displayName ? [{ ...base, ...by(l.displayName, l.role ?? null), occurredAt: l.recordedAt, eventType: 'LEG_RECORDED' as const }] : [])),
+      ...(proposal.replies ?? []).map((r) => ({ ...base, ...by(r.displayName, r.role), occurredAt: r.recordedAt, eventType: 'PARTNER_REPLY_RECORDED' as const })),
+    ]
+    return steps
+      .sort((x, y) => x.occurredAt.localeCompare(y.occurredAt))
+      .map((step, i) => ({ ...base, ...step, sequence: i + 2, subjectType: 'PROPOSAL', subjectId }))
   }
   const investigated = findings.find((f) => investigationIdOf(f.findingId) === subjectId)
   if (investigated) {

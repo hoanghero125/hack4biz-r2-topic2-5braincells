@@ -21,6 +21,7 @@ import pytest
 from mra.core.measures import Credits, merchant_measures, ratio_bps
 from mra.core.params import DEFAULT_PARAMS, RuleParams, parameter_rows
 from mra.core.pipeline import run_identity, run_merchant
+from mra.core.recommend_text import render
 from mra.core.records import PACKAGE_TZ
 from tests.core.causes_support import mini_dataset
 from tests.core.measures_support import mini_run, mini_scope
@@ -69,6 +70,7 @@ KINDS = {
     "KEEP_SOUND": "KEEP",
     "KEEP_NO_SUPPORTED_ALTERNATIVE": "KEEP",
     "ADD_SEPARATE_BUSINESS_ACCOUNT": "ADD",
+    "ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS": "ADD",
 }
 COD_RULES = {"CHANGE_PROVIDER_COD_TO_PREPAID", "ADD_PREPAID_AT_CHECKOUT"}
 CHANNEL_EVIDENCE = (
@@ -363,12 +365,12 @@ def test_ac11_the_new_modules_are_scanned_and_hold_no_float_division_or_round(na
 
 
 def test_ac36_vnd_text_in_both_languages() -> None:
-    assert vnd(1_723_585) == "VND 1,723,585"
-    assert vnd(1_723_585, "vi") == "1.723.585 đồng"
-    assert vnd(0) == "VND 0" and vnd(0, "vi") == "0 đồng"
-    assert vnd(999) == "VND 999" and vnd(1_000) == "VND 1,000"
-    assert vnd(1_000, "vi") == "1.000 đồng"
-    assert vnd(80_000_000) == "VND 80,000,000"
+    assert vnd(1_723_585) == "1.723.585 ₫"
+    assert vnd(1_723_585, "vi") == "1.723.585 ₫"
+    assert vnd(0) == "0 ₫" and vnd(0, "vi") == "0 ₫"
+    assert vnd(999) == "999 ₫" and vnd(1_000) == "1.000 ₫"
+    assert vnd(1_000, "vi") == "1.000 ₫"
+    assert vnd(80_000_000) == "80.000.000 ₫"
 
 
 def test_ac36_bps_text_in_both_languages_and_with_a_sign() -> None:
@@ -535,9 +537,10 @@ def test_ac5_a_listed_channel_with_no_orders_is_not_enough_data() -> None:
     assert str(v.chosen.rule) == "NOT_ENOUGH_DATA_LOW_VOLUME"
     assert v.blocks == ()
     assert v.reason.en == (
-        "Not enough data on WEB: 0 settled orders, fewer than 5. "
-        "The figures are shown; no verdict is given."
+        "Not enough data on Website: no settled orders yet, below the minimum of 5 needed for a "
+        "verdict. The figures are shown; no verdict is given."
     )
+    assert v.reason.vi.startswith("Chưa đủ dữ liệu cho kênh Website: chưa có đơn nào đã quyết toán")
     assert evidence(v, "SETTLED_ORDERS").count == 0
 
 
@@ -562,11 +565,13 @@ def test_ac5_not_enough_data_comes_before_drop_even_when_drop_would_hold() -> No
 def test_ac36_the_not_enough_data_reason_in_both_languages() -> None:
     v = verdict("NE4", "POS")
     assert v.reason.en == (
-        "Not enough data on POS: 4 settled orders, fewer than 5. "
+        "Not enough data on POS: only 4 settled orders, below the minimum of 5 needed for a "
+        "verdict. "
         "The figures are shown; no verdict is given."
     )
     assert v.reason.vi == (
-        "Chưa đủ dữ liệu cho kênh POS: 4 đơn đã quyết toán, ít hơn 5. "
+        "Chưa đủ dữ liệu cho kênh POS: mới có 4 đơn đã quyết toán, dưới mức tối thiểu 5 đơn để "
+        "kết luận. "
         "Số liệu vẫn được hiển thị; không đưa ra kết luận."
     )
 
@@ -752,15 +757,19 @@ def test_ac10_the_cheaper_rail_reason_names_the_saving_and_the_assumption() -> N
     saving = sum_pct(A6, 88)
     text = v.reason.en
     assert text.startswith(
-        "On POS, move VNPAY payments to VIETQR. Under your contracts in force on "
+        "On POS, move VNPAY payments to VietQR. Under your contracts in force on "
     )
     assert (
         f", this period's 6 settled VNPAY orders would have cost {vnd(saving)} less "
-        f"({bps(88)} of the amount paid). That buyers will pay with VIETQR is an assumption."
+        f"({bps(88)} of the amount paid). That buyers will pay with VietQR is an assumption."
     ) in text
     assert "payout term" not in text  # the terms are both 1 business day: no SLA clause (AC-41)
+    # Added (demo wording): the contract date is written dd/MM/yyyy, as every date shown
+    day = DEFAULT_PARAMS.cutoff_date.value
+    assert f"in force on {day.day:02d}/{day.month:02d}/{day.year}," in text
+    assert day.isoformat() not in text
     vi = v.reason.vi
-    assert vi.startswith("Trên kênh POS, chuyển thanh toán VNPAY sang VIETQR.")
+    assert vi.startswith("Trên kênh POS, chuyển thanh toán VNPAY sang VietQR.")
     assert (
         f"6 đơn VNPAY đã quyết toán trong kỳ sẽ tốn ít hơn {vnd(saving, 'vi')} ({bps(88, 'vi')}"
         in vi
@@ -786,7 +795,7 @@ def test_ac6_a_current_provider_with_four_settled_orders_is_kept_with_a_clause_t
     assert v.reason.en.startswith("Keep POS for now; the data supports no move.")
     assert (
         f"A contracted rail would cost {bps(88)} less on VNPAY payments, "
-        "but VNPAY has only 4 settled orders, fewer than 5."
+        "but VNPAY has only 4 settled orders, below the minimum of 5 needed to compare."
     ) in v.reason.en
     assert v.reason.vi.startswith("Tạm giữ kênh POS; dữ liệu chưa đủ cơ sở cho một thay đổi.")
 
@@ -797,7 +806,7 @@ def test_ac6_an_alternative_with_four_settled_orders_is_kept_with_a_clause_that_
     assert "CHEAPER_ALTERNATIVE_FEW" in v.chosen.clauses
     assert (
         f"A contracted rail would cost {bps(88)} less on VNPAY payments, "
-        "but no cheaper provider has 5 settled orders."
+        "but no cheaper provider reaches the minimum of 5 settled orders needed to compare."
     ) in v.reason.en
 
 
@@ -843,9 +852,9 @@ def test_ac36_the_fewer_exceptions_reason_with_its_clause_and_the_also_supported
     text = v.reason.en
     lower = vnd(sum_pct(A6, 88))
     head = (
-        "On POS, move VNPAY payments to VIETQR. VNPAY has 2 provider-caused money exceptions on "
-        "this channel; VIETQR has none over 6 settled orders. Under your contracts the fees on "
-        f"these orders would be {lower} lower. That buyers will pay with VIETQR is an assumption."
+        "On POS, move VNPAY payments to VietQR. VNPAY has 2 provider-caused money exceptions on "
+        "this channel; VietQR has none over 6 settled orders. Under your contracts the fees on "
+        f"these orders would be {lower} lower. That buyers will pay with VietQR is an assumption."
     )
     assert text.startswith(head)
     owed_clause = f"{vnd(158_592)} of it is still owed."
@@ -882,8 +891,8 @@ def test_ac6_a_provider_with_few_settled_orders_is_never_named_in_a_cheaper_cand
 
 def test_ac36_a_fee_change_of_plus_one_zero_and_minus_one_is_worded_by_direction() -> None:
     for code, change, en, vi in (
-        ("PENHI", 1, "would be VND 1 higher.", "sẽ cao hơn 1 đồng"),
-        ("PENLO", -1, "would be VND 1 lower.", "sẽ thấp hơn 1 đồng"),
+        ("PENHI", 1, "would be 1 ₫ higher.", "sẽ cao hơn 1 ₫"),
+        ("PENLO", -1, "would be 1 ₫ lower.", "sẽ thấp hơn 1 ₫"),
         ("PENEQ", 0, "would be unchanged.", "sẽ không đổi"),
     ):
         v = verdict(code, "POS")
@@ -1058,7 +1067,7 @@ def test_ac36_the_cod_reason_is_the_head_and_the_clauses_whose_conditions_hold()
     share = bps(share_bps(gross, gross + 500_000))
     current = sum(cod_fee(a) for a in ghn_paid + jnt_paid)
     head = (
-        "On WEB, offer cash-on-delivery buyers VIETQR, which this channel already takes. "
+        "On Website, offer cash-on-delivery buyers VietQR, which this channel already takes. "
         f"Cash on delivery is {share} of the channel's gross sales. A carrier holding COD money is "
         "not a licensed payment intermediary, so that money is protected only by its contract. "
         "That buyers will pay before delivery is an assumption."
@@ -1068,7 +1077,7 @@ def test_ac36_the_cod_reason_is_the_head_and_the_clauses_whose_conditions_hold()
     )
     fees = (
         f"Under your contracts, this period's 4 priced COD orders would have cost {vnd(current)} "
-        "less on VIETQR: the carrier's COD fee is avoided and delivery cost is unchanged."
+        "less on VietQR: the carrier's COD fee is avoided and delivery cost is unchanged."
     )
     text = v.reason.en
     assert text.startswith(head)
@@ -1079,10 +1088,10 @@ def test_ac36_the_cod_reason_is_the_head_and_the_clauses_whose_conditions_hold()
     assert "The rules also support" not in text
     vi = v.reason.vi
     assert vi.startswith(
-        "Trên kênh WEB, mời khách đang trả tiền khi nhận hàng chuyển sang VIETQR, "
+        "Trên kênh Website, mời khách đang trả tiền khi nhận hàng chuyển sang VietQR, "
         "phương thức kênh đã dùng."
     )
-    assert f"có phí thấp hơn {vnd(current, 'vi')} nếu trả qua VIETQR" in vi
+    assert f"có phí thấp hơn {vnd(current, 'vi')} nếu trả qua VietQR" in vi
 
 
 # The prepaid provider the move goes to: the cost on the priced orders, then the record, then the
@@ -1127,9 +1136,9 @@ def test_ac38_a_cod_move_to_a_card_provider_carries_the_assumed_rail_everywhere(
     for code in ("ALTERNATIVE_CONTRACT_COST", "FEE_CHANGE"):
         assert "ASSUMED_CARD_RAIL" in {str(x) for x in evidence(v, code).labels}, code
     assert (
-        "ONEPAY is priced at its domestic card rate; whether buyers' cards are domestic is assumed."
+        "OnePay is priced at its domestic card rate; whether buyers' cards are domestic is assumed."
     ) in v.reason.en
-    assert "Phí ONEPAY được tính theo mức thẻ nội địa" in v.reason.vi
+    assert "Phí OnePay được tính theo mức thẻ nội địa" in v.reason.vi
     card = block_of(v, "EcomPay", "CARD")
     assert str(figure(card, "VPBANK_FEES").status) == "ASSUMPTION"
     assert "ASSUMED_CARD_RAIL" in {str(x) for x in figure(card, "TOP_CHOICE_COST").labels}
@@ -1149,9 +1158,9 @@ def test_ac36_a_cod_fee_clause_with_no_change_says_the_same() -> None:
     assert evidence(v, "CURRENT_CONTRACT_COST").vnd == 0
     assert evidence(v, "FEE_CHANGE").vnd == 0
     text = v.reason.en
-    assert "this period's 4 priced COD orders would have cost the same on VIETQR" in text
+    assert "this period's 4 priced COD orders would have cost the same on VietQR" in text
     assert "would have cost unchanged" not in text
-    assert "would have cost VND 0" not in text
+    assert "would have cost 0 ₫" not in text
 
 
 def test_ac39_carrier_orders_with_two_rows_in_force_are_left_out_and_counted() -> None:
@@ -1204,14 +1213,14 @@ def test_ac41_a_channel_with_no_prepaid_method_is_told_to_add_payment_at_checkou
     ghn_paid, ghn_unremitted, _ = cod_amounts(4, 1, 0)
     gross = sum(ghn_paid + ghn_unremitted)
     head = (
-        "On WEB, add payment at checkout. "
+        "On Website, add payment at checkout. "
         f"Cash on delivery is {bps(share_bps(gross, gross))} of the channel's gross sales. "
         "A carrier holding COD money is not a licensed payment intermediary. "
         "That buyers will pay before delivery is an assumption."
     )
     assert v.reason.en.startswith(head)
     assert "make paying at checkout the default" not in v.reason.en
-    assert v.reason.vi.startswith("Trên kênh WEB, thêm thanh toán khi đặt hàng.")
+    assert v.reason.vi.startswith("Trên kênh Website, thêm thanh toán khi đặt hàng.")
 
 
 def test_ac43_prepaid_methods_with_too_few_settled_orders_get_the_too_few_head() -> None:
@@ -1219,24 +1228,27 @@ def test_ac43_prepaid_methods_with_too_few_settled_orders_get_the_too_few_head()
     assert str(v.chosen.rule) == "ADD_PREPAID_AT_CHECKOUT"
     text = v.reason.en
     assert text.startswith(
-        "On WEB, make paying at checkout the default for buyers who now pay cash on delivery."
+        "On Website, make paying at checkout the default for buyers who now pay cash on delivery."
     )
     assert (
         "The prepaid methods this channel already takes have too few settled orders to compare "
-        "(fewer than 5 each across all your channels)."
+        "(each below the minimum of 5, across all your channels)."
     ) in text
     assert "add payment at checkout" not in text.lower()
     assert "None of the prepaid methods" not in text
-    assert "(mỗi phương thức ít hơn 5 đơn trên tất cả các kênh của bạn)" in v.reason.vi
+    assert (
+        "(mỗi phương thức dưới mức tối thiểu 5 đơn, tính trên tất cả các kênh của bạn)"
+        in v.reason.vi
+    )
 
 
 def test_ac43_a_prepaid_method_with_no_settled_order_on_the_channel_gets_the_neutral_head() -> None:
-    """MoMo takes WEB with a payment that was never paid out and has 8 settled orders on POS."""
+    """MoMo takes Website with a payment that was never paid out and has 8 settled orders on POS."""
     v = verdict("AP2", "WEB")
     assert str(v.chosen.rule) == "ADD_PREPAID_AT_CHECKOUT"
     text = v.reason.en
     assert text.startswith(
-        "On WEB, make paying at checkout the default for buyers who now pay cash on delivery."
+        "On Website, make paying at checkout the default for buyers who now pay cash on delivery."
     )
     assert (
         "None of the prepaid methods this channel already takes can be compared on your "
@@ -1284,7 +1296,7 @@ def test_ac36_keep_with_an_exception_and_a_late_payout_has_both_clauses() -> Non
         f"It has 1 provider-caused money exception ({vnd(75_000)} owed); "
         "they are in the action queue."
     )
-    late = f"6 of the 7 orders due for payout were paid on time, below {bps(9_500)}."
+    late = f"6 of the 7 orders due for payout were paid on time, below the minimum of {bps(9_500)}."
     assert text.index("Keep POS for now") < text.index(exceptions) < text.index(late)
     assert set(v.chosen.clauses) == {"EXCEPTIONS", "LATE"}
     assert "It has 0 " not in text  # no clause for a count of zero
@@ -1333,10 +1345,10 @@ def test_ac36_the_drop_verdict_of_a_small_channel_with_money_not_right() -> None
     assert v.chosen.money_at_stake_vnd == sheet.totals.earned.total_vnd
     tdr = sheet.measures.total_deduction_rate.bps
     assert v.reason.en.startswith(
-        f"Consider dropping SHOPEE. It brings {bps(741)} of your gross sales; {bps(tdr)} of its "
+        f"Consider dropping Shopee. It brings {bps(741)} of your gross sales; {bps(tdr)} of its "
         "gross is deducted and 3 of its 8 due orders have money that is not right."
     )
-    assert v.reason.vi.startswith("Cân nhắc dừng kênh SHOPEE. Kênh chỉ chiếm")
+    assert v.reason.vi.startswith("Cân nhắc dừng kênh Shopee. Kênh chỉ chiếm")
     assert evidence(v, "SHARE_OF_GROSS_SALES").bps == 741
     assert evidence(v, "MONEY_NOT_RIGHT_RATE").ratio == (3, 8)
     assert evidence(v, "MONEY_NOT_RIGHT_RATE").bps == 3750
@@ -1650,14 +1662,39 @@ def test_the_separate_account_verdict_is_merchant_level_with_its_reason() -> Non
     assert all(v.channel != "ALL" for v in rec.verdicts)
     v = rec.merchant_verdicts[0]
     assert v.candidates == (v.chosen,) and v.blocks == ()
-    other = v.chosen.evidence[1].vnd
+    # Changed (demo wording): MCH-B has no other credits, so the reason leaves out a clause about
+    # nothing ("0 ₫ in other credits of unclear origin")
+    assert v.chosen.evidence[1].vnd == 0
     assert v.reason.en == (
         "Open a separate account for the business. This period the sales account received "
-        f"{vnd(5_000_000)} in owner top-ups and {vnd(other)} in other credits of unclear origin; "
-        "keeping them apart makes sales easier to reconcile and to verify."
+        f"{vnd(5_000_000)} in owner top-ups; keeping them apart makes sales easier to reconcile "
+        "and to verify."
     )
-    assert v.reason.vi.startswith("Mở tài khoản riêng cho hoạt động kinh doanh.")
+    assert v.reason.vi == (
+        "Mở tài khoản riêng cho hoạt động kinh doanh. Trong kỳ, tài khoản nhận tiền bán hàng có "
+        f"{vnd(5_000_000, 'vi')} tiền chủ nạp vào; tách riêng giúp đối soát và xác minh doanh thu "
+        "dễ hơn."
+    )
     assert mini_recommendation("MCH-A").merchant_verdicts == ()  # interest only
+
+
+@pytest.mark.parametrize(
+    ("key", "present", "absent"),
+    [
+        ("ADD_SEPARATE_BUSINESS_ACCOUNT", ("1 ₫ in owner top-ups", "2 ₫ in other"), ()),
+        ("ADD_SEPARATE_BUSINESS_ACCOUNT_TOPUPS", ("1 ₫ in owner top-ups",), ("other", "2 ₫")),
+        ("ADD_SEPARATE_BUSINESS_ACCOUNT_OTHER", ("2 ₫ in credits of unclear origin",), ("top-up",)),
+    ],
+)
+def test_the_separate_account_reason_names_only_the_amounts_it_has(
+    key: str, present: tuple[str, ...], absent: tuple[str, ...]
+) -> None:
+    text = render(key, lambda lang: {"topups": vnd(1, lang), "other": vnd(2, lang)})
+    for part in present:
+        assert part in text.en
+    for part in absent:
+        assert part not in text.en
+    assert ("1 ₫" in text.vi) == ("1 ₫" in text.en) and ("2 ₫" in text.vi) == ("2 ₫" in text.en)
 
 
 # --- determinism, the input hash, the time stamp (AC-8, AC-9) ---------------------------
@@ -1772,11 +1809,11 @@ def test_ac42_a_block_priced_on_another_providers_row_says_so() -> None:
     en = gateway.better_if.en
     assert (
         "Better for these orders only if it pays out within 1 business day, as the cheapest "
-        "supported contracted option (VIETQR) does; VPBank does not publish a settlement time."
+        "supported contracted option (VietQR) does; VPBank does not publish a settlement time."
     ) in en
     assert (
         "It cannot be cheaper for these orders: the cheapest supported contracted option "
-        "(VIETQR) costs nothing on them; at today's contract "
+        "(VietQR) costs nothing on them; at today's contract "
         f"rates these orders cost {vnd(today)} (fees exclude VAT)."
     ) in en
     assert "Cheaper only if" not in en and f"below {bps(0)}" not in en
@@ -1795,7 +1832,7 @@ def test_ac42_the_block_of_moved_cod_orders_names_every_current_provider_and_the
     assert current.vnd == today
     assert current.priced_on == ("GHN", "JNT", "VIETQR")  # sorted
     assert figure(vietqr, "TOP_CHOICE_COST").priced_on == ("VIETQR",)
-    assert "(VIETQR) does" in vietqr.better_if.en
+    assert "(VietQR) does" in vietqr.better_if.en
     assert "as your contract does" not in vietqr.better_if.en
 
 
@@ -1810,7 +1847,7 @@ def test_ac42_a_block_priced_only_on_its_own_rows_has_no_current_cost_and_the_pl
 
 def test_ac42_the_option_form_in_vietnamese_names_the_provider_too() -> None:
     gateway = block_of(verdict("CDQ", "WEB"), "MerchantQR", "QR_GATEWAY")
-    assert "(VIETQR)" in gateway.better_if.vi
+    assert "(VietQR)" in gateway.better_if.vi
     assert "phương án rẻ nhất đã ký hợp đồng" in gateway.better_if.vi
 
 

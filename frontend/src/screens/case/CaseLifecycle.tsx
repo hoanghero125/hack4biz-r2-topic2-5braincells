@@ -1,0 +1,351 @@
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { ApiError } from '../../api/client'
+import type { CaseLeg, CaseStage, ErrorCode, LegStatus, Proposal, ReplyOutcome } from '../../api/types'
+import { Button, IconButton } from '../../components/Button'
+import { Dialog } from '../../components/Dialog'
+import { CheckCircleIcon, CloseCaseIcon, MinusCircleIcon, RedraftIcon, ReplyIcon, SendIcon } from '../../components/Icons'
+import { formatDateTime, formatTimestampDate } from '../../format'
+import { interpolate, useT } from '../../i18n'
+import { useSwap } from '../../motion'
+import { useSession } from '../../session'
+import { ACTION_ICON_CLASS } from '../shared/actionIcon'
+import { CaseStageBadge, LegStatusBadge } from '../shared/StateBadge'
+import { SectionTitle } from './SectionTitle'
+
+const STAGES: CaseStage[] = ['DRAFT', 'AWAITING_APPROVAL', 'APPROVED', 'SENT', 'CLOSED']
+// Who takes each step; the store checks the same roles (backend/src/mra/workflow/store.py).
+const PREPARERS = ['MERCHANT_OWNER', 'MERCHANT_ACCOUNTANT']
+const DECIDERS = [...PREPARERS, 'SECOND_APPROVER']
+
+export type CaseAction = 'send' | 'reply' | 'close' | 'resubmit'
+export type CaseBlock = 'role' | 'legsOpen' | 'noWrites'
+
+/** Whether a step of the case belongs to the stage the case is at; a step of another stage is not offered at all. */
+export function atItsStage(action: CaseAction | 'leg', p: Proposal): boolean {
+  if (action === 'send') return p.state === 'APPROVED' || p.state === 'EXPORTED'
+  if (action === 'resubmit') return p.state === 'REJECTED'
+  return p.state === 'SENT' && (action !== 'leg' || p.closureKind === 'REVERSAL')
+}
+
+/** Why a person cannot take a step that belongs to the case's stage now, or null when they can. */
+export function caseBlock(action: CaseAction | 'leg', p: Proposal, role: string | null, writesStored: boolean): CaseBlock | null {
+  const allowed = action === 'close' ? DECIDERS : PREPARERS
+  if (role === null || !allowed.includes(role)) return 'role'
+  if (action === 'close' && p.closureKind === 'REVERSAL' && (p.legs ?? []).some((l) => l.status === 'OPEN')) return 'legsOpen'
+  return writesStored ? null : 'noWrites'
+}
+
+type Asking =
+  | null
+  | { kind: CaseAction }
+  | { kind: 'leg'; leg: CaseLeg; status: LegStatus }
+
+/** The date under each step of the stepper: when the case reached it, where the case says so. */
+function reachedOn(p: Proposal, stage: CaseStage): string | null {
+  if (stage === 'DRAFT') return p.createdAt
+  if (stage === 'APPROVED') {
+    const approvals = p.approvalsGiven.filter((a) => a.decision === 'APPROVE')
+    return p.state === 'REJECTED' || approvals.length < p.approvalsRequired ? null : (approvals.at(-1)?.decidedAt ?? null)
+  }
+  if (stage === 'SENT') return p.sentAt ?? null
+  if (stage === 'CLOSED') return p.closedAt ?? null
+  return null
+}
+
+function Stepper({ p }: { p: Proposal }) {
+  const { t } = useT()
+  const l = t.caseFile.lifecycle
+  const at = STAGES.indexOf(p.lifecycle as CaseStage)
+  return (
+    <ol aria-label={l.stepsLabel} className="m-0 grid list-none grid-cols-5 p-0">
+      {STAGES.map((stage, i) => {
+        const done = i < at || (i === at && stage === 'CLOSED')
+        const current = i === at && stage !== 'CLOSED'
+        const date = i <= at ? reachedOn(p, stage) : null
+        return (
+          <li key={stage} aria-current={current ? 'step' : undefined} className="relative flex min-w-0 flex-col items-center gap-1 text-center">
+            {/* The rule to the next step fills once this step is behind the case. */}
+            {i < STAGES.length - 1 && (
+              <span aria-hidden="true" className="absolute left-1/2 top-[0.6875rem] h-0.5 w-full bg-rule">
+                <span className={`block h-full origin-left bg-accent transition-transform duration-500 ease-out ${i < at ? 'scale-x-100' : 'scale-x-0'}`} />
+              </span>
+            )}
+            <span
+              aria-hidden="true"
+              className={`relative z-[1] flex size-6 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors duration-300 ${
+                done ? 'border-accent bg-accent text-on-brand' : current ? 'border-accent bg-sheet text-accent' : 'border-rule-strong bg-sheet text-muted'
+              }`}
+            >
+              {done ? <CheckCircleIcon className="size-3.5" /> : <span className="cap-centre tnum">{i + 1}</span>}
+            </span>
+            <span className={`text-xs leading-4 ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
+            {/* The line is kept when empty, so a step that gains its date does not push the row down. */}
+            <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">{date ? formatTimestampDate(date) : ''}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function errorCode(e: unknown): ErrorCode {
+  return e instanceof ApiError ? e.code : 'INTERNAL'
+}
+
+/**
+ * The case after its proposal: where it stands from draft to closed, how it closes, the four steps of a reversal,
+ * the partner's replies a person recorded, and the steps the signed-in person may take now. Nothing here sends
+ * anything: "sent" is a person's confirmation that they sent the case themselves.
+ */
+export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal: Proposal; merchantId: string; onChanged: (next: Proposal) => void }) {
+  const { t } = useT()
+  const { client, user, meta } = useSession()
+  const run = useSwap()
+  const l = t.caseFile.lifecycle
+  const noteId = useId()
+  const outcomeName = useId()
+  const opener = useRef<HTMLElement | null>(null)
+  const [asking, setAsking] = useState<Asking>(null)
+  // The dialog keeps its words while it fades out after a step, instead of turning into the empty dialog.
+  const lastAsked = useRef<Asking>(null)
+  if (asking !== null) lastAsked.current = asking
+  const shown = asking ?? lastAsked.current
+  const [note, setNote] = useState('')
+  const [outcome, setOutcome] = useState<ReplyOutcome>('ACCEPTED')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<ErrorCode | null>(null)
+  const writes = meta?.availability.writesStored !== false
+  const role = user?.role ?? null
+  const block = (action: CaseAction | 'leg') => caseBlock(action, p, role, writes)
+
+  if (p.lifecycle == null) {
+    return <p className="m-0 text-[0.8125rem] text-muted">{l.ended}</p>
+  }
+
+  function open(next: Exclude<Asking, null>) {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setNote('')
+    setOutcome('ACCEPTED')
+    setAsking(next)
+  }
+  function close() {
+    setAsking(null)
+    opener.current?.focus()
+  }
+
+  async function confirm() {
+    if (asking === null) return
+    setBusy(true)
+    setError(null)
+    const text = note.trim() === '' ? undefined : note.trim()
+    try {
+      const id = p.proposalId
+      const next =
+        asking.kind === 'leg'
+          ? await client.postLeg(merchantId, id, { leg: asking.leg.leg, status: asking.status, note: text })
+          : asking.kind === 'send'
+            ? await client.postSent(merchantId, id, { note: text })
+            : asking.kind === 'reply'
+              ? await client.postReply(merchantId, id, { outcome, note: note.trim() })
+              : asking.kind === 'close'
+                ? await client.postClose(merchantId, id, { reason: text })
+                : await client.postResubmit(merchantId, id, { note: text })
+      // The case changes in place: the stepper fills, the badges and the buttons cross-fade as the dialog leaves.
+      run(() => {
+        setAsking(null)
+        onChanged(next)
+      })
+    } catch (e) {
+      setAsking(null)
+      run(() => setError(errorCode(e)))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const reversal = p.closureKind === 'REVERSAL'
+  const replies = p.replies ?? []
+  // Only the steps of the stage the case is at are offered; a step of another stage is not shown at all.
+  const allActions: { key: CaseAction; label: string; icon: ReactNode }[] = [
+    { key: 'resubmit', label: l.actions.resubmit, icon: <RedraftIcon className={ACTION_ICON_CLASS} /> },
+    { key: 'send', label: l.actions.send, icon: <SendIcon className={ACTION_ICON_CLASS} /> },
+    { key: 'reply', label: l.actions.reply, icon: <ReplyIcon className={ACTION_ICON_CLASS} /> },
+    { key: 'close', label: l.actions.close, icon: <CloseCaseIcon className={ACTION_ICON_CLASS} /> },
+  ]
+  const actions = allActions.filter(({ key }) => atItsStage(key, p))
+  const legsMarkable = atItsStage('leg', p)
+  const days = p.daysOpen ?? 0
+  const closedHow =
+    p.closeBasis === 'BANK_CREDIT'
+      ? interpolate(l.closeBasis.BANK_CREDIT, { credit: p.closingCreditId ?? t.common.emptyValue })
+      : p.closeBasis === 'APPROVER'
+        ? interpolate(l.closeBasis.APPROVER, { reason: p.closeReason ?? t.common.emptyValue })
+        : p.closeBasis === 'LEGS'
+          ? l.closeBasis.LEGS
+          : null
+
+  // What the dialog asks for: a reply and a close by reason need text, "not applicable" needs a reason too.
+  const needsText = shown !== null && (shown.kind === 'reply' || (shown.kind === 'close' && !reversal) || (shown.kind === 'leg' && shown.status === 'NOT_APPLICABLE'))
+  const noteLabel =
+    shown?.kind === 'reply' ? l.dialogs.replyNote : shown?.kind === 'close' ? l.dialogs.reason : needsText ? l.dialogs.noteRequired : l.dialogs.note
+  const dialogTitle =
+    shown === null
+      ? ''
+      : shown.kind === 'leg'
+        ? interpolate(l.actions.legFor, {
+            action: shown.status === 'DONE' ? l.actions.legDone : shown.status === 'NOT_APPLICABLE' ? l.actions.legNotApplicable : l.actions.legReopen,
+            leg: l.legs[shown.leg.leg],
+          })
+        : l.dialogs[shown.kind].title
+  const confirmLabel = shown === null ? '' : shown.kind === 'leg' ? l.dialogs.leg.confirm : l.dialogs[shown.kind].confirm
+
+  return (
+    <section aria-label={l.title} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <SectionTitle>{l.title}</SectionTitle>
+        <span className="flex items-center gap-2 text-[0.8125rem] text-muted">
+          <span className="tnum">{interpolate(p.lifecycle === 'CLOSED' ? l.closedAfter : l.openFor, { n: days })}</span>
+          <CaseStageBadge stage={p.lifecycle} />
+        </span>
+      </div>
+
+      <Stepper p={p} />
+
+      <div className="flex flex-col gap-1 text-[0.8125rem]">
+        {p.state === 'REJECTED' && <p className="m-0">{l.returned}</p>}
+        {p.sentAt && p.sentBy && <p className="m-0 text-muted">{interpolate(l.sent, { name: p.sentBy, time: formatDateTime(p.sentAt) })}</p>}
+        {p.closedAt && p.closedBy && <p className="m-0 text-muted">{interpolate(l.closed, { name: p.closedBy, time: formatDateTime(p.closedAt) })}</p>}
+        {closedHow ? <p className="m-0">{closedHow}</p> : <p className="m-0 text-muted">{l.howCloses[p.closureKind ?? 'ACTION']}</p>}
+      </div>
+
+      {actions.length > 0 && (
+        <div role="group" aria-label={l.actionsLabel} className="flex flex-wrap items-center gap-1.5">
+          {actions.map(({ key, label, icon }) => {
+            const why = block(key)
+            return (
+              <IconButton
+                key={key}
+                label={label}
+                icon={icon}
+                primary={why === null}
+                unavailable={why === null ? undefined : l.unavailable[why]}
+                onClick={() => open({ kind: key })}
+              />
+            )
+          })}
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
+          {t.common.errors[error]}
+        </p>
+      )}
+
+      {reversal && (
+        <div className="flex flex-col gap-1">
+          <h3 className="m-0 text-[0.8125rem] font-semibold">{l.legsTitle}</h3>
+          <ul className="m-0 list-none p-0">
+            {(p.legs ?? []).map((leg) => {
+              const why = block('leg')
+              const reason = why === null ? undefined : l.unavailable[why]
+              const name = (action: string) => interpolate(l.actions.legFor, { action, leg: l.legs[leg.leg] })
+              return (
+                <li key={leg.leg} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule py-2 last:border-b-0">
+                  <span className="min-w-0 flex-1 text-[0.8125rem]">
+                    {l.legs[leg.leg]}
+                    {leg.displayName && leg.recordedAt && (
+                      <span className="block text-xs text-muted">
+                        {interpolate(l.legBy, { name: leg.displayName, time: formatDateTime(leg.recordedAt) })}
+                        {leg.note ? `. ${leg.note}` : ''}
+                      </span>
+                    )}
+                  </span>
+                  <LegStatusBadge status={leg.status} />
+                  {legsMarkable && (
+                    <span className="inline-flex gap-1.5">
+                      {leg.status === 'OPEN' ? (
+                        <>
+                          <IconButton label={l.actions.legDone} aria-label={name(l.actions.legDone)} unavailable={reason} icon={<CheckCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'DONE' })} />
+                          <IconButton label={l.actions.legNotApplicable} aria-label={name(l.actions.legNotApplicable)} unavailable={reason} icon={<MinusCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'NOT_APPLICABLE' })} />
+                        </>
+                      ) : (
+                        <IconButton label={l.actions.legReopen} aria-label={name(l.actions.legReopen)} unavailable={reason} icon={<RedraftIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'OPEN' })} />
+                      )}
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+
+      {(p.lifecycle === 'SENT' || p.lifecycle === 'CLOSED' || replies.length > 0) && (
+        <div className="flex flex-col gap-1">
+          <h3 className="m-0 text-[0.8125rem] font-semibold">{l.repliesTitle}</h3>
+          <p className="m-0 text-xs text-muted">{l.repliesNote}</p>
+          {replies.length === 0 ? (
+            <p className="m-0 text-[0.8125rem] text-muted">{l.noReplies}</p>
+          ) : (
+            <ul className="m-0 list-none p-0">
+              {replies.map((reply, i) => (
+                <li key={`${reply.recordedAt}-${i}`} className="border-b border-rule py-1.5 text-[0.8125rem] last:border-b-0">
+                  <span className="font-medium">{l.outcomes[reply.outcome]}</span>
+                  <span className="block">{reply.note}</span>
+                  <span className="block text-xs text-muted">{interpolate(l.legBy, { name: reply.displayName, time: formatDateTime(reply.recordedAt) })}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <Dialog
+        title={dialogTitle}
+        open={asking !== null}
+        onClose={close}
+        actions={
+          <>
+            <Button onClick={close}>{t.caseFile.rail.cancel}</Button>
+            <Button variant="primary" disabled={busy || (needsText && note.trim() === '')} onClick={() => void confirm()}>
+              {confirmLabel}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {shown?.kind === 'send' && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.send.body}</p>}
+          {shown?.kind === 'resubmit' && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.resubmit.body}</p>}
+          {shown?.kind === 'close' && reversal && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.close.legsDone}</p>}
+          {shown?.kind === 'reply' && (
+            <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
+              <legend className="mb-1 text-[0.8125rem] font-semibold">{l.dialogs.reply.outcome}</legend>
+              {(['ACCEPTED', 'DISPUTED'] as const).map((value) => (
+                <label key={value} className="flex items-center gap-2 text-[0.8125rem]">
+                  <input type="radio" name={outcomeName} value={value} checked={outcome === value} onChange={() => setOutcome(value)} />
+                  {l.outcomes[value]}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {!(shown?.kind === 'close' && reversal) && (
+            <div className="flex flex-col gap-1">
+              <label htmlFor={noteId} className="text-[0.8125rem] font-semibold">
+                {noteLabel}
+              </label>
+              <textarea
+                id={noteId}
+                rows={3}
+                maxLength={2000}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className="w-full rounded-control border border-rule-strong bg-sheet p-2 text-[0.8125rem]"
+              />
+            </div>
+          )}
+        </div>
+      </Dialog>
+    </section>
+  )
+}

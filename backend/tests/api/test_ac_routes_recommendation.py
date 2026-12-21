@@ -319,9 +319,18 @@ def test_ac28_meta_says_the_recommendation_is_real_in_engine_mode_and_sample_in_
 def test_ac29_the_rules_route_serves_the_rule_rows_then_the_recommendation_rows(
     mini_app_shared: FastAPI, sample_app: FastAPI
 ) -> None:
-    from mra.core.params import DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS, parameter_rows
+    from mra.core.params import (
+        DEFAULT_CREDIT_PARAMS,
+        DEFAULT_PARAMS,
+        DEFAULT_RECOMMEND_PARAMS,
+        parameter_rows,
+    )
 
-    rows = parameter_rows(DEFAULT_PARAMS) + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+    rows = (
+        parameter_rows(DEFAULT_PARAMS)
+        + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+        + parameter_rows(DEFAULT_CREDIT_PARAMS)
+    )
     for client in (
         client_of(mini_app_shared, "MERCHANT_OWNER", MINI_A),
         signed_in(sample_app, sd.USER_COMPANY_OWNER),
@@ -484,7 +493,9 @@ def test_ac31_the_operations_are_as_before_and_the_get_documents_no_501() -> Non
     path = document["paths"]["/api/merchants/{merchantId}/recommendation"]["get"]
     assert "501" not in path["responses"]  # it answers the engine's result or the sample's
     assert "200" in path["responses"]
-    assert sum(len(ops) for ops in document["paths"].values()) == 25
+    # 27 with the period revenue and the receivables by holder, plus the four of F06 and the five
+    # steps of a case after approval (feature list F20)
+    assert sum(len(ops) for ops in document["paths"].values()) == 36
 
 
 # --- AC-151: the GET answers 200 in both modes and documents no 501 -------------------------------
@@ -669,7 +680,8 @@ def test_ac42_mch_007_pos_gateway_block_in_option_form(org: dict[str, Json]) -> 
     settles = figure(b, "CONTRACT_SETTLEMENT_DAYS")
     assert settles["valueBusinessDays"] == 0
     en = b["betterIfText"]["en"]
-    assert "pays out the same business day" in en and "(BANK_TRANSFER)" in en
+    assert "pays out the same business day" in en and "(Bank transfer)" in en
+    assert "BANK_TRANSFER" not in en
     assert "within 0 business days" not in en
     assert "It cannot be cheaper for these orders: the cheapest supported contracted option" in en
     assert OPTION_FORM in en

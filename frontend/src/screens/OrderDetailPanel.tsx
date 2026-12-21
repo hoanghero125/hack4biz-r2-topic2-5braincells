@@ -10,10 +10,12 @@ import { formatDate, formatDateTime, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
 import { Bar } from '../components/Skeleton'
+import { StatementCheck, hasStatementCheck } from './credits/StatementCheck'
 import { causeLabel } from './shared/causeLabel'
 import { Loading } from './shared/states'
 import { StatusBadge } from './orderParts'
 import { useSwap } from '../motion'
+import { partyName } from './shared/partyName'
 
 type Result = { orderId: string; detail: OrderDetail } | { orderId: string; code: ErrorCode }
 
@@ -162,13 +164,19 @@ export function OrderDetailPanel({
             <span className="tnum">{o.graceEnds ? formatDate(o.graceEnds) : dash}</span>
           </Field>
           <Field label={d.channel}>
-            <Code value={o.channel} />
+            <Code value={partyName(t, o.channel)} />
           </Field>
           <Field label={d.provider}>
-            {o.provider ? <Code value={o.provider} /> : dash}
+            {o.provider ? <Code value={partyName(t, o.provider)} /> : dash}
           </Field>
         </dl>
       </Block>
+
+      {hasStatementCheck(o) && (
+        <Block title={t.credits.order.title}>
+          <StatementCheck creditMatch={o.creditMatch} bookedWithoutCredit={o.bookedWithoutCredit} />
+        </Block>
+      )}
 
       <Block title={d.feeBreakdown}>
         {o.labels.length > 0 && <div className="mb-1 flex flex-wrap gap-1">{labelBadges}</div>}
@@ -214,12 +222,14 @@ export function OrderDetailPanel({
         {o.baseDay && (
           <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[0.8125rem]">
             {o.baseDayMovedByCutoff === true && (
-              <li className="rounded-control bg-wait-bg px-2 py-1 text-wait-text">
-                {interpolate(d.movedForCutoff, { hour: o.cutoffHour ?? dash })}
+              <li className="flex min-h-7 items-center rounded-control bg-wait-bg px-2 py-1.5 text-wait-text">
+                <span className="cap-centre">{interpolate(d.movedForCutoff, { hour: o.cutoffHour ?? dash })}</span>
               </li>
             )}
             {o.baseDayMovedByNonBusinessDay === true && (
-              <li className="rounded-control bg-wait-bg px-2 py-1 text-wait-text">{d.movedForNonBusinessDay}</li>
+              <li className="flex min-h-7 items-center rounded-control bg-wait-bg px-2 py-1.5 text-wait-text">
+                <span className="cap-centre">{d.movedForNonBusinessDay}</span>
+              </li>
             )}
             {o.baseDayMovedByCutoff === false && o.baseDayMovedByNonBusinessDay === false && (
               <li className="text-muted">{d.notMoved}</li>

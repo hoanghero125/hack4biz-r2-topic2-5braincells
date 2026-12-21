@@ -9,6 +9,7 @@ from datetime import date, datetime
 
 import pytest
 
+from mra.core.names import display_name
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.pipeline import run_merchant
 from mra.core.policy import (
@@ -127,12 +128,17 @@ def test_ac9_the_draft_carries_the_approval_text_the_recipient_and_the_findings_
     plan = plan_for(key)
     assert plan.approval.text_vi in plan.draft_vi
     assert plan.approval.text_en in plan.draft_en
+    # Changed (demo wording): the recipient is named as the merchant knows it, never by its code
     for component in plan.components:
         if component.recipient_ref is not None:
-            assert component.recipient_ref in plan.draft_vi
-            assert component.recipient_ref in plan.draft_en
+            assert display_name(component.recipient_ref, "vi") in plan.draft_vi
+            assert display_name(component.recipient_ref, "en") in plan.draft_en
+    # Changed (F20 review): the findings not covered are named in words (their names are checked
+    # in test_ac_policy_mini.py), never by their internal code
+    if plan.uncovered:
+        assert "cần người xem xét" in plan.draft_vi and "need a person" in plan.draft_en
     for item in plan.uncovered:
-        assert item.code in plan.draft_vi and item.code in plan.draft_en
+        assert item.code not in plan.draft_vi + plan.draft_en
 
 
 @pytest.mark.parametrize("key", PLAN_KEYS)
@@ -196,7 +202,9 @@ def test_ac9_a_chargeback_draft_describes_a_handling_charge_and_a_receivable_not
 
 def test_ac9_a_carrier_claim_names_the_carrier_and_the_waybill_records() -> None:
     plan = plan_of("ORD-0043")
-    assert "JNT" in plan.draft_vi and "JNT" in plan.draft_en
+    # Changed (demo wording): the carrier by its name; its code JNT is never shown
+    assert "J&T Express" in plan.draft_vi and "J&T Express" in plan.draft_en
+    assert "JNT" not in plan.draft_vi and "JNT" not in plan.draft_en
     assert vnd_vi(383_000) in plan.draft_vi
     assert vnd_en(383_000) in plan.draft_en
 

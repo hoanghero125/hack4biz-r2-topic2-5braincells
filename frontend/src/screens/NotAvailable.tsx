@@ -13,7 +13,7 @@ export function NotAvailable() {
           to={`/merchants/${encodeURIComponent(merchantId)}/orders`}
           className={`mt-4 ${linkButtonClass}`}
         >
-          {t.notAvailable.backToOrders}
+          <span className="cap-centre">{t.notAvailable.backToOrders}</span>
         </Link>
       )}
     </div>

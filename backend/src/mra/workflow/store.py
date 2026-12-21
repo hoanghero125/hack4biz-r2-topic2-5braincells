@@ -11,23 +11,36 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
+from mra.core.calendar import local_time
+from mra.core.closure import closure_kind as core_closure_kind
+from mra.core.params import DEFAULT_CASE_PARAMS, DEFAULT_PARAMS
 from mra.workflow.audit import Row, check_chain, query_rows
 from mra.workflow.audit import event_of_row as _event
+from mra.workflow.credit_match import (
+    CreditMatchDecision,
+    CreditMatchState,
+    standing_decisions,
+    states_of,
+)
 from mra.workflow.db import (
     MAX_JSON_DEPTH,
     MAX_JSON_INT,
     MAX_SNAPSHOT_DEPTH,
     SCHEMA,
+    SCHEMA_OBJECTS,
     canonical_json,
     default_db_path,
     json_value_problem,
+    missing_proposal_columns,
     sha256_hex,
+    snapshot_identity_hash,
 )
 from mra.workflow.errors import (
     AlreadyDecided,
     DeterminationRequired,
     InvalidInput,
     InvalidState,
+    NotAWorkflowDatabase,
     NotFound,
     RoleNotAllowed,
     SecondApproverMustDiffer,
@@ -45,12 +58,15 @@ from mra.workflow.types import (
     CaseView,
     ChainHead,
     ChainReport,
+    CloseBasis,
+    ClosureKind,
     Component,
     ComponentKind,
     Consent,
     ConsentDecision,
     ConsentPurpose,
     ConsentStatus,
+    CreditSeen,
     Decision,
     DecisionKind,
     Determination,
@@ -58,6 +74,8 @@ from mra.workflow.types import (
     ExportPack,
     InvestigationStatus,
     InvestigationView,
+    LegRecord,
+    LegStatus,
     NewCase,
     NewCaseRun,
     NewInvestigation,
@@ -67,6 +85,8 @@ from mra.workflow.types import (
     ProposalState,
     RecipientKind,
     RecordedCase,
+    ReplyOutcome,
+    ReplyRecord,
     Role,
     StoredCheck,
     StoredInvestigation,
@@ -79,6 +99,9 @@ from mra.workflow.types import (
 BUSY_TIMEOUT_SECONDS = 5.0
 DECIDERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT, Role.SECOND_APPROVER)
 DETERMINERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT)
+# Who prepares and follows a case: sends it, records the partner's reply, marks the legs, resubmits.
+PREPARERS = (Role.MERCHANT_OWNER, Role.MERCHANT_ACCOUNTANT)
+SENDABLE = (ProposalState.APPROVED, ProposalState.EXPORTED)
 CONSENTERS = (Role.MERCHANT_OWNER,)
 CUSTOMER_KINDS = (ComponentKind.REFUND_CUSTOMER, ComponentKind.COLLECT_FROM_CUSTOMER)
 OPEN_STATES = (ProposalState.PROPOSED, ProposalState.AWAITING_SECOND)
@@ -140,6 +163,9 @@ def _validate_new(new: NewProposal) -> None:
         raise InvalidInput("a book correction must be marked as changing the books")
     if new.approvals_required == 1 and any(c.changes_books for c in new.components):
         raise InvalidInput("a change to the books needs two approvals")
+    threshold = DEFAULT_PARAMS.second_approver_threshold_vnd.value
+    if new.approvals_required == 1 and new.action_amount_vnd > threshold:
+        raise InvalidInput(f"an action above VND {threshold:,} needs two approvals")
     if not isinstance(new.finding_snapshot, dict):
         raise InvalidInput("finding_snapshot must be an object")
     problem = json_value_problem(new.finding_snapshot, MAX_SNAPSHOT_DEPTH)
@@ -196,6 +222,44 @@ def _approval(row: Row) -> Approval:
         note=row["note"],
         decided_at=datetime.fromisoformat(row["decided_at"]),
     )
+
+
+def _leg(row: Row) -> LegRecord:
+    return LegRecord(
+        leg=str(row["leg"]),
+        status=LegStatus(row["status"]),
+        note=row["note"],
+        user_id=str(row["user_id"]),
+        display_name=str(row["display_name"]),
+        role=Role(row["role"]),
+        recorded_at=datetime.fromisoformat(row["recorded_at"]),
+    )
+
+
+def _reply(row: Row) -> ReplyRecord:
+    return ReplyRecord(
+        outcome=ReplyOutcome(row["outcome"]),
+        note=str(row["note"]),
+        user_id=str(row["user_id"]),
+        display_name=str(row["display_name"]),
+        role=Role(row["role"]),
+        recorded_at=datetime.fromisoformat(row["recorded_at"]),
+    )
+
+
+def _closure_kind(components: tuple[Component, ...], snapshot: object) -> ClosureKind:
+    """How a proposal closes, decided by the core from its cause and its components."""
+    cause = snapshot.get("cause_code") if isinstance(snapshot, dict) else None
+    kind = core_closure_kind(
+        cause if isinstance(cause, str) else None,
+        [c.kind.value for c in components],
+        DEFAULT_CASE_PARAMS,
+    )
+    return ClosureKind(kind.value)
+
+
+def _when(text: object) -> datetime | None:
+    return None if text is None else datetime.fromisoformat(str(text))
 
 
 def _determination(row: Row) -> Determination:
@@ -488,18 +552,59 @@ class WorkflowStore:
         *,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
-        """Open the database, creating the folder and the schema when missing."""
+        """Open the database, creating the folder and the schema when missing.
+
+        A store whose schema is current is opened with reads only. The schema is written in a
+        transaction only when something is missing: in SQLite's rollback journal a write commits
+        only once no other connection is reading, so a write on every open would make every
+        request wait on every reader. If opening fails, the connection is closed before the
+        error is raised, so a failed open holds no lock."""
         self._clock = clock if clock is not None else (lambda: datetime.now(UTC))
         target = default_db_path() if path is None else Path(path)
         _make_private_folder(target.parent)
         if not target.exists():
             os.close(os.open(target, os.O_WRONLY | os.O_CREAT, 0o600))
+        elif target.is_file() and target.stat().st_size == 0:
+            raise NotAWorkflowDatabase(f"the file is empty, not a workflow database: {target}")
         self._conn = sqlite3.connect(target, isolation_level=None, timeout=BUSY_TIMEOUT_SECONDS)
-        self._conn.execute("PRAGMA foreign_keys = ON")
-        self._conn.execute(f"PRAGMA busy_timeout = {int(BUSY_TIMEOUT_SECONDS * 1000)}")
-        with self._tx():
-            for statement in SCHEMA:
-                self._conn.execute(statement)
+        try:
+            self._conn.execute("PRAGMA foreign_keys = ON")
+            self._conn.execute(f"PRAGMA busy_timeout = {int(BUSY_TIMEOUT_SECONDS * 1000)}")
+            if not self._schema_is_current():
+                with self._tx():
+                    for statement in SCHEMA:
+                        self._conn.execute(statement)
+                    self._migrate()
+        except BaseException:
+            self._conn.close()
+            raise
+
+    def _schema_is_current(self) -> bool:
+        """Whether the file holds every schema object, every added column of `proposals` and a
+        kind of closing on every proposal, so that opening has nothing to write."""
+        names = {str(row["name"]) for row in self._all("SELECT name FROM sqlite_master")}
+        return (
+            names >= SCHEMA_OBJECTS
+            and not missing_proposal_columns(self._conn)
+            and self._one("SELECT 1 FROM proposals WHERE closure_kind IS NULL LIMIT 1") is None
+        )
+
+    def _migrate(self) -> None:
+        """Inside the opening transaction: add the case-closing columns a store made before them
+        lacks, and give every proposal without one its kind of closing."""
+        for name in missing_proposal_columns(self._conn):
+            self._conn.execute(f"ALTER TABLE proposals ADD COLUMN {name} TEXT")
+        for row in self._all(
+            "SELECT proposal_id, components, finding_snapshot FROM proposals"
+            " WHERE closure_kind IS NULL"
+        ):
+            kind = _closure_kind(
+                _components_from(row["components"]), json.loads(row["finding_snapshot"])
+            )
+            self._conn.execute(
+                "UPDATE proposals SET closure_kind = ? WHERE proposal_id = ?",
+                (kind.value, row["proposal_id"]),
+            )
 
     def close(self) -> None:
         """Close the connection."""
@@ -538,12 +643,23 @@ class WorkflowStore:
         try:
             yield
         except _CommitThenRaise as stop:
-            self._conn.execute("COMMIT")
+            self._commit()
             raise stop.error from None
         except BaseException:
             self._conn.execute("ROLLBACK")
             raise
-        self._conn.execute("COMMIT")
+        self._commit()
+
+    def _commit(self) -> None:
+        """COMMIT, or ROLLBACK and raise when the commit fails. SQLite keeps a transaction whose
+        COMMIT failed (a reader outlasted the busy wait) open with its write lock held; rolled
+        back, the write is not kept and the lock is let go."""
+        try:
+            self._conn.execute("COMMIT")
+        except BaseException:
+            if self._conn.in_transaction:
+                self._conn.execute("ROLLBACK")
+            raise
 
     def _insert_event(
         self,
@@ -690,6 +806,16 @@ class WorkflowStore:
             args,
         ):
             approvals.setdefault(a["proposal_id"], []).append(_approval(a))
+        legs: dict[str, list[LegRecord]] = {}
+        for g in self._all(
+            f"SELECT * FROM case_legs WHERE proposal_id IN ({ids}) ORDER BY mark_id", args
+        ):
+            legs.setdefault(g["proposal_id"], []).append(_leg(g))
+        replies: dict[str, list[ReplyRecord]] = {}
+        for r in self._all(
+            f"SELECT * FROM partner_replies WHERE proposal_id IN ({ids}) ORDER BY reply_id", args
+        ):
+            replies.setdefault(r["proposal_id"], []).append(_reply(r))
         findings: dict[str, list[str]] = {}
         for f in self._all(
             "SELECT proposal_id, finding_id FROM proposal_findings"
@@ -702,12 +828,19 @@ class WorkflowStore:
                 row,
                 tuple(approvals.get(row["proposal_id"], ())),
                 tuple(findings[row["proposal_id"]]),
+                tuple(legs.get(row["proposal_id"], ())),
+                tuple(replies.get(row["proposal_id"], ())),
             )
             for row in rows
         )
 
     def _proposal_from(
-        self, row: Row, approvals: tuple[Approval, ...], finding_ids: tuple[str, ...]
+        self,
+        row: Row,
+        approvals: tuple[Approval, ...],
+        finding_ids: tuple[str, ...],
+        legs: tuple[LegRecord, ...] = (),
+        replies: tuple[ReplyRecord, ...] = (),
     ) -> Proposal:
         return Proposal(
             proposal_id=str(row["proposal_id"]),
@@ -730,6 +863,16 @@ class WorkflowStore:
             approvals=approvals,
             created_at=datetime.fromisoformat(row["created_at"]),
             created_by_id=str(row["created_by_id"]),
+            closure_kind=ClosureKind(row["closure_kind"]),
+            sent_at=_when(row["sent_at"]),
+            sent_by=row["sent_by_name"],
+            closed_at=_when(row["closed_at"]),
+            closed_by=row["closed_by_name"],
+            close_basis=None if row["close_basis"] is None else CloseBasis(row["close_basis"]),
+            close_reason=row["close_reason"],
+            closing_credit_id=row["closing_credit_id"],
+            legs=legs,
+            replies=replies,
         )
 
     def _set_state(self, proposal_id: str, state: ProposalState) -> None:
@@ -795,9 +938,17 @@ class WorkflowStore:
             proposal_id = self._create_in_tx(now, merchant_id, new, actor)
         return self.get_proposal(merchant_id, proposal_id)
 
-    def _create_in_tx(self, now: datetime, merchant_id: str, new: NewProposal, actor: Actor) -> str:
+    def _create_in_tx(
+        self,
+        now: datetime,
+        merchant_id: str,
+        new: NewProposal,
+        actor: Actor,
+        *,
+        proposal_id: str | None = None,
+    ) -> str:
         """The body of `create_proposal`, inside a transaction the caller opened; returns the id."""
-        proposal_id = uuid.uuid4().hex
+        proposal_id = uuid.uuid4().hex if proposal_id is None else proposal_id
         self._require_role(
             now,
             merchant_id,
@@ -809,7 +960,7 @@ class WorkflowStore:
             (ActorKind.AGENT, ActorKind.SYSTEM),
         )
         _validate_new(new)
-        snapshot_hash = sha256_hex(canonical_json(new.finding_snapshot))
+        snapshot_hash = snapshot_identity_hash(new.finding_snapshot)
         state = ProposalState.PROPOSED
         if new.determination_subject is not None:
             found = self._determination_row(merchant_id, new.determination_subject)
@@ -823,8 +974,9 @@ class WorkflowStore:
             "INSERT INTO proposals (proposal_id, merchant_id, state, components,"
             " action_amount_vnd, changes_books, approvals_required, approval_rule,"
             " approval_rule_text, finding_snapshot, finding_snapshot_hash, draft_vi, draft_en,"
-            " source, investigation_id, determination_subject, created_at, created_by_id)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " source, investigation_id, determination_subject, created_at, created_by_id,"
+            " closure_kind)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 proposal_id,
                 merchant_id,
@@ -844,6 +996,7 @@ class WorkflowStore:
                 new.determination_subject,
                 _iso(now),
                 actor.actor_id,
+                _closure_kind(new.components, new.finding_snapshot).value,
             ),
         )
         self._conn.executemany(
@@ -926,7 +1079,7 @@ class WorkflowStore:
                 raise InvalidState(f"the proposal is {proposal.state.value}")
             if (
                 current_snapshot_hash is not None
-                and current_snapshot_hash != proposal.finding_snapshot_hash
+                and current_snapshot_hash != proposal.substance_hash
             ):
                 raise StaleFinding("the finding has changed since the proposal was made")
             assert actor.role is not None  # the role check above admits only roles
@@ -978,6 +1131,35 @@ class WorkflowStore:
             )
         return self.get_proposal(merchant_id, proposal_id)
 
+    def _approvals_support(self, merchant_id: str, proposal: Proposal) -> bool:
+        """Whether the approvals table and the trail both hold enough distinct approvals for the
+        proposal and no rejection."""
+        proposal_id = proposal.proposal_id
+        counted = self._all(
+            "SELECT COUNT(DISTINCT CASE WHEN decision = ? THEN user_id END) AS approved,"
+            " COUNT(CASE WHEN decision = ? THEN 1 END) AS rejected"
+            " FROM approvals WHERE proposal_id = ?",
+            (Decision.APPROVE.value, Decision.REJECT.value, proposal_id),
+        )[0]
+        trail = self._all(
+            "SELECT COUNT(DISTINCT CASE WHEN event_type = ? THEN actor_id END) AS granted,"
+            " COUNT(CASE WHEN event_type = ? THEN 1 END) AS rejected FROM audit_events"
+            " WHERE merchant_id = ? AND subject_type = ? AND subject_id = ?",
+            (
+                AuditEventType.APPROVAL_GRANTED.value,
+                AuditEventType.APPROVAL_REJECTED.value,
+                merchant_id,
+                SubjectType.PROPOSAL.value,
+                proposal_id,
+            ),
+        )[0]
+        return not (
+            counted["approved"] < proposal.approvals_required
+            or counted["rejected"]
+            or trail["granted"] < proposal.approvals_required
+            or trail["rejected"]
+        )
+
     def export(self, merchant_id: str, proposal_id: str, actor: Actor) -> ExportPack:
         """Move an approved proposal to EXPORTED and return its pack; sends nothing."""
         _merchant(merchant_id)
@@ -989,30 +1171,7 @@ class WorkflowStore:
             )
             proposal = self._load_proposal(merchant_id, proposal_id)
             if proposal.state is ProposalState.APPROVED:
-                counted = self._all(
-                    "SELECT COUNT(DISTINCT CASE WHEN decision = ? THEN user_id END) AS approved,"
-                    " COUNT(CASE WHEN decision = ? THEN 1 END) AS rejected"
-                    " FROM approvals WHERE proposal_id = ?",
-                    (Decision.APPROVE.value, Decision.REJECT.value, proposal_id),
-                )[0]
-                trail = self._all(
-                    "SELECT COUNT(DISTINCT CASE WHEN event_type = ? THEN actor_id END) AS granted,"
-                    " COUNT(CASE WHEN event_type = ? THEN 1 END) AS rejected FROM audit_events"
-                    " WHERE merchant_id = ? AND subject_type = ? AND subject_id = ?",
-                    (
-                        AuditEventType.APPROVAL_GRANTED.value,
-                        AuditEventType.APPROVAL_REJECTED.value,
-                        merchant_id,
-                        SubjectType.PROPOSAL.value,
-                        proposal_id,
-                    ),
-                )[0]
-                if (
-                    counted["approved"] < proposal.approvals_required
-                    or counted["rejected"]
-                    or trail["granted"] < proposal.approvals_required
-                    or trail["rejected"]
-                ):
+                if not self._approvals_support(merchant_id, proposal):
                     raise InvalidState("the approvals on record do not support this export")
                 self._conn.execute(
                     "UPDATE proposals SET state = ?, exported_at = ? WHERE proposal_id = ?",
@@ -1079,7 +1238,7 @@ class WorkflowStore:
                 (ActorKind.AGENT, ActorKind.SYSTEM),
             )
             proposal = self._load_proposal(merchant_id, proposal_id)
-            if current_snapshot_hash != proposal.finding_snapshot_hash:
+            if current_snapshot_hash != proposal.substance_hash:
                 if proposal.state not in OPEN_STATES:
                     raise InvalidState(f"the proposal is {proposal.state.value}")
                 self._set_state(proposal_id, ProposalState.SUPERSEDED)
@@ -1096,6 +1255,445 @@ class WorkflowStore:
                     },
                 )
         return self.get_proposal(merchant_id, proposal_id)
+
+    def reword_draft(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        snapshot_hash: str,
+        draft_vi: str,
+        draft_en: str,
+        actor: Actor,
+        *,
+        approval_rule_text: str | None = None,
+        finding_snapshot: dict[str, object] | None = None,
+    ) -> Proposal | None:
+        """Give a proposal no one has decided yet the rules' current wording of the same plan.
+
+        Only the system rewords, only while the proposal is undecided and what it rests on is still
+        `snapshot_hash` (its `substance_hash`, which leaves wording out); a decided proposal keeps
+        the words that were decided on. The words are the drafts and, when given, the approval
+        sentence and the snapshot with its current wording, which must rest on the same substance.
+        Same id, same approvals; one event with the hashes of the old and new texts. None, and
+        nothing written, when the words are already these."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        _nonempty("snapshot_hash", snapshot_hash)
+        _nonempty("draft_vi", draft_vi)
+        _nonempty("draft_en", draft_en)
+        if approval_rule_text is not None:
+            _nonempty("approval_rule_text", approval_rule_text)
+        if finding_snapshot is not None:
+            if not isinstance(finding_snapshot, dict):
+                raise InvalidInput("finding_snapshot must be an object")
+            problem = json_value_problem(finding_snapshot, MAX_SNAPSHOT_DEPTH)
+            if problem is not None:
+                raise InvalidInput(f"finding_snapshot {problem}")
+            if snapshot_identity_hash(finding_snapshot) != snapshot_hash:
+                raise InvalidInput("the new snapshot rests on something else")
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                (),
+                "REWORD_DRAFT",
+                SubjectType.PROPOSAL,
+                proposal_id,
+                (ActorKind.SYSTEM,),
+            )
+            proposal = self._load_proposal(merchant_id, proposal_id)
+            if proposal.state not in (*OPEN_STATES, ProposalState.NEEDS_DETERMINATION):
+                raise InvalidState(f"the proposal is {proposal.state.value}")
+            if proposal.substance_hash != snapshot_hash:
+                raise InvalidState("what the proposal rests on has changed")
+            if not self._reword_in_tx(
+                now,
+                merchant_id,
+                actor,
+                proposal,
+                draft_vi,
+                draft_en,
+                approval_rule_text=approval_rule_text,
+                finding_snapshot=finding_snapshot,
+            ):
+                return None
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def _reword_in_tx(
+        self,
+        now: datetime,
+        merchant_id: str,
+        actor: Actor,
+        proposal: Proposal,
+        draft_vi: str,
+        draft_en: str,
+        *,
+        approval_rule_text: str | None = None,
+        finding_snapshot: dict[str, object] | None = None,
+    ) -> bool:
+        """Inside a write: put these words in the proposal (its drafts and, when given, its approval
+        sentence and the wording of its snapshot) with one event; False, and nothing written, when
+        they are already its words. The snapshot hash is kept as the hash of the substance, so a
+        proposal stored when wording was still in that hash takes the current one."""
+        rule_text = (
+            proposal.approval_rule_text if approval_rule_text is None else approval_rule_text
+        )
+        snapshot = proposal.finding_snapshot if finding_snapshot is None else finding_snapshot
+        snapshot_hash = snapshot_identity_hash(snapshot)
+        before = (
+            proposal.draft_vi,
+            proposal.draft_en,
+            proposal.approval_rule_text,
+            canonical_json(proposal.finding_snapshot),
+            proposal.finding_snapshot_hash,
+        )
+        after = (draft_vi, draft_en, rule_text, canonical_json(snapshot), snapshot_hash)
+        if before == after:
+            return False
+        self._conn.execute(
+            "UPDATE proposals SET draft_vi = ?, draft_en = ?, approval_rule_text = ?,"
+            " finding_snapshot = ?, finding_snapshot_hash = ? WHERE proposal_id = ?",
+            (*after, proposal.proposal_id),
+        )
+        payload: dict[str, object] = {
+            "previous_draft_vi_hash": sha256_hex(proposal.draft_vi),
+            "previous_draft_en_hash": sha256_hex(proposal.draft_en),
+            "draft_vi_hash": sha256_hex(draft_vi),
+            "draft_en_hash": sha256_hex(draft_en),
+        }
+        if rule_text != proposal.approval_rule_text:
+            payload["previous_approval_rule_text_hash"] = sha256_hex(proposal.approval_rule_text)
+            payload["approval_rule_text_hash"] = sha256_hex(rule_text)
+        if before[3:] != after[3:]:
+            payload["previous_finding_snapshot_text_hash"] = sha256_hex(before[3])
+            payload["finding_snapshot_text_hash"] = sha256_hex(after[3])
+            payload["previous_finding_snapshot_hash"] = proposal.finding_snapshot_hash
+            payload["finding_snapshot_hash"] = snapshot_hash
+        self._insert_event(
+            now,
+            merchant_id,
+            actor,
+            AuditEventType.PROPOSAL_DRAFT_REWORDED,
+            SubjectType.PROPOSAL,
+            proposal.proposal_id,
+            payload,
+        )
+        return True
+
+    # --- following a case until it is closed (feature list F20) ------------------------------
+
+    def _proposal_event(
+        self,
+        now: datetime,
+        merchant_id: str,
+        actor: Actor,
+        kind: AuditEventType,
+        pid: str,
+        payload: dict[str, object],
+    ) -> None:
+        self._insert_event(now, merchant_id, actor, kind, SubjectType.PROPOSAL, pid, payload)
+
+    def _note(self, name: str, note: str | None, *, required: bool) -> str | None:
+        if note is not None:
+            check_text(name, note)
+        if required and (note is None or not note.strip()):
+            raise InvalidInput(f"{name} is empty")
+        return note
+
+    def mark_sent(
+        self, merchant_id: str, proposal_id: str, actor: Actor, note: str | None = None
+    ) -> Proposal:
+        """A person confirms they sent an approved (or exported) case; the system sends nothing.
+        The approvals on record must still support it."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        self._note("note", note, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "SEND", SubjectType.PROPOSAL, proposal_id
+            )
+            proposal = self._load_proposal(merchant_id, proposal_id)
+            if proposal.state not in SENDABLE:
+                raise InvalidState(f"the proposal is {proposal.state.value}")
+            if not self._approvals_support(merchant_id, proposal):
+                raise InvalidState("the approvals on record do not support sending it")
+            self._conn.execute(
+                "UPDATE proposals SET state = ?, sent_at = ?, sent_by_id = ?, sent_by_name = ?"
+                " WHERE proposal_id = ?",
+                (
+                    ProposalState.SENT.value,
+                    _iso(now),
+                    actor.actor_id,
+                    actor.display_name,
+                    proposal_id,
+                ),
+            )
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PROPOSAL_SENT,
+                proposal_id,
+                {"from_state": proposal.state.value, "note": note},
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def _sent_proposal(self, now: datetime, merchant_id: str, proposal_id: str) -> Proposal:
+        proposal = self._load_proposal(merchant_id, proposal_id)
+        if proposal.state is not ProposalState.SENT:
+            raise InvalidState(f"the proposal is {proposal.state.value}")
+        return proposal
+
+    def record_reply(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        actor: Actor,
+        outcome: ReplyOutcome,
+        note: str,
+    ) -> Proposal:
+        """A person records the partner's reply to a sent case, with what was said."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        outcome = as_enum(ReplyOutcome, outcome, "outcome")
+        self._note("note", note, required=True)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "REPLY", SubjectType.PROPOSAL, proposal_id
+            )
+            self._sent_proposal(now, merchant_id, proposal_id)
+            assert actor.role is not None
+            self._conn.execute(
+                "INSERT INTO partner_replies (proposal_id, outcome, note, user_id, display_name,"
+                " role, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    proposal_id,
+                    outcome.value,
+                    note,
+                    actor.actor_id,
+                    actor.display_name,
+                    actor.role.value,
+                    _iso(now),
+                ),
+            )
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PARTNER_REPLY_RECORDED,
+                proposal_id,
+                {"outcome": outcome.value, "note": note},
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def record_leg(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        actor: Actor,
+        leg: str,
+        status: LegStatus,
+        note: str | None = None,
+    ) -> Proposal:
+        """A person marks one leg of a sent reversal done, not applicable, or open again."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        status = as_enum(LegStatus, status, "status")
+        if leg not in DEFAULT_CASE_PARAMS.reversal_legs.value:
+            raise InvalidInput("leg is not a leg of a reversal")
+        self._note("note", note, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "MARK_LEG", SubjectType.PROPOSAL, proposal_id
+            )
+            proposal = self._sent_proposal(now, merchant_id, proposal_id)
+            if proposal.closure_kind is not ClosureKind.REVERSAL:
+                raise InvalidState("only a reversal has legs")
+            assert actor.role is not None
+            self._conn.execute(
+                "INSERT INTO case_legs (proposal_id, leg, status, note, user_id, display_name,"
+                " role, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    proposal_id,
+                    leg,
+                    status.value,
+                    note,
+                    actor.actor_id,
+                    actor.display_name,
+                    actor.role.value,
+                    _iso(now),
+                ),
+            )
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.LEG_RECORDED,
+                proposal_id,
+                {"leg": leg, "status": status.value, "note": note},
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def _set_closed(
+        self,
+        now: datetime,
+        merchant_id: str,
+        proposal_id: str,
+        actor: Actor,
+        basis: CloseBasis,
+        reason: str | None,
+        credit_id: str | None,
+        payload: dict[str, object],
+    ) -> None:
+        self._conn.execute(
+            "UPDATE proposals SET state = ?, closed_at = ?, closed_by_id = ?, closed_by_name = ?,"
+            " close_basis = ?, close_reason = ?, closing_credit_id = ? WHERE proposal_id = ?",
+            (
+                ProposalState.CLOSED.value,
+                _iso(now),
+                actor.actor_id,
+                actor.display_name,
+                basis.value,
+                reason,
+                credit_id,
+                proposal_id,
+            ),
+        )
+        self._proposal_event(
+            now,
+            merchant_id,
+            actor,
+            AuditEventType.PROPOSAL_CLOSED,
+            proposal_id,
+            {"basis": basis.value, **payload},
+        )
+
+    def close_case(
+        self, merchant_id: str, proposal_id: str, actor: Actor, reason: str | None = None
+    ) -> Proposal:
+        """A person who may approve closes a sent case. A reversal closes only when every leg's
+        latest mark is done or not applicable; a claim or any other action needs a reason."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        self._note("reason", reason, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, DECIDERS, "CLOSE", SubjectType.PROPOSAL, proposal_id
+            )
+            proposal = self._sent_proposal(now, merchant_id, proposal_id)
+            if proposal.closure_kind is ClosureKind.REVERSAL:
+                latest = {mark.leg: mark.status for mark in proposal.legs}
+                still_open = [
+                    leg
+                    for leg in DEFAULT_CASE_PARAMS.reversal_legs.value
+                    if latest.get(leg, LegStatus.OPEN) is LegStatus.OPEN
+                ]
+                if still_open:
+                    raise InvalidState(f"legs still open: {', '.join(still_open)}")
+                basis = CloseBasis.LEGS
+                legs: dict[str, object] = {leg: latest[leg].value for leg in latest}
+                payload: dict[str, object] = {"reason": reason, "legs": legs}
+            else:
+                self._note("reason", reason, required=True)
+                basis = CloseBasis.APPROVER
+                payload = {"reason": reason}
+            self._set_closed(now, merchant_id, proposal_id, actor, basis, reason, None, payload)
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def close_by_credit(
+        self, merchant_id: str, proposal_id: str, actor: Actor, credit: CreditSeen
+    ) -> Proposal:
+        """Close a sent claim on the bank credit the caller found: its amount must be the claimed
+        amount, it must be booked on or after the local day the claim was sent, and no other case
+        of the merchant may have closed on it."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        check_id("statement_line_id", credit.statement_line_id)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "CLOSE",
+                SubjectType.PROPOSAL,
+                proposal_id,
+                (ActorKind.SYSTEM,),
+            )
+            proposal = self._sent_proposal(now, merchant_id, proposal_id)
+            if proposal.closure_kind is not ClosureKind.CLAIM:
+                raise InvalidState("only a claim closes on a bank credit")
+            claimed = next(c for c in proposal.components if c.kind is ComponentKind.CLAIM)
+            assert proposal.sent_at is not None
+            if credit.amount_vnd != claimed.amount_vnd:
+                raise InvalidInput("the credit is not the claimed amount")
+            if credit.booking_date < local_time(proposal.sent_at).date():
+                raise InvalidInput("the credit was booked before the claim was sent")
+            used = self._one(
+                "SELECT 1 AS one FROM proposals WHERE merchant_id = ? AND closing_credit_id = ?",
+                (merchant_id, credit.statement_line_id),
+            )
+            if used is not None:
+                raise InvalidInput("the credit already closed another case")
+            self._set_closed(
+                now,
+                merchant_id,
+                proposal_id,
+                actor,
+                CloseBasis.BANK_CREDIT,
+                None,
+                credit.statement_line_id,
+                {
+                    "statement_line_id": credit.statement_line_id,
+                    "amount_vnd": credit.amount_vnd,
+                    "booking_date": credit.booking_date.isoformat(),
+                },
+            )
+        return self.get_proposal(merchant_id, proposal_id)
+
+    def resubmit(
+        self,
+        merchant_id: str,
+        proposal_id: str,
+        new: NewProposal,
+        actor: Actor,
+        note: str | None = None,
+    ) -> Proposal:
+        """The preparer resubmits a returned proposal: it is superseded and `new`, for the same
+        findings, is created in its place, with no approval carried over."""
+        _merchant(merchant_id)
+        check_id("proposal_id", proposal_id)
+        self._note("note", note, required=False)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now, merchant_id, actor, PREPARERS, "RESUBMIT", SubjectType.PROPOSAL, proposal_id
+            )
+            returned = self._load_proposal(merchant_id, proposal_id)
+            if returned.state is not ProposalState.REJECTED:
+                raise InvalidState(f"the proposal is {returned.state.value}")
+            if new.finding_ids != returned.finding_ids:
+                raise InvalidInput("a resubmission is for the same findings")
+            self._set_state(proposal_id, ProposalState.SUPERSEDED)
+            # The new id is chosen first, so the resubmission event names it.
+            new_id = uuid.uuid4().hex
+            self._proposal_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.PROPOSAL_RESUBMITTED,
+                proposal_id,
+                {"note": note, "new_proposal_id": new_id},
+            )
+            self._create_in_tx(now, merchant_id, new, actor, proposal_id=new_id)
+        return self.get_proposal(merchant_id, new_id)
 
     # --- determinations ---------------------------------------------------------------------
 
@@ -1200,8 +1798,10 @@ class WorkflowStore:
     ) -> tuple[Determination, Proposal | None]:
         """Record the one determination of a subject and, in the same transaction, release the
         proposals waiting on it or create `new`. Both audit events are written in order: the
-        person's DETERMINATION_RECORDED, then the system's PROPOSAL_CREATED. If any step fails,
-        nothing of either is kept (an ACCESS_DENIED event for a refused role excepted)."""
+        person's DETERMINATION_RECORDED, then the system's PROPOSAL_CREATED. A released proposal
+        that rests on what `new` rests on takes `new`'s words, which no longer ask for the answer
+        just recorded (the system's PROPOSAL_DRAFT_REWORDED). If any step fails, nothing of
+        either is kept (an ACCESS_DENIED event for a refused role excepted)."""
         _merchant(merchant_id)
         check_id("subject_id", subject_id)
         answer = as_enum(DeterminationAnswer, answer, "answer")
@@ -1227,6 +1827,21 @@ class WorkflowStore:
                 and not self._has_live_proposal(merchant_id, subject_id)
             ):
                 created_id = self._create_in_tx(now, merchant_id, new, system)
+            if new is not None:
+                new_hash = snapshot_identity_hash(new.finding_snapshot)
+                for moved_id in moved:
+                    released = self._load_proposal(merchant_id, moved_id)
+                    if released.substance_hash == new_hash:
+                        self._reword_in_tx(
+                            now,
+                            merchant_id,
+                            system,
+                            released,
+                            new.draft_vi,
+                            new.draft_en,
+                            approval_rule_text=new.approval_rule_text,
+                            finding_snapshot=dict(new.finding_snapshot),
+                        )
         determination = self.get_determination(merchant_id, subject_id)
         assert determination is not None
         shown = created_id if created_id is not None else (moved[0] if moved else None)
@@ -1705,6 +2320,111 @@ class WorkflowStore:
             return self._insert_event(
                 now, merchant_id, actor, event_type, subject_type, subject_id, payload
             )
+
+    # --- decisions on a customer credit tied to no order (F06) -----------------------------
+
+    def record_credit_match(
+        self,
+        merchant_id: str,
+        statement_line_id: str,
+        decision: CreditMatchDecision,
+        order_id: str | None,
+        amount_vnd: int,
+        actor: Actor,
+    ) -> AuditEvent:
+        """Record that a person confirmed an order for a credit, rejected a suggested order, or
+        found that no order fits. One audit event; the credit's state is read back from the trail.
+        The caller has checked that the line and the order belong to the merchant."""
+        _merchant(merchant_id)
+        check_id("statement_line_id", statement_line_id)
+        decision = as_enum(CreditMatchDecision, decision, "decision")
+        if decision is CreditMatchDecision.NONE_FITS:
+            if order_id is not None:
+                raise InvalidInput("no order is named when none fits")
+        else:
+            check_id("order_id", order_id)
+        if not _is_money(amount_vnd):
+            raise InvalidInput("amount_vnd must be a whole number of VND, not negative")
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "RECORD_CREDIT_MATCH",
+                SubjectType.BANK_LINE,
+                statement_line_id,
+            )
+            standing = standing_decisions(self._credit_match_events(merchant_id))
+            stack = standing.get(statement_line_id, [])
+            if any(s.decision is not CreditMatchDecision.REJECT for s in stack):
+                raise InvalidState("the credit already has a decision; undo it first")
+            if decision is CreditMatchDecision.REJECT and any(
+                s.order_id == order_id for s in stack
+            ):
+                raise InvalidState("this order is already rejected for the credit")
+            if decision is CreditMatchDecision.CONFIRM and any(
+                s.decision is CreditMatchDecision.CONFIRM and s.order_id == order_id
+                for other in standing.values()
+                for s in other
+            ):
+                raise InvalidState("this order is already confirmed for a credit")
+            return self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.CREDIT_MATCH_RECORDED,
+                SubjectType.BANK_LINE,
+                statement_line_id,
+                {"decision": decision.value, "orderId": order_id, "amountVnd": amount_vnd},
+            )
+
+    def undo_credit_match(
+        self, merchant_id: str, statement_line_id: str, actor: Actor
+    ) -> AuditEvent:
+        """Take back the latest decision of a credit that still stands: one audit event."""
+        _merchant(merchant_id)
+        check_id("statement_line_id", statement_line_id)
+        with self._tx():
+            now = self._now()
+            self._require_role(
+                now,
+                merchant_id,
+                actor,
+                DECIDERS,
+                "UNDO_CREDIT_MATCH",
+                SubjectType.BANK_LINE,
+                statement_line_id,
+            )
+            stack = standing_decisions(self._credit_match_events(merchant_id)).get(
+                statement_line_id, []
+            )
+            if not stack:
+                raise InvalidState("the credit has no decision to undo")
+            latest = stack[-1]
+            return self._insert_event(
+                now,
+                merchant_id,
+                actor,
+                AuditEventType.CREDIT_MATCH_UNDONE,
+                SubjectType.BANK_LINE,
+                statement_line_id,
+                {"decision": latest.decision.value, "orderId": latest.order_id},
+            )
+
+    def _credit_match_events(self, merchant_id: str) -> tuple[AuditEvent, ...]:
+        return tuple(
+            e
+            for e in self.audit_events(merchant_id, SubjectType.BANK_LINE)
+            if e.event_type
+            in (AuditEventType.CREDIT_MATCH_RECORDED, AuditEventType.CREDIT_MATCH_UNDONE)
+        )
+
+    def credit_match_states(self, merchant_id: str) -> dict[str, CreditMatchState]:
+        """The standing decision state of every bank line of the merchant that has one."""
+        _merchant(merchant_id)
+        return states_of(self._credit_match_events(merchant_id))
 
     def audit_events(
         self,

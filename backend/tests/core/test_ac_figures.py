@@ -357,7 +357,7 @@ def test_ac13_the_rules_file_lists_every_parameter_in_field_order(
 ) -> None:
     import dataclasses
 
-    from mra.core.params import DEFAULT_RECOMMEND_PARAMS
+    from mra.core.params import DEFAULT_CREDIT_PARAMS, DEFAULT_RECOMMEND_PARAMS
 
     text = (mini_export / "rules.md").read_text(encoding="utf-8")
     lines = text.split("\n")
@@ -369,6 +369,7 @@ def test_ac13_the_rules_file_lists_every_parameter_in_field_order(
     assert [row[0] for row in rows] == [
         *(f.name for f in dataclasses.fields(DEFAULT_PARAMS)),
         *(f.name for f in dataclasses.fields(DEFAULT_RECOMMEND_PARAMS)),
+        *(f.name for f in dataclasses.fields(DEFAULT_CREDIT_PARAMS)),
     ]
     assert {row[2] for row in rows} <= {"BINDING", "OURS"}
     assert "| cutoff_date | 2026-12-02 | BINDING | Appendix A |" in lines
@@ -773,13 +774,17 @@ def test_ac14_parameter_rows_are_the_fields_in_order() -> None:
 
 def test_ac14_the_rules_route_lists_exactly_the_parameter_rows() -> None:
     from mra.api.app import create_app
-    from mra.core.params import DEFAULT_RECOMMEND_PARAMS, parameter_rows
+    from mra.core.params import DEFAULT_CREDIT_PARAMS, DEFAULT_RECOMMEND_PARAMS, parameter_rows
 
     client = signed_in(create_app(None), "DEMO-USER-A-OWNER")
     response = client.get("/api/reference/rules")
     assert response.status_code == 200
     items = response.json()["data"]
-    rows = parameter_rows(DEFAULT_PARAMS) + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+    rows = (
+        parameter_rows(DEFAULT_PARAMS)
+        + parameter_rows(DEFAULT_RECOMMEND_PARAMS)
+        + parameter_rows(DEFAULT_CREDIT_PARAMS)
+    )
     assert [item["key"] for item in items] == [row[0] for row in rows]
     for item, (key, value, kind, source) in zip(items, rows, strict=True):
         assert item["value"] == value, key

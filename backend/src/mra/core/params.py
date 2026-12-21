@@ -414,7 +414,9 @@ def _text(value: object) -> str:
     return str(value)
 
 
-def parameter_rows(p: "RuleParams | RecommendParams") -> tuple[tuple[str, str, Kind, str], ...]:
+def parameter_rows(
+    p: "RuleParams | RecommendParams | CreditParams",
+) -> tuple[tuple[str, str, Kind, str], ...]:
     """Every parameter as (key, value text, kind, source), in field order."""
     rows: list[tuple[str, str, Kind, str]] = []
     for item in fields(p):
@@ -958,3 +960,149 @@ class RecommendParams:
 
 
 DEFAULT_RECOMMEND_PARAMS = RecommendParams()
+
+
+# --- Credits that no order is tied to (F06 money to order, F15 advice) ---
+
+
+@dataclass(frozen=True, slots=True)
+class CreditParams:
+    """Thresholds of the suggestions for customer credits no order is tied to, and of the channel
+    advice that follows from them. A separate class, like `AgentParams`, so `RuleParams`, and with
+    it the id of a rule run and every figure that carries it, stay as they are: a suggestion is a
+    record for the accountant, never an input of a computed figure."""
+
+    credit_match_amount_tolerance_vnd: Param[int] = field(
+        default_factory=lambda: Param(
+            1_000,
+            Kind.OURS,
+            "F06 money to order: a credit may differ from what an order still owes by this much "
+            "and still be suggested for it. A transfer is keyed by hand, and a thousand VND is "
+            "the rounding of the last digits a customer applies; a wider gap is a different "
+            "amount and is not suggested. On the organisers' package all 25 customer credits "
+            "equal the pending payment exactly, so the tolerance changes no suggestion there",
+        )
+    )
+    credit_match_window_days: Param[int] = field(
+        default_factory=lambda: Param(
+            7,
+            Kind.OURS,
+            "F06 money to order: an order is suggested for a credit booked 0 to 7 days after the "
+            "order's local date. A customer who is sent a bank account pays when they next open "
+            "the bank app; the 25 credits of the package arrive 0 to 2 days after initiation, "
+            "so a week leaves room for late payers without listing most of a month's orders",
+        )
+    )
+    credit_match_methods: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset({"TRANSFER", "VIETQR"}),
+            Kind.OURS,
+            "F06 money to order: the payment methods whose money can reach the merchant's "
+            "account as a customer's own transfer: a bank transfer and a VietQR code. Wallets, "
+            "cards, marketplaces and cash on delivery are paid out by the provider or the "
+            "carrier, never as a customer credit",
+        )
+    )
+    credit_match_max_suggestions: Param[int] = field(
+        default_factory=lambda: Param(
+            5,
+            Kind.OURS,
+            "F06 money to order: orders listed for one credit, best first. A list the accountant "
+            "reads at a glance; the count of all candidates is kept beside it",
+        )
+    )
+    bank_deposit_account_code: Param[str] = field(
+        default_factory=lambda: Param(
+            "112",
+            Kind.BINDING,
+            "reference/chart_of_accounts.csv: 112 is Tiền gửi ngân hàng, the account a bank "
+            "receipt is booked to; F06 books-paid check",
+        )
+    )
+    untied_credits_min_count: Param[int] = field(
+        default_factory=lambda: Param(
+            3,
+            Kind.OURS,
+            "F15 (rule ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS): customer credits in the period that "
+            "no order is tied to. The channel rule treats two as a pattern; this rule speaks for "
+            "the whole merchant and a credit can stay untied for a harmless reason (a customer "
+            "who paid twice, a transfer that belongs to no sale), so three. On the organisers' "
+            "package every customer credit is tied, so the rule holds for no merchant there",
+        )
+    )
+
+
+DEFAULT_CREDIT_PARAMS = CreditParams()
+
+
+WALLET_METHODS: Param[frozenset[str]] = Param(
+    frozenset({"EWALLET"}),
+    Kind.OURS,
+    "Data dictionary method codes of an e-wallet: a payment provider whose method is in this "
+    "group is shown as a wallet, the rest of the payment providers as a gateway. It only names "
+    "the holder on the receivables screen and changes no figure, so it is not a rule parameter "
+    "and does not enter the run identity",
+)
+
+
+TRANSFER_METHODS: Param[frozenset[str]] = Param(
+    frozenset({"TRANSFER"}),
+    Kind.OURS,
+    "Data dictionary method code of a bank transfer: the customer pays into the merchant's own "
+    "account, so money not received on such an order is a transfer not made in full, not money "
+    "held by an intermediary. It only names the holder on the receivables screen and changes no "
+    "figure, so it is not a rule parameter and does not enter the run identity",
+)
+
+
+# --- Following a case until it is closed (feature list F20) ---
+
+
+@dataclass(frozen=True, slots=True)
+class CaseParams:
+    """How a case closes after its proposal is sent. A class of its own, beside `RuleParams`, so
+    that `RuleParams`, and with it the id of a rule run, stay as they are."""
+
+    reversal_causes: Param[frozenset[str]] = field(
+        default_factory=lambda: Param(
+            frozenset(
+                {"DUPLICATE_CAPTURE", "CANCEL_NOT_REFUNDED", "CHARGEBACK", "REFUND_NOT_SYNCED"}
+            ),
+            Kind.OURS,
+            "Case pain #5 (reversals: cancellations, returns, refunds and chargebacks) and the "
+            "team's feature list F20: a case with one of these causes, or with a refund or a "
+            "chargeback dispute among its components, closes only when its four legs are done "
+            "or marked not applicable",
+        )
+    )
+    reversal_legs: Param[tuple[str, ...]] = field(
+        default_factory=lambda: Param(
+            ("CUSTOMER_REFUND", "FEES", "BOOKS", "CHARGEBACK"),
+            Kind.OURS,
+            "Feature list F20: the customer refunded exactly once, the fees and deductions "
+            "returned, the books corrected, the chargeback answered",
+        )
+    )
+    merchant_id_max_length: Param[int] = field(
+        default_factory=lambda: Param(
+            48,
+            Kind.OURS,
+            "The demo user id is its longest prefix, `DEMO-ACCOUNTANT-` (16 characters), and the "
+            "merchant id; it must fit the 64 characters of the sign-in field, so a longer "
+            "merchant id is refused by the loader. Held here, not in `RuleParams`, so that the "
+            "id of a rule run stays as it is",
+        )
+    )
+    claim_credit_match: Param[str] = field(
+        default_factory=lambda: Param(
+            "exactly one credit from the claim's recipient for exactly the claimed amount, "
+            "booked on or after the day the claim was sent, that the run does not already explain",
+            Kind.OURS,
+            "Feature list F20 and F06: only a bank credit proves money arrived, matched on "
+            "structured fields (amount, booking date, counterparty provider), never on the "
+            "description; two credits that fit go to a person",
+        )
+    )
+
+
+DEFAULT_CASE_PARAMS = CaseParams()

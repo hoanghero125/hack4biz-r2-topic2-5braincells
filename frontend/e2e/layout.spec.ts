@@ -279,8 +279,10 @@ for (const lang of LANGS) {
       await expect.poll(async () => {
         const nav = page.getByRole('navigation', { name: t.shell.navigationLabel })
         if (!(await nav.isVisible())) return 'hidden'
-        const b = await nav.boundingBox()
-        return b && b.x + b.width <= 1 ? 'hidden' : 'shown'
+        // The drawer may finish sliding out between the two reads: hidden, the role no longer finds it, so the box is
+        // read with a short wait and a drawer that has gone counts as hidden (waiting on it hung the poll past its 5 s).
+        const b = await nav.boundingBox({ timeout: 250 }).catch(() => null)
+        return b === null || b.x + b.width <= 1 ? 'hidden' : 'shown'
       }).toBe('hidden')
     })
   })

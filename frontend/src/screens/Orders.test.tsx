@@ -62,6 +62,19 @@ describe('Orders table', () => {
     expect(text.indexOf('CH_ONE')).toBeLessThan(text.indexOf('PV_ONE'))
   })
 
+  // Added (demo wording): a channel or provider the dictionary names is shown by its name, never its code.
+  for (const [lang, want] of [['vi', 'Website · Chuyển khoản'], ['en', 'Website · Bank transfer']] as const) {
+    it(`${lang}: names a known channel and provider instead of printing their codes`, async () => {
+      const world = makeWorld()
+      const named = makeOrder(308, { channel: 'WEB', provider: 'BANK_TRANSFER' })
+      world.orders[MERCHANT_A] = [named]
+      await openApp({ path: ORDERS, signedInAs: OWNER, world, language: lang })
+      const table = await ordersTable()
+      const text = (cell(table, named, dict[lang].orders.table.columns.channelProvider).textContent ?? '').replace(/\s+/g, ' ').trim()
+      expect(text).toBe(want)
+    })
+  }
+
   it('leaves the exposure of a matched row blank and keeps a real zero on an exception row', async () => {
     const { table } = await open()
     expect((cell(table, matched, c.exposure).textContent ?? '').trim()).toBe('')
@@ -120,6 +133,42 @@ describe('Orders table', () => {
     expect(await screen.findByText(t.orders.sort.statusAscending)).toBeVisible()
     await app.user.click(within(sorted).getByRole('button'))
     expect(await screen.findByText(t.orders.sort.statusDescending)).toBeVisible()
+  })
+})
+
+describe('Orders filters from an address', () => {
+  it('opens with the channel and status a link gives, and asks the API for them', async () => {
+    const world = makeWorld()
+    world.orders[MERCHANT_A] = [matched, loss, zeroException]
+    const app = await openApp({ path: `${ORDERS}?channel=CH_ONE&status=LOSS`, signedInAs: OWNER, world })
+    await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).length).toBeGreaterThan(0))
+    const first = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`)[0]!
+    expect(first.params.get('channel')).toBe('CH_ONE')
+    expect(first.params.get('differenceType')).toBe('LOSS')
+    expect((screen.getByRole('combobox', { name: t.orders.filters.channel }) as HTMLInputElement).value).toBe('CH_ONE')
+    expect((screen.getByRole('combobox', { name: t.orders.filters.status }) as HTMLSelectElement).value).toBe('LOSS')
+  })
+
+  it('filters by status from the status list, and clears it with the other filters', async () => {
+    const world = makeWorld()
+    world.orders[MERCHANT_A] = [matched, loss]
+    const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+    await ordersTable()
+    const select = screen.getByRole('combobox', { name: t.orders.filters.status })
+    const names = within(select).getAllByRole('option').map((o) => o.textContent)
+    expect(names).toEqual([t.orders.filters.all, t.common.kinds.LOSS, t.common.kinds.EXCESS, t.common.kinds.BOOKKEEPING, t.common.kinds.DELAY, t.common.kinds.NONE])
+    await app.user.selectOptions(select, 'EXCESS')
+    await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('differenceType')).toBe('EXCESS'))
+    await app.user.click(await screen.findByRole('button', { name: t.orders.filters.reset }))
+    await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('differenceType')).toBeNull())
+  })
+
+  it('ignores a status the list does not know', async () => {
+    const world = makeWorld()
+    world.orders[MERCHANT_A] = [matched]
+    const app = await openApp({ path: `${ORDERS}?status=WHATEVER`, signedInAs: OWNER, world })
+    await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).length).toBeGreaterThan(0))
+    expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`)[0]!.params.get('differenceType')).toBeNull()
   })
 })
 

@@ -5,6 +5,7 @@ import { Money } from '../../components/Money'
 import { Td, Th, tableClass } from '../../components/Table'
 import { useT } from '../../i18n'
 import { SectionTitle } from './SectionTitle'
+import { partyName } from '../shared/partyName'
 
 /** The width the two order columns need beside the labels (measured: the table's narrowest width is 531 px). */
 const TWO_COLUMNS_FROM = 560
@@ -43,8 +44,8 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
 
   // `wrap` lets a long tag go above its amount in the narrow stacked blocks; the two-column table has the room for one line.
   const lines: { label: string; cell: (o: OrderDetail) => ReactNode }[] = [
-    { label: c.pair.channel, cell: (o) => o.channel },
-    { label: c.pair.provider, cell: (o) => o.provider ?? dash },
+    { label: c.pair.channel, cell: (o) => partyName(t, o.channel) },
+    { label: c.pair.provider, cell: (o) => (o.provider ? partyName(t, o.provider) : dash) },
     {
       label: c.entitlement,
       cell: (o) => (o.moneyPosition ? <Money vnd={o.moneyPosition.entitlementVnd} labels={o.moneyPosition.labels} /> : dash),

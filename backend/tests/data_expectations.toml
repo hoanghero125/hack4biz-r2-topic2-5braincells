@@ -35,6 +35,17 @@ payments_oms_link_differs = 8
 payments_unattached = 0
 cash_orders = 213
 
+# Money to order (F06), derived from the raw CSV files with the standard library only:
+#   customer_credits             rows of data/payments.csv with method_code TRANSFER and status
+#                                pending (one customer credit each, every one tied to its order)
+#   books_paid_without_credit    orders with a debit to account 112 in data/gl_journal.csv none of
+#                                whose payments (gateway reference to channel_order_ref, one
+#                                order only) has a payout line of a payout whose bank_reference
+#                                is the end_to_end_id of a bank statement row
+[bank]
+customer_credits = 25
+books_paid_without_credit = 23
+
 [orders]
 total = 2400
 

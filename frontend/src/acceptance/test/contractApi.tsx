@@ -10,6 +10,8 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { expect } from 'vitest'
 import { AppRoot } from '../../App'
 import { createApiClient } from '../../api/client'
+import { holdersOf } from '../../api/fixtures/holdersData'
+import type { Finding as ApiFinding, OrderSummary } from '../../api/types'
 import { LanguageProvider, interpolate, type Language } from '../../i18n'
 import { en } from '../../i18n/en'
 import { vi } from '../../i18n/vi'
@@ -914,6 +916,8 @@ function approvalAnswer(world: World, merchantId: string, proposalId: string, me
     const given = (proposal.approvalsGiven as { decision: string }[]).filter((a) => a.decision === 'APPROVE').length
     proposal.state = given >= proposal.approvalsRequired ? 'APPROVED' : 'AWAITING_SECOND'
   }
+  // The case's stage follows its state, as the store maps it (backend/src/mra/workflow/types.py).
+  if ('lifecycle' in proposal) proposal.lifecycle = proposal.state === 'APPROVED' ? 'APPROVED' : proposal.state === 'REJECTED' ? 'DRAFT' : 'AWAITING_APPROVAL'
   syncProposalState(world, merchantId, proposal)
   return json({ proposalId, approval: record, state: proposal.state }, 201)
 }
@@ -1069,7 +1073,16 @@ function answerFor(world: World, session: { user: World['users'][number] | null 
   if (parts.length === 4 && parts[3] === 'overview') return json(world.overview[merchantId] ?? makeOverview(merchantId))
   if (parts.length === 4 && parts[3] === 'findings') return findingsAnswer(world, merchantId, url.searchParams)
   if (parts.length === 4 && parts[3] === 'proposals') return proposalsAnswer(world, merchantId, url.searchParams, me)
+  // No credit is tied to no order in this world: the side bar reads the count and finds none.
+  if (parts.length === 4 && parts[3] === 'unmatched-credits') {
+    const none = { openCount: 0, openAmountVnd: 0, confirmedCount: 0, noMatchCount: 0, bookedWithoutCreditCount: 0 }
+    return json({ data: [], pagination: { page: 1, pageSize: 1, totalItems: 0, totalPages: 0 }, summary: none })
+  }
   if (parts.length === 4 && parts[3] === 'measures') return measuresAnswer(world, merchantId, url.searchParams)
+  if (parts.length === 5 && parts[3] === 'receivables' && parts[4] === 'holders') {
+    const orders = (world.orders[merchantId] ?? []) as unknown as OrderSummary[]
+    return json(holdersOf(merchantId, String(world.meta.cutoffDate), orders, (world.findings[merchantId] ?? []) as unknown as ApiFinding[], (provider) => (provider === null ? 'UNKNOWN' : 'GATEWAY')))
+  }
   if (parts.length === 4 && parts[3] === 'consents') return json({ data: consentsOf(world, merchantId) })
   if (parts.length === 4 && parts[3] === 'recommendation') {
     const found = world.recommendation[merchantId]

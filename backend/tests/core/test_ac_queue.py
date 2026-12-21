@@ -397,16 +397,26 @@ def test_ac40_row_3_a_held_proposal_awaits_a_determination() -> None:
     assert state(e, d0("MCH-A", "ORD-0012"), "NEEDS_DETERMINATION") == "AWAITING_DETERMINATION"
 
 
-@pytest.mark.parametrize("proposal_state", ["PROPOSED", "AWAITING_SECOND", "APPROVED"])
-def test_ac40_row_4_an_open_or_approved_proposal_reads_proposed(proposal_state: str) -> None:
+@pytest.mark.parametrize(
+    "proposal_state", ["PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT"]
+)
+def test_ac40_row_4_a_proposal_not_yet_closed_reads_proposed(proposal_state: str) -> None:
+    """F20: an approved, exported or sent case is followed until it is closed, so its finding
+    stays in hand; exporting or sending is not closing."""
     e = entry_of("MCH-C", "ORD-0043")
     assert state(e, d0("MCH-C", "ORD-0043"), proposal_state) == "PROPOSED"
 
 
-@pytest.mark.parametrize("proposal_state", ["REJECTED", "EXPORTED", "DEFERRED"])
+@pytest.mark.parametrize("proposal_state", ["CLOSED", "DEFERRED"])
 def test_ac40_row_5_a_proposal_a_person_ended_reads_closed(proposal_state: str) -> None:
     e = entry_of("MCH-C", "ORD-0043")
     assert state(e, d0("MCH-C", "ORD-0043"), proposal_state) == "CLOSED"
+
+
+def test_ac40_row_5_a_returned_proposal_puts_its_finding_back_in_hand() -> None:
+    """F11: a returned proposal goes back to drafting; its finding is open again."""
+    e = entry_of("MCH-C", "ORD-0043")
+    assert state(e, d0("MCH-C", "ORD-0043"), "REJECTED") == "OPEN"
 
 
 def test_ac40_row_6_no_proposal_and_a_wait_is_watching() -> None:
@@ -450,6 +460,8 @@ def test_ac40_every_state_the_function_returns_is_one_of_the_five() -> None:
         "APPROVED",
         "REJECTED",
         "EXPORTED",
+        "SENT",
+        "CLOSED",
         "DEFERRED",
     ):
         assert state(e, plan, proposal_state) in STATES
@@ -469,7 +481,16 @@ def test_ac67_awaits_is_true_for_an_open_proposal_unchanged_and_not_yet_decided(
 
 @pytest.mark.parametrize(
     "proposal_state",
-    ["NEEDS_DETERMINATION", "APPROVED", "REJECTED", "SUPERSEDED", "DEFERRED", "EXPORTED"],
+    [
+        "NEEDS_DETERMINATION",
+        "APPROVED",
+        "REJECTED",
+        "SUPERSEDED",
+        "DEFERRED",
+        "EXPORTED",
+        "SENT",
+        "CLOSED",
+    ],
 )
 def test_ac67_awaits_is_false_for_every_other_state(proposal_state: str) -> None:
     assert queue().awaits(proposal_state, False, False) is False

@@ -88,6 +88,15 @@ export function ProposalsIcon({ className }: IconProps) {
   )
 }
 
+/** A ledger page with a closing double rule: the period's figures added to one total. */
+export function PeriodIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3 1.5h10v13H3zM5.5 4.5h5M5.5 7h5M5.5 10.5h5M5.5 12.5h5" />
+    </svg>
+  )
+}
+
 export function ChannelsIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>
@@ -190,6 +199,82 @@ export function InfoIcon({ className }: IconProps) {
       <circle cx="8" cy="8" r="6.25" />
       <path d="M8 7.25v3.75" />
       <path d="M8 5h.01" strokeWidth="2" />
+    </svg>
+  )
+}
+
+/** Confirm a case was sent: a paper plane, on the 16 px grid. */
+export function SendIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M14 2L7 9M14 2l-4.5 12L7 9 2 6.5z" />
+    </svg>
+  )
+}
+
+/** The side bar entry for credits on the statement: a statement sheet with a line marked as received. */
+export function CreditsIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3.5 2h9v12l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM6 5.5h4M6 8.5h2.5" />
+    </svg>
+  )
+}
+
+/** Record the partner's reply: a speech bubble, on the 16 px grid. */
+export function ReplyIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" />
+    </svg>
+  )
+}
+
+/** Close a case: a folder with a tick, on the 16 px grid. */
+export function CloseCaseIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2 4.5V13h12V5.5H7.5L6 3.5H2z" />
+      <path d="M5.8 9.2l1.5 1.5 2.9-3" />
+    </svg>
+  )
+}
+
+/** Redraft a returned case: an arrow turning back, on the 16 px grid. */
+export function RedraftIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5.5 3L2.5 6l3 3" />
+      <path d="M2.5 6h7a4 4 0 010 8H6" />
+    </svg>
+  )
+}
+
+/** Mark a leg not applicable: a dash in a circle, on the 16 px grid. */
+export function MinusCircleIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M5.5 8h5" />
+    </svg>
+  )
+}
+
+/** "No order fits": a circle with a bar across it, on the 16 px grid. */
+export function NoMatchIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M4.4 11.6l7.2-7.2" />
+    </svg>
+  )
+}
+
+/** Take a decision back: an arrow that turns round, on the 16 px grid. */
+export function UndoIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5.5 3 2.5 6l3 3M2.5 6h6a4 4 0 0 1 0 8H6" />
     </svg>
   )
 }

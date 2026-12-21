@@ -7,6 +7,7 @@ state and its rank come from `mra.core.queue`; the policy's decisions come from 
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, Protocol, TypedDict
 
 from mra.api.schemas import (
@@ -18,6 +19,10 @@ from mra.api.schemas import (
     AuditEvent,
     AuditEventType,
     BilingualText,
+    CaseLeg,
+    CaseStage,
+    CloseBasis,
+    ClosureKind,
     ComponentDetail,
     Consent,
     ConsentPurpose,
@@ -33,15 +38,19 @@ from mra.api.schemas import (
     InvestigationSource,
     JournalLine,
     LabelCode,
+    LegStatus,
     MoneyPosition,
     NoRecheckReason,
     OrderDetail,
+    PartnerReply,
     Priority,
     ProposalRef,
     ProposalState,
     RecipientKind,
     ReferenceDate,
     ReferenceDateKind,
+    ReplyOutcome,
+    ReversalLeg,
     SubjectType,
     TieStrength,
     UncoveredFinding,
@@ -49,7 +58,8 @@ from mra.api.schemas import (
     Waiting,
 )
 from mra.api.schemas import Proposal as ProposalAnswer
-from mra.core.params import RuleParams
+from mra.core.calendar import local_time
+from mra.core.params import DEFAULT_CASE_PARAMS, RuleParams
 from mra.core.pipeline import MerchantRun
 from mra.core.policy import ProposalPlan, Wait
 from mra.core.policy_types import UncoveredFinding as PolicyUncovered
@@ -74,7 +84,9 @@ from mra.workflow import (
     Proposal,
     TrailEvent,
     WorkflowStore,
+    case_stage,
 )
+from mra.workflow import ClosureKind as StoredClosureKind
 from mra.workflow import Consent as StoredConsent
 from mra.workflow import ExportPack as StoredPack
 
@@ -438,6 +450,36 @@ def answer_of(store: WorkflowStore, ctx: Tenant, proposal: Proposal) -> Determin
     return None if found is None else found.answer
 
 
+def days_open(created_at: datetime, closed_at: datetime | None, now: datetime) -> int:
+    """Calendar days in package time from creation to closing, or to `now` while open."""
+    end = closed_at if closed_at is not None else now
+    return (local_time(end).date() - local_time(created_at).date()).days
+
+
+def legs_of(stored: Proposal) -> list[CaseLeg]:
+    """The four legs of a reversal, each as its latest mark leaves it; none for another case."""
+    if stored.closure_kind is not StoredClosureKind.REVERSAL:
+        return []
+    latest = {mark.leg: mark for mark in stored.legs}
+    legs: list[CaseLeg] = []
+    for leg in DEFAULT_CASE_PARAMS.reversal_legs.value:
+        mark = latest.get(leg)
+        if mark is None:
+            legs.append(CaseLeg(leg=ReversalLeg(leg), status=LegStatus.OPEN))
+            continue
+        legs.append(
+            CaseLeg(
+                leg=ReversalLeg(leg),
+                status=LegStatus(mark.status.value),
+                note=mark.note,
+                display_name=mark.display_name,
+                role=UserRole(mark.role.value),
+                recorded_at=mark.recorded_at,
+            )
+        )
+    return legs
+
+
 def proposal_of(stored: Proposal, changed: bool) -> ProposalAnswer:
     """A stored proposal as the contract's. The money, the lines, the dates and the texts are what
     was stored with it, never recomputed; `changed` says whether the run now gives another plan."""
@@ -463,7 +505,33 @@ def proposal_of(stored: Proposal, changed: bool) -> ProposalAnswer:
         source=InvestigationSource(stored.source.value),
         created_at=stored.created_at,
         approval_rule_text=approval_text_of(stored.finding_snapshot),
+        lifecycle=lifecycle_of(stored),
+        closure_kind=ClosureKind(stored.closure_kind.value),
+        days_open=days_open(stored.created_at, stored.closed_at, datetime.now(UTC)),
+        sent_at=stored.sent_at,
+        sent_by=stored.sent_by,
+        closed_at=stored.closed_at,
+        closed_by=stored.closed_by,
+        close_basis=None if stored.close_basis is None else CloseBasis(stored.close_basis.value),
+        close_reason=stored.close_reason,
+        closing_credit_id=stored.closing_credit_id,
+        legs=legs_of(stored),
+        replies=[
+            PartnerReply(
+                outcome=ReplyOutcome(r.outcome.value),
+                note=r.note,
+                display_name=r.display_name,
+                role=UserRole(r.role.value),
+                recorded_at=r.recorded_at,
+            )
+            for r in stored.replies
+        ],
     )
+
+
+def lifecycle_of(stored: Proposal) -> CaseStage | None:
+    stage = case_stage(stored.state)
+    return None if stage is None else CaseStage(stage.value)
 
 
 def proposals_of(
@@ -478,8 +546,7 @@ def proposals_of(
     return [
         proposal_of(
             s,
-            current_snapshot_hash(s, run, run_id, answer_of(store, ctx, s), p)
-            != s.finding_snapshot_hash,
+            current_snapshot_hash(s, run, run_id, answer_of(store, ctx, s), p) != s.substance_hash,
         )
         for s in stored
     ]

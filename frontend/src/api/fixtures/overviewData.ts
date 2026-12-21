@@ -124,11 +124,64 @@ function exceptionFindings(merchantId: string): Finding[] {
 
 const COMPONENT_BY_KIND = { EXCESS: 'REFUND_CUSTOMER', LOSS: 'CLAIM', BOOKKEEPING: 'BOOK_CORRECTION' } as const
 
+// The sample "today" is 21/12/2026; each case was opened on its own day in December, so its days open differ.
+const SAMPLE_TODAY = 21
+const OPENED_ON = [7, 10, 12, 15, 18]
+const at = (day: number, time: string) => `2026-12-${String(day).padStart(2, '0')}T${time}:00+07:00`
+
+// Sample people who took the steps after approval: the accountant prepares and sends, the owner approves.
+const ACCOUNTANT_STEP = { displayName: 'Trần Văn Minh', role: 'MERCHANT_ACCOUNTANT' as const }
+const OWNER_APPROVAL = { userId: 'FXT-USR-OWNER', displayName: 'Nguyễn Thị Lan', role: 'MERCHANT_OWNER' as const, decision: 'APPROVE' as const }
+
+/**
+ * The case after its proposal, by turn: the first case was sent and its partner's reply recorded, the second is a
+ * sent reversal with two of its four steps marked, the third is approved and not yet sent, the rest await approval.
+ * Every step is a sample; nothing here came from a partner or a bank.
+ */
+function lifecycleOf(i: number, kind: (typeof COMPONENT_BY_KIND)[keyof typeof COMPONENT_BY_KIND]): Partial<Proposal> {
+  const day = OPENED_ON[i] ?? 18
+  const approved = { approvalsGiven: [{ ...OWNER_APPROVAL, decidedAt: at(day + 1, '09:30'), note: null }] }
+  const sent = { sentAt: at(day + 2, '10:00'), sentBy: ACCOUNTANT_STEP.displayName }
+  if (i === 0) {
+    return {
+      ...approved,
+      ...sent,
+      state: 'SENT',
+      lifecycle: 'SENT',
+      replies: [
+        {
+          outcome: 'DISPUTED',
+          note: 'Đối tác đề nghị gửi thêm biên bản giao hàng trước khi chuyển tiền.',
+          ...ACCOUNTANT_STEP,
+          recordedAt: at(day + 5, '14:20'),
+        },
+      ],
+    }
+  }
+  if (i === 1 && kind === 'REFUND_CUSTOMER') {
+    return {
+      ...approved,
+      ...sent,
+      state: 'SENT',
+      lifecycle: 'SENT',
+      closureKind: 'REVERSAL',
+      legs: [
+        { leg: 'CUSTOMER_REFUND', status: 'DONE', note: null, ...ACCOUNTANT_STEP, recordedAt: at(day + 3, '08:45') },
+        { leg: 'FEES', status: 'NOT_APPLICABLE', note: 'Cổng thanh toán không thu phí cho giao dịch hoàn.', ...ACCOUNTANT_STEP, recordedAt: at(day + 3, '08:50') },
+        { leg: 'BOOKS', status: 'OPEN' },
+        { leg: 'CHARGEBACK', status: 'OPEN' },
+      ],
+    }
+  }
+  if (i === 2) return { ...approved, state: 'APPROVED', lifecycle: 'APPROVED' }
+  return {}
+}
+
 export function fixtureProposals(merchantId: string): Proposal[] {
   return fixtureFindings(merchantId)
     .filter((f) => f.proposalId !== null)
     .map(
-      (f): Proposal => ({
+      (f, i): Proposal => ({
         proposalId: f.proposalId as string,
         state: 'PROPOSED',
         findingIds: [f.findingId],
@@ -147,7 +200,13 @@ export function fixtureProposals(merchantId: string): Proposal[] {
         draft: { vi: '', en: '' },
         referenceDates: [],
         source: 'DETERMINISTIC',
-        createdAt: '2026-12-10T08:00:00+07:00',
+        createdAt: at(OPENED_ON[i] ?? 18, '08:00'),
+        lifecycle: 'AWAITING_APPROVAL',
+        closureKind: f.differenceType === 'LOSS' ? 'CLAIM' : f.differenceType === 'EXCESS' ? 'REVERSAL' : 'ACTION',
+        daysOpen: SAMPLE_TODAY - (OPENED_ON[i] ?? 18),
+        legs: f.differenceType === 'EXCESS' ? (['CUSTOMER_REFUND', 'FEES', 'BOOKS', 'CHARGEBACK'] as const).map((leg) => ({ leg, status: 'OPEN' as const })) : [],
+        replies: [],
+        ...lifecycleOf(i, COMPONENT_BY_KIND[f.differenceType as keyof typeof COMPONENT_BY_KIND]),
       }),
     )
 }
@@ -161,6 +220,7 @@ function measureRow(key: string, orders: OrderDetail[], lowVolume = false): Meas
   const owing = orders.filter((o) => o.isException === true)
   const due = orders.length - inTransit.length
   const matched = orders.filter((o) => o.isException === false && o.insideWindow !== true).length
+  const owed = breakdown(owing, exposure)
   const deductions = { paymentFeeVnd: 0, commissionVnd: 0, withholdingVnd: 0, shippingMerchantVnd: 0, penaltiesVnd: 0, totalVnd: 0, assumedCardRailVnd: 0 }
   return {
     key,
@@ -187,11 +247,21 @@ function measureRow(key: string, orders: OrderDetail[], lowVolume = false): Meas
     contractFeeLabels: [],
     totalDeductionRate: rate(0, 0),
     settlement: { medianDays: null, paidCount: 0, maxDays: null, onTimeRateBps: null, onTime: rate(0, 0), unpaidPastGrace: 0 },
-    unresolved: [],
-    openOwed: breakdown(owing, exposure),
+    // As the engine counts them: an exception of each kind; money still inside its window is not one.
+    unresolved: (['LOSS', 'EXCESS', 'BOOKKEEPING', 'DELAY'] as const).map((kind) => ({
+      differenceType: kind,
+      count: owing.filter((o) => o.differenceType === kind).length,
+    })),
+    openOwed: owed,
     openHeld: NO_PARTS,
-    ageing: [],
-    oldestOwedDays: null,
+    // Every open amount of the sample is between 31 and 60 days old.
+    ageing: [
+      { fromDays: 0, toDays: 30, owedVnd: 0, heldVnd: 0 },
+      { fromDays: 31, toDays: 60, owedVnd: owed.totalVnd, heldVnd: 0 },
+      { fromDays: 61, toDays: 90, owedVnd: 0, heldVnd: 0 },
+      { fromDays: 91, toDays: null, owedVnd: 0, heldVnd: 0 },
+    ],
+    oldestOwedDays: owed.totalVnd === 0 ? null : 45,
     oldestHeldDays: null,
     lowVolume,
   }

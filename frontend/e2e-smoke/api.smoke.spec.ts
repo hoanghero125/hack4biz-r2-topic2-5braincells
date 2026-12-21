@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page, type Response } from '@playwright/test'
 import { en } from '../src/i18n/en'
 import { vi } from '../src/i18n/vi'
+import { partyCode } from '../src/screens/shared/partyName'
 
 const contract = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', '..', 'docs', 'api', 'openapi.json'), 'utf8')) as {
   paths: Record<string, { get?: { parameters?: { name: string; schema: { enum?: string[] } }[] } }>
@@ -246,7 +247,8 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   expect(channel.length).toBeGreaterThan(0)
   const byChannel = await listWhile(page, () => page.getByLabel(t.orders.filters.channel, { exact: true }).fill(channel))
   expect(byChannel.status).toBe(200)
-  expect(byChannel.params.get('channel')).toBe(channel)
+  // the cell shows the channel by its name; the filter asks for the code the name stands for
+  expect(byChannel.params.get('channel')).toBe(partyCode('channel', channel))
   await settledTable(page)
   for (const cell of await table.getByRole('row').locator(`td:nth-child(${channelAt + 1})`).allInnerTexts()) expect(lines(cell)[0]).toBe(channel)
   const cleared = await listWhile(page, () => page.getByRole('button', { name: t.orders.filters.reset }).click())
@@ -258,7 +260,7 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   if (providers.length > 0) {
     const byProvider = await listWhile(page, () => page.getByLabel(t.orders.filters.provider, { exact: true }).fill(providers[0]!))
     expect(byProvider.status).toBe(200)
-    expect(byProvider.params.get('provider')).toBe(providers[0])
+    expect(byProvider.params.get('provider')).toBe(partyCode('provider', providers[0]!))
     await settledTable(page)
     const again = await listWhile(page, () => page.getByRole('button', { name: t.orders.filters.reset }).click())
     expect(again.status).toBe(200)

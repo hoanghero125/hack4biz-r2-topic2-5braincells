@@ -9,7 +9,7 @@ for (const width of WIDTHS) {
       if (lang === 'en') await switchLanguage(page, 'en')
       const nav = page.getByRole('navigation', { name: dict[lang].shell.navigationLabel })
       const links = nav.getByRole('link')
-      await expect(links).toHaveCount(6)
+      await expect(links).toHaveCount(8)
       const boxes = await links.evaluateAll((els) => els.map((el) => {
         const r = el.getBoundingClientRect()
         const label = el.querySelector('span.truncate') as HTMLElement
