@@ -115,7 +115,7 @@ From Case §3 and Case Appendix C. **Bookkeeper:** "reconcile channels, correct 
 
 ## 3. As-Is and To-Be process
 
-The business analyst's BPMN diagrams of the As-Is and of BP-01 to BP-04 are in Appendix D at full size, and are also submitted as the Business Flow Diagram (Case §8, deliverable 3). This section gives their steps.
+The Business Flow Diagram (Case §8, deliverable 3) is submitted as two A4 landscape PDFs, `REVIA-business-flow-as-is.pdf` and `REVIA-business-flow-to-be.pdf`, drawn to the steps of 3.1 and 3.2 and marking where the AI acts, where the rule engine decides and where a person approves. The business analyst's BPMN diagrams of the As-Is and of BP-01 to BP-04 are the detailed process models behind them, in Appendix D at full size, each with a note on where the MVP differs.
 
 ### 3.1 As-Is
 
@@ -142,7 +142,7 @@ Choosing collection channels is not a stage of Case Appendix C; today it happens
 
 ### 3.2 To-Be
 
-![To-Be overview: the rule engine computes, the agent investigates and drafts, the checker guards, and named people decide; BP-01 to BP-04. Full diagrams: Appendix D and the Business Flow Diagram (deliverable 3)](../diagrams/to-be-overview-brd.png)
+![To-Be overview of the reconciliation process (BP-01), from data intake through matching, investigation, approval and marking the action sent to following each case to close, and the period revenue view; BP-02 to BP-04 are not shown (see the table below and Appendix D)](../diagrams/to-be-overview-brd.png)
 
 BP-01, revenue reconciliation and exception handling, as the MVP runs it, then BP-02 to BP-04. The MVP covers stages 3 to 7 and a view for stage 8 (BR-48). In "Who acts", **rule engine** means code decides, with no AI; **AI** means the agent investigates or drafts and decides nothing; **person** means a named person decides; **system** means the product records, checks or blocks.
 
@@ -157,9 +157,9 @@ BP-01, revenue reconciliation and exception handling, as the MVP runs it, then B
 | 7 | Hold conflicting evidence for a named person's determination; nothing is proposed until then | Person | BR-36, R-08 |
 | 8 | Set the action, owner, amount, evidence and number of approvals; customer money first | Rule engine | BR-14 to BR-18, R-26, R-27 |
 | 9 | Explain the case in plain language; where the agent still disagrees after the re-run, the rule engine's text is shown | AI, checked | BR-32, R-35 |
-| 10 | Approve, or reject with a reason; two different named people above VND 1,000,000 or for any book change | Person; workflow checks | BR-24, BR-25 |
-| 11 | Export the approved pack; nothing is sent or executed; every step is audited | Person; system audits | BR-23, BR-26 |
-| 12 | Track the case in REVIA until a matching credit, or the settling of a reversal's four legs, closes it, or an approver closes it with a reason; days open shown | System tracks; person closes | BR-49 |
+| 10 | Approve; reject with a reason; or return with a reason, which sends the proposal back to drafting; two different named people above VND 1,000,000 or for any book change | Person; workflow checks | BR-24, BR-25 |
+| 11 | Export the approved pack; REVIA sends and executes nothing; the person sends or applies the action outside REVIA and marks it sent; every step is audited | Person; system audits | BR-23, BR-26, BR-49 |
+| 12 | Follow each case to close through the states draft, awaiting approval, approved, sent and closed, with days open shown. A claim closes on a matching bank credit or an approver's written reason; a reversal closes when each of its four legs is settled or marked not applicable. Partners' replies are simulated in the sandbox | System tracks; person closes | BR-49 |
 | 13 | Rebuild the period's revenue from the money received, non-sales credits apart | Rule engine | BR-08, BR-48 |
 | BP-02 | One verdict per channel, with the VPBank alternative beside a non-VPBank service | Rule engine | BR-19 to BR-22 |
 | BP-03 | The owner grants or withdraws consent for each purpose | Person | BR-27 |
@@ -221,7 +221,7 @@ The case fixes ORD-00047, ORD-00373 and ORD-02186; the team chose ORD-02095, a h
 | BR-40 | AI running cost per exception and per merchant (§8.2) | Should (none) |
 | BR-41 | A plain-language question box, not built (Part C) | Could (12) |
 | BR-48 | The period's revenue from the money received, per channel and in total; not a tax return (Case Appendix C, stage 8) | Should (7) |
-| BR-49 | Follow each case to close: a claim on a matching credit or a reasoned close, a reversal when its four legs settle; days open shown (Case Appendix C, stage 7) | Should (4, 5) |
+| BR-49 | Follow each case to close through draft, awaiting approval, approved, sent (marked by a person) and closed: a claim on a matching bank credit or an approver's written reason, a reversal when each of its four legs is settled or not applicable; days open shown (Case Appendix C, stage 7) | Should (4, 5) |
 
 Also listed: BR-42, a rules and method screen (Could, not built; screen 11). Won't in this round: BR-43 the bank's portfolio view and a live re-run, BR-44 live connections, BR-45 lending on verified revenue, BR-46 grouping small claims, BR-47 a mobile app.
 
@@ -403,7 +403,7 @@ Every requirement of the organisers' case that the BRD or the business analysis 
 | §6.4: propose, never execute; named approval and a second approver above VND 1,000,000 or for a book change; audit trail; consent before use of verified revenue; buyer data masked; no data across merchants | BR-23 to BR-29; B-16, B-17; R-27, R-28, R-44; Appendix E (R-43) |
 | §7: the four situations, with problem, records, method, finding and action | 3.3; Appendix F.1 and F.2 |
 | §7: merchant view and channel recommendation for MCH-018 and MCH-011, with the VPBank alternative | BR-31; section 4, "Channel recommendation"; Appendix F.1 (verdicts table, UC-09); Appendix F.2, example 7 |
-| §8, deliverable 3: As-Is and To-Be, showing where AI acts and where people approve | 3.2 ("Who acts"); Appendix D |
+| §8, deliverable 3: As-Is and To-Be, showing where AI acts and where people approve | 3.1, 3.2 ("Who acts"); the two Business Flow Diagram PDFs; Appendix D |
 | §8, deliverable 4: use cases with acceptance criteria, at least one "no action, wait" case | Section 4, "Key use cases"; Appendix F.1 (UC-07 is the wait case); `docs/requirements/use-cases.md` |
 | §8.2 and Case Appendix B: CapEx, OpEx, benefits, ROI in low, base and high scenarios; defaults unless a dated source; changed values listed | 5.3; 7.4 |
 | §9: no live demo; the organisers do not run the product | BR-37 |
@@ -516,7 +516,7 @@ Capabilities as the public pages opened on 21 December 2026 describe them. "Not 
 
 ## Appendix D. Process diagrams
 
-The business analyst's BPMN diagrams at full size, also submitted as the Business Flow Diagram (Case §8, deliverable 3). Section 3 gives their steps. Sources: `docs/diagrams/as-is-bpmn.pdf` and `docs/diagrams/to-be-bpmn.pdf`.
+The business analyst's BPMN diagrams at full size: the detailed process models behind section 3. The Business Flow Diagram (Case §8, deliverable 3) is submitted separately as `docs/diagrams/REVIA-business-flow-as-is.pdf` and `REVIA-business-flow-to-be.pdf`, drawn to the steps of section 3. Sources: `docs/diagrams/as-is-bpmn.pdf` and `docs/diagrams/to-be-bpmn.pdf`.
 
 ### D.1 As-Is
 
@@ -526,7 +526,7 @@ Today's journey from the customer's order to the tax declaration, in two pools: 
 
 ### D.2 BP-01, revenue reconciliation and exception handling
 
-Where the MVP differs: one batch run on the data package, so no new data or scheduled review starts a case and an order not yet due is not re-checked automatically the day after grace (the date is shown on screen 6); the branch to the stronger model, labelled "Valid" in the diagram, follows R-32; a disagreement is not sent to a person, and the rule engine's draft goes to approval (R-35). The diagram has follow-up and close outside REVIA; in the MVP REVIA tracks each case until its closing condition and shows days open (BR-49, section 3.2, step 12).
+Where the MVP differs: one batch run on the data package, so no new data or scheduled review starts a case and an order not yet due is not re-checked automatically the day after grace (the date is shown on screen 6); the branch to the stronger model, labelled "Valid" in the diagram, follows R-32; a disagreement is not sent to a person, and the rule engine's draft goes to approval (R-35). The diagram has follow-up and close outside REVIA; in the MVP a person marks the exported action sent, and REVIA follows each case until its closing condition and shows days open (BR-49, section 3.2, steps 11 and 12).
 
 ![BP-01, revenue reconciliation and exception handling: from loading the data to reconciling, investigating, drafting, approving and exporting an action](../diagrams/to-be-bp-01.png)
 
@@ -622,7 +622,7 @@ Each is run on the data package with the cut-off of 2 December 2026 (B-01); the 
 | UC-05 Customer money (BR-18, BR-25) | ORD-00373, MCH-011: two captures of VND 931,000 for one order | Charged 2 × 931,000 = 1,862,000; owed back 931,000. Thu thừa, first in the work list: a refund of VND 931,000 and the book entry; two different named approvers |
 | UC-02 Books wrong, money right (BR-14) | ORD-02095, MCH-030: VND 1,678,000; books at 110 bps, contract at 150 bps | 1,678,000 × (150 − 110) bps = VND 6,712. Sai lệch sổ sách: a book correction of VND 6,712, two approvers; no claim |
 | UC-03 Conflicting evidence (BR-36) | ORD-01482 and ORD-01483, MCH-031: one payment of VND 1,918,000; two identifiers disagree; both orders worth VND 1,918,000 | Nothing proposed until a named person decides; VND 1,918,000 held provisionally on ORD-01482 (R-08) |
-| UC-04 to UC-06, UC-08 Approve, reject, export (BR-24 to BR-26) | Any proposal on screen 5 | A rejection needs a reason; export only with the approvals of R-27; every step audited; bank staff and the agent cannot approve |
+| UC-04 to UC-06, UC-08 Approve, reject, export (BR-24 to BR-26) | Any proposal on screen 5 | A rejection needs a reason; a return needs a reason and sends the proposal back to drafting; export only with the approvals of R-27; every step audited; bank staff and the agent cannot approve |
 | UC-09 Channel advice (BR-19 to BR-22, BR-31) | MCH-018 and MCH-011 on screen 8 | The verdicts in the table below, each with its rule; beside each, the VPBank block, every figure Published (dated, sourced) or Assumption |
 | UC-10 Consent and the bank view (BR-27) | Any merchant's owner, then bank staff | Only the owner grants or withdraws each purpose; without consent the bank's request gets no data; each change recorded |
 | UC-12, UC-13 Revenue and follow-up (BR-48, BR-49) | Any merchant | Revenue per channel and in total from the money received, credits apart; each case open until its closing condition, with days open |
@@ -875,6 +875,6 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | Research notes | `docs/research/03-payout-rules.md` (RN03), `08-dataset-study.md` (RN08), `10-model-cost.md` (RN10) |
 | Use cases | `docs/requirements/use-cases.md`, use cases and user stories with acceptance criteria (deliverable 4) |
 | Requirements matrix | `docs/requirements/rtm.md`, from each case requirement to features, screens, tests and owners |
-| Diagrams | `docs/diagrams/`, the As-Is and To-Be BPMN diagrams (deliverable 3) |
+| Diagrams | `docs/diagrams/`: the Business Flow Diagram, `REVIA-business-flow-as-is.pdf` and `REVIA-business-flow-to-be.pdf` (deliverable 3), and the BPMN process models of Appendix D |
 | Financial model | `docs/business/financial-model.md` and `financial-model.xlsx`, the business case of section 7.4 |
 | Expected values | `backend/tests/data_expectations.toml`, the counts the tests check on the data package |
