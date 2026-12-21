@@ -384,7 +384,7 @@ def test_ac12_an_empty_text_is_refused() -> None:
 
 
 def test_ac12_the_limits_are_the_ones_in_the_parameters() -> None:
-    assert (TEXT_MAX, LIST_MAX, ID_MAX) == (4_000, 64, 64)
+    assert (TEXT_MAX, LIST_MAX, ID_MAX) == (4_000, 64, 48)
 
 
 def test_ac12_a_list_of_hypotheses_of_the_limit_is_accepted_and_one_longer_is_refused() -> None:

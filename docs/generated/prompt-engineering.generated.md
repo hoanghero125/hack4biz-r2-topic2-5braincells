@@ -120,23 +120,23 @@ A run of many cases (design 4.5): one order or a merchant's exceptions, a few ca
 | `model_prices` | `claude-haiku-5-5, 10, 50, 1; claude-sonnet-5-5, 200, 1000, 10; claude-opus-5-5, 400, 2000, 20` | OURS | docs/research/10-model-cost.md, prices per million tokens, written in whole US cents so that no float is stored: (model, input, output, cache read); the note gives no cache-write price, so a cache write is priced at the input price |
 | `tokens_per_price_unit` | `1000000` | OURS | docs/research/10-model-cost.md prices per million tokens; the unit the cost note chose |
 | `cents_per_dollar` | `100` | OURS | The prices are whole US cents (model_prices); a cost in dollars divides by this; the unit the cost note chose |
-| `run_budget_cents` | `1500` | OURS | Hard cap of one `mra agent run`, in whole US cents. Design 4.5 estimates a routed pass of the 367 exceptions at USD 8.01 and of 467 cases at USD 10.19; the first real call cost 21% above the per-case estimate on the upper tier with a cold cache (USD 0.1083 against 0.0898), so USD 15 covers one routed pass of the exceptions with room; a larger run is a deliberate change of this value |
+| `run_budget_cents` | `1500` | OURS | Hard cap of one `mra agent run`, in whole US cents. Architecture section 4.5 estimates a routed pass of the 367 exceptions at USD 8.01 and of 467 cases at USD 10.19; the first real call cost 21% above the per-case estimate on the upper tier with a cold cache (USD 0.1083 against 0.0898), so USD 15 covers one routed pass of the exceptions with room; a larger run is a deliberate change of this value |
 | `case_cost_reserve_cents` | `150` | OURS | Set aside per case that may call before it starts: the upper tier's output ceiling of 48,000 tokens at USD 20 per million is USD 0.96, plus up to eight requests that write and read a prefix of about 10,000 tokens (USD 0.34), plus a routine run under USD 0.05; rounded up |
 
 ### Run of many cases
 
 | Parameter | Value | Kind | Source or reason |
 |---|---|---|---|
-| `run_pool_default` | `4` | OURS | Design 4.5: a pool of four conversations |
-| `run_pool_max` | `8` | OURS | Design 4.5's time table goes to eight at a time; the account's rate limits are not known |
+| `run_pool_default` | `4` | OURS | Architecture section 4.5: a pool of four conversations |
+| `run_pool_max` | `8` | OURS | Architecture section 4.5's time table goes to eight at a time; the account's rate limits are not known |
 | `stop_after_failed_cases` | `3` | OURS | An authentication error, an exhausted rate limit or an outage fails every later case at no token cost; three in a row stops the run so the next run resumes them |
 
 ### Evaluation report
 
 | Parameter | Value | Kind | Source or reason |
 |---|---|---|---|
-| `eval_interval_z_hundredths` | `196` | OURS | Design 4.10: the headline agreement carries a 95% interval. The two-sided 95% point of the normal distribution is 1.96, written in hundredths so that no float is stored; the Wilson interval is computed from it in exact arithmetic |
-| `eval_indicative_below_cases` | `30` | OURS | Design 4.10: per-cause figures rest on 15 to 30 cases and are indicative; the evaluation report marks a group of fewer than this many cases as indicative (a group below the measures' minimum sample, measure_min_sample_orders, is marked low volume) |
+| `eval_interval_z_hundredths` | `196` | OURS | Architecture section 4.10: the headline agreement carries a 95% interval. The two-sided 95% point of the normal distribution is 1.96, written in hundredths so that no float is stored; the Wilson interval is computed from it in exact arithmetic |
+| `eval_indicative_below_cases` | `30` | OURS | Architecture section 4.10: per-cause figures rest on 15 to 30 cases and are indicative; the evaluation report marks a group of fewer than this many cases as indicative (a group below the measures' minimum sample, measure_min_sample_orders, is marked low volume) |
 
 ### Identifiers and answer sizes
 
@@ -745,7 +745,7 @@ Computed blocks, by the first part of their id and the number of identifiers tha
 | `links` | 1 |
 | `price` | 2 |
 
-An identifier or a code is a run of at most 64 of the characters `[A-Za-z0-9_.:-]` (`identifier_max_length`, a rule parameter: Design 5.5: an identifier or code that reaches a text is one short token; the longest identifier of the data package is far below this, so a longer one is refused).
+An identifier or a code is a run of at most 48 of the characters `[A-Za-z0-9_.:-]` (`identifier_max_length`, a rule parameter: Architecture section 3.2: an identifier or code that reaches a text is one short token; the longest identifier of the data package is far below this, so a longer one is refused. 48 is the longest merchant id for which the demo user id, with its longest prefix `DEMO-ACCOUNTANT-` (16 characters), still fits the 64 of the sign-in field).
 
 ### Tool errors
 

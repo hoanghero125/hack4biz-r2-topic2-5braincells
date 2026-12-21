@@ -216,15 +216,15 @@ def assert_loads(tmp_path: Path, file: str, column: str, value: str, row: int = 
     return load_dataset(plant(tmp_path, file, column, value, row))
 
 
-LONG = "is longer than 64 characters"
+LONG = "is longer than 48 characters"
 NOT_PLAIN = "is not a plain identifier"
 NOT_ALLOWED = "has a character that is not allowed"
 LONG_TEXT = "is longer than 256 characters"
 
 # One bad value of each kind the identifier rule refuses, with the reason it is refused for.
 BAD_TOKENS = {
-    "too long": ("A" * 65, LONG),
-    "too long and not plain": ("A" * 64 + "‮", LONG),
+    "too long": ("A" * 49, LONG),
+    "too long and not plain": ("A" * 48 + "‮", LONG),
     "a control character": ("AB\x07CD", NOT_PLAIN),
     "the right-to-left override": ("AB‮CD", NOT_PLAIN),
     "a zero-width space": ("AB​CD", NOT_PLAIN),
@@ -263,7 +263,7 @@ def test_every_required_identifier_column_is_checked(tmp_path: Path, cell: Cell)
 def test_every_required_identifier_column_refuses_one_that_is_too_long(
     tmp_path: Path, cell: Cell
 ) -> None:
-    assert_refused(tmp_path, *cell, "A" * 65, LONG)
+    assert_refused(tmp_path, *cell, "A" * 49, LONG)
 
 
 @pytest.mark.parametrize("cell", REQUIRED_IDENTIFIERS, ids=cell_id)
@@ -279,11 +279,11 @@ def test_every_required_identifier_column_refuses_an_empty_cell(tmp_path: Path, 
 def test_an_identifier_of_exactly_the_largest_length_is_accepted(
     tmp_path: Path, cell: Cell
 ) -> None:
-    assert_loads(tmp_path, *cell, "A.b_c:d-" + "9" * 56)  # 64 characters, every kind of character
+    assert_loads(tmp_path, *cell, "A.b_c:d-" + "9" * 40)  # 48 characters, every kind of character
 
 
 def test_the_longest_identifier_length_is_the_parameter_the_policy_already_uses() -> None:
-    assert DEFAULT_PARAMS.identifier_max_length.value == 64
+    assert DEFAULT_PARAMS.identifier_max_length.value == 48
 
 
 @pytest.mark.parametrize("cell", OPTIONAL_IDENTIFIERS + OPTIONAL_CODES, ids=cell_id)
@@ -291,7 +291,7 @@ def test_an_optional_identifier_or_code_that_is_set_is_held_to_the_same_rule(
     tmp_path: Path, cell: Cell
 ) -> None:
     assert_refused(tmp_path, *cell, "AB‮CD", NOT_PLAIN)
-    assert_refused(tmp_path, *cell, "A" * 65, LONG)
+    assert_refused(tmp_path, *cell, "A" * 49, LONG)
     assert_refused(tmp_path, *cell, "AB CD", NOT_PLAIN)
 
 
@@ -314,7 +314,7 @@ def test_a_code_that_is_not_one_short_token_refuses_the_package(tmp_path: Path, 
 @pytest.mark.parametrize("cell", REQUIRED_CODES, ids=cell_id)
 def test_every_required_code_column_is_checked(tmp_path: Path, cell: Cell) -> None:
     assert_refused(tmp_path, *cell, "AB‮CD", NOT_PLAIN)
-    assert_refused(tmp_path, *cell, "A" * 65, LONG)
+    assert_refused(tmp_path, *cell, "A" * 49, LONG)
     assert_refused(tmp_path, *cell, "", NOT_PLAIN)
 
 
@@ -343,7 +343,7 @@ def test_empty_channel_items_are_still_dropped(tmp_path: Path) -> None:
 
 def test_a_merchant_id_in_a_data_file_is_held_to_the_identifier_rule(tmp_path: Path) -> None:
     assert_refused(tmp_path, PAYMENTS, "merchant_id", "MC‮H-A", NOT_PLAIN)
-    assert_refused(tmp_path, PAYMENTS, "merchant_id", "M" * 65, LONG)
+    assert_refused(tmp_path, PAYMENTS, "merchant_id", "M" * 49, LONG)
 
 
 def test_a_well_formed_merchant_id_that_no_merchant_has_is_still_an_unknown_merchant(
@@ -435,7 +435,7 @@ RAW_REFERENCE_FORMS = {
     "the right-to-left override": ("X-1‮", NOT_PLAIN),
     "a zero-width space": ("X​-1", NOT_PLAIN),
     "a look-alike letter": ("X-а", NOT_PLAIN),
-    "too long": ("X" * 65, LONG),
+    "too long": ("X" * 49, LONG),
 }
 
 
@@ -452,8 +452,8 @@ def test_a_reference_that_is_not_one_token_with_space_padding_refuses_the_packag
 def test_the_length_limit_of_a_padded_reference_counts_the_raw_cell(
     tmp_path: Path, cell: Cell
 ) -> None:
-    assert_refused(tmp_path, *cell, " " + "X" * 63 + " ", LONG)  # 65 raw, 63 stripped
-    assert_loads(tmp_path, *cell, " " + "X" * 62 + " ")  # 64 raw
+    assert_refused(tmp_path, *cell, " " + "X" * 47 + " ", LONG)  # 49 raw, 47 stripped
+    assert_loads(tmp_path, *cell, " " + "X" * 46 + " ")  # 48 raw
 
 
 @pytest.mark.parametrize("cell", [(ORDERS, "channel_order_ref"), (PAYMENTS, "provider_order_ref")])
@@ -841,9 +841,9 @@ def test_a_manifest_name_of_tokens_with_dots_dashes_and_colons_is_accepted(
     assert load_dataset(root).merchant_ids() == ("MCH-A", "MCH-B", "MCH-C")
 
 
-def test_a_manifest_name_part_of_exactly_64_characters_is_accepted(tmp_path: Path) -> None:
+def test_a_manifest_name_part_of_exactly_48_characters_is_accepted(tmp_path: Path) -> None:
     _, content = readable_outside(tmp_path)
-    name = "data/" + "a" * 60 + ".csv"
+    name = "data/" + "a" * 44 + ".csv"
     root = package_with_manifest_entry(tmp_path, name, content)
     (root / name).write_bytes(content)
     assert load_dataset(root).merchant_ids() == ("MCH-A", "MCH-B", "MCH-C")
@@ -1134,3 +1134,13 @@ def test_the_character_set_of_an_identifier_is_written_in_one_place_only() -> No
         if class_text in p.read_text(encoding="utf-8")
     ]
     assert len(places) == 1, places
+
+
+@pytest.mark.parametrize("prefix", ["DEMO-OWNER-", "DEMO-ACCOUNTANT-", "DEMO-SECOND-"])
+def test_a_demo_user_id_built_from_the_longest_merchant_id_fits_the_sign_in_field(
+    prefix: str,
+) -> None:
+    from mra.api.schemas import SessionRequest
+
+    merchant_id = "M" * DEFAULT_PARAMS.identifier_max_length.value
+    SessionRequest(user_id=prefix + merchant_id)

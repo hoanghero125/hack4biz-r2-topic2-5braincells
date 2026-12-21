@@ -292,9 +292,9 @@ def test_ac5_a_plain_owner_is_used() -> None:
 # --- a token has a length limit ------------------------------------------------------------------
 
 
-def test_ac5_the_identifier_length_limit_is_a_parameter_of_64_with_a_source() -> None:
+def test_ac5_the_identifier_length_limit_is_a_parameter_of_48_with_a_source() -> None:
     param = P.identifier_max_length
-    assert param.value == 64
+    assert param.value == 48
     assert param.kind is Kind.OURS
     assert param.source.strip()
 
@@ -303,14 +303,14 @@ def late_claim_with_provider(code: str) -> MerchantScope:
     return rename_provider(scope_of("ORD-0033"), "VNPAY", code)
 
 
-def test_ac5_a_provider_code_of_64_characters_is_accepted() -> None:
-    plan = plan_in(late_claim_with_provider("P" * 64), "ORD-0033")
-    assert plan.components[0].recipient_ref == "P" * 64
+def test_ac5_a_provider_code_of_48_characters_is_accepted() -> None:
+    plan = plan_in(late_claim_with_provider("P" * 48), "ORD-0033")
+    assert plan.components[0].recipient_ref == "P" * 48
 
 
-def test_ac5_a_provider_code_of_65_characters_is_refused() -> None:
+def test_ac5_a_provider_code_of_49_characters_is_refused() -> None:
     with pytest.raises(PolicyError):
-        decide_in(late_claim_with_provider("P" * 65), "ORD-0033")
+        decide_in(late_claim_with_provider("P" * 49), "ORD-0033")
 
 
 def with_limit(value: int) -> RuleParams:
@@ -330,10 +330,10 @@ def test_ac5_changing_the_parameter_moves_the_limit() -> None:
     assert plan.components[0].recipient_ref == "P" * 70
 
 
-def test_ac5_an_owner_of_64_characters_is_accepted_and_one_of_65_is_refused() -> None:
-    assert plan_in(with_owner("o" * 64), "ORD-0010").owner_team == "o" * 64
+def test_ac5_an_owner_of_48_characters_is_accepted_and_one_of_49_is_refused() -> None:
+    assert plan_in(with_owner("o" * 48), "ORD-0010").owner_team == "o" * 48
     with pytest.raises(PolicyError):
-        decide_in(with_owner("o" * 65), "ORD-0010")
+        decide_in(with_owner("o" * 49), "ORD-0010")
 
 
 def test_ac5_the_limit_applies_to_the_owner_of_a_plan() -> None:

@@ -556,7 +556,7 @@ def test_ac13_after_a_successful_run_neither_file_is_a_symlink(
 # reach the file: a line break would end the table and a bracket or a space would add Markdown.
 # `ZQX` marks the value so that the test can see that it is never printed.
 BAD_KEYS = [
-    "ZQX\n\n## Injected heading\n\n[click](http://example.invalid)",
+    "ZQX\n\n## Injected\n\n[click](http://x.invalid)",
     "ZQX\r\nrow",
     "ZQX[x](http://example.invalid)",
     "ZQX one",

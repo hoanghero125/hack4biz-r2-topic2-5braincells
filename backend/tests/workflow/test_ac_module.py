@@ -12,7 +12,13 @@ from pathlib import Path
 import pytest
 
 import mra.workflow as workflow
-from mra.workflow import ConsentDecision, ConsentPurpose, WorkflowStore, default_db_path
+from mra.workflow import (
+    ConsentDecision,
+    ConsentPurpose,
+    NotAWorkflowDatabase,
+    WorkflowStore,
+    default_db_path,
+)
 from tests.workflow.conftest import Env
 from tests.workflow.support import (
     MERCHANT_A,
@@ -242,3 +248,20 @@ def test_ac1_the_database_file_is_ignored_by_git(relative: str) -> None:
     if done.returncode not in (0, 1):
         pytest.skip("not inside a git work tree")
     assert done.returncode == 0
+
+
+def test_an_existing_empty_file_is_refused_and_left_empty(tmp_path: Path) -> None:
+    target = tmp_path / "mra.sqlite3"
+    target.write_bytes(b"")
+    with pytest.raises(NotAWorkflowDatabase, match="mra.sqlite3"):
+        WorkflowStore(target)
+    assert target.stat().st_size == 0
+
+
+def test_a_missing_file_and_an_existing_store_still_open(tmp_path: Path) -> None:
+    target = tmp_path / "mra.sqlite3"
+    with WorkflowStore(target):
+        pass
+    assert target.stat().st_size > 0
+    with WorkflowStore(target):
+        pass
