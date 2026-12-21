@@ -8,6 +8,7 @@ export const shell = {
     orders: 'Đơn hàng',
     work: 'Việc cần làm',
     watching: 'Phải thu trong hạn',
+    credits: 'Khoản ghi có chưa gắn đơn',
     proposals: 'Đề xuất và phê duyệt',
     channels: 'Phân tích kênh',
   },

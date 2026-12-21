@@ -56,6 +56,7 @@ export const channels: typeof vi = {
       ADD_PREPAID_AT_CHECKOUT: 'add prepayment at checkout',
       ADD_ORDER_REFERENCE_QR: 'add a QR code for each order',
       ADD_SEPARATE_BUSINESS_ACCOUNT: 'separate the business account',
+      ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS: 'many credits that cannot be tied to an order',
     },
     unknownRule: 'other',
     switchTo: 'Move to {to}',

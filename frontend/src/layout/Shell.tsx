@@ -24,6 +24,7 @@ function titleOf(t: Dictionary, pathname: string): string | null {
   if (screen === 'orders' && detail === undefined) return t.orders.title
   if (screen === 'work' && detail === undefined) return t.work.title
   if (screen === 'watching' && detail === undefined) return t.watching.title
+  if (screen === 'credits' && detail === undefined) return t.credits.title
   if (screen === 'proposals' && detail === undefined) return t.proposals.title
   if (screen === 'channels' && detail === undefined) return t.channels.title
   // The case file puts its own title on the page once it has read the order.

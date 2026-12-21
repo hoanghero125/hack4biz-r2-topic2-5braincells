@@ -43,6 +43,23 @@ const vpbankBlock: VpbankBlock = {
   ],
 }
 
+const perOrderQrBlock: VpbankBlock = {
+  service: 'MerchantQR',
+  fit: 'DIRECT',
+  covers: 'DYNAMIC_QR_PER_ORDER',
+  ranking: 'NOT_RANKED',
+  notRankedReasons: ['RESTS_ON_ASSUMPTION'],
+  betterIf: null,
+  betterIfText: {
+    vi: 'VPBank chỉ là phương án tham khảo: việc tham chiếu của đơn có quay lại trong sao kê là giả định, chưa có số liệu để so sánh chi phí.',
+    en: 'VPBank is shown as a reference only: that the order reference returns in the statement is an assumption, so no cost comparison is ranked.',
+  },
+  comparison: [
+    figure({ vi: 'Phí QR VPBank (chưa gồm VAT)', en: 'VPBank QR fee (excl. VAT)' }, { status: 'PUBLISHED', valueBps: 30, excludesVat: true }),
+    figure({ vi: 'Tham chiếu của đơn quay lại trong sao kê', en: 'Order reference returns in the statement' }, { status: 'ASSUMPTION' }),
+  ],
+}
+
 function verdicts(): ChannelVerdict[] {
   const [first, second] = fixtureMerchants[0]?.channels ?? []
   const base = { provider: null, rule: 'KEEP_SOUND', summary: '', movedProviders: [], addMethod: null, providers: [], alternativeProvider: null }
@@ -94,6 +111,26 @@ export function fixtureRecommendation(merchantId: string): Recommendation {
         addMethod: 'SEPARATE_BUSINESS_ACCOUNT',
         providers: [],
         vpbankBlocks: [],
+      },
+      {
+        channel: 'ALL',
+        provider: null,
+        verdict: 'ADD',
+        rule: 'ADD_PER_ORDER_QR_FOR_UNTIED_CREDITS',
+        summary: '',
+        reason: {
+          vi: 'Thêm mã QR hoặc tài khoản định danh riêng cho từng đơn, cố định số tiền và mã đơn. Trong kỳ có 4 khoản ghi có từ khách, tổng 4.930.000 ₫, không gắn được vào đơn nào theo số tiền và ngày. Đổi lại, khách phải quét mã hoặc chuyển đúng vào tài khoản của từng đơn thay vì tài khoản chung; mã QR của VPBank có phí công bố, còn phí tài khoản định danh chưa có trong biểu phí tham chiếu. Việc tham chiếu của đơn có quay lại trong sao kê và việc khách chấp nhận cách trả này là giả định.',
+          en: "Add a QR code or a dedicated account per order, fixing the amount and the order reference. This period 4 transfers from customers, 4,930,000 VND in all, could not be applied to any order by amount and date. The trade-off is that buyers must scan the code or pay into that order's own account instead of the shared one; VPBank's QR carries a published fee, while a dedicated account's fee is not in the reference schedule. That the order reference returns in the statement and that buyers will pay this way are assumptions.",
+        },
+        evidence: [
+          figure({ vi: 'Khoản ghi có chưa gắn được đơn', en: 'Customer credits tied to no order' }, { valueCount: 4 }),
+          figure({ vi: 'Số tiền ghi có chưa gắn được đơn', en: 'Amount of credits tied to no order' }, { valueVnd: 4_930_000 }),
+        ],
+        vpbank: perOrderQrBlock,
+        movedProviders: [],
+        addMethod: 'DYNAMIC_QR_PER_ORDER',
+        providers: [],
+        vpbankBlocks: [perOrderQrBlock],
       },
     ],
   }
