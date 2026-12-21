@@ -65,6 +65,7 @@ You need [uv](https://docs.astral.sh/uv/) and Node.js with npm (tested with Node
 npm run setup
 export MRA_DATA_DIR="$PWD/assignment/dataset/ai-merchant-revenue-assurance"
 uv run --project backend mra proposals create   # store the proposed actions once
+uv run --project backend mra agent rules-only   # no API key: store the rules' own reading of each exception
 npm run dev:api                                 # terminal 1
 npm run dev:web                                 # terminal 2: http://localhost:5173
 ```
@@ -88,7 +89,7 @@ uv sync --project backend --extra ai
 uv run --project backend mra agent run --data DIR --merchant ID [--order ID] [--limit N] [--pool N] [--force] [--db PATH]
 ```
 
-It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only, and the AI tab has no stored run to show: our stored run is not committed. [`agent-cases.md`](docs/generated/agent-cases.md) tells seven of its cases: what the AI read, the causes it weighed, what the checker refused and the letter it drafted.
+It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only: `mra agent rules-only` gives every exception the rules' own reading, checked like an answer of the AI and labelled "Rules only" on the AI tab. Our stored run is not committed; [`agent-cases.md`](docs/generated/agent-cases.md) tells seven of its cases: what the AI read, the causes it weighed, what the checker refused and the letter it drafted.
 Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case.
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default.
 
@@ -111,7 +112,13 @@ Proposals, approvals, determinations, consent, the agent's investigations and th
 | ORD-02095, MCH-030 | `MOMO` fee at the contract's 150 bps; books at the old 110 bps | `STALE_FEE_SCHEDULE`, bookkeeping: money is right, books differ by VND 6,712 | AI tab: first run refused, second passed. Two people approve the correction |
 | Edge: ORD-01482 and ORD-01483, MCH-031 | One `MOMO` payment of VND 1,918,000; gateway and merchant system name different orders | One `ORDER_MAPPING_ERROR`, `CONFLICTING_EVIDENCE`: a person decides before any customer is contacted | Record the determination, then two approvals |
 
-With the data package, `npm --prefix frontend run test:walk` walks them on screen; it needs `MRA_DATA_DIR` and `MRA_WALK_STORE_SOURCE` (a store holding an agent run) and otherwise skips, see [`docs/running.md`](docs/running.md#front-end). Without the package, the same situations run on the invented mini data set:
+Both blocks below walk them on screen by themselves (free ports 8000 and 5173 first). With the data package, no API key and the store made by the steps of [Run it](#run-it), the two merchant views included; the walk works on a copy of the store:
+
+```sh
+MRA_WALK_STORE_SOURCE="$PWD/var/mra.sqlite3" MRA_WALK_NO_MODEL=1 npm --prefix frontend run test:walk
+```
+
+Without the package, on the invented mini data set:
 
 ```sh
 MRA_DATA_DIR="$PWD/backend/tests/fixtures/mini" MRA_DB_PATH="$(mktemp -d)/mra.sqlite3" npm --prefix frontend run test:smoke

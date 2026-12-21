@@ -42,7 +42,7 @@ It is git-ignored: never commit it, and never paste a real value into an issue, 
 | Variable | Purpose |
 |---|---|
 | `MRA_DATA_DIR` | The folder of the organisers' data package, the one that holds `data/`, `reference/` and `practice_set/`. Use an absolute path: the tests start the command line from other folders, and a relative path breaks them |
-| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)). It needs the optional `ai` extra (`uv sync --extra ai` in `backend`). The API and every other command call no model |
+| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)). With no key, `mra agent rules-only` stores the rules' own reading of each exception. The key needs the optional `ai` extra (`uv sync --extra ai` in `backend`). The API and every other command call no model |
 | `MRA_SESSION_SECRET` | Signs the API's sign-in cookie. See [Run the API](#run-the-api) |
 
 To set the data folder for one shell, run this from the repository root:
@@ -156,6 +156,7 @@ It signs in as a merchant user and as a bank user, and fails on any answer of 4x
 In engine mode, on a fresh database, the bank page must show its empty list, and the smoke also clicks through the mirror of each situation and of the edge case on the mini data set.
 
 `test:walk` runs only when both variables point at something that exists: the folder of the organisers' data package, and a store file made on it that holds the proposals (`mra proposals create`) and the agent's investigations (`mra agent run`), because the walk reads the stored investigation of each case.
+With no API key, make the store with `mra proposals create` and `mra agent rules-only` and set `MRA_WALK_NO_MODEL=1`: the same walk then expects every case to say that the rules alone wrote it. It also opens the two merchant views, MCH-018 and MCH-011, with their channel recommendation and the VPBank services.
 It copies the store into a private temporary folder and approves and exports on the copy, so the store it is given is never written; without the variables every test is skipped with its reason.
 
 `shots:docs` needs no data package and no model key: it starts the API over the mini data set with a new store of its own and rewrites the pictures in `docs/design/images/`. `test:walk` and `shots:docs` both use ports 8000 and 5173.
@@ -226,6 +227,16 @@ It resumes: a completed investigation that the checker accepted, with the same i
 
 It prints counts, tokens and cost, never text. It exits 0, 1, 2, 4, or 5 when it stopped early or a case failed for a reason a later run can fix. A case the rules refuse is reported and the command exits 2.
 
+### Without an API key
+
+```bash
+uv run --project backend mra agent rules-only   # add --data DIR and --db PATH to name either
+```
+
+It asks no model. For every exception of every merchant that has no stored case yet, it stores the rules-only stand-in: the rule engine's own cause, evidence and proposed action, written in the schema the agent answers in, checked by the same checker, and labelled "Rules only" on the AI analysis tab. On the organisers' data that is 367 cases in about ten seconds.
+A case already stored is left as it is, so an answer of the agent is never replaced, and running it again stores nothing; `mra agent run` later stores the agent's own case over it.
+It exits 0, 1 when the policy refuses an order or the audit chain does not verify, and 2 when the data package or the database cannot be used.
+
 ## Evaluate the agent
 
 ```bash
@@ -256,5 +267,5 @@ It writes `agent-cases.md`: for each named order, what the rules found, each run
 - **Review:** the fullstack engineer reviews and merges every pull request into `develop` once the automated checks pass (decision D-31).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), for example `docs(research): add payout rule notes`.
 - **Tasks:** GitHub issues, each with a role label (`role: pm`, `role: ba`, `role: product`, `role: eng-fs`, `role: eng-ai`) and a type, and the same tasks on the BuildToLaunch board. See [`research/07-buildtolaunch.md`](research/07-buildtolaunch.md).
-- **Milestones:** 17 December, the four situations end to end without AI, and 18 December, the same with AI. On 18 December the screens walk the four situations and the edge case on the organisers' data with the agent's run of 17 December stored, and the engine-mode smoke walks their mirrors on the mini data set with no model; a run with no model from a fresh clone on the organisers' data is still to do. 19 December, every order classified (reached on 15 December, in pull request 31); 20 December, features frozen (the figures were frozen on 18 December); 21 December, the submission commit; 23 December, submission.
+- **Milestones:** 17 December, the four situations end to end without AI, and 18 December, the same with AI. On 18 December the screens walk the four situations and the edge case on the organisers' data with the agent's run of 17 December stored, and the engine-mode smoke walks their mirrors on the mini data set with no model; on 22 December the same walk, with the two merchant views, passed on a new clone with no API key, on a store made by the README's commands. 19 December, every order classified (reached on 15 December, in pull request 31); 20 December, features frozen (the figures were frozen on 18 December); 21 December, the submission commit; 23 December, submission.
 - **Numbers:** every figure in a document is reproducible from the data package or carries a dated outside source.

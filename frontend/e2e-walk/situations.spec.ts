@@ -34,7 +34,8 @@ const NO_MODEL = process.env.MRA_WALK_NO_MODEL === '1'
 
 /** With no model the AI tab says so in its label, and names no model. */
 async function expectRulesOnly(page: Page) {
-  await expectAll(page, ['Chỉ bộ quy tắc', 'Kiểm tra nội dung của bộ quy tắc'])
+  await expect(page.getByRole('tabpanel').getByText('Chỉ bộ quy tắc')).toBeVisible()
+  await expectAll(page, ['Kiểm tra nội dung của bộ quy tắc'])
   expect(norm(await page.getByRole('tabpanel').innerText()), 'no model is named').not.toContain('claude')
 }
 
@@ -127,6 +128,12 @@ test('D2 customer money: ORD-00373, held, refund, two different approvers', asyn
   const summary = await mainText(page)
   expect(summary, 'the customer\'s money is not a shortfall').not.toContain('Thiếu hụt')
   expect(summary, 'held money has no minus sign').not.toMatch(/[-−–]\s?922\.807/)
+
+  // the analysis names what the customer is owed, the fee included
+  await tab(page, 'Phân tích AI')
+  if (NO_MODEL) await expectRulesOnly(page)
+  else await expectAll(page, ['Cùng kết luận với bộ quy tắc'])
+  await expectAll(page, [`Số phải hoàn cho khách theo đề xuất: ${money(931_000)}`])
 
   await tab(page, 'Đề xuất')
   await expectAll(page, ['Hoàn tiền', money(931_000), '112', '642', '3387', money(922_807), money(8_193), '13/11/2026', 'Thao tác này làm thay đổi sổ sách, nên cần hai người phê duyệt có tên.'])
@@ -225,6 +232,15 @@ test('D4 books wrong, money right: ORD-02095, a book correction by two people', 
 
   await tab(page, 'Bằng chứng')
   await expectAll(page, ['CTR-0342', 'PAY-002091', 'STL-01588-002'])
+
+  // the first answer of the AI was refused, and the larger model's is the one shown
+  await tab(page, 'Phân tích AI')
+  if (NO_MODEL) await expectRulesOnly(page)
+  else {
+    const runs = page.getByRole('tabpanel').getByRole('row')
+    await expect(runs.filter({ hasText: 'claude-haiku-5-5' })).toContainText('Không hiển thị')
+    await expect(runs.filter({ hasText: 'claude-opus-5-5' })).toContainText('Đang hiển thị')
+  }
   await tab(page, 'Đề xuất')
   await expectAll(page, ['Điều chỉnh sổ', money(6_712), '642', '131'])
   await decide(page, 'Duyệt')
