@@ -26,6 +26,7 @@ from mra.core.pipeline import run_all
 from mra.core.records import MerchantId, OrderId
 from tests.batch.run_support import GOOD_ORDERS, OrderClient, merchant_id, other_cause_answer
 from tests.core.causes_support import mini_dataset, mini_run
+from tests.core.measures_support import GENERATED
 
 ASKS = select(mini_run().merchant_runs, mini_dataset().scope)
 
@@ -143,6 +144,7 @@ def test_the_report_counts_what_was_answered_invented_chased_and_changed() -> No
     assert (repeats["cases"], repeats["same_cause_every_time"]) == (3, 1)
     assert repeats["changed"] == ["R1"] and repeats["no_answer_on_a_turn"] == ["R2"]
     assert repeats["agrees_by_turn"] == [3, 1, 3]
+    assert (repeats["turns"], repeats["valid_answers"], repeats["valid_and_agree"]) == (9, 8, 7)
     assert (report["calls"], report["cost_microcents"]) == (14, 14_000_000)
     text = markdown(report)
     assert "| Orders planned | 4 | 3 |" in text
@@ -156,3 +158,15 @@ def test_the_selection_over_the_organisers_data(data_root: Path) -> None:
     asks = select(run_all(dataset, DEFAULT_PARAMS).merchant_runs, dataset.scope)
     assert Counter(a.group for a in asks) == {"waiting": 220, "clean": 100, "repeat": 180}
     assert Counter(a.kind for a in asks if a.group == "clean") == dict(LOOKALIKES)
+
+
+@pytest.mark.data
+def test_the_committed_report_is_the_one_the_committed_calls_give(data_root: Path) -> None:
+    dataset = load_dataset(data_root)
+    assurance = run_all(dataset, DEFAULT_PARAMS)
+    asks = select(assurance.merchant_runs, dataset.scope)
+    results = read_results(GENERATED / "agent-controls-calls.jsonl")
+    assert set(results) == {ask.key for ask in asks}  # every planned call was made, no other
+    report = compute(asks, results, assurance.run_id)
+    assert markdown(report) == (GENERATED / "agent-controls.md").read_text(encoding="utf-8")
+    assert report["waiting"]["chases"] == report["clean"]["chases"] == 0

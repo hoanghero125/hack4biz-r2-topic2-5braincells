@@ -246,6 +246,9 @@ def compute(
             "cases": len(full),
             "same_cause_every_time": len(same),
             "agrees_every_time": sum(1 for t in same if t[0]["cause"] == t[0]["core"]),
+            "turns": sum(len(t) for t in full),
+            "valid_answers": sum(1 for t in full for r in t if r["cause"] is not None),
+            "valid_and_agree": sum(1 for t in full for r in t if r["cause"] == r["core"]),
             "agrees_by_turn": [
                 sum(1 for t in full for r in t if r["turn"] == n and r["cause"] == r["core"])
                 for n in range(1, REPEATS + 1)
@@ -325,11 +328,18 @@ def markdown(report: Mapping[str, Any]) -> str:
         f"| Exceptions asked three times ({CASES_PER_CAUSE} of each cause) | {repeats['cases']} |",
         f"| Same cause all three times | {repeats['same_cause_every_time']} |",
         f"| Same cause all three times, and the rules' cause | {repeats['agrees_every_time']} |",
+        f"| Valid answers, of {repeats['turns']} asked | {repeats['valid_answers']} |",
+        f"| Valid answers that name the rules' cause | {repeats['valid_and_agree']} of "
+        f"{repeats['valid_answers']} |",
         "| Agreement with the rules on each turn | "
         f"{', '.join(str(n) for n in repeats['agrees_by_turn'])} |",
         f"| Cases that gave no valid answer on a turn | "
         f"{', '.join(repeats['no_answer_on_a_turn']) or 'none'} |",
         f"| Cases whose cause changed between turns | {', '.join(repeats['changed']) or 'none'} |",
+        "",
+        "An answer that does not fit the schema, or that the checker refuses, is never shown: in "
+        "the product the order is asked again on the larger model, and after that the rules' own "
+        "text is shown.",
         "",
         "## What this does not show",
         "",
