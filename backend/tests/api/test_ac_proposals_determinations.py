@@ -308,6 +308,10 @@ SAME = (
 )
 
 
+ASKS_EN = "A determination must be recorded before the proposal can be approved."
+ASKS_VI = "Cần ghi nhận một quyết định xác nhận trước khi đề xuất được phê duyệt."
+
+
 @pytest.mark.parametrize(
     ("merchant", "order", "role"),
     [(MINI_A, "ORD-0012", OWNER), (MINI_C, "ORD-0050", ACCOUNTANT), (MINI_C, "ORD-0053", OWNER)],
@@ -329,7 +333,13 @@ def test_ac74_accept_rules_releases_the_held_proposal_with_the_same_id_and_conte
     assert body["proposal"] == {"proposalId": pid, "state": "PROPOSED"}
     after = detail(client, merchant, pid)
     assert after["state"] == "PROPOSED"
-    assert {f: after[f] for f in SAME} == {f: before[f] for f in SAME}
+    # Changed (draft follows the answer): everything stays but the draft, which no longer asks for
+    # the determination just recorded; the rest of its words are the same
+    unchanged = [f for f in SAME if f != "draft"]
+    assert {f: after[f] for f in unchanged} == {f: before[f] for f in unchanged}
+    for lang, line in (("en", ASKS_EN), ("vi", ASKS_VI)):
+        assert line in before["draft"][lang] and line not in after["draft"][lang]
+        assert after["draft"][lang] == before["draft"][lang].replace("\n" + line, "")
     assert [p.proposal_id for p in proposals_in_store(mini_db, merchant)] == [pid]  # none created
 
 
@@ -552,16 +562,22 @@ def test_ac175_the_persons_event_and_the_systems_event_follow_each_other(
     assert verify_trail(mini_db).startswith(f"AUDIT CHAIN OK: {len(events)} events")
 
 
-def test_ac175_a_determination_that_moves_a_held_proposal_writes_one_event(
+# Changed (draft follows the answer): the person's event, then the system's rewording of the
+# released draft, which no longer asks for the answer.
+def test_ac175_a_determination_that_moves_a_held_proposal_writes_its_event_and_the_rewording(
     mini_app: FastAPI, mini_db: Path
 ) -> None:
-    seed_proposal(mini_db, MINI_ROOT, "ORD-0012")
+    pid = seed_proposal(mini_db, MINI_ROOT, "ORD-0012")
     owner = client_of(mini_app, OWNER, MINI_A)
     before = len(audit_events(owner, MINI_A))
     determine(owner, MINI_A, "ORD-0012", "ACCEPT_RULES")
     events = audit_events(owner, MINI_A)
-    assert [e["eventType"] for e in events[before:]] == ["DETERMINATION_RECORDED"]
-    assert str(events[-1]["payload"]).count("PROPOSED") >= 1  # names the proposal it moved
+    assert [e["eventType"] for e in events[before:]] == [
+        "DETERMINATION_RECORDED",
+        "PROPOSAL_DRAFT_REWORDED",
+    ]
+    assert str(events[-2]["payload"]).count("PROPOSED") >= 1  # names the proposal it moved
+    assert events[-1]["subjectId"] == pid and events[-1]["actorKind"] == "SYSTEM"
 
 
 # --- AC-183: the pair is decided on one order ----------------------------------------

@@ -254,17 +254,6 @@ def _stored_answer(
     return None if found is None else found.answer
 
 
-def _answer_at_creation(store: WorkflowStore, proposal: Proposal) -> DeterminationAnswer | None:
-    """The answer the proposal's text was written with: none when it was stored before the answer
-    (held for a determination, then released by it)."""
-    if proposal.determination_subject is None:
-        return None
-    found = store.get_determination(proposal.merchant_id, proposal.determination_subject)
-    if found is None or found.recorded_at > proposal.created_at:
-        return None
-    return found.answer
-
-
 def create_proposals(
     store: WorkflowStore,
     run: MerchantRun,
@@ -299,22 +288,17 @@ def create_proposals(
                 continue  # a person decided it meanwhile: it is no longer open, leave it
             superseded.append(stored)
             continue
-        # Unchanged in substance: a proposal no one has decided yet takes the rules' current
-        # wording of the plan it was written from (a store made before a change of wording). A
-        # proposal stored before its answer was written from the plan without it.
-        wording = plan_for(run, stored.finding_ids, _answer_at_creation(store, stored), p)
-        if wording is None or (
-            sha256_hex(canonical_json(finding_snapshot(wording, run, run_id)))
-            != stored.finding_snapshot_hash
-        ):
-            continue
+        # Unchanged in substance: a proposal no one has decided yet takes the words the current
+        # plan gives it with the answer recorded for it, if any (a store made before a change of
+        # wording, or a proposal released by an answer while it still asked for one).
+        assert plan is not None  # the hashes match, so the run gives a plan
         try:
             if store.reword_draft(
                 merchant_id,
                 stored.proposal_id,
                 stored.finding_snapshot_hash,
-                wording.draft_vi,
-                wording.draft_en,
+                plan.draft_vi,
+                plan.draft_en,
                 system,
             ):
                 reworded += 1
