@@ -401,7 +401,9 @@ def test_ac40_proposed_awaiting_second_approved_and_exported_read_proposed(  # F
     assert state_of_finding(owner_a, MINI_A, "ORD-0009") == ("PROPOSED", two)
 
 
-def test_ac40_a_returned_proposal_puts_its_finding_back_in_hand(mini_app: FastAPI, mini_db: Path) -> None:
+def test_ac40_a_returned_proposal_puts_its_finding_back_in_hand(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
     pid = seed_proposal(mini_db, MINI_ROOT, "ORD-0019")
     owner = client_of(mini_app, OWNER, MINI_A)
     approve(owner, MINI_A, pid, "REJECT", "The marketplace already refunded it")
