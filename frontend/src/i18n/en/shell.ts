@@ -9,7 +9,7 @@ export const shell: typeof vi = {
     overview: 'Overview',
     orders: 'Orders',
     work: 'To do',
-    watching: 'Not yet due',
+    watching: 'Receivables',
     credits: 'Credits not tied to an order',
     proposals: 'Proposals',
     channels: 'Channel analysis',

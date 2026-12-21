@@ -41,7 +41,7 @@ export const caseFile = {
     EXPORTED: 'Đã xuất hồ sơ',
   } satisfies Record<ProposalState, string>,
   findingStates: {
-    WATCHING: 'Trong hạn thanh toán',
+    WATCHING: 'Chưa đến hạn thanh toán',
     AWAITING_DETERMINATION: 'Chờ quyết định',
     OPEN: 'Đang mở',
     PROPOSED: 'Chờ duyệt',
