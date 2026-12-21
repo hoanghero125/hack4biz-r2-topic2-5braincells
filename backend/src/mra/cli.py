@@ -2,8 +2,8 @@
 `mra audit verify` and `mra agent smoke` and `mra agent run`."""
 
 import argparse
-import json
 import csv
+import json
 import os
 import sqlite3
 import sys
