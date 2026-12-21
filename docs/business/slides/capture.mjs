@@ -3,7 +3,7 @@
 // The screens come from the small invented data set (backend/tests/fixtures/mini), never from the organisers' data
 // (docs/design/README.md): the script refuses an API whose demo users are not those of the invented businesses
 // MCH-A, MCH-B and MCH-C. It reads the running web app and changes nothing: it signs in as a demo user, opens a page,
-// opens a tab where the manifest says so, and takes a picture. It never presses Approve, Reject
+// opens a tab where the manifest says so, and takes a picture. It never presses Approve, Return
 // or any consent control.
 //
 // Needs the web app and the API running in engine mode over the invented data set, on a store where the proposals
