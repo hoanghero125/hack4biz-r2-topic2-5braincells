@@ -83,6 +83,24 @@ describe('F20 the case lifecycle on the proposal tab', () => {
     expect(page()).toContain(`Đã gửi: ${ACCOUNTANT_NAME}`)
   })
 
+  it('once an exported case is confirmed as sent, the rail no longer says that nothing was sent, nor offers the export again', async () => {
+    const world = worldWith(N.exported, { lifecycle: 'APPROVED' })
+    const proposal = world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.exported))!
+    const app = await openApp({
+      path: casePath(N.exported, 'proposal'),
+      signedInAs: ACCOUNTANT_ID,
+      world,
+      intercept: (c) => (c.method === 'POST' && c.path.endsWith('/sent') ? answer({ ...proposal, ...sentClaim() }) : undefined),
+    })
+    await waitFor(() => expect(page()).toContain('Không có gì được gửi đi (thử).'))
+    await app.user.click(action('Xác nhận đã gửi'))
+    await app.user.click(confirmIn(await screen.findByRole('dialog'), 'Xác nhận đã gửi'))
+    await waitFor(() => expect(page()).toContain(`Đã gửi: ${ACCOUNTANT_NAME}`))
+    expect(page()).not.toContain('Không có gì được gửi đi (thử).')
+    expect(screen.queryByRole('button', { name: 'Xuất hồ sơ' })).toBeNull()
+    expect(document.querySelector('a[download*=".json"]'), 'the file taken before stays').not.toBeNull()
+  })
+
   it('the second approver cannot confirm sending: the action stays dimmed and says why', async () => {
     await openProposalTab(worldWith(N.approved, { lifecycle: 'APPROVED' }), SECOND_ID)
     const send = action('Xác nhận đã gửi')
