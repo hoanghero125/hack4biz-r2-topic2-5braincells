@@ -8,7 +8,7 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 - **Status:** the rule engine classifies all 2,400 orders, the API runs on it, and the web app runs on the API.
 - Hack4Biz Season 1, Round 2, Topic 2 · Team 5 braincells · case sponsor VPBank
 
-![A case in REVIA](docs/design/images/TODO-PICTURE.png)
+![The case file of ORD-00047: its progress, the letter to the carrier, and the approval beside it](docs/images/case-ord-00047.png)
 
 ## Where to look
 
@@ -16,12 +16,12 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 |---|---|---|---|---|
 | Business Analysis (30%) | Five merchant pains, dated sources, rules with reasons, traced to tests | TODO-TIME | [BRD 1.9](docs/brd/brd.md), sections 1 to 5 | [`rtm.md`](docs/requirements/rtm.md), [`figures.md`](docs/generated/figures.md) |
 | Solution Design (25%) | Rules compute every figure; the AI investigates and is checked; people approve | TODO-TIME | [Architecture](docs/proposal/architecture.md) | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md), [`backend/tests/guard/`](backend/tests/guard/) |
-| MVP quality (25%) | Every order, from the finding to the approval, the letter and the follow-up | TODO-TIME | [Testing](#testing) | [`situations.spec.ts`](frontend/e2e-walk/situations.spec.ts), TODO-TEST |
+| MVP quality (25%) | Every order, from the finding to the approval, the letter and the follow-up | TODO-TIME | [Testing](#testing) | [`situations.spec.ts`](frontend/e2e-walk/situations.spec.ts), [`test_proposal_letter.py`](backend/tests/api/test_proposal_letter.py) |
 | Documentation and Presentation (20%) | The eleven deliverables | TODO-TIME | [Deliverables](#deliverables) | [`status.md`](docs/status.md) |
 | Money at risk: ORD-00047 | Cash on delivery 79 days overdue: claim VND 418,460 from the carrier | TODO-TIME | BRD Appendix F.2, example 1 | `test_ac10_situation_1_*` in [`test_ac_policy_data.py`](backend/tests/core/test_ac_policy_data.py) |
 | Customer money: ORD-00373 | Charged twice: refund VND 931,000 to the customer first | TODO-TIME | BRD Appendix F.2, example 2 | `test_ac10_situation_2_*`, same file |
 | Wait, no claim: ORD-02186 | The money is still inside its payout window | TODO-TIME | BRD Appendix F.2, example 3 | `test_ac10_situation_3_*`, same file |
-| Our own: ORD-02095 | The first AI answer was refused by the checker; the books are wrong and no money is owed | TODO-TIME | BRD Appendix F.2, example 4 | `test_ac10_situation_4_*`; [`agent-eval.md`](docs/generated/agent-eval.md); TODO-TEST |
+| Our own: ORD-02095 | The first AI answer was refused by the checker; the books are wrong and no money is owed | TODO-TIME | BRD Appendix F.2, example 4 | `test_ac10_situation_4_*`; [`agent-eval.md`](docs/generated/agent-eval.md) |
 
 ## The result
 
