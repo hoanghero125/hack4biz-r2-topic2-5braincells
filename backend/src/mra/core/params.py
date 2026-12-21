@@ -1083,6 +1083,16 @@ class CaseParams:
             "returned, the books corrected, the chargeback answered",
         )
     )
+    merchant_id_max_length: Param[int] = field(
+        default_factory=lambda: Param(
+            48,
+            Kind.OURS,
+            "The demo user id is its longest prefix, `DEMO-ACCOUNTANT-` (16 characters), and the "
+            "merchant id; it must fit the 64 characters of the sign-in field, so a longer "
+            "merchant id is refused by the loader. Held here, not in `RuleParams`, so that the "
+            "id of a rule run stays as it is",
+        )
+    )
     claim_credit_match: Param[str] = field(
         default_factory=lambda: Param(
             "exactly one credit from the claim's recipient for exactly the claimed amount, "

@@ -39,6 +39,7 @@ from mra.workflow.errors import (
     DeterminationRequired,
     InvalidInput,
     InvalidState,
+    NotAWorkflowDatabase,
     NotFound,
     RoleNotAllowed,
     SecondApproverMustDiffer,
@@ -556,6 +557,8 @@ class WorkflowStore:
         _make_private_folder(target.parent)
         if not target.exists():
             os.close(os.open(target, os.O_WRONLY | os.O_CREAT, 0o600))
+        elif target.is_file() and target.stat().st_size == 0:
+            raise NotAWorkflowDatabase(f"the file is empty, not a workflow database: {target}")
         self._conn = sqlite3.connect(target, isolation_level=None, timeout=BUSY_TIMEOUT_SECONDS)
         self._conn.execute("PRAGMA foreign_keys = ON")
         self._conn.execute(f"PRAGMA busy_timeout = {int(BUSY_TIMEOUT_SECONDS * 1000)}")
