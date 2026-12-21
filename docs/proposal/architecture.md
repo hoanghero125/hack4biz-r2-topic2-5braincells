@@ -693,7 +693,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 
 | Element | Design |
 |---|---|
-| Cases | Every exception order (367 in the dataset study) plus 100 controls: 50 in-transit orders weighted toward the two days the grace rule decides, and 50 clean orders drawn from that study's near-misses (international card rail, late delivery with no penalty, whitespace references, subsidised orders booked correctly) |
+| Cases | Every exception order (367 in the dataset study) plus, in a separate control test, all 220 orders still waiting for a payout that is not due and 100 clean orders that look like an exception, chosen by a written rule (`backend/src/mra/batch/controls.py`) |
 | What "correct" means | The core's primary cause. This is agreement with the rule engine, not accuracy against an outside truth, and the report says so. Two orders per cause are also checked by hand against the signature and tagged as human-verified |
 | Headline | Primary-cause agreement on exceptions, with a 95% interval (at 95% agreement over 367 cases the interval is about ±2.2 points). Per-cause figures rest on 15 to 30 cases and are indicative |
 | Separate metrics | Difference-type agreement; controls wrongly flagged; orders with money still due inside their window given a component that chases money (target 0); checker pass rate per rule; share of evidence references that resolve; cost and latency per case from the API's `usage` |
@@ -702,10 +702,10 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Leak check | A test that the prompt and every tool result for a case contain no cause for that case, and that `mra.agent` does not import the classification modules |
 | Model comparison | Once, every case on each of `claude-haiku-5-5` and `claude-opus-5-5`, with `claude-sonnet-5-5` added only if time is left (about USD 64 for all three): agreement per cause and per model, and cost and time per case from `usage`. The routing table is set from it. A cause stays on the small model only if, on that cause, three things hold: the small model agrees with the core as often as `claude-opus-5-5` does, or within one case of it; it gives no in-window order a component that chases money and no order whose decision is a wait any component other than `WAIT`; and its answers pass the checker as often. Each cause rests on 15 to 30 cases from one run, so a difference of one case is treated as noise, and a larger difference moves the cause to the upper model. If the middle model is in the comparison, `claude-sonnet-5-5` replaces `claude-opus-5-5` on the upper tier only if it meets the same bar on the hard cases. This comparison was not run |
 | Routed result | Assembled from the stored runs of the comparison, with no further calls: the small model's run where the case is routine and passed its checks, otherwise the upper model's. It gives the share of routine cases run again, agreement against the all-Opus run and cost per case. Not built |
-| Repeats | One run per case for the full pass; three runs on a 40-case subset to report how often the answer changes between runs |
+| Repeats | One run per case for the full pass; in the control test, 60 exceptions (three of each of the 20 causes) asked three times on the routine tier |
 | Trace | Each investigation's steps are stored with it: per model turn the serving model, message id, stop reason and tokens; per tool call the tool, whether it erred and the record ids it returned. The model's own messages and the raw tool results are not stored, so a surprising score is read from the checked result, the check report and the steps |
 | Output | `docs/generated/agent-eval.md` and a JSON file, stamped with the prompt version, tier, model, effort and commit |
-| Command | `mra agent eval` (needs a key and the data); `mra agent eval --offline` runs the wiring checks. Today `mra agent eval` is narrower: it needs the data and the workflow database, no key and no model call, and writes `docs/generated/agent-eval.md` and `agent-eval.json` from the stored runs (coverage, what is shown, agreement with the core with a Wilson interval, for the routine tier's first answer and for the latest answer, and per cause, failures and earlier attempts apart from the score, tiers, checker rules, cost, tokens and time per case). The controls, the model comparison and routed result, the repeats, the wiring checks (`--offline`), the hand-verified cases, the separate metrics other than these and the commit in the stamp are not built |
+| Command | `mra agent eval` (needs a key and the data); `mra agent eval --offline` runs the wiring checks. Today `mra agent eval` is narrower: it needs the data and the workflow database, no key and no model call, and writes `docs/generated/agent-eval.md` and `agent-eval.json` from the stored runs (coverage, what is shown, agreement with the core with a Wilson interval, for the routine tier's first answer and for the latest answer, and per cause, failures and earlier attempts apart from the score, tiers, checker rules, cost, tokens and time per case). The controls and repeats are run by `mra agent controls`, on the routine tier only, and reported apart in `docs/generated/agent-controls.md`. The model comparison and routed result, the wiring checks (`--offline`), the hand-verified cases, the separate metrics other than these and the commit in the stamp are not built |
 
 ## 5. Approvals, audit and consent
 
@@ -785,7 +785,7 @@ Triggers refuse `UPDATE` and `DELETE` on the table. `mra audit verify` recompute
 | `BANK_ADVISORY` | Merchant owner | Bank staff opening this merchant at all: summary measures, the channel verdicts and the VPBank comparison; not the merchant-level advice (such as a separate business account, whose evidence is the owner's own top-ups), which the consent text does not name. Without it the route returns `403 CONSENT_REQUIRED` |
 | `FINANCING_PRECHECK` | Merchant owner | Nothing yet: the grant or withdrawal is recorded and audited; no route or screen shares data for this purpose (the verified revenue statement and lending are outside the MVP) |
 
-The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. In engine mode the bank route reads the latest advisory consent through `consent_status`, and the bank list through `has_active_consent`; in sample mode it reads the sample merchant's flag; `get_merchant` does not check consent. The owner gives or withdraws consent on Channel analysis, tab Sharing with the bank (screen 9).
+The consent screen shows the purpose, exactly which figures are shared, and how to withdraw. Each grant and withdrawal stores the user, the time and the version of the text shown, and writes an audit event. In engine mode the bank route reads the latest advisory consent through `consent_status`, and the bank list through `has_active_consent`; in sample mode it reads the sample merchant's flag; `get_merchant` does not check consent. The owner gives or withdraws consent on Channel analysis, tab Sharing with the bank (screen 11).
 
 ### 5.5 Reference dates
 
@@ -984,7 +984,7 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | `GET /api/reference/root-causes`, `GET /api/reference/rules` | | The catalogue; the parameter table with sources | |
 | `POST /api/merchants/{merchantId}/questions` (outside the plan; not built) | `{question, locale}` | An answer with references resolved | 422 |
 
-The live re-run from the screen is cut; the investigation tab reads the stored investigation (section 4.5). There is no route that starts an investigation. In engine mode `GET /api/meta` says in its `availability` part by part what is real: the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures, recommendation, bank summary and investigation read answer from the engine, the action policy and the store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` (in both modes). In sample mode the routes read invented content, and the four writes (consent, determination, approval and export) answer `501 NOT_AVAILABLE_YET` and change nothing, and `GET /api/meta` reports `writesStored` as false. Five operations document `501`: these four, which answer it in sample mode only, and the regeneration of the recommendation, which answers it in both modes.
+The live re-run from the screen is cut; the investigation tab reads the stored investigation (section 4.5). There is no route that starts an investigation. In engine mode `GET /api/meta` says in its `availability` part by part what is real: the orders, findings, proposals, consents, audit events, cause catalogue, overview, measures, recommendation, bank summary and investigation read answer from the engine, the action policy and the store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET` (in both modes). In sample mode the routes read invented content, and every write route answers `501 NOT_AVAILABLE_YET` and change nothing, and `GET /api/meta` reports `writesStored` as false. Twelve operations document `501`: the eleven writes, which answer it in sample mode only, and the regeneration of the recommendation, which answers it in both modes.
 
 ### 8.3 Screens
 
@@ -997,13 +997,15 @@ Principle for every merchant screen: **the plain finding, with its evidence and 
 | 3 | Orders | Every order with what it should pay and when, and its status | Forecast on all orders |
 | 4 | Case file | Tabs Summary, Evidence, AI investigation, Proposal and History; a pair view for a mis-linked payment | The four situations and the edge case |
 | 5 | To do; Proposals and approvals | To do: the action queue, customer money first. Proposals and approvals: proposals by state and the open cases by days open; approve, or return with a reason, which sends it back to drafting; the second approver; export | Approvals |
-| 6 | Not yet due | Orders with money still due inside their window, with the date to look again, and the sentence that nothing should be chased | No action, wait |
-| 7 | Channel analysis, tab Measures | Measures per channel and provider: money right and fully matched, fee taken against the contract fee, total deductions, days to cash and on-time rate, owed and held | Analyze |
-| 8 | Channel analysis, tab Advice | A verdict per channel with its evidence and the reference comparison with VPBank, with status badges | Recommendation, section 6.3 of the case |
-| 9 | Channel analysis, tab Sharing with the bank | Purposes, what is shared, grant and withdraw | Consent |
-| 10 | Businesses; Business summary | For bank staff: the list of businesses, and one business's totals and the verdict for each channel, opened only with its consent (no merchant-level advice). The portfolio of consenting merchants is cut | Bank staff |
+| 6 | Receivables | Orders with money still due inside their window, with the date to look again, and the sentence that nothing should be chased | No action, wait |
+| 7 | Untied credits | Customer credits no order is tied to, with suggested orders; books entries with no bank credit | Order matching |
+| 8 | Period revenue | The period's revenue rebuilt from the money received, per channel; credits that are not sales apart | Period close |
+| 9 | Channel analysis, tab Measures | Measures per channel and provider: money right and fully matched, fee taken against the contract fee, total deductions, days to cash and on-time rate, owed and held | Analyze |
+| 10 | Channel analysis, tab Advice | A verdict per channel with its evidence and the reference comparison with VPBank, with status badges | Recommendation, section 6.3 of the case |
+| 11 | Channel analysis, tab Sharing with the bank | Purposes, what is shared, grant and withdraw | Consent |
+| 12 | Businesses; Business summary | For bank staff: the list of businesses, and one business's totals and the verdict for each channel, opened only with its consent (no merchant-level advice). The portfolio of consenting merchants is cut | Bank staff |
 
-Not built: 11 Rules and method; 12 Ask.
+Numbers are those of BRD section 4.1. Not built: 13 Rules and method; 14 Ask.
 
 ### 8.4 The demonstration, mapped
 
@@ -1113,7 +1115,7 @@ Credentials for the agent: set `ANTHROPIC_API_KEY` (for example in `.env`); `mra
 
 ## 11. Work breakdown
 
-This is the plan of 15 December 2026, kept as a record. Not built from it: the routing rule (item 11), the model comparison, controls and routed pass (item 12), the recommendation narrative (item 15), a single `npm run gen` (item 17), and items 20 and 21.
+This is the plan of 15 December 2026, kept as a record. Not built from it: the routing rule (item 11), the model comparison and routed pass (item 12; the control test was run later, `docs/generated/agent-controls.md`), the recommendation narrative (item 15), a single `npm run gen` (item 17), and items 20 and 21.
 
 Sizes: Light is about half a day, Standard one to one and a half days, Full two to three. Engineer A is the full-stack engineer; engineer B is the AI, data and QA engineer.
 
@@ -1153,8 +1155,8 @@ Item 4 is built in two steps. First the signatures of the demonstration situatio
 |---|---|---|---|
 | 15–16 December | 5 UI shell, 6 Workflow store, 8 Policy and drafts, 4 first step (the demonstration situations), 9 Screens start | The agent contract read against the rule engine's output, 8 Checker and 11 Agent start | `agent/`: `agent/deterministic.py` is engineer A's (item 8), the rest of the folder is engineer B's (item 11) |
 | 17 December | 9 Case screens, 10 Approvals on screen, 4 other causes start | 8 Checker, 11 Agent | `api/schemas.py` only through A |
-| 18 December | 14 Investigation tab, 4 other causes, bank lines and totals, 2 Mini fixture, 7 Measures start | 11 Agent on the four situations and the edge case | None |
-| 19 December | 7 Measures with the figures export, 13 Analyze, 16 Advice and bank screens (against a stub) start | 11 Agent over every exception, 15 Recommendation starts | None |
+| 18 December | 14 Investigation tab, 4 other causes, bank lines and totals, 2 Mini fixture, 9 Measures start | 11 Agent on the four situations and the edge case | None |
+| 19 December | 9 Measures with the figures export, 13 Analyze, 16 Advice and bank screens (against a stub) start | 11 Agent over every exception, 15 Recommendation starts | None |
 | 20 December | 16 wired to the recommendation, the API specification, 18 end-to-end checks | 12 Evaluation, 15 Recommendation | None |
 
 ### 11.3 Day by day to 23 December
@@ -1219,7 +1221,7 @@ This is the risk plan of 15 December 2026, kept as a record. How the agent pass 
 
 | Requirement | Part of the design |
 |---|---|
-| **Analyze:** match rate | Section 6, money matched and fully matched; screen 7 (Channel analysis, tab Measures); `core/measures.py` |
+| **Analyze:** match rate | Section 6, money matched and fully matched; screen 9 (Channel analysis, tab Measures); `core/measures.py` |
 | Deductions and effective fee | Section 6, deductions as taken and as contracted, effective fee and total deduction rate |
 | Settlement speed | Section 6, true median, maximum, on-time rate |
 | Unresolved differences | Section 6; screens 2 (Overview) and 7 |
