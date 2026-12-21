@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, createApiClient, type ApiClient } from '../client'
 import type { BlankReason, OrderSummary } from '../types'
 import { createFixtureFetch } from './fetch'
-import { FIXTURE_IDS, fixtureOrders } from './data'
+import { FIXTURE_IDS, fixtureOrderDetails, fixtureOrders } from './data'
 
 let client: ApiClient
 
@@ -375,5 +375,25 @@ describe('order detail', () => {
     expect(
       await errorOf(client.getOrder(FIXTURE_IDS.merchant2, FIXTURE_IDS.merchant2OrderId)),
     ).toMatchObject({ status: 403, code: 'FORBIDDEN_MERCHANT' })
+  })
+})
+
+describe('receivables by holder', () => {
+  it('ties to the orders with a shortfall and the findings still watched, and the holders add up to the totals', async () => {
+    await signInAs(FIXTURE_IDS.ownerUserId)
+    const id = FIXTURE_IDS.merchant1
+    const holders = await client.getReceivableHolders(id)
+    const loss = fixtureOrderDetails(id).filter((o) => o.differenceType === 'LOSS')
+    expect(holders.overdueCount).toBe(loss.length)
+    expect(holders.overdueVnd).toBe(loss.reduce((sum, o) => sum + Math.abs(o.exposureVnd ?? 0), 0))
+    expect(holders.holders.reduce((sum, h) => sum + h.overdueVnd, 0)).toBe(holders.overdueVnd)
+    expect(holders.holders.reduce((sum, h) => sum + h.notDueVnd, 0)).toBe(holders.notDueVnd)
+    expect(holders.overdueByAgeVnd.reduce((sum, v) => sum + v, 0)).toBe(holders.overdueVnd)
+    expect(holders.bands.map((b) => b.toDays)).toEqual([30, 60, 90, null])
+  })
+
+  it('is not open to another business', async () => {
+    await signInAs(FIXTURE_IDS.ownerUserId)
+    expect((await errorOf(client.getReceivableHolders(FIXTURE_IDS.merchant2))).code).toBe('FORBIDDEN_MERCHANT')
   })
 })

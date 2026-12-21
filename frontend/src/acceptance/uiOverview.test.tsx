@@ -352,7 +352,7 @@ describe('UI AC-12 orders by state', () => {
     expect(item).toContain(money(5_000_501))
   })
 
-  it('UI AC-12 the legend shows the count and the amount of "Phải thu trong hạn"', async () => {
+  it('UI AC-12 the legend shows the count and the amount of "Chưa đến hạn"', async () => {
     await openOverview()
     const item = textOf(legendItem(await ringBlock(), VI.onTheWay))
     expect(item).toMatch(/(^|\D)7(\D|$)/)
