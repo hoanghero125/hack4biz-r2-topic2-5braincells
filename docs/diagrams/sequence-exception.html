@@ -60,14 +60,14 @@
 <!-- ======================= PANEL 1: the batch run ======================= -->
 <div class="diagram-container">
 <svg data-file="sequence-exception-1" viewBox="0 0 1600 1960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq1-title sq1-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
-  <title id="sq1-title">Sequence, panel 1 of 3: the batch run</title>
+  <title id="sq1-title">Sequence, panel 1 of 4: the batch run</title>
   <desc id="sq1-desc">Before anyone opens a case, the batch run loads the data package and runs one merchant's rules. For each exception it gets the rules' decision and finding, which it keeps from the agent, and has the agent investigate on the routine tier through read-only tools; the checker checks the answer against the rules' decision. If the answer is refused, off-schema, rejected, partial, disagreeing or without an opinion, the agent runs once more on the upper tier, never a third time, and the checker checks again. If no live answer can be shown, a stand-in drafts from the rules' finding and the checker checks that draft too. The workflow store saves the investigation, the check report, the agreement and the audit events. No proposal is made here: mra proposals create stores each plan of the rules, with the rules' draft, whatever the agent answered.</desc>
   <defs>
     <marker id="sq1-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
     <marker id="sq1-arrow-ai" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 10 4, 0 8"/></marker>
   </defs>
   <rect class="bg" width="100%" height="100%"/>
-  <text x="40" y="48" font-size="24" font-weight="700">Sequence, panel 1 of 3: the batch run, before anyone opens the case</text>
+  <text x="40" y="48" font-size="24" font-weight="700">Sequence, panel 1 of 4: the batch run, before anyone opens the case</text>
   <text class="label" x="40" y="76" font-size="15">The batch run starts every investigation. The agent only reads and replies; only the workflow store writes.</text>
 
   <!-- lifelines: batch 164, workflow 416, checker 668, agent 920, rule engine 1172, connectors 1424 -->
@@ -209,14 +209,14 @@
 <!-- ======================= PANEL 2: viewing and deciding ======================= -->
 <div class="diagram-container">
 <svg data-file="sequence-exception-2" viewBox="0 0 1600 1418" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq2-title sq2-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
-  <title id="sq2-title">Sequence, panel 2 of 3: viewing a case and deciding</title>
+  <title id="sq2-title">Sequence, panel 2 of 4: viewing a case and deciding</title>
   <desc id="sq2-desc">The user opens an order; the web app asks the API for the order detail. The API reads the rule engine's forecast and findings and, from the workflow store, the findings' state, the proposal and a reference to the latest investigation; a second call reads that stored investigation with its check report and agreement. No model is called. Where the rules send a finding to a person, the person records a determination; the API asks the rule engine for the plan with that answer, and the workflow store records the determination and, in one transaction, creates the proposal or releases the held one.</desc>
   <defs>
     <marker id="sq2-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
     <marker id="sq2-arrow-person" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-person" points="0 0, 12 5, 0 10"/></marker>
   </defs>
   <rect class="bg" width="100%" height="100%"/>
-  <text x="40" y="48" font-size="24" font-weight="700">Sequence, panel 2 of 3: viewing a case and deciding</text>
+  <text x="40" y="48" font-size="24" font-weight="700">Sequence, panel 2 of 4: viewing a case and deciding</text>
   <text class="label" x="40" y="76" font-size="15">No model is called while a case is viewed: the case reads the investigation the batch run stored.</text>
 
   <!-- lifelines: user 192, web app 496, API 800, rule engine 1104, workflow 1408 -->
@@ -318,14 +318,14 @@
 <!-- ======================= PANEL 3: approve and export ======================= -->
 <div class="diagram-container">
 <svg data-file="sequence-exception-3" viewBox="0 0 1600 1100" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq3-title sq3-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
-  <title id="sq3-title">Sequence, panel 3 of 3: approving and exporting</title>
-  <desc id="sq3-desc">A named person approves or rejects the stored proposal; the API compares the finding with the rules now and refuses a changed one, or a held one; above VND 1,000,000 or for a change to the books a second, different named person approves; a named approver exports the document; the workflow store records each decision and the export, and nothing leaves the product.</desc>
+  <title id="sq3-title">Sequence, panel 3 of 4: approving and exporting</title>
+  <desc id="sq3-desc">A named person approves or returns the stored proposal; the API compares the finding with the rules now and refuses a changed one, or a held one; above VND 1,000,000 or for a change to the books a second, different named person approves; a named approver exports the document; the workflow store records each decision and the export, and nothing leaves the product.</desc>
   <defs>
     <marker id="sq3-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
     <marker id="sq3-arrow-person" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-person" points="0 0, 12 5, 0 10"/></marker>
   </defs>
   <rect class="bg" width="100%" height="100%"/>
-  <text x="40" y="48" font-size="24" font-weight="700">Sequence, panel 3 of 3: approving and exporting</text>
+  <text x="40" y="48" font-size="24" font-weight="700">Sequence, panel 3 of 4: approving and exporting</text>
   <text class="label" x="40" y="76" font-size="15">Starts from a stored proposal: the rules' plan and draft, stored by mra proposals create, or after a determination (panel 2).</text>
 
   <!-- lifelines: user 228, web app 608, API 988, workflow 1368 -->
@@ -340,7 +340,7 @@
 
   <path id="sq3-n1" class="conn msg-person" d="M 228 232 H 607" marker-end="url(#sq3-arrow-person)"/>
   <rect class="tag-approve" x="240" y="188" width="84" height="20" rx="3"/><text class="on-dark" x="282" y="203" font-size="14" font-weight="700" text-anchor="middle">Approves</text>
-  <text x="332" y="202" font-size="14"><tspan x="332" y="202">Approve, or reject with</tspan><tspan x="332" y="220">a reason</tspan></text>
+  <text x="332" y="202" font-size="14"><tspan x="332" y="202">Approve, or return with</tspan><tspan x="332" y="220">a reason</tspan></text>
   <path id="sq3-n2" class="conn" d="M 608 276 H 987" marker-end="url(#sq3-arrow)"/>
   <text x="620" y="264" font-size="14">POST approval</text>
   <g transform="translate(620,292)">
@@ -350,7 +350,8 @@
   <path id="sq3-n3" class="conn" d="M 988 332 H 1367" marker-end="url(#sq3-arrow)"/>
   <text x="1000" y="302" font-size="14"><tspan x="1000" y="302">One decision per person;</tspan><tspan x="1000" y="320">APPROVAL_GRANTED or APPROVAL_REJECTED</tspan></text>
   <path id="sq3-n4" class="conn ret" d="M 1368 380 H 989" marker-end="url(#sq3-arrow)"/>
-  <text x="1356" y="368" font-size="14" text-anchor="end">APPROVED, AWAITING_SECOND or REJECTED</text>
+  <text x="1356" y="368" font-size="14" text-anchor="end">APPROVED, AWAITING_SECOND or returned</text>
+  <text class="label" x="1356" y="400" font-size="14" text-anchor="end">returned is stored as REJECTED</text>
   <path id="sq3-n5" class="conn ret" d="M 988 420 H 609" marker-end="url(#sq3-arrow)"/>
   <text x="976" y="408" font-size="14" text-anchor="end">New state</text>
 
@@ -414,6 +415,81 @@
   <text x="216" y="1076" font-size="14">opt: only when the condition in brackets holds</text>
   <text class="label" x="1560" y="1076" font-size="14" text-anchor="end">Source: Architecture §5.2, §8.2; decisions log</text>
 </svg>
+</div>
+
+<!-- PANEL 4: follow the case -->
+<div class="diagram-container">
+<svg data-file="sequence-exception-4" viewBox="0 0 1600 730" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq4-title sq4-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+  <title id="sq4-title">Sequence, panel 4 of 4: following the case to close</title>
+  <desc id="sq4-desc">A person confirms the approved case was sent, records the partner's reply, marks the four legs of a reversal, and the case closes by a matching bank credit, by an approver's written reason, or once every leg is done or not applicable. A returned proposal can be resubmitted as a new one with no approval carried over.</desc>
+  <defs>
+    <marker id="sq4-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 10 4, 0 8"/></marker>
+  </defs>
+  <rect class="bg" width="100%" height="100%"/>
+  <text x="40" y="48" font-size="24" font-weight="700">Sequence, panel 4 of 4: following the case to close</text>
+  <text class="label" x="40" y="76" font-size="15">Starts from an approved proposal. REVIA sends nothing: people act outside the product and record what happened.</text>
+  <line class="lifeline" x1="228" y1="176" x2="228" y2="650"/>
+  <line class="lifeline" x1="608" y1="176" x2="608" y2="650"/>
+  <line class="lifeline" x1="988" y1="176" x2="988" y2="650"/>
+  <line class="lifeline-writer" x1="1368" y1="176" x2="1368" y2="650"/>
+  <path id="sq4-a0" class="conn" d="M 228 232 H 607" marker-end="url(#sq4-arrow)"/>
+  <text x="240" y="220" font-size="14">Confirm the case was sent</text>
+  <path id="sq4-b0" class="conn" d="M 608 232 H 987" marker-end="url(#sq4-arrow)"/>
+  <text x="620" y="220" font-size="14">POST sent</text>
+  <path id="sq4-c0" class="conn" d="M 988 232 H 1367" marker-end="url(#sq4-arrow)"/>
+  <text x="1000" y="220" font-size="14">SENT</text>
+  <path id="sq4-a1" class="conn" d="M 228 304 H 607" marker-end="url(#sq4-arrow)"/>
+  <text x="240" y="292" font-size="14">Record the partner's reply</text>
+  <path id="sq4-b1" class="conn" d="M 608 304 H 987" marker-end="url(#sq4-arrow)"/>
+  <text x="620" y="292" font-size="14">POST replies</text>
+  <path id="sq4-c1" class="conn" d="M 988 304 H 1367" marker-end="url(#sq4-arrow)"/>
+  <text x="1000" y="292" font-size="14">ACCEPTED or DISPUTED</text>
+  <path id="sq4-a2" class="conn" d="M 228 376 H 607" marker-end="url(#sq4-arrow)"/>
+  <text x="240" y="364" font-size="14">Mark the legs of a reversal</text>
+  <path id="sq4-b2" class="conn" d="M 608 376 H 987" marker-end="url(#sq4-arrow)"/>
+  <text x="620" y="364" font-size="14">POST legs</text>
+  <path id="sq4-c2" class="conn" d="M 988 376 H 1367" marker-end="url(#sq4-arrow)"/>
+  <text x="1000" y="364" font-size="14">Refund, fees, books, chargeback</text>
+  <path id="sq4-a3" class="conn" d="M 228 448 H 607" marker-end="url(#sq4-arrow)"/>
+  <text x="240" y="436" font-size="14">Close with a written reason</text>
+  <path id="sq4-b3" class="conn" d="M 608 448 H 987" marker-end="url(#sq4-arrow)"/>
+  <text x="620" y="436" font-size="14">POST close</text>
+  <path id="sq4-c3" class="conn" d="M 988 448 H 1367" marker-end="url(#sq4-arrow)"/>
+  <text x="1000" y="436" font-size="14">CLOSED (a reversal: four legs marked)</text>
+  <path id="sq4-a4" class="conn" d="M 228 520 H 607" marker-end="url(#sq4-arrow)"/>
+  <text x="240" y="508" font-size="14">A returned case: resubmit</text>
+  <path id="sq4-b4" class="conn" d="M 608 520 H 987" marker-end="url(#sq4-arrow)"/>
+  <text x="620" y="508" font-size="14">POST resubmit</text>
+  <path id="sq4-c4" class="conn" d="M 988 520 H 1367" marker-end="url(#sq4-arrow)"/>
+  <text x="1000" y="508" font-size="14">A new proposal, no approval carried over</text>
+  <g transform="translate(40,580)">
+    <rect class="note" width="1520" height="44" rx="4"/>
+    <text x="16" y="28" font-size="15">A claim also closes when the bank statement shows a credit of the exact amount (checked when mra proposals create runs on new data).</text>
+  </g>
+  <g transform="translate(116,100)">
+    <rect class="node head-person" width="224" height="76" rx="10"/>
+    <text x="12" y="28" font-size="16" font-weight="700">User</text>
+    <text class="label" x="12" y="48" font-size="14"><tspan x="12" y="48">Accountant, owner or</tspan><tspan x="12" y="66">second approver</tspan></text>
+  </g>
+  <g transform="translate(496,100)">
+    <rect class="node head" width="224" height="76" rx="2"/>
+    <text x="12" y="28" font-size="16" font-weight="700">Web app</text>
+    <text class="label" x="12" y="48" font-size="14">The screens</text>
+  </g>
+  <g transform="translate(876,100)">
+    <rect class="node head" width="224" height="76" rx="2"/>
+    <text x="12" y="28" font-size="16" font-weight="700">API</text>
+    <text class="label" x="12" y="48" font-size="14"><tspan x="12" y="48">Routes, sign-in,</tspan><tspan x="12" y="66">merchant scope</tspan></text>
+  </g>
+  <g transform="translate(1256,100)">
+    <rect class="node head-writer" width="224" height="76" rx="2"/>
+    <text x="12" y="28" font-size="16" font-weight="700">Workflow store</text>
+    <text class="label" x="12" y="48" font-size="14"><tspan x="12" y="48">and audit trail; the</tspan><tspan x="12" y="66">only writer</tspan></text>
+  </g>
+  <text class="label" x="1560" y="700" font-size="14" text-anchor="end">Source: Architecture §8.2; BRD R-49</text>
+</svg>
+
+
 </div>
 
 </div>

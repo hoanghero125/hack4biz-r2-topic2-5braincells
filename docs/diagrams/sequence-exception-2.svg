@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1418" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq2-title sq2-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1418">
-  <title id="sq2-title">Sequence, panel 2 of 3: viewing a case and deciding</title>
+  <title id="sq2-title">Sequence, panel 2 of 4: viewing a case and deciding</title>
   <desc id="sq2-desc">The user opens an order; the web app asks the API for the order detail. The API reads the rule engine's forecast and findings and, from the workflow store, the findings' state, the proposal and a reference to the latest investigation; a second call reads that stored investigation with its check report and agreement. No model is called. Where the rules send a finding to a person, the person records a determination; the API asks the rule engine for the plan with that answer, and the workflow store records the determination and, in one transaction, creates the proposal or releases the held one.</desc>
   <defs>
     
     
   </defs>
   <rect width="1600" height="1418" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
-  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 2 of 3: viewing a case and deciding</text>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 2 of 4: viewing a case and deciding</text>
   <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">No model is called while a case is viewed: the case reads the investigation the batch run stored.</text>
 
   <!-- lifelines: user 192, web app 496, API 800, rule engine 1104, workflow 1408 -->
