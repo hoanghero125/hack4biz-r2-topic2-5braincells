@@ -1,6 +1,8 @@
 """The letter of a stored proposal, as served: the AI's draft when its amounts are the proposal's,
 else the rules' own letter, with the reference block and the approval's place in the trail."""
 
+from collections.abc import Sequence
+
 from mra.api.assembly import trail_head_of
 from mra.api.deps import MerchantContext
 from mra.api.engine import EngineMerchant
@@ -32,6 +34,7 @@ from mra.core.params import DEFAULT_CASE_FILE_PARAMS, DEFAULT_PARAMS
 from mra.core.policy_table import Recipient
 from mra.core.records import OrderId
 from mra.workflow import (
+    AuditEvent,
     AuditEventType,
     ChainHead,
     InvestigationView,
@@ -62,7 +65,12 @@ def letter_of(
     ev = engine.run.evidence[order_id]
     name = recipient_name(recipient, component.recipient_ref, str(order_id))
     approved = stored.state in APPROVED_STATES
-    case = store.latest_case(ctx.merchant_id, str(order_id), engine.run_id)
+    trail = store.audit_events(ctx.merchant_id)
+    approvals = _approvals(trail, stored)
+    # What the first person approved is what the second approves and what is printed: an answer the
+    # AI gives later does not change it.
+    until = approvals[0].occurred_at if approvals else None
+    case = store.latest_case(ctx.merchant_id, str(order_id), engine.run_id, until=until)
     shown = None if case is None else case.shown_run
     references: list[InvestigationReference] = [] if shown is None else references_of(shown)
     draft = None if shown is None else _ai_draft(shown, references, recipient, amount, ev)
@@ -83,7 +91,7 @@ def letter_of(
             for row in letter_details(cause, recipient, amount, ev, engine.scope.settlements)
         ],
         labels=[LabelCode(label.value) for label in engine.run.assessments[order_id].labels],
-        audit_code=_approval_code(ctx, store, stored) if approved else None,
+        audit_code=_approval_code(trail, approvals[-1]) if approved else None,
     )
 
 
@@ -132,13 +140,16 @@ def _in_product_words(text: Bilingual) -> BilingualText:
     )
 
 
-def _approval_code(ctx: MerchantContext, store: WorkflowStore, stored: Proposal) -> str:
-    """Where the approval that completed the proposal stands in the merchant's own trail."""
-    events = store.audit_events(ctx.merchant_id)
-    last = [
+def _approvals(trail: Sequence[AuditEvent], stored: Proposal) -> list[AuditEvent]:
+    """The approvals given on the proposal, in order."""
+    return [
         event
-        for event in events
+        for event in trail
         if event.subject_id == stored.proposal_id
         and event.event_type is AuditEventType.APPROVAL_GRANTED
-    ][-1]
-    return trail_head_of(merchant_trail(events), ChainHead(last.sequence, last.hash))
+    ]
+
+
+def _approval_code(trail: Sequence[AuditEvent], last: AuditEvent) -> str:
+    """Where the approval that completed the proposal stands in the merchant's own trail."""
+    return trail_head_of(merchant_trail(trail), ChainHead(last.sequence, last.hash))
