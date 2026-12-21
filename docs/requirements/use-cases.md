@@ -114,7 +114,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **US-06.** As a merchant owner, I want money owed to me and money I hold for customers shown apart, so that customer money is never hidden inside my own.
 
-- AC-1. Given I am signed in as the owner of MCH-011, when I open screen 2, then "Overpayments to refund" shows VND 1,720,047 (ORD-00373, VND 922,807, and ORD-00700, VND 797,240) and "Shortfall" shows VND 1,838,585, and neither is subtracted from the other. The refund proposed for ORD-00373 is VND 931,000; the VND 8,193 difference is the second capture's fee (US-22). ORD-00700 was cancelled and not refunded: the customer paid VND 923,000, and the merchant received VND 797,240 after VND 125,760 of deductions on the payout (commission VND 92,300, payment fee VND 18,460, shipping paid by the merchant VND 15,000).
+- AC-1. Given I am signed in as the owner of MCH-011, when I open screen 2, then "Excess received" shows VND 1,720,047 (ORD-00373, VND 922,807, and ORD-00700, VND 797,240) and "Shortfall" shows VND 1,838,585, and neither is subtracted from the other. The refund proposed for ORD-00373 is VND 931,000; the VND 8,193 difference is the second capture's fee (US-22). ORD-00700 was cancelled and not refunded: the customer paid VND 923,000, and the merchant received VND 797,240 after VND 125,760 of deductions on the payout (commission VND 92,300, payment fee VND 18,460, shipping paid by the merchant VND 15,000).
 - AC-2. Given the whole data package, when `mra assess` runs, then it prints the labelled parts of the exposure apart (`ASSUMED_CARD_RAIL: 4 orders, exposure 85,128`, `PROJECTION: 16 orders, exposure 10,560,034`, `CONFLICTING_EVIDENCE: 16 orders, exposure 7,419,000`, `REPORTING_CONVENTION: 15 orders, exposure 1,022,000`); and when a merchant's screen 2 shows a total with such a part, then the part carries its label (values per merchant: `docs/generated/figures.md`, table 5).
 
 **US-07.** As a merchant owner, I want my data seen only by my own users, so that another merchant never sees my orders.
@@ -577,7 +577,7 @@ There is no separate reject: an approver who does not approve returns the propos
 
 - AC-1. Given MCH-018 collects through VietQR outside VPBank (04-demo-situations), when I open screen 10 and the verdict for those collections keeps or names VietQR, then a VPBank block beside it names MerchantQR, VietQR Pay, with the fee 0.3%, status `PUBLISHED`, source VPBank's fee schedule effective 1 August 2026, excluding VAT; when the verdict is "drop" instead, then no block is required for VietQR.
 - AC-2. Given the same block, when I read VPBank's settlement time, then it carries the status `ASSUMPTION`.
-- AC-3. Given the same block, when I read it, then it states how VPBank compares with the current choice and what would make VPBank the better choice.
+- AC-3. Given the same block, when I read it, then it states how VPBank compares with the cheapest supported option under contract and what would make VPBank the better choice.
 
 **US-39.** As a merchant owner, I want VPBank ranked first only on the same evidence as any other service, so that I can trust the advice.
 
@@ -713,6 +713,7 @@ There is no separate reject: an approver who does not approve returns the propos
 2. The view starts from the sales money received, adds back the processing fees, the commission, the deductions and the shipping the seller paid, subtracts the platform's subsidy and the shipping the customer paid, and adjusts for refunds and for money still waiting. The lines add up to the channel's revenue for the period.
 3. The user opens a line and sees the orders behind it.
 4. The user switches to all channels and sees the same lines totalled over the channels.
+5. The user saves the view as a file for Excel, to work on the period's declaration.
 
 **Alternate flows.**
 
@@ -728,6 +729,7 @@ There is no separate reject: an approver who does not approve returns the propos
 - AC-1. Given the data package is loaded and I am signed in as the accountant of MCH-018, when I open the period revenue view of one channel on screen 8, then it shows the sales money received, the processing fees, the commission, the deductions and the shipping the seller paid added back, the platform's subsidy and the shipping the customer paid subtracted, and the adjustments for refunds and for money still waiting, and these lines add up to the channel's revenue with no remainder.
 - AC-2. Given the same view, when I open any line, then the orders behind it are listed and their amounts add up to the line.
 - AC-3. Given the views of each channel, when I choose all channels, then each line of the total equals the sum of that line over the channels.
+- AC-4. Given the same view, when I choose "Download for Excel", then the file holds the same lines and columns as whole numbers, every column still adds up to its revenue, an amount that rests on an assumption keeps its label, and the credits that are not sales are listed after it.
 
 **US-50.** As a merchant owner, I want money that is not sales kept out of revenue, so that my own top-ups and the bank's interest do not inflate the period.
 
