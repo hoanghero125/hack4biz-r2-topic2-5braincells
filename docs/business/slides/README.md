@@ -39,4 +39,4 @@ The script refuses an API that does not serve the invented businesses MCH-A, MCH
 
 - The diagrams of `docs/diagrams/` are redrawn in the deck's style on slides 3, 5 and 8, each with a pointer to its source, so that their text stays at 20 px or more.
 - The figures are those frozen on 18 December 2026; the model figures on slides 10, 11 and 12 come from `docs/business/financial-model.xlsx` as recalculated on 17 December 2026.
-- On the slides, "BRD" is the submission edition, `docs/brd/brd-submission.md`, and "detailed BRD" is `docs/brd/brd.md`.
+- On the slides, "BRD" is `docs/brd/brd.md`, the one BRD.

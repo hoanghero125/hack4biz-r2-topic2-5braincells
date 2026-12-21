@@ -8,21 +8,21 @@
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md); each use case names its rows there |
 | State checked against | Commit `4a6b283` of `develop`; the rows of US-11, US-17, US-37 and US-46 and the totals rechecked on 18 December 2026 against commit `6adbde9`; the rows of the stories shown on a screen, and the totals, rechecked again on the tree of 18 December 2026 that carries the screens and these documents, against the screens in `frontend/src/screens/` and their tests |
-| BRD as corrected | The statements about BRD §2.5 and §3.2 (the actor table and the export use case) describe BRD version 1.0 of 18 December 2026 |
+| BRD as corrected | The statements about BRD §2.5 and §3.2 (the actor table and the export use case) describe BRD version 1.0 of 18 December 2026; §2.5 is now BRD §2.2 ("Roles") |
 
 ## Conventions
 
-**Actors.** Only the roles of BRD §2.5:
+**Actors.** Only the roles of BRD §2.2:
 
 | Actor | May |
 |---|---|
 | Merchant owner | See all of the merchant's data, approve, reject, export, record determinations, grant and withdraw consent |
 | Merchant accountant | See all of the merchant's data, approve, reject, export, record determinations. The primary user |
-| Designated second approver | See proposals; approve, reject, export (as the workflow store allows and BRD §2.5 states). Seeded for household businesses |
+| Designated second approver | See proposals; approve, reject, export (as the workflow store allows and BRD §2.2 states). Seeded for household businesses |
 | Bank staff | See consenting merchants' summaries and recommendations; no approval rights over a merchant's actions |
 | Agent | A system actor: creates investigations and drafts; has no route to approve, export or change anything |
 
-Sign-in is simulated: the user picks a seeded demo user (BRD §2.5). With the data package loaded, each merchant has two users: an owner, plus an accountant for a company or a designated second approver for a household business. The bank staff user is seeded for the bank.
+Sign-in is simulated: the user picks a seeded demo user (BRD §2.2). With the data package loaded, each merchant has two users: an owner, plus an accountant for a company or a designated second approver for a household business. The bank staff user is seeded for the bank.
 
 **Names.** States, error codes and labels are written as the product writes them, with the plain meaning in brackets where it helps: proposal states `PROPOSED`, `AWAITING_SECOND`, `APPROVED`, `REJECTED`, `NEEDS_DETERMINATION`, `DEFERRED`, `SUPERSEDED`, `EXPORTED`; difference types `DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE` (matched), `NOT_ASSESSED`; determination answers `ACCEPT_GATEWAY_LINK` (the gateway reference holds), `ACCEPT_OMS_LINK` (the merchant system's link holds), `ACCEPT_RULES` (the rule engine's finding holds), `DEFER` (cannot tell); error codes as in architecture §8.1. A refusal by the workflow store maps to the API as its code says: `INVALID_STATE` to `409`, `VALIDATION_ERROR` to `422`, `ROLE_NOT_ALLOWED` to `403`. Screens are numbered as in architecture §8.3 and named as the product names them: 1 Sign in, 2 Overview, 3 Orders, 4 Case file (tabs Summary, Evidence, AI investigation, Proposal and History), 5 To do and Proposals (page title "Proposals and approvals"), 6 Not yet due (page title "Receivables not yet due"), 7 Measures, 8 Advice and 9 Sharing with the bank (the three tabs of Channel analysis), 10 Businesses and Business summary (bank staff). `…` in a route stands for `/api/merchants/{merchantId}`.
 
@@ -485,7 +485,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Goal.** An approved action leaves the product as a document that a person sends or posts by hand; the product records the export and sends nothing.
 
-**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver. BRD §3.2 (BP-01, step 15) names the accountant or owner; BRD §2.5 and the workflow store allow all three roles.
+**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver. The BP-01 diagram (BRD Appendix D.2, step 15) names the accountant or owner; BRD §2.2 and the workflow store allow all three roles.
 
 **Trigger.** A proposal is `APPROVED`.
 
