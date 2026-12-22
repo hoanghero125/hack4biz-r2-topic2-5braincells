@@ -76,7 +76,7 @@ The `mra` commands and the API read a `.env` file at the repository root when th
 ### Run the API
 
 `npm run dev:api` serves on http://127.0.0.1:8000. `MRA_SESSION_SECRET` signs the sign-in cookie (set your own outside development); `npm run gen:api` rewrites `docs/api/openapi.json` after a route change. Specification: [`docs/api/README.md`](docs/api/README.md).
-With the data package, every read answers from the engine and the workflow store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET`. That one route is not built, because the recommendation is worked out at each start and there is nothing to regenerate. On sample data every write route answers `501`. An AI text is served only when the checker accepted it unchanged.
+With the data package, every read answers from the engine and the workflow store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET`. There is nothing to regenerate: the recommendation is worked out again at each start. On sample data every write route answers `501`. An AI text is served only when the checker accepted it unchanged.
 
 ### Front end
 
