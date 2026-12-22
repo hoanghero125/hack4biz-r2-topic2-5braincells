@@ -226,7 +226,8 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
             </SwapProvider>
           </div>
         </div>
-        <div ref={railRef} className="order-1 min-w-0 @min-[80rem]:order-2">
+        {/* Beside the tabs the card stays in view while the evidence scrolls, on a window tall enough to hold it whole. */}
+        <div ref={railRef} className="order-1 min-w-0 @min-[80rem]:order-2 @min-[80rem]:[@media(min-height:40rem)]:sticky @min-[80rem]:top-0">
           <SwapProvider run={swapRail}>
             <Rail
               data={data}
