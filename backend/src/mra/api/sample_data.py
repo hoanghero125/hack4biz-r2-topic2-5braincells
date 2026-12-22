@@ -101,7 +101,7 @@ from mra.core.calendar import Calendar, expected_payout_date, is_overdue, local_
 from mra.core.forecast import BlankReason
 from mra.core.holders import HolderKind as CoreHolderKind
 from mra.core.holders import Receivable
-from mra.core.measures import ratio_bps
+from mra.core.measures import ratio_bps, ties_out
 from mra.core.params import DEFAULT_PARAMS
 from mra.core.records import PACKAGE_TZ
 from mra.workflow import ProposalState as StoredState
@@ -292,6 +292,7 @@ def _order(
         return OrderDetail(
             **common,
             contractual_net_vnd=None,
+            amount_due_vnd=spec.basis_vnd,
             expected_payout_date=None,
             grace_ends=None,
             inside_window=None,
@@ -324,6 +325,7 @@ def _order(
     return OrderDetail(
         **common,
         contractual_net_vnd=net,
+        amount_due_vnd=net,
         expected_payout_date=expected,
         grace_ends=CAL.add_business_days(expected, GRACE_DAYS),
         inside_window=not is_overdue(expected, GRACE_DAYS, CUTOFF_DATE, CAL),
@@ -575,6 +577,13 @@ def _overview(merchant: str, priorities: list[PriorityItem], scale: int) -> Merc
         ),
         owed=_exposure(3_400_000 * scale, 3_000_000 * scale, 400_000 * scale),
         held=_exposure(1_250_000 * scale, 1_250_000 * scale),
+        ties_out=ties_out(
+            due=48_000_000 * scale,
+            received=44_500_000 * scale,
+            owed=3_400_000 * scale,
+            on_the_way=3_100_000 * scale,
+            held=1_250_000 * scale,
+        ),
         priorities=priorities,
     )
 

@@ -28,6 +28,9 @@ class BlankReason(StrEnum):
     NO_CONTRACT = "NO_CONTRACT"
     CONTRACT_OVERLAP = "CONTRACT_OVERLAP"
     SHARED_REFERENCE = "SHARED_REFERENCE"
+    # Never given by the forecast: what a screen says in place of NO_CAPTURE (see core/evidence.py).
+    DIRECT_TRANSFER = "DIRECT_TRANSFER"
+    PARTIAL_PAYMENT = "PARTIAL_PAYMENT"
 
 
 class Label(StrEnum):

@@ -22,7 +22,7 @@ from mra.core.credit_suggest import (
     books_paid_without_credit,
     suggest_orders_for_credits,
 )
-from mra.core.evidence import OrderEvidence
+from mra.core.evidence import OrderEvidence, shown_blank_reason
 from mra.core.evidence_rows import EvidenceTrail, missing_credit
 from mra.core.forecast import Forecast
 from mra.core.loader import Dataset
@@ -192,6 +192,7 @@ def _detail(
     """An order as the forecast and the assessment give it, before anything stored is read."""
     order = scope.orders[forecast.order_id]
     fees = forecast.fees
+    position = assembly.money_position(assessment)
     contract = next((c for c in scope.contracts if c.contract_id == forecast.contract_id), None)
     provider = order_provider(scope, evidence)
     return OrderDetail(
@@ -200,10 +201,11 @@ def _detail(
         channel=order.channel_code,
         provider=None if provider in (NO_PAYMENT, SEVERAL_PROVIDERS) else provider,
         contractual_net_vnd=forecast.contractual_net_vnd,
+        amount_due_vnd=None if position is None else position.entitlement_vnd,
         expected_payout_date=forecast.expected_payout_date,
         grace_ends=forecast.grace_ends,
         inside_window=forecast.inside_window,
-        blank_reason=forecast.reason,
+        blank_reason=shown_blank_reason(evidence),
         contract_id=forecast.contract_id,
         capture_payment_id=forecast.capture_payment_id,
         clock_started_at=(
@@ -224,7 +226,7 @@ def _detail(
             )
         ),
         findings=[],
-        money_position=assembly.money_position(assessment),
+        money_position=position,
         due_lines=assembly.due_lines_of(due_lines(assessment, evidence, contract, DEFAULT_PARAMS)),
         books_gap=assembly.books_gap_of(books_gap(assessment, evidence, scope.contracts)),
         unpaid_either_way_vnd=unpaid_either_way(evidence),

@@ -684,6 +684,8 @@ class OverviewTotals(ApiModel):
     piles: Piles
     owed: ExposureBreakdown
     held: ExposureBreakdown
+    ties_out: bool
+    """Amount due less received equals shortfall plus not yet due less held."""
 
 
 class PriorityItem(ApiModel):
@@ -708,6 +710,9 @@ class OrderSummary(ApiModel):
     channel: str
     provider: str | None
     contractual_net_vnd: int | None
+    amount_due_vnd: int | None
+    """The amount due the case file shows (the order's entitlement); `contractual_net_vnd` is
+    the forecast's figure, blank when nothing was captured."""
     expected_payout_date: date | None
     grace_ends: date | None
     inside_window: bool | None

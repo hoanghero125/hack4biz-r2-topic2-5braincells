@@ -87,6 +87,8 @@ ADDED_ENUM_VALUES = {
     "EvidenceKind": {"SHIPMENT", "CONTRACT_ROW", "BOOK_ROW", "REFUND", "CASH_DAY"},
     "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET", "BOOKS_NEED_SECOND_PERSON"},
     "DifferenceType": {"NOT_ASSESSED"},
+    # what a blank payout date says when money arrived with no capture
+    "BlankReason": {"DIRECT_TRANSFER", "PARTIAL_PAYMENT"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
     # following a case until it is closed (feature list F20)
@@ -648,8 +650,8 @@ MEASURE_FIELDS = {
     "MeasureSheet": {"total": "MeasureRow"},
     "Pile": {"parts": "ExposureBreakdown"},
     "Piles": {"notAssessed": "Pile"},
-    "OverviewTotals": {"earnedParts": "ExposureBreakdown"},
-    "MerchantOverview": {"earnedParts": "ExposureBreakdown"},
+    "OverviewTotals": {"earnedParts": "ExposureBreakdown", "tiesOut": "boolean"},
+    "MerchantOverview": {"earnedParts": "ExposureBreakdown", "tiesOut": "boolean"},
     "PriorityItem": {"labels": "list[LabelCode]"},
 }
 

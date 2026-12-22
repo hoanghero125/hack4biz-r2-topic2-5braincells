@@ -142,7 +142,11 @@ def test_ac7_every_listed_order_equals_the_engine_forecast(
             same = same and row["expectedPayoutDate"] == _iso(f.expected_payout_date)
             same = same and row["graceEnds"] == _iso(f.grace_ends)
             same = same and row["insideWindow"] is f.inside_window
-            same = same and row["blankReason"] == (f.reason.value if f.reason else None)
+            reason = f.reason.value if f.reason else None
+            # with no capture a screen may say instead how the money came (core/evidence.py)
+            said = {"DIRECT_TRANSFER", "PARTIAL_PAYMENT"} if reason == "NO_CAPTURE" else set()
+            allowed = {reason} | said
+            same = same and row["blankReason"] in allowed
             # an order shows the labels of its assessment, which include the forecast's
             same = same and set(row["labels"]) >= {label.value for label in f.labels}
             mismatches += not same

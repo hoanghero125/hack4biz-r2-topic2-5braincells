@@ -182,6 +182,13 @@ def totals_of(merchant_id: str, m: MerchantMeasures, p: RuleParams) -> OverviewT
         ),
         owed=exposure_of(t.owed),
         held=exposure_of(t.held),
+        ties_out=core.ties_out(
+            due=t.earned.total_vnd,
+            received=t.received_vnd,
+            owed=t.owed.total_vnd,
+            on_the_way=t.on_the_way.amount.total_vnd,
+            held=t.held.total_vnd,
+        ),
     )
 
 
