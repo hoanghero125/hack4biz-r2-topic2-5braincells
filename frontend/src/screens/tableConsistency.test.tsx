@@ -35,7 +35,7 @@ describe('an empty To do list', () => {
     world.orders[MERCHANT_A] = []
     world.findings[MERCHANT_A] = []
     await openApp({ path: `/merchants/${MERCHANT_A}/work`, signedInAs: OWNER, world })
-    const message = await screen.findByText(dict.vi.work.empty, {}, { timeout: 5000 })
+    const message = await screen.findByText(dict.vi.work.empty, {}, { timeout: 10_000 })
     expect(message.closest('[data-empty]')).not.toBeNull()
     expect(screen.getByRole('link', { name: dict.vi.common.seeOrders })).toBeVisible()
   })

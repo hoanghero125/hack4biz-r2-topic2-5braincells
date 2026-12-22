@@ -12,7 +12,7 @@ const PATH = `/merchants/${M1}/period-revenue`
 
 async function openBridge(language: 'vi' | 'en' = 'vi') {
   const app = await setup({ path: PATH, signedInAs: ACCOUNTANT, language })
-  const region = await screen.findByRole('region', { name: dict[language].period.bridge.tableLabel }, { timeout: 5000 })
+  const region = await screen.findByRole('region', { name: dict[language].period.bridge.tableLabel }, { timeout: 10_000 })
   return { app, table: within(region).getByRole('table') }
 }
 
@@ -194,7 +194,7 @@ describe('Period revenue states', () => {
       signedInAs: ACCOUNTANT,
       intercept: (call) => (call.path.endsWith('/period-revenue') ? new Response(JSON.stringify({ code: 'INTERNAL', message: 'x' }), { status: 500, headers: { 'Content-Type': 'application/json' } }) : undefined),
     })
-    await waitFor(() => expect(screen.getByText(dict.vi.period.bridge.error)).toBeTruthy(), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByText(dict.vi.period.bridge.error)).toBeTruthy(), { timeout: 10_000 })
     expect(screen.getByRole('button', { name: dict.vi.common.retry })).toBeTruthy()
   })
 })

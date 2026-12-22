@@ -19,6 +19,6 @@ export default defineConfig(({ mode }) => ({
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test-setup.ts'],
     // A test of about 1 s took 5 to 6 s with two full runs sharing the cores; the default 5 s cut those off.
-    testTimeout: 15_000,
+    testTimeout: 30_000,
   },
 }))

@@ -98,9 +98,9 @@ describe('English screens, with a catalogue that has no English names', () => {
 describe('English case file', () => {
   it('each check says what it is, next to its code', async () => {
     await openApp({ path: casePath(N.loss, 'investigation'), signedInAs: OWNER_ID, world: buildCaseWorld(), language: 'en' })
-    await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 })
     const panel = await screen.findByRole('tabpanel')
-    await waitFor(() => expect(within(panel).getAllByText('C1', { exact: true })).not.toHaveLength(0), { timeout: 5000 })
+    await waitFor(() => expect(within(panel).getAllByText('C1', { exact: true })).not.toHaveLength(0), { timeout: 10_000 })
     const row = within(panel).getAllByText('C1', { exact: true })[0]!.closest('li')!
     expect(norm(row.textContent)).toContain(en.caseFile.investigation.checkNames.C1)
   })

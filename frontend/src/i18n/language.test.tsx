@@ -80,6 +80,6 @@ describe('the chosen language is stored', () => {
         </MemoryRouter>
       </LanguageProvider>,
     )
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(dictionaries.en.orders.title), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(dictionaries.en.orders.title), { timeout: 10_000 })
   })
 })

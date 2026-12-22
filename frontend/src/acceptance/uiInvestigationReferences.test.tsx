@@ -89,7 +89,7 @@ function world(): World {
 /** One entry per evidence row: its cells (record, field, value) joined by " | ". */
 async function evidenceItems(): Promise<string[]> {
   await openApp({ path: casePath(N.loss, 'investigation'), signedInAs: OWNER_ID, world: world() })
-  await screen.findByRole('heading', { level: 1, name: `Hồ sơ đơn ${code(N.loss)}` }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1, name: `Hồ sơ đơn ${code(N.loss)}` }, { timeout: 10_000 })
   await waitFor(() => expect(page()).toContain('Giả thuyết thử nghiệm một.'), { timeout: 4000 })
   const panel = await screen.findByRole('tabpanel')
   return within(panel)

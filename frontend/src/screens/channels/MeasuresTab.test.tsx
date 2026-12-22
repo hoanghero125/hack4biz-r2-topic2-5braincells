@@ -6,7 +6,7 @@ import { ACCOUNTANT, M1, dict, interpolate, setup, vnd } from '../../acceptance/
 
 async function openMeasures(language: 'vi' | 'en') {
   await setup({ path: `/merchants/${M1}/channels?tab=measures`, signedInAs: ACCOUNTANT, language })
-  const region = await screen.findByRole('region', { name: dict[language].channels.measures.tableLabel.CHANNEL }, { timeout: 5000 })
+  const region = await screen.findByRole('region', { name: dict[language].channels.measures.tableLabel.CHANNEL }, { timeout: 10_000 })
   const table = within(region).getByRole('table')
   await waitFor(() => expect(within(table).getAllByRole('row').length).toBeGreaterThan(1))
   return table

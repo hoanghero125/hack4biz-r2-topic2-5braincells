@@ -26,7 +26,7 @@ const rowFor = (n: number) =>
 describe('proposal amounts carry the labels of their finding', () => {
   it('table: the amount of a labelled finding shows its chip, a plain one shows none', async () => {
     await openApp({ path: `${BASE}/proposals`, signedInAs: OWNER_ID, world: labelledWorld() })
-    await waitFor(() => expect(within(main()).getAllByRole('row').length).toBeGreaterThan(2), { timeout: 5000 })
+    await waitFor(() => expect(within(main()).getAllByRole('row').length).toBeGreaterThan(2), { timeout: 10_000 })
     expect(rowFor(N.loss).textContent).toContain('Giả định')
     expect(rowFor(N.excess).textContent).toContain('Quy ước báo cáo')
     expect(rowFor(N.noInvestigation).textContent).not.toMatch(/Giả định|Quy ước báo cáo/)
@@ -40,7 +40,7 @@ describe('proposal amounts carry the labels of their finding', () => {
       removeEventListener: () => undefined,
     }))
     await openApp({ path: `${BASE}/proposals`, signedInAs: OWNER_ID, world: labelledWorld() })
-    const list = await screen.findByRole('list', { name: /đề xuất/i }, { timeout: 5000 })
+    const list = await screen.findByRole('list', { name: /đề xuất/i }, { timeout: 10_000 })
     const item = within(list)
       .getAllByRole('listitem')
       .find((li) => li.textContent?.includes(code(N.loss)))!
@@ -49,16 +49,16 @@ describe('proposal amounts carry the labels of their finding', () => {
 
   it('panel: the amount in the panel shows the chip', async () => {
     const app = await openApp({ path: `${BASE}/proposals`, signedInAs: OWNER_ID, world: labelledWorld() })
-    await waitFor(() => expect(within(main()).getAllByRole('row').length).toBeGreaterThan(2), { timeout: 5000 })
+    await waitFor(() => expect(within(main()).getAllByRole('row').length).toBeGreaterThan(2), { timeout: 10_000 })
     // A press on the row's task opens the proposal (its buttons now open the case, approve and reject).
     await app.user.click(within(rowFor(N.loss)).getAllByRole('cell')[1]!)
-    const panel = await screen.findByRole('complementary', {}, { timeout: 5000 }).catch(() => screen.getAllByRole('dialog').at(-1)!)
+    const panel = await screen.findByRole('complementary', {}, { timeout: 10_000 }).catch(() => screen.getAllByRole('dialog').at(-1)!)
     expect(panel.textContent).toContain('Giả định')
   })
 
   it('case file rail: the amount shows the chip', async () => {
     await openApp({ path: `${BASE}/orders/${code(N.loss)}`, signedInAs: OWNER_ID, world: labelledWorld() })
-    const rail = await screen.findByRole('complementary', {}, { timeout: 5000 })
+    const rail = await screen.findByRole('complementary', {}, { timeout: 10_000 })
     await waitFor(() => expect(rail.textContent).toContain('407.070'))
     expect(rail.textContent).toContain('Giả định')
   })
