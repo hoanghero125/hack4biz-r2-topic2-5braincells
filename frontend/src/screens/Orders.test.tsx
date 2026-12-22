@@ -204,7 +204,7 @@ describe('Orders on a phone', () => {
       const world = makeWorld()
       world.orders[MERCHANT_A] = [labelled, matched]
       await openApp({ path: ORDERS, signedInAs: OWNER, world })
-      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 10_000 })
       expect(screen.queryByRole('table')).toBeNull()
       const items = within(list).getAllByRole('listitem')
       expect(items).toHaveLength(2)
@@ -227,7 +227,7 @@ describe('Orders on a phone', () => {
       const world = makeWorld()
       world.orders[MERCHANT_A] = [dated]
       await openApp({ path: ORDERS, signedInAs: OWNER, world })
-      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 10_000 })
       const card = within(list).getAllByRole('listitem')[0]!
       expect(card.textContent).toContain(t.orders.table.columns.orderTime)
       expect(card.textContent).toContain('05/11/2026')
@@ -242,7 +242,7 @@ describe('Orders on a phone', () => {
       const world = makeWorld()
       world.orders[MERCHANT_A] = [labelled, matched]
       const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
-      await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 10_000 })
       const select = screen.getByRole('combobox', { name: t.orders.sort.label })
       const names = within(select).getAllByRole('option').map((o) => o.textContent ?? '')
       for (const column of [c.status, c.exposure, c.contractualNet, c.expectedPayoutDate, c.orderTime]) {
@@ -267,7 +267,7 @@ describe('Orders on a phone', () => {
       const world = makeWorld()
       world.orders[MERCHANT_A] = [dated]
       const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
-      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 10_000 })
       await app.user.click(within(list).getByRole('button', { name: new RegExp(dated.orderId) }))
       await screen.findByText(t.orders.detail.summary)
       const label = (await screen.findAllByText(t.orders.detail.orderTime)).find((el) => el.tagName === 'DT')!
@@ -283,7 +283,7 @@ describe('Orders on a phone', () => {
       const world = makeWorld()
       world.orders[MERCHANT_A] = [labelled]
       const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
-      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 5000 })
+      const list = await screen.findByRole('list', { name: t.orders.table.caption }, { timeout: 10_000 })
       await app.user.click(within(list).getByRole('button', { name: new RegExp(labelled.orderId) }))
       expect(await screen.findAllByText(t.orders.detail.feeBreakdown, { exact: false })).not.toHaveLength(0)
     } finally {

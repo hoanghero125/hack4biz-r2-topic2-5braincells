@@ -64,8 +64,8 @@ const callsFor = (app: App, state: string, kind?: string) =>
 // ---- AC-26 work ------------------------------------------------------------------------------------
 
 async function workReady(): Promise<HTMLElement> {
-  await screen.findByRole('tab', { name: TABS.all }, { timeout: 5000 })
-  await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
+  await screen.findByRole('tab', { name: TABS.all }, { timeout: 10_000 })
+  await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 10_000 })
   return main()
 }
 async function allCodesByPaging(app: App): Promise<string[]> {
@@ -173,7 +173,7 @@ describe('UI AC-26 work', () => {
     const world = workWorld()
     world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) => (f.orderId === code(901) ? { ...f, rootCause: 'T_CAUSE_NO_ENGLISH' } : f))
     await openApp({ path: `${BASE}/work`, signedInAs: OWNER_ID, world, language: 'en' })
-    await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
+    await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 10_000 })
     const row = rowsOf().find((r) => r.textContent?.includes(code(901)))!
     const heads = within(main()).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
     const at = heads.findIndex((h) => h.includes('cause'))
@@ -217,7 +217,7 @@ describe('UI AC-26 work', () => {
 
   it('UI AC-26 with nothing to do the list says so', async () => {
     await openWork('work', emptyWorld())
-    await screen.findByText('Không có việc nào cần làm.', {}, { timeout: 5000 })
+    await screen.findByText('Không có việc nào cần làm.', {}, { timeout: 10_000 })
     expect(main().querySelector('details')).toBeNull()
   })
 
@@ -229,7 +229,7 @@ describe('UI AC-26 work', () => {
       world,
       intercept: (c) => (c.method === 'GET' && c.path === `${API}/findings` && c.params.get('state') === 'PROPOSED' ? new Response(JSON.stringify({ error: { code: 'INTERNAL', message: 'server words', details: null } }), { status: 500, headers: { 'Content-Type': 'application/json' } }) : undefined),
     })
-    expect(await screen.findByRole('button', { name: 'Thử lại' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Thử lại' }, { timeout: 10_000 })).toBeInTheDocument()
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
     expect(page()).not.toContain('server words')
     expect(app.calls.length).toBeGreaterThan(0)
@@ -407,7 +407,7 @@ describe('UI AC-26 work', () => {
 
   it('UI AC-26 in English the row actions are English too and still name their order', async () => {
     await openApp({ path: `${BASE}/work`, signedInAs: OWNER_ID, world: workWorld(), language: 'en' })
-    await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
+    await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 10_000 })
     expect(textOf(rowOf(910))).toContain('Test cause A')
     const names = rowButtons(910).map((b) => norm(nameOf(b)))
     expect(names).toHaveLength(3)
@@ -425,8 +425,8 @@ describe('UI AC-26 work', () => {
 
 async function watchingReady(): Promise<HTMLElement> {
   // The receivables table; the table of holders above it is named otherwise.
-  const table = await screen.findByRole('table', { name: 'Các khoản phải thu' }, { timeout: 5000 })
-  await waitFor(() => expect(rowsOf(table).length).toBeGreaterThan(0), { timeout: 5000 })
+  const table = await screen.findByRole('table', { name: 'Các khoản phải thu' }, { timeout: 10_000 })
+  await waitFor(() => expect(rowsOf(table).length).toBeGreaterThan(0), { timeout: 10_000 })
   return table
 }
 const cellsOf = (row: HTMLElement) => within(row).getAllByRole('cell').map((c) => textOf(c))
@@ -686,7 +686,7 @@ describe('UI AC-27 on the way', () => {
   describe('who holds the money', () => {
     // receivablesWorld: PV_FOUR holds two overdue orders (450,000 aged 5 days, 90,000 aged 3 days); PV_ONE, PV_TWO and
     // PV_THREE each hold one amount not yet due (212,005; 120,990; 387,559).
-    const holdersTable = () => screen.findByRole('table', { name: 'Số tiền phải thu theo bên đang giữ' }, { timeout: 5000 })
+    const holdersTable = () => screen.findByRole('table', { name: 'Số tiền phải thu theo bên đang giữ' }, { timeout: 10_000 })
     const holderButton = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
     const world = () => {
       const w = workWorld()
@@ -766,14 +766,14 @@ describe('UI AC-27 on the way', () => {
 
   it('UI AC-27 with no receivable the screen says so', async () => {
     await openWork('watching', emptyWorld())
-    await screen.findByText('Không có khoản phải thu nào.', {}, { timeout: 5000 })
+    await screen.findByText('Không có khoản phải thu nào.', {}, { timeout: 10_000 })
   })
 })
 
 // ---- AC-28 proposals -------------------------------------------------------------------------------
 
 async function proposalsReady(): Promise<void> {
-  await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
+  await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 10_000 })
 }
 const pickByName = async (name: string | RegExp) => {
   for (const role of ['tab', 'button', 'link', 'radio'] as const) {
@@ -939,7 +939,7 @@ describe('UI AC-28 proposals', () => {
 
   it('UI AC-28 the address with view=all and a state opens that list', async () => {
     const app = await openApp({ path: `${BASE}/proposals?view=all&state=EXPORTED`, signedInAs: OWNER_ID, world: buildCaseWorld() })
-    await waitFor(() => expect(codesIn(rowsOf())).toEqual([code(N.exported)]), { timeout: 5000 })
+    await waitFor(() => expect(codesIn(rowsOf())).toEqual([code(N.exported)]), { timeout: 10_000 })
     expect(app.callsTo('GET', `${API}/proposals`).some((c) => c.params.get('state') === 'EXPORTED')).toBe(true)
   })
 
@@ -1026,6 +1026,6 @@ describe('UI AC-28 proposals', () => {
 
   it('UI AC-28 with nothing waiting the list says so', async () => {
     await openWork('proposals', emptyWorld())
-    await screen.findByText('Không có đề xuất nào chờ bạn duyệt.', {}, { timeout: 5000 })
+    await screen.findByText('Không có đề xuất nào chờ bạn duyệt.', {}, { timeout: 10_000 })
   })
 })

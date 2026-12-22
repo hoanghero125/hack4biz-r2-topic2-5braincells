@@ -11,7 +11,7 @@ beforeAll(installDialogPolyfill)
 async function openCase(n: number, tab?: string, options: { world?: World; language?: 'vi' | 'en' } = {}): Promise<App> {
   const app = await openApp({ path: casePath(n, tab), signedInAs: OWNER_ID, world: options.world ?? buildCaseWorld(), language: options.language })
   const title = options.language === 'en' ? `Case file for order ${code(n)}` : `Hồ sơ đơn ${code(n)}`
-  await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1, name: title }, { timeout: 10_000 })
   return app
 }
 const page = () => norm(document.body.textContent)

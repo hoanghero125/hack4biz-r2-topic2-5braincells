@@ -35,7 +35,7 @@ interface Options {
 async function openCase(n: number, tab?: string, options: Options = {}): Promise<App> {
   const app = await openApp({ path: casePath(n, tab), signedInAs: options.as ?? OWNER_ID, world: options.world ?? buildCaseWorld(), language: options.language, intercept: options.intercept })
   const title = options.language === 'en' ? `Case file for order ${code(n)}` : `Hồ sơ đơn ${code(n)}`
-  await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1, name: title }, { timeout: 10_000 })
   return app
 }
 /** The case once its tab has loaded: the text of the whole page, as a reader sees it. */

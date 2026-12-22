@@ -39,7 +39,7 @@ function answer(body: unknown): Response {
 
 async function openProposalTab(world: World, as: string, intercept?: (c: { method: string; path: string; body: unknown }) => Response | undefined): Promise<App> {
   const app = await openApp({ path: casePath(N.approved, 'proposal'), signedInAs: as, world, intercept })
-  await screen.findByRole('group', { name: 'Thao tác với hồ sơ' }, { timeout: 5000 })
+  await screen.findByRole('group', { name: 'Thao tác với hồ sơ' }, { timeout: 10_000 })
   return app
 }
 const actions = () => screen.getByRole('group', { name: 'Thao tác với hồ sơ' })
@@ -140,7 +140,7 @@ describe('F20 the case lifecycle on the proposal tab', () => {
   it('approving in the rail moves the step bar to "Đã duyệt" at once, with the day it was approved', async () => {
     const world = worldWith(N.loss, { state: 'PROPOSED', approvalsGiven: [] })
     const app = await openApp({ path: casePath(N.loss, 'proposal'), signedInAs: OWNER_ID, world })
-    const steps = await screen.findByRole('list', { name: 'Các bước của hồ sơ' }, { timeout: 5000 })
+    const steps = await screen.findByRole('list', { name: 'Các bước của hồ sơ' }, { timeout: 10_000 })
     expect(textOf(steps.querySelector('[aria-current="step"]')!)).toContain('Chờ duyệt')
     await app.user.click(await screen.findByRole('button', { name: 'Duyệt' }))
     const dialog = await screen.findByRole('dialog')
@@ -206,7 +206,7 @@ describe('F20 the four steps of a reversal', () => {
   it('before approval the case offers none of its later steps, not even dimmed', async () => {
     const reversal = { closureKind: 'REVERSAL', components: ['REFUND_CUSTOMER'], legs: LEGS.map((leg) => ({ leg, status: 'OPEN' })) }
     await openApp({ path: casePath(N.approved, 'proposal'), signedInAs: OWNER_ID, world: worldWith(N.approved, { state: 'PROPOSED', ...reversal }) })
-    const steps = await screen.findByRole('list', { name: 'Các bước của hồ sơ' }, { timeout: 5000 })
+    const steps = await screen.findByRole('list', { name: 'Các bước của hồ sơ' }, { timeout: 10_000 })
     expect(textOf(steps.querySelector('[aria-current="step"]')!)).toContain('Chờ duyệt')
     expect(screen.queryByRole('group', { name: 'Thao tác với hồ sơ' })).toBeNull()
     for (const name of [...CASE_ACTIONS, 'Đánh dấu đã xong', 'Đánh dấu không áp dụng']) {
@@ -242,7 +242,7 @@ describe('F11 a returned proposal goes back to drafting', () => {
       world,
       intercept: (c) => (c.method === 'POST' && c.path.endsWith('/resubmit') ? answer({ ...proposal, proposalId: 'T-PRP-NEW', state: 'PROPOSED', lifecycle: 'AWAITING_APPROVAL', approvalsGiven: [] }) : undefined),
     })
-    await screen.findByRole('group', { name: 'Thao tác với hồ sơ' }, { timeout: 5000 })
+    await screen.findByRole('group', { name: 'Thao tác với hồ sơ' }, { timeout: 10_000 })
     expect(page()).toContain('Đề xuất đã được trả lại.')
     expect(textOf(screen.getByRole('list', { name: 'Các bước của hồ sơ' }).querySelector('[aria-current="step"]')!)).toContain('Nháp')
     expect(shownActions()).toEqual(['Soạn lại đề xuất'])
@@ -256,7 +256,7 @@ describe('F11 a returned proposal goes back to drafting', () => {
 describe('F20 the open cases in the proposals list', () => {
   it('lists the cases not closed, longest open first, with their days open and stage; the heading turns the order round', async () => {
     const app = await setup({ path: '/merchants/FXT-MER-001/proposals?view=open', signedInAs: 'FXT-USR-OWNER' })
-    const table = await screen.findByRole('table', {}, { timeout: 5000 })
+    const table = await screen.findByRole('table', {}, { timeout: 10_000 })
     // The navigation asks for the count of proposals waiting for me too; the list's own call is the one with `open`.
     const openCalls = () => app.callsTo('GET', /\/proposals$/).filter((c) => c.params.get('open') === 'true')
     await waitFor(() => expect(openCalls()).not.toHaveLength(0))

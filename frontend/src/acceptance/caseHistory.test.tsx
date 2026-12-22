@@ -15,7 +15,7 @@ async function rowsOf(events: [type: string, payload: Record<string, unknown>][]
     payload,
   }))
   await openApp({ path: casePath(N.loss, 'history'), signedInAs: OWNER_ID, world, language })
-  await screen.findByRole('heading', { level: 1, name: new RegExp(code(N.loss)) }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1, name: new RegExp(code(N.loss)) }, { timeout: 10_000 })
   await screen.findByText('Actor 1')
   return within(screen.getByRole('tabpanel'))
     .getAllByRole('row')

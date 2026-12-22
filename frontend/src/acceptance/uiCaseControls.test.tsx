@@ -31,7 +31,7 @@ function sentRefund(): World {
 
 async function openProposalTab(world: World, as: string): Promise<App> {
   const app = await openApp({ path: casePath(N.approved, 'proposal'), signedInAs: as, world })
-  await screen.findByRole('group', { name: 'Thao tác với hồ sơ' }, { timeout: 5000 })
+  await screen.findByRole('group', { name: 'Thao tác với hồ sơ' }, { timeout: 10_000 })
   return app
 }
 const bookButton = (name: RegExp) => screen.getByRole('button', { name })
@@ -61,7 +61,7 @@ describe('a decision someone else took first', () => {
   it('reloads the proposal, names who decided and takes the buttons away', async () => {
     const world = buildCaseWorld()
     const app = await openApp({ path: casePath(N.loss, 'proposal'), signedInAs: ACCOUNTANT_ID, world })
-    await app.user.click(await screen.findByRole('button', { name: 'Duyệt' }, { timeout: 5000 }))
+    await app.user.click(await screen.findByRole('button', { name: 'Duyệt' }, { timeout: 10_000 }))
     const dialog = await screen.findByRole('dialog')
     const proposal = world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.loss))!
     Object.assign(proposal, {

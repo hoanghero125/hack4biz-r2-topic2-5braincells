@@ -10,7 +10,7 @@ async function open() {
   const world = buildCaseWorld()
   world.consents[MERCHANT_A] = [makeConsent(MERCHANT_A, 'BANK_ADVISORY', 'GRANTED', { userId: OWNER_ID })]
   await openApp({ path: `${BASE}/channels?tab=sharing`, signedInAs: OWNER_ID, world })
-  const list = await screen.findByRole('list', { name: s.tableLabel }, { timeout: 5000 })
+  const list = await screen.findByRole('list', { name: s.tableLabel }, { timeout: 10_000 })
   return within(list).getAllByRole('listitem')
 }
 

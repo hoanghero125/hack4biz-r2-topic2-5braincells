@@ -10,7 +10,7 @@ beforeAll(installDialogPolyfill)
 
 async function openCase(n: number) {
   await openApp({ path: casePath(n), signedInAs: OWNER_ID, world: buildCaseWorld() })
-  await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 })
 }
 
 /** The chip that carries `text` (the one with the pill shape), with the tone it declares. */

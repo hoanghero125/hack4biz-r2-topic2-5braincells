@@ -19,7 +19,7 @@ function worldWith(n: number, fields: Record<string, unknown>, answer: Record<st
 }
 async function openTab(n: number, world: World, language: 'vi' | 'en' = 'vi', tab = 'investigation'): Promise<App> {
   const app = await openApp({ path: casePath(n, tab), signedInAs: OWNER_ID, world, language })
-  await screen.findByRole('heading', { level: 1, name: language === 'en' ? `Case file for order ${code(n)}` : `Hồ sơ đơn ${code(n)}` }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1, name: language === 'en' ? `Case file for order ${code(n)}` : `Hồ sơ đơn ${code(n)}` }, { timeout: 10_000 })
   return app
 }
 const panel = () => screen.getByRole('tabpanel')

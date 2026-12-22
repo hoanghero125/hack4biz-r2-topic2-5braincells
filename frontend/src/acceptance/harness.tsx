@@ -130,8 +130,8 @@ export function ddmmyyyy(iso: string): string {
   return `${d}/${m}/${y}`
 }
 
-// The first full render took up to 1,000 ms under load, the default limit of an async query.
-export const FIRST_RENDER_MS = 3000
+// The first full render took over 3,000 ms once, on a machine with more work than cores.
+export const FIRST_RENDER_MS = 10_000
 
 /** The Orders table once its rows have loaded. */
 export async function ordersTable(): Promise<HTMLElement> {
