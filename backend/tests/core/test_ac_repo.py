@@ -232,6 +232,7 @@ READ_AS_BYTES = {
     ".woff2": "a font, not UTF-8 text",
     ".ttf": "a font, not UTF-8 text",
     ".otf": "a font, not UTF-8 text",
+    ".fntdata": "a font as PowerPoint embeds it, not UTF-8 text",
     ".pdf": "a document in a binary format, not UTF-8 text",
     ".xlsx": "a zip archive of XML parts: read part by part",
     ".docx": "a zip archive of XML parts: read part by part",

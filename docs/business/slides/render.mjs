@@ -1,5 +1,5 @@
-// Renders the slides in src/ with Chromium: a PNG and a one-page PDF per slide, and the text of
-// each slide for the speaker notes. It also checks every slide and prints what it finds:
+// Renders the slides in src/ with Chromium: a PNG and a one-page PDF per slide.
+// It also checks every slide and prints what it finds:
 // text under 20 px, text or panels that run outside their box, panels over 120 words, and a
 // screen of the product shown smaller than its own size (its text then falls under 14 px).
 //
@@ -7,7 +7,7 @@
 // Chromium. Usage: node render.mjs <output folder>
 
 import { createRequire } from 'node:module';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -93,36 +93,9 @@ function check() {
   return problems;
 }
 
-// Runs in the page. The slide's words, for the speaker notes.
-function words() {
-  const slide = document.querySelector('.slide').cloneNode(true);
-  slide.querySelector('.foot')?.remove();
-  const lines = [];
-  // Inline pieces such as a section number and its title are separate words.
-  const text = (node) => [...node.childNodes].map((k) => (k.nodeType === 3 ? k.textContent : ` ${text(k)} `)).join('');
-  const tidy = (t) => t.replace(/\s+/g, ' ').replace(/\s+([.,;:)%])/g, '$1').trim();
-  const walk = (node) => {
-    for (const c of node.children) {
-      if (['SCRIPT', 'STYLE'].includes(c.tagName)) continue;
-      if (c.tagName === 'IMG') { if (c.closest('.screen, .card')) lines.push(`[Screen: ${c.alt}]`); continue; }
-      const block = ['H1', 'H2', 'P', 'LI', 'TR', 'DIV', 'FIGCAPTION'].includes(c.tagName) && ![...c.children].some((k) => ['P', 'DIV', 'UL', 'TABLE', 'H2', 'FIGURE', 'svg', 'ARTICLE', 'IMG'].includes(k.tagName));
-      if (block) {
-        const t = tidy(c.tagName === 'TR' ? [...c.children].map((td) => text(td).trim()).join(' | ') : text(c));
-        if (t) lines.push(t);
-      } else if (c.tagName === 'svg') {
-        const t = [...c.querySelectorAll('text')].map((x) => x.textContent).join(' ');
-        if (t.trim()) lines.push(`[Chart: ${t.replace(/\s+/g, ' ').trim()}]`);
-      } else walk(c);
-    }
-  };
-  walk(slide);
-  return lines.join('\n');
-}
-
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
 await page.emulateMedia({ media: 'screen' });
-const notes = {};
 let found = 0;
 for (const file of slides) {
   const n = file.slice(6, 8);
@@ -132,11 +105,9 @@ for (const file of slides) {
   const problems = await page.evaluate(check);
   for (const p of problems) console.log(`slide ${n}: ${p}`);
   found += problems.length;
-  notes[n] = await page.evaluate(words);
   await page.screenshot({ path: path.join(out, `slide-${n}.png`) });
   await page.pdf({ path: path.join(out, `slide-${n}.pdf`), width: '1920px', height: '1080px', printBackground: true, pageRanges: '1' });
   console.log(`slide ${n} rendered`);
 }
-await writeFile(path.join(out, 'notes.json'), JSON.stringify(notes, null, 2));
 await browser.close();
 console.log(found ? `CHECKS: ${found} problem(s) found` : 'CHECKS: no problem found');

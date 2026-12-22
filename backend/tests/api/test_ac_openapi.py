@@ -138,3 +138,15 @@ def test_ac4_each_route_documents_the_error_shape(
     for error_status in error_statuses:
         schema = responses[error_status]["content"]["application/json"]["schema"]
         assert schema["$ref"].endswith("/ErrorResponse")
+
+
+def test_ac8_every_422_of_the_contract_has_the_shared_error_shape() -> None:
+    schemas = {
+        (method, path): operation["responses"]["422"]["content"]["application/json"]["schema"]
+        for path, methods in spec()["paths"].items()
+        for method, operation in methods.items()
+        if "422" in operation["responses"]
+    }
+    assert schemas
+    wrong = [at for at, schema in schemas.items() if "HTTPValidationError" in str(schema)]
+    assert wrong == []

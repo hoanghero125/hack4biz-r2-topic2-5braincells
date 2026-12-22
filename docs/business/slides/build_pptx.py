@@ -1,21 +1,24 @@
-"""Builds REVIA-deck-editable.pptx: the twelve slides rebuilt from native PowerPoint objects.
+"""Builds REVIA-deck.pptx: the twelve slides as native PowerPoint objects.
 
 layout.mjs reads each laid-out HTML slide in Chromium and writes the position and style of every
 box, text, table cell, chart mark and picture to layout.json. This script turns them into text
 boxes, shapes, tables and line marks on a 16:9 slide, in the same places (one CSS pixel of the
 1920 x 1080 slide is 6350 EMU, half a point), groups each panel, chip and card so it moves as one,
 and puts the slide's words in its speaker notes. Only the screens of the product and the logo are
-pictures. The theme fonts are Lexend, marked as a sans so PowerPoint falls back to one.
+pictures. The theme fonts are Lexend, embedded in the file (src/fonts/*.fntdata, as PowerPoint saves them) and
+marked as a sans, so that a program that ignores embedded fonts falls back to one.
 
 From the repository root, with the front end's packages installed (npm run setup):
-    uv run --no-project --with python-pptx --with pypdf python docs/business/slides/build_editable.py
-Pass a folder as the first argument to keep layout.json and the logo PNGs there (default out/slides-editable).
+    uv run --no-project --with python-pptx --with pillow python docs/business/slides/build_pptx.py
+Pass a folder as the first argument to keep layout.json and the logo PNGs there (default out/slides-pptx).
 """
 import json
 import math
 import re
 import subprocess
 import sys
+import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from lxml import etree
@@ -23,18 +26,30 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.opc.package import Part
+from pptx.opc.packuri import PackURI
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-WORK = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "out" / "slides-editable"
-TARGET = HERE / "REVIA-deck-editable.pptx"
+WORK = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "out" / "slides-pptx"
+TARGET = HERE / "REVIA-deck.pptx"
 EMU = 6350  # per CSS pixel: 12192000 EMU / 1920 px
 FONT = "Lexend"
-TITLE = "REVIA, Project Overview (editable)"
+TITLE = "REVIA, Project Overview"
 AUTHOR = "Team 5 braincells"
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+# The extended properties of the file. The template that python-pptx starts from describes an empty
+# 4:3 deck made by another application; this one describes the deck that is built.
+APP_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" \
+xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">\
+<TotalTime>0</TotalTime><PresentationFormat>Widescreen (16:9)</PresentationFormat><Slides>{slides}</Slides>\
+<Notes>{slides}</Notes><HiddenSlides>0</HiddenSlides><MMClips>0</MMClips><ScaleCrop>false</ScaleCrop>\
+<Company>{author}</Company><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc>\
+<HyperlinksChanged>false</HyperlinksChanged></Properties>"""
 SLIDE = {}  # the slide being built
 ALIGN = {"left": PP_ALIGN.LEFT, "start": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT, "end": PP_ALIGN.RIGHT}
 
@@ -281,6 +296,8 @@ def add_box(shapes, item):
             l, t, r, b = item["pad"]
             if item.get("skew"):
                 l += abs(item["skew"]) * h / 2  # the measured box is the slanted chip's full width
+                for run in (run for para in item["paras"] for run in para["runs"]):
+                    run["spacing"] = run.get("spacing", 0) - 0.02 * run["size"]  # PowerPoint's wider bold reached the chip's edge
             frame = shape.text_frame
             if holder is not shapes:
                 frame = holder.add_textbox(e(x), e(y), e(w), e(h)).text_frame
@@ -382,7 +399,7 @@ def add_picture(shapes, item, logos):
     if any(item.get("corners") or []):
         path = rounded_copy(path, item)
     pic = shapes.add_picture(str(path), e(x), e(y), e(w), e(h))
-    pic.name = ("Logo" if src.endswith(".svg") else "Screen") + f": {Path(path).name}"
+    pic.name = ("Logo" if src.endswith(".svg") or "/brd/export/assets/" in src else "Screen") + f": {Path(path).name}"
     pic._element.nvPicPr.cNvPr.set("descr", item.get("alt") or "")
     return pic
 
@@ -496,6 +513,20 @@ def set_theme_fonts(deck):
     theme_part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
+def embed_fonts(deck):
+    """Puts the two weights of Lexend in the file, so that it looks the same where Lexend is not installed."""
+    root = deck.part._element
+    root.set("embedTrueTypeFonts", "1")
+    fonts = etree.Element(qn("p:embeddedFontLst"))
+    font = etree.SubElement(fonts, qn("p:embeddedFont"))
+    etree.SubElement(font, qn("p:font")).set("typeface", FONT)
+    for i, (tag, name) in enumerate((("p:regular", "Lexend-Regular"), ("p:bold", "Lexend-Bold")), 1):
+        blob = (HERE / "src" / "fonts" / f"{name}.fntdata").read_bytes()
+        part = Part(PackURI(f"/ppt/fonts/font{i}.fntdata"), "application/x-fontdata", deck.part.package, blob)
+        etree.SubElement(font, qn(tag)).set(qn("r:id"), deck.part.relate_to(part, RT.FONT))
+    root.find(qn("p:notesSz")).addnext(fonts)  # its place in the schema
+
+
 def layout():
     WORK.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(["node", str(HERE / "layout.mjs"), str(WORK)], capture_output=True, text=True)
@@ -503,6 +534,17 @@ def layout():
     if result.returncode != 0:
         sys.exit(result.stderr)
     return json.loads((WORK / "layout.json").read_text(encoding="utf-8"))
+
+
+def replace_app_xml(target, count):
+    """Rewrites docProps/app.xml inside the saved PPTX; every other part is copied unchanged."""
+    with zipfile.ZipFile(target) as old:
+        parts = [(info, old.read(info.filename)) for info in old.infolist()]
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as new:
+        for info, data in parts:
+            if info.filename == "docProps/app.xml":
+                data = APP_XML.format(slides=count, author=AUTHOR).encode("utf-8")
+            new.writestr(info, data)
 
 
 def main():
@@ -524,8 +566,13 @@ def main():
         slide.notes_slide.notes_text_frame.text = s["notes"]
     props = deck.core_properties
     props.title, props.author, props.last_modified_by = TITLE, AUTHOR, AUTHOR
-    props.comments = props.keywords = props.category = props.subject = ""
+    props.subject = "Hack4Biz Season 1, Round 2, Topic 2: AI Merchant Revenue Assurance Agent"
+    props.comments = props.keywords = props.category = ""
+    props.created = props.modified = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
+    props.revision = 1
+    embed_fonts(deck)
     deck.save(str(TARGET))
+    replace_app_xml(TARGET, len(data["slides"]))
     print(f"{TARGET.relative_to(REPO)}: {len(data['slides'])} slides, {TARGET.stat().st_size / 1_000_000:.1f} MB")
 
 

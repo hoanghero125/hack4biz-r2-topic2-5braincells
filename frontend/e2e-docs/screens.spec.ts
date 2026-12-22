@@ -263,6 +263,15 @@ test('the credits not tied to an order, as Owner MCH-C', async ({ page }) => {
   await shot(page, 'shot-credits-en')
 })
 
+test('the Settings dialog over the Overview, as Owner MCH-A', async ({ page }) => {
+  await signIn(page, 'Owner MCH-A')
+  await setLanguage(page, 'en')
+  await goTo(page, 'Overview')
+  await pressAccountItem(page, 'Settings')
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+  await shot(page, 'shot-settings-en')
+})
+
 test('the bank screen, as Bank staff', async ({ page }) => {
   await signIn(page, 'Bank staff')
   const businesses = main(page).getByRole('list', { name: 'List of businesses' })

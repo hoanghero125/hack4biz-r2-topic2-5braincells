@@ -15,7 +15,7 @@ Shared context for this project. The notes are written so that anyone joining th
 | [07-buildtolaunch.md](07-buildtolaunch.md) | What do the organisers expect from us on the BuildToLaunch platform, and how do its tasks tie to our branches? | From the organisers' guide (9 Dec 2026), a first look at the team's Space (10 Dec 2026) and the platform's help text after the repository was connected (14 Dec 2026) |
 | [08-dataset-study.md](08-dataset-study.md) | How does each of the 21 root causes (the catalogue has 22 codes, one of them `NONE`) show up in the records, how is it sized, and which rules are our own? | Classification re-derived independently on all 2,400 orders, 10 Dec 2026. Scripts in [`research/dataset-study/scripts/`](../../research/dataset-study/scripts/) |
 | [09-market-research.md](09-market-research.md) | What does dated outside evidence say about the market, the rules and VPBank's products? | 65 sources; 16 key claims re-checked against their sources, 10 Dec 2026 |
-| [10-model-cost.md](10-model-cost.md) | What does the AI cost per exception and per merchant, and which model should do which job? | Costed from the data's volumes and the vendor's published prices on 10 Dec 2026. Token counts are estimates and model quality is not yet measured |
+| [10-model-cost.md](10-model-cost.md) | What does the AI cost per exception and per merchant, and which model should do which job? | Costed from the data's volumes and the vendor's published prices on 10 Dec 2026. Token counts are estimates made before the build; the measured cost and quality are in [`agent-eval.md`](../generated/agent-eval.md) |
 | [11-market-sme-multichannel.md](11-market-sme-multichannel.md) | What does dated evidence say about multi-channel SME retailers, the customer agreed on 14 Dec 2026 and changed on 21 Dec 2026 (D-42)? | 39 sources, all re-opened by a second reader on 15 Dec 2026; no source counts the segment or measures its reconciliation time, and the note says so |
 
 ## How these notes work
@@ -26,17 +26,17 @@ Shared context for this project. The notes are written so that anyone joining th
 - **Kept current.** When a fact changes, fix the note that holds it. New topics get the next number.
 - **Dataset is not the market.** Observations from the synthetic data are kept apart from market research, as the assessment criteria require.
 
-## Still to research
+## What the evidence does not cover
 
 1. **Gaps in the market evidence** ([09](09-market-research.md), "Five biggest gaps"): no Vietnamese measurement of reconciliation time or leakage, no sizing of own-store sellers, and VPBank's settlement times and reconciliation data are not public.
-2. **Legal texts not yet read at source:** Circular 25/2025/TT-NHNN and Decree 70/2025/ND-CP, before the BRD cites them.
+2. **Legal texts not read at source:** Circular 25/2025/TT-NHNN and Decree 70/2025/ND-CP.
 3. **Card disputes:** chargeback evidence requirements and the NAPAS rules for domestic cards.
 
 The solution itself, with the alternatives considered, is in [`docs/proposal/`](../proposal/). The team's agreed product proposal, in Vietnamese (customer, users, problem and solution, agreed 14 December 2026), is [`revia-de-xuat-nhom.md`](../proposal/revia-de-xuat-nhom.md) in the same folder, and it wins over the solution proposal where the two differ on the product, except on the customer, which BRD section 1.2 now sets (D-42).
 
 ## Open questions
 
-- No clarifications log has been seen. It outranks the case, so the official Q&A channel needs watching.
+- The organisers' clarifications outrank the case. Those received are listed in [`assignment/README.md`](../../assignment/README.md).
 - Mis-linked payments: the payer's name contradicts the gateway reference on all 8. We follow the gateway reference for the link and send every such case to human review; the conflict is worth raising in the official Q&A channel. See [08-dataset-study.md](08-dataset-study.md), D10.
 - Card orders whose rail cannot be determined: Appendix A says to use the domestic rail, while the practice set leaves the contractual net blank. We follow Appendix A and label the result as an assumption; also worth raising. See [03-payout-rules.md](03-payout-rules.md).
 - Held and partly paid orders get no expected payout date in the practice set. We use our own projected date, labelled as ours. See [08-dataset-study.md](08-dataset-study.md), "Rule choices".

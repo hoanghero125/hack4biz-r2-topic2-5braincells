@@ -8,20 +8,20 @@ The Project Overview of the submission (deliverable 1): twelve slides, the cover
 |---|---|
 | `src/slide-01.html` to `src/slide-12.html`, `src/deck.css`, `src/charts.js` | The source: one HTML file per slide, the shared styles, and the charts drawn as SVG from the figures written in each slide |
 | `REVIA-deck.pdf` | The deck as a vector PDF, fonts embedded, one page per slide |
-| `REVIA-deck.pptx` | The same deck for PowerPoint. **It is not editable text:** every slide is one full-size picture, rendered at twice the slide size (3840 × 2160) so that it stays sharp when zoomed or projected, and the slide's text is in its speaker notes. To change a slide, edit its HTML and rebuild |
-| `REVIA-deck-editable.pptx` | The deck rebuilt from native PowerPoint text boxes, shapes, tables and bar marks, grouped by panel, with the speaker notes; only the product screens and the logo are pictures. Rebuild it with `build_editable.py` (same command as below), which reads the laid-out slides through `layout.mjs` |
+| `REVIA-deck.pptx` | The deck for PowerPoint, the file handed in. Every text, shape, table and chart can be edited; only the product screens and the logos are pictures. Lexend is embedded, and the slide's words are in its speaker notes |
 | `images/` | Screens of the product used on slides 3, 5, 6, 7, 8 and 9, and `manifest.json`, which records for each one the page, the account and the area taken |
-| `src/fonts/` | Lexend, the typeface, under the SIL Open Font License (`OFL-Lexend.txt`) |
+| `src/fonts/` | Lexend, the typeface, under the SIL Open Font License (`OFL-Lexend.txt`); the two `.fntdata` files are the weights embedded in the PowerPoint file |
 
 ## Rebuild
 
 From the repository root, with the front end's packages installed (`npm run setup`):
 
 ```
-uv run --no-project --with python-pptx --with pypdf python docs/business/slides/build_deck.py
+uv run --no-project --with pypdf python docs/business/slides/build_deck.py                         # the PDF
+uv run --no-project --with python-pptx --with pillow python docs/business/slides/build_pptx.py   # the PowerPoint file
 ```
 
-The script renders each slide with headless Chromium (`render.mjs`, through the front end's Playwright), writes `REVIA-deck.pdf` and `REVIA-deck.pptx` here and a PNG per slide to `out/slides/`, which git ignores. It stops without building if a check fails: text under 20 px, text running over its box or out of its panel, a panel over 120 words, panels that overlap, or a screen shown smaller than its own size. Pass another folder as the first argument to put the PNGs there.
+`build_deck.py` renders each slide with headless Chromium (`render.mjs`, through the front end's Playwright) and joins the pages into `REVIA-deck.pdf`; a PNG per slide goes to `out/slides/`, which git ignores. It stops if a check fails: text under 20 px, text running over its box or out of its panel, a panel over 120 words, panels that overlap, or a screen shown smaller than its own size. `build_pptx.py` reads the position of everything on the same slides (`layout.mjs`) and rebuilds it as PowerPoint objects.
 
 ## Retake the screens
 

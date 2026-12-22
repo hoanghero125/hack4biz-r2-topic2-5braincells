@@ -1,0 +1,109 @@
+/* The look of the PDF documents of the submission: the same cover, colours and type as the BRD.
+   build.py puts the @font-face rules, the page size and the running header in front of this file. */
+:root { --green: #024a3f; --mid: #23784b; --grey: #595959; --rule: #a6a6a6; --band: #e6f0ec; --amber: #f0a12e; }
+* { box-sizing: border-box; }
+html { font-size: var(--base); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 1rem/1.5 Doc, "Segoe UI", sans-serif; color: #111; }
+a { color: var(--mid); text-decoration: none; }
+code, pre { font-family: DocMono, Consolas, monospace; }
+code { font-size: .92em; color: #1b3d34; }
+
+/* Cover */
+.cover { break-after: page; height: var(--cover-height); display: flex; flex-direction: column; }
+.cover .logos { display: flex; align-items: flex-end; gap: 2.4rem; border-bottom: .1rem solid var(--green); padding-bottom: 1.1rem; }
+.cover .logos img { display: block; }
+.cover .logos .revia { height: 3rem; margin-right: auto; }
+.cover .logos .h4b { height: 1.9rem; margin-bottom: .3rem; }
+.cover .logos .vpb { height: 2.1rem; margin-bottom: .1rem; }
+.cover .event { margin-top: 1.6rem; color: var(--green); font-weight: 600; letter-spacing: .06em; font-size: 1.1rem; }
+.cover .topic { color: var(--green); font-weight: 600; font-size: 1.45rem; margin-top: .2rem; }
+.cover .sponsor { color: var(--grey); margin-top: .1rem; }
+.cover .name { margin-top: auto; color: var(--green); font-weight: 700; font-size: 6rem; line-height: 1; letter-spacing: .02em; }
+.cover .long { font-size: 2rem; margin-top: .5rem; }
+.cover .title { font-size: 2.7rem; font-weight: 600; line-height: 1.15; margin-top: 1.8rem; padding-top: 1.6rem; border-top: .1rem solid var(--green); }
+.cover .lead { font-size: 1.15rem; color: #333; margin-top: .8rem; max-width: 46rem; }
+.cover .facts { margin-top: auto; border-top: .05rem solid var(--rule); padding-top: .9rem; display: grid; grid-template-columns: 7.5rem 1fr; row-gap: .25rem; }
+.cover .facts b { font-weight: 600; }
+.cover .team { margin-top: 2rem; border-top: .15rem solid var(--green); padding-top: .8rem; }
+.cover .team h2 { font-size: 1.35rem; color: var(--green); margin: 0 0 .4rem; border: 0; padding: 0; break-before: auto; }
+.cover .team div { display: grid; grid-template-columns: 16rem 1fr; }
+.cover .team span + span { color: var(--grey); }
+
+/* Contents */
+.contents { break-after: page; }
+.contents h2 { margin-top: 0; break-before: auto; }
+.contents a { display: flex; align-items: baseline; color: #111; line-height: 1.6; break-inside: avoid; }
+.contents a i { flex: 1; border-bottom: .08rem dotted #999; margin: 0 .5rem; transform: translateY(-.25rem); }
+.contents .l1 { font-weight: 600; margin-top: .35rem; }
+.contents .l2 { padding-left: 1.6rem; }
+.contents.two .list { columns: 2; column-gap: 3rem; }
+
+/* Text */
+h1, h2, h3, h4 { font-weight: 600; color: var(--green); line-height: 1.25; break-after: avoid; }
+h2 { font-size: 1.6rem; margin: 2rem 0 .9rem; padding-bottom: .5rem; border-bottom: .1rem solid var(--green); }
+h3 { font-size: 1.25rem; margin: 1.6rem 0 .6rem; }
+h4 { font-size: 1.08rem; margin: 1.2rem 0 .4rem; }
+.break h2 { break-before: page; }
+.break .contents h2, .break .cover h2, .break main > h2:first-child { break-before: auto; }
+.break main > h2 { margin-top: 0; }
+.break main > table:first-child + h2 { break-before: auto; margin-top: 1.6rem; }
+p { margin: .5rem 0 .75rem; orphans: 3; widows: 3; }
+p.label, p:has(+ blockquote), p:has(+ ul), p:has(+ ol), p:has(+ table), p:has(+ pre) { break-after: avoid; }
+ul, ol { margin: .4rem 0 .9rem; padding-left: 1.6rem; }
+li { margin: .2rem 0; }
+li > p { margin: .2rem 0; }
+hr { display: none; }
+blockquote { margin: .8rem 0; padding: .1rem 1rem; border-left: .2rem solid var(--green); color: #333; }
+strong { font-weight: 600; }
+pre { background: #f5f8f4; border: .05rem solid #d7dfd0; border-radius: .3rem; padding: .7rem .9rem; font-size: .84rem; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; margin: .6rem 0 1rem; }
+pre code { font-size: 1em; color: #14201a; }
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; margin: .7rem 0 1.2rem; font-size: .88rem; line-height: 1.38; }
+thead { display: table-header-group; }
+th { background: var(--band); font-weight: 600; text-align: left; }
+th, td { border: .05rem solid var(--rule); padding: .35rem .5rem; vertical-align: top; }
+tr { break-inside: avoid; }
+tr.tall { break-inside: auto; }
+table.tight { font-size: .82rem; }
+table.tight td { overflow-wrap: break-word; }
+table.evidence { table-layout: fixed; }
+table.evidence th:nth-child(1) { width: 15%; }
+table.evidence th:nth-child(2) { width: 22%; }
+table.evidence th:nth-child(3) { width: 10%; }
+
+/* Pictures */
+.pictures { display: flex; gap: 1.2rem; align-items: flex-start; justify-content: center; margin: .6rem 0 1rem; break-inside: avoid; }
+.pictures figure { margin: 0; flex: 1 1 0; min-width: 0; text-align: center; }
+.pictures figure img { max-width: 100%; max-height: var(--picture-height, 11cm); border: .05rem solid #cfd8d3; border-radius: .25rem; }
+.pictures figcaption { font-size: .84rem; color: var(--grey); margin-top: .3rem; }
+.plain .pictures figure img { border: 0; border-radius: 0; }
+
+/* Diagram pages: one drawing per page, as large as the page allows */
+.sheet { break-before: page; break-inside: avoid; }
+.sheet h2 { break-before: auto; margin: 0 0 .8rem; }
+.sheet .slot { position: relative; margin: .4rem 0 .8rem; }
+.sheet .pictures figure img { max-height: none; width: 100%; }
+.sheet figcaption:empty { display: none; }
+.sheet.join { break-before: auto; margin-top: 1.6rem; }
+
+/* UI mockup: a screen per page; the steps of a journey two by two */
+.mockup .cover { zoom: .9; height: calc(var(--cover-height) / .9); }
+.mockup { --picture-height: 9.4cm; }
+.mockup h3:has(+ .pictures), .mockup h3:has(+ p + ol), .mockup main > h2 { break-before: page; }
+.mockup h2 + p + h3:has(+ .pictures) { break-before: auto; }
+.mockup .contents h2, .mockup .cover h2 { break-before: auto; }
+.mockup main > h2 { margin-top: 0; }
+.mockup ol:has(img) { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1.6rem; padding: 0; list-style-position: inside; }
+.mockup ol:has(img) li { margin: 0; break-inside: avoid; }
+.mockup ol:has(img) li:last-child:nth-child(odd) { grid-column: 1 / -1; text-align: center; }
+.mockup ol:has(img) li:last-child:nth-child(odd) img { width: auto; height: 14.2cm; margin-inline: auto; }
+.mockup ol:has(img) img { display: block; width: 100%; margin-top: .4rem; border: .05rem solid #cfd8d3; border-radius: .25rem; }
+
+/* API specification: the five columns of a route table at the same place on every page */
+.api table:has(th:nth-child(5)) { table-layout: fixed; }
+.api th:nth-child(1):nth-last-child(5) { width: 27%; }
+.api th:nth-child(2):nth-last-child(4) { width: 24%; }
+.api th:nth-child(3):nth-last-child(3) { width: 22%; }
+.api th:nth-child(4):nth-last-child(2) { width: 17%; }
+.api th:nth-child(5):nth-last-child(1) { width: 10%; }
