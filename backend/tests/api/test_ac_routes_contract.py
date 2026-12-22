@@ -141,6 +141,7 @@ DEFAULTED_FIELDS = {
     "ApprovalRecord.role": "UserRole|null",
     "ApprovalRecord.note": "null|string",
     "Proposal.approvalRuleText": "BilingualText|null",
+    "Proposal.secondApproverMissing": "boolean",
     "Finding.waiting": "Waiting|null",
     "Finding.uncovered": "list[UncoveredFinding]",
     "Finding.needsPerson": "boolean",

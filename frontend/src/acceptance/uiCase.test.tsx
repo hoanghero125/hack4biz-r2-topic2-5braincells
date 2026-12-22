@@ -963,6 +963,15 @@ describe('UI AC-21 decision: who sees the buttons', () => {
     expect(rejectButton()).toBeNull()
   })
 
+  it('US-26 the only person who may approve is told that a second approver must be named', async () => {
+    const world = buildCaseWorld()
+    Object.assign(world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.awaitingSecond))!, { secondApproverMissing: true })
+    await openCase(N.awaitingSecond, 'proposal', { as: OWNER_ID, world })
+    await pageHas('Bạn đã duyệt. Doanh nghiệp chưa có người phê duyệt thứ hai: cần chỉ định thêm một người thì đề xuất mới hoàn tất.')
+    expect(page()).not.toContain('Cần người phê duyệt thứ hai.')
+    expect(approveButton()).toBeNull()
+  })
+
   it('UI AC-21 the rail shows the action sentence, the amount, the rule text, the approvals and the state on every tab', async () => {
     await openCase(N.awaitingSecond, 'summary')
     await pageHas('Bạn đã duyệt. Cần người phê duyệt thứ hai.')

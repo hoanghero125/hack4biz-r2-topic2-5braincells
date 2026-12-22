@@ -72,7 +72,7 @@ The requirements traceability matrix, [`requirements/rtm.md`](requirements/rtm.m
 | [`brd/brd.md`](brd/brd.md) | The business requirements document, the one BRD (body at most 20 pages; cover and appendices not counted), version 1.10 |
 | [`brd/REVIA-BRD-v1.10.docx`](brd/REVIA-BRD-v1.10.docx) | The Word file of the business requirements document handed in (body at most 20 pages; cover and appendices not counted), built from `brd/brd.md` by `brd/export/export.sh`, then `brd/export/update_contents.sh` |
 | [`requirements/rtm.md`](requirements/rtm.md) | The requirements traceability matrix, version 1.4: each requirement of Part B of the case traced to the BRD, features, screens or routes, tests, state and owner, with the gaps found while tracing |
-| [`requirements/use-cases.md`](requirements/use-cases.md) | Use cases and user stories, version 1.4: 13 use cases and 54 stories with acceptance criteria (47 built, 6 in part, 1 planned), including "No action, wait" (UC-07, ORD-02186) |
+| [`requirements/use-cases.md`](requirements/use-cases.md) | Use cases and user stories, version 1.4: 13 use cases and 54 stories with acceptance criteria (52 built, 2 in part), including "No action, wait" (UC-07, ORD-02186) |
 | [`design/ui-mockup.md`](design/ui-mockup.md) | Deliverable 5: the design direction, the wireframes and screenshots of the screens, and the four situations and the edge case screen by screen |
 | [`research/README.md`](research/README.md) | Index of research notes 01 to 11: the assignment, the data, the payout rules, the demonstration situations, the dataset study, the market |
 | [`research/06-decisions.md`](research/06-decisions.md) | The decision log |

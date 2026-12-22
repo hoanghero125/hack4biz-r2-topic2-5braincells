@@ -188,6 +188,28 @@ def test_ac59_the_person_who_gave_the_first_approval_cannot_decide_again(
     assert detail(client, MINI_A, pid)["state"] == "AWAITING_SECOND"
 
 
+# --- US-26: a business with one user who may approve -----------------------------
+
+
+def test_us26_a_lone_approver_is_told_that_a_second_one_must_be_named(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    pid = seed_proposal(mini_db, MINI_ROOT, "ORD-0009")
+    state = mini_app.state.api_state
+    client = client_of(mini_app, OWNER, MINI_A)
+    assert detail(client, MINI_A, pid)["secondApproverMissing"] is False  # nothing is awaited yet
+    assert approve(client, MINI_A, pid).json()["state"] == "AWAITING_SECOND"
+    assert detail(client, MINI_A, pid)["secondApproverMissing"] is False  # another user may approve
+
+    alone = tuple(u for u in state.users if u.merchant_id != MINI_A or u.role.value == OWNER)
+    mini_app.state.api_state = replace(state, users=alone)
+
+    shown = detail(client, MINI_A, pid)
+    assert (shown["state"], shown["secondApproverMissing"]) == ("AWAITING_SECOND", True)
+    listed = client.get(f"/api/merchants/{MINI_A}/proposals?state=AWAITING_SECOND").json()["data"]
+    assert [p["secondApproverMissing"] for p in listed if p["proposalId"] == pid] == [True]
+
+
 # --- AC-60: a rejection ----------------------------------------------------------
 
 

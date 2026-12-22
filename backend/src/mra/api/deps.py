@@ -76,6 +76,7 @@ class MerchantContext:
     engine: EngineMerchant | None
     db_path: FilePath | None
     consent: Consent | None = None  # the bank route's granted record, ENGINE mode
+    approvers: frozenset[str] = frozenset()  # the merchant's users, who may all decide a proposal
 
     def sample_or_not_available(self) -> SampleMerchant:
         """The sample content; in ENGINE mode the route has nothing real to answer: 501."""
@@ -156,7 +157,10 @@ def _context(merchant_id: str, user: DemoUser, state: ApiState) -> MerchantConte
     engine = _engine_merchant(merchant_id, state)
     if engine is None:
         return None
-    return MerchantContext(merchant_id, user, actor, None, engine, state.db_path)
+    approvers = frozenset(u.user_id for u in state.users if u.merchant_id == merchant_id)
+    return MerchantContext(
+        merchant_id, user, actor, None, engine, state.db_path, approvers=approvers
+    )
 
 
 def get_merchant(merchant_id: MerchantIdPath, user: UserDep, state: StateDep) -> MerchantContext:

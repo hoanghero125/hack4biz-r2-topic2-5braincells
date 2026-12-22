@@ -110,6 +110,7 @@ def list_proposals(
                 engine.run_id,
                 store.list_proposals(ctx.merchant_id),
                 PARAMS,
+                ctx.approvers,
             )
     kept = [
         p
@@ -194,7 +195,9 @@ def _answer(ctx: MerchantContext, store: WorkflowStore, stored: StoredProposal) 
     """One proposal as the contract's, with its letter; a list leaves the letters out."""
     engine = ctx.engine
     assert engine is not None
-    (answer,) = assembly.proposals_of(store, ctx, engine.run, engine.run_id, [stored], PARAMS)
+    (answer,) = assembly.proposals_of(
+        store, ctx, engine.run, engine.run_id, [stored], PARAMS, ctx.approvers
+    )
     return answer.model_copy(update={"letter": letter_of(ctx, store, engine, stored)})
 
 

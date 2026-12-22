@@ -860,6 +860,17 @@ describe('UI AC-28 proposals', () => {
     expect(screen.queryAllByRole('dialog')).toHaveLength(0)
   })
 
+  it('US-26 the proposal of a lone approver says on its buttons that a second approver must be named', async () => {
+    const world = buildCaseWorld()
+    Object.assign(world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.awaitingSecond))!, { secondApproverMissing: true })
+    const app = await openWork('proposals', world)
+    await proposalsReady()
+    await app.user.click(await pickByName(/^Tất cả/))
+    await app.user.selectOptions(await screen.findByRole('combobox'), 'AWAITING_SECOND')
+    await waitFor(() => expect(codesIn(rowsOf())).toEqual([code(N.awaitingSecond)]))
+    expect(rowButton(N.awaitingSecond, 'Duyệt').getAttribute('aria-label')).toContain('bạn đã duyệt; cần chỉ định người phê duyệt thứ hai')
+  })
+
   it('UI AC-28 a row\'s "Trả lại" opens the rejection, which asks for its reason', async () => {
     const app = await openWork('proposals', buildCaseWorld())
     await proposalsReady()

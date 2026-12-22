@@ -32,6 +32,7 @@ export const proposals: typeof vi = {
   unavailable: {
     decided: 'the proposal has been processed',
     mine: 'you have approved; a second approver is required',
+    alone: 'you have approved; a second approver must be named',
     role: 'your role cannot approve proposals',
     noWrites: 'sample data mode does not store actions',
   },
