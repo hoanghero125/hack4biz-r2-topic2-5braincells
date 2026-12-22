@@ -643,6 +643,14 @@ export const caseFile = {
     repliesNote: 'Do người dùng ghi nhận lại. REVIA không nhận phản hồi trực tiếp từ đối tác.',
     noReplies: 'Chưa ghi nhận phản hồi nào.',
     outcomes: { ACCEPTED: 'Đối tác chấp nhận', DISPUTED: 'Đối tác không chấp nhận' } satisfies Record<ReplyOutcome, string>,
+    // A correction of the shop's own books goes to no one, so it is carried out, not sent.
+    internal: {
+      stage: 'Đã thực hiện',
+      done: 'Đã thực hiện: {name}, {time}',
+      confirm: 'Xác nhận đã thực hiện',
+      dialogTitle: 'Xác nhận đã thực hiện?',
+      dialogBody: 'REVIA không tự thực hiện việc này. Bạn xác nhận doanh nghiệp đã thực hiện trên sổ sách hoặc hệ thống của mình.',
+    },
     actionsLabel: 'Thao tác với hồ sơ',
     actions: {
       send: 'Xác nhận đã gửi',
@@ -693,6 +701,8 @@ export const caseFile = {
     sample: 'Dữ liệu mẫu: thao tác duyệt không được lưu.',
     nothingSent: 'REVIA không tự gửi nội dung nào ra ngoài. Sau khi duyệt, bạn xuất hồ sơ để gửi cho bên liên quan.',
     nothingSentLetter: 'REVIA không tự gửi nội dung nào ra ngoài. Sau khi duyệt, bạn in hoặc sao chép thư để gửi cho bên liên quan.',
+    nothingSentInternal: 'Đây là việc nội bộ, không gửi cho bên ngoài. Sau khi duyệt, bạn thực hiện trên sổ sách hoặc hệ thống của mình rồi xác nhận đã thực hiện.',
+    nextStep: 'Bước tiếp theo: ',
     viewDraft: 'Xem tóm tắt đề xuất',
     viewLetter: 'Xem thư',
     nothingToDo: 'Không có việc cần làm.',
@@ -704,6 +714,8 @@ export const caseFile = {
     } satisfies Record<NoRecheckReason, string>,
     exported: 'Đã xuất hồ sơ lúc {time}',
     download: 'Tải tệp .json',
+    packTitle: 'Hồ sơ đơn {orderId}',
+    facts: { order: 'Đơn hàng', action: 'Đề xuất', recipient: 'Bên nhận', amount: 'Số tiền' },
     approveTitle: 'Duyệt đề xuất này?',
     approveBody: 'Thao tác duyệt không gửi nội dung nào ra ngoài. Bạn chịu trách nhiệm về quyết định này.',
     approveConfirm: 'Xác nhận duyệt',

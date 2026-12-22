@@ -241,7 +241,7 @@ export function ProposalsScreen() {
             <li key={proposal.proposalId} onClick={(e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest('a, button')) openPanel(proposal, orderId, proposalLabels(proposal, labelsOf)) }} className="flex cursor-pointer flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{orderLink(orderId)}</span>
-                {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} /> : <ProposalStateBadge state={proposal.state} />}
+                {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} internal={proposal.recipientKind === 'INTERNAL'} /> : <ProposalStateBadge state={proposal.state} internal={proposal.recipientKind === 'INTERNAL'} />}
               </div>
               <span className="text-[0.8125rem]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
@@ -305,7 +305,7 @@ export function ProposalsScreen() {
                     </Td>
                   )}
                   <Td className="whitespace-nowrap">
-                    {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} /> : <ProposalStateBadge state={proposal.state} />}
+                    {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} internal={proposal.recipientKind === 'INTERNAL'} /> : <ProposalStateBadge state={proposal.state} internal={proposal.recipientKind === 'INTERNAL'} />}
                     {openView && (
                       <span className="tnum block text-xs text-muted @min-[44rem]/table:hidden">{interpolate(p.daysOpen, { n: proposal.daysOpen })}</span>
                     )}
@@ -358,6 +358,7 @@ export function ProposalsScreen() {
             <ProposalDecision
               key={selected.proposal.proposalId}
               proposal={selected.proposal}
+              orderId={selected.orderId}
               labels={selected.labels}
               merchantId={merchantId}
               onChanged={decided}

@@ -110,6 +110,7 @@ function Rail({
         <SectionTitle>{r.title}</SectionTitle>
         <ProposalDecision
           proposal={proposal}
+          orderId={order.orderId}
           labels={finding?.labels}
           merchantId={merchantId}
           onChanged={onProposal}

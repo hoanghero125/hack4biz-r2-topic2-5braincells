@@ -1,14 +1,16 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { ApiError } from '../../api/client'
 import type { CaseLeg, CaseStage, ErrorCode, LegStatus, Proposal, ReplyOutcome } from '../../api/types'
-import { Button, IconButton } from '../../components/Button'
+import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
-import { CheckCircleIcon, CloseCaseIcon, MinusCircleIcon, RedraftIcon, ReplyIcon, SendIcon } from '../../components/Icons'
+import { CheckCircleIcon, CloseCaseIcon, MinusCircleIcon, RedraftIcon, ReplyIcon } from '../../components/Icons'
+import { Tooltip } from '../../components/Tooltip'
 import { formatDateTime, formatTimestampDate } from '../../format'
 import { counted, interpolate, useT } from '../../i18n'
 import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { ACTION_ICON_CLASS } from '../shared/actionIcon'
+import { nextStep } from '../shared/nextStep'
 import { CaseStageBadge, LegStatusBadge } from '../shared/StateBadge'
 import { SectionTitle } from './SectionTitle'
 
@@ -24,6 +26,8 @@ export type CaseBlock = 'role' | 'legsOpen' | 'noWrites'
 export function atItsStage(action: CaseAction | 'leg', p: Proposal): boolean {
   if (action === 'send') return p.state === 'APPROVED' || p.state === 'EXPORTED'
   if (action === 'resubmit') return p.state === 'REJECTED'
+  // Work inside the business went to no partner, so no one replies to it.
+  if (action === 'reply' && p.recipientKind === 'INTERNAL') return false
   return p.state === 'SENT' && (action !== 'leg' || p.closureKind === 'REVERSAL')
 }
 
@@ -57,6 +61,7 @@ function Stepper({ p }: { p: Proposal }) {
   const { t } = useT()
   const l = t.caseFile.lifecycle
   const at = STAGES.indexOf(p.lifecycle as CaseStage)
+  const nameOf = (stage: CaseStage) => (stage === 'SENT' && p.recipientKind === 'INTERNAL' ? l.internal.stage : l.stages[stage])
   return (
     <ol aria-label={l.stepsLabel} className="m-0 grid list-none grid-cols-5 p-0">
       {STAGES.map((stage, i) => {
@@ -81,7 +86,7 @@ function Stepper({ p }: { p: Proposal }) {
               {done ? <CheckCircleIcon className="size-3.5" /> : <span className="cap-centre tnum">{i + 1}</span>}
             </span>
             {/* On a phone a name may take two lines, so every name keeps room for two and the dates stand in one row. */}
-            <span className={`text-xs leading-4 max-sm:min-h-8 max-sm:text-[0.6875rem] ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{l.stages[stage]}</span>
+            <span className={`text-xs leading-4 max-sm:min-h-8 max-sm:text-[0.6875rem] ${current ? 'font-semibold text-text' : done ? 'text-text' : 'text-muted'}`}>{nameOf(stage)}</span>
             {/* The line is kept when empty, so a step that gains its date does not push the row down. A phone has no room for the year. */}
             <span className="tnum min-h-4 text-[0.6875rem] leading-4 text-muted">
               {date.slice(0, 5)}
@@ -92,6 +97,38 @@ function Stepper({ p }: { p: Proposal }) {
       })}
     </ol>
   )
+}
+
+/** A step of the case as a button with its words; a dimmed one stays reachable, so its name and its tip can say why. */
+function StepButton({
+  label,
+  name = label,
+  icon,
+  primary = false,
+  unavailable,
+  onClick,
+}: {
+  label: string
+  /** The accessible name, where the words alone do not say what the step acts on. */
+  name?: string
+  icon: ReactNode
+  primary?: boolean
+  unavailable?: string
+  onClick: () => void
+}) {
+  const button = (
+    <Button
+      variant={primary && !unavailable ? 'primary' : 'secondary'}
+      aria-label={unavailable ? `${name}. ${unavailable}` : name}
+      aria-disabled={unavailable ? true : undefined}
+      className={unavailable ? 'cursor-default opacity-50 hover:bg-sheet!' : ''}
+      onClick={unavailable ? undefined : onClick}
+    >
+      {icon}
+      {label}
+    </Button>
+  )
+  return unavailable ? <Tooltip label={unavailable.charAt(0).toUpperCase() + unavailable.slice(1)}>{button}</Tooltip> : button
 }
 
 function errorCode(e: unknown): ErrorCode {
@@ -111,6 +148,8 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
   const noteId = useId()
   const outcomeName = useId()
   const opener = useRef<HTMLElement | null>(null)
+  const status = useRef<HTMLDivElement>(null)
+  const stepped = useRef(false)
   const [asking, setAsking] = useState<Asking>(null)
   // The dialog keeps its words while it fades out after a step, instead of turning into the empty dialog.
   const lastAsked = useRef<Asking>(null)
@@ -136,7 +175,13 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
   }
   function close() {
     setAsking(null)
-    opener.current?.focus()
+  }
+  // The page is inert until the dialog has left it, so focus moves only then: back to the opener, or to where the case
+  // now stands once a step was taken, as the button that opened the dialog may be gone.
+  function focusAfterDialog() {
+    if (stepped.current) status.current?.focus()
+    else opener.current?.focus()
+    stepped.current = false
   }
 
   async function confirm() {
@@ -157,6 +202,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
                 ? await client.postClose(merchantId, id, { reason: text })
                 : await client.postResubmit(merchantId, id, { note: text })
       // The case changes in place: the stepper fills, the badges and the buttons cross-fade as the dialog leaves.
+      stepped.current = true
       run(() => {
         setAsking(null)
         onChanged(next)
@@ -170,16 +216,19 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
   }
 
   const reversal = p.closureKind === 'REVERSAL'
+  const internal = p.recipientKind === 'INTERNAL'
   const replies = p.replies ?? []
-  // Only the steps of the stage the case is at are offered; a step of another stage is not shown at all.
+  // Only the steps of the stage the case is at are offered, the next one first; a step of another stage is not shown at all.
   const allActions: { key: CaseAction; label: string; icon: ReactNode }[] = [
     { key: 'resubmit', label: l.actions.resubmit, icon: <RedraftIcon className={ACTION_ICON_CLASS} /> },
-    { key: 'send', label: l.actions.send, icon: <SendIcon className={ACTION_ICON_CLASS} /> },
+    { key: 'send', label: internal ? l.internal.confirm : l.actions.send, icon: <CheckCircleIcon className={ACTION_ICON_CLASS} /> },
     { key: 'reply', label: l.actions.reply, icon: <ReplyIcon className={ACTION_ICON_CLASS} /> },
     { key: 'close', label: l.actions.close, icon: <CloseCaseIcon className={ACTION_ICON_CLASS} /> },
   ]
-  const actions = allActions.filter(({ key }) => atItsStage(key, p))
+  const main = nextStep(p)
+  const actions = allActions.filter(({ key }) => atItsStage(key, p)).sort((a, b) => Number(b.key === main) - Number(a.key === main))
   const legsMarkable = atItsStage('leg', p)
+  const firstOpenLeg = main === 'legs' ? (p.legs ?? []).find((leg) => leg.status === 'OPEN')?.leg : undefined
   const days = p.daysOpen ?? 0
   // With one approval on record, the person who gave it cannot also confirm the change to the books.
   const approvers = new Set(p.approvalsGiven.filter((a) => a.decision === 'APPROVE').map((a) => a.userId))
@@ -205,8 +254,11 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
             action: shown.status === 'DONE' ? l.actions.legDone : shown.status === 'NOT_APPLICABLE' ? l.actions.legNotApplicable : l.actions.legReopen,
             leg: l.legs[shown.leg.leg],
           })
-        : l.dialogs[shown.kind].title
-  const confirmLabel = shown === null ? '' : shown.kind === 'leg' ? l.dialogs.leg.confirm : l.dialogs[shown.kind].confirm
+        : shown.kind === 'send' && internal
+          ? l.internal.dialogTitle
+          : l.dialogs[shown.kind].title
+  const confirmLabel =
+    shown === null ? '' : shown.kind === 'leg' ? l.dialogs.leg.confirm : shown.kind === 'send' && internal ? l.internal.confirm : l.dialogs[shown.kind].confirm
 
   return (
     <section aria-label={l.title} className="flex flex-col gap-3">
@@ -214,29 +266,29 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
         <SectionTitle>{l.title}</SectionTitle>
         <span className="flex items-center gap-2 text-[0.8125rem] text-muted">
           <span className="tnum">{p.lifecycle === 'CLOSED' ? counted(days, l.closedAfterOne, l.closedAfter) : counted(days, l.openForOne, l.openFor)}</span>
-          <CaseStageBadge stage={p.lifecycle} />
+          <CaseStageBadge stage={p.lifecycle} internal={internal} />
         </span>
       </div>
 
       <Stepper p={p} />
 
-      <div className="flex flex-col gap-1 text-[0.8125rem]">
+      <div ref={status} role="status" tabIndex={-1} className="focus-target flex flex-col gap-1 text-[0.8125rem]">
         {p.state === 'REJECTED' && <p className="m-0">{l.returned}</p>}
-        {p.sentAt && p.sentBy && <p className="m-0 text-muted">{interpolate(l.sent, { name: p.sentBy, time: formatDateTime(p.sentAt) })}</p>}
+        {p.sentAt && p.sentBy && <p className="m-0 text-muted">{interpolate(internal ? l.internal.done : l.sent, { name: p.sentBy, time: formatDateTime(p.sentAt) })}</p>}
         {p.closedAt && p.closedBy && <p className="m-0 text-muted">{interpolate(l.closed, { name: p.closedBy, time: formatDateTime(p.closedAt) })}</p>}
         {closedHow ? <p className="m-0">{closedHow}</p> : <p className="m-0 text-muted">{l.howCloses[p.closureKind ?? 'ACTION']}</p>}
       </div>
 
       {actions.length > 0 && (
-        <div role="group" aria-label={l.actionsLabel} className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label={l.actionsLabel} className="flex flex-wrap items-center gap-2">
           {actions.map(({ key, label, icon }) => {
             const why = block(key)
             return (
-              <IconButton
+              <StepButton
                 key={key}
                 label={label}
                 icon={icon}
-                primary={why === null}
+                primary={key === main}
                 unavailable={why === null ? undefined : l.unavailable[why]}
                 onClick={() => open({ kind: key })}
               />
@@ -262,8 +314,8 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
               const markReason = reason ?? (secondPerson && approvers.has(user?.userId ?? '') ? t.common.errors.BOOKS_NEED_SECOND_PERSON : undefined)
               const name = (action: string) => interpolate(l.actions.legFor, { action, leg: l.legs[leg.leg] })
               return (
-                <li key={leg.leg} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule py-2 last:border-b-0">
-                  <span className="min-w-0 flex-1 text-[0.8125rem]">
+                <li key={leg.leg} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-rule py-2 last:border-b-0">
+                  <span className="min-w-0 flex-[1_1_12rem] text-[0.8125rem]">
                     {l.legs[leg.leg]}
                     {leg.displayName && leg.recordedAt && (
                       <span className="block text-xs text-muted">
@@ -275,14 +327,14 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
                   </span>
                   <LegStatusBadge status={leg.status} />
                   {legsMarkable && (
-                    <span className="inline-flex gap-1.5">
+                    <span className="flex basis-full flex-wrap gap-2">
                       {leg.status === 'OPEN' ? (
                         <>
-                          <IconButton label={l.actions.legDone} aria-label={name(l.actions.legDone)} unavailable={markReason} icon={<CheckCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'DONE' })} />
-                          <IconButton label={l.actions.legNotApplicable} aria-label={name(l.actions.legNotApplicable)} unavailable={markReason} icon={<MinusCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'NOT_APPLICABLE' })} />
+                          <StepButton label={l.actions.legDone} primary={leg.leg === firstOpenLeg} name={name(l.actions.legDone)} unavailable={markReason} icon={<CheckCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'DONE' })} />
+                          <StepButton label={l.actions.legNotApplicable} name={name(l.actions.legNotApplicable)} unavailable={markReason} icon={<MinusCircleIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'NOT_APPLICABLE' })} />
                         </>
                       ) : (
-                        <IconButton label={l.actions.legReopen} aria-label={name(l.actions.legReopen)} unavailable={reason} icon={<RedraftIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'OPEN' })} />
+                        <StepButton label={l.actions.legReopen} name={name(l.actions.legReopen)} unavailable={reason} icon={<RedraftIcon className={ACTION_ICON_CLASS} />} onClick={() => open({ kind: 'leg', leg, status: 'OPEN' })} />
                       )}
                     </span>
                   )}
@@ -293,7 +345,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
         </div>
       )}
 
-      {(p.lifecycle === 'SENT' || p.lifecycle === 'CLOSED' || replies.length > 0) && (
+      {((!internal && (p.lifecycle === 'SENT' || p.lifecycle === 'CLOSED')) || replies.length > 0) && (
         <div className="flex flex-col gap-1">
           <h3 className="m-0 text-[0.8125rem] font-semibold">{l.repliesTitle}</h3>
           <p className="m-0 text-xs text-muted">{l.repliesNote}</p>
@@ -317,6 +369,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
         title={dialogTitle}
         open={asking !== null}
         onClose={close}
+        onClosed={focusAfterDialog}
         actions={
           <>
             <Button onClick={close}>{t.caseFile.rail.cancel}</Button>
@@ -327,7 +380,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
         }
       >
         <div className="flex flex-col gap-3">
-          {shown?.kind === 'send' && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.send.body}</p>}
+          {shown?.kind === 'send' && <p className="m-0 text-[0.8125rem] text-muted">{internal ? l.internal.dialogBody : l.dialogs.send.body}</p>}
           {shown?.kind === 'resubmit' && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.resubmit.body}</p>}
           {shown?.kind === 'close' && reversal && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.close.legsDone}</p>}
           {shown?.kind === 'reply' && (

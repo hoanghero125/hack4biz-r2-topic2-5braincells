@@ -614,6 +614,14 @@ export const caseFile: typeof vi = {
     repliesNote: 'Recorded by a user. REVIA does not receive replies from partners directly.',
     noReplies: 'No reply recorded yet.',
     outcomes: { ACCEPTED: 'Partner accepted', DISPUTED: 'Partner disputed' },
+    // A correction of the shop's own books goes to no one, so it is carried out, not sent.
+    internal: {
+      stage: 'Carried out',
+      done: 'Carried out: {name}, {time}',
+      confirm: 'Confirm as carried out',
+      dialogTitle: 'Confirm this was carried out?',
+      dialogBody: 'REVIA does not carry this out itself. You confirm that the business has done it in its own books or systems.',
+    },
     actionsLabel: 'Case actions',
     actions: {
       send: 'Confirm as sent',
@@ -664,6 +672,8 @@ export const caseFile: typeof vi = {
     sample: 'Sample data: approvals are not stored.',
     nothingSent: 'REVIA does not send anything externally. After approval, export the case file and send it to the relevant party.',
     nothingSentLetter: 'REVIA does not send anything externally. After approval, print or copy the letter and send it to the relevant party.',
+    nothingSentInternal: 'This is internal work; nothing goes outside the business. After approval, carry it out in your own books or systems, then confirm it as carried out.',
+    nextStep: 'Next step: ',
     viewDraft: 'View the proposal summary',
     viewLetter: 'View the letter',
     nothingToDo: 'No action required.',
@@ -675,6 +685,8 @@ export const caseFile: typeof vi = {
     },
     exported: 'Case file exported at {time}',
     download: 'Download the .json file',
+    packTitle: 'Case file for order {orderId}',
+    facts: { order: 'Order', action: 'Proposal', recipient: 'Recipient', amount: 'Amount' },
     approveTitle: 'Approve this proposal?',
     approveBody: 'Approval does not send anything externally. You are accountable for this decision.',
     approveConfirm: 'Confirm approval',

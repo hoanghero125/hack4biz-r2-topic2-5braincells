@@ -35,10 +35,10 @@ const FINDING_TONES: Record<FindingState, Tone> = {
   CLOSED: 'neutral',
 }
 
-/** The state of a proposal as a chip. */
-export function ProposalStateBadge({ state }: { state: ProposalState }) {
+/** The state of a proposal as a chip. One that stays in the business (`internal`) is carried out, not sent. */
+export function ProposalStateBadge({ state, internal = false }: { state: ProposalState; internal?: boolean }) {
   const { t } = useT()
-  return <Badge dot tone={PROPOSAL_TONES[state]}>{t.caseFile.proposalStates[state]}</Badge>
+  return <Badge dot tone={PROPOSAL_TONES[state]}>{internal && state === 'SENT' ? t.caseFile.lifecycle.internal.stage : t.caseFile.proposalStates[state]}</Badge>
 }
 
 /** The state of a finding as a chip. */
@@ -48,9 +48,10 @@ export function FindingStateBadge({ state }: { state: FindingState }) {
 }
 
 /** Where a case stands, from draft to closed, as a chip. */
-export function CaseStageBadge({ stage }: { stage: CaseStage }) {
+export function CaseStageBadge({ stage, internal = false }: { stage: CaseStage; internal?: boolean }) {
   const { t } = useT()
-  return <Badge dot tone={STAGE_TONES[stage]}>{t.caseFile.lifecycle.stages[stage]}</Badge>
+  const l = t.caseFile.lifecycle
+  return <Badge dot tone={STAGE_TONES[stage]}>{internal && stage === 'SENT' ? l.internal.stage : l.stages[stage]}</Badge>
 }
 
 /** One step of a reversal as a chip. */
