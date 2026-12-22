@@ -23,7 +23,7 @@
 <section class="slide">
   <header class="head">
     <h1>Business case</h1>
-    <p class="claim">Base case: the bank earns VND 24.3bn over three years against VND 18.0bn of cost; the low case loses money, shown on purpose.</p>
+    <p class="claim">Base case: the bank earns VND 24.3bn over three years against VND 18.6bn of cost; the low case loses money, shown on purpose.</p>
   </header>
 
   <main class="board">
@@ -42,14 +42,14 @@
         <tbody>
           <tr><td>CapEx, once</td><td>3.0</td><td class="b">3.0</td><td>3.5</td></tr>
           <tr><td>Fixed OpEx, 3 years</td><td>7.2</td><td class="b">9.0</td><td>12.0</td></tr>
-          <tr><td>Variable cost, 3 years</td><td>1.9</td><td class="b">6.0</td><td>19.0</td></tr>
-          <tr class="sum"><td>Cost, 3 years</td><td>12.1</td><td class="b">18.0</td><td>34.5</td></tr>
+          <tr><td>Variable cost, 3 years</td><td>2.0</td><td class="b">6.6</td><td>22.1</td></tr>
+          <tr class="sum"><td>Cost, 3 years</td><td>12.2</td><td class="b">18.6</td><td>37.6</td></tr>
           <tr><td>QR fee income</td><td>0.7</td><td class="b">10.8</td><td>81.0</td></tr>
           <tr><td>Margin on balances</td><td>1.1</td><td class="b">13.5</td><td>67.5</td></tr>
           <tr class="sum"><td>Bank income, 3 years</td><td>1.8</td><td class="b">24.3</td><td>148.5</td></tr>
           <tr><td>Extra balances, year 3</td><td>20.0</td><td class="b">240.0</td><td>1,200.0</td></tr>
-          <tr class="sum"><td>ROI</td><td class="neg">−85.1%</td><td class="b">+35.0%</td><td>+330.7%</td></tr>
-          <tr class="sum"><td>NPV at 12%</td><td class="neg">−8.8</td><td class="b">+3.8</td><td>+85.9</td></tr>
+          <tr class="sum"><td>ROI</td><td class="neg">−85.2%</td><td class="b">+30.4%</td><td>+294.7%</td></tr>
+          <tr class="sum"><td>NPV at 12%</td><td class="neg">−8.9</td><td class="b">+3.3</td><td>+83.5</td></tr>
         </tbody>
       </table>
       <p>Merchants targeted: 5,000, 20,000, 50,000 (assumed). VPBank's 2026 Zero Fee QR offer is not modelled; it would lower QR fee income.</p>
@@ -68,15 +68,15 @@
     </article>
 
     <article class="panel">
-      <h2><span class="n">04</span>Base NPV (+3.8) becomes</h2>
+      <h2><span class="n">04</span>Base NPV (+3.3) becomes</h2>
       <table class="sens">
         <tbody>
-          <tr><td>Merchant revenue 20% lower</td><td>+0.07</td></tr>
-          <tr><td>Half of merchants consent</td><td class="neg">−5.5</td></tr>
-          <tr><td>No margin on balances</td><td class="neg">−6.5</td></tr>
+          <tr><td>Merchant revenue 20% lower</td><td class="neg">−0.4</td></tr>
+          <tr><td>Half act on the advice</td><td class="neg">−6.0</td></tr>
+          <tr><td>No margin on balances</td><td class="neg">−7.0</td></tr>
         </tbody>
       </table>
-      <p>Each alone, other inputs at base: positive above about 14,600 merchants, 16% of collections moved, a 27% bank share of the QR fee or a 1.9% margin.</p>
+      <p>Each alone, other inputs at base: positive above about 15,100 merchants, 16.5% of collections moved, a 30% bank share of the QR fee or a 2.0% margin.</p>
       <p class="src push">VND bn, one input changed at a time. Financial model notes, Sensitivity; BRD §7.4</p>
     </article>
 
@@ -91,9 +91,9 @@
     width: 548, height: 388, max: 150, barW: 60,
     series: [{ key: 'cost', name: 'Cost', tone: 'ctx' }, { key: 'inc', name: 'Bank income', tone: 'main' }],
     groups: [
-      { name: 'Low', under: 'NPV −8.8', values: { cost: [12.075, '12.1'], inc: [1.8, '1.8'] } },
-      { name: 'Base', under: 'NPV +3.8', underTone: 'hl', values: { cost: [18.0, '18.0'], inc: [24.3, '24.3'] } },
-      { name: 'High', under: 'NPV +85.9', values: { cost: [34.475, '34.5'], inc: [148.5, '148.5'] } },
+      { name: 'Low', under: 'NPV −8.9', values: { cost: [12.15, '12.2'], inc: [1.8, '1.8'] } },
+      { name: 'Base', under: 'NPV +3.3', underTone: 'hl', values: { cost: [18.63, '18.6'], inc: [24.3, '24.3'] } },
+      { name: 'High', under: 'NPV +83.5', values: { cost: [37.625, '37.6'], inc: [148.5, '148.5'] } },
     ],
   });
 </script>
