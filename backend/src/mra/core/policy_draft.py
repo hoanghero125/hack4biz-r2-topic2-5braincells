@@ -146,7 +146,7 @@ _CAUSE: dict[str, dict[str, str]] = {
         "PARTIAL_PAYMENT": "khách mới thanh toán một phần",
         "TRANSFER_UNMATCHED": "chuyển khoản không ghi mã đơn",
         "ORDER_MAPPING_ERROR": "thanh toán gắn nhầm đơn hàng",
-        "FALSE_PAYMENT_SUCCESS": "báo thanh toán thành công nhưng chưa nhận được tiền",
+        "FALSE_PAYMENT_SUCCESS": "báo đã thanh toán, chưa nhận tiền",
         "CASH_DRAWER_SHORT": "quỹ tiền mặt bị thiếu",
         "CAUSE_PENDING": "chưa xác định được nguyên nhân",
         "NOT_ASSESSED": "chưa được đánh giá",

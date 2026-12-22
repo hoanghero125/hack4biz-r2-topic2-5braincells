@@ -76,7 +76,7 @@ export const common = {
     CHARGEBACK: 'Bị ghi nợ do tranh chấp thẻ',
     CANCEL_NOT_REFUNDED: 'Đơn hủy nhưng chưa hoàn khách',
     ORDER_MAPPING_ERROR: 'Gắn nhầm mã đơn',
-    FALSE_PAYMENT_SUCCESS: 'Báo thanh toán thành công nhưng chưa nhận được tiền',
+    FALSE_PAYMENT_SUCCESS: 'Báo đã thanh toán, chưa nhận tiền',
     CASH_DRAWER_SHORT: 'Thiếu quỹ tiền mặt cuối ca',
     WITHHOLDING_NOT_ACCRUED: 'Chưa hạch toán khấu trừ khi quyết toán',
     NONE: 'Khớp',

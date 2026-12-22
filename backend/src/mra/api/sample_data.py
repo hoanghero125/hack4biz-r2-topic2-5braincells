@@ -1815,7 +1815,7 @@ _CATALOGUE: tuple[tuple[str, str, str, bool, str, str, str | None], ...] = (
     ),
     (
         "FALSE_PAYMENT_SUCCESS",
-        "Báo thanh toán thành công nhưng chưa nhận được tiền",
+        "Báo đã thanh toán, chưa nhận tiền",
         "Reported as paid, no money received",
         True,
         "hard",
