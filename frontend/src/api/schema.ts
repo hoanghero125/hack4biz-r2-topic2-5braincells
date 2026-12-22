@@ -826,7 +826,7 @@ export interface components {
          * BlankReason
          * @enum {string}
          */
-        BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE";
+        BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE" | "TRANSFER_UNCONFIRMED" | "PARTIAL_PAYMENT";
         /**
          * BookItem
          * @enum {string}
@@ -1844,6 +1844,8 @@ export interface components {
             piles: components["schemas"]["Piles"];
             owed: components["schemas"]["ExposureBreakdown"];
             held: components["schemas"]["ExposureBreakdown"];
+            /** Tiesout */
+            tiesOut: boolean;
             /** Priorities */
             priorities: components["schemas"]["PriorityItem"][];
         };
@@ -1987,6 +1989,8 @@ export interface components {
             provider: string | null;
             /** Contractualnetvnd */
             contractualNetVnd: number | null;
+            /** Amountduevnd */
+            amountDueVnd: number | null;
             /** Expectedpayoutdate */
             expectedPayoutDate: string | null;
             /** Graceends */
@@ -2086,6 +2090,8 @@ export interface components {
             provider: string | null;
             /** Contractualnetvnd */
             contractualNetVnd: number | null;
+            /** Amountduevnd */
+            amountDueVnd: number | null;
             /** Expectedpayoutdate */
             expectedPayoutDate: string | null;
             /** Graceends */
@@ -2126,6 +2132,8 @@ export interface components {
             piles: components["schemas"]["Piles"];
             owed: components["schemas"]["ExposureBreakdown"];
             held: components["schemas"]["ExposureBreakdown"];
+            /** Tiesout */
+            tiesOut: boolean;
         };
         /** Pagination */
         Pagination: {
@@ -3090,13 +3098,14 @@ export interface operations {
     list_orders_api_merchants__merchantId__orders_get: {
         parameters: {
             query?: {
-                sortBy?: "orderTime" | "expectedPayoutDate" | "contractualNetVnd" | "exposureVnd" | "differenceType";
+                sortBy?: "orderTime" | "expectedPayoutDate" | "contractualNetVnd" | "exposureVnd" | "differenceType" | "amountDueVnd";
                 differenceType?: components["schemas"]["DifferenceType"] | null;
                 rootCause?: string | null;
                 channel?: string | null;
                 provider?: string | null;
                 isException?: boolean | null;
                 isDue?: boolean | null;
+                orderId?: string | null;
                 page?: number;
                 pageSize?: number;
                 sortOrder?: components["schemas"]["SortOrder"];

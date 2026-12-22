@@ -116,7 +116,7 @@ async function openOverview(options: Parameters<typeof overviewWorld>[0] & { lan
 }
 async function settled(): Promise<HTMLElement> {
   const h1 = await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
-  await screen.findByText(money(7_654_321), { exact: false })
+  await screen.findAllByText(money(7_654_321), { exact: false })
   return h1
 }
 
@@ -615,7 +615,7 @@ describe('UI AC-15 states', () => {
     for (const title of VI.cards) expect(cardTextWhileMissing(title), title).not.toMatch(/\d/)
     expect(textOf(main())).not.toContain(money(7_654_321))
     release()
-    expect(await screen.findByText(money(7_654_321), { exact: false })).toBeInTheDocument()
+    expect(await screen.findAllByText(money(7_654_321), { exact: false })).not.toHaveLength(0)
   })
 
   it('UI AC-15 while the overview loads the rest of the page still renders', async () => {
@@ -645,7 +645,7 @@ describe('UI AC-15 states', () => {
     const before = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/overview`).length
     broken = false
     await app.user.click(retry)
-    expect(await screen.findByText(money(7_654_321), { exact: false })).toBeInTheDocument()
+    expect(await screen.findAllByText(money(7_654_321), { exact: false })).not.toHaveLength(0)
     expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/overview`).length).toBeGreaterThan(before)
   })
 
@@ -722,5 +722,26 @@ describe('UI AC-8 the Overview in English', () => {
     await switchTo(app, 'en')
     await screen.findByRole('navigation', { name: dict.en.shell.navigationLabel })
     expect(textOf(main())).toContain(money(7_654_321))
+  })
+})
+
+describe('the line that says the figures tie out', () => {
+  const overviewOf = (tiesOut: boolean) => ({
+    intercept: (c: { path: string }) =>
+      c.path === `/api/merchants/${MERCHANT_A}/overview`
+        ? new Response(JSON.stringify(makeOverview(MERCHANT_A, { tiesOut })), { headers: { 'Content-Type': 'application/json' } })
+        : undefined,
+  })
+
+  it('puts the five figures of the page side by side', async () => {
+    await openOverview(overviewOf(true))
+    const line = await screen.findByText(/^Đối chiếu:/)
+    for (const vnd of [7_654_321, 5_432_100, 2_222_221, 1_300_222, 456_789]) expect(textOf(line)).toContain(money(vnd))
+  })
+
+  it('says so when the API finds they do not tie, and shows no sum', async () => {
+    await openOverview(overviewOf(false))
+    expect(await screen.findByText(/^Các số trên chưa khớp nhau/)).toBeInTheDocument()
+    expect(screen.queryByText(/^Đối chiếu:/)).not.toBeInTheDocument()
   })
 })

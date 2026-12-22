@@ -46,6 +46,7 @@ export interface Detail {
   channel: string
   provider: string | null
   contractualNetVnd: number | null
+  amountDueVnd: number | null
   expectedPayoutDate: string | null
   graceEnds: string | null
   insideWindow: boolean | null
@@ -81,6 +82,7 @@ const SUMMARY_KEYS = [
   'channel',
   'provider',
   'contractualNetVnd',
+  'amountDueVnd',
   'expectedPayoutDate',
   'graceEnds',
   'insideWindow',
@@ -129,6 +131,8 @@ export function makeOrder(n: number, overrides: Partial<Detail> = {}): Detail {
     latestInvestigation: null,
     proposal: null,
     ...overrides,
+    // As the API gives it for an order with a capture; a test of a blank one says what is due.
+    amountDueVnd: 'amountDueVnd' in overrides ? (overrides.amountDueVnd ?? null) : 'contractualNetVnd' in overrides ? (overrides.contractualNetVnd ?? null) : 100_000 + ((n * 7919) % 900_000),
   }
 }
 
@@ -384,6 +388,7 @@ export interface Overview {
   piles: { matched: Pile; onTheWay: Pile; needsAction: Pile; notAssessed: Pile }
   owed: Breakdown
   held: Breakdown
+  tiesOut: boolean
   priorities: unknown[]
 }
 export const pile = (orderCount: number, amountVnd: number): Pile => ({ orderCount, amountVnd, parts: breakdown(amountVnd) })
@@ -398,6 +403,7 @@ export function makeOverview(merchantId: string, overrides: Partial<Overview> = 
     piles: { matched: pile(41, 5_000_501), onTheWay: pile(7, 1_300_222), needsAction: pile(9, 0), notAssessed: pile(0, 0) },
     owed: breakdown(2_222_221),
     held: breakdown(456_789),
+    tiesOut: true,
     priorities: [],
     ...overrides,
   }
@@ -804,7 +810,8 @@ function listAnswer(world: World, merchantId: string, q: URLSearchParams): Respo
   if (difference !== null && !contractEnum('DifferenceType').includes(difference)) return bad('differenceType')
   const channel = q.get('channel')
   const provider = q.get('provider')
-  const key = sortBy as 'orderTime' | 'expectedPayoutDate' | 'contractualNetVnd' | 'exposureVnd' | 'differenceType'
+  const code = q.get('orderId')?.toLowerCase() ?? null
+  const key = sortBy as 'orderTime' | 'expectedPayoutDate' | 'contractualNetVnd' | 'amountDueVnd' | 'exposureVnd' | 'differenceType'
   // The contract orders the status by urgency, not by the letters of its code.
   const urgency = ['LOSS', 'EXCESS', 'BOOKKEEPING', 'DELAY', 'NONE', 'NOT_ASSESSED']
   const sortValue = (o: (typeof world.orders)[string][number]) => (key === 'differenceType' ? (o.differenceType === null ? null : urgency.indexOf(o.differenceType)) : o[key])
@@ -812,6 +819,7 @@ function listAnswer(world: World, merchantId: string, q: URLSearchParams): Respo
   const rows = (world.orders[merchantId] ?? [])
     .filter((o) => channel === null || o.channel === channel)
     .filter((o) => provider === null || o.provider === provider)
+    .filter((o) => code === null || o.orderId.toLowerCase().includes(code))
     .filter((o) => exc === null || o.isException === (exc === 'true'))
     .filter((o) => difference === null || o.differenceType === difference)
     .sort((a, b) => {

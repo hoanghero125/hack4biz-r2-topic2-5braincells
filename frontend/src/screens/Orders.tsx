@@ -1,6 +1,6 @@
 import { useBelowXl, useNarrow } from '../focus'
-import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { DifferenceType, ErrorCode, OrderSortBy, OrderSummary, Pagination, SortOrder } from '../api/types'
 import { EmptyState } from '../components/EmptyState'
@@ -8,8 +8,7 @@ import { Button } from '../components/Button'
 import { ChevronIcon } from '../components/Icons'
 import { LabelChip, Money } from '../components/Money'
 import { NativeSelect, Select, TextField } from '../components/Select'
-import { TableScroll, Td, Th, tableClass } from '../components/Table'
-import { OneLine } from '../components/Tooltip'
+import { TableScroll, Td, Th, compactTable, tableClass } from '../components/Table'
 import { formatDate, formatTimestampDate } from '../format'
 import { interpolate, useT } from '../i18n'
 import { pick } from '../i18n/lookup'
@@ -18,7 +17,7 @@ import { useSession } from '../session'
 import { Loading } from './shared/states'
 import { OrderDetailPanel } from './OrderDetailPanel'
 import { StatusBadge } from './orderParts'
-import { partyCode, partyName } from './shared/partyName'
+import { partyName } from './shared/partyName'
 
 type ExceptionFilter = '' | 'true' | 'false'
 /** The statuses an order can be filtered by, in the order of the list: what needs work first, then what does not. */
@@ -27,6 +26,7 @@ const STATUSES = ['LOSS', 'EXCESS', 'BOOKKEEPING', 'DELAY', 'NONE'] as const sat
 type StatusFilter = '' | 'DUE' | (typeof STATUSES)[number]
 
 interface Query {
+  orderId: string
   channel: string
   provider: string
   isException: ExceptionFilter
@@ -38,6 +38,7 @@ interface Query {
 }
 
 const INITIAL: Query = {
+  orderId: '',
   channel: '',
   provider: '',
   isException: '',
@@ -55,30 +56,57 @@ const PAGE_SIZES = [25, 50, 100]
 const SORT_COLUMNS = [
   { by: 'differenceType', name: 'status' },
   { by: 'exposureVnd', name: 'exposure' },
-  { by: 'contractualNetVnd', name: 'contractualNet' },
+  { by: 'amountDueVnd', name: 'contractualNet' },
   { by: 'expectedPayoutDate', name: 'expectedPayoutDate' },
   { by: 'orderTime', name: 'orderTime' },
 ] as const
 const FILTER_DELAY_MS = 300
 
+/** The filters that travel in the address by name; each is left out when it is not set. */
+const FILTERS = ['orderId', 'channel', 'provider', 'isException', 'status'] as const
+
+/** The order the list opens in under a status filter: the due orders open with the ones that do not match first. */
+function defaultSort(status: StatusFilter): Pick<Query, 'sortBy' | 'sortOrder'> {
+  return status === 'DUE' ? { sortBy: 'differenceType', sortOrder: 'ASC' } : { sortBy: INITIAL.sortBy, sortOrder: INITIAL.sortOrder }
+}
+
 /**
- * The filters an address gives (`?channel=…&provider=…&isException=…&status=…`), so a figure elsewhere can open the
- * orders it is made of. A value the list does not offer is left out.
+ * The filters, the sort and the page an address gives (`?orderId=…&channel=…&status=…&page=…`), so a figure elsewhere
+ * can open the orders it is made of and Back finds the list as it was left. A value the list does not offer is left out.
  */
-function queryOf(search: string): Query {
-  const params = new URLSearchParams(search)
+function queryOf(params: URLSearchParams): Query {
   const isException = params.get('isException')
-  const status = params.get('status')
-  const due = status === 'DUE'
+  const asked = params.get('status')
+  const status: StatusFilter = asked === 'DUE' ? 'DUE' : (STATUSES.find((s) => s === asked) ?? '')
+  const fallback = defaultSort(status)
+  const page = Number(params.get('page'))
+  const pageSize = Number(params.get('pageSize'))
+  const order = params.get('sortOrder')
   return {
-    ...INITIAL,
-    // The due orders open with the ones that do not match first.
-    ...(due && { sortBy: 'differenceType', sortOrder: 'ASC' }),
+    orderId: params.get('orderId')?.trim() ?? '',
     channel: params.get('channel')?.trim() ?? '',
     provider: params.get('provider')?.trim() ?? '',
     isException: isException === 'true' || isException === 'false' ? isException : '',
-    status: due ? 'DUE' : (STATUSES.find((s) => s === status) ?? ''),
+    status,
+    page: Number.isInteger(page) && page >= 1 ? page : 1,
+    pageSize: PAGE_SIZES.includes(pageSize) ? pageSize : INITIAL.pageSize,
+    sortBy: SORT_COLUMNS.find((c) => c.by === params.get('sortBy'))?.by ?? fallback.sortBy,
+    sortOrder: order === 'ASC' || order === 'DESC' ? order : fallback.sortOrder,
   }
+}
+
+/** The address of a query: only what differs from how the list opens. */
+function paramsOf(query: Query): URLSearchParams {
+  const params = new URLSearchParams()
+  for (const name of FILTERS) if (query[name]) params.set(name, query[name])
+  const fallback = defaultSort(query.status)
+  if (query.page > 1) params.set('page', String(query.page))
+  if (query.pageSize !== INITIAL.pageSize) params.set('pageSize', String(query.pageSize))
+  if (query.sortBy !== fallback.sortBy || query.sortOrder !== fallback.sortOrder) {
+    params.set('sortBy', query.sortBy)
+    params.set('sortOrder', query.sortOrder)
+  }
+  return params
 }
 
 type Loaded =
@@ -88,23 +116,39 @@ type Loaded =
 /** Routes keep one list per merchant: the key resets filters, paging and the open order. */
 /** Hides a low-value column at the larger text sizes when the frame is too narrow for every column (the order panel shows what is hidden). */
 const BIG_TEXT_NARROW_HIDDEN = 'big-text:@max-[74rem]:hidden'
-/** The channel and provider take the width the figures leave, never less than 8 rem; what does not fit ends in an ellipsis. */
-const CHANNEL_CELL = 'w-full min-w-32 max-w-0'
+/** The channel over the provider; a long name takes another line rather than being cut. */
+const CHANNEL_CELL = 'min-w-28'
+
+/** Parts of the measures' provider keys that are not a provider, so no order can be asked for by them. */
+const NOT_A_PROVIDER = new Set(['NO_PAYMENT', 'SEVERAL_PROVIDERS'])
 
 export function OrdersScreen() {
   const { merchantId = '' } = useParams()
-  // A new address (another business, or a link with other filters) starts the list again from what it gives.
-  const { search } = useLocation()
-  return <OrdersView key={`${merchantId}${search}`} merchantId={merchantId} search={search} />
+  return <OrdersView key={merchantId} merchantId={merchantId} />
 }
 
-function OrdersView({ merchantId, search }: { merchantId: string; search: string }) {
+function OrdersView({ merchantId }: { merchantId: string }) {
   const { t } = useT()
   const { client } = useSession()
-  const [query, setQuery] = useState<Query>(() => queryOf(search))
-  // The fields show the names the screens use; a code from the address shows as its name
-  const [channelText, setChannelText] = useState(() => (query.channel ? partyName(t, query.channel) : ''))
-  const [providerText, setProviderText] = useState(() => (query.provider ? partyName(t, query.provider) : ''))
+  // The filters, sort and page live in the address; a change replaces the entry, so Back leaves the list in one step.
+  const [params, setParams] = useSearchParams()
+  const query = queryOf(params)
+  const search = paramsOf(query).toString()
+  const latest = useRef(query)
+  const written = useRef(query.orderId)
+  useLayoutEffect(() => {
+    latest.current = query
+  })
+  const setQuery = useCallback(
+    (change: (q: Query) => Query) => {
+      const next = change(latest.current)
+      latest.current = next
+      written.current = next.orderId
+      setParams(paramsOf(next), { replace: true })
+    },
+    [setParams],
+  )
+  const [codeText, setCodeText] = useState(query.orderId)
   const [reload, setReload] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   // The open order belongs to the filtered list it was opened on: when a filter changes it closes (paging and sorting keep it).
@@ -114,14 +158,13 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
   // The rows, their states and the panel beside them are one block: what arrives cross-fades into it (see src/motion.tsx).
   const [resultsRef, swapResults] = useSwapScope()
 
-  // The channels and providers this business has, offered as suggestions under the two text filters. Typing stays
-  // free (a name or code the list does not hold simply finds nothing); when the list cannot be read the fields work as before.
+  // The channels and providers this business has, the choices of those two filters.
   const [known, setKnown] = useState<{ channels: string[]; providers: string[] }>({ channels: [], providers: [] })
   useEffect(() => {
     let cancelled = false
     const keys = (groupBy: 'CHANNEL' | 'PROVIDER') =>
       client.getMeasures(merchantId, groupBy).then(
-        (sheet) => sheet.rows.map((row) => row.key).filter((key) => key !== '').sort(),
+        (sheet) => sheet.rows.map((row) => row.key).filter((key) => key !== '' && !NOT_A_PROVIDER.has(key)).sort(),
         () => [] as string[],
       )
     void Promise.all([keys('CHANNEL'), keys('PROVIDER')]).then(([channels, providers]) => {
@@ -131,32 +174,35 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
       cancelled = true
     }
   }, [client, merchantId])
+  /** The choices of a filter; a value from the address that the business's list does not hold stays visible. */
+  const choices = (codes: string[], chosen: string) => (chosen && !codes.includes(chosen) ? [...codes, chosen] : codes)
 
-  // Typing in a text filter waits for a pause before asking the API, then returns to page 1.
+  // A code that arrives with the address (a link to this list) shows in the field.
+  useEffect(() => {
+    if (query.orderId === written.current) return
+    written.current = query.orderId
+    setCodeText(query.orderId)
+  }, [query.orderId])
+  // Typing an order code waits for a pause before asking the API, then returns to page 1.
   useEffect(() => {
     const handle = setTimeout(() => {
-      const channel = partyCode('channel', channelText)
-      setQuery((q) => (q.channel === channel ? q : { ...q, channel, page: 1 }))
+      const orderId = codeText.trim()
+      if (orderId !== latest.current.orderId) setQuery((q) => ({ ...q, orderId, page: 1 }))
     }, FILTER_DELAY_MS)
     return () => clearTimeout(handle)
-  }, [channelText])
-  useEffect(() => {
-    const handle = setTimeout(() => {
-      const provider = partyCode('provider', providerText)
-      setQuery((q) => (q.provider === provider ? q : { ...q, provider, page: 1 }))
-    }, FILTER_DELAY_MS)
-    return () => clearTimeout(handle)
-  }, [providerText])
+  }, [codeText, setQuery])
 
-  const key = `${JSON.stringify(query)}#${reload}`
-  const list = `${query.channel}|${query.provider}|${query.isException}|${query.status}`
+  const key = `${search}#${reload}`
+  const list = FILTERS.map((name) => query[name]).join('|')
   // Dropped during render, so coming back to the same list later does not bring the panel back.
   if (picked !== null && picked.list !== list) setPicked(null)
   const selected = picked !== null && picked.list === list ? picked.orderId : null
   useEffect(() => {
     let cancelled = false
+    const query = queryOf(new URLSearchParams(search))
     client
       .getOrders(merchantId, {
+        orderId: query.orderId || undefined,
         channel: query.channel || undefined,
         provider: query.provider || undefined,
         isException: query.isException === '' ? undefined : query.isException === 'true',
@@ -167,7 +213,12 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
         sortBy: query.sortBy,
         sortOrder: query.sortOrder,
       })
-      .then((r) => !cancelled && swapResults(() => setLoaded({ key, query, rows: r.data, pagination: r.pagination })))
+      .then((r) => {
+        if (cancelled) return
+        // An address can name a page past the last one; the list then shows the last page there is.
+        if (r.data.length === 0 && r.pagination.totalItems > 0) return setQuery((q) => ({ ...q, page: r.pagination.totalPages }))
+        swapResults(() => setLoaded({ key, query, rows: r.data, pagination: r.pagination }))
+      })
       .catch((e: unknown) => !cancelled && swapResults(() => setLoaded(
           e instanceof ApiError
             ? { key, code: e.code, status: e.status }
@@ -176,10 +227,10 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
     return () => {
       cancelled = true
     }
-  }, [client, merchantId, query, key, swapResults])
+  }, [client, merchantId, search, key, swapResults, setQuery])
 
   const o = t.orders
-  const filtersActive = query.channel !== '' || query.provider !== '' || query.isException !== '' || query.status !== ''
+  const filtersActive = FILTERS.some((name) => query[name] !== '')
   const refreshing = loaded !== null && loaded.key !== key
   const emptyList = loaded !== null && 'rows' in loaded && loaded.rows.length === 0
   // With the panel open on a wide screen: columns take the width they need, and the low-value ones go (the channel and
@@ -217,9 +268,8 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
   const sortState = (column: OrderSortBy) => (query.sortBy === column ? (query.sortOrder === 'ASC' ? 'asc' : 'desc') : null)
 
   function resetFilters() {
-    setChannelText('')
-    setProviderText('')
-    setQuery((q) => ({ ...q, channel: '', provider: '', isException: '', status: '', page: 1 }))
+    setCodeText('')
+    setQuery((q) => ({ ...q, orderId: '', channel: '', provider: '', isException: '', status: '', page: 1 }))
   }
 
   /** Beside the list (from `xl`) the panel takes width from the table, so the change cross-fades in the block; over the screen it is a sheet. */
@@ -243,31 +293,28 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
         <fieldset className="m-0 flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2 border-0 p-0">
           <legend className="sr-only">{o.filters.legend}</legend>
           <TextField
-            label={o.filters.channel}
-            placeholder={o.filters.channelPlaceholder}
-            value={channelText}
-            onChange={(e) => setChannelText(e.target.value)}
-            list="orders-channels"
-            className="w-full @min-[40rem]:w-60"
+            label={o.filters.orderId}
+            placeholder={o.filters.orderIdPlaceholder}
+            value={codeText}
+            onChange={(e) => setCodeText(e.target.value)}
+            className="w-full @min-[40rem]:w-48"
           />
-          <datalist id="orders-channels">
-            {known.channels.map((key) => (
-              <option key={key} value={partyName(t, key)} />
+          <Select label={o.filters.channel} value={query.channel} onChange={(e) => setQuery((q) => ({ ...q, channel: e.target.value, page: 1 }))}>
+            <option value="">{o.filters.all}</option>
+            {choices(known.channels, query.channel).map((code) => (
+              <option key={code} value={code}>
+                {partyName(t, code)}
+              </option>
             ))}
-          </datalist>
-          <TextField
-            label={o.filters.provider}
-            placeholder={o.filters.providerPlaceholder}
-            value={providerText}
-            onChange={(e) => setProviderText(e.target.value)}
-            list="orders-providers"
-            className="w-full @min-[40rem]:w-60"
-          />
-          <datalist id="orders-providers">
-            {known.providers.map((key) => (
-              <option key={key} value={partyName(t, key)} />
+          </Select>
+          <Select label={o.filters.provider} value={query.provider} onChange={(e) => setQuery((q) => ({ ...q, provider: e.target.value, page: 1 }))}>
+            <option value="">{o.filters.all}</option>
+            {choices(known.providers, query.provider).map((code) => (
+              <option key={code} value={code}>
+                {partyName(t, code)}
+              </option>
             ))}
-          </datalist>
+          </Select>
           <Select
             label={o.filters.exceptions}
             value={query.isException}
@@ -365,7 +412,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
                 </div>
               ) : (
                 <TableScroll label={o.table.caption} ref={tableArea}>
-                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`${tableClass} ${beside ? 'min-w-0' : ''} ${refreshing ? 'opacity-60' : ''}`}>
+                  <table aria-describedby={sortNote ? 'orders-sort-note' : undefined} className={`${tableClass} ${compactTable} ${beside ? 'min-w-0' : ''} ${refreshing ? 'opacity-60' : ''}`}>
                     <caption className="sr-only">{o.table.caption}</caption>
                     <thead>
                       <tr>
@@ -376,7 +423,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
                         <Th tight={beside} className={fit('@min-[48rem]/table:w-[14%]')} align="right" sort={sortState('exposureVnd')} onSort={() => sortBy('exposureVnd')}>
                           {o.table.columns.exposure}
                         </Th>
-                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[14%]')} align="right" sort={sortState('contractualNetVnd')} onSort={() => sortBy('contractualNetVnd')}>
+                        <Th tight={beside} className={fit('@min-[48rem]/table:w-[14%]')} align="right" sort={sortState('amountDueVnd')} onSort={() => sortBy('amountDueVnd')}>
                           {o.table.columns.contractualNet}
                         </Th>
                         <Th tight={beside} className={fit('@min-[48rem]/table:w-[13%]')} sort={sortState('expectedPayoutDate')} onSort={() => sortBy('expectedPayoutDate')}>
@@ -535,7 +582,7 @@ function OrderRow({
       <Td num tight={panelOpen}>
         {row.exposureVnd === null || noExposure ? (
           <span className="inline-flex items-center justify-end gap-x-1.5">
-            {row.contractualNetVnd === null && [...new Set(labels)].map((label) => <LabelChip key={label} label={label} />)}
+            {row.amountDueVnd === null && [...new Set(labels)].map((label) => <LabelChip key={label} label={label} />)}
             {row.exposureVnd === null && <Dash reason={{ label: t.orders.status.notAssessed, explanation: t.orders.status.notAssessedHint }} />}
           </span>
         ) : (
@@ -546,21 +593,31 @@ function OrderRow({
         )}
       </Td>
       <Td num tight={panelOpen} className="font-medium">
-        {row.contractualNetVnd === null ? (
-          // A blank amount says why in its place, on one line (the whole reason in a tooltip); with no reason it is a dash.
-          reason ? <OneLine text={reason.label} className="ml-auto max-w-[9.5rem] font-normal text-muted" /> : <Dash />
+        {/* The amount due of the case file; blank only where the case has none either. */}
+        {row.amountDueVnd === null ? <Dash reason={reason} /> : <Money vnd={row.amountDueVnd} labels={labels} />}
+      </Td>
+      <Td tight={panelOpen} className="tnum">
+        {row.expectedPayoutDate !== null ? (
+          formatDate(row.expectedPayoutDate)
+        ) : reason ? (
+          // A blank date says why in its place, on two lines where needed.
+          <span title={reason.explanation} className="block min-w-28 text-xs leading-4 text-muted">
+            {reason.label}
+          </span>
         ) : (
-          <Money vnd={row.contractualNetVnd} labels={labels} />
+          <Dash />
         )}
       </Td>
-      <Td tight={panelOpen} className={`tnum ${nowrap}`}>{row.expectedPayoutDate === null ? <Dash reason={reason} /> : formatDate(row.expectedPayoutDate)}</Td>
       <Td className={`tnum ${nowrap} ${lowCol}`}>{formatTimestampDate(row.orderTime)}</Td>
-      {/* One line: the channel, then the provider in a quieter tone; a long code ends in an ellipsis, the whole pair in a tooltip. */}
+      {/* The channel, then the provider under it in a quieter tone, as on Receivables. */}
       <Td className={`${CHANNEL_CELL} ${lowCol}`}>
-        <OneLine text={row.provider ? `${partyName(t, row.channel)} · ${partyName(t, row.provider)}` : partyName(t, row.channel)}>
-          {partyName(t, row.channel)}
-          {row.provider && <span className="text-muted"> · {partyName(t, row.provider)}</span>}
-        </OneLine>
+        {partyName(t, row.channel)}
+        {row.provider && (
+          <>
+            <span className="sr-only"> · </span>
+            <span className="block text-xs leading-4 text-muted">{partyName(t, row.provider)}</span>
+          </>
+        )}
       </Td>
     </tr>
   )

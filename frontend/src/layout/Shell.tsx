@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigationType, useParams } from 'react-router-dom'
+import { Link, useNavigationType, useParams } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
-import { Button } from '../components/Button'
+import { Button, linkButtonClass } from '../components/Button'
+import { EmptyState } from '../components/EmptyState'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { MenuIcon } from '../components/Icons'
 import { useBelowLg } from '../focus'
@@ -12,6 +13,7 @@ import { NavCountsProvider, useNavCountsState } from './NavCounts'
 import { ScreenHeader } from './PageHeader'
 import { SideNav } from './SideNav'
 import { SkipLink } from './SkipLink'
+import { usePageTitle } from './usePageTitle'
 import { useDataCache, useRefreshFailed } from '../dataCache'
 import { useTransitionedOutlet } from './useTransitionedOutlet'
 import { Loading } from '../screens/shared/states'
@@ -43,8 +45,11 @@ export function Shell() {
   const cache = useDataCache()
   const refreshFailed = useRefreshFailed()
   const [attempt, setAttempt] = useState(0)
-  const { client, user, signOutError } = useSession()
-  const counts = useNavCountsState(client, merchantId, user !== null)
+  const { client, user, merchants, signOutError } = useSession()
+  // A business this person may not open gets one message and the way to their own first page; nothing is asked for it.
+  const barred = user !== null && !merchants.some((m) => m.merchantId === merchantId)
+  const ownId = barred ? merchants[0]?.merchantId : merchantId
+  const counts = useNavCountsState(client, ownId, user !== null)
   const [menuOpen, setMenuOpen] = useState(false)
   const modal = useBelowLg()
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -52,6 +57,10 @@ export function Shell() {
   const [crumb, setCrumb] = useState<HTMLElement | null>(null)
   const [title, setTitle] = useState<HTMLElement | null>(null)
   const slots = useMemo(() => ({ crumb, title }), [crumb, title])
+
+  // The tab names the page; a case is named by its order code.
+  const [, , , screen, detail] = pathname.split('/')
+  usePageTitle(barred ? t.shell.noAccess.title : screen === 'orders' && detail ? decodeURIComponent(detail) : titleOf(t, pathname))
 
   /** The title of the page, where a keyboard or screen-reader user begins; the content area when the page has none yet. */
   // Another page starts without the note of the last one.
@@ -109,7 +118,7 @@ export function Shell() {
     <NavCountsProvider value={counts}>
     <div className="@container flex h-dvh w-full">
       <SkipLink />
-      <SideNav merchantId={merchantId} open={menuOpen} modal={modal} onClose={closeMenu} onNavigate={followLink} />
+      <SideNav merchantId={ownId} open={menuOpen} modal={modal} onClose={closeMenu} onNavigate={followLink} />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3 @min-[calc(72rem_-_272px)]:hidden">
           <Button ref={menuButton} variant="ghost" onClick={() => setMenuOpen(true)} aria-label={t.shell.openMenu} title={t.shell.openMenu}>
@@ -131,7 +140,7 @@ export function Shell() {
         >
           {/* A screen that fails leaves the navigation working; moving to another address resets it. */}
           {/* The header stays in place while the session loads and while a screen changes, so the AI note is one element. */}
-          <ScreenHeader title={titleOf(t, pathname)} crumbRef={setCrumb} titleRef={setTitle} />
+          <ScreenHeader title={barred ? t.shell.noAccess.title : titleOf(t, pathname)} crumbRef={setCrumb} titleRef={setTitle} />
           {refreshFailed && (
             <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-band px-3 py-1.5 text-[0.8125rem] text-muted">
               <span>{t.shell.refreshFailed.message}</span>
@@ -142,7 +151,19 @@ export function Shell() {
             {/* What arrives for the screen (rows in place of placeholders, an error, an empty state) cross-fades in this block, unless a block inside has its own. */}
             <Swap className="flex min-w-0 flex-[1_0_auto] flex-col">
               <ErrorBoundary key={`${pathname}#${attempt}`}>
-                {user ? (
+                {barred ? (
+                  <EmptyState
+                    alert
+                    message={t.common.errors.FORBIDDEN_MERCHANT}
+                    action={
+                      ownId && (
+                        <Link to={`/merchants/${encodeURIComponent(ownId)}/overview`} className={linkButtonClass}>
+                          <span className="cap-centre">{t.shell.noAccess.home}</span>
+                        </Link>
+                      )
+                    }
+                  />
+                ) : user ? (
                   outlet
                 ) : (
                   <Loading shape="page" label={t.shell.loadingSession} />

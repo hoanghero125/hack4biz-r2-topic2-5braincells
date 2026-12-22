@@ -282,7 +282,8 @@
                 "expectedPayoutDate",
                 "contractualNetVnd",
                 "exposureVnd",
-                "differenceType"
+                "differenceType",
+                "amountDueVnd"
               ],
               "type": "string",
               "default": "orderTime",
@@ -383,6 +384,22 @@
                 }
               ],
               "title": "Isdue"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Orderid"
             }
           },
           {
@@ -3732,7 +3749,9 @@
           "CAPTURE_TIE",
           "NO_CONTRACT",
           "CONTRACT_OVERLAP",
-          "SHARED_REFERENCE"
+          "SHARED_REFERENCE",
+          "TRANSFER_UNCONFIRMED",
+          "PARTIAL_PAYMENT"
         ],
         "title": "BlankReason"
       },
@@ -6663,6 +6682,10 @@
           "held": {
             "$ref": "#/components/schemas/ExposureBreakdown"
           },
+          "tiesOut": {
+            "type": "boolean",
+            "title": "Tiesout"
+          },
           "priorities": {
             "items": {
               "$ref": "#/components/schemas/PriorityItem"
@@ -6681,6 +6704,7 @@
           "piles",
           "owed",
           "held",
+          "tiesOut",
           "priorities"
         ],
         "title": "MerchantOverview"
@@ -7011,6 +7035,17 @@
             ],
             "title": "Contractualnetvnd"
           },
+          "amountDueVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amountduevnd"
+          },
           "expectedPayoutDate": {
             "anyOf": [
               {
@@ -7329,6 +7364,7 @@
           "channel",
           "provider",
           "contractualNetVnd",
+          "amountDueVnd",
           "expectedPayoutDate",
           "graceEnds",
           "insideWindow",
@@ -7436,6 +7472,17 @@
             ],
             "title": "Contractualnetvnd"
           },
+          "amountDueVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amountduevnd"
+          },
           "expectedPayoutDate": {
             "anyOf": [
               {
@@ -7539,6 +7586,7 @@
           "channel",
           "provider",
           "contractualNetVnd",
+          "amountDueVnd",
           "expectedPayoutDate",
           "graceEnds",
           "insideWindow",
@@ -7601,6 +7649,10 @@
           },
           "held": {
             "$ref": "#/components/schemas/ExposureBreakdown"
+          },
+          "tiesOut": {
+            "type": "boolean",
+            "title": "Tiesout"
           }
         },
         "type": "object",
@@ -7612,7 +7664,8 @@
           "receivedVnd",
           "piles",
           "owed",
-          "held"
+          "held",
+          "tiesOut"
         ],
         "title": "OverviewTotals"
       },

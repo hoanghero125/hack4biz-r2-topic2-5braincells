@@ -59,6 +59,13 @@ export function TableScroll({
 export const tableClass = 'w-full border-collapse text-[0.8125rem]'
 
 /**
+ * For a table of many figures: in a box narrower than 64 rem its cells pad less and a label note takes two lines, so
+ * no column is pushed out of view and no figure is broken.
+ */
+export const compactTable =
+  '@max-[64rem]/table:[&_td]:px-1.5 @max-[64rem]/table:[&_th]:px-1.5 @max-[64rem]/table:[&_[data-tone=label]]:max-w-[6.5rem] @max-[64rem]/table:[&_[data-tone=label]]:whitespace-normal @max-[64rem]/table:[&_[data-tone=label]]:shrink @max-[64rem]/table:[&_[data-tone=label]]:min-w-0'
+
+/**
  * The column of row actions: as narrow as its icon buttons, right-aligned, its buttons on one line.
  * Put it on both the header cell and the body cells.
  */

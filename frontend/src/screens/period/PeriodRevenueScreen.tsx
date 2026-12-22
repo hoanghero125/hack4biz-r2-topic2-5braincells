@@ -17,6 +17,9 @@ import { partyName } from '../shared/partyName'
 import { OrdersBehind, type Picked } from './OrdersBehind'
 import { GROUPS, amountOf, lineShown, ordersPath, revenueRows, sheetHref } from './revenueSheet'
 
+/** As many rows as the bars need to stand as tall as the reconciliation, so the block under it holds its place. */
+const BRIDGE_ROWS = 17
+
 export const periodKey = (merchantId: string) => `period-revenue:${merchantId}`
 
 /** A name with its explanation: in a tip for the pointer, as the name's description for a screen reader. */
@@ -50,7 +53,7 @@ export function PeriodRevenueScreen() {
   let bridge
   let credits
   if (state.status === 'loading') {
-    bridge = <Loading shape="table" columns={5} rows={10} />
+    bridge = <Loading shape="table" columns={5} rows={BRIDGE_ROWS} />
     credits = <Loading shape="table" columns={5} rows={3} />
   } else if (state.status === 'error') {
     bridge = <Failed message={p.bridge.error} code={state.code} onRetry={retry} />

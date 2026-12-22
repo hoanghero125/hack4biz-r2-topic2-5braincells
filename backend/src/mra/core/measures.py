@@ -314,6 +314,12 @@ def order_provider(scope: MerchantScope, ev: OrderEvidence) -> str:
     return SEVERAL_PROVIDERS
 
 
+def ties_out(*, due: int, received: int, owed: int, on_the_way: int, held: int) -> bool:
+    """Whether the overview's figures tie out: amount due less money received equals the
+    shortfall plus the money not yet due less the money held for customers."""
+    return due - received == owed + on_the_way - held
+
+
 def empty_totals(p: RuleParams) -> MeasureTotals:
     buckets = (0,) * (len(p.ageing_bucket_upper_days.value) + 1)
     return MeasureTotals(

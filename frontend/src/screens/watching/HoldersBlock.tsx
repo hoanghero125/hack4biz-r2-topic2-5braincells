@@ -2,21 +2,22 @@ import { Money } from '../../components/Money'
 import { Bar } from '../../components/Skeleton'
 import { SectionCard } from '../../components/Card'
 import { CloseIcon } from '../../components/Icons'
-import { Th, TableScroll, Td, fillColumn, tableClass } from '../../components/Table'
-import { OneLine } from '../../components/Tooltip'
+import { Th, TableScroll, Td, compactTable, tableClass } from '../../components/Table'
 import type { HolderRow, Label, ReceivableHolders } from '../../api/types'
 import { interpolate, useT } from '../../i18n'
 
 /** The key a holder row is chosen by: its kind and its provider. */
 export const holderKey = (kind: string, provider: string | null) => `${kind}|${provider ?? ''}`
 
+const SKELETON_ROWS = 7
+
 /** The height of a holder row; a row whose figure carries a note under it fits, so a row never changes height when its data arrives. */
 const ROW = 'h-16'
 
 /**
  * The block while its data is on the way: the title and the sentence are text, so they are there at once; the table is
- * bars in rows of the height a holder row has (four, a business's usual number of holders), so what arrives takes
- * the place of the bars and moves nothing below.
+ * bars in rows of the height a holder row has (six holders, the usual number in the data, and the row of totals), so
+ * what arrives takes about the place of the bars.
  */
 export function HoldersSkeleton() {
   const { t } = useT()
@@ -34,7 +35,7 @@ export function HoldersSkeleton() {
             <Bar className="hidden h-2.5 w-16 sm:block" />
             <Bar className="hidden h-2.5 w-16 sm:block" />
           </div>
-          {Array.from({ length: 4 }, (_, r) => (
+          {Array.from({ length: SKELETON_ROWS }, (_, r) => (
             <div key={r} className="flex h-16 items-center gap-6 border-b border-rule px-4">
               <Bar className="h-3 w-28" />
               <Bar className="ml-auto h-3 w-16" />
@@ -48,6 +49,9 @@ export function HoldersSkeleton() {
     </SectionCard>
   )
 }
+
+/** The holder takes the width the figures leave, never less than its names need on two lines. */
+const HOLDER_COLUMN = 'w-full min-w-20 @max-[30rem]/table:w-auto @max-[30rem]/table:pl-2! @min-[48rem]/table:w-[36%]'
 
 /** A figure of the table: the amount, or a quiet dash where there is none. */
 function Amount({ vnd, labels = [], strong = false }: { vnd: number; labels?: Label[]; strong?: boolean }) {
@@ -87,14 +91,14 @@ export function HoldersBlock({
     <SectionCard title={h.title}>
       <p className="mb-3 mt-0 text-sm">{h.note}</p>
       <TableScroll plain label={h.tableLabel}>
-        <table className={tableClass} aria-label={h.tableLabel}>
+        <table className={`${tableClass} ${compactTable} @max-[30rem]/table:text-xs`} aria-label={h.tableLabel}>
           <thead>
             <tr>
-              <Th className={fillColumn}>{h.columns.holder}</Th>
-              <Th align="right" className="whitespace-nowrap">
+              <Th className={HOLDER_COLUMN}>{h.columns.holder}</Th>
+              <Th align="right" className="@min-[40rem]/table:whitespace-nowrap">
                 {h.columns.notDue}
               </Th>
-              <Th align="right" className="whitespace-nowrap">
+              <Th align="right" className="@min-[40rem]/table:whitespace-nowrap">
                 {h.columns.overdue}
               </Th>
               {bands.map((band) => (
@@ -153,7 +157,7 @@ function HolderLine({
       onClick={() => onSelect(chosen ? null : key)}
       className={`cursor-pointer transition-colors hover:bg-tint ${chosen ? 'bg-tint shadow-[inset_3px_0_0_var(--color-accent)]' : ''}`}
     >
-      <Td className={`max-w-0 ${ROW}`}>
+      <Td className={`${HOLDER_COLUMN} ${ROW}`}>
         <button
           type="button"
           aria-pressed={chosen}
@@ -161,11 +165,10 @@ function HolderLine({
             e.stopPropagation()
             onSelect(chosen ? null : key)
           }}
-          className="flex min-h-9 w-full min-w-0 flex-col items-start justify-center rounded-sm text-left"
+          className="flex min-h-9 w-full min-w-0 flex-col items-start justify-center rounded-sm text-left @max-[30rem]/table:w-[5rem]"
         >
-          <OneLine text={name} className="w-full font-semibold text-brand">
-            {name}
-          </OneLine>
+          {/* The holder's name takes a second line rather than being cut. */}
+          <span className="font-semibold text-brand">{name}</span>
           {row.provider && <span className="text-xs text-muted">{kind}</span>}
           <span className="sr-only">. {interpolate(h.pick, { holder: name })}. {interpolate(h.counts, { overdue: row.overdueCount, notDue: row.notDueCount })}</span>
         </button>

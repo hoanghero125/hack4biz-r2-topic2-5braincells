@@ -1,4 +1,5 @@
 export const shell = {
+  noAccess: { title: 'Không có quyền truy cập', home: 'Về trang tổng quan của bạn' },
   skipToContent: 'Chuyển đến nội dung chính',
   navigationLabel: 'Điều hướng chính',
   openMenu: 'Mở menu điều hướng',

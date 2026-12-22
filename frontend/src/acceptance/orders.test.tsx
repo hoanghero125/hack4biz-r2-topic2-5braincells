@@ -138,7 +138,7 @@ describe('AC-4 orders table', () => {
 
   it('AC-4 a filter that matches nothing shows the empty message, not an empty grid', async () => {
     const { h } = await openOrders()
-    await setFilter(h, t.orders.filters.channel, 'NO_SUCH_CHANNEL')
+    await setFilter(h, t.orders.filters.orderId, 'NO-SUCH-CODE')
     expect(await screen.findByText(t.orders.states.empty, {}, { timeout: 4000 })).toBeInTheDocument()
   })
 
@@ -155,7 +155,7 @@ describe('AC-4 orders table', () => {
   // Channel and provider are filters, so they are not sort columns (API AC-2).
   const sortable = [
     ['status', 'differenceType'],
-    ['contractualNet', 'contractualNetVnd'],
+    ['contractualNet', 'amountDueVnd'],
     ['expectedPayoutDate', 'expectedPayoutDate'],
   ] as const
   for (const [column, sortBy] of sortable) {
@@ -184,7 +184,7 @@ describe('AC-4 orders table', () => {
     const { h } = await openOrders()
     const th = columnHeader(screen.getByRole('table'), t.orders.table.columns.contractualNet)
     await h.user.click(within(th).queryByRole('button') ?? th)
-    await waitFor(() => expect(lastList(h)!.params.get('sortBy')).toBe('contractualNetVnd'))
+    await waitFor(() => expect(lastList(h)!.params.get('sortBy')).toBe('amountDueVnd'))
     const sorted = within(screen.getByRole('table'))
       .getAllByRole('columnheader')
       .filter((c) => ['ascending', 'descending'].includes(c.getAttribute('aria-sort') ?? ''))
