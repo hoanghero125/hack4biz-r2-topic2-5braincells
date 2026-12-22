@@ -117,7 +117,7 @@ type Loaded =
 /** Hides a low-value column at the larger text sizes when the frame is too narrow for every column (the order panel shows what is hidden). */
 const BIG_TEXT_NARROW_HIDDEN = 'big-text:@max-[74rem]:hidden'
 /** The channel over the provider; a long name takes another line rather than being cut, and a long code breaks where it must. */
-const CHANNEL_CELL = 'min-w-28 wrap-anywhere'
+const CHANNEL_CELL = 'min-w-36 wrap-anywhere'
 
 /** The filters whose choices come with the data keep one width, so nothing beside them moves when the choices arrive. */
 const CHOICE_WIDTH = 'w-44'
