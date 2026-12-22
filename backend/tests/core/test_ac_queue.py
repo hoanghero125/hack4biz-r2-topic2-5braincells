@@ -392,31 +392,28 @@ def test_ac40_row_2_a_further_finding_is_open_whatever_the_orders_proposal_says(
         assert state(further, plan, proposal_state) == "OPEN"
 
 
-def test_ac40_row_3_a_held_proposal_awaits_a_determination() -> None:
+@pytest.mark.parametrize("proposal_state", ["NEEDS_DETERMINATION", "DEFERRED"])
+def test_ac40_row_3_a_held_or_deferred_proposal_awaits_a_determination(
+    proposal_state: str,
+) -> None:
     e = entry("MCH-A", "ORD-0012")
-    assert state(e, d0("MCH-A", "ORD-0012"), "NEEDS_DETERMINATION") == "AWAITING_DETERMINATION"
+    assert state(e, d0("MCH-A", "ORD-0012"), proposal_state) == "AWAITING_DETERMINATION"
 
 
 @pytest.mark.parametrize(
-    "proposal_state", ["PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT"]
+    "proposal_state", ["PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT", "REJECTED"]
 )
 def test_ac40_row_4_a_proposal_not_yet_closed_reads_proposed(proposal_state: str) -> None:
     """F20: an approved, exported or sent case is followed until it is closed, so its finding
-    stays in hand; exporting or sending is not closing."""
+    stays in hand; exporting or sending is not closing. F11: a returned proposal goes back to
+    drafting, so its case still waits for a person."""
     e = entry_of("MCH-C", "ORD-0043")
     assert state(e, d0("MCH-C", "ORD-0043"), proposal_state) == "PROPOSED"
 
 
-@pytest.mark.parametrize("proposal_state", ["CLOSED", "DEFERRED"])
-def test_ac40_row_5_a_proposal_a_person_ended_reads_closed(proposal_state: str) -> None:
+def test_ac40_row_5_a_proposal_a_person_closed_reads_closed() -> None:
     e = entry_of("MCH-C", "ORD-0043")
-    assert state(e, d0("MCH-C", "ORD-0043"), proposal_state) == "CLOSED"
-
-
-def test_ac40_row_5_a_returned_proposal_puts_its_finding_back_in_hand() -> None:
-    """F11: a returned proposal goes back to drafting; its finding is open again."""
-    e = entry_of("MCH-C", "ORD-0043")
-    assert state(e, d0("MCH-C", "ORD-0043"), "REJECTED") == "OPEN"
+    assert state(e, d0("MCH-C", "ORD-0043"), "CLOSED") == "CLOSED"
 
 
 def test_ac40_row_6_no_proposal_and_a_wait_is_watching() -> None:
@@ -424,10 +421,13 @@ def test_ac40_row_6_no_proposal_and_a_wait_is_watching() -> None:
     assert state(e, d0("MCH-B", "ORD-0028"), None) == "WATCHING"
 
 
-def test_ac40_row_7_no_proposal_and_a_deferral_is_closed() -> None:
+def test_ac40_row_7_no_proposal_and_a_deferral_still_awaits_a_determination() -> None:
     e = entry("MCH-C", "ORD-0052")
     deferred = now_of("MCH-C", e, "DEFER")
-    assert state(e, deferred, None, True) == "CLOSED"
+    assert state(e, deferred, None, True) == "AWAITING_DETERMINATION"
+    assert queue().put_off("AWAITING_DETERMINATION", "DEFER") is True
+    assert queue().put_off("AWAITING_DETERMINATION", None) is False
+    assert queue().put_off("OPEN", "DEFER") is False  # a further finding of the same order
 
 
 def test_ac40_row_8_a_plan_sent_to_a_person_with_no_answer_awaits_one() -> None:

@@ -875,6 +875,10 @@ class Finding(ApiModel):
     )
     uncovered: list[UncoveredFinding] = []
     needs_person: bool = False
+    deferred: bool = Field(
+        default=False,
+        description="A person put the decision off; the finding still waits for it.",
+    )
     link_conflict: LinkConflict | None = Field(
         default=None,
         description="Set when the finding is that one payment is linked to two orders.",
@@ -974,6 +978,11 @@ class OrderDetail(OrderSummary):
         default=None,
         description="A person's confirmation of a bank credit for this order. A record only: no"
         " figure of the run changes with it.",
+    )
+    proposal_ids: list[str] = Field(
+        default_factory=list,
+        description="Every proposal made for the primary finding, oldest first: a returned one and"
+        " the one drafted after it both count.",
     )
     determination: RecordedDetermination | None = Field(
         default=None,

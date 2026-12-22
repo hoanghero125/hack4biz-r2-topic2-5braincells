@@ -177,6 +177,9 @@ DEFAULTED_FIELDS = {
     # the answer a person recorded, and the two orders it is about
     "OrderDetail.determination": "RecordedDetermination|null",
     "Finding.linkConflict": "LinkConflict|null",
+    # a decision put off, and every proposal the case has had
+    "Finding.deferred": "boolean",
+    "OrderDetail.proposalIds": "list[string]",
     # F06: what the bank statement says about an order
     "OrderDetail.bookedWithoutCredit": "BookedWithoutCredit|null",
     "OrderDetail.creditMatch": "OrderCreditMatch|null",

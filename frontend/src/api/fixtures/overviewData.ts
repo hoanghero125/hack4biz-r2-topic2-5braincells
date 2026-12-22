@@ -91,6 +91,7 @@ function watchingFindings(merchantId: string): Finding[] {
       waiting: i % 3 === 2 ? { stillDueVnd: o.contractualNetVnd ?? 0, recheckDate: null, noRecheckReason: 'AWAITING_DELIVERY' } : { stillDueVnd: o.contractualNetVnd ?? 0, recheckDate: o.graceEnds, noRecheckReason: null },
       uncovered: [],
       needsPerson: false,
+      deferred: false,
     }))
 }
 
@@ -118,6 +119,7 @@ function exceptionFindings(merchantId: string): Finding[] {
         proposalId: proposed ? `FXT-PRP-${String(i + 1).padStart(3, '0')}` : null,
         uncovered: [],
         needsPerson: !proposed,
+        deferred: false,
       }
     })
 }

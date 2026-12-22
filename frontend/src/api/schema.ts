@@ -1500,6 +1500,12 @@ export interface components {
              * @default false
              */
             needsPerson: boolean;
+            /**
+             * Deferred
+             * @description A person put the decision off; the finding still waits for it.
+             * @default false
+             */
+            deferred: boolean;
             /** @description Set when the finding is that one payment is linked to two orders. */
             linkConflict?: components["schemas"]["LinkConflict"] | null;
         };
@@ -2073,6 +2079,11 @@ export interface components {
             bookedWithoutCredit?: components["schemas"]["BookedWithoutCredit"] | null;
             /** @description A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it. */
             creditMatch?: components["schemas"]["OrderCreditMatch"] | null;
+            /**
+             * Proposalids
+             * @description Every proposal made for the primary finding, oldest first: a returned one and the one drafted after it both count.
+             */
+            proposalIds?: string[];
             /** @description The answer that stands for the order's primary finding. A `DEFER` can be followed by another answer; any other is final. */
             determination?: components["schemas"]["RecordedDetermination"] | null;
         };

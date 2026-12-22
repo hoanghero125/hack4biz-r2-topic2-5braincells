@@ -6,7 +6,7 @@ state and its rank come from `mra.core.queue`; the policy's decisions come from 
 """
 
 from collections.abc import Iterable, Mapping, Sequence, Set
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol, TypedDict
 
@@ -87,6 +87,7 @@ from mra.core.queue import (
     entry_state,
     has_verdict,
     lacks_second_approver,
+    put_off,
 )
 from mra.core.records import OrderId
 from mra.core.sizing import OrderAssessment
@@ -247,11 +248,13 @@ def entries_of_order(entries: Sequence[QueueEntry], a: OrderAssessment) -> list[
 
 @dataclass(frozen=True, slots=True)
 class Stored:
-    """What one merchant's store says about the queue: the proposal each key reads from (rule P) and
-    the answers recorded for the subjects the policy sends to a person."""
+    """What one merchant's store says about the queue: the proposal each key reads from (rule P),
+    the answers recorded for the subjects the policy sends to a person, and the id of every
+    proposal a key has had, oldest first."""
 
     proposals: Mapping[str, Proposal]
     answers: Mapping[str, Determination]
+    every_proposal: Mapping[str, Sequence[str]] = field(default_factory=dict)
 
 
 class Tenant(Protocol):
@@ -270,8 +273,10 @@ def read_stored(
     """Read the merchant's proposals and the determinations its entries wait on."""
     stored = store.list_proposals(ctx.merchant_id)
     proposals: dict[str, Proposal] = {}
+    every: dict[str, Sequence[str]] = {}
     for entry in entries:
         covering = [p for p in stored if entry.key in p.finding_ids]
+        every[entry.key] = [p.proposal_id for p in covering]
         chosen = current_proposal([p.state.value for p in covering])
         if chosen is not None:
             proposals[entry.key] = covering[chosen]
@@ -285,7 +290,7 @@ def read_stored(
         determination = store.get_determination(ctx.merchant_id, subject)
         if determination is not None:
             answers[subject] = determination
-    return Stored(proposals, answers)
+    return Stored(proposals, answers, every)
 
 
 # --- Entries as findings ----------------------------------------------------------------------
@@ -321,6 +326,7 @@ def finding_of(
     now: PolicyDecision | None,
     state: str,
     proposal: Proposal | None,
+    deferred: bool = False,
 ) -> Finding:
     """One entry of the queue as the contract's finding."""
     waiting: PolicyWaiting | None = None
@@ -351,6 +357,7 @@ def finding_of(
         waiting=_waiting(waiting),
         uncovered=[UncoveredFinding(finding_id=u.finding_id, code=u.code) for u in uncovered],
         needs_person=needs_person,
+        deferred=deferred,
         link_conflict=(
             None
             if entry.link_conflict is None
@@ -389,7 +396,7 @@ def finding_in(
     state = entry_state(
         entry, now, None if proposal is None else proposal.state.value, answer is not None
     )
-    return finding_of(entry, now, state, proposal)
+    return finding_of(entry, now, state, proposal, put_off(state, answer))
 
 
 def answer_on(
@@ -423,14 +430,15 @@ def with_stored_findings(
     ctx: Tenant,
     p: RuleParams,
 ) -> OrderDetail:
-    """The order's detail with its findings in the state the store puts them in, and the proposal
-    and the person's answer on its primary finding."""
+    """The order's detail with its findings in the state the store puts them in, and the proposal,
+    the earlier ones and the person's answer on its primary finding."""
     own = entries_of_order(entries, run.assessments[OrderId(detail.order_id)])
     stored = read_stored(store, ctx, own, decisions)
     return detail.model_copy(
         update={
             "findings": findings_of(run, own, decisions, stored, p),
             "proposal": proposal_ref(stored.proposals.get(own[0].key)) if own else None,
+            "proposal_ids": list(stored.every_proposal[own[0].key]) if own else [],
             "determination": (
                 determination_of(answer_on(own[0], decisions, stored)) if own else None
             ),

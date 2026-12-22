@@ -5590,6 +5590,12 @@
             "title": "Needsperson",
             "default": false
           },
+          "deferred": {
+            "type": "boolean",
+            "title": "Deferred",
+            "description": "A person put the decision off; the finding still waits for it.",
+            "default": false
+          },
           "linkConflict": {
             "anyOf": [
               {
@@ -7363,6 +7369,14 @@
               }
             ],
             "description": "A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it."
+          },
+          "proposalIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Proposalids",
+            "description": "Every proposal made for the primary finding, oldest first: a returned one and the one drafted after it both count."
           },
           "determination": {
             "anyOf": [

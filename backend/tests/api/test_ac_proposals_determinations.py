@@ -458,7 +458,7 @@ def test_ac74_a_deferral_moves_the_held_proposal_to_deferred_and_creates_none(
 
     assert response.status_code == 201, response.text
     body = response.json()
-    assert body["findingState"] == "CLOSED"
+    assert body["findingState"] == "AWAITING_DETERMINATION"
     assert body["proposal"] == {"proposalId": pid, "state": "DEFERRED"}
     assert detail(owner, MINI_C, pid)["state"] == "DEFERRED"
     assert [p.proposal_id for p in proposals_in_store(mini_db, MINI_C)] == [pid]
@@ -469,13 +469,13 @@ def test_ac74_a_deferral_moves_the_held_proposal_to_deferred_and_creates_none(
     )
 
 
-def test_ac74_a_deferral_with_nothing_stored_creates_nothing_and_closes_the_finding(
+def test_ac74_a_deferral_with_nothing_stored_creates_nothing_and_the_finding_still_awaits_one(
     mini_app: FastAPI, mini_db: Path
 ) -> None:
     owner = client_of(mini_app, OWNER, MINI_C)
     response = determine(owner, MINI_C, "ORD-0052", "DEFER")
     assert response.status_code == 201
-    assert response.json()["findingState"] == "CLOSED"
+    assert response.json()["findingState"] == "AWAITING_DETERMINATION"
     assert response.json()["proposal"] is None
     assert proposals_in_store(mini_db, MINI_C) == ()
 

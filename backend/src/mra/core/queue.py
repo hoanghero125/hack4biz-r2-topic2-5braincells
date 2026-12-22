@@ -32,13 +32,15 @@ STATE_OPEN = "OPEN"
 STATE_PROPOSED = "PROPOSED"
 STATE_CLOSED = "CLOSED"
 
-# Where a stored proposal puts the finding it covers.
-_HELD = "NEEDS_DETERMINATION"
+# Where a stored proposal puts the finding it covers. A decision put off is still to be taken.
+_HELD = frozenset({"NEEDS_DETERMINATION", "DEFERRED"})
 _SUPERSEDED = "SUPERSEDED"
 # A case is followed until it is closed (feature list F20): exporting or sending it is not closing
-# it. A returned proposal is back in drafting, so its finding is open again (F11).
-_OPEN_PROPOSALS = frozenset({"PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT"})
-_ENDED_PROPOSALS = frozenset({"CLOSED", "DEFERRED"})
+# it, and a returned proposal is back in drafting (F11), so it still waits for a person.
+_OPEN_PROPOSALS = frozenset(
+    {"PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT", "REJECTED"}
+)
+_CLOSED_PROPOSAL = "CLOSED"
 
 _BOOKKEEPING = "BOOKKEEPING"
 _NO_TIE = "NONE"
@@ -338,16 +340,16 @@ def entry_state(
     or a further finding is open; a stored proposal decides next; else the current decision."""
     if entry.kind == KIND_MERCHANT_LEVEL or not entry.is_primary:
         return STATE_OPEN
-    if proposal_state == _HELD:
+    if proposal_state in _HELD:
         return STATE_AWAITING_DETERMINATION
     if proposal_state in _OPEN_PROPOSALS:
         return STATE_PROPOSED
-    if proposal_state in _ENDED_PROPOSALS:
+    if proposal_state == _CLOSED_PROPOSAL:
         return STATE_CLOSED
     if isinstance(now, Wait):
         return STATE_WATCHING
     if isinstance(now, NoAction) and now.reason is NoActionReason.DEFERRED:
-        return STATE_CLOSED
+        return STATE_AWAITING_DETERMINATION
     if isinstance(now, ProposalPlan) and now.needs_person and not determination_stored:
         return STATE_AWAITING_DETERMINATION
     return STATE_OPEN
@@ -367,14 +369,17 @@ def lacks_second_approver(proposal_state: str, approvers: Set[str], decided_by: 
     return proposal_state == "AWAITING_SECOND" and approvers <= decided_by
 
 
-def accepts_determination(
-    entry: QueueEntry, d0: PolicyDecision | None, state: str, answer: str | None = None
-) -> bool:
+def put_off(state: str, answer: str | None) -> bool:
+    """Whether a person has put off the decision an entry waits for."""
+    return state == STATE_AWAITING_DETERMINATION and answer == Determination.DEFER.value
+
+
+def accepts_determination(entry: QueueEntry, d0: PolicyDecision | None, state: str) -> bool:
     """Whether a person's answer may be recorded on this entry: it is the subject of its deciding
-    order's plan (decided with no answer), and nothing has answered it yet or the answer that
-    stands put the decision off."""
+    order's plan (decided with no answer) and nothing has answered it yet, or the decision was
+    put off."""
     return (
         isinstance(d0, ProposalPlan)
         and d0.determination_subject == entry.key
-        and (state == STATE_AWAITING_DETERMINATION or answer == Determination.DEFER.value)
+        and state == STATE_AWAITING_DETERMINATION
     )
