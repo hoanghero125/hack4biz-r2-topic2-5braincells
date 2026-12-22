@@ -30,6 +30,11 @@ export const common = {
     LAZADA: 'Lazada',
     CASH: 'Tiền mặt',
   } as Record<string, string>,
+  // The rows of the provider table that are not a provider.
+  notAProviderNames: {
+    NO_PAYMENT: 'Chưa có thanh toán',
+    SEVERAL_PROVIDERS: 'Nhiều nhà cung cấp',
+  } as Record<string, string>,
   // The sales channels of the data package by name; the backend writes the same names in its sentences (core/names.py).
   channelNames: {
     POS: 'POS',
