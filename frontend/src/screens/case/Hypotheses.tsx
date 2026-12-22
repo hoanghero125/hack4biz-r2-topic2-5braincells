@@ -22,16 +22,19 @@ const subjectsOf = (ids: string[]): string =>
 
 const TONE: Record<InvestigationHypothesis['status'], Tone> = { SUPPORTED: 'ok', REJECTED: 'neutral', UNRESOLVED: 'neutral' }
 
-/** One group of references under its heading: a row each, with the record, the field in words and the value in aligned columns. */
+/**
+ * One group of references under its heading: a row each, with the record, the field in words and the value in aligned
+ * columns. In a narrow block (a phone) the value stands under its field, so an amount or a date keeps to one line.
+ */
 function EvidenceGroup({ title, keys, investigation }: { title: string; keys: string[]; investigation: Investigation }) {
   const { t } = useT()
   const value = useRefValue(investigation.references)
   if (keys.length === 0) return null
   const c = t.caseFile.investigation
   return (
-    <div className="mt-3">
+    <div className="@container mt-3">
       <h4 className="m-0 text-xs font-semibold text-muted">{title}</h4>
-      <table className="mt-1 w-full table-fixed border-collapse text-[0.8125rem]">
+      <table className="mt-1 w-full table-fixed border-collapse text-[0.8125rem] @max-[28rem]:block">
         <colgroup>
           <col className="w-[7.5rem] sm:w-36" />
           <col className="w-[38%]" />
@@ -44,14 +47,14 @@ function EvidenceGroup({ title, keys, investigation }: { title: string; keys: st
             <th scope="col">{c.evidenceColumns.value}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="@max-[28rem]:block">
           {keys.map((key) => {
             const cell = 'break-words border-t border-rule py-1.5 pr-3 align-top'
             const ref = investigation.references.find((r) => r.reference === key)
             if (!ref) {
               return (
-                <tr key={key}>
-                  <td colSpan={3} className={cell}>
+                <tr key={key} className="@max-[28rem]:block">
+                  <td colSpan={3} className={`${cell} @max-[28rem]:block`}>
                     {t.common.emptyValue}
                   </td>
                 </tr>
@@ -60,8 +63,8 @@ function EvidenceGroup({ title, keys, investigation }: { title: string; keys: st
             // A whole record or block, named without a field and a value, shows once, by the id the API gives.
             if (!ref.field && (ref.value === null || ref.value === undefined)) {
               return (
-                <tr key={key}>
-                  <td colSpan={3} className={`${cell} font-medium`}>
+                <tr key={key} className="@max-[28rem]:block">
+                  <td colSpan={3} className={`${cell} font-medium @max-[28rem]:block`}>
                     {ref.recordId ?? t.common.emptyValue}
                   </td>
                 </tr>
@@ -70,10 +73,10 @@ function EvidenceGroup({ title, keys, investigation }: { title: string; keys: st
             const field = ref.field ?? ''
             const named = ref.isNamedByField
             return (
-              <tr key={key}>
-                <td className={`${cell} font-medium`}>{named ? subjectsOf(ref.subjectIds) || t.common.emptyValue : (ref.recordId ?? t.common.emptyValue)}</td>
-                <td className={`${cell} text-muted`}>{pick(c.derivedFields, field, fieldInWords(field))}</td>
-                <td className={`${cell} tnum pr-0`}>{value(key)}</td>
+              <tr key={key} className="@max-[28rem]:grid @max-[28rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <td className={`${cell} font-medium @max-[28rem]:row-span-2`}>{named ? subjectsOf(ref.subjectIds) || t.common.emptyValue : (ref.recordId ?? t.common.emptyValue)}</td>
+                <td className={`${cell} text-muted @max-[28rem]:pb-0`}>{pick(c.derivedFields, field, fieldInWords(field))}</td>
+                <td className={`${cell} tnum pr-0 @max-[28rem]:border-t-0 @max-[28rem]:pt-0`}>{value(key)}</td>
               </tr>
             )
           })}

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { EmptyState } from '../../components/EmptyState'
 import { Money } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
@@ -6,14 +7,70 @@ import { formatDate, formatTimestampDate } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import type { CaseData } from './caseData'
+import { useNarrowerThan } from './useNarrowerThan'
+
+/** The width the five columns need (measured: narrower, the amount leaves the block). */
+const COLUMNS_FROM = 600
 
 /** The records the conclusion rests on, one row each, then the credit that is missing when that is the finding. */
 export function EvidenceTab({ data }: { data: CaseData }) {
   const { t } = useT()
   const c = t.caseFile.evidence
-  const dash = t.common.emptyValue
+  const ref = useRef<HTMLDivElement>(null)
+  const narrow = useNarrowerThan(ref, COLUMNS_FROM)
   const { evidence: records, missingCredit } = data.order
   if (records.length === 0 && !missingCredit) return <EmptyState message={c.empty} />
+  return (
+    <div ref={ref}>
+      {narrow ? <RecordList data={data} /> : <RecordTable data={data} />}
+    </div>
+  )
+}
+
+/** Where the columns do not fit, a record is two lines: what it is and its amount, then its id, its state and its date. */
+function RecordList({ data }: { data: CaseData }) {
+  const { t } = useT()
+  const c = t.caseFile.evidence
+  const dash = t.common.emptyValue
+  const { evidence: records, missingCredit } = data.order
+  return (
+    <ul aria-label={c.tableLabel} className="m-0 list-none p-0 text-[0.8125rem] leading-5">
+      {records.map((r) => (
+        <li key={`${r.kind}-${r.recordId}`} className="border-b border-rule py-2 last:border-b-0">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="font-medium">{pick(c.kinds, r.kind, r.kind)}</span>
+            {r.amountVnd !== null && <Money vnd={r.amountVnd} />}
+          </div>
+          <div className="flex items-baseline justify-between gap-3 text-muted">
+            <span className="min-w-0">{r.status ? pick(c.statuses, r.status, r.status) : dash}</span>
+            {r.occurredAt && <span className="tnum whitespace-nowrap">{formatTimestampDate(r.occurredAt)}</span>}
+          </div>
+          <OneLine text={r.recordId} className="text-xs text-muted" />
+          {r.partnerRef && <OneLine text={r.partnerRef} className="text-xs text-muted" />}
+        </li>
+      ))}
+      {missingCredit && (
+        <li className="rounded-control bg-owed-bg px-3 py-2 text-owed-text">
+          <div className="flex items-baseline justify-between gap-3 font-semibold">
+            <span>{c.missing.title}</span>
+            <Money vnd={missingCredit.expectedVnd} labels={missingCredit.labels} />
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <span>{c.missing.status}</span>
+            <span className="tnum whitespace-nowrap">{interpolate(c.missing.due, { date: formatDate(missingCredit.dueDate) })}</span>
+          </div>
+          <span className="block text-xs">{c.missing.note}</span>
+        </li>
+      )}
+    </ul>
+  )
+}
+
+function RecordTable({ data }: { data: CaseData }) {
+  const { t } = useT()
+  const c = t.caseFile.evidence
+  const dash = t.common.emptyValue
+  const { evidence: records, missingCredit } = data.order
   return (
     <TableScroll label={c.tableLabel} plain>
       <table className={tableClass}>

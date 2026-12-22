@@ -207,8 +207,8 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
             : interpolate(c.context, { channel: partyName(t, order.channel), time })}
         </span>
       </div>
-      <div className="grid items-start gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
-        <div ref={tabsRef} className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[80rem]:order-1">
+      <div className="grid items-start gap-4 @min-[70rem]:grid-cols-[minmax(0,1fr)_18rem] @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
+        <div ref={tabsRef} className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[70rem]:order-1">
           <Tabs
             label={c.tabsLabel}
             prefix={PREFIX}
@@ -227,7 +227,7 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
           </div>
         </div>
         {/* Beside the tabs the card stays in view while the evidence scrolls, on a window tall enough to hold it whole. */}
-        <div ref={railRef} className="order-1 min-w-0 @min-[80rem]:order-2 @min-[80rem]:[@media(min-height:40rem)]:sticky @min-[80rem]:top-0">
+        <div ref={railRef} className="order-1 min-w-0 @min-[70rem]:order-2 @min-[70rem]:[@media(min-height:40rem)]:sticky @min-[70rem]:top-0">
           <SwapProvider run={swapRail}>
             <Rail
               data={data}
