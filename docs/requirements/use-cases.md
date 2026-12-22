@@ -149,7 +149,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 - A1. The agent agrees with the rule engine: the Summary tab reads "Reaches the same conclusion as the rules" (architecture §4.6).
 - A2. The agent names one of the rule engine's secondary findings as primary: the Summary tab reads "Partly agrees with the rules"; the agent's hypotheses are on the AI analysis tab; the case is run once more on the upper tier, and a person is asked only if the rules' plan sends the finding to one (UC-03).
 - A3. The agent disagrees or cannot decide: the Summary tab reads "Reaches a different conclusion from the rules" or "The AI gave no conclusion"; the case is run once more on the upper tier and, if the last answer still does not agree, the rules-only draft is shown. A disagreement does not send the case to a person; only the rules' plan does (UC-03).
-- A4. No investigation is stored for the case: the AI analysis tab says "There is no AI analysis for this order yet. The current conclusion is determined by the reconciliation rules." (UC-11).
+- A4. No investigation is stored for the case: the AI analysis tab says "There is no AI analysis for this order yet. The current conclusion is determined by the reconciliation rules." An order with no difference says "This order matches with no difference, so it needs no AI analysis.", and one not yet due says "This amount is not yet due, so it needs no AI analysis." (UC-11).
 
 **Exception flows.**
 
