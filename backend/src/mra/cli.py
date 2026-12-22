@@ -1,13 +1,16 @@
 """Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
-`mra audit verify` and `mra agent smoke`, `mra agent run`, `mra agent rules-only`,
-`mra agent eval`, `mra agent cases` and `mra agent controls`."""
+`mra audit verify`, `mra audit controls`, `mra agent smoke`, `mra agent run`,
+`mra agent rules-only`, `mra agent eval`, `mra agent cases` and `mra agent controls`."""
 
 import argparse
+import contextlib
 import csv
+import io
 import json
 import os
 import sqlite3
 import sys
+import tempfile
 from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
@@ -41,6 +44,7 @@ from mra.proposals import (
     decisions_of,
 )
 from mra.workflow import (
+    Actor,
     ChainHead,
     DatabaseUnavailable,
     InvalidInput,
@@ -139,6 +143,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="MERCHANT_ID",
         help="check --expect against this merchant's own trail instead of the whole database",
     )
+    counted = audit_sub.add_parser(
+        "controls",
+        help="count the controls over every proposal, on a new temporary database",
+    )
+    counted.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    counted.add_argument("--out", required=True, type=Path, help="folder to write into")
     agent = sub.add_parser("agent", help="work with the investigating agent")
     agent_sub = agent.add_subparsers(dest="agent_command", required=True)
     smoke = agent_sub.add_parser(
@@ -524,6 +534,59 @@ def _audit_verify(db: Path | None, expect: ChainHead | None, merchant: str | Non
     where = "" if report.first_bad_sequence is None else f" at sequence {report.first_bad_sequence}"
     print(f"AUDIT CHAIN BROKEN{where}: {report.reason}")
     return EXIT_GATE_FAILED
+
+
+def _audit_controls(data: Path | None, out: Path) -> int:
+    """Write `control-counts.md` and `.json` (see `mra.control_counts`). The proposals are made by
+    the creation command in a new database of a temporary folder; no other database is opened."""
+    from mra.api.deps import actor_of
+    from mra.api.engine import engine_users
+    from mra.batch.run import AGENT_ACTOR
+    from mra.control_counts import FILE_STEM, holds, markdown, measure
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    assurance = run_all(dataset, DEFAULT_PARAMS)
+    people: dict[MerchantId, list[Actor]] = {m: [] for m in dataset.merchant_ids()}
+    bank: list[Actor] = []
+    for user in engine_users(dataset):
+        actor = actor_of(user)
+        if user.merchant_id is None:
+            bank.append(actor)
+        else:
+            people[MerchantId(user.merchant_id)].append(actor)
+    with tempfile.TemporaryDirectory() as folder:
+        db = Path(folder) / "controls.sqlite3"
+        with contextlib.redirect_stdout(io.StringIO()):
+            made = _proposals_create(dataset, db)
+        if made != EXIT_OK:
+            return made
+        report = measure(
+            db,
+            Path(folder) / "changed.sqlite3",
+            assurance.merchant_runs,
+            dataset.scope,
+            people,
+            bank[0],
+            AGENT_ACTOR,
+            assurance.run_id,
+        )
+    text = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    try:
+        write_texts(out, ((f"{FILE_STEM}.md", markdown(report)), (f"{FILE_STEM}.json", text)))
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    refusals = report["refusals"].values()
+    print(
+        f"CONTROL COUNTS WRITTEN: {report['totals']['proposals']} proposals,"
+        f" {sum(k['refused'] for k in refusals)} of {sum(k['attempts'] for k in refusals)}"
+        f" refused, {report['audit']['events_verified']} events verify, run {assurance.run_id}"
+    )
+    return EXIT_OK if holds(report) else EXIT_GATE_FAILED
 
 
 def _model_client() -> "AnthropicClient | int":
@@ -1002,7 +1065,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     load_env_file()
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "audit" and args.merchant is not None and args.expect is None:
+    verifying = args.command == "audit" and args.audit_command == "verify"
+    if verifying and args.merchant is not None and args.expect is None:
         parser.error("--merchant needs --expect <position>:<hash>")
     if args.command == "agent":
         if args.agent_command == "run":
@@ -1024,6 +1088,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _write_openapi(args.out)
     if args.command == "prompt-document":
         return _write_prompt_document(args.out)
+    if args.command == "audit" and args.audit_command == "controls":
+        return _audit_controls(args.data, args.out)
     if args.command == "audit":
         return _audit_verify(args.db, args.expect, args.merchant)
     try:

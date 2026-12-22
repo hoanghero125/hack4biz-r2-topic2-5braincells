@@ -12,6 +12,7 @@
     "build": "npm --prefix frontend run build",
     "gen:api": "uv run --project backend mra openapi --out docs/api/openapi.json && npm --prefix frontend run gen:api",
     "gen:figures": "uv run --project backend mra figures --out docs/generated",
+    "gen:control-counts": "uv run --project backend mra audit controls --out docs/generated",
     "gen:prompt-document": "uv run --project backend mra prompt-document --out docs/generated",
     "gen:agent-eval": "uv run --project backend mra agent eval --out docs/generated",
     "gen:agent-cases": "uv run --project backend mra agent cases --order ORD-00047 --order ORD-00373 --order ORD-02186 --order ORD-02095 --order ORD-01482 --order ORD-00426 --order ORD-00197 --out docs/generated",
