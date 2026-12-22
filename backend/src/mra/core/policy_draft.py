@@ -130,7 +130,7 @@ _CAUSE: dict[str, dict[str, str]] = {
         "IN_TRANSIT": "tiền đang trên đường về trong thời hạn thanh toán",
         "FEE_NOT_ACCRUED": "phí thanh toán chưa ghi sổ",
         "COMMISSION_NOT_ACCRUED": "hoa hồng sàn chưa ghi sổ",
-        "WITHHOLDING_NOT_ACCRUED": "khoản khấu trừ trên payout chưa ghi sổ",
+        "WITHHOLDING_NOT_ACCRUED": "khoản khấu trừ trên đợt chi trả chưa ghi sổ",
         "PLATFORM_SUBSIDY_MISSING": "trợ giá của sàn chưa ghi sổ",
         "STALE_FEE_SCHEDULE": "sổ đang dùng biểu phí cũ",
         "REFUND_NOT_SYNCED": "đã hoàn tiền nhưng sổ chưa ghi nhận",
@@ -144,7 +144,7 @@ _CAUSE: dict[str, dict[str, str]] = {
         "DUPLICATE_CAPTURE": "khách bị trừ tiền hai lần",
         "CANCEL_NOT_REFUNDED": "đơn đã hủy nhưng chưa hoàn tiền",
         "PARTIAL_PAYMENT": "khách mới thanh toán một phần",
-        "TRANSFER_UNMATCHED": "tiền chuyển khoản chưa gắn vào đơn hàng",
+        "TRANSFER_UNMATCHED": "chuyển khoản không ghi mã đơn",
         "ORDER_MAPPING_ERROR": "thanh toán gắn nhầm đơn hàng",
         "FALSE_PAYMENT_SUCCESS": "báo thanh toán thành công nhưng chưa nhận được tiền",
         "CASH_DRAWER_SHORT": "quỹ tiền mặt bị thiếu",
@@ -169,7 +169,7 @@ _CAUSE: dict[str, dict[str, str]] = {
         "DUPLICATE_CAPTURE": "customer charged twice",
         "CANCEL_NOT_REFUNDED": "cancelled order not refunded",
         "PARTIAL_PAYMENT": "customer paid only part",
-        "TRANSFER_UNMATCHED": "bank transfer not applied to an order",
+        "TRANSFER_UNMATCHED": "transfer without an order code",
         "ORDER_MAPPING_ERROR": "payment linked to the wrong order",
         "FALSE_PAYMENT_SUCCESS": "payment reported but never received",
         "CASH_DRAWER_SHORT": "cash drawer short",
@@ -327,7 +327,7 @@ _ACCOUNT: dict[str, dict[str, str]] = {
         "revenue": "doanh thu",
         "payment_fee": "phí thanh toán",
         "commission": "hoa hồng sàn",
-        "withholding": "khấu trừ payout",
+        "withholding": "khấu trừ trên đợt chi trả",
     },
     "en": {
         "cash": "cash",
@@ -354,11 +354,11 @@ _ENTRY: dict[str, dict[str, str]] = {
             "đúng bằng phần chênh."
         ),
         "COMMISSION_NOT_ACCRUED": (
-            "Bút toán ghi nhận hoa hồng sàn đã bị trừ trên payout nhưng sổ chưa ghi, "
+            "Bút toán ghi nhận hoa hồng sàn đã bị trừ trên đợt chi trả nhưng sổ chưa ghi, "
             "và giảm công nợ phải thu đúng bằng khoản đó."
         ),
         "WITHHOLDING_NOT_ACCRUED": (
-            "Bút toán ghi nhận khoản khấu trừ đã bị trừ trên payout nhưng sổ chưa ghi, "
+            "Bút toán ghi nhận khoản khấu trừ đã bị trừ trên đợt chi trả nhưng sổ chưa ghi, "
             "và giảm công nợ phải thu đúng bằng khoản đó."
         ),
         "PLATFORM_SUBSIDY_MISSING": (

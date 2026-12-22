@@ -29,7 +29,11 @@ from mra.core.params import RuleParams
 from mra.core.recommend_text import Text
 from mra.core.vpbank_labels import product_label_vi
 
-CONTRACT_SOURCE = "Merchant contract"  # the source of a figure computed from the merchant's data
+CONTRACT_SOURCE = "Merchant contract"  # the source of a term the contract states
+DATA_SOURCE = "Merchant data"  # the source of a figure computed from the orders and the statement
+_CONTRACT_TERMS = frozenset(
+    {"CONTRACT_FEE_RATE", "SLA_CURRENT", "SLA_ALTERNATIVE", "CONTRACT_SETTLEMENT_DAYS"}
+)
 
 
 def _names(pairs: Mapping[str, tuple[str, str]]) -> Mapping[str, BilingualText]:
@@ -50,13 +54,13 @@ NAMES = _names(
             "Exceptions the provider is responsible for",
             "Ngoại lệ thuộc trách nhiệm của nhà cung cấp",
         ),
-        "OPEN_OWED": ("Owed to the merchant, open", "Còn nợ người bán"),
-        "OPEN_HELD": ("Held by the merchant, open", "Người bán đang giữ"),
+        "OPEN_OWED": ("Open shortfall", "Thiếu hụt chưa xử lý"),
+        "OPEN_HELD": ("Open overpayment", "Thu thừa chưa xử lý"),
         "COD_SHARE": ("Cash on delivery share of gross sales", "Tỷ trọng COD trong doanh thu gộp"),
         "COD_SAMPLE": ("COD orders in the on-time sample", "Đơn COD trong mẫu đúng hạn"),
         "COD_PAID_LATE": ("COD orders paid late", "Đơn COD trả muộn"),
         "COD_UNREMITTED": ("COD orders not remitted", "Đơn COD chưa được chuyển tiền"),
-        "COD_OWED": ("COD money owed", "Tiền COD còn nợ"),
+        "COD_OWED": ("COD shortfall", "Thiếu hụt tiền COD"),
         "COD_PRICED": ("COD orders priced", "Đơn COD đã tính phí"),
         "COD_NOT_PRICED": ("COD orders not priced", "Đơn COD chưa tính phí"),
         "CURRENT_CONTRACT_COST": (
@@ -85,8 +89,11 @@ NAMES = _names(
             "Số tiền chưa gắn được vào đơn hoặc trả thiếu",
         ),
         "BUYER_ACCEPTANCE": ("Buyer acceptance", "Người mua có chấp nhận"),
-        "OWNER_TOPUPS": ("Owner top-ups", "Chủ cửa hàng nạp thêm"),
-        "OTHER_UNEXPLAINED_CREDITS": ("Other unexplained credits", "Khoản có khác chưa giải thích"),
+        "OWNER_TOPUPS": ("Owner top-ups", "Chủ doanh nghiệp nạp tiền"),
+        "OTHER_UNEXPLAINED_CREDITS": (
+            "Other unexplained credits",
+            "Khoản ghi có khác chưa giải thích",
+        ),
         "UNTIED_CREDITS": (
             "Customer credits tied to no order",
             "Khoản ghi có từ khách chưa gắn được đơn",
@@ -148,7 +155,9 @@ def figure_of(fig: core.Fig) -> Figure:
         value_vnd=fig.vnd,
         value_bps=fig.bps,
         status=FigureStatus(str(fig.status)),
-        source=CONTRACT_SOURCE if contract else (None if source is None else source.title),
+        source=(CONTRACT_SOURCE if code.value in _CONTRACT_TERMS else DATA_SOURCE)
+        if contract
+        else (None if source is None else source.title),
         code=code,
         caption=name,
         value_vnd_high=fig.vnd_high,

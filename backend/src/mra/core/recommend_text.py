@@ -82,10 +82,11 @@ PHRASES: Mapping[str, Text] = {
         "needed for a verdict. The figures are shown; no verdict is given.",
     ),
     "DROP_SMALL_AND_COSTLY": Text(
-        vi="Cân nhắc dừng kênh {channel}. Kênh chỉ chiếm {share} doanh thu gộp của bạn; "
+        vi="Cân nhắc dừng kênh {channel}. Kênh chỉ chiếm {share} doanh thu gộp của doanh nghiệp; "
         "{tdr} doanh thu gộp của kênh bị khấu trừ và {nr_num} trên {nr_den} đơn đến hạn có "
         "tiền chưa đúng.",
-        en="Consider dropping {channel}. It brings {share} of your gross sales; {tdr} of its "
+        en="Consider dropping {channel}. It brings {share} of the business's gross sales; {tdr} of "
+        "its "
         "gross is deducted and {nr_num} of its {nr_den} due orders have money that is not right.",
     ),
     "CHANGE_PROVIDER_COD_TO_PREPAID": Text(
@@ -105,14 +106,16 @@ PHRASES: Mapping[str, Text] = {
         en="{n} COD remittance{n_s} arrived after the contract date.",
     ),
     "COD_UNREMITTED": Text(
-        vi="{n} đơn COD đã quá hạn mà chưa được chuyển tiền (còn phải thu {owed}).",
+        vi="{n} đơn COD đã quá hạn mà chưa được chuyển tiền (thiếu hụt {owed}).",
         en="{n} COD order{n_s} {n_are} past due and not remitted ({owed} owed).",
     ),
     "COD_FEES": Text(
-        vi="Theo hợp đồng của bạn, {n} đơn COD được tính phí trong kỳ sẽ có phí {fee_change} "
+        vi="Theo hợp đồng của doanh nghiệp, {n} đơn COD được tính phí trong kỳ sẽ có phí "
+        "{fee_change} "
         "nếu trả qua {alternative}: không còn phí thu hộ của đơn vị vận chuyển, chi phí giao "
         "hàng không đổi.",
-        en="Under your contracts, this period's {n} priced COD order{n_s} would have cost "
+        en="Under the business's contracts, this period's {n} priced COD order{n_s} would have "
+        "cost "
         "{fee_change} on {alternative}: the carrier's COD fee is avoided and delivery cost is "
         "unchanged.",
     ),
@@ -141,14 +144,15 @@ PHRASES: Mapping[str, Text] = {
         "trả tiền khi nhận hàng. Thu hộ COD chiếm {cod_share} doanh thu gộp của kênh. Đơn vị "
         "vận chuyển giữ tiền COD không phải tổ chức trung gian thanh toán được cấp phép. Các "
         "phương thức trả trước kênh đang nhận có quá ít đơn đã quyết toán để so sánh (mỗi "
-        "phương thức dưới mức tối thiểu {min} đơn, tính trên tất cả các kênh của bạn). Việc "
+        "phương thức dưới mức tối thiểu {min} đơn, tính trên tất cả các kênh của doanh nghiệp). "
+        "Việc "
         "khách chấp nhận trả "
         "trước là giả định.",
         en="On {channel}, make paying at checkout the default for buyers who now pay cash on "
         "delivery. Cash on delivery is {cod_share} of the channel's gross sales. A carrier "
         "holding COD money is not a licensed payment intermediary. The prepaid methods this "
         "channel already takes have too few settled orders to compare (each below the minimum "
-        "of {min}, across all your channels). That buyers will pay before delivery is an "
+        "of {min}, across all the business's channels). That buyers will pay before delivery is an "
         "assumption.",
     ),
     "ADD_PREPAID_NEUTRAL": Text(
@@ -156,21 +160,24 @@ PHRASES: Mapping[str, Text] = {
         "trả tiền khi nhận hàng. Thu hộ COD chiếm {cod_share} doanh thu gộp của kênh. Đơn vị "
         "vận chuyển giữ tiền COD không phải tổ chức trung gian thanh toán được cấp phép. Chưa "
         "so sánh được phương thức trả trước nào kênh đang nhận dựa trên hợp đồng và đơn hàng "
-        "của bạn. Việc khách chấp nhận trả trước là giả định.",
+        "của doanh nghiệp. Việc khách chấp nhận trả trước là giả định.",
         en="On {channel}, make paying at checkout the default for buyers who now pay cash on "
         "delivery. Cash on delivery is {cod_share} of the channel's gross sales. A carrier "
         "holding COD money is not a licensed payment intermediary. None of the prepaid "
-        "methods this channel already takes can be compared on your contracts and orders. "
+        "methods this channel already takes can be compared on the contracts and orders of the "
+        "business. "
         "That buyers will pay before delivery is an assumption.",
     ),
     "CHANGE_PROVIDER_FEWER_EXCEPTIONS": Text(
         vi="Trên kênh {channel}, chuyển thanh toán {provider} sang {alternative}. {provider} "
         "có {exceptions} sai lệch tiền do nhà cung cấp trên kênh này; {alternative} không có "
-        "sai lệch nào trên {alt_settled} đơn đã quyết toán. Theo hợp đồng của bạn, phí trên "
+        "sai lệch nào trên {alt_settled} đơn đã quyết toán. Theo hợp đồng của doanh nghiệp, phí "
+        "trên "
         "các đơn này sẽ {fee_change}. Việc khách chấp nhận trả bằng {alternative} là giả định.",
         en="On {channel}, move {provider} payments to {alternative}. {provider} has "
         "{exceptions} provider-caused money exception{exceptions_s} on this channel; "
-        "{alternative} has none over {alt_settled} settled order{alt_settled_s}. Under your "
+        "{alternative} has none over {alt_settled} settled order{alt_settled_s}. Under the "
+        "business's "
         "contracts the fees on these orders would be {fee_change}. That buyers will pay with "
         "{alternative} is an assumption.",
     ),
@@ -194,10 +201,12 @@ PHRASES: Mapping[str, Text] = {
     ),
     "CHANGE_PROVIDER_CHEAPER_RAIL": Text(
         vi="Trên kênh {channel}, chuyển thanh toán {provider} sang {alternative}. Theo hợp "
-        "đồng của bạn có hiệu lực ngày {cutoff}, {orders} đơn {provider} đã quyết toán trong "
+        "đồng của doanh nghiệp có hiệu lực ngày {cutoff}, {orders} đơn {provider} đã quyết toán "
+        "trong "
         "kỳ sẽ tốn ít hơn {saving} ({saving_pct} số tiền khách trả). Việc khách chấp nhận trả "
         "bằng {alternative} là giả định.",
-        en="On {channel}, move {provider} payments to {alternative}. Under your contracts in "
+        en="On {channel}, move {provider} payments to {alternative}. Under the business's "
+        "contracts in "
         "force on {cutoff}, this period's {orders} settled {provider} order{orders_s} would "
         "have cost {saving} less ({saving_pct} of the amount paid). That buyers will pay with "
         "{alternative} is an assumption.",
@@ -220,7 +229,7 @@ PHRASES: Mapping[str, Text] = {
         en="Keep {channel} for now; the data supports no move.",
     ),
     "EXCEPTIONS": Text(
-        vi="Kênh có {n} sai lệch tiền do nhà cung cấp (còn phải thu {owed}); các sai lệch này "
+        vi="Kênh có {n} sai lệch tiền do nhà cung cấp (thiếu hụt {owed}); các sai lệch này "
         "đã nằm trong danh sách việc cần làm.",
         en="It has {n} provider-caused money exception{n_s} ({owed} owed); they are in the action "
         "queue.",
@@ -297,7 +306,8 @@ PHRASES: Mapping[str, Text] = {
     "SETTLES_PLAIN": Text(
         vi="Chỉ tốt hơn cho các đơn này nếu tiền về trong {T} ngày làm việc như hợp đồng hiện "
         "tại; VPBank không công bố thời gian quyết toán.",
-        en="Better for these orders only if it pays out within {T} business day{T_s}, as your "
+        en="Better for these orders only if it pays out within {T} business day{T_s}, as the "
+        "current "
         "contract does; VPBank does not publish a settlement time.",
     ),
     "SETTLES_OPTION": Text(
@@ -311,7 +321,8 @@ PHRASES: Mapping[str, Text] = {
     "SETTLES_SAME_DAY_PLAIN": Text(
         vi="Chỉ tốt hơn cho các đơn này nếu tiền về ngay trong ngày làm việc như hợp đồng hiện "
         "tại; VPBank không công bố thời gian quyết toán.",
-        en="Better for these orders only if it pays out the same business day, as your contract "
+        en="Better for these orders only if it pays out the same business day, as the current "
+        "contract "
         "does; VPBank does not publish a settlement time.",
     ),
     "SETTLES_SAME_DAY_OPTION": Text(
@@ -337,9 +348,9 @@ PHRASES: Mapping[str, Text] = {
     ),
     "CHEAPER_IF_PLAIN": Text(
         vi="Chỉ rẻ hơn nếu tổng phí thấp hơn {B} giá trị các đơn này, mức chi phí hiện tại của "
-        "bạn (phí chưa gồm VAT).",
-        en="Cheaper only if the total it charges stays below {B} of these orders, your cost "
-        "today (fees exclude VAT).",
+        "doanh nghiệp (phí chưa gồm VAT).",
+        en="Cheaper only if the total it charges stays below {B} of these orders, today's "
+        "cost (fees exclude VAT).",
     ),
     "CHEAPER_IF_OPTION": Text(
         vi="Chỉ rẻ hơn nếu tổng phí thấp hơn {B} giá trị các đơn này, là chi phí của phương án "
@@ -350,9 +361,11 @@ PHRASES: Mapping[str, Text] = {
         "contract rates these orders cost {C} (fees exclude VAT).",
     ),
     "ADJACENT": Text(
-        vi="VPBank không có dịch vụ thay thế sàn; EcomPay phục vụ khách bạn chuyển về website "
+        vi="VPBank không có dịch vụ thay thế sàn; EcomPay phục vụ khách mà doanh nghiệp chuyển về "
+        "website "
         "riêng.",
-        en="Nothing at VPBank replaces a marketplace; EcomPay serves buyers you move to your "
+        en="Nothing at VPBank replaces a marketplace; EcomPay serves buyers the business moves to "
+        "its "
         "own website.",
     ),
     "NOT_OFFER": Text(

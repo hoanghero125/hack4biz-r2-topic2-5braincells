@@ -18,6 +18,11 @@ from fastapi import FastAPI
 
 from mra.api import sample_data as sd
 from mra.api.app import create_app
+from mra.api.recommendation_assembly import figure_of
+from mra.api.schemas import FigureCode
+from mra.core import recommend
+from mra.core.recommend import Fig
+from mra.core.vpbank import Status
 from tests.api.route_support import (
     MINI_A,
     MINI_B,
@@ -756,3 +761,14 @@ def test_ac20_every_settled_order_of_a_channel_with_blocks_is_in_exactly_one_blo
             assert covered == settled, (merchant, v["channel"], covered, settled)
             checked += 1
     assert checked > 60
+
+
+def test_a_computed_figure_and_a_contract_term_name_different_sources() -> None:
+    def source(code: FigureCode) -> str | None:
+        figure = Fig(code=recommend.FigureCode(code.value), status=Status.CONTRACT)
+        return figure_of(figure).source
+
+    assert source(FigureCode.CONTRACT_FEE_RATE) == "Merchant contract"
+    assert source(FigureCode.SLA_CURRENT) == "Merchant contract"
+    assert source(FigureCode.SETTLED_ORDERS) == "Merchant data"
+    assert source(FigureCode.OWNER_TOPUPS) == "Merchant data"
