@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1200 789.12" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tbo-title tbo-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1200" height="789.1199951171875">
+<svg viewBox="0 0 1200 768.12" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tbo-title tbo-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1200" height="768.1199951171875">
   <title id="tbo-title">To-Be overview for the BRD</title>
-  <desc id="tbo-desc">Compact To-Be flow of the reconciliation process for half an A4 page, numbered as BRD §3.2 steps 1 to 13: data in, matching both ways with a person confirming suggested orders, money not yet due, root cause, the AI investigation guarded by the checker and a person deciding conflicts; then the rule engine setting the action, the AI explaining it, approval or return by named people, export and marking it sent, following each case to close and the period revenue view.</desc>
+  <desc id="tbo-desc">Compact To-Be flow of the reconciliation process for half an A4 page, numbered as BRD §3.2 steps 1 to 13: data in, matching both ways with a person confirming suggested orders, money not yet due, root cause, the AI investigation guarded by the checker and a person deciding conflicts; then the rule engine setting the action, the explanation by the AI beside it, approval or return by named people, export and marking it sent, following each case to close and the period revenue view.</desc>
   <defs>
     
     
   </defs>
-  <rect width="1200" height="789.1199951171875" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <rect width="1200" height="768.1199951171875" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
   <text x="20" y="34" font-size="22" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">To-Be: where the AI acts and where people approve</text>
-  <text x="1180" y="34" font-size="17" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: BRD v1.5 §3.2, steps 1 to 13</text>
+  <text x="1180" y="34" font-size="17" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: BRD §3.2</text>
   <rect x="20" y="50" width="84" height="312" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
   <rect x="20" y="50" width="1160" height="312" fill="none" stroke="rgb(200, 203, 210)" stroke-width="1"/>
   <text x="30" y="77" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person</text>
@@ -31,8 +31,8 @@
   <path id="tbo-e11" d="M 1146 183 H 1151" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1142.00,179.00 1152.00,183.00 1142.00,187.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tbo-e12" d="M 1146 102 H 1156 Q 1164 102 1164 110 V 170" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1168.00,161.00 1164.00,171.00 1160.00,161.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <circle id="tbo-toB" cx="1164" cy="183" r="12" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="2"/><text x="1164" y="189" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">8</text>
-  <rect x="20" y="376" width="84" height="327.12" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
-  <rect x="20" y="376" width="1160" height="327.12" fill="none" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <rect x="20" y="376" width="84" height="306.12" fill="rgb(239, 238, 233)" stroke="none" stroke-width="1"/>
+  <rect x="20" y="376" width="1160" height="306.12" fill="none" stroke="rgb(200, 203, 210)" stroke-width="1"/>
   <text x="30" y="403" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person</text>
   <line x1="20" y1="480" x2="1180" y2="480" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
   <text x="30" y="507" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
@@ -40,7 +40,7 @@
   <text x="30" y="626.12" font-size="18" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI</text>
   <circle id="tbo-fromA" cx="122" cy="509" r="12" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="2"/><text x="122" y="515" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">8</text>
   <path id="tbo-f1" d="M 134 509 H 145" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="136.00,505.00 146.00,509.00 136.00,513.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <path id="tbo-f2" d="M 318 571.12 H 316 Q 324 571.12 324 579.12 V 643.12 Q 324 651.12 332 651.12 H 329" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="338.00,655.12 328.00,651.12 338.00,647.12" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <path id="tbo-f2" d="M 318 571.12 H 316 Q 324 571.12 324 579.12 V 632.62 Q 324 640.62 332 640.62 H 329" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="338.00,644.62 328.00,640.62 338.00,636.62" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tbo-f3" d="M 400 607.12 V 592.12" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="396.00,601.12 400.00,591.12 404.00,601.12" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
   <path id="tbo-f4" d="M 470 509 H 468 Q 476 509 476 501 V 436 Q 476 428 484 428 H 481" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="490.00,432.00 480.00,428.00 490.00,424.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tbo-f5" d="M 575 472 V 487" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="579.00,478.00 575.00,488.00 571.00,478.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
@@ -49,22 +49,22 @@
   <path id="tbo-f8" d="M 840 428 H 838 Q 846 428 846 436 V 501 Q 846 509 854 509 H 851" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="860.00,513.00 850.00,509.00 860.00,505.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tbo-f9" d="M 943 472 V 487" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="947.00,478.00 943.00,488.00 939.00,478.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <path id="tbo-f10" d="M 1034 509 H 1045" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1036.00,505.00 1046.00,509.00 1036.00,513.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <line x1="20" y1="717.12" x2="1180" y2="717.12" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
-  <rect x="20" y="730.52" width="66.5" height="26" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><text x="53.25" y="747.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
-  <text x="96.5" y="747.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine, checker</text>
-  <rect x="276.18" y="730.52" width="56.06" height="26" rx="6" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="280.18" y="734.52" width="4" height="18" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="306.21" y="747.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI</text>
-  <text x="342.25" y="747.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI acts</text>
-  <rect x="414.22" y="730.52" width="81.63" height="26" rx="6" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/><text x="455.03" y="747.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person</text>
-  <text x="505.85" y="747.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person’s step</text>
-  <rect x="628.83" y="730.52" width="101.47" height="26" rx="6" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="631.83" y="733.52" width="95.47" height="20" rx="4" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/><text x="679.57" y="747.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves</text>
-  <text x="740.3" y="747.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves or decides</text>
-  <path d="M 20 771.68 H 64" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="8, 5"/><polygon points="55.00,767.68 65.00,771.68 55.00,775.68" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="74" y="777.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Wait: no action</text>
-  <path d="M 206.44 771.68 H 250.44" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="241.44,767.68 251.44,771.68 241.44,775.68" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
-  <text x="260.44" y="777.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI output, checked</text>
-  <rect x="421.25" y="760.52" width="26" height="26" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="434.25" y="777.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">6</text>
-  <text x="457.25" y="777.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">BRD §3.2 step</text>
-  <text x="1180" y="777.12" font-size="17" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Every step is audited</text>
+  <line x1="20" y1="696.12" x2="1180" y2="696.12" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <rect x="20" y="709.52" width="66.5" height="26" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/><text x="53.25" y="726.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Code</text>
+  <text x="96.5" y="726.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine, checker</text>
+  <rect x="276.18" y="709.52" width="56.06" height="26" rx="6" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="280.18" y="713.52" width="4" height="18" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/><text x="306.21" y="726.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI</text>
+  <text x="342.25" y="726.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI acts</text>
+  <rect x="414.22" y="709.52" width="81.63" height="26" rx="6" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/><text x="455.03" y="726.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person</text>
+  <text x="505.85" y="726.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Person’s step</text>
+  <rect x="628.83" y="709.52" width="101.47" height="26" rx="6" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="631.83" y="712.52" width="95.47" height="20" rx="4" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/><text x="679.57" y="726.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves</text>
+  <text x="740.3" y="726.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approves or decides</text>
+  <path d="M 20 750.68 H 64" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="8, 5"/><polygon points="55.00,746.68 65.00,750.68 55.00,754.68" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="74" y="756.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Wait: no action</text>
+  <path d="M 206.44 750.68 H 250.44" fill="none" stroke="rgb(91, 60, 196)" stroke-width="2.5" stroke-dasharray="12, 4, 2, 4"/><polygon points="241.44,746.68 251.44,750.68 241.44,754.68" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+  <text x="260.44" y="756.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI output, checked</text>
+  <rect x="421.25" y="739.52" width="26" height="26" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="434.25" y="756.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">6</text>
+  <text x="457.25" y="756.12" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Step number</text>
+  <text x="1180" y="756.12" font-size="17" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Every decision is audited</text>
   <g transform="translate(116,162)">
     <rect id="tbo-c1" width="176" height="88" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
     <rect x="9" y="9" width="38.36" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="28.18" y="27.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">1–2</text>
@@ -87,7 +87,7 @@
     <rect id="tbo-w4" width="196" height="88" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="2" stroke-dasharray="8, 5"/>
     <rect x="9" y="9" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="21" y="27.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">4</text>
     <text x="41" y="27.12" font-size="17" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Not yet due</text>
-    <text x="9" y="56" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="9" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">By holder, aged; no</tspan><tspan x="9" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">action</tspan></text>
+    <text x="9" y="56" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">By holder; no action</text>
   </g>
   <g transform="translate(720,162)">
     <rect id="tbo-c5" width="176" height="88" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
@@ -126,10 +126,10 @@
     <text x="9" y="56" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="9" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Checks the AI’s</tspan><tspan x="9" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">text</tspan></text>
   </g>
   <g transform="translate(330,607.12)">
-    <rect id="tbo-a9" width="140" height="88" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="4" y="12" width="4" height="64" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
+    <rect id="tbo-a9" width="140" height="67" rx="10" fill="rgb(241, 237, 252)" stroke="rgb(91, 60, 196)" stroke-width="2.5"/><rect x="4" y="12" width="4" height="43" rx="2" fill="rgb(91, 60, 196)" stroke="none" stroke-width="1"/>
     <rect x="16" y="9" width="24" height="24" rx="3" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"/><text x="28" y="27.12" font-size="17" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">9</text>
     <text x="48" y="27.12" font-size="17" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Explain</text>
-    <text x="16" y="56" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="16" y="56" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">In plain</tspan><tspan x="16" y="77" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">language</tspan></text>
+    <text x="16" y="56" font-size="17" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">From step 6</text>
   </g>
   <g transform="translate(482,384)">
     <rect id="tbo-p10" width="186" height="88" rx="10" fill="rgb(252, 239, 227)" stroke="rgb(154, 66, 0)" stroke-width="2"/><rect x="4" y="4" width="178" height="80" rx="7" fill="none" stroke="rgb(154, 66, 0)" stroke-width="1.5"/>

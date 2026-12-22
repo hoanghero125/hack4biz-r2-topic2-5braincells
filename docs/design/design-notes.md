@@ -55,7 +55,7 @@ The colours are tokens in [`index.css`](../../frontend/src/index.css), and compo
 | `--color-on-brand` | `#FFFFFF` | `#06201A` | Text on the two greens above |
 | `--color-accent-soft` / `--color-accent-edge` | `#E2EAB7` / `#6F8A6D` | `#27402F` / `#5F9468` | Active side bar entry, initials |
 | `--color-owed-bg` / `--color-owed-text` | `#FBF0DE` / `#82480E` | `#3B2A11` / `#F4C47C` | Shortfall chip, and steps that wait for a person |
-| `--color-wait-bg` / `--color-wait-text` | `#E7EFE3` / `#2F5A3E` | `#1F2F27` / `#A9D6B9` | Not yet due chip |
+| `--color-wait-bg` / `--color-wait-text` | `#E7EFE3` / `#2F5A3E` | `#1F2F27` / `#A9D6B9` | Note on a moved date |
 | `--color-ok-bg` / `--color-ok-text` | `#DCEFE1` / `#1D5A38` | `#173B2A` / `#93DFAE` | Matched and approved chips |
 | `--color-held-bg` / `--color-held-text` | `#E1E9F4` / `#234469` | `#1B2B42` / `#AECBF0` | Overpayment chip |
 | `--color-flag-bg` | `#CFD8D3` | `#3D4D46` | Ledger mismatch chip |
@@ -94,8 +94,8 @@ The pixel values are for the Default text size.
 ## Parts shared by every screen
 
 - A chip always carries its words, so its colour is never the only signal.
-- A figure that rests on something uncertain has a note under it: Assumed, Provisional, Reporting convention, Conflicting records or Cause not found yet. Its explanation shows when the pointer rests on it.
-- An action that does not apply stays in place, dimmed, and says why.
+- An order's amount that rests on something uncertain has a note under it: Assumed, Provisional, Reporting convention, Conflicting records or Cause not found yet. Its explanation shows when the pointer rests on it.
+- In a list, an action that does not apply stays in place, dimmed, and says why.
 - An icon button has its words in a tip, and names its order for a screen reader.
 - The foot of the side bar shows "AI assistant is off" when the figures and texts come from the rules alone, and "Sample data" when the actions are not stored.
 - The account button opens a menu with Settings and Sign out. Signing out asks first.
@@ -112,7 +112,7 @@ The pixel values are for the Default text size.
 
 ### Overview
 
-- An amount is not a link, because what it sums and what a list shows can differ. A count of orders is a link, and opens exactly those orders.
+- An amount is not a link, because what it sums and what a list shows can differ. The name of a status is a link to its orders, and a matched count opens the orders that are due.
 - The labelled parts of a figure are listed under it, for example "Provisional VND 178,020".
 - An order with no expected date is counted in a sentence under "Expected receipts" and is not given a day.
 - The line that ties the figures out says so when they do not tie.
@@ -126,7 +126,7 @@ The pixel values are for the Default text size.
 
 ### Case file
 
-- The decision panel names the action, the recipient, the amount, the approval rule and the state. The Proposal tab does not repeat them.
+- The decision panel names the action, the recipient, the amount, the approval rule and the state. The Proposal tab gives the detail behind them, with the letter where there is one.
 - Return and Approve appear only to a role that may decide, and only while the proposal waits for a decision. Both ask for a confirmation, and Return needs a reason.
 - After the first of two approvals, the first approver reads "You have approved. A second approver is required."
 - Where the rules send a finding to a person, the panel shows the question instead of the buttons. The owner or the accountant answers it with a note, or defers it.
@@ -139,7 +139,7 @@ The pixel values are for the Default text size.
 
 - The next step is one filled button, repeated as a link in the decision panel: Redraft the proposal, Confirm as sent, Record the partner's reply or Close the case.
 - A claim closes when a new statement holds a credit of the same amount from the same payer, on or after the day it was sent. An approver can also close it with a reason.
-- A reversal closes when its four steps are done or not applicable: refund the customer exactly once, recover the fees, correct the books, answer the chargeback.
+- An approver closes a reversal once its four steps are done or not applicable: refund the customer exactly once, recover the fees, correct the books, answer the chargeback.
 - Work inside the business goes to nobody, so its step reads "Carried out" in place of "Sent".
 - An approved letter can be printed, saved as PDF or copied. The line saying that REVIA sends nothing is on the screen and not in the letter.
 - Partners' replies are typed in by a person. REVIA receives none itself.
@@ -151,7 +151,7 @@ The pixel values are for the Default text size.
 
 ### Receivables
 
-- The holder is the carrier, marketplace, e-wallet or gateway that has the money, or the customer who has not paid in full. An order with no single holder reads "Holder not identified".
+- The holder is the carrier, marketplace, e-wallet or gateway that has the money, a customer transfer, or the customer who has not paid in full. An order with no single holder reads "Holder not identified".
 - The bands of the overdue amount are 0 to 30, 31 to 60, 61 to 90 and over 90 days.
 - Age counts the days from the date the money became receivable, usually the expected receipt, to the data date.
 - An order whose payout is only projected reads "No date yet" in place of its dates.
