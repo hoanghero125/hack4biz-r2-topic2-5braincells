@@ -8,13 +8,14 @@ seen as a different derivation and not as a different decision."""
 
 from collections import defaultdict
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
 import pytest
 
 from mra.core.params import DEFAULT_PARAMS
-from mra.core.pipeline import MerchantRun
+from mra.core.pipeline import MerchantRun, run_merchant
 from mra.core.policy import (
     Action,
     Determination,
@@ -132,6 +133,36 @@ def test_ac10_situation_3_no_action_wait_and_look_again_on_4_december(data: Data
     assert vnd_vi(120_990) in decision.note_vi and vnd_en(120_990) in decision.note_en
     assert dmy(date(2026, 12, 4)) in decision.note_vi and dmy(date(2026, 12, 4)) in decision.note_en
     assert not hasattr(decision, "components")
+
+
+@pytest.mark.data
+@pytest.mark.parametrize(
+    ("day", "cause", "difference", "exposure"),
+    [
+        (date(2026, 12, 3), "IN_TRANSIT", "DELAY", 0),  # the last day of grace
+        (date(2026, 12, 4), "COD_NOT_REMITTED", "LOSS", 120_990),  # the day to look again
+    ],
+)
+def test_us30_the_waiting_order_becomes_a_claim_on_the_carrier_once_grace_has_ended(
+    data: DataRun, day: date, cause: str, difference: str, exposure: int
+) -> None:
+    """The same records read with a later data date: ORD-02186 waits through 3 December."""
+    order_id = OrderId("ORD-02186")
+    later = replace(P, cutoff_date=replace(P.cutoff_date, value=day))
+    run = run_merchant(data.dataset.scope(data.merchant_of[order_id]), later)
+    assessed = run.assessments[order_id]
+    assert (assessed.primary, assessed.difference_type.value, assessed.exposure_vnd) == (
+        cause,
+        difference,
+        exposure,
+    )
+    decision = decide(run, order_id, later)
+    if exposure == 0:
+        assert isinstance(decision, Wait)
+    else:
+        assert isinstance(decision, ProposalPlan)
+        assert parts(decision) == [("CLAIM", "CARRIER", "GHTK", 120_990)]
+        assert decision.approval.approvals_required == 1
 
 
 @pytest.mark.data
@@ -341,8 +372,10 @@ def test_ac10_the_one_cash_on_delivery_order_not_yet_delivered_has_no_date(
     ]
     assert len(pending) == 1  # derived from the payments file
     order_id = order_named_by(pending[0], named_orders(data_root))
+    assert (order_id, data.merchant_of[OrderId(order_id)]) == ("ORD-02400", "MCH-034")
     decision = decision_of(data, order_id)
     assert isinstance(decision, Wait)
+    assert decision.waiting.still_due_vnd == 776_015
     assert decision.waiting.recheck_date is None
     assert decision.waiting.no_recheck_reason is NoRecheckReason.AWAITING_DELIVERY
     assert "recheck_date" not in decision.facts.dates

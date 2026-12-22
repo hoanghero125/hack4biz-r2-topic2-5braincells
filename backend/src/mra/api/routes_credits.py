@@ -118,7 +118,7 @@ def decide_credit(
 @router.delete(
     "/unmatched-credits/{statementLineId}/decision",
     response_model=UnmatchedCredit,
-    responses=error_responses(401, 403, 404, 409, 501),
+    responses=error_responses(401, 403, 404, 409, 422, 501),
 )
 def undo_credit_decision(ctx: MerchantDep, statement_line_id: LinePath) -> UnmatchedCredit:
     """Take back the latest decision of the credit that still stands; the undo is an audit event
@@ -138,7 +138,7 @@ def undo_credit_decision(ctx: MerchantDep, statement_line_id: LinePath) -> Unmat
 @router.get(
     "/books-without-credit",
     response_model=BookedWithoutCreditList,
-    responses=error_responses(401, 403),
+    responses=error_responses(401, 403, 422),
 )
 def list_books_without_credit(ctx: MerchantDep) -> BookedWithoutCreditList:
     """Orders whose books record a bank receipt while no bank credit supports it, by order id."""

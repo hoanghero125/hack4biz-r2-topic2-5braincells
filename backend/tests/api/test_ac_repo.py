@@ -151,10 +151,10 @@ def test_ac1_openapi_command_writes_the_file_it_is_given(tmp_path: Path) -> None
 
 
 def api_section() -> str:
-    text = read(ROOT / "README.md")
+    text = read(BACKEND / "README.md")
     parts = re.split(r"^#{1,6} +", text, flags=re.MULTILINE)
     sections = [p for p in parts[1:] if re.search(r"\bAPI\b", p.splitlines()[0])]
-    assert sections, "README has no section whose heading names the API"
+    assert sections, "backend/README.md has no section whose heading names the API"
     return "\n".join(sections)
 
 
@@ -218,54 +218,50 @@ def test_front_end_ac10_the_lock_file_records_the_option_when_it_records_options
         assert match.group(1) == "2026-12-08T00:00:00Z"
 
 
-def readme_text() -> str:
-    return read(ROOT / "README.md")
+README = ROOT / "README.md"
+BACKEND_README = BACKEND / "README.md"
+FRONTEND_README = ROOT / "frontend" / "README.md"
 
 
-def readme_section(heading: str) -> str:
-    parts = re.split(r"^#{1,6} +", readme_text(), flags=re.MULTILINE)
+def readme_section(path: Path, heading: str) -> str:
+    parts = re.split(r"^#{1,6} +", read(path), flags=re.MULTILINE)
     found = [p for p in parts[1:] if p.splitlines()[0].strip().lower() == heading.lower()]
-    assert found, f"README has no section named {heading!r}"
+    assert found, f"{path} has no section named {heading!r}"
     return found[0]
 
 
-def test_front_end_ac8_the_status_line_says_the_api_and_the_web_app_exist() -> None:
-    status = next(line for line in readme_text().splitlines() if line.startswith("- **Status:**"))
-    lowered = status.lower()
-    assert "engine" in lowered
-    assert "api" in lowered
-    assert "web app" in lowered or "front end" in lowered
+def test_front_end_ac8_the_readme_says_how_to_run_the_api_and_the_web_app_on_the_data() -> None:
+    section = readme_section(README, "Run it")
+    assert "npm run setup" in section
+    assert "MRA_DATA_DIR" in section
+    assert "npm run dev:api" in section
+    assert "npm run dev:web" in section
 
 
-def test_front_end_ac8_nothing_is_called_not_built_yet_beyond_the_status_line() -> None:
-    lines = [line for line in readme_text().splitlines() if not line.startswith("- **Status:**")]
-    unbuilt_screens = "Screens 11 (rules and method) and 12 (Ask) are not built"
-    assert [
-        line
-        for line in lines
-        if re.search(r"not (been )?built( yet)?", line.replace(unbuilt_screens, ""), re.IGNORECASE)
-    ] == []
-    assert not re.search(r"does not read\s+`?\.env", readme_text(), re.IGNORECASE)
+def test_front_end_ac8_no_readme_calls_something_not_built() -> None:
+    for path in (README, BACKEND_README, FRONTEND_README):
+        text = read(path)
+        assert not re.search(r"not (been )?built( yet)?", text, re.IGNORECASE), path
+        assert not re.search(r"does not read\s+`?\.env", text, re.IGNORECASE), path
 
 
-def test_front_end_ac8_what_is_here_lists_the_engine_the_api_and_the_web_app() -> None:
-    section = readme_section("What is here")
+def test_front_end_ac8_the_repository_section_lists_the_engine_the_api_and_the_web_app() -> None:
+    section = readme_section(README, "In this repository")
     assert "backend/" in section
     assert "frontend/" in section
     lowered = section.lower()
     assert "engine" in lowered
     assert re.search(r"\bapi\b", lowered)
-    assert "web app" in lowered or "front end" in lowered
+    assert "web app" in lowered
 
 
-def test_front_end_ac8_the_readme_names_the_type_generation_and_the_smoke_commands() -> None:
-    text = readme_text()
-    assert "npm run gen:api" in text
-    assert "npm --prefix frontend run test:smoke" in text
+def test_front_end_ac8_the_readmes_name_the_type_generation_and_the_smoke_commands() -> None:
+    assert "npm run gen:api" in read(BACKEND_README)
+    assert "npm --prefix frontend run test:smoke" in read(FRONTEND_README)
 
 
-def test_front_end_ac8_the_front_end_section_covers_the_real_api() -> None:
-    section = readme_section("Front end")
+def test_front_end_ac8_the_front_end_readme_covers_the_real_api() -> None:
+    section = readme_section(FRONTEND_README, "Run it")
     assert "npm run dev:api" in section
     assert "npm run dev:web" in section
     assert "test:smoke" in section
@@ -289,7 +285,7 @@ def says_the_env_file_is_read(text: str) -> bool:
 
 
 def test_front_end_ac9_the_readme_says_the_env_file_is_read_and_the_environment_wins() -> None:
-    text = readme_text()
+    text = read(BACKEND_README)
     assert says_the_env_file_is_read(text), "README says the .env file is read"
     assert says_the_environment_wins(text), "README says a variable already in the environment wins"
 

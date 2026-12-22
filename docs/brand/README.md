@@ -38,7 +38,7 @@ The brand colours, and where the web app uses each one (tokens are in `frontend/
 
 ### Dark theme
 
-The web app has a dark palette beside this one (Settings, Colour mode). The values are in `docs/design/ui-mockup.md`, "Dark theme and text size", and in `frontend/src/index.css`. The brand colours move as follows; the logo on dark is `revia-horizontal-on-dark.svg`.
+The web app has a dark palette beside this one (Settings, Colour mode). The values are in [`docs/design/design-notes.md`](../design/design-notes.md#dark-theme-and-text-size) and in `frontend/src/index.css`. The brand colours move as follows; the logo on dark is `revia-horizontal-on-dark.svg`.
 
 | Name | Light theme | Dark theme |
 |---|---|---|

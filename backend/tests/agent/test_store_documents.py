@@ -1,6 +1,6 @@
 # ruff: noqa: E501
 """The documents read as the step that stores investigations changed them: the proposal, the
-agent contracts, the README, the requirements table and the use cases (AC-103). Each changed
+agent contracts, the back end's README, the requirements table and the use cases (AC-103). Each changed
 sentence is found once in its file in its new form and, where it had an old form, that is gone.
 The criteria are in `ACCEPTANCE_STORE.md` in this folder.
 
@@ -26,7 +26,7 @@ ROOT = find_root()
 FILES = {
     "A": ROOT / "docs" / "proposal" / "architecture.md",
     "C": ROOT / "docs" / "proposal" / "agent-contracts.md",
-    "R": ROOT / "README.md",
+    "R": ROOT / "backend" / "README.md",
     "T": ROOT / "docs" / "requirements" / "rtm.md",
     "U": ROOT / "docs" / "requirements" / "use-cases.md",
 }
@@ -178,7 +178,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R2",
         "R",
         "The investigation agent, its checker and most screens are still to build.",
-        "a checked answer or the rules' text is stored for every exception of the organisers' data",
+        "the AI investigation agent with its checker, and the command line.",
     ),
     (
         "R3",
@@ -190,7 +190,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R4",
         "R",
         "| Investigation agent and its checker | Still to build | |",
-        "| Investigation agent and its checker | Built and tested |",
+        "The AI investigation agent: its prompt, six read-only tools, the answer format, the loop that calls the model, and the rules' own text for when no AI answer can be shown",
     ),
     (
         "R5",

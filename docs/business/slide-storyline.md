@@ -19,10 +19,6 @@ Every figure has its source. In the tables below "Proposal" is `docs/proposal/pr
 11. Most of the value goes to merchants as time, about 185 hours a year each, so we propose that the bank offer REVIA free and earn as collections move.
 12. A 90-day pilot with 200 VPBank merchants, with three gates taken from the business case and one rule that stops it.
 
-The cut changed on 19 December 2026: a cover and an executive summary come first; the former slides 3 and 4 (what the product computes, and how it works) became slide 5; the former slides 6 and 7 (the AI's cost, and the architecture) became slide 7. No figure changed. The same day, after review, the screens were retaken on the invented demo data set; money past its date is called "overdue", never "late" or "lost"; and slides 5 and 7 to 10 gained the figures named in their tables: the parts of the owed total, the AI budget in the model, today's 0% on VietQR in the sandbox, the QR fee income of the low and high cases, the revenue recovered per merchant and the count of Must requirements. On 22 December 2026 the screens were retaken on the case's own orders, so that the slides show the orders they speak of; no figure changed.
-
-The cut changed again on 20 December 2026, when the organisers allowed twelve slides: a slide of the product as a window comes sixth, and the former slide 10 became slide 11 (value) and slide 12 (the ask and the team). The screens were retaken from the product at its new default text size, slide 5 shows a case file's timeline instead of two overview screens, and the slides use the product's terms: Shortfall, Overpayment, Not yet due and Book error. After an independent check of every figure against its source, the business case table shows fixed OpEx over three years and the margin on balances, so that its rows add up, and several claims were worded closer to their sources. No figure changed.
-
 ## Slide 1
 
 Claim: know which money has not arrived, why, and what to do next.

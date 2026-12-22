@@ -1,9 +1,9 @@
 // Reads the laid-out slides in src/ with Chromium and writes, for each slide, the boxes, text runs,
-// pictures, table cells and chart marks that build_editable.py turns into native PowerPoint
+// pictures, table cells and chart marks that build_pptx.py turns into native PowerPoint
 // objects. It also rasterises the SVG logos to PNG (PowerPoint pictures) and writes the speaker
 // notes with the same rule as render.mjs.
 //
-// Called by build_editable.py; it needs the front end's packages (npm run setup) and Playwright's
+// Called by build_pptx.py; it needs the front end's packages (npm run setup) and Playwright's
 // Chromium. Set DECK_FRONTEND to another front-end folder if this checkout has no node_modules.
 // Usage: node layout.mjs <output folder>
 

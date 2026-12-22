@@ -1,12 +1,15 @@
 """The period revenue bridge on the organisers' package: it ties for every merchant. Every test
 carries the `data` marker and is skipped without the package."""
 
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from mra.core.entitlement import MoneyLabel
 from mra.core.params import DEFAULT_PARAMS as P
+from mra.core.period_revenue import RevenueBridge
+from mra.core.records import MerchantId
 from tests.core.assess_builders import DataRun, load_data_run
 from tests.core.period_revenue_support import tie_failures
 
@@ -94,3 +97,62 @@ def test_the_bank_sales_credits_reconcile_to_the_sales_money_received_line_by_li
         assert lines[CreditToReceived.CASH_AT_COUNTER] >= 0
     assert left == {}
     assert apart == []
+
+
+def test_us49_the_lines_of_mch_018_add_up_to_each_columns_revenue(data: DataRun) -> None:
+    from mra.core.period_revenue import BridgeLine, period_revenue
+
+    mch_018 = MerchantId("MCH-018")
+    revenue = period_revenue(data.dataset.scope(mch_018), data.run.merchant_runs[mch_018], P)
+    assert (revenue.period_from, revenue.period_to) == (date(2026, 9, 1), date(2026, 12, 2))
+
+    def lines(column: RevenueBridge) -> dict[BridgeLine, int]:
+        return {line: amount for line, amount in column.lines.items() if amount}
+
+    web, pos = revenue.by_channel["WEB"], revenue.by_channel["POS"]
+    assert lines(web) == {
+        BridgeLine.SALES_RECEIVED: 5_849_025,
+        BridgeLine.PAYMENT_FEE: 211_095,
+        BridgeLine.BUYER_SHIPPING: -830_000,
+        BridgeLine.ON_THE_WAY: 341_990,
+        BridgeLine.OPEN_OWED: 1_853_890,
+    }
+    assert lines(pos) == {
+        BridgeLine.SALES_RECEIVED: 4_586_615,
+        BridgeLine.PAYMENT_FEE: 42_506,
+        BridgeLine.ON_THE_WAY: 1_169_879,
+    }
+    assert (web.gross_vnd, pos.gross_vnd, revenue.total.gross_vnd) == (
+        7_426_000,
+        5_799_000,
+        13_225_000,
+    )
+    for column in (web, pos, revenue.total):
+        assert sum(column.lines.values()) == column.gross_vnd
+
+
+def test_us50_the_owner_top_up_and_the_interest_of_mch_018_are_credits_apart(
+    data: DataRun,
+) -> None:
+    from mra.core.period_revenue import CreditKind, period_revenue
+
+    mch_018 = MerchantId("MCH-018")
+    credits = period_revenue(
+        data.dataset.scope(mch_018), data.run.merchant_runs[mch_018], P
+    ).credits.non_sales
+    assert {kind: sum(c.amount_vnd for c in credits if c.kind is kind) for kind in CreditKind} == {
+        **dict.fromkeys(CreditKind, 0),
+        CreditKind.OWNER_TOPUP: 80_000_000,
+        CreditKind.BANK_INTEREST: 235_000,
+    }
+
+
+def test_us51_the_150_bps_deduction_of_mch_001_is_a_contract_deduction_line(data: DataRun) -> None:
+    from mra.core.period_revenue import BridgeLine, period_revenue
+
+    mch_001 = MerchantId("MCH-001")
+    scope = data.dataset.scope(mch_001)
+    (contract,) = [c for c in scope.contracts if c.contract_id == "CTR-0010"]
+    assert (contract.provider_code, contract.withholding_bps) == ("GRABFOOD", 150)
+    revenue = period_revenue(scope, data.run.merchant_runs[mch_001], P)
+    assert revenue.by_channel["GRAB"].lines[BridgeLine.CONTRACT_DEDUCTION] == 80_985

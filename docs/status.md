@@ -1,6 +1,6 @@
 # Status, deliverables, assumptions and limitations
 
-What exists today, part by part, the deliverables and documents, who owns what, what the product assumes, and where it stops. The short version is in the [README](../README.md#status). Each requirement of the case is traced to its evidence and state in [`requirements/rtm.md`](requirements/rtm.md).
+What exists today, part by part, the deliverables and documents, who owns what, what the product assumes, and where it stops. The short version is in the [README](../README.md#how-it-works). Each requirement of the case is traced to its evidence and state in [`requirements/rtm.md`](requirements/rtm.md).
 
 ## Status
 
@@ -41,15 +41,15 @@ State as of 22 December 2026. "Built" means merged on `develop`.
 
 ## Deliverables
 
-The 11 deliverables of the case. All are required.
+The 11 deliverables of the case. All are required. Deliverables 1 to 8 are handed in as one zip, built from the files below by [`submission/`](submission/README.md).
 
 | No. | Deliverable | Where it is | State today |
 |---|---|---|---|
-| 1 | Project Overview (.pptx, at most 12 slides, cover and closing included (organisers, 20 December 2026; the case PDF says 10)) | [`business/slide-storyline.md`](business/slide-storyline.md); [`business/slides/`](business/slides/) | Storyline written with the figures frozen on 18 December 2026, cut changed on 19 and 20 December 2026; the deck, `REVIA-deck.pdf`, `REVIA-deck.pptx` (pictures with the text in the notes) and `REVIA-deck-editable.pptx` (editable text), is built from HTML by `build_deck.py`, with screens of the product on the organisers' data, only the orders and the merchant the case names and the team's ORD-02095, from `business/slides/images/` |
+| 1 | Project Overview (.pptx, at most 12 slides, cover and closing included (organisers, 20 December 2026; the case PDF says 10)) | [`business/slide-storyline.md`](business/slide-storyline.md); [`business/slides/`](business/slides/) | Storyline written with the figures frozen on 18 December 2026; the deck is `REVIA-deck.pptx`, whose text, shapes, tables and charts can be edited, and the same slides as `REVIA-deck.pdf`, with screens of the product on the organisers' data, only the orders and the merchant the case names and the team's ORD-02095, from `business/slides/images/` |
 | 2 | BRD (.docx) | The BRD handed in is one document; its body, from the summary to section 7, is at most 20 pages, with the cover and the appendices outside the organisers' limit: [`brd/brd.md`](brd/brd.md) and [`brd/REVIA-BRD-v1.10.docx`](brd/REVIA-BRD-v1.10.docx) and its PDF. The .docx file is built from `brd/brd.md` by [`brd/export/export.sh`](brd/export/export.sh), then [`brd/export/update_contents.sh`](brd/export/update_contents.sh) | Version 1.10, final for submission, 22 December 2026 |
 | 3 | Business Flow Diagram, As-Is and To-Be | [`diagrams/`](diagrams/): `REVIA-BPMN-as-is.pdf`, `REVIA-BPMN-to-be.pdf` | The business analyst's two BPMN diagrams, in BRD Appendix D, which says where the MVP differs from the To-Be. The team's `REVIA-business-flow-*.pdf` show the same journey from the AI's role |
 | 4 | Use Cases and User Stories | [`requirements/use-cases.md`](requirements/use-cases.md) | Version 1.4, final: 13 use cases and 54 stories, with the state of each |
-| 5 | Wireframe or UI Mockup | [`design/ui-mockup.md`](design/ui-mockup.md); images and the retake command in [`design/`](design/) | Complete: the design direction, a wireframe and a screenshot of every screen (the History tab, the Businesses list, Period revenue and Untied credits have a screenshot only), and the four situations and the edge case step by step. The screenshots were retaken on 22 December 2026 |
+| 5 | Wireframe or UI Mockup | [`design/ui-mockup.md`](design/ui-mockup.md); images and the retake command in [`design/`](design/) | Complete: the design direction, a wireframe and a screenshot of every screen (the History tab, the Businesses list, Settings, Period revenue and Untied credits have a screenshot only), and the four situations and the edge case step by step. The screenshots were retaken on 22 December 2026 |
 | 6 | Sequence Diagram | [`diagrams/`](diagrams/): `sequence-exception` | Drawn, showing the product as built; delivered as its own file, not on a slide |
 | 7 | API Specification | [`api/README.md`](api/README.md); contract [`api/openapi.json`](api/openapi.json) | Written specification and the contract generated from the code; a test fails when the contract differs from the code |
 | 8 | Prompt Engineering Document | [`generated/prompt-engineering.generated.md`](generated/prompt-engineering.generated.md); contracts in [`proposal/agent-contracts.md`](proposal/agent-contracts.md) | Generated from the code by `mra prompt-document`; a test fails when it differs from the code. The agent's run over the organisers' data is reported in `docs/generated/agent-eval.md`; the prompt document links to it |
@@ -79,7 +79,7 @@ The requirements traceability matrix, [`requirements/rtm.md`](requirements/rtm.m
 | [`diagrams/README.md`](diagrams/README.md) | The BPMN diagrams of the As-Is and To-Be processes, the earlier flows, the sequence diagram and the system overview, with slide cuts and the export script |
 | [`business/financial-model.md`](business/financial-model.md) | The financial model, with the workbook beside it |
 | [`business/slide-storyline.md`](business/slide-storyline.md) | The twelve-slide storyline for the project overview |
-| [`business/slides/`](business/slides/) | The deck, `REVIA-deck.pdf` and `REVIA-deck.pptx`, its HTML source and the script that builds it |
+| [`business/slides/`](business/slides/) | The deck, `REVIA-deck.pdf` and `REVIA-deck.pptx`, its HTML source and the scripts that build it |
 | [`business/vpbank-terms.md`](business/vpbank-terms.md) | VPBank's published acceptance terms and the ones it does not publish |
 | [`api/README.md`](api/README.md) | The API specification: sign-in, routes, modes, errors and merchant isolation |
 | [`api/openapi.json`](api/openapi.json) | The API description, generated from the code |
@@ -117,7 +117,7 @@ Five situations lie outside the organisers' data. None occurs in the 2,400 order
 ## Limitations of the API and the web app
 
 - In engine mode the orders list, the order detail, the findings list and the cause catalogue answer from the engine and the action policy, and consent and the audit events are read from the store (consent is also written to it).
-  - Proposals are created by `mra proposals create`, and by the server only as the result of a person's answer to a finding.
+  - Proposals are created by `mra proposals create`, and by the server only as the result of a person's answer to a finding or of a resubmission.
   - Stored proposals are read from the store and approved or returned with a reason through the API; each is compared with what the rules say now, and one whose finding has changed is refused with `409 STALE_FINDING`.
   - A person's answer to a finding that awaits one is stored together with the proposal it leads to, and an approved proposal is handed over as one export pack that is the same each time it is asked for; nothing is sent.
   - The investigation read and an order's latest investigation serve what `mra agent run` stored for the current rule run, and a run's text only when the checker accepted it unchanged.

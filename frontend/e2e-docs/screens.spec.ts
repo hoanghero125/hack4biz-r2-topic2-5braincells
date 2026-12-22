@@ -1,5 +1,6 @@
 // Retakes the pictures of docs/design/images: one screenshot per built screen, and one per step of the four journeys and
 // the edge case, on the small invented data set (backend/tests/fixtures/mini) in engine mode, at 1440 x 900, scale 1.
+// A screen whose point sits lower is taken in a taller window (`tall`), and the letter is taken on its own.
 // Every picture is English unless its name says `vi`. Only the demo users of the three invented businesses (MCH-A, MCH-B
 // and MCH-C) sign in, so no picture comes from the organisers' data.
 //
@@ -11,7 +12,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const IMAGES = resolve(import.meta.dirname, '..', '..', 'docs', 'design', 'images')
 const BACKEND = resolve(import.meta.dirname, '..', '..', 'backend')
@@ -66,9 +67,10 @@ test.beforeEach(async ({ request }) => {
 })
 
 /** Waits for the screen to settle, then writes `docs/design/images/<name>.png`: the top of the page, or the page from
- * the heading named. */
-async function shot(page: Page, name: string, from?: string): Promise<void> {
-  if (from) await main(page).getByRole('heading', { name: from }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+ * the heading named, or down to the element given. */
+async function shot(page: Page, name: string, from?: string | Locator): Promise<void> {
+  if (typeof from === 'string') await main(page).getByRole('heading', { name: from }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  else if (from) await from.evaluate((e) => e.scrollIntoView({ block: 'end' }))
   else await main(page).evaluate((e) => (e.scrollTop = 0))
   await page.waitForLoadState('networkidle')
   // No loading bar is left: a picture shows the data.
@@ -86,6 +88,9 @@ async function shot(page: Page, name: string, from?: string): Promise<void> {
 }
 
 const main = (page: Page) => page.getByRole('main')
+
+/** The window's height for the pictures that follow; the width stays 1440. */
+const tall = (page: Page, height = 900) => page.setViewportSize({ width: 1440, height })
 
 /** Sets the language: before sign-in the chooser has no switch, so the stored choice is set and the page reloaded;
  * once signed in, through the Settings dialog. */
@@ -178,6 +183,15 @@ async function approveFromProposals(page: Page, orderId: string): Promise<void> 
   }
 }
 
+/** The Proposal tab of an approved case, opened from the Proposals list. */
+async function openApproved(page: Page, orderId: string): Promise<void> {
+  await tab(page, /^All/)
+  await page.getByRole('combobox').selectOption('APPROVED')
+  await main(page).getByRole('row').filter({ hasText: orderId }).first().getByRole('button', { name: /^Open case/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: new RegExp(orderId) })).toBeVisible()
+  await tab(page, 'Proposal')
+}
+
 test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -202,6 +216,7 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
 
   await openCase(page, 'ORD-0008')
   await shot(page, 'shot-case-summary-en')
+  await shot(page, 'shot-case-timeline-en', 'Timeline')
   await vietnamese(page)
   await page.waitForLoadState('networkidle')
   await shot(page, 'shot-case-summary-vi')
@@ -221,11 +236,16 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await shot(page, 'shot-work-en')
   await goTo(page, 'Receivables')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await tall(page, 1300)
   await shot(page, 'shot-watching-en')
+  await tall(page)
   // The revenue of the period, then the orders behind its last line, which every amount opens.
   await goTo(page, 'Period revenue')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await tall(page, 1350)
   await shot(page, 'shot-period-revenue-en')
+  await tall(page)
+  await shot(page, 'shot-period-revenue-credits-en', 'Credits other than sales')
   await main(page).getByRole('row', { name: /^Sales revenue/ }).getByRole('button').last().click()
   await expect(page.getByRole('dialog').getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-period-revenue-orders-en')
@@ -256,11 +276,20 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await shot(page, 'shot-channels-sharing-en')
 })
 
-test('the credits not tied to an order, as Owner MCH-C', async ({ page }) => {
-  await signIn(page, 'Owner MCH-C')
+test('the credits not tied to an order, as Accountant MCH-C', async ({ page }) => {
+  await signIn(page, 'Accountant MCH-C')
   await goTo(page, 'Untied credits')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-credits-en')
+})
+
+test('the Settings dialog over the Overview, as Owner MCH-A', async ({ page }) => {
+  await signIn(page, 'Owner MCH-A')
+  await setLanguage(page, 'en')
+  await goTo(page, 'Overview')
+  await pressAccountItem(page, 'Settings')
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+  await shot(page, 'shot-settings-en')
 })
 
 test('the bank screen, as Bank staff', async ({ page }) => {
@@ -280,6 +309,7 @@ test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) 
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'journey-1-overview')
   await openCase(page, 'ORD-0043')
+  await tall(page, 1200)
   await shot(page, 'journey-1-summary')
   await tab(page, 'Proposal')
   await shot(page, 'journey-1-proposal')
@@ -289,8 +319,8 @@ test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) 
   await page.getByRole('button', { name: 'Export case file' }).click()
   await expect(page.getByText(/Nothing .*sent/i).first()).toBeVisible()
   await shot(page, 'journey-1-exported')
-  // The letter to the carrier, which can be printed or copied from the approval on.
-  await shot(page, 'journey-1-letter', 'Letter to J&T Express')
+  // The letter to the carrier, which can be printed or copied from the approval on: the letter alone.
+  await main(page).getByRole('region', { name: 'Letter to J&T Express' }).screenshot({ path: resolve(IMAGES, 'journey-1-letter.png') })
   // The accountant sent it on their own and says so; the case then waits for its bank credit.
   await main(page).getByRole('button', { name: /^Confirm as sent/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Confirm as sent', exact: true }).click()
@@ -301,6 +331,7 @@ test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) 
 test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH-A)', async ({ page }) => {
   await signIn(page, 'Owner MCH-A')
   await openCase(page, 'ORD-0008')
+  await tall(page, 1200)
   await shot(page, 'journey-2-summary')
   await tab(page, 'Proposal')
   await shot(page, 'journey-2-proposal')
@@ -308,11 +339,16 @@ test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH
   await expect(page.getByText('You have approved. A second approver is required.')).toBeVisible()
   await shot(page, 'journey-2-first-approval')
   await signOut(page)
+  await tall(page)
   await signIn(page, 'Second approver MCH-A')
   await goTo(page, 'Proposals')
   await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0008' }).first()).toBeVisible()
   await shot(page, 'journey-2-second-approver')
   await approveFromProposals(page, 'ORD-0008')
+  await openApproved(page, 'ORD-0008')
+  await tall(page, 1200)
+  await expect(page.getByRole('button', { name: 'Export case file' })).toBeVisible()
+  await shot(page, 'journey-2-approved')
 })
 
 test('journey 3, nothing to chase: ORD-0028 as Owner MCH-B', async ({ page }) => {
@@ -320,8 +356,12 @@ test('journey 3, nothing to chase: ORD-0028 as Owner MCH-B', async ({ page }) =>
   await expect(main(page).getByRole('link').first()).toBeVisible()
   await shot(page, 'journey-3-overview')
   await goTo(page, 'Receivables')
-  await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0028' }).first()).toBeVisible()
-  await shot(page, 'journey-3-watching')
+  const waiting = main(page).getByRole('row').filter({ hasText: 'ORD-0028' }).first()
+  await expect(waiting).toContainText('Not yet due')
+  await tall(page, 1200)
+  await shot(page, 'journey-3-watching', waiting)
+  await expect(waiting).toBeInViewport()
+  await tall(page)
   await main(page).getByRole('link', { name: 'ORD-0028', exact: true }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: /ORD-0028/ })).toBeVisible()
   await shot(page, 'journey-3-case')
@@ -330,11 +370,13 @@ test('journey 3, nothing to chase: ORD-0028 as Owner MCH-B', async ({ page }) =>
 test('journey 4, books wrong, money right: ORD-0009 by two people (MCH-A)', async ({ page }) => {
   await signIn(page, 'Owner MCH-A')
   await openCase(page, 'ORD-0009')
+  await tall(page, 1200)
   await shot(page, 'journey-4-summary')
   await tab(page, 'Proposal')
-  await shot(page, 'journey-4-proposal')
+  await shot(page, 'journey-4-proposal', 'Books check')
   await approve(page)
   await signOut(page)
+  await tall(page)
   await signIn(page, 'Second approver MCH-A')
   await approveFromProposals(page, 'ORD-0009')
   await goTo(page, 'Proposals')
@@ -348,21 +390,20 @@ test('the edge case: the pair ORD-0036 and ORD-0037 as Owner MCH-B, then Account
   await signIn(page, 'Owner MCH-B')
   await openCase(page, 'ORD-0036')
   await expect(page.locator('input[value="ACCEPT_GATEWAY_LINK"]').first()).toBeAttached()
-  await shot(page, 'journey-edge-pair')
+  await tall(page, 1200)
+  await shot(page, 'journey-edge-pair', 'Two orders with conflicting links')
   await page.locator('input[value="ACCEPT_GATEWAY_LINK"]').check({ force: true })
   await main(page).getByRole('textbox').fill('The payment gateway reference was checked.')
   await page.getByRole('button', { name: /^Record the decision/ }).click()
   await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeVisible()
-  await shot(page, 'journey-edge-decided')
+  await shot(page, 'journey-edge-decided', 'Two orders with conflicting links')
   await approve(page)
   await signOut(page)
+  await tall(page)
   await signIn(page, 'Accountant MCH-B')
   await approveFromProposals(page, 'ORD-0036')
-  await tab(page, /^All/)
-  await page.getByRole('combobox').selectOption('APPROVED')
-  await main(page).getByRole('row').filter({ hasText: 'ORD-0036' }).first().getByRole('button', { name: /^Open case/ }).click()
-  await expect(page.getByRole('heading', { level: 1, name: /ORD-0036/ })).toBeVisible()
-  await tab(page, 'Proposal')
+  await openApproved(page, 'ORD-0036')
+  await tall(page, 1200)
   await page.getByRole('button', { name: 'Export case file' }).click()
   await expect(page.getByText(/Nothing .*sent/i).first()).toBeVisible()
   await shot(page, 'journey-edge-exported')

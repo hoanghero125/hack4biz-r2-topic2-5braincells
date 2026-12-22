@@ -54,6 +54,10 @@ try {
     $after = ($doc.TablesOfContents | ForEach-Object { $_.Range.Text }) -join ""
     if ($before -eq $after) { break }
   }
+  # The fonts travel in the file, whole, so it looks the same and can be edited where Segoe UI is not installed (a Mac).
+  $doc.EmbedTrueTypeFonts = $true
+  $doc.SaveSubsetFonts = $false
+  $doc.DoNotEmbedSystemFonts = $false
   $pages = $doc.ComputeStatistics(2)   # wdStatisticPages
   $doc.Save()
   $doc.Close(0)
