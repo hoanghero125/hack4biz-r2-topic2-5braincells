@@ -17,6 +17,7 @@ Shared context for this project. The notes are written so that anyone joining th
 | [09-market-research.md](09-market-research.md) | What does dated outside evidence say about the market, the rules and VPBank's products? | 65 sources; 16 key claims re-checked against their sources, 10 Dec 2026 |
 | [10-model-cost.md](10-model-cost.md) | What does the AI cost per exception and per merchant, and which model should do which job? | Costed from the data's volumes and the vendor's published prices on 10 Dec 2026. Token counts are estimates made before the build; the measured cost and quality are in [`agent-eval.md`](../generated/agent-eval.md) |
 | [11-market-sme-multichannel.md](11-market-sme-multichannel.md) | What does dated evidence say about multi-channel SME retailers, the customer agreed on 14 Dec 2026 and changed on 21 Dec 2026 (D-42)? | 39 sources, all re-opened by a second reader on 15 Dec 2026; no source counts the segment or measures its reconciliation time, and the note says so |
+| [12-brd-sources.csv](12-brd-sources.csv) | What does each source added for the BRD support (N40 to N75, S25, S67, S68)? | 38 pages, each opened and compared with the BRD's words on 22 Dec 2026; nine wordings were corrected |
 
 ## How these notes work
 

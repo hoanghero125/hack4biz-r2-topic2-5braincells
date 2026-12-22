@@ -85,7 +85,7 @@ A statement line shows a credit, not the order or fee behind it, and money a car
 | ID | Pain point | Root cause | Market evidence | Dataset evidence | Business impact |
 |---|---|---|---|---|---|
 | PP01 | **Revenue must be declared as the sum of every channel but cannot be rebuilt from net, mixed receipts** | Money arrives net, mixed with owner top-ups | Actual revenue declared since January 2026 [N41, N70]. In Đắk Lắk, 31 cases of e-payments above declared revenue came to VND 487M of back tax and fines [N50] | VND 320,000,000 of owner top-ups beside VND 1,186,712,039 of sales credits | Wrong declaration; back tax and fines |
-| PP02 | **Money sits with carriers, platforms and wallets for up to a month, and no single view shows what is overdue** | Each holder has its own cycle; late and not-yet-due money look alike | COD remitted up to monthly [N46]; payouts held up to 30 days [N45]. Two 2026 police cases of delivery staff keeping collected COD: VND 263,879,624 [N72], 34 orders [N73]; who bore the loss is not reported | ORD-00047 79 days late; 65 orders overdue, 220 not yet due | Cash stuck, or lost if the holder fails |
+| PP02 | **Money sits with carriers, platforms and wallets for up to a month, and no single view shows what is overdue** | Each holder has its own cycle; late and not-yet-due money look alike | COD remitted up to monthly [N46]; payouts held up to 30 days [N45]. In 2026 police charged delivery staff with keeping collected COD: VND 263,879,624 [N72], 34 orders [N73]; who bore the loss is not reported | ORD-00047 79 days late; 65 orders overdue, 220 not yet due | Cash stuck, or lost if the holder fails |
 | PP03 | **A personal VietQR transfer carries no order data, so money cannot be tied to sales** | Personal transfers, lump or short payments, differing references | About 15 million VietQR transfers a day, of all kinds [S57]; unlike VietQRPay, a personal one shows no order data [N58] | 25 transfers without an order code, unpaid in the books (REVIA ties all 25); 8 pairs of orders naming one payment, VND 7,419,000 | Goods shipped unpaid, or a paying customer chased |
 | PP04 | **Fees are deducted before payout and rose on the marketplaces in May 2026, so deductions go unchecked** | Netted deductions; changing terms; books still balance | [N44, N06, N08, N51]; reference fees 25.5% to 34.3% of order value [N47]. Against: [N52] | 45 shortfalls averaging VND 25,000; 15 outdated book rates, no claim due | Overcharges unseen, or correct ones disputed |
 | PP05 | **A cancellation or return spans four records, so refunds go wrong** | Refund, fees, books and chargeback in different systems | Refunds led consumers' e-commerce complaints to the competition authority, 31 of 144 in January to September 2025 [N57]; complaint clock [S20] | 30 orders hold VND 17,436,254 of customers' money | Complaints; revenue over-declared |
@@ -98,9 +98,9 @@ A statement line shows a credit, not the order or fee behind it, and money a car
 |---|---|---|---|
 | PP01 | Sapo reconciles withheld tax [N54]; KiotViet free books [N60]; A2X splits payouts [N24] | From orders or tax; A2X works from payouts, but its page does not mention Shopee | Period revenue per channel from money received |
 | PP02 | Sapo and MISA eShop flag delivered orders not yet paid [N11, N53]; Nhanh.vn its own COD [N62]; BigSeller estimates settlement [N63] | Marketplaces and carriers only; wallets and gateways not seen, nor the merchant's own contract date with grace | Each order's amount, date and holder; alert after grace |
-| PP03 | SePay per-order virtual accounts [S63]; SeABank a QR per order [N26]; VPBank a QR per order [S25] and matching with its own account [N30] | New orders only; untied credits left to a person | Each credit tied, or shortlisted for a person |
+| PP03 | SePay per-order virtual accounts [S63]; SeABank a QR per order [N26]; VPBank a dynamic QR per order [S25] and matching with its own account [N30] | New orders only; untied credits left to a person | Each credit tied, or shortlisted for a person |
 | PP04 | VAR eCOM, Đình Đại check fee tables; MISA's page says order software flags wrong fees [N52, N59, N53] | Public tables, not the contract in force; overcharge not told from outdated book rate | Each deduction against its contract line |
-| PP05 | MISA's page says order software flags unpaid refunds [N53] | No tool found follows the four legs to close [N56] | Customer first; closed when all four legs are done |
+| PP05 | MISA's page says order software flags unpaid refunds [N53] | No tool found follows the four legs [N56] to close | Customer first; closed when all four legs are done |
 
 **Inference:** tools exist for each part, but we saw none that gives each item a cause, an approver and a close (Appendix C). For VPBank, REVIA is a layer on Shop Thịnh Vượng Pro [N30].
 
@@ -427,7 +427,7 @@ The catalogue's 20 exception codes, each with its orders in the data and its own
 
 ### 6.3 Assumptions and dependencies
 
-**How real data would arrive:** first the files a seller exports itself; then marketplace access the seller authorises; then sales software. Each route needs a data agreement and the owner's consent; the MVP simulates all of them. Synthetic data may go to the model provider (A-12). **Data quality:** real exception rate 5% against 15.3% in the data (A-07); readings of R-05, R-06, R-08 stand until the organisers answer (A-13). **Contracts:** rows by effective date (B-03); unknown card rails domestic (A-04), re-priced cards domestic debit (A-05). **Merchants:** the owner consents and names the second approver (A-17); household books follow the same flows (A-11); COD buyers accept QR or card (A-06). **VPBank's terms:** the press reports that MerchantQR money arrives almost at once [S25], but VPBank's own pages publish no settlement time (A-01); a QR is created per order [S25], but no source says its reference comes back on the statement (A-02) or in reconciliation data (A-03); dispute terms are taken from two other banks (A-18). **Business case:** VND 26,000 per USD (A-10); inputs of Appendix E.2 (A-14). Two earlier assumptions are now measured: AI cost, USD 0.0306 per exception (A-08), and second asks, 140 of 367 (38%, A-09).
+**How real data would arrive:** first the files a seller exports itself; then marketplace access the seller authorises; then sales software. Each route needs a data agreement and the owner's consent; the MVP simulates all of them. Synthetic data may go to the model provider (A-12). **Data quality:** real exception rate 5% against 15.3% in the data (A-07); readings of R-05, R-06, R-08 stand until the organisers answer (A-13). **Contracts:** rows by effective date (B-03); unknown card rails domestic (A-04), re-priced cards domestic debit (A-05). **Merchants:** the owner consents and names the second approver (A-17); household books follow the same flows (A-11); COD buyers accept QR or card (A-06). **VPBank's terms:** the press reports that MerchantQR money arrives almost at once [S25], but VPBank's own pages publish no settlement time (A-01); a dynamic QR is created per order [S25], but no source says its reference comes back on the statement (A-02) or in reconciliation data (A-03); dispute terms are taken from two other banks (A-18). **Business case:** VND 26,000 per USD (A-10); inputs of Appendix E.2 (A-14). Two earlier assumptions are now measured: AI cost, USD 0.0306 per exception (A-08), and second asks, 140 of 367 (38%, A-09).
 
 ### 6.4 Risks and mitigation
 
@@ -589,10 +589,10 @@ Market facts not already given in section 1, each dated, with what it does and d
 | PP02 | TikTok Shop may hold payouts up to 30 days on unusual activity; GHTK holds the COD of disputed orders | [N45], 1 Jul 2026; [N46], 14 Oct 2025 |
 | PP02 | No official Shopee payout period was found: its seller page says sellers withdraw after the order is completed and Shopee has paid, with no period | [N10], 22 Mar 2026 |
 | PP03 | NAPAS and BIDV describe QR transfers as short of order and reconciliation data; many households still receive sales money in personal accounts (the article's statement, with no share) | [N58], 27 Oct 2025; [S57], 24 Nov 2025 |
-| PP03 | People used an app to show shop owners a fake "transfer successful" notice after scanning the shop's QR code; no number of victims or amount is given | [N55], 29 Jun 2026 |
-| PP04 | The draft's reference totals by marketplace: Shopee 33.3% to 34.3%, TikTok Shop 30.5% to 32%, Lazada 27% to 31%, Tiki 25.5% to 29%, advertising included. A reference total, not what every shop pays | [N47], 8 Nov 2026 |
+| PP03 | A man used an app to show several shop owners a fake "transfer successful" notice after scanning the shop's QR code; no number of victims or amount is given | [N55], 29 Jun 2026 |
+| PP04 | The draft's reference totals by marketplace: Shopee 33.3% to 34.3%, TikTok Shop 30.5% to 32%, Lazada 27% to 31%, Tiki 25.5% to 29%, in mandatory and programme fees. A reference total, not what every shop pays | [N47], 8 Nov 2026 |
 | PP04 | TikTok Shop added a VND 3,000 fee on every order from 27 October 2025; a seller says that on an order of a few tens of thousands of dong it leaves almost no profit. A seller's statement | [N67], 28 Oct 2025 |
-| PP04 | Many shop owners say platform fees now take nearly a quarter of revenue and leave a net margin of 5% to 10% | [N64], 19 May 2026 |
+| PP04 | Many shop owners say selling costs, advertising and logistics included, now take nearly a quarter of revenue and leave a net margin of 5% to 10% | [N64], 19 May 2026 |
 | PP04 | Sellers pay to have the matching done: an accounting service quotes a common set-up fee of VND 15M to 20M; a firm offers an accountant VND 10M to 14M a month to follow late or held money on four marketplaces. One service and one advertisement, not a statistic | [N68], 29 Jul 2026; [N49], 19 Nov 2026 |
 | PP05 | A return after the invoice was issued needs an adjustment invoice (Circular 91/2026/TT-BTC, Art. 10(5)(c.1)), and a platform offsets the tax it withheld on cancelled or returned transactions (Decree 252/2026/NĐ-CP, Art. 45(2)), as reported | [N56], 9 Dec 2026 |
 | PP05 | Circular 15/2024/TT-NHNN, Art. 6: a customer has at least 60 days to complain about a payment transaction, the provider resolves it within 30 working days and compensates within 5 working days of the result. Consumer Protection Law 19/2023/QH15, Art. 38: a 30-day refund applies when a consumer ends a distance contract over inaccurate seller information; not a general refund deadline | [S20], 30 Jun 2026; [S42], 20 Jun 2023 |
@@ -606,7 +606,7 @@ What would weaken each pain, kept beside it. Why current tools miss each pain is
 | PP01 | Households of VND 1bn or less pay no tax on that revenue and the form is free, so the payer may be the bank, which holds the business account, more than the merchant; the Đắk Lắk gaps may not come from failing to reconcile [N50] |
 | PP02 | Platforms are shortening payout periods for good shops, so the pain shifts from waiting long to not knowing which order is late [N45]; no market total of money held overdue or lost exists; COD may be shrinking, and counts of its share disagree [S09] |
 | PP03 | Per-order QR is spreading [S63], so REVIA's lasting role here is to move merchants onto it |
-| PP04 | Wrong deductions at scale are not documented; a vendor writes that payout differences come from fees and withheld tax, not from platforms' errors [N52]. If a pilot finds few, the pain narrows to the effective fee per channel |
+| PP04 | Wrong deductions at scale are not documented; a vendor writes that payout differences come from fees and withheld tax, not from platforms' errors, and also that gaps left unreconciled can grow large [N52]. If a pilot finds few, the pain narrows to the effective fee per channel |
 | PP05 | A merchant may not buy for this pain alone, because the refunds are not the merchant's money |
 | PB | Taken from the case; not checked with VPBank |
 
@@ -659,7 +659,7 @@ Capabilities as the public pages opened on 21 December 2026 describe them. "Not 
 
 **Nhanh.vn against the five pains.** It syncs orders and stock across Shopee, TikTok Shop, Lazada and stores, imports a platform's reconciliation file and shows the difference per order (PP02 and PP04, marketplaces) [N61]. For orders shipped through Nhanh, Nhanh itself checks weight, COD and carrier fees against the contract rates and then pays the merchant (PP02 and PP04, COD) [N62]. Not seen: matching bank statements, which its guide leaves to a manual transfer entry (PP01, PP03) [N61]; a reversal followed across refund, fees and books (PP05); a cause, an action and an approver per difference.
 
-**Why Đình Đại stays.** It checks Shopee and TikTok Shop deductions against monthly fee tables and prepares claim files for missing orders [N59]: of the tools read, the closest to PP04.
+**Why Đình Đại stays.** It checks Shopee and TikTok Shop fees against each month's fee table and prepares claim files for returns that come back short [N59]: of the tools read, the closest to PP04.
 
 **Banks.** VPBank advertises reconciliation with its own account [N30]; OCB reports its own transfer, card and wallet payments [N27]; SeABank issues a QR per order with multi-store reports [N26]. **Adjacent.** KiotViet gives households free books and tax forms [N60]; MB lends against sales revenue while marketplace money is on its way [N25]; A2X splits payouts into revenue, fees, refunds and tax, and its page does not mention Shopee [N24]; BigSeller estimates each Shopee or TikTok Shop order's settlement, flags orders paid differently and exports them to raise with the platform, and its page mentions neither bank statements nor COD [N63].
 
@@ -708,7 +708,7 @@ The thresholds behind rule R-41 (E.1) and the inputs of the business case (E.2).
 | Keep as sound | At least 95% paid on time | 19 payouts of 20, so a channel paid late is not called sound |
 | COD rules apply | COD at least 20% of the channel's gross sales, and at least 5 COD orders with a known payout | A fifth is a material share; 5 is the minimum sample (R-25) |
 | Move COD to prepaid | 1 COD order paid late or unpaid past grace | Case Appendix C: carriers are unlicensed and overdue COD needs early warning |
-| Drop | Share of the merchant's gross sales below 15%, and either deductions above 25% of the channel's gross or money not right on more than 20% of due orders | A small channel is worth dropping when it costs more than the margin allows or often pays wrong. The 25% is a sandbox setting, which only food-delivery channels exceed here; real marketplace fees of 25.5% to 34.3% [N47] must be set against the seller's own margin |
+| Drop | Share of the merchant's gross sales below 15%, and either deductions above 25% of the channel's gross or money not right on more than 20% of due orders | A small channel is worth dropping when it costs more than the margin allows or often pays wrong. The 25% is a sandbox setting, which only food-delivery channels exceed here; real marketplaces' reference fees of 25.5% to 34.3% [N47] must be set against the seller's own margin |
 | Separate business account | Any owner top-up or unexplained credit | Case Appendix C; bank interest is not counted |
 | Per-order QR for untied credits, whole merchant | At least 3 customer credits in the period tied to no order | Two make a pattern on a channel; a whole merchant may have a harmless untied credit, so three. In the data every credit is tied, so the rule holds for no merchant |
 
@@ -859,7 +859,7 @@ Dataset observations: records, amounts and dates from the data package, with the
 | softPOS | Store, few card sales | As POS; VND 50,000 a month, waived from VND 100M | The merchant wants no device |
 | EcomPay | Website checkout, cards | Domestic debit 0.70% plus VND 1,500 per transaction, no monthly fee; international 1.4% to 3.8% plus VND 2,500 to 3,000, and VND 700,000 a month | Orders are large enough to absorb the fixed fee |
 
-VPBank's own pages publish no settlement time for any of these. The press reports that MerchantQR money arrives almost at once and that a QR is created for each order [S25]; it does not say that the order reference comes back on the statement (A-01, A-02). REVIA therefore ranks on cost only and shows settlement time as information (R-42).
+VPBank's own pages publish no settlement time for any of these. The press reports that MerchantQR money arrives almost at once and that a dynamic QR is created for each order [S25]; it does not say that the order reference comes back on the statement (A-01, A-02). REVIA therefore ranks on cost only and shows settlement time as information (R-42).
 
 **Why 248 of 295 comparisons are not ranked.** Each is counted once, under the first reason that applies, in the order of the figure.
 
@@ -955,7 +955,7 @@ VPBank's own pages publish no settlement time for any of these. The press report
 
 ### H.1 Market sources cited
 
-S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N68 were read on 21 December 2026; S50, N25 and N33 were opened again on 22 December 2026 to confirm the figures section 1.1 takes from them; S25, S67, S68 and N69 to N75 were read on 22 December 2026. Each web address leads to the page read, or to an archived copy where noted; the titles of the S sources and of N01 to N39 are in those lists.
+S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N75, S25, S67 and S68 were read for this document and checked against it on 22 December 2026; what each page supports is in `docs/research/12-brd-sources.csv`. Each web address leads to the page read, or to an archived copy where noted; the titles of the S sources and of N01 to N39 are in those lists.
 
 | Id | Publisher | Date | Web address |
 |---|---|---|---|
@@ -1016,7 +1016,7 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | N60 | VnExpress | 26 Sep 2025 | https://vnexpress.net/nen-tang-kiotviet-co-them-phan-mem-ke-toan-mien-phi-4944022.html |
 | N61 | Nhanh.vn (vendor) | 23 Jun 2026 | https://nhanh.vn/cach-doi-soat-doanh-thu-shop-thoi-trang-tren-san-tmdt-n175240.html |
 | N62 | Nhanh.vn (vendor) | undated | https://pos.manual.nhanh.vn/pos/don-hang/doi-soat/don-gui-qua-nhanh |
-| N63 | BigSeller (vendor) | 5 Jan 2026 (last updated) | https://help.bigseller.com/vi/detailPage/intro-to-shopee-and-tiktok-shop-platform-reconciliation.3793 |
+| N63 | BigSeller (vendor) | 22 Dec 2026 (last updated) | https://help.bigseller.com/vi/detailPage/intro-to-shopee-and-tiktok-shop-platform-reconciliation.3793 |
 | N64 | Tạp chí Kinh tế - Tài chính | 19 May 2026 | https://tapchikinhtetaichinh.vn/nha-ban-hang-xoay-truc-truoc-lan-song-tang-phi-tren-san-online-156513.html |
 | N65 | Thời báo Tài chính Việt Nam | 21 Dec 2026 | https://thoibaotaichinhvietnam.vn/chinh-sach-thue-moi-giam-ganh-nang-tiep-suc-ho-kinh-doanh-lon-manh-208714-208714.html |
 | N66 | Thời báo Ngân hàng | 17 Mar 2026 | https://thoibaonganhang.vn/minh-bach-thue-chia-khoa-giup-ho-kinh-doanh-mo-cua-tin-dung-ngan-hang-178995.html |
