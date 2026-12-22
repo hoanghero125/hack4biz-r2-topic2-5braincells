@@ -66,7 +66,7 @@ No arrow leaves the agent toward a write: it reads through its tools and replies
 | Message or frame | Architecture |
 |---|---|
 | Panel 1: the batch run starts every investigation, and the agent never uses the workflow store | 2.1 |
-| Panel 1: load the package, check its manifest, load no personal or free-text field | 1.1, 2.5 |
+| Panel 1: load the package, check its manifest, keep no personal or free-text field | 1.1, 2.5 |
 | Panel 1: one loop over the exceptions, each stored when it ends | 4.5 |
 | Panel 1: the agent is not told the rules' answer; six read-only tools on one merchant; no digits in its text | 4.2, 4.3, 4.4 |
 | Panel 1: the checker's report and the agreement; at most one more run on the upper tier | 4.6, 4.7 |
@@ -74,10 +74,10 @@ No arrow leaves the agent toward a write: it reads through its tools and replies
 | Panel 1: `mra proposals create` stores the rules' plans, before or after the investigation | 2.1, 4.9, 5.2 |
 | Panel 2: order detail, then the stored investigation; no model call | 8.2 |
 | Panel 2: a person's determination creates or releases the proposal | 5.2, 8.2 |
-| Panel 3: the proposal with its letter, in the AI's wording if the checker accepted it, otherwise the rules' | 4.4, 5.2 |
+| Panel 3: the proposal with its letter, in the AI's wording if it passes every check, otherwise the rules' | 4.4, 5.2 |
 | Panel 3: one decision per person; a changed finding or a held proposal is refused | 5.2, 8.2 |
 | Panel 3: a returned proposal is resubmitted by the accountant or the owner | 5.1, 5.2, 8.2 |
-| Panel 3: the export returns a document and sends nothing | 5.2, 8.2 |
+| Panel 3: the export returns the case file and sends nothing | 5.2, 8.2 |
 | Panel 4: sent, replies, the four legs of a reversal, close, and who may do each | 5.1, 5.2, 8.2; BRD R-46 to R-49 |
 | Names of the audit events | 5.3 |
 

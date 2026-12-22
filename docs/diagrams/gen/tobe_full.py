@@ -1,4 +1,4 @@
-"""The full To-Be flow: BRD 1.5 section 3.2, steps 1 to 13, in two bands of lanes."""
+"""The full To-Be flow: 13 steps in two bands of lanes."""
 from svglib import *
 
 W, LX, LW = 1600, 40, 104
@@ -24,8 +24,8 @@ def build(prefix='tb'):
         out.append(f'<path id="{prefix}-{ident}" class="{cls}" d="{ortho(pts)}" marker-end="url(#{prefix}-{m})"/>')
 
     out.append(t(40, 44, 'To-Be: where the AI acts and where people approve', 24, True))
-    out.append(t(1560, 44, 'Source: BRD 1.10 \u00a73.2.2, BR-37, BR-49; Case Appendix C (stages 1 to 8)', 15, cls='label', anchor='end'))
-    out.append(t(40, 72, 'From data intake to the period close. The rule engine computes every figure, the AI investigates and explains, a checker guards its output, named people decide. With no model, a labelled rules-only mode runs.', 16, cls='label'))
+    out.append(t(1560, 44, 'Source: BRD \u00a73.2.2, BR-37, BR-49; Case Appendix C (stages 1 to 8)', 15, cls='label', anchor='end'))
+    out.append(t(40, 72, 'From data intake to the period revenue. The rule engine computes every figure, the AI investigates and explains, a checker guards its output, named people decide. With no model, a labelled rules-only mode runs.', 16, cls='label'))
 
     # ---------- band A: stages 1 to 5, steps 1 to 7 ----------
     cA = columns(160, 1506, 6, 20)
@@ -39,7 +39,7 @@ def build(prefix='tb'):
         'C2': ('C', 1, 'code', 2, 'Expected amount', 'Contractual net and payout date per order, under the contract line in force', ()),
         'C3': ('C', 2, 'code', 3, 'Match both ways', 'Order to money and money to order. Each order: matched, not yet due or exception', ()),
         'P3': ('P', 2, 'decide', 3, 'Confirm the order', 'Suggested for a credit with no order', ()),
-        'W4': ('C', 3, 'wait', 4, 'Not yet due', 'In the payout window or one business day of grace; by holder, aged; date to look again; no action', ()),
+        'W4': ('C', 3, 'wait', 4, 'Not yet due', 'In the payout window or one business day of grace; by holder; date to look again; no action', ()),
         'C5': ('C', 4, 'code', 5, 'Root cause', 'Cause code, exposure and kind; an overcharge told from an outdated book rate', ()),
         'C6': ('C', 5, 'code', 6, 'Checker', 'Rejects unsafe AI output; one re-run on a stronger model when needed', ()),
         'A6': ('A', 5, 'ai', 6, 'Investigate', 'Each exception, read-only, without the rule engine\u2019s answer; cites records', ()),
@@ -77,13 +77,13 @@ def build(prefix='tb'):
     caption(out, cB[5][0], cB[5][0] + cB[5][1], capB, '8 Report and tax (a view)')
     boxes = {
         'C8': ('C', 0, 'code', 8, 'Set the action', 'Action, owner, amount, evidence and number of approvals; customer money first', ()),
-        'A9': ('A', 1, 'ai', 9, 'Explain the case', 'In plain language for the approver, citing the records', ()),
+        'A9': ('A', 1, 'ai', 9, 'Explain the case', 'In the same answer as step 6, citing the records', ()),
         'C9': ('C', 1, 'code', 9, 'Checker', 'Checks the AI\u2019s text; if the agent still disagrees after the re-run, the rule engine\u2019s text is shown', ()),
         'P10': ('P', 2, 'approve', 10, 'Approver decides', 'Approve, or return with a reason, which sends it back to drafting', ()),
         'C10': ('C', 2, 'code', 10, 'Approvals checked', 'Two different people above VND 1,000,000 or for a book change; bank staff and the AI cannot approve', ()),
         'C11': ('C', 3, 'code', 11, 'Export the pack', 'Only after the approvals; REVIA sends and executes nothing', ()),
         'P11': ('P', 3, 'person', 11, 'Mark as sent', 'Sends or applies the action outside REVIA, then marks it sent', ()),
-        'C12': ('C', 4, 'code', 12, 'Follow each case to close', 'Draft, awaiting approval, approved, sent, closed; days open. A claim closes on a matching bank credit, a reversal when its four legs settle', ()),
+        'C12': ('C', 4, 'code', 12, 'Follow each case to close', 'Draft, awaiting approval, approved, sent, closed; days open. A claim closes on a matching bank credit, a reversal by an approver once its four legs settle', ()),
         'P12': ('P', 4, 'approve', 12, 'Approver closes', 'A claim may be closed with a written reason', ()),
         'C13': ('C', 5, 'code', 13, 'Period revenue', 'From money received; non-sales credits apart; a view, not a tax return', ()),
     }

@@ -25,7 +25,7 @@ uv run --no-project --with python-pptx --with pillow --with fonttools python doc
 
 ## Retake the screens
 
-The screens show the organisers' data, only the orders and the merchants the case names (ORD-00047, ORD-00373, ORD-02186, and MCH-018) and the team's fourth order, ORD-02095. No buyer data can appear on them, because the loader does not read it. On the screens money is written the Vietnamese way, so 418.460 ₫ is VND 418,460.
+The screens show the organisers' data, mainly the orders and the merchants the case names (ORD-00047, ORD-00373, ORD-02186, and MCH-018) and the team's fourth order, ORD-02095; the overview also lists ORD-02286 and ORD-02323 of MCH-018. No buyer data can appear on them, because the loader keeps none of it. On the screens money is written the Vietnamese way, so 418.460 ₫ is VND 418,460.
 
 `images/manifest.json` names the demo user, page and clip of each screen. To retake them, from the repository root:
 

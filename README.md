@@ -22,7 +22,7 @@ A shop that sells on its website, on marketplaces and at the counter is paid by 
 - has an AI agent investigate each exception, explain it and draft the letter;
 - puts the action in front of a named person, or two different people when the amount is above VND 1,000,000 or the books change;
 - says "wait" when the money is still on its way, and puts money that belongs to customers first;
-- reviews each sales channel, with the closest VPBank service and its cost beside it;
+- reviews each sales channel, with the closest VPBank service beside it, and its cost where it can be priced;
 - lets VPBank see a merchant's totals and channel advice once the owner agrees, so the bank can offer a service that fits.
 
 REVIA never moves money, changes the books or sends anything by itself.
@@ -80,7 +80,7 @@ Run these in the terminal where `MRA_DATA_DIR` is set; without it, the tests on 
 | Check | Command | Expected |
 |---|---|---|
 | Practice set | `npm run check` | The first line reads `PRACTICE SET GATE: net 50 of 50, date 50 of 50` |
-| Back-end and front-end tests | `npm test` | Back end 9,687 passed, 10 skipped; front end 1,305 passed |
+| Back-end and front-end tests | `npm test` | Back end 9,691 passed, 10 skipped; front end 1,305 passed |
 | The four situations, the edge case and the two merchant views, clicked through in a browser | The command under this table | 7 of 7 passed |
 
 ```bash
@@ -99,7 +99,7 @@ MRA_WALK_STORE_SOURCE="$PWD/var/mra.sqlite3" MRA_WALK_NO_MODEL=1 npm --prefix fr
 
 **Edge case: the evidence conflicts** (ORD-01482 and ORD-01483, `Owner MCH-031`). One MoMo payment of VND 1,918,000 carries the reference of one order, and the shop's system links it to another. REVIA does not choose: a person decides which order was paid, and no customer is contacted before that.
 
-Without an API key, every AI analysis tab and letter carries the rules' own text and says so. What the agent wrote on these orders is in [`agent-cases.md`](docs/generated/agent-cases.md). Each situation is worked through record by record in [`docs/testing.md`](docs/testing.md).
+Without an API key, the AI analysis tab of every exception, and every letter, carries the rules' own text and says so. What the agent wrote on these orders is in [`agent-cases.md`](docs/generated/agent-cases.md). Each situation is worked through record by record in [`docs/testing.md`](docs/testing.md).
 
 ### The two merchant views
 
@@ -112,7 +112,7 @@ Without an API key, every AI analysis tab and letter carries the rules' own text
 | Received in excess | None | VND 1,720,047 |
 | Channel advice | Website: change provider. Store: keep. Open a separate business account | Website: change provider. Shopee and TikTok Shop: keep |
 
-For both websites, the advice is to offer cash-on-delivery buyers VietQR, which the shops already accept and which is free under their current contract. The closest VPBank service, MerchantQR, costs 0.30% before VAT ([dated sources](docs/business/vpbank-terms.md)); it becomes the better choice if it pays within one business day and carries the order reference. For the store of MCH-018 the closest are MerchantQR, and POS or SoftPOS at 0.70% on domestic debit cards. No VPBank service replaces a marketplace's own payout.
+For both websites, the advice is to offer cash-on-delivery buyers VietQR, which the shops already accept and which is free under their current contract. The closest VPBank service, MerchantQR, costs 0.30% before VAT ([dated sources](docs/business/vpbank-terms.md)); it is the better choice only if it pays within one business day, and VPBank publishes no settlement time. For the store of MCH-018 the closest are MerchantQR, and POS or SoftPOS at 0.70% on domestic debit cards. No VPBank service replaces a marketplace's own payout.
 
 The bank sees nothing until the owner agrees. Sign in as `Owner MCH-018`, open Channel analysis, then "Sharing with the bank", and choose "Agree to share". Then sign in as `Bank staff`: that one business appears, with totals and no single order.
 
@@ -128,7 +128,7 @@ The bank sees nothing until the owner agrees. Sign in as `Owner MCH-018`, open C
 ## Assumptions and limitations
 
 - The rules in the case's Appendix A and the contract file are taken as given. Where they are silent, our rules and the reason for each are in the [BRD](docs/brd/brd.md), section 5, and our assumptions in section 6.3.
-- Four card orders do not show whether the domestic or the international card fee applies. They use the domestic fee and carry an "assumed" label wherever they appear.
+- Four card orders do not show whether the domestic or the international card fee applies. They use the domestic fee and carry an "Assumed" label on the orders list, on the Summary tab of the case file and beside the amount of the proposal.
 - The data is synthetic, and it is the only data REVIA reads: banks, providers, marketplaces and carriers are simulated from it. It says nothing about how large the problem is in the market.
 - VPBank's fees come from public sources and carry their dates. The VPBank pages we read state no settlement time, so we claim none.
 - Sign-in is simulated, and demo users are named by role and merchant code. The product is meant to run on one computer.
@@ -137,7 +137,7 @@ The bank sees nothing until the owner agrees. Sign in as `Owner MCH-018`, open C
 - A sent claim closes by itself when a later bank statement shows the credit. The data ends on 2 December 2026, so only a test can show this.
 - Two of the 54 user stories are built in part: [US-17 and US-44](docs/requirements/use-cases.md#story-summary-and-state-today).
 
-The data package holds buyers' names, phone numbers and addresses. REVIA does not load those columns, so none of it reaches a screen, a log or the AI.
+The data package holds buyers' names, masked phone numbers and cities. REVIA keeps none of these values, so none of it reaches a screen, a log or the AI.
 
 ## Deliverables
 

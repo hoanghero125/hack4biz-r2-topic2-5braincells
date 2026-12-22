@@ -44,7 +44,7 @@
   <path id="p1-sq1-m3" d="M 1440 304 H 1185" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="1196.00,309.00 1184.00,304.00 1196.00,299.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text text-anchor="end" x="1428" y="294" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Records</text>
   <path id="p1-sq1-m4" d="M 1184 320 H 1212 V 344 H 1185" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1196.00,349.00 1184.00,344.00 1196.00,339.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="1224" y="327" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1224" y="327" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Load no personal or</tspan><tspan x="1224" y="349" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">free-text field</tspan></text>
+  <text x="1224" y="327" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1224" y="327" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Keep no personal or</tspan><tspan x="1224" y="349" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">free-text field</tspan></text>
   <path id="p1-sq1-m5" d="M 160 460 H 1183" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1172.00,455.00 1184.00,460.00 1172.00,465.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="172" y="428" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="172" y="428" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Get the decision and the</tspan><tspan x="172" y="450" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">finding (kept from the AI)</tspan></text>
   <path id="p1-sq1-m6" d="M 1184 496 H 161" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="172.00,501.00 160.00,496.00 172.00,491.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
@@ -88,7 +88,7 @@
   <path id="p1-sq1-m21" d="M 160 1504 H 1183" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1172.00,1499.00 1184.00,1504.00 1172.00,1509.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="172" y="1472" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="172" y="1472" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Get the plan: action,</tspan><tspan x="172" y="1494" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">amount, approvals needed</tspan></text>
   <path id="p1-sq1-m22" d="M 1184 1540 H 161" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="172.00,1545.00 160.00,1540.00 172.00,1535.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text text-anchor="end" x="1172" y="1530" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Plan and the rules' letter</text>
+  <text text-anchor="end" x="1172" y="1530" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Plan and the rules' summary</text>
   <path id="p1-sq1-m23" d="M 160 1604 H 415" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="404.00,1599.00 416.00,1604.00 404.00,1609.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="172" y="1572" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="172" y="1572" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Store the proposal;</tspan><tspan x="172" y="1594" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">PROPOSAL_CREATED</tspan></text>
   <rect x="428" y="1556" width="772" height="60" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
@@ -250,7 +250,7 @@
   <text x="124" y="1174" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="124.00" y="1174.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</tspan>: only when the condition in brackets holds.</text>
 </g><g xmlns="http://www.w3.org/2000/svg" transform="translate(0,3028)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="p3-sq3-title p3-sq3-desc">
   <title id="p3-sq3-title">Sequence, panel 3 of 4: approving and exporting</title>
-  <desc id="p3-sq3-desc">An approver opens the proposal and its letter, which uses the AI's wording if the checker accepted it, otherwise the rules'. The approver approves it or returns it with a reason; the API compares the finding with the rules now and refuses a changed or a held one. Above VND 1,000,000 or for a change to the books a second, different person approves. A returned proposal is resubmitted by the accountant or the owner as a new proposal, with no approval carried over. An approved proposal is exported as a document; nothing is sent.</desc>
+  <desc id="p3-sq3-desc">An approver opens the proposal and its letter, which uses the AI's wording if it passes every check, otherwise the rules'. The approver approves it or returns it with a reason; the API compares the finding with the rules now and refuses a changed or a held one. Above VND 1,000,000 or for a change to the books a second, different person approves. A returned proposal is resubmitted by the accountant or the owner as a new proposal, with no approval carried over. An approved proposal is exported as a case file; nothing is sent.</desc>
   <defs>
     
     
@@ -291,7 +291,7 @@
   <path id="p3-sq3-m5" d="M 1013 328 H 588" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="599.00,333.00 587.00,328.00 599.00,323.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text text-anchor="end" x="1001" y="318" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Proposal and its letter</text>
   <path id="p3-sq3-m6" d="M 587 378 H 161" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="172.00,383.00 160.00,378.00 172.00,373.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text text-anchor="end" x="575" y="346" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="575" y="346" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Proposal and letter: the AI's wording if</tspan><tspan x="575" y="368" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the checker accepted it, else the rules'</tspan></text>
+  <text text-anchor="end" x="575" y="346" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="575" y="346" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Proposal and letter: the AI's wording if</tspan><tspan x="575" y="368" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">it passes every check, else the rules'</tspan></text>
   <path id="p3-sq3-m7" d="M 160 430 H 586" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="573.00,424.00 587.00,430.00 573.00,436.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/>
   <rect x="172" y="402" width="100" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="222" y="420" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
   <text x="280" y="420" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approve, or return with a reason</text>
@@ -333,7 +333,7 @@
   <path id="p3-sq3-m24" d="M 587 1184 H 161" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="172.00,1189.00 160.00,1184.00 172.00,1179.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text text-anchor="end" x="575" y="1174" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">New proposal, to be approved again</text>
   <path id="p3-sq3-m25" d="M 160 1284 H 586" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="575.00,1279.00 587.00,1284.00 575.00,1289.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="172" y="1274" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Export the document</text>
+  <text x="172" y="1274" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Export the case file</text>
   <path id="p3-sq3-m26" d="M 587 1312 H 1012" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1001.00,1307.00 1013.00,1312.00 1001.00,1317.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="599" y="1302" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST export</text>
   <path id="p3-sq3-m27" d="M 1013 1340 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,1335.00 1440.00,1340.00 1428.00,1345.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
@@ -341,9 +341,9 @@
   <path id="p3-sq3-m28" d="M 1440 1380 H 1014" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="1025.00,1385.00 1013.00,1380.00 1025.00,1375.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text text-anchor="end" x="1428" y="1370" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Export recorded</text>
   <path id="p3-sq3-m29" d="M 1013 1408 H 588" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="599.00,1413.00 587.00,1408.00 599.00,1403.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text text-anchor="end" x="1001" y="1398" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The approved document</text>
+  <text text-anchor="end" x="1001" y="1398" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The approved case file</text>
   <path id="p3-sq3-m30" d="M 587 1436 H 161" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="172.00,1441.00 160.00,1436.00 172.00,1431.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text text-anchor="end" x="575" y="1426" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The document; "Nothing was sent"</text>
+  <text text-anchor="end" x="575" y="1426" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The case file; "Nothing was sent"</text>
 
   <!-- heads -->
   <g transform="translate(40,56)">

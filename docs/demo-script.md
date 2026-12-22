@@ -327,7 +327,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 | Con số | Cảnh | Nguồn |
 |---|---|---|
 | ORD-00047: đặt 02/09/2026, giao 03/09/2026, 418.460 ₫; ORD-02186: đặt 21/11/2026, giao 22/11/2026, 120.990 ₫ | C01, C17 | Hồ sơ hai đơn, MCH-018 |
-| 59 đơn; số ngày và mức trừ của 10 nguồn | C02 | Phân tích kênh MCH-018, tab Chỉ số, nhóm theo nhà cung cấp |
+| 59 đơn; số ngày và mức trừ của 10 nguồn | C02 | Phân tích kênh MCH-018, tab Số liệu, xem theo nhà cung cấp |
 | 1.853.890 ₫ ("hơn một triệu tám") | C03 | Tổng quan MCH-018, thẻ Thiếu hụt |
 | 411.000 + 25.000 − 17.540 = 418.460 ₫; đến hạn 14/09/2026 | C02, C04, C06 | Hồ sơ ORD-00047, Tóm tắt, Bằng chứng, thư |
 | Đạt 10/10 kiểm tra áp dụng | C05 | Phân tích AI của ORD-00047 |

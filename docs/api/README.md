@@ -8,7 +8,7 @@ The full contract, with every field of every answer, is [`openapi.json`](openapi
 
 - Every route is under `/api`. Run locally, the API serves `http://127.0.0.1:8000` ([how to start it](../running.md#run-the-api)).
 - Requests and answers are JSON with camelCase field names. A body field the route does not know is refused with `422`. The `payload` of an audit event is the stored record and keeps its own key names.
-- Money is a whole number of VND, in a field whose name ends in `Vnd`. A positive `exposureVnd` is money missing; a negative one is money received in excess.
+- Money is a whole number of VND, in a field whose name contains `Vnd` or, in a reference, in `value` with `valueType` `vnd`. A positive `exposureVnd` is money missing; a negative one is money received in excess.
 - Dates are ISO 8601: `2026-12-02` for a day, a date and time with its offset for a moment.
 - Five lists are paged: orders, findings, proposals, untied credits and audit events. They take `page` (from 1, default 1) and `pageSize` (1 to 100, default 25). They answer the rows in `data` and the counts in `pagination`: `page`, `pageSize`, `totalItems`, `totalPages`.
 - The same five are sorted with `sortBy` and `sortOrder` (`ASC`, the default, or `DESC`). The first `sortBy` value named in the tables below is the default.
@@ -76,7 +76,7 @@ In `OrderDetail`, `dueLines` splits the amount due into its parts, and `missingC
 
 `state` is `WATCHING`, `AWAITING_DETERMINATION`, `OPEN`, `PROPOSED` or `CLOSED`; `priority` is `HIGH`, `MEDIUM` or `LOW`.
 
-`answer` is `ACCEPT_RULES`, `DEFER`, or, when one payment is linked to two orders, `ACCEPT_GATEWAY_LINK` or `ACCEPT_OMS_LINK`. Another answer can follow `DEFER`; every other answer is final. `ACCEPT_AGENT` is in the contract but is refused with `422`, because the agent's reading cannot be the basis of an action.
+`answer` is `ACCEPT_RULES` or `DEFER`; when one payment is linked to two orders, it is `ACCEPT_GATEWAY_LINK`, `ACCEPT_OMS_LINK` or `DEFER`. Another answer can follow `DEFER`; every other answer is final. `ACCEPT_AGENT` is in the contract but is refused with `422`, because the agent's reading cannot be the basis of an action.
 
 ### Proposals and approvals
 
@@ -103,7 +103,7 @@ Two different people must approve when the action changes the books or is above 
 
 These five need a JSON body; send `{}` when there is nothing to add. Replies, legs and closing need a case in state `SENT`.
 
-A reversal closes once each of its four legs is `DONE` or `NOT_APPLICABLE`. A leg that is `DONE` must be set back to `OPEN` before it takes another mark, and the person who gave the only approval may not mark `BOOKS` as `DONE` or `NOT_APPLICABLE`.
+A reversal can be closed once each of its four legs is `DONE` or `NOT_APPLICABLE`. A leg that is `DONE` must be set back to `OPEN` before it takes another mark, and the person who gave the only approval may not mark `BOOKS` as `DONE` or `NOT_APPLICABLE`.
 
 ### Money views
 
@@ -129,7 +129,7 @@ An untied credit is a customer's transfer on the bank statement that no order is
 
 A suggested order was placed 0 to 7 days before the credit, can be paid by transfer or VietQR, and still owes the credited amount, give or take 1,000 VND. Cancelled, returned and paid orders, and orders tied to another credit, are left out. The closest amount ranks first, then the order placed closest before the credit, then the earlier order time, then the order id. At most five are listed, with the count of all in `candidateCount`; the text of the transfer is not read.
 
-A decision is a record with the person and the time, shown on the credit and on the order (`creditMatch`). It changes no figure. In the organisers' data package every customer credit is already tied to an order, so this list is empty there.
+A decision is a record with the person and the time, shown on the credit; a confirmed one is also shown on the order (`creditMatch`). It changes no figure. In the organisers' data package every customer credit is already tied to an order, so this list is empty there.
 
 ### Channel advice and consent
 

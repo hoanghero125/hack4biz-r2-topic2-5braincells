@@ -5,7 +5,7 @@ The full testing detail: what the suites cover, the four demonstration situation
 ## Test counts
 
 Run the commands under [Checks](running.md#checks).
-Results on 22 December 2026, with the organisers' data: back end 9,687 passed and 10 skipped; front end 1,305 passed; browser layout suite 675 passed.
+Results on 22 December 2026, with the organisers' data: back end 9,691 passed and 10 skipped; front end 1,305 passed; browser layout suite 675 passed.
 Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 ## What the suites cover
@@ -109,7 +109,7 @@ The channel recommendation is built from the rules only (`backend/tests/core/tes
 - MCH-018's WEB channel is CHANGE_PROVIDER by `CHANGE_PROVIDER_COD_TO_PREPAID` and its POS channel is KEEP by `KEEP_NO_SUPPORTED_ALTERNATIVE`, with the merchant-level `ADD_SEPARATE_BUSINESS_ACCOUNT`;
 - MCH-011's WEB is CHANGE_PROVIDER by the same COD rule, SHOPEE is KEEP (`KEEP_NO_SUPPORTED_ALTERNATIVE`) and TIKTOK is KEEP (`KEEP_SOUND`).
 
-Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day and carries the order reference; VPBank publishes no settlement time. MCH-018's store keeps its provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
+Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day; VPBank publishes no settlement time. MCH-018's store keeps its provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
 
 ## The agent
 

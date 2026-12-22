@@ -57,18 +57,18 @@ def slide(prefix='tbs'):
     boxes = {
         'c1': ('C', 0, 'code', None, 'Forecast,', 'then match both ways: order to money and back', ()),
         'p1': ('P', 0, 'decide', None, 'Confirms', 'the order suggested for a credit', ()),
-        'w2': ('C', 1, 'wait', None, 'Not yet due:', 'by holder, aged; no action', ()),
+        'w2': ('C', 1, 'wait', None, 'Not yet due:', 'by holder; no action', ()),
         'c3': ('C', 2, 'code', None, 'Rule engine', 'finds the cause; a checker guards the AI', ()),
         'a3': ('A', 2, 'ai', None, 'Investigates', 'each exception', ()),
         'p3': ('P', 2, 'decide', None, 'Decides', 'where evidence conflicts', ()),
         'c4': ('C', 3, 'code', None, 'Rule engine', 'sets the action; customer money first', ()),
-        'a4': ('A', 3, 'ai', None, 'Explains', 'the case in plain language; checked', ()),
+        'a4': ('A', 3, 'ai', None, 'Explains', 'the case in the same answer; checked', ()),
         'p5': ('P', 4, 'approve', None, 'Approves,', 'or returns it with a reason, back to drafting', ()),
         'c5': ('C', 4, 'code', None, 'Approvals', 'checked; pack exported, REVIA sends nothing', ()),
         'p6': ('P', 5, 'person', None, 'Marks it sent', 'after acting outside REVIA', ()),
         'c6': ('C', 5, 'code', None, 'Follows', 'each case; days open shown', ()),
         'p7': ('P', 6, 'approve', None, 'Or closes it', 'with a reason (an approver)', ()),
-        'c7': ('C', 6, 'code', None, 'Closes', 'on a bank credit or four settled legs', ()),
+        'c7': ('C', 6, 'code', None, 'Closes', 'on a bank credit or by an approver', ()),
         'c8': ('C', 7, 'code', None, 'Period revenue', 'view; not a tax return', ()),
     }
     top = 68
@@ -101,14 +101,14 @@ def slide(prefix='tbs'):
     a([(B['p7'].cx, B['p7'].b), (B['p7'].cx, B['c7'].y - 1)], ident=f'{prefix}-e17')
     a([(B['c7'].r, yf), (B['c8'].x - 1, yf)], ident=f'{prefix}-e18')
     y = bot + 34
-    out.append(tlines(40, y, ['Every step writes an audit event. Channel advice, the owner\u2019s consent and the bank\u2019s view: BRD \u00a73.2, BP-02 to BP-04.'], 18, 22, cls='label'))
+    out.append(tlines(40, y, ['Every check and every decision writes an audit event. Channel advice, the owner\u2019s consent and the bank\u2019s view: BRD Appendix D.1.'], 18, 22, cls='label'))
     yl = y + 20
     out.append(f'<line class="hair" x1="40" y1="{yl}" x2="1560" y2="{yl}"/>')
     r1, r2 = yl + 32, yl + 62
     out.append(t(40, r1, 'Legend', 18, True, 'label'))
     legend(out, prefix, 136, r1, 18, [('code', 'Rule engine, checker'), ('ai', 'The AI acts here'), ('person', 'A person\u2019s step'), ('approve', 'A person approves or decides')])
     legend(out, prefix, 136, r2, 18, [('wait', 'Wait: no action'), ('aiout', 'AI output, checked')])
-    out.append(t(1560, r2, 'Source: BRD v1.5 \u00a73.2', 18, cls='label', anchor='end'))
+    out.append(t(1560, r2, 'Source: BRD \u00a73.2', 18, cls='label', anchor='end'))
     return '\n  '.join(out + svgs), r2 + 14
 
 
@@ -118,7 +118,7 @@ def overview(prefix='tbo'):
     out, svgs = [], []
     lanes = [('P', 'Person', None), ('C', 'Code', None), ('A', 'AI', None)]
     out.append(t(20, 34, 'To-Be: where the AI acts and where people approve', 22, True))
-    out.append(t(1180, 34, 'Source: BRD v1.5 \u00a73.2, steps 1 to 13', 17, cls='label', anchor='end'))
+    out.append(t(1180, 34, 'Source: BRD \u00a73.2', 17, cls='label', anchor='end'))
     # band A: steps 1 to 7
     x0, gap = 116, 12
     wA = [176, 196, 196, 176, 238]
@@ -130,7 +130,7 @@ def overview(prefix='tbo'):
         'c1': ('C', 0, 'code', '1\u20132', 'Data in', 'Expected amount and date', ()),
         'c3': ('C', 1, 'code', 3, 'Match both ways', 'Matched, not yet due or exception', ()),
         'p3': ('P', 1, 'decide', 3, 'Confirm the order', 'For a credit with no order', ()),
-        'w4': ('C', 2, 'wait', 4, 'Not yet due', 'By holder, aged; no action', ()),
+        'w4': ('C', 2, 'wait', 4, 'Not yet due', 'By holder; no action', ()),
         'c5': ('C', 3, 'code', 5, 'Root cause', 'And exposure', ()),
         'c6': ('C', 4, 'code', 6, 'Checker', 'Rejects unsafe AI output', ()),
         'a6': ('A', 4, 'ai', 6, 'Investigate', 'Without the rule engine\u2019s answer', ()),
@@ -166,7 +166,7 @@ def overview(prefix='tbo'):
     boxes = {
         'c8': ('C', 0, 'code', 8, 'Set the action', 'Customer money first', ()),
         'c9': ('C', 1, 'code', 9, 'Checker', 'Checks the AI\u2019s text', ()),
-        'a9': ('A', 1, 'ai', 9, 'Explain', 'In plain language', ()),
+        'a9': ('A', 1, 'ai', 9, 'Explain', 'From step 6', ()),
         'p10': ('P', 2, 'approve', 10, 'Approve', 'Or return with a reason, to drafting', ()),
         'c10': ('C', 2, 'code', 10, 'Approvals checked', 'Two people above VND 1,000,000', ()),
         'c11': ('C', 3, 'code', 11, 'Export', 'REVIA sends nothing', ()),
@@ -197,6 +197,6 @@ def overview(prefix='tbo'):
     out.append(f'<line class="hair" x1="20" y1="{fmt(yl)}" x2="1180" y2="{fmt(yl)}"/>')
     r1, r2 = yl + 30, yl + 60
     legend(out, prefix, 20, r1, 17, [('code', 'Rule engine, checker'), ('ai', 'AI acts'), ('person', 'Person\u2019s step'), ('approve', 'Approves or decides')], gap=20)
-    legend(out, prefix, 20, r2, 17, [('wait', 'Wait: no action'), ('aiout', 'AI output, checked'), ('num', 'BRD \u00a73.2 step')], gap=20)
-    out.append(t(1180, r2, 'Every step is audited', 17, cls='label', anchor='end'))
+    legend(out, prefix, 20, r2, 17, [('wait', 'Wait: no action'), ('aiout', 'AI output, checked'), ('num', 'Step number')], gap=20)
+    out.append(t(1180, r2, 'Every decision is audited', 17, cls='label', anchor='end'))
     return '\n  '.join(out + svgs), r2 + 12

@@ -19,7 +19,7 @@ The listings in Part 3 are printed from the code by a command, and a test fails 
 | Choice | How | Why |
 |---|---|---|
 | The agent works blind | It is not told the rules' cause or amount | Agreement between the two means something. When they disagree, the larger model is asked once; if it disagrees too, the case says so and shows the rules' text |
-| It weighs rival causes | It must name at least two explanations, with evidence for and against each | The approver sees why the other explanation fails |
+| It weighs rival causes | It is asked for at least two explanations, with the evidence for or against each | The approver sees why the other explanation fails |
 | It writes no digits | Every amount, date and id is a reference such as `{{PAY-000045.amount_vnd}}`; the code puts the value in from the record or from the rules' result | The AI cannot type a figure of its own |
 | It only reads | Six tools, all read-only, bound to one merchant and without any merchant parameter | It cannot act, and it cannot reach another merchant's data |
 | It may say it does not know | `UNDETERMINED` and low confidence are valid answers; conflicting evidence becomes a question to a person | An unsure answer is asked once more on the larger model. If that is unsure too, the case shows the rules' text and says that the AI gave no conclusion |
@@ -57,7 +57,7 @@ A checker written in code reads every answer before it is stored or shown. It ne
 | C5 | An action, order of actions or recipient the policy does not allow for the case | Customer money comes first, and an error in the books is never claimed from a provider | 24 | 0 |
 | C6 | Contact with a customer where the policy forbids it, for example before a person has settled whose payment it is | Nobody who has paid is asked to pay again | 0 | 0 |
 | C7 | An owner team other than the one the rules name: the rules' team takes its place | The case reaches the team that can act | 11 | 0 |
-| C8 | An address, a link, markup or unusual characters | No personal data and nothing executable reaches a letter | 0 | 0 |
+| C8 | An e-mail address, a link, markup or unusual characters | No personal data and nothing executable reaches a letter | 0 | 0 |
 | C9 | A record of another merchant | One merchant's data is never shown to another | 0 | 0 |
 | C10 | Fewer than two explanations, or a supported one with fewer than two references: flagged | A thin investigation can be seen as one | 0 | 0 |
 | C11 | Wording that calls waiting money a loss, asks for a payment the policy forbids, or promises a provision: the rules' text takes its place | Waiting money is never called lost, and nobody who has paid is asked to pay again | 18 | 14 |
@@ -76,7 +76,7 @@ C4, C6, C8, C9 and C10 never fired in these 507 live runs. They are a safety net
 
 </div>
 
-**When an answer does not pass.** If the checker refuses the first answer, or the answer names another cause than the rules, the upper tier is asked once. If that answer cannot be shown either, the case shows the rules' own explanation, labelled "Rules only". When only the wording breaks a rule (C11), the cause stands, there is no second run for it, and the rules' text replaces the answer. Without an API key the whole product runs on the rules' text.
+**When an answer does not pass.** If the checker refuses the first answer, or the answer names another cause than the rules, the upper tier is asked once. If that answer cannot be shown either, the case shows the rules' own explanation, labelled "Rules only". When only the wording breaks a rule (C11), the cause stands, there is no second run for it, and the rules' text replaces the answer. With no API key and no stored answer, the whole product runs on the rules' text.
 
 **What the checker does not prove.** It proves that every figure in digits comes from a record the agent read or from the rules' own result, which the agent may cite by name without seeing the value. It does not prove that the sentence uses the right figure or reads a date correctly, and it does not recognise a figure spelled out in words. The answers on ORD-00047 and ORD-00373 in Part 2 each contain one loose sentence that passed. This is why the amount, the action and the number of approvals always come from the rules, and why a named person decides.
 
@@ -333,7 +333,7 @@ These are the rules C1 to C11 of [Guardrails](#guardrails) in full.
 | The answer is cut off at the token limit | It is asked again once with twice the limit, within the ceiling of the investigation. A second cut-off fails the run |
 | The model answers without calling a tool | It is told once to read the order first. If it does so again, the run fails |
 | The service is down or slow | The run fails and the case shows the rules' text. Three such failures in a row stop a run over many cases |
-| There is no API key | Every case shows the rules' text. Amounts, actions and approvals are the same |
+| There is no API key | Every exception with no stored AI answer shows the rules' text. Amounts, actions and approvals are the same |
 
 A run that fails gives no answer. The classes are these; the last column marks the failures of the service that count towards the three in a row.
 

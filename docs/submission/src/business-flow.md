@@ -4,13 +4,13 @@ Today a small merchant finds out what happened to its money by comparing bank al
 
 | Step of the To-Be flow | Rules (code) | AI | People |
 |---|---|---|---|
-| Prepare the data | Load the records without personal fields, one merchant at a time | Not used | The accountant provides the data |
+| Prepare the data | Load the records without personal fields, each merchant's kept apart | Not used | The accountant provides the data |
 | Reconcile | Compute each order's net amount and payout date; match orders, payouts, bank credits and books both ways | Not used | Confirm the order of a credit that has no reference (this step is not drawn) |
 | Wait | Keep money that is still inside its payout window apart, set the day to look again, and check it against new records after the grace period | Not used | Do nothing, and chase nobody |
 | Investigate an exception | Name the cause and the amount at stake; a checker refuses unsafe answers | **Reads the records without knowing the rules' answer, weighs the possible causes and explains the case** | Verify the cause, and settle conflicting evidence |
 | Propose and approve | Set the action, the amount, the owner and the number of approvals; customer money first | **Drafts the letter to the partner (carrier, provider or marketplace) or the customer, in the same answer as the investigation** | **One named approver, or two different ones above VND 1,000,000 or for any change to the books** |
 | Follow to the end | Track the open days; close a claim when its bank credit arrives | Not used | Act outside REVIA, mark the case sent, record the reply, close it with a reason |
-| Review the channels | Give each channel a verdict, with the closest VPBank service beside it | Not used | The owner chooses, and agrees or refuses to share data with the bank |
+| Review the channels | Give each channel a verdict, with the closest VPBank service beside it | Not used | The owner chooses, and decides whether to share data with the bank |
 
 | Activity | As-Is | To-Be | What improves |
 |---|---|---|---|
@@ -135,7 +135,7 @@ A solid line is the next step. A dashed line is a message to or from the custome
 
 <span class="mark">Rules</span> The rule engine (code) computes this step. It also answers three questions drawn without a mark: "Reconciliation status?", "Payment fully received and matched?" and "Over VND 1 million or any ledger change?".
 
-<span class="mark ai">AI</span> The agent works here. One answer gives both the cause, found without seeing the rules' answer, and the draft of the letter. If it does not pass the checker, the agent is asked once more.
+<span class="mark ai">AI</span> The agent works here. One answer gives both the cause, found without seeing the rules' answer, and the draft of the letter. If it does not pass the checker, or does not reach the rules' cause, the agent is asked once more.
 
 </div>
 <div>
@@ -290,7 +290,7 @@ No period closes, and no list of cases is saved for one. An open case stays on t
 <div class="columns">
 <div>
 
-**Who acts.** "New use of data requested?" is about showing this merchant's results to the bank. Only the owner agrees or refuses, and can withdraw later. REVIA records the decision, and bank staff see the merchant's summary only after this consent.
+**Who acts.** "New use of data requested?" is about showing this merchant's results to the bank. Only the owner can agree, and can withdraw later. REVIA records the decision, and bank staff see the merchant's summary only after this consent.
 
 </div>
 <div>

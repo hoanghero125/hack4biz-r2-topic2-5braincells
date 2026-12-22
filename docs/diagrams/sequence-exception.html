@@ -104,7 +104,7 @@
   <path id="sq1-m3" class="conn ret" d="M 1440 304 H 1185" marker-end="url(#sq1-arrow)"/>
   <text text-anchor="end" x="1428" y="294" font-size="18">Records</text>
   <path id="sq1-m4" class="conn" d="M 1184 320 H 1212 V 344 H 1185" marker-end="url(#sq1-arrow)"/>
-  <text x="1224" y="327" font-size="18"><tspan x="1224" y="327">Load no personal or</tspan><tspan x="1224" y="349">free-text field</tspan></text>
+  <text x="1224" y="327" font-size="18"><tspan x="1224" y="327">Keep no personal or</tspan><tspan x="1224" y="349">free-text field</tspan></text>
   <path id="sq1-m5" class="conn" d="M 160 460 H 1183" marker-end="url(#sq1-arrow)"/>
   <text x="172" y="428" font-size="18"><tspan x="172" y="428">Get the decision and the</tspan><tspan x="172" y="450">finding (kept from the AI)</tspan></text>
   <path id="sq1-m6" class="conn ret" d="M 1184 496 H 161" marker-end="url(#sq1-arrow)"/>
@@ -148,7 +148,7 @@
   <path id="sq1-m21" class="conn" d="M 160 1504 H 1183" marker-end="url(#sq1-arrow)"/>
   <text x="172" y="1472" font-size="18"><tspan x="172" y="1472">Get the plan: action,</tspan><tspan x="172" y="1494">amount, approvals needed</tspan></text>
   <path id="sq1-m22" class="conn ret" d="M 1184 1540 H 161" marker-end="url(#sq1-arrow)"/>
-  <text text-anchor="end" x="1172" y="1530" font-size="18">Plan and the rules' letter</text>
+  <text text-anchor="end" x="1172" y="1530" font-size="18">Plan and the rules' summary</text>
   <path id="sq1-m23" class="conn" d="M 160 1604 H 415" marker-end="url(#sq1-arrow)"/>
   <text x="172" y="1572" font-size="18"><tspan x="172" y="1572">Store the proposal;</tspan><tspan x="172" y="1594">PROPOSAL_CREATED</tspan></text>
   <rect class="note" x="428" y="1556" width="772" height="60" rx="4"/>
@@ -320,7 +320,7 @@
 <div class="diagram-container">
 <svg data-file="sequence-exception-3" viewBox="0 0 1600 1564" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq3-title sq3-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
   <title id="sq3-title">Sequence, panel 3 of 4: approving and exporting</title>
-  <desc id="sq3-desc">An approver opens the proposal and its letter, which uses the AI's wording if the checker accepted it, otherwise the rules'. The approver approves it or returns it with a reason; the API compares the finding with the rules now and refuses a changed or a held one. Above VND 1,000,000 or for a change to the books a second, different person approves. A returned proposal is resubmitted by the accountant or the owner as a new proposal, with no approval carried over. An approved proposal is exported as a document; nothing is sent.</desc>
+  <desc id="sq3-desc">An approver opens the proposal and its letter, which uses the AI's wording if it passes every check, otherwise the rules'. The approver approves it or returns it with a reason; the API compares the finding with the rules now and refuses a changed or a held one. Above VND 1,000,000 or for a change to the books a second, different person approves. A returned proposal is resubmitted by the accountant or the owner as a new proposal, with no approval carried over. An approved proposal is exported as a case file; nothing is sent.</desc>
   <defs>
     <marker id="sq3-arrow" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead" points="0 0, 12 5, 0 10"/></marker>
     <marker id="sq3-arrow-ai" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon class="arrowhead-ai" points="0 0, 12 5, 0 10"/></marker>
@@ -361,7 +361,7 @@
   <path id="sq3-m5" class="conn ret" d="M 1013 328 H 588" marker-end="url(#sq3-arrow)"/>
   <text text-anchor="end" x="1001" y="318" font-size="18">Proposal and its letter</text>
   <path id="sq3-m6" class="conn ret" d="M 587 378 H 161" marker-end="url(#sq3-arrow)"/>
-  <text text-anchor="end" x="575" y="346" font-size="18"><tspan x="575" y="346">Proposal and letter: the AI's wording if</tspan><tspan x="575" y="368">the checker accepted it, else the rules'</tspan></text>
+  <text text-anchor="end" x="575" y="346" font-size="18"><tspan x="575" y="346">Proposal and letter: the AI's wording if</tspan><tspan x="575" y="368">it passes every check, else the rules'</tspan></text>
   <path id="sq3-m7" class="conn msg-person" d="M 160 430 H 586" marker-end="url(#sq3-arrow-person)"/>
   <rect class="tag-approve" x="172" y="402" width="100" height="24" rx="3"/><text class="on-dark" x="222" y="420" font-size="18" font-weight="700" text-anchor="middle">Approves</text>
   <text x="280" y="420" font-size="18">Approve, or return with a reason</text>
@@ -403,7 +403,7 @@
   <path id="sq3-m24" class="conn ret" d="M 587 1184 H 161" marker-end="url(#sq3-arrow)"/>
   <text text-anchor="end" x="575" y="1174" font-size="18">New proposal, to be approved again</text>
   <path id="sq3-m25" class="conn" d="M 160 1284 H 586" marker-end="url(#sq3-arrow)"/>
-  <text x="172" y="1274" font-size="18">Export the document</text>
+  <text x="172" y="1274" font-size="18">Export the case file</text>
   <path id="sq3-m26" class="conn" d="M 587 1312 H 1012" marker-end="url(#sq3-arrow)"/>
   <text x="599" y="1302" font-size="18">POST export</text>
   <path id="sq3-m27" class="conn" d="M 1013 1340 H 1439" marker-end="url(#sq3-arrow)"/>
@@ -411,9 +411,9 @@
   <path id="sq3-m28" class="conn ret" d="M 1440 1380 H 1014" marker-end="url(#sq3-arrow)"/>
   <text text-anchor="end" x="1428" y="1370" font-size="18">Export recorded</text>
   <path id="sq3-m29" class="conn ret" d="M 1013 1408 H 588" marker-end="url(#sq3-arrow)"/>
-  <text text-anchor="end" x="1001" y="1398" font-size="18">The approved document</text>
+  <text text-anchor="end" x="1001" y="1398" font-size="18">The approved case file</text>
   <path id="sq3-m30" class="conn ret" d="M 587 1436 H 161" marker-end="url(#sq3-arrow)"/>
-  <text text-anchor="end" x="575" y="1426" font-size="18">The document; "Nothing was sent"</text>
+  <text text-anchor="end" x="575" y="1426" font-size="18">The case file; "Nothing was sent"</text>
 
   <!-- heads -->
   <g transform="translate(40,56)">
@@ -616,7 +616,7 @@
   <path id="sqs-m16" class="conn" d="M 416 944 H 1439" marker-end="url(#sqs-arrow)"/>
   <text x="428" y="934" font-size="18">Record each approval</text>
   <path id="sqs-m17" class="conn" d="M 160 988 H 415" marker-end="url(#sqs-arrow)"/>
-  <text x="172" y="978" font-size="18">Export the document</text>
+  <text x="172" y="978" font-size="18">Export the case file</text>
   <path id="sqs-m18" class="conn" d="M 416 1016 H 1439" marker-end="url(#sqs-arrow)"/>
   <text x="428" y="1006" font-size="18">Record the export</text>
   <path id="sqs-m19" class="conn ret" d="M 416 1052 H 161" marker-end="url(#sqs-arrow)"/>

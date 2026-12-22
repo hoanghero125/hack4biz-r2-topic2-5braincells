@@ -9,7 +9,7 @@ Every screen keeps to five rules:
 - The AI explains and drafts. It never approves, sends or books anything.
 - A named person approves every action. Two people are needed above VND 1,000,000, or when the books change.
 - Money still inside its contract payment term is shown as waiting, never as a loss.
-- A figure that rests on an assumption carries its label.
+- An order's amount that rests on an assumption carries its label in the list, the case summary and the proposal.
 - No buyer's name, phone number or address is loaded, so no screen can show one.
 
 ## Part 1. Design direction
@@ -114,7 +114,7 @@ The user checks the conclusion against the records behind it.
 
 - Records follow the money: order, payments, shipment, payout lines, bank lines and refund, then the books and the contract.
 - Each row has the record ID, the partner's reference, the state, the time and the amount.
-- In the picture, two payments on one order, each with its payout line, show the double charge.
+- In the picture, two payments on one order, each with its payout lines, show the double charge.
 - A bank credit that never arrived has its own row, marked "Missing".
 
 **AI and people.** No AI acts here. A person can look up any record ID in the source data.
@@ -153,7 +153,7 @@ The user reads whether the AI agrees with the rules, and on what evidence.
 The user reads what will be sent or booked, then follows the case until it closes.
 
 - "Case progress" goes from Draft to Closed in five steps.
-- The letter gives the order, the calculation, the amount, the expected receipt and the contract.
+- The letter gives the order and the amount, with the calculation where there is one; a claim for late money adds the expected receipt and the contract.
 - The History tab lists each event, its time and its author. With the AI off, its analysis entry records the rules-only analysis.
 - The last picture is ORD-00047: the AI wrote this letter, which asks J&T Express for VND 418,460.
 
@@ -172,7 +172,7 @@ The user reads what will be sent or booked, then follows the case until it close
 
 The user works through the cases that need a person.
 
-- Cases awaiting a decision come first, then those awaiting approval. Within each group, money owed to a customer comes first.
+- Cases awaiting a decision come first, then those that have a proposal, until they are closed. Within each group, money owed to a customer comes first.
 - The tabs are All, Overpayment, Shortfall and Ledger mismatch.
 - Each row has the difference type, the cause, the progress and the amount to resolve.
 - Three icon buttons open the case, the decision or the proposal. One that does not apply is dimmed and says why.
@@ -226,7 +226,7 @@ An approver finds the proposals waiting for them and decides.
 
 The user compares sales channels, or payment providers, on what they cost and how well they pay.
 
-- Each row has the shortfall, the overpayment, the match counts, the fee taken beside the contract fee, and the payout times.
+- Each row has the shortfall, the overpayment, the match counts, the fee taken, the payout times and the contract fee.
 - "Low data" marks a row with too few orders for its rates to be reliable.
 - Names, amounts and match counts open the orders behind them.
 - Two smaller tables give the age of the unresolved differences, and the unresolved exceptions by kind.
@@ -331,7 +331,7 @@ The accountant finds the order behind a bank credit that names none.
 
 - Each credit has its date, its statement line, its amount and the orders that may fit.
 - A suggestion shows how far its amount and date are from the credit.
-- Icons confirm a suggestion, reject it, or mark that no order fits. A decision can be undone.
+- Icons confirm a suggestion, reject it, or mark that no order fits. Confirming an order, or marking that none fits, can be undone.
 - "Booked, no bank credit" lists orders the books call paid with no credit on the statement.
 
 **AI and people.** The rules rank the suggestions, and a named person decides. The decision is kept as a record and changes no figure.
