@@ -1,21 +1,27 @@
+<div class="sheet">
+
 ## One exception, from start to finish
 
-| Who takes part | In the diagram |
+| Who takes part | Names in the diagrams |
 |---|---|
-| User | The accountant, the owner or the second approver of one merchant |
-| Application | The web app, the API and the batch run that starts each investigation |
-| AI | The agent: a language model with six read-only tools, on a routine tier and an upper tier |
-| Rules | The rule engine, which computes every figure, date and cause, and the checker, which accepts or refuses the agent's answers |
-| Data | The workflow store: proposals, approvals, investigations and the audit trail. It is the only part that writes |
-| Simulated systems | The merchant's order system, the providers, marketplaces and carriers, the bank statement and the books, read from the organisers' data package |
+| User | **User**: the accountant, the owner or the second approver of one merchant |
+| Application | **Web app** (the screens), **API** (the routes behind them) and **Batch run** (two commands: one starts each investigation, the other stores the rules' proposals). The view below draws all three as **Application** |
+| AI | **Agent**: a language model with six read-only tools. It starts on a routine tier and moves once to an upper tier when needed |
+| Rules | **Rule engine**: computes every figure, date and cause. **Checker**: accepts or refuses the agent's answers |
+| Data | **Workflow store**: proposals, approvals, investigations and the audit trail. It is the only part that writes |
+| Simulated systems | **Simulated systems**: the merchant's order system, the providers, marketplaces and carriers, the bank statement and the books, read from the organisers' data package |
 
-![The whole path in one view](../../diagrams/sequence-exception-slide.svg)
+![The four panels in one view](../../diagrams/sequence-exception-slide.svg)
 
-Three things hold in every panel that follows. The agent only reads and replies, so no arrow leaves it towards a write. What people approve is the rules' proposal, whatever the agent answered. Nothing leaves REVIA by itself: a person sends the approved letter and records what came back.
+Three things hold in every panel. The agent only reads and replies, so no arrow leaves it towards a write. What people approve is the rules' proposal: its action, its amount and its number of approvals never depend on the agent, and its letter uses the AI's wording only if the checker accepted it. Nothing leaves REVIA by itself: a person sends the approved letter and records what came back.
+
+Sources, in the repository: the [architecture](../../proposal/architecture.md), sections 2.1, 4.2 to 4.9, 5.1 to 5.3 and 8.2; rules R-46 to R-49 of the [BRD](../../brd/brd.md); decisions D-27, D-32, D-36, D-37 and D-41 of the [decision log](../../research/06-decisions.md).
+
+</div>
 
 <div class="sheet">
 
-## 1. The investigation, before anyone opens the case
+## 1. The investigation and the rules' proposal, before anyone opens the case
 
 ![](../../diagrams/sequence-exception-1.svg)
 
@@ -37,7 +43,7 @@ Three things hold in every panel that follows. The agent only reads and replies,
 
 </div>
 
-<div class="sheet join">
+<div class="sheet">
 
 ## 4. Following the case to its end
 

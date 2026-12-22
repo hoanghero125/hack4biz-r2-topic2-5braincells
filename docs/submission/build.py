@@ -22,6 +22,7 @@ from urllib.parse import quote, unquote
 
 import pypandoc
 from pypdf import PdfReader, PdfWriter, Transformation
+from pypdf.generic import ContentStream, NameObject, RectangleObject
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -40,6 +41,15 @@ FALLBACK = ROOT / "frontend" / "src" / "assets" / "fonts" / "Inter-vi.woff2"
 
 
 @dataclass
+class Drawing:
+    """A one-page PDF placed as vectors in the empty slot under a heading, whole or in part."""
+    heading: str  # how the heading above the slot starts
+    file: str
+    height: int  # of the slot in mm, as the source sets it
+    boxes: list[tuple[int, int, int, int]]  # the parts shown side by side: left, top, right, bottom in the drawing's points
+
+
+@dataclass
 class Document:
     key: str
     name: str  # the deliverable's name, as in the file name
@@ -53,14 +63,26 @@ class Document:
     classes: str = ""
     skip: list[str] = field(default_factory=list)  # sections (level 2 headings) left out of the PDF
     parts: list[str] = field(default_factory=list)  # titles of the parts, when there is more than one source
-    diagrams: dict[str, str] = field(default_factory=dict)  # slot id -> one-page PDF placed in it
+    diagrams: list[Drawing] = field(default_factory=list)
 
 
+AS_IS, TO_BE = "docs/diagrams/REVIA-BPMN-as-is.pdf", "docs/diagrams/REVIA-BPMN-to-be.pdf"
+LANES = (26, 96)  # the lane names stand between these points of both drawings; a part from further right shows them again
 DOCUMENTS = [
     Document("flow", "Business Flow Diagram", "3", "Business Flow Diagram",
              "How a merchant reconciles its sales today, and how it does so with REVIA: where the rules compute, where the AI investigates and where people approve.",
              ["docs/submission/src/business-flow.md"], page="A3 landscape", base="13pt", levels=(),
-             diagrams={"as-is": "docs/diagrams/REVIA-BPMN-as-is.pdf", "to-be": "docs/diagrams/REVIA-BPMN-to-be.pdf"}),
+             diagrams=[  # the boxes run between the steps, so that no step is cut
+                 Drawing("As-Is: how", AS_IS, 194, [(26, 124, 2194, 1234)]),
+                 Drawing("As-Is, part 1", AS_IS, 117, [(26, 124, 1745, 648)]),
+                 Drawing("As-Is, part 2", AS_IS, 143, [(26, 646, 1590, 1234)]),
+                 Drawing("As-Is, part 3", AS_IS, 165, [(LANES[0], 646, LANES[1], 1234), (1415, 646, 2194, 1234)]),
+                 Drawing("To-Be: the same", TO_BE, 188, [(26, 124, 2654, 1464)]),
+                 Drawing("To-Be, part 1", TO_BE, 192, [(26, 199, 1145, 1042)]),
+                 Drawing("To-Be, part 2", TO_BE, 176, [(LANES[0], 581, LANES[1], 1095), (980, 581, 1760, 1095)]),
+                 Drawing("To-Be, part 3", TO_BE, 176, [(LANES[0], 381, LANES[1], 1066), (1655, 381, 2654, 1066)]),
+                 Drawing("To-Be, part 4", TO_BE, 184, [(LANES[0], 631, LANES[1], 1269), (1488, 631, 2654, 1269)]),
+                 Drawing("To-Be, part 5", TO_BE, 128, [(LANES[0], 905, LANES[1], 1464), (340, 905, 1945, 1464)])]),
     Document("stories", "Use Cases & User Stories", "4", "Use Cases and User Stories",
              "Thirteen use cases and 54 user stories with acceptance criteria, among them the case where the right action is to wait.",
              ["docs/requirements/use-cases.md"], levels=(2,), classes="break"),
@@ -253,18 +275,54 @@ def print_page(source, target, width):
         sys.exit(f"{source.name}:\n  " + "\n  ".join(problems))
 
 
+def part_of(file, box):
+    """One part of a drawing: its page clipped to the box, without the words outside it, which would stay in the PDF's text."""
+    page = PdfReader(ROOT / file).pages[0]
+    x0, top, x1, bottom = box
+    y0, y1 = float(page.mediabox.height) - bottom, float(page.mediabox.height) - top
+    page.cropbox = RectangleObject((x0, y0, x1, y1))
+    stream = ContentStream(page.get_contents(), page.pdf)
+    kept, words, matrix, saved = [], None, (1, 0, 0, 1, 0, 0), []
+    for operands, operator in stream.operations:
+        if operator == b"q":
+            saved.append(matrix)
+        elif operator == b"Q":
+            matrix = saved.pop()
+        elif operator == b"cm":
+            matrix = Transformation(tuple(map(float, operands))).transform(Transformation(matrix)).ctm
+        elif operator == b"BT":
+            words, at = [], None
+        elif operator in (b"Tm", b"TD", b"Td") and at is None:
+            at = Transformation(matrix).apply_on([float(v) for v in operands[-2:]])
+        (kept if words is None else words).append((operands, operator))
+        if operator == b"ET":
+            if at and x0 <= at[0] <= x1 and y0 <= at[1] <= y1:
+                kept += words
+            words = None
+    stream.operations = kept
+    if x1 - x0 < float(page.mediabox.width) - 60:  # a part, not the whole
+        stream.set_data(stream.get_data() + f" q .7 G 2 w {x0} {y0} {x1 - x0} {y1 - y0} re S Q".encode())
+    page[NameObject("/Contents")] = stream
+    page["/Resources"]["/Font"].pop("/F1", None)  # Helvetica, which the As-Is file names but neither uses nor embeds
+    return page, x0, y0, x1 - x0, y1 - y0
+
+
 def finish(doc, printed, target):
     """Places the diagrams that are PDF files themselves, as vectors, and writes the file properties."""
     writer = PdfWriter(clone_from=str(printed))
     width, height = (x * MM for x in SIZES[doc.page])
     top, right, bottom, left = (x * MM for x in MARGINS[doc.page])
-    for slot, name in doc.diagrams.items():
-        number = next(n for title, n in outline(PdfReader(printed)) if title.lower().startswith(slot))
-        drawing = PdfReader(ROOT / name).pages[0]
-        w, h = float(drawing.mediabox.width), float(drawing.mediabox.height)
-        scale = (width - left - right) / w
-        y = height - top - 13 * MM - h * scale
-        writer.pages[number - 1].merge_transformed_page(drawing, Transformation().scale(scale).translate(left, y))
+    for drawing in doc.diagrams:
+        number = next(n for title, n in outline(PdfReader(printed)) if title.startswith(drawing.heading))
+        parts = [part_of(drawing.file, box) for box in drawing.boxes]
+        room, gap = width - left - right, 2 * MM
+        wide, high = sum(w for _, _, _, w, _ in parts), parts[0][4]
+        scale = min((room - gap * (len(parts) - 1)) / wide, drawing.height * MM / high)
+        x = left + (room - gap * (len(parts) - 1) - wide * scale) / 2
+        for part, x0, y0, w, h in parts:
+            place = Transformation().translate(-x0, -y0).scale(scale).translate(x, height - top - 16 * MM - h * scale)
+            writer.pages[number - 1].merge_transformed_page(part, place)
+            x += w * scale + gap
     writer.add_metadata({"/Title": f"REVIA: {doc.title}", "/Author": f"Team {TEAM}", "/Subject": "Hack4Biz Season 1, Round 2, Topic 2: AI Merchant Revenue Assurance Agent",
                          "/Creator": "REVIA submission build", "/Producer": "REVIA submission build"})
     for p in writer.pages:
