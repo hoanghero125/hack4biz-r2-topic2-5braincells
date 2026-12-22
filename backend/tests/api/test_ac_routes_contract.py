@@ -174,10 +174,9 @@ DEFAULTED_FIELDS = {
     "ChannelVerdict.providers": "list[ProviderFacts]",
     "ChannelVerdict.vpbankBlocks": "list[VpbankBlock]",
     "Recommendation.merchantVerdicts": "list[ChannelVerdict]",
-    # the answer a person recorded, the two orders it is about, and an AI run's own events
+    # the answer a person recorded, and the two orders it is about
     "OrderDetail.determination": "RecordedDetermination|null",
     "Finding.linkConflict": "LinkConflict|null",
-    "InvestigationAttempt.investigationId": "string",
     # F06: what the bank statement says about an order
     "OrderDetail.bookedWithoutCredit": "BookedWithoutCredit|null",
     "OrderDetail.creditMatch": "OrderCreditMatch|null",
