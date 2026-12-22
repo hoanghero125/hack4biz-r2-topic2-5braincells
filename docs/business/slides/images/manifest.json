@@ -43,11 +43,11 @@
       "path": "/merchants/MCH-018/orders/ORD-00047",
       "viewport": [
         1440,
-        1300
+        1500
       ],
       "clip": {
         "x": 330,
-        "y": 870,
+        "y": 1027,
         "width": 673,
         "height": 314
       }
@@ -79,7 +79,7 @@
         "x": 1031,
         "y": 178,
         "width": 378,
-        "height": 276
+        "height": 322
       },
       "viewport": [
         1440,
