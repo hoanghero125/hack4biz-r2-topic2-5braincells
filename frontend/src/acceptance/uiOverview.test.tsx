@@ -360,6 +360,15 @@ describe('UI AC-12 orders by state', () => {
     expect(item).toContain(money(1_300_222))
   })
 
+  it('UI AC-12 each pile opens the orders it counts', async () => {
+    await openOverview()
+    const block = await ringBlock()
+    const to = (name: string) => within(block).getByRole('link', { name }).getAttribute('href')
+    expect(to(VI.matched)).toBe(`${BASE}/orders?status=NONE`)
+    expect(to(VI.onTheWay)).toBe(`${BASE}/orders?status=DELAY`)
+    expect(to(VI.needsAction)).toBe(`${BASE}/orders?isException=true`)
+  })
+
   it('UI AC-12 "Cần xử lý" shows its count and no amount', async () => {
     await openOverview()
     const item = textOf(legendItem(await ringBlock(), VI.needsAction))
@@ -417,6 +426,12 @@ describe('UI AC-13 matching per channel', () => {
     expect(two[2]).toMatch(/^22\/30( đơn)?$/)
     expect(two[3]).toBe('2')
     expect(two[4]).toBe(money(1_853_890))
+  })
+
+  it('UI AC-13 the matched figure opens the due orders of its channel', async () => {
+    await openOverview()
+    const link = within(await channelTable()).getByRole('link', { name: /^22\/30 đơn, .*CH_BETA/ })
+    expect(link.getAttribute('href')).toBe(`${BASE}/orders?channel=CH_BETA&status=DUE`)
   })
 
   it('UI AC-13 the matched figure is the numerator over dueOrders, not over orders', async () => {

@@ -229,6 +229,58 @@ def test_ac24_mini_the_filters_select_on_the_served_values(mini_app_shared: Fast
     assert set(ids(channel="POS", isException="true")) <= set(pos)
 
 
+def figures_that_differ_from_their_lists(app: FastAPI, merchant: str) -> list[str]:
+    """Every count a screen links to the Orders list, against the length of the list it opens."""
+    client = signed_in(app, owners_of(app)[merchant])
+
+    def get(path: str) -> Json:
+        answer: Json = client.get(f"/api/merchants/{merchant}/{path}").json()
+        return answer
+
+    def listed(**filters: str) -> int:
+        return len(list_orders(app, merchant, **filters))
+
+    piles = get("overview")["piles"]
+    pairs = {
+        "matched": (piles["matched"]["orderCount"], listed(differenceType="NONE")),
+        "onTheWay": (piles["onTheWay"]["orderCount"], listed(differenceType="DELAY")),
+        "needsAction": (piles["needsAction"]["orderCount"], listed(isException="true")),
+    }
+    for group, name in (("CHANNEL", "channel"), ("PROVIDER", "provider")):
+        sheet = get(f"measures?groupBy={group}")
+        pairs[f"{group} total"] = (sheet["total"]["dueOrders"], listed(isDue="true"))
+        for row in sheet["rows"]:
+            if row["key"] not in ("NO_PAYMENT", "SEVERAL_PROVIDERS"):
+                key = {name: row["key"]}
+                pairs[f"{group} {row['key']}"] = (row["dueOrders"], listed(isDue="true", **key))
+                for u in row["unresolved"]:
+                    kind = u["differenceType"]
+                    found = listed(isException="true", differenceType=kind, **key)
+                    pairs[f"{group} {row['key']} {kind}"] = (u["count"], found)
+    return [f"{merchant} {k}: {a} shown, {b} listed" for k, (a, b) in pairs.items() if a != b]
+
+
+def test_ac24_mini_every_linked_count_is_the_length_of_its_list(mini_app_shared: FastAPI) -> None:
+    app = mini_app_shared
+    assert [d for m in owners_of(app) for d in figures_that_differ_from_their_lists(app, m)] == []
+
+
+def test_ac24_org_every_linked_count_is_the_length_of_its_list(engine_app: FastAPI) -> None:
+    app = engine_app
+    assert [d for m in owners_of(app) for d in figures_that_differ_from_their_lists(app, m)] == []
+
+
+def test_us31_the_due_orders_behind_a_match_rate_leave_the_waiting_ones_out(
+    engine_app: FastAPI,
+) -> None:
+    due = list_orders(engine_app, "MCH-018", isDue="true")
+    assert len(due) == 53
+    assert sum(row["differenceType"] == "NONE" for row in due) == 45
+    waiting = {row["orderId"] for row in list_orders(engine_app, "MCH-018", isDue="false")}
+    assert len(waiting) == 6 and "ORD-02186" in waiting
+    assert not waiting & {row["orderId"] for row in due}
+
+
 def test_ac24_a_value_outside_an_enum_is_422(mini_app_shared: FastAPI) -> None:
     client = signed_in(mini_app_shared, owners_of(mini_app_shared)[MINI_A])
     for query in ({"differenceType": "NOPE"}, {"isException": "maybe"}):

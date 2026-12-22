@@ -156,11 +156,24 @@ describe('Orders filters from an address', () => {
     await ordersTable()
     const select = screen.getByRole('combobox', { name: t.orders.filters.status })
     const names = within(select).getAllByRole('option').map((o) => o.textContent)
-    expect(names).toEqual([t.orders.filters.all, t.common.kinds.LOSS, t.common.kinds.EXCESS, t.common.kinds.BOOKKEEPING, t.common.kinds.DELAY, t.common.kinds.NONE])
+    expect(names).toEqual([t.orders.filters.all, t.orders.filters.due, t.common.kinds.LOSS, t.common.kinds.EXCESS, t.common.kinds.BOOKKEEPING, t.common.kinds.DELAY, t.common.kinds.NONE])
     await app.user.selectOptions(select, 'EXCESS')
     await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('differenceType')).toBe('EXCESS'))
     await app.user.click(await screen.findByRole('button', { name: t.orders.filters.reset }))
     await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('differenceType')).toBeNull())
+  })
+
+  it('opens on the due orders from an address, the ones that do not match first', async () => {
+    const world = makeWorld()
+    world.orders[MERCHANT_A] = [matched, loss]
+    const app = await openApp({ path: `${ORDERS}?channel=CH_ONE&status=DUE`, signedInAs: OWNER, world })
+    await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).length).toBeGreaterThan(0))
+    const asked = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`)[0]!.params
+    expect(asked.get('isDue')).toBe('true')
+    expect(asked.get('differenceType')).toBeNull()
+    expect(asked.get('sortBy')).toBe('differenceType')
+    expect(asked.get('sortOrder')).toBe('ASC')
+    expect((screen.getByRole('combobox', { name: t.orders.filters.status }) as HTMLSelectElement).value).toBe('DUE')
   })
 
   it('ignores a status the list does not know', async () => {

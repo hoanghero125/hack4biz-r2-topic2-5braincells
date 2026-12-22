@@ -315,11 +315,13 @@ test('Edge: ORD-01482 and ORD-01483, a pair that needs a person before anything 
   await expectNoTemplateMarks(page)
 })
 
-for (const { merchant, name, channels, overview, advice } of [
+for (const { merchant, name, channels, piles, due, overview, advice } of [
   {
     merchant: 'MCH-018',
     name: 'Organic Góc Bếp',
     channels: 2,
+    piles: [45, 6, 8],
+    due: 53,
     overview: ['45 đơn', '6 đơn', '8 đơn', money(1_853_890)],
     advice: ['POS Giữ nguyên', 'Website Đổi nhà cung cấp', 'Đổi Giao Hàng Nhanh, Giao Hàng Tiết Kiệm, J&T Express sang VietQR', money(1_161_970), 'Tách tài khoản kinh doanh'],
   },
@@ -327,6 +329,8 @@ for (const { merchant, name, channels, overview, advice } of [
     merchant: 'MCH-011',
     name: 'Denim Dust Studio',
     channels: 3,
+    piles: [46, 5, 8],
+    due: 54,
     overview: ['46 đơn', '5 đơn', '8 đơn', money(1_838_585), money(1_720_047)],
     advice: ['Shopee Giữ nguyên', 'TikTok Shop Giữ nguyên', 'Website Đổi nhà cung cấp', 'Đổi Giao Hàng Nhanh, J&T Express sang VietQR', money(1_723_585)],
   },
@@ -335,6 +339,18 @@ for (const { merchant, name, channels, overview, advice } of [
     await signInAs(page, `Owner ${merchant}`)
     await expectLoaded(page)
     await expectAll(page, [name, ...overview])
+
+    // each pile of the ring opens exactly the orders it counts, and a match rate the due orders it is taken over
+    const listOf = (orders: number) => expect(page.getByRole('main').getByText(`trên ${orders} đơn hàng`)).toBeVisible()
+    for (const [i, pile] of ['Đã đối soát khớp', 'Chưa đến hạn', 'Cần xử lý'].entries()) {
+      await page.getByRole('main').getByRole('link', { name: pile, exact: true }).click()
+      await listOf(piles[i]!)
+      await goTo(page, 'Tổng quan')
+    }
+    await goTo(page, 'Phân tích kênh')
+    await expectLoaded(page)
+    await page.getByRole('main').getByRole('link', { name: new RegExp(`^${piles[0]}/${due} .*Khớp đầy đủ, Cả doanh nghiệp$`) }).click()
+    await listOf(due)
 
     await goTo(page, 'Phân tích kênh')
     await tab(page, 'Khuyến nghị')

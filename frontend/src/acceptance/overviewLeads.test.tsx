@@ -117,12 +117,17 @@ describe('the Overview', () => {
     for (const el of showsMoney) expect(el.closest('a'), textOf(el)).toBeNull()
   })
 
-  it('beside the order piles one navigation link leads to the money on the way; no pile row is a link', async () => {
+  it('the order piles open their orders, and one navigation link beside them leads to the money on the way', async () => {
     await openApp({ path: OVERVIEW, signedInAs: OWNER, world: overviewWorld() })
     await screen.findByRole('heading', { level: 1, name: VI.overviewTitle }, { timeout: FIRST_RENDER_MS })
     const card = await waitFor(() => cardOf('Đơn theo tình trạng'))
     const link = await within(card).findByRole('link', { name: 'Xem các khoản phải thu' })
     expect(link.getAttribute('href')).toBe(`${BASE}/watching`)
-    expect(within(card).getAllByRole('link')).toHaveLength(1)
+    expect(within(card).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      `${BASE}/orders?status=NONE`,
+      `${BASE}/orders?status=DELAY`,
+      `${BASE}/orders?isException=true`,
+      `${BASE}/watching`,
+    ])
   })
 })

@@ -27,7 +27,13 @@ from mra.core.evidence_rows import EvidenceTrail, missing_credit
 from mra.core.forecast import Forecast
 from mra.core.loader import Dataset
 from mra.core.match import MatchSet, match_scope
-from mra.core.measures import MerchantMeasures, merchant_measures
+from mra.core.measures import (
+    NO_PAYMENT,
+    SEVERAL_PROVIDERS,
+    MerchantMeasures,
+    merchant_measures,
+    order_provider,
+)
 from mra.core.params import DEFAULT_CREDIT_PARAMS, DEFAULT_PARAMS, DEFAULT_RECOMMEND_PARAMS
 from mra.core.period_revenue import PeriodRevenue, period_revenue
 from mra.core.pipeline import MerchantRun, run_merchant
@@ -179,7 +185,6 @@ def _detail(
     scope: MerchantScope,
     forecast: Forecast,
     assessment: OrderAssessment,
-    providers: Mapping[str, str],
     trail: EvidenceTrail,
     evidence: OrderEvidence,
     warning: BookedWithoutCredit | None = None,
@@ -188,11 +193,12 @@ def _detail(
     order = scope.orders[forecast.order_id]
     fees = forecast.fees
     contract = next((c for c in scope.contracts if c.contract_id == forecast.contract_id), None)
+    provider = order_provider(scope, evidence)
     return OrderDetail(
         order_id=forecast.order_id,
         order_time=local_time(order.order_time),
         channel=order.channel_code,
-        provider=providers.get(forecast.capture_payment_id or ""),
+        provider=None if provider in (NO_PAYMENT, SEVERAL_PROVIDERS) else provider,
         contractual_net_vnd=forecast.contractual_net_vnd,
         expected_payout_date=forecast.expected_payout_date,
         grace_ends=forecast.grace_ends,
@@ -240,14 +246,12 @@ def build_view(
     """Every order of the scope: the forecast the run used and the run's assessment, and the
     books-paid-without-credit warning of the orders that carry one."""
     warnings = warnings or {}
-    providers: dict[str, str] = {p.payment_id: p.provider_code for p in scope.payments}
     trail = EvidenceTrail(scope, run.bank_lines)
     details: dict[str, OrderDetail] = {
         order_id: _detail(
             scope,
             run.evidence[order_id].forecast,
             run.assessments[order_id],
-            providers,
             trail,
             run.evidence[order_id],
             warnings.get(order_id),

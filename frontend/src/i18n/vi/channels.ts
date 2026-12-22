@@ -39,7 +39,7 @@ export const channels = {
     seeOrders: 'Xem các đơn: {figure}, {row}',
     ageing: {
       title: 'Tuổi các khoản chênh lệch chưa xử lý',
-      tableLabel: 'Tuổi các khoản chênh lệch chưa xử lý của cả doanh nghiệp',
+      tableLabel: 'Tuổi các khoản chênh lệch chưa xử lý: {row}',
       bucket: 'Số ngày tồn đọng',
       range: '{from}–{to} ngày',
       over: 'Từ {from} ngày trở lên',
@@ -49,9 +49,10 @@ export const channels = {
       oldest: 'Khoản lâu nhất: thiếu hụt {owed}, thu thừa {held}.',
       days: '{n} ngày',
       unresolvedTitle: 'Đơn ngoại lệ chưa xử lý',
-      unresolvedLabel: 'Số đơn ngoại lệ chưa xử lý theo loại chênh lệch',
-      unresolvedCountOne: '{n} đơn',
-      unresolvedCount: '{n} đơn',
+      unresolvedLabel: {
+        CHANNEL: 'Số đơn ngoại lệ chưa xử lý theo kênh và loại chênh lệch',
+        PROVIDER: 'Số đơn ngoại lệ chưa xử lý theo nhà cung cấp và loại chênh lệch',
+      },
       unresolvedNone: 'Không có đơn ngoại lệ nào chưa xử lý.',
     },
     empty: 'Chưa có số liệu để hiển thị.',

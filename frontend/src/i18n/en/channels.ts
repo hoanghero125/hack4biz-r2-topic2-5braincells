@@ -29,7 +29,7 @@ export const channels: typeof vi = {
     seeOrders: 'See the orders: {figure}, {row}',
     ageing: {
       title: 'Age of the unresolved differences',
-      tableLabel: 'Age of the unresolved differences of the whole business',
+      tableLabel: 'Age of the unresolved differences: {row}',
       bucket: 'Days open',
       range: '{from}–{to} days',
       over: '{from} days or more',
@@ -39,9 +39,10 @@ export const channels: typeof vi = {
       oldest: 'Oldest: shortfall {owed}, overpayment {held}.',
       days: '{n} days',
       unresolvedTitle: 'Unresolved exceptions',
-      unresolvedLabel: 'Unresolved exceptions by kind of difference',
-      unresolvedCountOne: '{n} order',
-      unresolvedCount: '{n} orders',
+      unresolvedLabel: {
+        CHANNEL: 'Unresolved exceptions by channel and kind of difference',
+        PROVIDER: 'Unresolved exceptions by provider and kind of difference',
+      },
       unresolvedNone: 'No unresolved exceptions.',
     },
     empty: 'No measures to show yet.',
