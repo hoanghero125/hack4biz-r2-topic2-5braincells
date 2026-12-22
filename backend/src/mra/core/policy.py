@@ -121,10 +121,11 @@ _ENGLISH = "en"
 
 
 def approval_requirement(
-    action_amount_vnd: int, changes_books: bool, p: RuleParams
+    action_amount_vnd: int, changes_books: bool, p: RuleParams, *, refund: bool = False
 ) -> ApprovalRequirement:
     """Two named approvers when the action amount is above the threshold or any component changes
-    the books, otherwise one. When both hold, the rule shown is the books (design 8.4)."""
+    the books, otherwise one. When both hold, the rule shown is the books (design 8.4).
+    `refund` changes only the wording of the one-approver reason."""
     if action_amount_vnd < 0:
         raise PolicyError("an action amount cannot be negative")
     threshold = p.second_approver_threshold_vnd.value
@@ -137,8 +138,8 @@ def approval_requirement(
     return ApprovalRequirement(
         approvals_required=approvals,
         rule=rule,
-        text_vi=approval_text(rule, threshold, _VIETNAMESE),
-        text_en=approval_text(rule, threshold, _ENGLISH),
+        text_vi=approval_text(rule, threshold, _VIETNAMESE, refund=refund),
+        text_en=approval_text(rule, threshold, _ENGLISH, refund=refund),
     )
 
 
@@ -595,7 +596,8 @@ def _plan(
     lead = components[0]
     changes_books = any(c.changes_books for c in components)
     action_amount = bundle_amount([[c.amount_vnd for c in components]])
-    approval = approval_requirement(action_amount, changes_books, p)
+    refund = any(c.kind is Action.REFUND_CUSTOMER for c in components)
+    approval = approval_requirement(action_amount, changes_books, p, refund=refund)
     dates = _reference_dates(components, row, ev, as_of, p)
     journal = entry.lines if any(c.kind in _ENTRY_KINDS for c in components) else ()
 

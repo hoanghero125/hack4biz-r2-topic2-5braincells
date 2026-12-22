@@ -266,8 +266,25 @@ def test_ac5_the_plan_amount_is_the_largest_component_and_its_approval_follows_t
     plan = plan_of(order_id)
     largest = bundle_amount([[c.amount_vnd for c in plan.components]])
     assert plan.action_amount_vnd == largest == max(c.amount_vnd for c in plan.components)
-    expected = approval_requirement(largest, plan.changes_books, P)
+    refund = any(c.kind is Action.REFUND_CUSTOMER for c in plan.components)
+    expected = approval_requirement(largest, plan.changes_books, P, refund=refund)
     assert plan.approval == expected
+
+
+def test_ac5_a_small_refund_does_not_say_the_books_do_not_change() -> None:
+    # ORD-0016: a cancelled order whose money is paid back
+    got = plan_of("ORD-0016").approval
+    assert (got.approvals_required, got.rule) == (1, "SINGLE_APPROVAL")
+    assert got.text_vi == (
+        f"Số tiền hoàn không vượt {vnd_vi(1_000_000)}, nên cần một người phê duyệt. "
+        "Bút toán điều chỉnh sổ sách, nếu có, cần thêm người phê duyệt thứ hai."
+    )
+    assert got.text_en == (
+        f"The refund is not above {vnd_vi(1_000_000)}, so one approver. "
+        "A correction of the books, if needed, takes a second approver."
+    )
+    moved = plan_of("ORD-0016", p=with_threshold(500_000)).approval
+    assert vnd_vi(500_000) in moved.text_vi
 
 
 def test_ac5_the_number_of_approvals_of_the_mini_decisions() -> None:

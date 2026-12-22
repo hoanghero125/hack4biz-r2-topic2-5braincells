@@ -72,6 +72,18 @@ _NOTE_SOURCES = (
     "`design N` and `agent-contracts N` in the texts below refer to sections of "
     "`docs/proposal/architecture.md` and `docs/proposal/agent-contracts.md`."
 )
+_NOTE_IN_SHORT = (
+    "The agent investigates each exception the rule engine finds and is not told the rules' "
+    "answer. It reads the records of one merchant with read-only tools, weighs the possible "
+    "causes and returns a structured answer that cites its records. A checker screens every "
+    "answer; one that is refused, or that does not agree with the rules, is run at most once "
+    "more on the stronger model. The agent computes no amount and approves nothing. How well it "
+    "does is measured in [the evaluation](agent-eval.md) and [the control "
+    "test](agent-controls.md); [agent-cases.md](agent-cases.md) tells seven cases one by one."
+)
+_NOTE_REAL_ANSWERS = (
+    "Real answers of the agent, refused ones included: [agent-cases.md](agent-cases.md)."
+)
 _NOTE_RE_ASK = "The investigation module also holds this second user message:"
 _NOTE_REQUEST = (
     "A request also carries the system prompt, the tools and the messages, and the result schema "
@@ -596,7 +608,8 @@ def _examples() -> list[tuple[str, str]]:
 
 
 def _examples_section() -> list[str]:
-    return ["## Examples", "", _NOTE_EXAMPLES, "", *_bullets(title for title, _ in _examples())]
+    titles = _bullets(title for title, _ in _examples())
+    return ["## Examples", "", _NOTE_EXAMPLES, "", *titles, "", _NOTE_REAL_ANSWERS]
 
 
 # --- section 4: tools -----------------------------------------------------------------------------
@@ -920,6 +933,10 @@ def prompt_document_markdown(b: BatchModules, p: AgentParams = DEFAULT_AGENT_PAR
         _NOTE_GENERATED,
         "",
         _NOTE_SOURCES,
+        "",
+        "## In short",
+        "",
+        _NOTE_IN_SHORT,
         "",
         *_models_section(system, p, b),
         "",
