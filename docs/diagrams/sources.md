@@ -1,6 +1,6 @@
 # Where each drawn element comes from
 
-For a reader who wants to check a drawing against the documents, or change one. "Case" is the [organisers' case](../../assignment/H4B%20S1_Round%202_Topic%202_Case.pdf), "BRD" is [version 1.11](../brd/brd.md), and "Architecture" is [architecture.md](../proposal/architecture.md). The two submitted BPMN diagrams are explained in the captions of the [submitted PDF](../submission/src/business-flow.md); [BRD Appendix D.1](../brd/brd.md#d1-rules-ai-and-people) says where the MVP differs from the To-Be.
+For a reader who wants to check a drawing against the documents, or change one. "Case" is the [organisers' case](../../assignment/H4B%20S1_Round%202_Topic%202_Case.pdf), "BRD" is [version 1.14](../brd/brd.md), and "Architecture" is [architecture.md](../proposal/architecture.md). The two submitted BPMN diagrams are explained in the captions of the [submitted PDF](../submission/src/business-flow.md); [BRD Appendix D.1](../brd/brd.md#d1-rules-ai-and-people) says where the MVP differs from the To-Be.
 
 ## Submitted To-Be diagram (BPMN)
 
@@ -57,7 +57,7 @@ The eight stages, their names, their order and most of the difficulties come fro
 | 13 | Period revenue from the money received | BR-08, BR-48; R-14 |
 | Strip | Audit trail | BR-26; R-50 |
 
-Channel advice, the owner's consent and the bank's view are not on this flow. The submitted To-Be diagram shows the first two; the bank's view is described in [BRD section 3.2.2](../brd/brd.md#322-to-be-process-description).
+Channel advice, the owner's consent and the bank's view are not on this flow. The submitted To-Be diagram shows the first two; the bank's view is described in [BRD Appendix D.1](../brd/brd.md#d1-rules-ai-and-people).
 
 ## Sequence diagram
 

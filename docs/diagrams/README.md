@@ -32,7 +32,7 @@ How a merchant's money is checked today, how REVIA changes that, and how the sys
 
 Every PNG but those of the first BPMN set has an SVG of the same name.
 
-The step numbers and the pain marks #1 to #5 on these flows are those of BRD version 1.5. The current BRD, 1.11, does not number the steps and calls the pains PP01 to PP05, in the same order.
+The step numbers and the pain marks #1 to #5 on these flows are those of BRD version 1.5. The current BRD, 1.14, does not use these numbers and calls the pains PP01 to PP05, in the same order.
 
 ## Colours
 

@@ -1,0 +1,109 @@
+order_id,cause,what_the_answer_adds,the_agents_words
+ORD-00026,CASH_DRAWER_SHORT,further step,Pass to the store to trace the cashier shift and find the cause of the cash shortage; nothing is sent to the customer.
+ORD-00225,CASH_DRAWER_SHORT,further step,Pass to the cashier review to trace the missing cash for this order; nothing is sent to the customer.
+ORD-00229,CASH_DRAWER_SHORT,further step,Review the cashier shift of that day to explain the cash shortage; the customer is not contacted.
+ORD-00298,CASH_DRAWER_SHORT,further step,Pass to store operations to trace the cashier shift and decide whether the cash shortfall belongs to this order; nothing is sent to the customer.
+ORD-00322,CASH_DRAWER_SHORT,further step,"Trace the cashier shift for 2026-09-12 to find why cash is short, then record the shortfall; nothing is sent to the customer."
+ORD-00342,CASH_DRAWER_SHORT,further step,Review the cashier shift for 2026-09-13 to decide whether the shortfall is a count error or a short cash collection; nothing is sent to the customer.
+ORD-00736,CASH_DRAWER_SHORT,further step,Pass to the store to trace the cashier shift and establish the cash shortfall; nothing is sent to the customer of the order.
+ORD-00922,CASH_DRAWER_SHORT,further step,The store reviews the cashier shift of the short day to find the cause and decide how to handle the shortage.
+ORD-01257,CASH_DRAWER_SHORT,further step,"Pass to the store to trace the cashier shift and recount the drawer for the day, then book the cash shortfall; nothing is sent to the customer."
+ORD-01335,CASH_DRAWER_SHORT,further step,Review the cashier shift for the day with the cash shortfall and book the shortfall; nothing is sent to the customer.
+ORD-01338,CASH_DRAWER_SHORT,further step,Pass to store operations to trace the cashier shift and recount the drawer; nothing is sent to the customer.
+ORD-01371,CASH_DRAWER_SHORT,further step,Pass to store operations to trace the cashier shift for the cash shortfall; nothing is sent to the customer or the provider.
+ORD-01652,CASH_DRAWER_SHORT,further step,Review the cashier shift on the short day so the missing cash is recovered or recorded as a shortage; the customer is not contacted.
+ORD-01752,CASH_DRAWER_SHORT,further step,The store reviews the cashier shift for that day to explain the missing cash.
+ORD-00041,FALSE_PAYMENT_SUCCESS,further step,Check the point of sale log against the gateway for this order before deciding whether to collect from the customer or record a loss and correct the books.
+ORD-00050,FALSE_PAYMENT_SUCCESS,further step,"Check the order's payment log against the gateway to confirm the customer never paid, then decide whether to collect from the customer or record a loss and correct the bank entry."
+ORD-00085,FALSE_PAYMENT_SUCCESS,further step,"Check the payment terminal log against the gateway, then reverse the bank entry so the order's receivable is open again. Decide whether to collect from the customer only after the review."
+ORD-00252,FALSE_PAYMENT_SUCCESS,further step,Check the point of sale log against the gateway for this order and reverse the bank entry booked without money arriving.
+ORD-00546,FALSE_PAYMENT_SUCCESS,further step,"Check the POS terminal log against the gateway, reopen the order's receivable and reverse the bank entry; a person with authority then decides whether to collect from the customer or record a loss."
+ORD-01074,FALSE_PAYMENT_SUCCESS,further step,"Check the POS log against the gateway to see whether the customer paid; if not, reverse the bank receipt booked in error. Do not ask the customer for money yet."
+ORD-01128,FALSE_PAYMENT_SUCCESS,further step,"Compare the point of sale log with the gateway for this order, then decide whether to collect from the customer again or record a loss; do not leave the books closed as if paid."
+ORD-01611,FALSE_PAYMENT_SUCCESS,further step,"Check the POS log against the gateway and the bank statement; if no money arrived, reverse the bank entry and reopen the receivable; nothing is sent to the customer."
+ORD-01712,FALSE_PAYMENT_SUCCESS,further step,"Check the till log against the payment provider for this order, then reopen the receivable in the books instead of leaving it closed as paid."
+ORD-01750,FALSE_PAYMENT_SUCCESS,further step,"Pass to payment operations to check the POS log against the gateway and decide whether the order was really paid, then correct the books; nothing is sent to the customer."
+ORD-01838,FALSE_PAYMENT_SUCCESS,further step,"Check the device log against the gateway for the failed payment, then reverse the bank entry so the order's receivable is open again."
+ORD-01866,FALSE_PAYMENT_SUCCESS,further step,"Check the terminal log against the gateway, then reverse the bank receipt entry and reopen this order's receivable."
+ORD-00481,PARTIAL_PAYMENT,further step,"Collect the unpaid balance of this order from the customer, or issue an adjustment if a discount is accepted."
+ORD-00512,PARTIAL_PAYMENT,further step,"Collect the remaining balance from the customer, or issue an adjustment if a discount is accepted."
+ORD-00739,PARTIAL_PAYMENT,further step,"Collect the remaining balance of this order from the customer, or issue an adjustment if the merchant accepts a discount."
+ORD-00793,PARTIAL_PAYMENT,further step,"Collect the remaining balance from the customer of this order, or issue an adjustment if a discount is accepted."
+ORD-01081,PARTIAL_PAYMENT,further step,"Collect the remaining balance of this order from the customer, or issue an adjustment if a discount is accepted; nothing is sent to the customer until approved."
+ORD-01120,PARTIAL_PAYMENT,further step,"Collect the remaining amount the customer still owes on this order, or issue an adjustment if a discount is accepted."
+ORD-01225,PARTIAL_PAYMENT,further step,"Collect the remaining balance of this order from the customer, or issue an adjustment if the merchant accepts a discount."
+ORD-01898,PARTIAL_PAYMENT,further step,"Ask the customer to pay the rest of this order, or issue an adjustment if the shop accepts a discount."
+ORD-01931,PARTIAL_PAYMENT,further step,"Collect the remaining balance of order ORD-01931 from the customer, or issue an adjustment if a discount was agreed."
+ORD-01942,PARTIAL_PAYMENT,further step,"Collect the unpaid balance of this order from the customer, or issue an adjustment if the discount is accepted."
+ORD-01991,PARTIAL_PAYMENT,further step,"Collect the remaining shortfall of this order from the customer, or issue an adjustment if a discount is accepted; the provider is not involved."
+ORD-02053,PARTIAL_PAYMENT,further step,"Ask the customer to pay the amount still owed on this order. If the business agrees to a discount, issue an adjustment instead of collecting."
+ORD-00014,PROVIDER_HOLD,further step,"Send the sale documents to the wallet provider so it releases the held money, and track the release date."
+ORD-00380,PROVIDER_HOLD,further step,"Send MoMo the sale records for its risk review so it releases the held money, then track when the money is paid out."
+ORD-00654,PROVIDER_HOLD,further step,"Send MoMo the documents for the payment under risk review so it releases the money, and track the release date."
+ORD-01331,PROVIDER_HOLD,further step,Provide documents to Shopee for the hold reason and track the release date; nothing is sent to the customer.
+ORD-01580,PROVIDER_HOLD,further step,Send TikTok the documents its hold reason calls for and follow up until the money is released.
+ORD-01247,STALE_FEE_SCHEDULE,further step,Update the internal MoMo fee schedule to the contract in force and book the difference; MoMo is not asked for anything.
+ORD-01251,STALE_FEE_SCHEDULE,further step,Update the internal fee schedule and book the fee difference in the books; the provider is not disputed.
+ORD-01255,STALE_FEE_SCHEDULE,further step,Update the internal fee schedule to the schedule in force and book the fee difference; no claim is made against MoMo.
+ORD-01290,STALE_FEE_SCHEDULE,further step,Update the internal fee schedule to the new contract and book the fee difference on this order; do not claim from MoMo.
+ORD-01386,STALE_FEE_SCHEDULE,further step,Update the internal MoMo fee schedule to the new contract and book the fee difference to close the receivable; MoMo is not asked for anything.
+ORD-01458,STALE_FEE_SCHEDULE,further step,Update the MoMo fee schedule in the books to the new contract and book the fee difference to close the receivable; MoMo is not asked for anything.
+ORD-01666,STALE_FEE_SCHEDULE,further step,Update the internal fee schedule and book the fee difference on this order; the provider is not claimed against.
+ORD-01718,STALE_FEE_SCHEDULE,further step,Update the internal MoMo rate card to the new contract and book the fee difference; MoMo is not asked for anything.
+ORD-01751,STALE_FEE_SCHEDULE,further step,Update the internal fee schedule to the contract in force and book the fee difference; the provider is not asked for anything.
+ORD-01908,STALE_FEE_SCHEDULE,further step,Update the internal fee schedule to the new one and book the fee difference on this order; do not claim from MoMo.
+ORD-01912,STALE_FEE_SCHEDULE,further step,Update the internal MOMO fee schedule and book the difference of VND 596; no claim to MOMO.
+ORD-01939,STALE_FEE_SCHEDULE,further step,Update the internal fee schedule to the one in force and book the fee difference on this order; MoMo is not asked for anything.
+ORD-01999,STALE_FEE_SCHEDULE,further step,Update the internal MoMo fee schedule to the new contract and book the fee difference to close the receivable; MoMo is not asked for anything.
+ORD-02042,STALE_FEE_SCHEDULE,further step,"Update the internal MoMo fee schedule to the new contract, then book the missing part of the fee to close the receivable. MoMo is not asked for anything."
+ORD-02095,STALE_FEE_SCHEDULE,further step,Update the internal MoMo fee schedule to the new contract and book the fee difference; no claim is made to MoMo.
+ORD-00176,CANCEL_NOT_REFUNDED,book entry,"Refund the customer the VND 88,000 paid for the cancelled order, then reverse the revenue and VAT in the books."
+ORD-00192,CANCEL_NOT_REFUNDED,book entry,"Start a refund of VND 131,000 to the customer of the cancelled order and reverse the revenue in the books; awaiting approval."
+ORD-00193,CANCEL_NOT_REFUNDED,book entry,Initiate a refund to the customer of the cancelled order and reverse the revenue in the books; awaiting approval.
+ORD-00503,CANCEL_NOT_REFUNDED,book entry,"Refund the customer's payment for the cancelled order, then reverse the revenue in the books; the MoMo fee may not be returned."
+ORD-00557,CANCEL_NOT_REFUNDED,book entry,"Refund the customer of the cancelled order, then reverse the revenue and VAT in the books."
+ORD-00700,CANCEL_NOT_REFUNDED,book entry,Start a refund to the customer of the cancelled order and reverse the revenue and VAT in the books; the payment fee may not be returned.
+ORD-00752,CANCEL_NOT_REFUNDED,book entry,"Refund the customer the amount paid for the cancelled order, then reverse the order's revenue in the books."
+ORD-00924,CANCEL_NOT_REFUNDED,book entry,"Refund the customer of the cancelled order and reverse the revenue in the books, pending approval."
+ORD-01099,CANCEL_NOT_REFUNDED,book entry,"Refund the customer's payment for the cancelled order, then reverse the revenue and VAT in the books; the gateway fee may not be returned."
+ORD-01228,CANCEL_NOT_REFUNDED,book entry,Initiate a refund to the customer of the cancelled order and reverse the revenue in the books; the provider fee is not asked back.
+ORD-01310,CANCEL_NOT_REFUNDED,book entry,Initiate a refund to the customer of the cancelled order and reverse the revenue booked for it; awaiting approval.
+ORD-01625,CANCEL_NOT_REFUNDED,book entry,Initiate a refund to the customer of the cancelled order and reverse the matching revenue in the books; the payment fee was charged as per contract.
+ORD-01801,CANCEL_NOT_REFUNDED,book entry,Initiate a refund to the customer of the cancelled order and reverse the revenue in the books; awaiting approval.
+ORD-02043,CANCEL_NOT_REFUNDED,book entry,Initiate a refund to the customer of the cancelled order and reverse the matching revenue entry; the payment fee may not be returned.
+ORD-01259,FALSE_PAYMENT_SUCCESS,book entry,"Review why the order was marked paid when its payment failed, then reopen the customer's receivable in the books."
+ORD-02050,FALSE_PAYMENT_SUCCESS,book entry,"The order is recorded as paid but no money reached the gateway or the bank; review it and correct the bank entry, with nothing sent to the customer."
+ORD-00061,FEE_OVERCHARGE,book entry,"Ask MoMo to refund the fee charged above the contract on this order, and correct the books for that excess."
+ORD-00200,FEE_OVERCHARGE,book entry,Ask the provider to refund the fee excess over the contract on this order; also separate the excess in the books.
+ORD-00223,FEE_OVERCHARGE,book entry,Claim the fee excess above the contract back from the payment provider and separate that amount in the books.
+ORD-00435,FEE_OVERCHARGE,book entry,"Ask ZaloPay to refund the part of the fee above the contract, and correct the books to separate the contract fee from the amount being claimed."
+ORD-00658,FEE_OVERCHARGE,book entry,"Claim back from VNPAY the fee charged above the contract, and split out that excess fee in the books."
+ORD-00895,FEE_OVERCHARGE,book entry,"Claim the fee charged above the contract back from ZaloPay, and correct the books to separate the contractual fee from the overcharge."
+ORD-01384,FEE_OVERCHARGE,book entry,Claim the fee above contract from MoMo for this order and separate the contractual part in the books; awaiting approval.
+ORD-01742,FEE_OVERCHARGE,book entry,Claim the excess fee back from the provider and correct the books to the contract fee.
+ORD-01802,FEE_OVERCHARGE,book entry,"Claim the excess payment fee of VND 13,000 above the contract fee back from VNPAY; separate the excess in the books."
+ORD-01828,FEE_OVERCHARGE,book entry,Claim the fee overcharge back from the provider and correct the books to the contractual fee.
+ORD-02054,FEE_OVERCHARGE,book entry,Claim the fee excess back from MoMo and split the excess out of fee expense in the books.
+ORD-02156,FEE_OVERCHARGE,book entry,"Ask OnePay to return the fee charged above the contract, then correct the books to the contractual fee."
+ORD-00141,SHIPPING_OMITTED,book entry,"Ask the provider to pay over the shipping fee the customer paid, and book the open shipping receivable."
+ORD-00775,SHIPPING_OMITTED,book entry,Ask the VIETQR provider to pay the shipping fee the customer paid; book the difference in the books as well.
+ORD-01031,SHIPPING_OMITTED,book entry,"Ask the provider to pay the shipping fee actually collected on this order, and book the shipping amount in the books to close the receivable."
+ORD-01107,SHIPPING_OMITTED,book entry,Ask provider ONEPAY to pay the shipping fee the customer paid on this order; then correct the books for the open shipping receivable.
+ORD-01537,SHIPPING_OMITTED,book entry,Ask the MoMo provider to pay the shipping fee already collected on this order and correct the open receivable in the books.
+ORD-01576,SHIPPING_OMITTED,book entry,"Ask the payment provider to add the shipping fee the customer paid, and book the open amount in the ledger."
+ORD-01595,SHIPPING_OMITTED,book entry,Ask the provider to pay the shipping fee collected on this order; the open receivable is corrected internally.
+ORD-00219,ORDER_MAPPING_ERROR,question,"By the gateway, payment PAY-000216 belongs to order ORD-00220. Do you confirm this, and did the customer of order ORD-00219 actually pay by any other means?"
+ORD-00220,ORDER_MAPPING_ERROR,question,"Does payment PAY-000216 belong to order ORD-00220, as the gateway reference POS00000174 says, or to order ORD-00219, as the order system link says?"
+ORD-00408,ORDER_MAPPING_ERROR,question,"Does payment PAY-000404 belong to order ORD-00409 by the gateway, or to order ORD-00408 by the order system?"
+ORD-00409,ORDER_MAPPING_ERROR,question,"Does payment PAY-000404 belong to order ORD-00409, as the gateway reference POS00000326 says, or to order ORD-00408, as the order system link says? Was the remaining order paid in any other way?"
+ORD-00976,ORDER_MAPPING_ERROR,question,"Payment PAY-000977 carries gateway reference POS00000772, which matches order ORD-00977; should its link move from order ORD-00976 to order ORD-00977?"
+ORD-00977,ORDER_MAPPING_ERROR,question,"Payment PAY-000977 has the gateway reference POS00000772, which matches the channel reference of order ORD-00977. Does this payment belong to order ORD-00977, as the gateway says, or to order ORD-00976, as the order system says? How was the other order paid?"
+ORD-01236,ORDER_MAPPING_ERROR,question,"Does payment PAY-001236 belong to order ORD-01237 by the gateway, or to order ORD-01236 by the order system?"
+ORD-01482,ORDER_MAPPING_ERROR,question,"Does payment PAY-001484 belong to order ORD-01483 by the gateway, or to order ORD-01482 by the order system?"
+ORD-01483,ORDER_MAPPING_ERROR,question,"Does payment PAY-001484 belong to order ORD-01483 by the gateway, or to order ORD-01482 by the order system?"
+ORD-01499,ORDER_MAPPING_ERROR,question,"Does payment PAY-001501 belong to order ORD-01500 by the gateway, or to order ORD-01499 by the order system?"
+ORD-01500,ORDER_MAPPING_ERROR,question,"Does payment PAY-001501 belong to order ORD-01500 by the gateway or to order ORD-01499 by the order system, and do you approve correcting the link to the gateway reference?"
+ORD-01945,ORDER_MAPPING_ERROR,question,"Does payment PAY-001943 belong to order ORD-01946 as the gateway reference says, and did the customer of order ORD-01945 pay in any other way at the counter?"
+ORD-01946,ORDER_MAPPING_ERROR,question,"Does payment PAY-001943 belong to order ORD-01946 by the gateway reference, or to order ORD-01945 by the order system link? And how did the customer of the other order pay?"
+ORD-02056,ORDER_MAPPING_ERROR,question,"Is it right that payment PAY-002053 belongs to order ORD-02057 by the gateway reference, and not to order ORD-02056 as the order system records? If so, how did the customer of order ORD-02056 pay at the counter?"
+ORD-02057,ORDER_MAPPING_ERROR,question,"Payment PAY-002053 carries the gateway reference POS00001649. Does it belong to order ORD-02057 by the gateway, or to order ORD-02056 by the order system? And how did the customer of the other order pay?"

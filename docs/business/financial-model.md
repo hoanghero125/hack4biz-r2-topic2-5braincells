@@ -102,7 +102,7 @@ The low scenario loses money (NPV and ROI below zero), as the proposal has it; a
 
 ## Sensitivity
 
-The base NPV of VND 3.3bn rests on a few inputs that no source measures. Each figure below changes one input of the base case and keeps every other at its default; all were recomputed from the model on 22 December 2026.
+The base NPV of VND 3.3bn rests on a few inputs that no source measures. Each figure below changes one input of the base case and keeps every other at its default; all were recomputed from the model on 22 and 23 December 2026.
 
 | Change to the base case | Base NPV |
 |---|---:|
@@ -112,6 +112,10 @@ The base NPV of VND 3.3bn rests on a few inputs that no source measures. Each fi
 | 10 days in the account (S15) | −VND 2.5bn |
 | No QR fee to VPBank in year 1 (the 2026 Zero Fee offer extended to it, N31) | about +VND 2.0bn |
 | No QR fee to VPBank in any year | about −VND 5.0bn |
+| Only half of the moved collections are new money for VPBank | −VND 1.9bn |
+| 17% of collections move (the pilot's gate) and only half of them are new money | −VND 3.9bn |
+| Real orders are half the size, so each merchant has twice the exceptions and twice the AI cost | +VND 1.6bn |
+| Target base of 2,500, so 2,000 active merchants in year 3 | −VND 8.5bn |
 
 S4 enters the bank's income twice, through the QR fee and through the balance, which is derived from the collections moved; it also sets the revenue recovered on the merchants' side. Halving S14 halves both the QR fee and the balance. The 3% margin (S9) is the team's own figure, not VPBank's funds transfer price.
 
@@ -127,8 +131,12 @@ Break-even of the base case, one input at a time:
 | Margin on balances (S9) | 3% | about 2.0% |
 | Fixed OpEx a year (S11) | VND 3.0bn | about VND 4.4bn |
 | Variable cost per active merchant a year (S12) | VND 221,000 | about VND 365,000 |
+| Merchant's yearly revenue (S4) | VND 1.2bn | about VND 0.99bn |
+| Share of the moved money that pays the QR fee | 100% | about 60% |
+| Share of the moved money that is new to VPBank | 100% | about 68% |
+| Collections moved, with no QR fee in any year | 20% | about 30% |
 
-The pilot continues only if collections move: if fewer than 17% of collections move to a VPBank QR, it stops. Consent is measured in the pilot beside this and is not a gate.
+The pilot stops if an active merchant brings the bank less than VND 666,000 a year in new balances and fees together, or if fewer than 17% of collections move to a VPBank QR. At break-even about VND 370,000 of the 666,000 is margin on new balances and 296,000 is VPBank's half of the QR fee, counted at the published 0.3% even if the fee is waived. Consent is measured in the pilot beside this and is not a gate.
 
 ## Decisions taken on 17 December 2026
 

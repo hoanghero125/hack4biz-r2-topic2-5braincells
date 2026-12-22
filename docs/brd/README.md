@@ -1,14 +1,14 @@
 # Business requirements document
 
-Deliverable 2: the one BRD of REVIA, version 1.11. It says who the product is for, which pains it answers, what it must do, by which rules, and what it is worth.
+Deliverable 2: the one BRD of REVIA, version 1.14. It says who the product is for, which pains it answers, what it must do, by which rules, and what it is worth.
 
 | File | Use it to |
 |---|---|
-| [REVIA-BRD-v1.11.docx](REVIA-BRD-v1.11.docx) | Read or print the submitted document in Word |
-| [REVIA-BRD-v1.11.pdf](REVIA-BRD-v1.11.pdf) | Read the same document without Word |
-| [brd.md](brd.md) | Read it on GitHub, or edit it: the Word file is built from this text |
-| [export/](export/README.md) | Rebuild the Word file |
-| [figures/](figures) | The charts of the appendices and the script that draws them, `build.mjs` |
+| [REVIA-BRD-v1.14.docx](REVIA-BRD-v1.14.docx) | Read, print or edit the submitted document. This is the master |
+| [REVIA-BRD-v1.14.pdf](REVIA-BRD-v1.14.pdf) | Read the same document without Word |
+| [brd.md](brd.md) | Read the same text on GitHub. It is written from the Word file |
+| [export/](export/README.md) | Finish the Word file after an edit, and write the PDF and `brd.md` again |
+| [figures/](figures) | The 14 figures of the document, for `brd.md` |
 
 The As-Is and To-Be drawings are not in the BRD. They are deliverable 3, in [`docs/diagrams/`](../diagrams/README.md).
 
@@ -34,6 +34,6 @@ The body, up to section 7, is within the organisers' limit of 20 pages.
 | [C](brd.md#appendix-c-competitors) | Six competing tools compared with REVIA |
 | [D](brd.md#appendix-d-how-the-work-is-shared-and-the-products-screens) | Who acts at each step, what became of the agent's answers, and the product's main screens |
 | [E](brd.md#appendix-e-rule-parameters-and-business-case-inputs) | Thresholds of the channel advice, inputs of the business case, and what would turn it negative |
-| [F](brd.md#appendix-f-use-cases-and-worked-examples) | Acceptance criteria, five worked examples from the records to the action, and VPBank's services beside the merchant's own |
+| [F](brd.md#appendix-f-use-cases-and-worked-examples) | Acceptance criteria, six worked examples from the records to the action, and VPBank's services beside the merchant's own |
 | [G](brd.md#appendix-g-glossary) | Terms and id codes |
 | [H](brd.md#appendix-h-sources) | Every market source, with its date |
