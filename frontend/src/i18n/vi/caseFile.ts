@@ -192,7 +192,7 @@ export const caseFile = {
       REFUND: 'Hoàn tiền',
       PENALTY: 'Tiền phạt',
       ADJUSTMENT: 'Điều chỉnh',
-      PAYOUT: 'Đợt chi trả',
+      PAYOUT: 'Ghi có của cả đợt chi trả',
       CUSTOMER_TRANSFER: 'Chuyển khoản của khách',
       ACQUIRER_DEBIT: 'Ngân hàng trừ tiền',
       BANK_INTEREST: 'Lãi ngân hàng',
@@ -215,8 +215,10 @@ export const caseFile = {
     missing: {
       title: 'Chưa có khoản ghi có trên sao kê',
       note: 'Số phải thu và ngày thu dự kiến theo hợp đồng',
+      noteProjected: 'Số phải thu và ngày thu tạm tính theo hợp đồng',
       status: 'Còn thiếu',
       due: 'Ngày thu dự kiến {date}',
+      dueProjected: 'Ngày thu tạm tính {date}',
     },
   },
   investigation: {
@@ -596,7 +598,7 @@ export const caseFile = {
       PAYOUT: 'Đợt chi trả',
       CALCULATION: 'Cách tính',
       AMOUNT: 'Số tiền',
-      DUE_DATE: 'Ngày đến hạn',
+      DUE_DATE: 'Ngày thu dự kiến theo hợp đồng',
       CONTRACT: 'Hợp đồng',
     } satisfies Record<LetterDetailKind, string>,
     print: 'In hoặc lưu PDF',

@@ -166,7 +166,7 @@ export const caseFile: typeof vi = {
       REFUND: 'Refund',
       PENALTY: 'Penalty',
       ADJUSTMENT: 'Adjustment',
-      PAYOUT: 'Payout',
+      PAYOUT: 'Credit of the whole payout',
       CUSTOMER_TRANSFER: 'Customer transfer',
       ACQUIRER_DEBIT: 'Acquirer debit',
       BANK_INTEREST: 'Bank interest',
@@ -189,8 +189,10 @@ export const caseFile: typeof vi = {
     missing: {
       title: 'No credit on the bank statement',
       note: 'Amount due and expected receipt under the contract',
+      noteProjected: 'Amount due and projected payout date under the contract',
       status: 'Missing',
       due: 'Expected receipt {date}',
+      dueProjected: 'Projected payout date {date}',
     },
   },
   investigation: {
@@ -567,7 +569,7 @@ export const caseFile: typeof vi = {
       PAYOUT: 'Payout',
       CALCULATION: 'Calculation',
       AMOUNT: 'Amount',
-      DUE_DATE: 'Due date',
+      DUE_DATE: 'Expected receipt under the contract',
       CONTRACT: 'Contract',
     },
     print: 'Print or save as PDF',

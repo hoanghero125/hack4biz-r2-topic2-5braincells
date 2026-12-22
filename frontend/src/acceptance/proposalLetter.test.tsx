@@ -49,7 +49,7 @@ describe('the letter on the proposal tab', () => {
     expect(text).toContain('Kính gửi J&T Express, đề nghị chuyển 418.460 ₫ của đơn T-WEB-1.')
     expect(text).toContain('Nội dung do AI soạn')
     const rows = within(letter).getAllByRole('row').map((r) => textOf(r))
-    expect(rows).toEqual(['Mã vận đơnT-WAYBILL-1', 'Cách tính436.000 ₫ (thu hộ) − 17.540 ₫ (phí) = 418.460 ₫', 'Số tiền418.460 ₫', 'Ngày đến hạn14/09/2026'])
+    expect(rows).toEqual(['Mã vận đơnT-WAYBILL-1', 'Cách tính436.000 ₫ (thu hộ) − 17.540 ₫ (phí) = 418.460 ₫', 'Số tiền418.460 ₫', 'Ngày thu dự kiến theo hợp đồng14/09/2026'])
     const all = textOf(panel())
     expect(all.indexOf('Thư gửi J&T Express')).toBeLessThan(all.indexOf('Bút toán dự kiến'))
     // the memo to the approver folds away behind its title

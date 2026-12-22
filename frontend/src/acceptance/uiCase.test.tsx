@@ -554,6 +554,16 @@ describe('UI AC-18 evidence', () => {
     expect(last).toContain(money(418_460))
   })
 
+  it('UI AC-18 with no expected date on the order, the date of the missing credit is called provisional', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    Object.assign(order, { expectedPayoutDate: null, missingCredit: { expectedVnd: 418_460, dueDate: '2026-09-16', labels: [] } })
+    await openCase(N.loss, 'evidence', { world })
+    const last = textOf(within(await within(await tabPanel()).findByRole('table')).getAllByRole('row').at(-1)!)
+    expect(last).toContain('Ngày thu tạm tính 16/09/2026')
+    expect(last).not.toContain('dự kiến')
+  })
+
   it('UI AC-18 an order with no evidence says there is no record', async () => {
     await openCase(N.blank, 'evidence')
     await pageHas('Chưa có bản ghi nào.')
