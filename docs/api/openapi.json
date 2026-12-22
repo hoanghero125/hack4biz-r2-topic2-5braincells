@@ -3750,7 +3750,7 @@
           "NO_CONTRACT",
           "CONTRACT_OVERLAP",
           "SHARED_REFERENCE",
-          "DIRECT_TRANSFER",
+          "TRANSFER_UNCONFIRMED",
           "PARTIAL_PAYMENT"
         ],
         "title": "BlankReason"

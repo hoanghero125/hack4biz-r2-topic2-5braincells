@@ -88,7 +88,7 @@ ADDED_ENUM_VALUES = {
     "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET", "BOOKS_NEED_SECOND_PERSON"},
     "DifferenceType": {"NOT_ASSESSED"},
     # what a blank payout date says when money arrived with no capture
-    "BlankReason": {"DIRECT_TRANSFER", "PARTIAL_PAYMENT"},
+    "BlankReason": {"TRANSFER_UNCONFIRMED", "PARTIAL_PAYMENT"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
     # following a case until it is closed (feature list F20)

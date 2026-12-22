@@ -144,7 +144,7 @@ def test_ac7_every_listed_order_equals_the_engine_forecast(
             same = same and row["insideWindow"] is f.inside_window
             reason = f.reason.value if f.reason else None
             # with no capture a screen may say instead how the money came (core/evidence.py)
-            said = {"DIRECT_TRANSFER", "PARTIAL_PAYMENT"} if reason == "NO_CAPTURE" else set()
+            said = {"TRANSFER_UNCONFIRMED", "PARTIAL_PAYMENT"} if reason == "NO_CAPTURE" else set()
             allowed = {reason} | said
             same = same and row["blankReason"] in allowed
             # an order shows the labels of its assessment, which include the forecast's

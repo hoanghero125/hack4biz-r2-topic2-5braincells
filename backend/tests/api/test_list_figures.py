@@ -36,8 +36,16 @@ def test_a_row_shows_the_amount_due_of_the_case_file(engine_app: FastAPI) -> Non
 
 def test_money_received_with_no_capture_is_not_said_to_be_unrecorded(engine_app: FastAPI) -> None:
     rows = {row["orderId"]: row for row in orders(engine_app, "MCH-018")}
-    assert rows["ORD-01676"]["blankReason"] == "DIRECT_TRANSFER"
+    # ORD-01676 is a transfer paid in part; ORD-00085 is a gateway payment with no capture.
+    assert rows["ORD-01676"]["blankReason"] == "PARTIAL_PAYMENT"
     assert rows["ORD-00085"]["blankReason"] == "NO_CAPTURE"
+
+
+def test_a_direct_transfer_is_not_itself_why_a_date_is_blank(engine_app: FastAPI) -> None:
+    rows = orders(engine_app, "MCH-018", provider="BANK_TRANSFER")
+    assert any(row["expectedPayoutDate"] for row in rows)
+    blank = {row["blankReason"] for row in rows if not row["expectedPayoutDate"]}
+    assert blank <= {"TRANSFER_UNCONFIRMED", "PARTIAL_PAYMENT"}
 
 
 @pytest.mark.parametrize("typed", ["ORD-00085", "ord-00085", "00085"])
