@@ -46,7 +46,8 @@ def is_personal_key(key: str) -> bool:
 APPROVAL_NOTE = "ApprovalRecord.note"
 # Feature list F20: what a signed-in person typed when marking a reversal step or recording a
 # partner's reply is shown with that step or that reply, as the approval note is with its decision.
-CASE_NOTES = {"CaseLeg.note", "PartnerReply.note"}
+# So is the note a person gave with the answer they recorded, on the case it answers.
+CASE_NOTES = {"CaseLeg.note", "PartnerReply.note", "RecordedDetermination.note"}
 
 
 def personal_keys_of(node: Json) -> set[str]:

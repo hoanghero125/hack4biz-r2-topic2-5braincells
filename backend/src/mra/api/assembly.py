@@ -44,6 +44,7 @@ from mra.api.schemas import (
     JournalLine,
     LabelCode,
     LegStatus,
+    LinkConflict,
     MissingCredit,
     MoneyPosition,
     NoRecheckReason,
@@ -54,6 +55,7 @@ from mra.api.schemas import (
     ProposalRef,
     ProposalState,
     RecipientKind,
+    RecordedDetermination,
     RecordStatus,
     ReferenceDate,
     ReferenceDateKind,
@@ -65,6 +67,7 @@ from mra.api.schemas import (
     UserRole,
     Waiting,
 )
+from mra.api.schemas import DeterminationAnswer as AnswerCode
 from mra.api.schemas import Proposal as ProposalAnswer
 from mra.core.calendar import local_time
 from mra.core.evidence_rows import EvidenceRow
@@ -95,6 +98,7 @@ from mra.proposals import current_snapshot_hash
 from mra.workflow import (
     Approval,
     ChainHead,
+    Determination,
     DeterminationAnswer,
     Proposal,
     TrailEvent,
@@ -247,7 +251,7 @@ class Stored:
     the answers recorded for the subjects the policy sends to a person."""
 
     proposals: Mapping[str, Proposal]
-    answers: Mapping[str, str]
+    answers: Mapping[str, Determination]
 
 
 class Tenant(Protocol):
@@ -271,7 +275,7 @@ def read_stored(
         chosen = current_proposal([p.state.value for p in covering])
         if chosen is not None:
             proposals[entry.key] = covering[chosen]
-    answers: dict[str, str] = {}
+    answers: dict[str, Determination] = {}
     for entry in entries:
         if entry.deciding_order_id is None:
             continue
@@ -280,7 +284,7 @@ def read_stored(
             continue
         determination = store.get_determination(ctx.merchant_id, subject)
         if determination is not None:
-            answers[subject] = determination.answer.value
+            answers[subject] = determination
     return Stored(proposals, answers)
 
 
@@ -347,6 +351,15 @@ def finding_of(
         waiting=_waiting(waiting),
         uncovered=[UncoveredFinding(finding_id=u.finding_id, code=u.code) for u in uncovered],
         needs_person=needs_person,
+        link_conflict=(
+            None
+            if entry.link_conflict is None
+            else LinkConflict(
+                payment_id=entry.link_conflict.payment_id,
+                gateway_order_id=entry.link_conflict.gateway_order_id,
+                oms_order_id=entry.link_conflict.oms_order_id,
+            )
+        ),
     )
 
 
@@ -369,18 +382,36 @@ def finding_in(
     p: RuleParams,
 ) -> Finding:
     """One entry as a finding, in the state the store and the policy put it in."""
-    subject = (
-        None
-        if entry.deciding_order_id is None
-        else determination_subject(decisions[entry.deciding_order_id])
-    )
-    answer = None if subject is None else stored.answers.get(subject)
+    recorded = answer_on(entry, decisions, stored)
+    answer = None if recorded is None else recorded.answer.value
     now = decision_now(run, entry, decisions, answer, p)
     proposal = stored.proposals.get(entry.key)
     state = entry_state(
         entry, now, None if proposal is None else proposal.state.value, answer is not None
     )
     return finding_of(entry, now, state, proposal)
+
+
+def answer_on(
+    entry: QueueEntry, decisions: Mapping[OrderId, PolicyDecision], stored: Stored
+) -> Determination | None:
+    """The answer that stands for the subject an entry's deciding order is sent to a person on."""
+    if entry.deciding_order_id is None:
+        return None
+    subject = determination_subject(decisions[entry.deciding_order_id])
+    return None if subject is None else stored.answers.get(subject)
+
+
+def determination_of(recorded: Determination | None) -> RecordedDetermination | None:
+    if recorded is None:
+        return None
+    return RecordedDetermination(
+        answer=AnswerCode(recorded.answer.value),
+        note=recorded.note,
+        display_name=recorded.display_name,
+        role=UserRole(recorded.role.value),
+        recorded_at=recorded.recorded_at,
+    )
 
 
 def with_stored_findings(
@@ -393,13 +424,16 @@ def with_stored_findings(
     p: RuleParams,
 ) -> OrderDetail:
     """The order's detail with its findings in the state the store puts them in, and the proposal
-    that covers its primary finding."""
+    and the person's answer on its primary finding."""
     own = entries_of_order(entries, run.assessments[OrderId(detail.order_id)])
     stored = read_stored(store, ctx, own, decisions)
     return detail.model_copy(
         update={
             "findings": findings_of(run, own, decisions, stored, p),
             "proposal": proposal_ref(stored.proposals.get(own[0].key)) if own else None,
+            "determination": (
+                determination_of(answer_on(own[0], decisions, stored)) if own else None
+            ),
         }
     )
 

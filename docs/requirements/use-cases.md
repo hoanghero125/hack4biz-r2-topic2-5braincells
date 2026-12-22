@@ -209,14 +209,14 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **Alternate flows.**
 
-- A1. The user cannot tell: the user records `DEFER` (cannot tell); the determination is stored, no proposal is created and the finding is closed.
+- A1. The user cannot tell: the user records `DEFER` (cannot tell); the determination is stored, no proposal is created and the finding is closed. The case keeps asking, and the user can record another answer later; step 5 then follows.
 - A2. A held proposal (a plan the rules send to a person that the answer does not change, with no component addressed to a customer): the user records `ACCEPT_RULES` (the rule engine's finding holds) or `DEFER`. Where the agent's reading differs from the rule engine's (architecture §4.6), both readings are shown side by side with their evidence, but the difference does not hold a proposal; the agent's alternative reading is recorded and shown and cannot by itself become the basis of an action.
 
 **Exception flows.**
 
 - E1. A designated second approver tries to record a determination: `403 ROLE_NOT_ALLOWED` (decision D-27), and the refusal is written to the audit trail as `ACCESS_DENIED` (architecture §5.3).
 - E2. Someone tries to approve a proposal held for a determination (a plan sent to a person that the answer does not change and that has no component addressed to a customer, such as an order whose cause is pending): `409 DETERMINATION_REQUIRED`. A pair, and a plan with a component addressed to a customer, has no proposal to approve before the answer.
-- E3. A second determination on the same finding is refused with `409 INVALID_STATE`, and the first stands.
+- E3. A second determination on the same finding is refused with `409 INVALID_STATE`, and the first stands, unless the first is `DEFER` (A1).
 
 **What the product never does.** It never contacts or proposes to contact either customer before a determination: no `COLLECT_FROM_CUSTOMER` component, no customer recipient (rule R-08; checker rule C6). It never decides by itself which order is unpaid.
 
@@ -243,8 +243,8 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 - AC-1. Given the pair awaits a determination, when I read the merchant's proposals and the pair's finding, then no proposal exists for the pair and the finding reads `AWAITING_DETERMINATION`. A proposal held for a determination that is not a pair (an order whose cause is pending, with no component addressed to a customer) answers an approval with `409 DETERMINATION_REQUIRED` and nothing changes.
 - AC-2. Given the pair awaits a determination, when `ACCEPT_GATEWAY_LINK` or `ACCEPT_OMS_LINK` is recorded, then the system's proposal is created in the same request, `PROPOSED` with two approvals required, because the link and book correction changes the books.
-- AC-3. Given the pair awaits a determination, when `DEFER` is recorded instead, then the determination is stored, no proposal is created and the finding reads `CLOSED`.
-- AC-4. Given a determination is already recorded on the pair, when a second one is recorded on the same finding, then it is refused with `409 INVALID_STATE` and the first stands.
+- AC-3. Given the pair awaits a determination, when `DEFER` is recorded instead, then the determination is stored, no proposal is created and the finding reads `CLOSED`; another answer can still be recorded, and AC-2 then holds.
+- AC-4. Given a determination other than `DEFER` is already recorded on the pair, when a second one is recorded on the same finding, then it is refused with `409 INVALID_STATE` and the first stands.
 
 **US-17.** As a merchant accountant, I want a disagreement between the agent and the rule engine shown with both readings, so that I see where they differ.
 

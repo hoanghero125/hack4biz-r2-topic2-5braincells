@@ -98,8 +98,12 @@ def record_determination(
         with ctx.store() as store:
             return assembly.read_stored(store, ctx, [entry], engine.decisions)
 
-    before = assembly.finding_in(engine.run, entry, engine.decisions, stored_now(), PARAMS)
-    if not accepts_determination(entry, first, before.state.value):
+    now = stored_now()
+    before = assembly.finding_in(engine.run, entry, engine.decisions, now, PARAMS)
+    standing = assembly.answer_on(entry, engine.decisions, now)
+    if not accepts_determination(
+        entry, first, before.state.value, None if standing is None else standing.answer.value
+    ):
         raise InvalidState("the finding does not await an answer")
     assert deciding is not None
     try:

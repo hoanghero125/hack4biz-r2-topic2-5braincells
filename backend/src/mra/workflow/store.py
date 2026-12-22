@@ -882,7 +882,13 @@ class WorkflowStore:
         )
 
     def _determination_row(self, merchant_id: str, subject_id: str) -> Row | None:
-        return self._one(
+        """The answer that stands for a subject: the one given after a deferral, else the first."""
+        after = self._one(
+            "SELECT * FROM determinations_after_deferral WHERE merchant_id = ? AND subject_id = ?"
+            " ORDER BY answer_id DESC LIMIT 1",
+            (merchant_id, subject_id),
+        )
+        return after or self._one(
             "SELECT * FROM determinations WHERE merchant_id = ? AND subject_id = ?",
             (merchant_id, subject_id),
         )
@@ -1726,7 +1732,8 @@ class WorkflowStore:
         note: str,
         actor: Actor,
     ) -> Determination:
-        """Record the one determination of a subject and release waiting proposals."""
+        """Record the determination of a subject and release waiting proposals. One answer stands;
+        only a deferral can be followed by another."""
         _merchant(merchant_id)
         check_id("subject_id", subject_id)
         answer = as_enum(DeterminationAnswer, answer, "answer")
@@ -1756,11 +1763,15 @@ class WorkflowStore:
         self._require_role(
             now, merchant_id, actor, DETERMINERS, "DETERMINE", SubjectType.FINDING, subject_id
         )
-        if self._determination_row(merchant_id, subject_id) is not None:
+        defers = answer is DeterminationAnswer.DEFER
+        standing = self._determination_row(merchant_id, subject_id)
+        deferred = standing is not None and standing["answer"] == DeterminationAnswer.DEFER.value
+        if standing is not None and (defers or not deferred):
             raise InvalidState("a determination is already recorded for this subject")
         assert actor.role is not None  # the role check above admits only roles
+        table = "determinations_after_deferral" if deferred else "determinations"
         self._conn.execute(
-            "INSERT INTO determinations (determination_id, merchant_id, subject_id, question,"
+            f"INSERT INTO {table} (determination_id, merchant_id, subject_id, question,"
             " answer, note, user_id, display_name, role, recorded_at)"
             " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
@@ -1776,17 +1787,14 @@ class WorkflowStore:
                 _iso(now),
             ),
         )
-        target = (
-            ProposalState.DEFERRED
-            if answer is DeterminationAnswer.DEFER
-            else ProposalState.PROPOSED
-        )
+        target = ProposalState.DEFERRED if defers else ProposalState.PROPOSED
+        held = ProposalState.DEFERRED if deferred else ProposalState.NEEDS_DETERMINATION
         waiting = [
             str(r["proposal_id"])
             for r in self._all(
                 "SELECT proposal_id FROM proposals WHERE merchant_id = ?"
                 " AND determination_subject = ? AND state = ? ORDER BY rowid",
-                (merchant_id, subject_id, ProposalState.NEEDS_DETERMINATION.value),
+                (merchant_id, subject_id, held.value),
             )
         ]
         for waiting_id in waiting:
@@ -1800,6 +1808,7 @@ class WorkflowStore:
             subject_id,
             {
                 "answer": answer.value,
+                "note": note,
                 "proposals": [{"proposal_id": p, "new_state": target.value} for p in waiting],
             },
         )
@@ -1816,7 +1825,7 @@ class WorkflowStore:
         new: NewProposal | None,
         system: Actor,
     ) -> tuple[Determination, Proposal | None]:
-        """Record the one determination of a subject and, in the same transaction, release the
+        """Record the determination of a subject and, in the same transaction, release the
         proposals waiting on it or create `new`. Both audit events are written in order: the
         person's DETERMINATION_RECORDED, then the system's PROPOSAL_CREATED. A released proposal
         that rests on what `new` rests on takes `new`'s words, which no longer ask for the answer
