@@ -10,6 +10,7 @@ import { counted, interpolate, useT } from '../../i18n'
 import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { ACTION_ICON_CLASS } from '../shared/actionIcon'
+import { internalWords } from '../shared/internalWork'
 import { nextStep } from '../shared/nextStep'
 import { CaseStageBadge, LegStatusBadge } from '../shared/StateBadge'
 import { SectionTitle } from './SectionTitle'
@@ -61,7 +62,7 @@ function Stepper({ p }: { p: Proposal }) {
   const { t } = useT()
   const l = t.caseFile.lifecycle
   const at = STAGES.indexOf(p.lifecycle as CaseStage)
-  const nameOf = (stage: CaseStage) => (stage === 'SENT' && p.recipientKind === 'INTERNAL' ? l.internal.stage : l.stages[stage])
+  const nameOf = (stage: CaseStage) => (stage === 'SENT' && internalWords(t, p)?.step) || l.stages[stage]
   return (
     <ol aria-label={l.stepsLabel} className="m-0 grid list-none grid-cols-5 p-0">
       {STAGES.map((stage, i) => {
@@ -164,7 +165,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
   const block = (action: CaseAction | 'leg') => caseBlock(action, p, role, writes)
 
   if (p.lifecycle == null) {
-    return <p className="m-0 text-[0.8125rem] text-muted">{l.ended}</p>
+    return <p className="m-0 text-[0.8125rem] text-muted">{p.state === 'DEFERRED' ? t.caseFile.determination.introDeferred : l.ended}</p>
   }
 
   function open(next: Exclude<Asking, null>) {
@@ -216,12 +217,12 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
   }
 
   const reversal = p.closureKind === 'REVERSAL'
-  const internal = p.recipientKind === 'INTERNAL'
+  const internal = internalWords(t, p)
   const replies = p.replies ?? []
   // Only the steps of the stage the case is at are offered, the next one first; a step of another stage is not shown at all.
   const allActions: { key: CaseAction; label: string; icon: ReactNode }[] = [
     { key: 'resubmit', label: l.actions.resubmit, icon: <RedraftIcon className={ACTION_ICON_CLASS} /> },
-    { key: 'send', label: internal ? l.internal.confirm : l.actions.send, icon: <CheckCircleIcon className={ACTION_ICON_CLASS} /> },
+    { key: 'send', label: internal ? internal.confirm : l.actions.send, icon: <CheckCircleIcon className={ACTION_ICON_CLASS} /> },
     { key: 'reply', label: l.actions.reply, icon: <ReplyIcon className={ACTION_ICON_CLASS} /> },
     { key: 'close', label: l.actions.close, icon: <CloseCaseIcon className={ACTION_ICON_CLASS} /> },
   ]
@@ -255,10 +256,10 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
             leg: l.legs[shown.leg.leg],
           })
         : shown.kind === 'send' && internal
-          ? l.internal.dialogTitle
+          ? internal.dialogTitle
           : l.dialogs[shown.kind].title
   const confirmLabel =
-    shown === null ? '' : shown.kind === 'leg' ? l.dialogs.leg.confirm : shown.kind === 'send' && internal ? l.internal.confirm : l.dialogs[shown.kind].confirm
+    shown === null ? '' : shown.kind === 'leg' ? l.dialogs.leg.confirm : shown.kind === 'send' && internal ? internal.confirm : l.dialogs[shown.kind].confirm
 
   return (
     <section aria-label={l.title} className="flex flex-col gap-3">
@@ -274,7 +275,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
 
       <div ref={status} role="status" tabIndex={-1} className="focus-target flex flex-col gap-1 text-[0.8125rem]">
         {p.state === 'REJECTED' && <p className="m-0">{l.returned}</p>}
-        {p.sentAt && p.sentBy && <p className="m-0 text-muted">{interpolate(internal ? l.internal.done : l.sent, { name: p.sentBy, time: formatDateTime(p.sentAt) })}</p>}
+        {p.sentAt && p.sentBy && <p className="m-0 text-muted">{interpolate(internal ? internal.done : l.sent, { name: p.sentBy, time: formatDateTime(p.sentAt) })}</p>}
         {p.closedAt && p.closedBy && <p className="m-0 text-muted">{interpolate(l.closed, { name: p.closedBy, time: formatDateTime(p.closedAt) })}</p>}
         {closedHow ? <p className="m-0">{closedHow}</p> : <p className="m-0 text-muted">{l.howCloses[p.closureKind ?? 'ACTION']}</p>}
       </div>
@@ -380,7 +381,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
         }
       >
         <div className="flex flex-col gap-3">
-          {shown?.kind === 'send' && <p className="m-0 text-[0.8125rem] text-muted">{internal ? l.internal.dialogBody : l.dialogs.send.body}</p>}
+          {shown?.kind === 'send' && <p className="m-0 text-[0.8125rem] text-muted">{internal ? internal.dialogBody : l.dialogs.send.body}</p>}
           {shown?.kind === 'resubmit' && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.resubmit.body}</p>}
           {shown?.kind === 'close' && reversal && <p className="m-0 text-[0.8125rem] text-muted">{l.dialogs.close.legsDone}</p>}
           {shown?.kind === 'reply' && (

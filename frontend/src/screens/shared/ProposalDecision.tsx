@@ -11,6 +11,8 @@ import { pick } from '../../i18n/lookup'
 import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { actionSentence } from './actionSentence'
+import { internalWords } from './internalWork'
+import { keepWordsWhole } from './keepWordsWhole'
 import { nextStep } from './nextStep'
 import { ProposalStateBadge } from './StateBadge'
 import { partyName } from './partyName'
@@ -40,6 +42,7 @@ function errorCode(e: unknown): ErrorCode {
 export function ProposalDecision({
   proposal,
   orderId,
+  orderIds = orderId === null ? [] : [orderId],
   labels = [],
   merchantId,
   onChanged,
@@ -50,6 +53,8 @@ export function ProposalDecision({
   proposal: Proposal
   /** The order the proposal is about; null while the list has not found it. */
   orderId: string | null
+  /** Every order it covers, in the finding's own order: two when it corrects which order a payment is linked to. */
+  orderIds?: string[]
   /** The labels of the finding the amount rests on. */
   labels?: Label[]
   merchantId: string
@@ -101,7 +106,7 @@ export function ProposalDecision({
   const canExport = mayDecide && pack === null && (proposal.state === 'APPROVED' || sent)
   const writes = meta?.availability.writesStored !== false
   // A proposal addressed outside the company has a letter to print or copy; the export pack is then the second way out.
-  const internal = proposal.recipientKind === 'INTERNAL'
+  const internal = internalWords(t, proposal)
   const hasLetter = !internal && proposal.recipientKind !== 'BANK'
   const waitingForOther = proposal.state === 'AWAITING_SECOND' && mine
 
@@ -187,14 +192,15 @@ export function ProposalDecision({
   const rejection = asking === 'reject'
   const to = proposal.recipientRef ? partyName(t, proposal.recipientRef) : pick(t.caseFile.proposal.recipientKinds, proposal.recipientKind, t.common.emptyValue)
   const facts: [string, ReactNode][] = [
-    [r.facts.order, orderId ?? t.common.emptyValue],
+    [orderIds.length > 1 ? r.facts.orders : r.facts.order, orderIds.length > 0 ? keepWordsWhole(orderIds.join(', ')) : t.common.emptyValue],
     [r.facts.action, actionSentence(t, proposal)],
     [r.facts.recipient, to.charAt(0).toLocaleUpperCase(lang) + to.slice(1)],
     [r.facts.amount, <Money key="amount" start vnd={proposal.actionAmountVnd} labels={labels} />],
   ]
   const steps = t.caseFile.lifecycle
   const step = mayDecide ? nextStep(proposal) : null
-  const next = step === null ? null : step === 'legs' ? steps.legsTitle : step === 'send' && internal ? steps.internal.confirm : steps.actions[step]
+  const next =
+    step === null ? null : step === 'legs' ? steps.legsTitle : step === 'credit' ? steps.waitsForCredit : step === 'send' && internal ? internal.confirm : steps.actions[step]
   const titled = (file: ExportPack) => (orderId ? { ...file, title: interpolate(r.packTitle, { orderId }) } : file)
   return (
     <div className="flex flex-col gap-3">
@@ -290,7 +296,7 @@ export function ProposalDecision({
       {/* "After approval you export" is only true while approval or export is still ahead. */}
       {(proposal.state === 'PROPOSED' || proposal.state === 'AWAITING_SECOND' || proposal.state === 'APPROVED') && (
         <p className="m-0 text-xs leading-5 text-muted">
-          {internal ? r.nothingSentInternal : hasLetter ? r.nothingSentLetter : r.nothingSent}{' '}
+          {internal ? internal.note : hasLetter ? r.nothingSentLetter : r.nothingSent}{' '}
           <Link to={draftTo} className="text-brand underline">
             {hasLetter ? r.viewLetter : r.viewDraft}
           </Link>

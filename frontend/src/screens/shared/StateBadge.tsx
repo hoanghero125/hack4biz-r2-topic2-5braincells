@@ -1,6 +1,7 @@
 import type { CaseStage, FindingState, LegStatus, ProposalState } from '../../api/types'
 import { Badge, type Tone } from '../../components/Badge'
 import { useT } from '../../i18n'
+import type { InternalWords } from './internalWork'
 
 const PROPOSAL_TONES: Record<ProposalState, Tone> = {
   NEEDS_DETERMINATION: 'action',
@@ -35,10 +36,10 @@ const FINDING_TONES: Record<FindingState, Tone> = {
   CLOSED: 'neutral',
 }
 
-/** The state of a proposal as a chip. One that stays in the business (`internal`) is carried out, not sent. */
-export function ProposalStateBadge({ state, internal = false }: { state: ProposalState; internal?: boolean }) {
+/** The state of a proposal as a chip. One that stays in the business (`internal`, see `internalWords`) is carried out, not sent. */
+export function ProposalStateBadge({ state, internal = null }: { state: ProposalState; internal?: InternalWords | null }) {
   const { t } = useT()
-  return <Badge dot tone={PROPOSAL_TONES[state]}>{internal && state === 'SENT' ? t.caseFile.lifecycle.internal.stage : t.caseFile.proposalStates[state]}</Badge>
+  return <Badge dot tone={PROPOSAL_TONES[state]}>{internal && state === 'SENT' ? internal.stage : t.caseFile.proposalStates[state]}</Badge>
 }
 
 /** The state of a finding as a chip. */
@@ -48,10 +49,9 @@ export function FindingStateBadge({ state }: { state: FindingState }) {
 }
 
 /** Where a case stands, from draft to closed, as a chip. */
-export function CaseStageBadge({ stage, internal = false }: { stage: CaseStage; internal?: boolean }) {
+export function CaseStageBadge({ stage, internal = null }: { stage: CaseStage; internal?: InternalWords | null }) {
   const { t } = useT()
-  const l = t.caseFile.lifecycle
-  return <Badge dot tone={STAGE_TONES[stage]}>{internal && stage === 'SENT' ? l.internal.stage : l.stages[stage]}</Badge>
+  return <Badge dot tone={STAGE_TONES[stage]}>{internal && stage === 'SENT' ? internal.stage : t.caseFile.lifecycle.stages[stage]}</Badge>
 }
 
 /** One step of a reversal as a chip. */

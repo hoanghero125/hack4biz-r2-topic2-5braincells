@@ -4,7 +4,7 @@ import { formatDate, formatDateTime } from '../../format'
 import { useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { formatBps } from '../shared/formatRate'
-import { keepWordsWhole } from './keepWordsWhole'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
 
 /**
  * Words that already say which way the money went, right before an amount: "thiếu -10.000 ₫" would say it twice. Only then is

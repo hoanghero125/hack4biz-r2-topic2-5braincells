@@ -11,7 +11,7 @@ import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import type { CaseData } from './caseData'
 import { eventDetail } from './eventDetail'
-import { keepWordsWhole } from './keepWordsWhole'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
 
 /** Steps the trail records with the AI's run but the rules take: checking its answer and comparing it with their own. */
 const BY_THE_RULES: AuditEventType[] = ['CHECK_REPORTED', 'AGREEMENT_COMPUTED']

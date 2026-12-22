@@ -7,7 +7,7 @@ import { Button } from '../../components/Button'
 import { formatDateTime, formatTimestampDate } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
-import { keepWordsWhole } from './keepWordsWhole'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
 import { useFilledText } from './RefText'
 import { SectionTitle } from './SectionTitle'
 

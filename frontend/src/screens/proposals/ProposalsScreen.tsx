@@ -22,6 +22,8 @@ import { ProposalDecision, decisionBlock, type DecisionBlock } from '../shared/P
 import { CaseStageBadge, ProposalStateBadge } from '../shared/StateBadge'
 import { actionSentence } from '../shared/actionSentence'
 import { ACTION_ICON_CLASS, STEP_ICONS } from '../shared/actionIcon'
+import { internalWords } from '../shared/internalWork'
+import { ordersOfFinding } from '../shared/pair'
 
 /** Waiting for me, every case not closed yet (oldest first by default), or every proposal by state. */
 type View = 'mine' | 'open' | 'all'
@@ -37,11 +39,11 @@ export async function loadProposals(client: ApiClient, merchantId: string, view:
       : view === 'open'
         ? { open: true, sortBy: 'daysOpen' as const, sortOrder: order, pageSize: 100 }
         : { awaitingMe: true, pageSize: 100 }
-  const [proposals, { orderOf, labelsOf }] = await Promise.all([
+  const [proposals, { orderOf, ordersOf, labelsOf }] = await Promise.all([
     client.getProposals(merchantId, query),
     readOrderCodes(client, merchantId),
   ])
-  return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf, labelsOf }
+  return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf, ordersOf, labelsOf }
 }
 
 interface Loaded {
@@ -49,6 +51,8 @@ interface Loaded {
   total: number
   /** Order code by finding id, to show which order a proposal is about. */
   orderOf: Map<string, string>
+  /** Every order by finding id: two when one payment is linked to two orders. */
+  ordersOf: Map<string, string[]>
   /** Labels by finding id: the amount of a proposal carries the labels of its findings. */
   labelsOf: Map<string, Label[]>
 }
@@ -107,18 +111,20 @@ function proposalLabels(proposal: Proposal, labelsOf: Map<string, Label[]>): Lab
 }
 
 /** Every finding of the merchant, page after page, so a proposal can name its order. */
-async function readOrderCodes(client: ApiClient, merchantId: string): Promise<{ orderOf: Map<string, string>; labelsOf: Map<string, Label[]> }> {
+async function readOrderCodes(client: ApiClient, merchantId: string): Promise<Pick<Loaded, 'orderOf' | 'ordersOf' | 'labelsOf'>> {
   const map = new Map<string, string>()
+  const orders = new Map<string, string[]>()
   const labels = new Map<string, Label[]>()
   for (let page = 1; page <= 50; page += 1) {
     const result = await client.getFindings(merchantId, { page, pageSize: 100 })
     for (const f of result.data) {
       if (f.orderId !== null) map.set(f.findingId, f.orderId)
+      orders.set(f.findingId, ordersOfFinding(f))
       labels.set(f.findingId, f.labels)
     }
     if (page >= result.pagination.totalPages) break
   }
-  return { orderOf: map, labelsOf: labels }
+  return { orderOf: map, ordersOf: orders, labelsOf: labels }
 }
 
 /** The proposals waiting for this user, or all of them by state; a side panel decides one. */
@@ -241,7 +247,7 @@ export function ProposalsScreen() {
             <li key={proposal.proposalId} onClick={(e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest('a, button')) openPanel(proposal, orderId, proposalLabels(proposal, labelsOf)) }} className="flex cursor-pointer flex-col gap-1 border-b border-rule py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{orderLink(orderId)}</span>
-                {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} internal={proposal.recipientKind === 'INTERNAL'} /> : <ProposalStateBadge state={proposal.state} internal={proposal.recipientKind === 'INTERNAL'} />}
+                {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} internal={internalWords(t, proposal)} /> : <ProposalStateBadge state={proposal.state} internal={internalWords(t, proposal)} />}
               </div>
               <span className="text-[0.8125rem]">{actionSentence(t, proposal)}</span>
               <div className="flex items-center justify-between gap-2">
@@ -305,7 +311,7 @@ export function ProposalsScreen() {
                     </Td>
                   )}
                   <Td className="whitespace-nowrap">
-                    {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} internal={proposal.recipientKind === 'INTERNAL'} /> : <ProposalStateBadge state={proposal.state} internal={proposal.recipientKind === 'INTERNAL'} />}
+                    {openView && proposal.lifecycle ? <CaseStageBadge stage={proposal.lifecycle} internal={internalWords(t, proposal)} /> : <ProposalStateBadge state={proposal.state} internal={internalWords(t, proposal)} />}
                     {openView && (
                       <span className="tnum block text-xs text-muted @min-[44rem]/table:hidden">{interpolate(p.daysOpen, { n: proposal.daysOpen })}</span>
                     )}
@@ -359,6 +365,7 @@ export function ProposalsScreen() {
               key={selected.proposal.proposalId}
               proposal={selected.proposal}
               orderId={selected.orderId}
+              orderIds={loaded.status === 'ready' ? loaded.data.ordersOf.get(selected.proposal.findingIds[0] ?? '') : undefined}
               labels={selected.labels}
               merchantId={merchantId}
               onChanged={decided}
