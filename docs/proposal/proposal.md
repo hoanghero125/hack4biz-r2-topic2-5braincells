@@ -434,7 +434,7 @@ The organisers' data is not in the repository, so the automated checks on GitHub
 
 ## 12. Business case and success metrics
 
-The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. This first pass was settled on 17 December 2026; BRD §7.4 gives the reason for each input.
+The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. This first pass was settled on 17 December 2026; BRD §7.4 gives the reason for each input. Since 22 December 2026 the [financial model](../business/financial-model.md), which uses the measured AI cost, replaces the figures in this section.
 
 **Fixed by the case (Appendix B):** 3-year horizon; 12% discount rate; 1,760 productive hours per FTE per year; adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3; 6 hours of reconciliation per merchant per week today. The case gives no number of weeks; we count 44, the working year behind its 1,760 hours (44 weeks of 40 hours).
 
