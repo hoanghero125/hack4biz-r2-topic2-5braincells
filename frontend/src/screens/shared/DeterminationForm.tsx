@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { ApiError } from '../../api/client'
 import type { DeterminationAnswer, DeterminationResult, ErrorCode, Finding } from '../../api/types'
 import { Button } from '../../components/Button'
+import { keepWordsWhole } from './keepWordsWhole'
 import { answerText, isPair } from './pair'
 import { useT } from '../../i18n'
 import { useSession } from '../../session'
@@ -17,11 +18,14 @@ export function DeterminationForm({
   finding,
   merchantId,
   onRecorded,
+  onRefused,
   deferred = false,
 }: {
   finding: Finding
   merchantId: string
   onRecorded: (result: DeterminationResult) => void | Promise<void>
+  /** The finding no longer takes this answer: true when someone else had answered first and the page now shows it. */
+  onRefused: () => Promise<boolean>
   /** The decision was put off before: it can be taken now, not put off again. */
   deferred?: boolean
 }) {
@@ -50,6 +54,7 @@ export function DeterminationForm({
     try {
       await onRecorded(await client.postDetermination(merchantId, finding.findingId, { answer, note: note.trim() }))
     } catch (e) {
+      if (e instanceof ApiError && e.status === 409 && (await onRefused())) return
       setError(e instanceof ApiError ? e.code : 'INTERNAL')
     } finally {
       setBusy(false)
@@ -72,7 +77,7 @@ export function DeterminationForm({
         {answers.map((a) => (
           <label key={a} className="flex items-start gap-2 text-[0.8125rem] leading-5">
             <input type="radio" name={groupId} value={a} checked={answer === a} onChange={() => setAnswer(a)} className="mt-[3px]" />
-            <span>{answerText(t, a, finding.linkConflict)}</span>
+            <span>{keepWordsWhole(answerText(t, a, finding.linkConflict))}</span>
           </label>
         ))}
       </fieldset>

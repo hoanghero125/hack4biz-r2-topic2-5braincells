@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import type { DifferenceType, Finding, OrderDetail } from '../../api/types'
 import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
@@ -9,17 +8,24 @@ import { pick } from '../../i18n/lookup'
 import { useSession } from '../../session'
 import { StatementCheck, hasStatementCheck } from '../credits/StatementCheck'
 import { causeLabel } from '../shared/causeLabel'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
+import { linkedOrder } from '../shared/pair'
 import type { CaseData } from './caseData'
 import { checkOutcomes } from './checkOutcomes'
 import { BooksTable, Head, Row, WorkingTable } from './FigureTables'
 import { PairView } from './PairView'
 import { SectionTitle } from './SectionTitle'
+import { TabLink } from './TabLink'
 
 type ConclusionKey = keyof Dictionary['caseFile']['summary']['conclusions']
 
-/** The sentence follows what the API says: a finding that waits for a person, the kind, what arrived, and the window. */
+/**
+ * The sentence follows what the API says: a finding that waits for a person, the order a person linked the payment to,
+ * then the kind, what arrived, and the window.
+ */
 function conclusionKey(order: OrderDetail, finding: Finding | null, kind: DifferenceType | null): ConclusionKey {
   if (finding?.state === 'AWAITING_DETERMINATION') return 'decide'
+  if (linkedOrder(order.determination?.answer, finding?.linkConflict)) return 'linkDecided'
   switch (kind) {
     case 'LOSS': {
       const received = order.moneyPosition?.moneyReceivedVnd ?? 0
@@ -142,6 +148,12 @@ export function SummaryTab({ data }: { data: CaseData }) {
   const books = related ? null : (order.booksGap ?? null)
   const owner = proposal?.ownerTeam ?? cause?.defaultOwner ?? null
 
+  const conflict = finding?.linkConflict
+  const conclusion = interpolate(c.summary.conclusions[conclusionKey(order, finding, kind)], {
+    paymentId: conflict?.paymentId ?? dash,
+    orderId: linkedOrder(order.determination?.answer, conflict) ?? dash,
+  })
+
   // Money still within its payment term is no difference: it is named as not yet due, with the amount the API gives.
   const notDueVnd = finding?.waiting?.stillDueVnd ?? 0
   const difference = position
@@ -170,7 +182,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
     <div className="flex flex-col gap-5">
       <section>
         <SectionTitle>{c.summary.conclusion}</SectionTitle>
-        <p className="mb-0 mt-2 text-sm font-medium leading-6">{c.summary.conclusions[conclusionKey(order, finding, kind)]}</p>
+        <p className="mb-0 mt-2 text-sm font-medium leading-6">{keepWordsWhole(conclusion)}</p>
       </section>
 
       <dl className="m-0 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
@@ -202,9 +214,9 @@ export function SummaryTab({ data }: { data: CaseData }) {
             passed: checks.passed,
             applicable: checks.applicable,
           })}{' '}
-          <Link to="?tab=investigation" className="whitespace-nowrap font-medium text-brand underline">
+          <TabLink tab="investigation" className="whitespace-nowrap font-medium text-brand underline">
             {c.summary.aiLink}
-          </Link>
+          </TabLink>
         </p>
       )}
 
@@ -217,7 +229,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
         </section>
       )}
 
-      {related && <PairView a={order} b={related} conflict={finding?.linkConflict} />}
+      {related && <PairView a={order} b={related} conflict={conflict} />}
 
       {(!related || hasDeductions) && (
         // The two tables sit side by side only where each has room for its labels on one line; narrower, they stack.

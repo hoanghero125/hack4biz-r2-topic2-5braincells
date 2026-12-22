@@ -2,7 +2,7 @@
 // where the focus goes, the counts in the menu, and the trail. Every id, name and figure here is made up for these tests.
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MERCHANT_A, findingIdOf, investigationIdOf, makeAudit, openApp, proposalIdOf, type App, type World } from './test/contractApi'
+import { MERCHANT_A, findingIdOf, investigationIdOf, makeAudit, makeProposal, openApp, proposalIdOf, type App, type World } from './test/contractApi'
 import { ACCOUNTANT_ID, ACCOUNTANT_NAME, N, OWNER_ID, OWNER_NAME, buildCaseWorld, casePath, code } from './test/caseWorld'
 import { installDialogPolyfill, main, norm, textOf } from './test/ui'
 
@@ -20,6 +20,7 @@ const panel = () => screen.getByRole('tabpanel')
 const rail = () => screen.getByRole('complementary', { name: 'Đề xuất' })
 const orderIn = (world: World, n: number) => world.orders[MERCHANT_A]!.find((o) => o.orderId === code(n))!
 const proposalIn = (world: World, n: number) => world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(n))!
+const DECIDE = 'cần người có thẩm quyền quyết định.'
 const QUESTION = { vi: 'Khoản thanh toán thuộc đơn nào?', en: 'Which order does the payment belong to?' }
 
 async function answerWith(app: App, label: string, note: string) {
@@ -93,11 +94,57 @@ describe('the answer a person records on a pair', () => {
     await waitFor(() => expect(textOf(rail())).toContain('Ghi chú: Chờ ngân hàng'))
     expect(textOf(rail())).toContain('Quyết định đang tạm hoãn.')
     expect(textOf(main())).toContain('Cần xác định liên kết đúng.')
+    expect(textOf(panel())).toContain(DECIDE)
     expect(screen.queryByRole('radio', { name: 'Tạm hoãn để rà soát sau' })).toBeNull()
     await answerWith(app, `Theo hệ thống bán hàng: ${code(N.pairA)}`, 'Ngân hàng đã trả lời')
     expect(await screen.findByRole('button', { name: 'Duyệt' })).toBeInTheDocument()
     expect(textOf(rail())).toContain('Ghi chú: Ngân hàng đã trả lời')
     expect(app.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/determinations'))).toHaveLength(2)
+  })
+
+  it.each([
+    ['the first order', N.pairA],
+    ['the other order', N.pairB],
+  ])('the conclusion follows the answer on %s: still to decide after a deferral, then the order the payment is linked to', async (_, n) => {
+    const app = await openCase(n, undefined, pairWorld())
+    await waitFor(() => expect(textOf(panel())).toContain(DECIDE))
+    await answerWith(app, 'Tạm hoãn để rà soát sau', 'Chờ ngân hàng')
+    await waitFor(() => expect(textOf(rail())).toContain('Ghi chú: Chờ ngân hàng'))
+    expect(textOf(panel())).toContain(DECIDE)
+    await answerWith(app, `Theo hệ thống bán hàng: ${code(N.pairA)}`, 'Ngân hàng đã trả lời')
+    await screen.findByRole('button', { name: 'Duyệt' })
+    const summary = textOf(panel())
+    expect(summary).not.toContain(DECIDE)
+    expect(summary).toContain(`Theo quyết định đã ghi nhận, khoản thanh toán T-PAY-PAIR thuộc đơn ${code(N.pairA)}. Số liệu dưới đây là số liệu trước khi điều chỉnh liên kết.`)
+  })
+
+  it('an answer someone else recorded first is shown in place of the form, with a word that it was not this one', async () => {
+    const world = pairWorld()
+    const app = await openCase(N.pairA, undefined, world)
+    await screen.findByRole('radio', { name: /^Theo cổng/ })
+    // Meanwhile, in another session.
+    const other = { answer: 'ACCEPT_OMS_LINK', note: 'Khách xác nhận', displayName: ACCOUNTANT_NAME, role: 'MERCHANT_ACCOUNTANT', recordedAt: '2026-12-10T10:20:00+07:00' }
+    const proposal = makeProposal(990, { findingIds: [findingIdOf(N.pairA)], recipientKind: 'INTERNAL', components: ['LINK_CORRECTION', 'BOOK_CORRECTION'] })
+    world.proposals[MERCHANT_A]!.push(proposal)
+    world.findings[MERCHANT_A]!.find((f) => f.findingId === findingIdOf(N.pairA))!.state = 'PROPOSED'
+    for (const n of [N.pairA, N.pairB]) Object.assign(orderIn(world, n), { determination: other, proposal: { proposalId: proposal.proposalId, state: 'PROPOSED' } })
+
+    await answerWith(app, `Theo cổng thanh toán: ${code(N.pairB)}`, 'Sao kê ghi mã đơn này')
+    await waitFor(() => expect(textOf(rail())).toContain(`Theo hệ thống bán hàng: ${code(N.pairA)}`))
+    expect(textOf(rail())).toContain(ACCOUNTANT_NAME)
+    expect(within(rail()).getByRole('alert')).toHaveTextContent('Quyết định của bạn chưa được ghi nhận vì đơn này đã có quyết định.')
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(await screen.findByRole('button', { name: 'Duyệt' })).toBeInTheDocument()
+    expect(textOf(document.activeElement)).toContain('Quyết định đã ghi nhận')
+  })
+
+  it('an answer the API refuses for another reason leaves the form with what was written and says why', async () => {
+    const world = pairWorld()
+    world.refuse.determinations = { status: 409, code: 'INVALID_STATE' }
+    const app = await openCase(N.pairA, undefined, world)
+    await answerWith(app, `Theo cổng thanh toán: ${code(N.pairB)}`, 'Sao kê ghi mã đơn này')
+    expect(await within(rail()).findByRole('alert')).toBeInTheDocument()
+    expect(within(rail()).getByRole('textbox')).toHaveValue('Sao kê ghi mã đơn này')
   })
 })
 
@@ -131,6 +178,31 @@ describe('the approval and the return', () => {
       .getAllByRole('term')
       .map((dt) => `${textOf(dt)}: ${textOf(dt.nextElementSibling)}`)
     expect(facts).toEqual([`Đơn hàng: ${code(N.loss)}`, 'Đề xuất: Khiếu nại hãng vận chuyển', 'Bên nhận: PV_THREE', 'Số tiền: 407.070 ₫'])
+  })
+
+  it.each([
+    ['the first order', casePath(N.pairA)],
+    ['the other order', casePath(N.pairB)],
+    ['the list of proposals', `/merchants/${MERCHANT_A}/proposals`],
+  ])('of a corrected link names both orders, the same way from %s', async (_, path) => {
+    const world = buildCaseWorld()
+    const proposal = makeProposal(990, { findingIds: [findingIdOf(N.pairA)], recipientKind: 'INTERNAL', recipientRef: null, components: ['LINK_CORRECTION', 'BOOK_CORRECTION'] })
+    world.proposals[MERCHANT_A] = [proposal]
+    const finding = world.findings[MERCHANT_A]!.find((f) => f.findingId === findingIdOf(N.pairA))!
+    Object.assign(finding, { state: 'PROPOSED', proposalId: proposal.proposalId })
+    for (const n of [N.pairA, N.pairB]) Object.assign(orderIn(world, n), { proposal: { proposalId: proposal.proposalId, state: 'PROPOSED' } })
+    const app = await openApp({ path, signedInAs: OWNER_ID, world })
+    for (const [opener, title] of [
+      ['Duyệt', 'Duyệt đề xuất này?'],
+      ['Trả lại', 'Trả lại đề xuất để soạn lại?'],
+    ] as const) {
+      // In the list the question opens over the proposal's own panel.
+      await app.user.click(screen.queryByRole('dialog') ? within(screen.getByRole('dialog')).getByRole('button', { name: opener }) : await screen.findByRole('button', { name: new RegExp(`^${opener}`) }))
+      const dialog = await screen.findByRole('dialog', { name: title })
+      expect(textOf(dialog)).toContain(`${code(N.pairA)}, ${code(N.pairB)}`)
+      await app.user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: title })).toBeNull())
+    }
   })
 })
 
@@ -199,6 +271,33 @@ describe('the steps after approval', () => {
     expect(stepButtons().map((b) => /\bbg-accent\b/.test(b.className))).toEqual([true, false])
   })
 
+  it.each([
+    ['an action the partner answered is closed next', 'ACTION', 'ACCEPTED', 'Đóng hồ sơ', ['Đóng hồ sơ', 'Ghi nhận phản hồi của đối tác'], [true, false]],
+    ['a disputed claim is closed next', 'CLAIM', 'DISPUTED', 'Đóng hồ sơ', ['Đóng hồ sơ', 'Ghi nhận phản hồi của đối tác'], [true, false]],
+    ['an accepted claim waits for the money', 'CLAIM', 'ACCEPTED', 'Chờ khoản ghi có trên sao kê', ['Ghi nhận phản hồi của đối tác', 'Đóng hồ sơ'], [false, false]],
+  ] as const)('after a reply, %s', async (_, closureKind, outcome, next, buttons, filled) => {
+    const reply = { outcome, note: 'Đã nhận hồ sơ', displayName: OWNER_NAME, recordedAt: '2026-12-12T11:00:00+07:00' }
+    await openCase(N.approved, 'proposal', stage(N.approved, { state: 'SENT', lifecycle: 'SENT', closureKind, replies: [reply] }))
+    expect(textOf(rail())).toContain(`Bước tiếp theo: ${next}`)
+    expect(stepButtons().map((b) => norm(b.textContent))).toEqual(buttons)
+    expect(stepButtons().map((b) => /\bbg-accent\b/.test(b.className))).toEqual(filled)
+  })
+
+  it('internal work with a customer to pay back is started, then its four parts say what is done', async () => {
+    const internal = { recipientKind: 'INTERNAL', recipientRef: null, closureKind: 'REVERSAL', approvalsGiven: [] }
+    const legs = ['REFUND', 'FEES', 'BOOKS', 'DISPUTE'].map((leg) => ({ leg, status: 'OPEN', displayName: null, recordedAt: null, note: null }))
+    const app = await openCase(N.books, 'proposal', stage(N.books, { ...internal, state: 'APPROVED', lifecycle: 'APPROVED', legs }))
+    expect(stepButtons().map((b) => norm(b.textContent))).toEqual(['Bắt đầu thực hiện'])
+    expect(within(rail()).getByRole('link', { name: 'Bắt đầu thực hiện' })).toBeInTheDocument()
+    await app.user.click(stepButtons()[0]!)
+    expect(textOf(await screen.findByRole('dialog'))).not.toMatch(/đã thực hiện|đã xong|hoàn tất/i)
+    cleanup()
+    await openCase(N.books, 'proposal', stage(N.books, { ...internal, state: 'SENT', lifecycle: 'SENT', legs, sentAt: '2026-12-12T10:00:00+07:00', sentBy: OWNER_NAME }))
+    expect(textOf(rail())).toContain('Đang thực hiện')
+    expect(textOf(main())).not.toMatch(/Đã thực hiện|Đã gửi/)
+    expect(within(rail()).getByRole('link', { name: 'Bốn phần việc hoàn trả' })).toBeInTheDocument()
+  })
+
   it('of a reversal are its four parts, then the closing; the rail and the tab name the same one', async () => {
     const legs = (status: string) => ['REFUND', 'FEES', 'BOOKS', 'DISPUTE'].map((leg) => ({ leg, status, displayName: null, recordedAt: null, note: null }))
     const filled = () => within(screen.getByRole('region', { name: 'Tiến trình hồ sơ' })).getAllByRole('button').filter((b) => /\bbg-accent\b/.test(b.className)).map((b) => norm(b.textContent))
@@ -258,9 +357,14 @@ describe('what the AI did, on the summary', () => {
     const world = buildCaseWorld()
     const { hypotheses } = world.investigations[investigationIdOf(N.loss)]!.result as { hypotheses: { status: string }[] }
     const rejected = hypotheses.filter((h) => h.status === 'REJECTED').length
-    await openCase(N.loss, undefined, world)
+    const app = await openCase(N.loss, undefined, world)
     await waitFor(() => expect(textOf(panel())).toContain(`AI đã xét ${hypotheses.length} giả thuyết, bác bỏ ${rejected}, đạt 1/2 kiểm tra.`))
-    expect(within(panel()).getByRole('link', { name: 'Xem phân tích AI' })).toHaveAttribute('href', expect.stringContaining('?tab=investigation'))
+    const link = within(panel()).getByRole('link', { name: 'Xem phân tích AI' })
+    expect(link).toHaveAttribute('href', expect.stringContaining('?tab=investigation'))
+    // The link leaves with its panel, so the focus goes to the tab it opens.
+    await app.user.click(link)
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Phân tích AI' })).toHaveAttribute('aria-selected', 'true'))
+    expect(screen.getByRole('tab', { name: 'Phân tích AI' })).toHaveFocus()
     cleanup()
     await openCase(N.rulesOnly)
     expect(textOf(panel())).not.toContain('AI đã xét')
@@ -328,5 +432,35 @@ describe('the history', () => {
       'Ghi nhận quyết địnhTạm hoãn để rà soát sau · Chờ ngân hàng',
       `Ghi nhận quyết địnhTheo cổng thanh toán: ${code(N.pairB)} · Theo sao kê`,
     ])
+  })
+
+  it('keeps the events of a returned proposal, with who and why, beside those of the one that replaced it', async () => {
+    const world = buildCaseWorld()
+    orderIn(world, N.loss).proposalIds = ['T-PRP-RETURNED', proposalIdOf(N.loss)]
+    const event = (seq: number, id: string, type: string, payload: Record<string, unknown>) => ({ ...makeAudit(seq, 'PROPOSAL', id, type, { name: OWNER_NAME, role: 'MERCHANT_OWNER' }), payload })
+    world.audit = [
+      event(1, 'T-PRP-RETURNED', 'APPROVAL_REJECTED', { note: 'Thiếu chứng từ' }),
+      event(2, proposalIdOf(N.loss), 'PROPOSAL_RESUBMITTED', { note: 'Đã bổ sung chứng từ' }),
+    ]
+    await openCase(N.loss, 'history', world)
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    expect(rows()[0]).toContain('Thiếu chứng từ')
+    expect(rows()[1]).toContain('Đã bổ sung chứng từ')
+  })
+
+  it('on a phone is a list, each entry with the event and its detail before who and when', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(312)
+    try {
+      const world = buildCaseWorld()
+      orderIn(world, N.pairA).determination = { answer: 'ACCEPT_GATEWAY_LINK', note: 'Theo sao kê', displayName: OWNER_NAME, role: 'MERCHANT_OWNER', recordedAt: '2026-12-09T09:00:00+07:00' }
+      world.audit = [{ ...makeAudit(1, 'FINDING', findingIdOf(N.pairA), 'DETERMINATION_RECORDED', { name: OWNER_NAME, role: 'MERCHANT_OWNER' }), payload: { answer: 'ACCEPT_GATEWAY_LINK' } }]
+      await openCase(N.pairA, 'history', world)
+      const list = await screen.findByRole('list', { name: 'Nhật ký của đơn' })
+      expect(within(panel()).queryByRole('table')).toBeNull()
+      const [entry] = within(list).getAllByRole('listitem').map((li) => textOf(li))
+      expect(entry).toMatch(new RegExp(`^Ghi nhận quyết định.*Theo sao kê.*${OWNER_NAME}.*Chủ doanh nghiệp.*\\d{2}/\\d{2}/2026`))
+    } finally {
+      width.mockRestore()
+    }
   })
 })

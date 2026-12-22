@@ -5,6 +5,7 @@ import { Money, moneyText } from '../../components/Money'
 import { Td, Th, tableClass } from '../../components/Table'
 import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
 import { answerText } from '../shared/pair'
 import { SectionTitle } from './SectionTitle'
 import { partyName } from '../shared/partyName'
@@ -53,7 +54,7 @@ export function PairView({ a, b, conflict }: { a: OrderDetail; b: OrderDetail; c
         {(!decision || decision.answer === 'DEFER') && ` ${c.pair.open}`}
         {decision && (
           <span className="block text-text">
-            {interpolate(c.pair.decided, { answer: answerText(t, decision.answer, conflict), name: decision.displayName, time: formatDateTime(decision.recordedAt) })}
+            {keepWordsWhole(interpolate(c.pair.decided, { answer: answerText(t, decision.answer, conflict), name: decision.displayName, time: formatDateTime(decision.recordedAt) }))}
           </span>
         )}
       </p>

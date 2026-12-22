@@ -1,5 +1,4 @@
 import { useId, useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { Agreement, Investigation, InvestigationAttempt, RuleOutcome } from '../../api/types'
 import { Badge, type Tone } from '../../components/Badge'
 import { moneyText } from '../../components/Money'
@@ -12,6 +11,7 @@ import { checkOutcomes } from './checkOutcomes'
 import { Hypotheses } from './Hypotheses'
 import { RefText } from './RefText'
 import { SectionTitle } from './SectionTitle'
+import { TabLink } from './TabLink'
 
 const AGREEMENT_TONE: Record<Agreement, Tone> = { AGREE: 'ok', PARTIAL: 'action', DISAGREE: 'action', NO_OPINION: 'neutral', NOT_COMPARED: 'neutral' }
 const OUTCOME_TONE: Record<RuleOutcome, Tone> = { PASSED: 'ok', FIRED: 'action', NOT_APPLICABLE: 'neutral', NOT_RUN: 'neutral' }
@@ -157,9 +157,9 @@ export function InvestigationTab({ data }: { data: CaseData }) {
     return (
       <div className="flex flex-col items-start gap-2">
         <p className="m-0 text-muted">{c.none}</p>
-        <Link to="?tab=summary" className="text-[0.8125rem] font-medium text-accent hover:underline">
+        <TabLink tab="summary" className="text-[0.8125rem] font-medium text-accent hover:underline">
           {c.noneNext}
-        </Link>
+        </TabLink>
       </div>
     )
   if (inv.status === 'RUNNING') return <p className="m-0 text-muted">{c.running}</p>
