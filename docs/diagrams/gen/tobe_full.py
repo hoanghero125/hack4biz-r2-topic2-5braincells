@@ -24,7 +24,7 @@ def build(prefix='tb'):
         out.append(f'<path id="{prefix}-{ident}" class="{cls}" d="{ortho(pts)}" marker-end="url(#{prefix}-{m})"/>')
 
     out.append(t(40, 44, 'To-Be: where the AI acts and where people approve', 24, True))
-    out.append(t(1560, 44, 'Source: BRD v1.5 \u00a73.2 (steps 1 to 13), BR-37, BR-49; Case Appendix C (stages 1 to 8)', 15, cls='label', anchor='end'))
+    out.append(t(1560, 44, 'Source: BRD 1.10 \u00a73.2.2, BR-37, BR-49; Case Appendix C (stages 1 to 8)', 15, cls='label', anchor='end'))
     out.append(t(40, 72, 'From data intake to the period close. The rule engine computes every figure, the AI investigates and explains, a checker guards its output, named people decide. With no model, a labelled rules-only mode runs.', 16, cls='label'))
 
     # ---------- band A: stages 1 to 5, steps 1 to 7 ----------
@@ -117,7 +117,7 @@ def build(prefix='tb'):
     r1, r2 = yl + 26, yl + 52
     out.append(t(40, r1, 'Legend', 15, True, 'label'))
     legend_row(out, prefix, 120, r1, [('code', 'Rule engine, checker and workflow'), ('ai', 'The AI acts here'), ('person', 'A person\u2019s step'),
-                                       ('approve', 'A person approves or decides here'), ('num', 'Step of BRD \u00a73.2')])
+                                       ('approve', 'A person approves or decides here'), ('num', 'Step number')])
     legend_row(out, prefix, 120, r2, [('wait', 'Wait: no action'), ('aiout', 'AI output, checked before use'), ('circle', 'Continues at the same mark')])
     return '\n  '.join(out + svgs), int(r2 + 13)
 
