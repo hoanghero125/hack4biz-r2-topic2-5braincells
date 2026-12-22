@@ -1,5 +1,7 @@
 # REVIA: đề xuất sản phẩm của nhóm
 
+**Cập nhật 21/12/2026:** khách hàng mục tiêu nay là hộ kinh doanh và doanh nghiệp siêu nhỏ bán đa kênh (BRD mục 1.2); bản này giữ nguyên nội dung cũ.
+
 Ý tưởng sản phẩm trong bản này được cả nhóm thống nhất ngày 14/12/2026. Tên sản phẩm là REVIA (Revenue Intelligence Assistant), chốt ngày 17/12/2026. Trạng thái ngày 18/12/2026: BRD bản 1.0 đã được product owner phê duyệt; phần nào đã xây, phần nào chưa được ghi ở [đề xuất giải pháp](proposal.md) bản tiếng Anh. Đây là nguồn quyết định về khách hàng mục tiêu, người dùng, vấn đề và giải pháp. Phần thiết kế và kế hoạch thực hiện nằm ở [đề xuất giải pháp](proposal.md) và [tài liệu kiến trúc](architecture.md); khi hai bên khác nhau về sản phẩm, tài liệu này được ưu tiên.
 
 ## REVIA - AI-powered Collection Assurance Service

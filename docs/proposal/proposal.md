@@ -4,7 +4,7 @@ Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Status: as buil
 
 REVIA: an AI-powered collection assurance service for multi-channel sellers. The target customer was changed after this proposal to household businesses and micro enterprises (BRD section 1.2); sections 1, 5 and 12 keep the earlier wording.
 
-The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
+The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product, except on the customer, which BRD section 1.2 now sets (D-42). This document keeps the design, the evidence and the plan.
 
 Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17 December 2026.
 
@@ -447,7 +447,7 @@ The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. T
 | Value of an hour | VND 25,500 | VND 25,500 | VND 25,500 | Region I minimum wage for 2026. A floor, so benefits are understated |
 | Merchant's yearly revenue | VND 600M | VND 1.2bn | VND 2.4bn | Assumption, below the VND 10bn ceiling of a micro enterprise in trade and around the VND 1bn household-business line. At this size the 6 weekly hours are about 0.15 FTE: reconciliation is a part-time task of the owner or a part-time or outsourced bookkeeper, not of a dedicated accountant |
 | Revenue recovered | 0.05% | 0.15% | 0.30% | Assumption. No Vietnamese leakage figure exists, and the dataset's rates must not be used |
-| Collections moved to VPBank QR | 10% | 20% | 30% | Assumption: the share of yearly revenue that moves from COD to VietQR Pay at VPBank, among merchants who consent to advice. On QR alone VPBank is not cheaper than a 0% provider (section 10), so the move is from COD. Marketplace payouts cannot move, so applying the share to the whole revenue overstates it |
+| Collections moved to VPBank QR | 10% | 20% | 30% | Assumption: the share of yearly revenue that moves from COD and plain transfers to VietQR Pay at VPBank, among merchants who consent to advice. On QR alone VPBank is not cheaper than a 0% provider (section 10), so the move is from COD and from transfers without an order reference. Marketplace payouts cannot move, so applying the share to the whole revenue overstates it |
 | Share of merchants who consent to advice and act on it | 100% | 100% | 100% | Placeholder until a pilot measures it: only merchants who consent to bank advice receive the recommendation (BRD BR-27) |
 | Bank's share of the 0.3% QR fee | 50% | 50% | 50% | Assumption |
 | Days moved collections stay in the merchant's VPBank account | 30.4 | 22.8 | 15.2 | Assumption, no source |

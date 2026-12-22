@@ -14,7 +14,7 @@ The team's business flow diagrams below are not deliverable 3; they show the sam
 | File | What it is | Page | Smallest text |
 |---|---|---|---|
 | `REVIA-business-flow-as-is.pdf` | As-Is business flow: the eight stages of Case Appendix C with the steps of the As-Is step table and their pain codes | One A4 landscape page | 7.5 pt |
-| `REVIA-business-flow-to-be.pdf` | To-Be business flow: the BRD 1.5 process from data intake to the period close, with where the AI acts and where people approve | One A4 landscape page | 7.5 pt |
+| `REVIA-business-flow-to-be.pdf` | To-Be business flow: the process of BRD 3.2.2 from data intake to the period close, with where the AI acts and where people approve | One A4 landscape page | 7.5 pt |
 | `to-be-overview-brd.png` and `.svg` | Compact To-Be flow for the body of BRD 1.5 to 1.7, sized for half an A4 portrait page (170 mm wide, 112 mm tall) | Image | 6.8 pt |
 
 Each PDF page carries the diagram's title, legend and source line. The export script (below) prints them from `as-is-flow.html` and `to-be-flow.html`: the drawing is fitted inside 8 mm margins, so 1600 drawing units take 281 mm and text of 15 units, the smallest on both pages, prints at 7.5 pt. The overview's smallest text is 17 units on a 1200-unit width.
@@ -32,7 +32,7 @@ The PDF files are the business analyst's diagrams and are not edited. The PNG fi
 
 ## Business flows, sequence and overview
 
-Earlier team drawings, made for BRD 1.5; the submitted flow diagrams are the two BPMN files above. They keep BRD 1.5 step numbers, section numbers and pain codes #1 to #5 (in BRD 1.10 the pains are PP01 to PP05, section 1.3).
+Earlier team drawings, made for BRD 1.5; the submitted flow diagrams are the two BPMN files above. They keep BRD 1.5 step numbers, section numbers and pain codes #1 to #5 (in BRD 1.10 the pains are PP01 to PP05, section 1.3); only the source line and the legend of the full To-Be were brought up to BRD 1.10, where the process is section 3.2.2.
 
 | Diagram | Source (edit this) | Files |
 |---|---|---|

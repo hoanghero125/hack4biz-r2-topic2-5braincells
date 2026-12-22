@@ -81,7 +81,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Nhịp:** trước 0,4; sau 1,4
 
-**Hình:** mỗi chấm là một đơn của MCH-018. 59 đơn nằm lẫn lộn, rồi tách về 10 nguồn tiền, mỗi nguồn có số ngày nhận tiền và mức trừ riêng (bảng dưới). Tất cả chảy về logo REVIA, dòng "Trợ lý đảm bảo doanh thu". Ba ô lần lượt hiện: **Tính đúng** số tiền bạn phải nhận; **AI** tìm lý do còn thiếu; **Bạn duyệt** việc đã soạn sẵn.
+**Hình:** mỗi chấm là một đơn của MCH-018. 59 đơn nằm lẫn lộn, rồi tách về 10 nguồn tiền, mỗi nguồn có số ngày nhận tiền và mức trừ riêng (bảng dưới). Tất cả chảy về logo REVIA, dòng "Trợ lý đảm bảo doanh thu". Ba ô lần lượt hiện: **Tính đúng** số tiền bạn phải nhận; **AI** tìm lý do còn thiếu; **Bạn duyệt** việc đã soạn sẵn. Dòng nhỏ ở chân hình: "Dữ liệu mô phỏng của cuộc thi, không phải biểu phí thật của các công ty."
 
 | Nguồn | Số ngày trung vị để nhận tiền | Tỷ lệ khấu trừ tổng |
 |---|---|---|
@@ -98,7 +98,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Bán càng nhiều kênh, tiền về càng lắt nhắt, mỗi nơi một ngày, mỗi nơi một mức phí. Rê-vi-a tính sẵn từng đơn bạn phải nhận bao nhiêu. Đơn nào thiếu, ây-ai tìm lý do, việc cần làm được soạn sẵn. Bạn xem lại rồi duyệt.
 
-**Phụ đề:** The more channels you sell on, the more scattered your money, each with its own date and its own fee. REVIA works out what you should receive for every order. When one falls short, AI finds the reason, and the next step is drafted for you. You read it over and approve.
+**Phụ đề:** The more channels you sell on, the more scattered the money: each pays on its own day and takes its own fee. REVIA works out what you should receive for every order. When one falls short, AI finds the reason, and the next step is drafted for you. You read it over and approve.
 
 ### C03 · SCREEN · Mở ra là thấy
 
@@ -120,11 +120,11 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Thẻ góc:** "Đòi khoản quá hạn · ORD-00047 · MCH-018".
 
-**Làm nổi bật:** "Phải thu theo hợp đồng 418.460 ₫"; ba dòng cộng trừ theo lời đọc; dòng vận đơn; dòng chưa có khoản ghi có.
+**Làm nổi bật:** "Phải thu theo hợp đồng 418.460 ₫"; ba dòng cộng trừ theo lời đọc; "Đã thu 0 ₫"; dòng chưa có khoản ghi có, với ngày thu dự kiến 14/09/2026.
 
-**Lời đọc:** Đơn này giao từ đầu tháng chín. Hãng vận chuyển đã thu tiền của khách, nhưng chưa nộp lại. Rê-vi-a lấy tiền hàng, cộng tiền ship, trừ phí, ra đúng số bạn phải nhận. Dò sang sao kê: chưa có đồng nào.
+**Lời đọc:** Đơn này giao từ đầu tháng chín, khách đã trả tiền khi nhận hàng. Rê-vi-a lấy tiền hàng, cộng tiền ship, trừ phí, ra đúng số bạn phải nhận. Theo hợp đồng, tiền phải về ngày mười bốn tháng chín. Dò sang sao kê, gần tám mươi ngày sau hạn, vẫn chưa có đồng nào.
 
-**Phụ đề:** This order was delivered in early September. The carrier has collected the buyer's cash but has not paid it over. REVIA takes the goods, adds shipping, subtracts the fees, and gets exactly what you should receive. Then it checks the bank statement: nothing has come in.
+**Phụ đề:** This order was delivered in early September, and the buyer paid on delivery. REVIA takes the price of the goods, adds shipping, subtracts the fees, and gets exactly what you should receive. By contract, the money was due on 14 September. On the bank statement, almost 80 days later, nothing has come in.
 
 ### C05 · SCREEN · AI tìm ra tiền đang ở đâu
 
@@ -146,29 +146,29 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Màn hình:** tab **Đề xuất**, **Thư gửi J&T Express**. **Duyệt**, **Xác nhận duyệt**. **In hoặc lưu PDF**: trang thư khổ A4 hiện trên màn hình.
 
-**Làm nổi bật:** mã vận đơn, số tiền, ngày thu dự kiến theo hợp đồng; trên trang in: tên người duyệt.
+**Làm nổi bật:** "Nội dung do AI soạn"; mã vận đơn, số tiền, ngày thu dự kiến theo hợp đồng; trên trang in: tên người duyệt.
 
 **Dấu kết luận:** ĐÒI.
 
-**Lời đọc:** Thư đòi tiền đã viết sẵn, đủ mã vận đơn, số tiền và ngày phải trả. Bạn đọc lại, bấm duyệt, rồi in ra gửi đi. Rê-vi-a không bao giờ tự gửi thay bạn.
+**Lời đọc:** Ây-ai soạn sẵn thư đòi tiền. Mã vận đơn, số tiền, ngày phải trả lấy thẳng từ hồ sơ. Bạn đọc lại, bấm duyệt, rồi in ra gửi đi. Rê-vi-a không bao giờ tự gửi thay bạn.
 
-**Phụ đề:** The claim letter is already written, with the waybill, the amount and the due date. You read it through, approve it, then print it and send it. REVIA never sends anything on your behalf.
+**Phụ đề:** AI has drafted the claim letter. The waybill, the amount and the due date come straight from the case file. You read it through, approve it, then print it and send it. REVIA never sends anything on your behalf.
 
 ### C07 · SCREEN · Biết lúc nào nên chờ, ORD-02186
 
 **Nhịp:** trước 0,6; sau 2,4
 
-**Màn hình:** **Các khoản phải thu**: vùng **Ai đang giữ tiền của bạn**, rồi dòng `ORD-02186`.
+**Màn hình:** **Các khoản phải thu**: vùng **Ai đang giữ tiền của bạn**, rồi dòng `ORD-02186`. Bấm ORD-02186: đầu hồ sơ và khung **Đề xuất** "Không có việc cần làm".
 
 **Thẻ góc:** "Chưa đến hạn thì chờ · ORD-02186 · MCH-018".
 
-**Làm nổi bật:** bảng người đang giữ tiền; nhãn "Chưa đến hạn"; "Rà soát 04/12/2026".
+**Làm nổi bật:** bảng người đang giữ tiền; nhãn "Chưa đến hạn"; "Dữ liệu đến 02/12/2026"; "trong hạn thanh toán đến 03/12/2026"; "Không có việc cần làm"; "rà soát lại ngày 04/12/2026".
 
 **Dấu kết luận:** CHỜ.
 
-**Lời đọc:** Ai đang giữ tiền của bạn, giữ bao nhiêu, bao giờ phải trả, xem một trang là rõ. Còn đơn thứ hai thì sao? Tiền cũng chưa về, nhưng chưa đến hạn. Đòi lúc này chỉ mất lòng đối tác. Cứ chờ, Rê-vi-a đã hẹn sẵn ngày xem lại.
+**Lời đọc:** Ai đang giữ tiền của bạn, giữ bao nhiêu, bao giờ phải trả, xem một trang là rõ. Còn đơn thứ hai thì sao? Tiền cũng chưa về, nhưng hạn là mùng ba tháng mười hai, mà số liệu mới chốt đến mùng hai. Đòi lúc này chỉ mất lòng đối tác. Cứ chờ, Rê-vi-a đã hẹn sẵn ngày xem lại.
 
-**Phụ đề:** Who is holding your money, how much, and when it is due: one page shows it all. And the second order? The money has not come in either, but it is not due yet. Claiming now would only annoy your partner. Just wait, REVIA has already set the day to look again.
+**Phụ đề:** Who is holding your money, how much, and when it is due: one page shows it all. And the second order? The money has not come in either, but the deadline is 3 December, and the figures here stop at 2 December. Claiming now would only annoy your partner. Just wait, REVIA has already set the day to look again.
 
 ### C08 · SCREEN · Tiền về, biết của đơn nào, ORD-00186 (MCH-036)
 
@@ -180,9 +180,9 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Làm nổi bật:** "734.000 ₫ vào ngân hàng ngày 08/09/2026"; câu nói đây là ứng viên duy nhất; "Đơn khác cũng khớp: 0".
 
-**Lời đọc:** Khách chuyển khoản mà quên ghi mã đơn? Rê-vi-a so số tiền với ngày chuyển, tìm ra đơn khớp. Bạn thấy đúng thì duyệt.
+**Lời đọc:** Khách chuyển khoản mà quên ghi mã đơn? Rê-vi-a đối chiếu số tiền và ngày chuyển, tìm ra đúng một đơn khớp. Đủ hai người duyệt mới được ghi sổ.
 
-**Phụ đề:** A customer paid by transfer and forgot the order code? REVIA compares the amount and the date, and finds the order that fits. If it looks right, you approve it.
+**Phụ đề:** A customer paid by transfer and forgot the order code? REVIA checks the amount and the date, and finds the one order that fits. It is booked only after two people approve.
 
 ### C09 · SCREEN · Tiền của khách, trả lại khách, ORD-00373 (MCH-011)
 
@@ -194,9 +194,9 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Làm nổi bật:** hai dòng 931.000 ₫; "Phải hoàn trả khách 931.000 ₫".
 
-**Lời đọc:** Cũng có khi tiền về nhiều hơn số phải nhận. Đơn này, khách bị trừ tiền hai lần. Rê-vi-a không tính khoản thừa vào doanh thu, mà nhắc bạn trả lại khách đủ chín trăm ba mươi mốt nghìn đồng.
+**Lời đọc:** Cũng có khi tiền về nhiều hơn số phải nhận. Đơn này, khách bị trừ tiền hai lần, mà hồ sơ chưa có khoản hoàn nào. Rê-vi-a không tính khoản thừa vào doanh thu, mà nhắc bạn trả lại khách đủ chín trăm ba mươi mốt nghìn đồng.
 
-**Phụ đề:** Sometimes more money comes in than it should. On this order, the customer was charged twice. REVIA keeps the extra out of your revenue and tells you to pay the customer back the full VND 931,000.
+**Phụ đề:** Sometimes more money comes in than it should. On this order, the customer was charged twice, and the records show no refund. REVIA keeps the extra out of your revenue and tells you to pay the customer back the full VND 931,000.
 
 ### C10 · SCREEN · Hai người duyệt
 
@@ -208,9 +208,9 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Dấu kết luận:** HOÀN TIỀN.
 
-**Lời đọc:** Khoản hoàn này cần cả chủ cửa hàng và kế toán cùng duyệt. Không ai quyết một mình.
+**Lời đọc:** Khoản hoàn này làm thay đổi sổ sách, nên cần cả chủ cửa hàng và kế toán cùng duyệt. Không ai quyết một mình.
 
-**Phụ đề:** This refund needs both the owner and the accountant to approve it. Nobody decides alone.
+**Phụ đề:** This refund changes the books, so both the owner and the accountant must approve it. Nobody decides alone.
 
 ### C11 · SCREEN · Theo đến khi xong việc
 
@@ -252,33 +252,35 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Cuối kỳ, doanh thu từng kênh tách sẵn, kế toán tải về rà lại. Tám mươi triệu đồng bạn tự nạp vào tài khoản cũng được để riêng, không lẫn vào tiền bán hàng.
 
-**Phụ đề:** Period revenue comes split by channel, ready for your accountant to check. The VND 80,000,000 you put in yourself stays apart from your sales.
+**Phụ đề:** At the end of the period, revenue is already split by channel, ready for your accountant to check. The VND 80,000,000 you put in yourself stays apart from your sales.
 
 ### C14 · SCREEN · Chọn cách thu tiền có lợi hơn, và phương án VPBank
 
-**Nhịp:** trước 0,5; sau 1,4
+**Nhịp:** trước 0,5; sau 2,0
 
-**Màn hình:** **Phân tích kênh**, tab **Khuyến nghị**, thẻ **Website** "Đổi nhà cung cấp". Mở **So sánh tham khảo với VPBank**, vùng **MerchantQR**, "Loại thanh toán: VietQR".
+**Màn hình:** **Phân tích kênh**, tab **Khuyến nghị**, thẻ **Website** "Đổi nhà cung cấp", rồi khung **Dịch vụ VPBank gần nhất: MerchantQR** trên cùng thẻ.
 
 **Thẻ góc:** "So sánh tham khảo: không phải lời chào bán hay cam kết của VPBank."
 
-**Làm nổi bật:** "Thu hộ COD chiếm 28,75% doanh thu gộp của kênh"; số đơn COD quá hạn chưa được chuyển tiền; 92.570 ₫ và 5.139 ₫; câu so với phương án rẻ nhất đã ký hợp đồng.
+**Làm nổi bật:** "Thu hộ COD chiếm 28,75% doanh thu gộp của kênh"; số đơn COD quá hạn chưa được chuyển tiền; 92.570 ₫, 0 ₫ và 5.139 ₫; "VPBank chỉ tốt hơn nếu tiền về trong 1 ngày làm việc".
 
-**Lời đọc:** Kênh nào đang làm bạn tốn tiền, Rê-vi-a chỉ ra luôn. Website này có gần ba mươi phần trăm doanh thu là thu hộ, vừa mất phí, vừa có hai đơn quá hạn chưa được trả tiền. Nên mời khách trả trước bằng mã Việt-kiu-a. Mức phí của Vê-pê-banh đặt ngay bên cạnh để bạn so.
+**Lời đọc:** Kênh nào đang làm bạn tốn tiền, Rê-vi-a chỉ ra luôn. Website này có gần ba mươi phần trăm doanh thu là thu hộ, vừa mất phí, vừa có hai đơn quá hạn chưa được trả tiền. Nên mời khách trả trước bằng mã Việt-kiu-a. Những đơn này đang mất hơn chín mươi nghìn tiền phí, bằng mã thì miễn phí, qua Vê-pê-banh chừng năm nghìn. Vê-pê-banh chỉ tốt hơn nếu tiền về trong một ngày làm việc, mà thời gian này ngân hàng chưa công bố.
 
-**Phụ đề:** REVIA also shows which channel is costing you money. On this website, almost 30% of sales are cash on delivery, which costs fees, and two overdue orders still have not been paid over. So offer buyers prepayment by VietQR. VPBank's fee sits right beside it for you to compare.
+**Phụ đề:** REVIA also shows which channel is costing you money. On this website, almost 30% of sales are cash on delivery, which costs fees, and two overdue orders still have not been paid over. So offer buyers prepayment by VietQR. These orders now cost over VND 90,000 in fees; by QR they are free, by VPBank about VND 5,000. VPBank is the better choice only if it pays within one business day, a time it has not published.
 
 ### C15 · SCREEN · Kênh nào giữ, kênh nào đổi (MCH-011)
 
-**Nhịp:** trước 0,9; sau 1,4
+**Nhịp:** trước 0,9; sau 1,6
 
-**Màn hình:** đăng nhập **Chủ doanh nghiệp, MCH-011** ngoài khung hình. **Phân tích kênh**, tab **Khuyến nghị**: **Shopee** và **TikTok Shop** "Giữ nguyên", **Website** "Đổi nhà cung cấp".
+**Màn hình:** tài khoản **Kế toán, MCH-011**. **Tổng quan đối soát**: thẻ **Thiếu hụt** và **Thu thừa đã về tài khoản**. **Phân tích kênh**, tab **Khuyến nghị**: **Shopee** và **TikTok Shop** "Giữ nguyên", **Website** "Đổi nhà cung cấp", khung **Dịch vụ VPBank gần nhất: MerchantQR**.
 
-**Làm nổi bật:** ba nhãn kết luận; "Thu hộ COD chiếm 23,53% doanh thu gộp của kênh".
+**Thẻ góc:** "Hai khoản để riêng, không bù trừ · MCH-011".
 
-**Lời đọc:** Cửa hàng này thì hai sàn giữ nguyên, còn website cũng nên chuyển thu hộ sang trả trước.
+**Làm nổi bật:** 1.838.585 ₫ và 1.720.047 ₫; ba nhãn kết luận; 107.030 ₫, 30.774 ₫, 0 ₫.
 
-**Phụ đề:** For this shop, keep Shopee and TikTok Shop as they are, but move the website from cash on delivery to prepayment too.
+**Lời đọc:** Cửa hàng này thu thiếu hơn một triệu tám, lại thu thừa của khách hơn một triệu bảy. Hai khoản để riêng, không bù qua bù lại. Hai sàn giữ nguyên. Website cũng nên chuyển thu hộ sang trả trước: những đơn này mất hơn một trăm nghìn tiền phí, qua Vê-pê-banh chừng ba mươi nghìn, bằng mã đang dùng thì miễn phí.
+
+**Phụ đề:** This shop is short by over VND 1.8 million, and took over VND 1.7 million too much from customers. The two are never offset. Keep both marketplaces. On the website, move cash on delivery to prepayment too: these orders cost over VND 100,000 in fees, about VND 30,000 by VPBank, and nothing by the QR code already in use.
 
 ### C16 · SCREEN · Ngân hàng chỉ xem khi bạn đồng ý
 
@@ -298,7 +300,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Nhịp:** trước 0,6; sau 3,4
 
-**Hình:** hai đơn của C01 trở lại đúng vị trí cũ. Dấu **ĐÒI** đóng lên ORD-00047, dấu **CHỜ** đóng lên ORD-02186, đúng lúc giọng đọc nói. Sau đó logo REVIA ở giữa, dòng "Trợ lý đảm bảo doanh thu", logo Hack4Biz và VPBank, dòng "Hack4Biz · Vòng 2 · Đề 2 · 5 braincells". Mã commit một dòng nhỏ ở cuối, không đọc.
+**Hình:** hai đơn của C01 trở lại đúng vị trí cũ. Dấu **ĐÒI** đóng lên ORD-00047, dấu **CHỜ** đóng lên ORD-02186, đúng lúc giọng đọc nói. Sau đó logo REVIA ở giữa, dòng "Trợ lý đảm bảo doanh thu", logo Hack4Biz và VPBank, dòng "Hack4Biz · Vòng 2 · Đề 2 · 5 braincells". Dòng nhỏ "Dữ liệu trong video là dữ liệu mô phỏng do Ban tổ chức cung cấp." Mã commit một dòng nhỏ ở cuối, không đọc.
 
 **Lời đọc:** Đơn này, đòi. Đơn này, chờ. Có Rê-vi-a, bạn biết tiền của mình đang ở đâu và phải làm gì tiếp.
 
@@ -329,10 +331,12 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 | 1.853.890 ₫ ("hơn một triệu tám") | C03 | Tổng quan MCH-018, thẻ Thiếu hụt |
 | 411.000 + 25.000 − 17.540 = 418.460 ₫; đến hạn 14/09/2026 | C02, C04, C06 | Hồ sơ ORD-00047, Tóm tắt, Bằng chứng, thư |
 | Đạt 10/10 kiểm tra áp dụng | C05 | Phân tích AI của ORD-00047 |
-| 120.990 ₫; rà soát 04/12/2026 | C07 | Các khoản phải thu MCH-018, dòng ORD-02186 |
+| 79 ngày ("gần tám mươi ngày") | C04 | Các khoản phải thu MCH-018, dòng ORD-00047 |
+| 120.990 ₫; chốt số liệu 02/12/2026; hạn 03/12/2026; rà soát 04/12/2026 | C07 | Hồ sơ ORD-02186, đầu hồ sơ và khung Đề xuất |
 | 734.000 ₫, 08/09/2026 | C08 | Hồ sơ ORD-00186, MCH-036 |
 | 931.000 ₫ hai lần; hoàn 931.000 ₫ | C09, C10 | Hồ sơ ORD-00373, Bằng chứng và Tóm tắt |
 | 25.170 ₫, 18.458 ₫, 6.712 ₫; CTR-0343, CTR-0342 | C12 | Hồ sơ ORD-02095, Tóm tắt |
 | 80.000.000 ₫ | C13 | Doanh thu theo kỳ MCH-018 |
-| 28,75% ("gần ba mươi phần trăm"); 2 đơn COD quá hạn chưa được chuyển tiền; 92.570 ₫; 5.139 ₫ | C14 | Khuyến nghị MCH-018, thẻ Website, MerchantQR |
-| 23,53% | C15 | Khuyến nghị MCH-011, thẻ Website |
+| 28,75% ("gần ba mươi phần trăm"); 2 đơn COD quá hạn chưa được chuyển tiền; 92.570 ₫; 0 ₫; 5.139 ₫; 1 ngày làm việc | C14 | Khuyến nghị MCH-018, thẻ Website, khung Dịch vụ VPBank gần nhất |
+| 1.838.585 ₫; 1.720.047 ₫ | C15 | Tổng quan MCH-011 |
+| 107.030 ₫; 30.774 ₫; 0 ₫ | C15 | Khuyến nghị MCH-011, thẻ Website, khung Dịch vụ VPBank gần nhất |

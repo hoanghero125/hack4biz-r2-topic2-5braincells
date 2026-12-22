@@ -1,5 +1,7 @@
 # Tóm tắt đề xuất giải pháp
 
+**Cập nhật 21/12/2026:** khách hàng mục tiêu nay là hộ kinh doanh và doanh nghiệp siêu nhỏ bán đa kênh (BRD mục 1.2); bản này giữ nguyên nội dung cũ.
+
 Bản tóm tắt bằng tiếng Việt của [đề xuất giải pháp](proposal.md) (bản đầy đủ bằng tiếng Anh). Trạng thái ngày 18/12/2026: BRD bản 1.0 đã được product owner phê duyệt; phần nào đã xây, phần nào chưa được ghi ở [đề xuất giải pháp](proposal.md) bản tiếng Anh. Nhóm đã thống nhất đề xuất sản phẩm ngày 14/12/2026 ([đề xuất sản phẩm của nhóm](revia-de-xuat-nhom.md), được ưu tiên khi có điểm khác về sản phẩm).
 
 ## Chúng ta xây dựng gì
