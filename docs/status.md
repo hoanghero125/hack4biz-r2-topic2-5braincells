@@ -55,7 +55,7 @@ The 11 deliverables of the case. All are required.
 | 8 | Prompt Engineering Document | [`generated/prompt-engineering.generated.md`](generated/prompt-engineering.generated.md); contracts in [`proposal/agent-contracts.md`](proposal/agent-contracts.md) | Generated from the code by `mra prompt-document`; a test fails when it differs from the code. The agent's run over the organisers' data is reported in `docs/generated/agent-eval.md`; the prompt document links to it |
 | 9 | Source code (GitHub) | The repository | Submitted as tag `r2-submission`; the hash is in the submission form and the video |
 | 10 | README | [`README.md`](../README.md) | Written; Testing covers the four situations, the edge case, the two merchant views and the agent, and how to walk the situations on screen. The commit of the submission is named by its tag, `r2-submission` |
-| 11 | Video Demo (3 to 5 minutes) | Not in the repository yet | Planned for the submission commit |
+| 11 | Video Demo (3 to 5 minutes) | [Release `r2-submission`](https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/releases/tag/r2-submission); script: [`demo-script.md`](demo-script.md) | Recorded from the submitted commit, with English subtitles |
 
 The requirements traceability matrix, [`requirements/rtm.md`](requirements/rtm.md), traces each of these deliverables to its evidence.
 

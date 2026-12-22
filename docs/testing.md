@@ -5,7 +5,7 @@ The full testing detail: what the suites cover, the four demonstration situation
 ## Test counts
 
 Run the commands under [Checks](running.md#checks).
-Results on the submitted commit: TODO-COUNT.
+Results on 22 December 2026, with the organisers' data: back end 9,677 passed and 10 skipped; front end 1,305 passed; browser layout suite 675 passed.
 Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 ## What the suites cover

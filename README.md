@@ -99,7 +99,7 @@ Proposals, approvals, determinations, consent, the agent's investigations and th
 ### Steps a judge can repeat
 
 1. Run `npm run check`: the first line is `PRACTICE SET GATE: net 50 of 50, date 50 of 50`.
-2. Run `npm run lint` and `MRA_DATA_DIR=<absolute path> npm test`. Result on the submitted commit: TODO-COUNT.
+2. Run `npm run lint` and `MRA_DATA_DIR=<absolute path> npm test`. Result on 22 December 2026: back end 9,677 passed and 10 skipped, front end 1,305 passed.
 3. Start the product as above and walk the four situations below.
 4. Consent: sign in as `Owner MCH-018`, open Channel analysis, "Sharing with the bank", choose "Agree to share" for payment channel advice. Sign out, sign in as `Bank staff`: Businesses lists that one business, and its summary shows totals and channel verdicts, no single order.
 
