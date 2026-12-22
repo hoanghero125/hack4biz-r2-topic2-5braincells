@@ -139,7 +139,9 @@ export function WorkScreen() {
   }
 
   const causes = references.state.status === 'ready' ? references.state.data.causes : []
-  const openRows = open.state.status === 'ready' ? open.state.data.data : []
+  // The records under the list wait for it, so they never stand where its rows are about to come.
+  const listed = list.state.status !== 'loading' && references.state.status !== 'loading'
+  const openRows = listed && open.state.status === 'ready' ? open.state.data.data : []
 
   return (
     <div className="flex flex-col gap-4">

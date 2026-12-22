@@ -43,7 +43,7 @@ type SortKey = 'status' | 'amount' | 'expected' | 'grace' | 'age'
 type Direction = 'asc' | 'desc'
 
 /** The channel and provider column, as on Orders: the width the figures leave, at least 8 rem; below `md` it gives way. */
-const CHANNEL_COLUMN = 'hidden md:table-cell'
+const CHANNEL_COLUMN = 'hidden md:table-cell @max-[44rem]/table:whitespace-normal'
 
 export const watchingKey = (merchantId: string) => `watching:${merchantId}`
 
@@ -254,11 +254,11 @@ export function WatchingScreen() {
                     </Td>
                     <Td className="tnum whitespace-nowrap">{order && !order.expectedPayoutDate ? w.noDate : formatDate(order?.expectedPayoutDate)}</Td>
                     {/* Under the payment deadline, only for a receivable inside its term: the day to look again, or why there is none (the reason is its tooltip). */}
-                    <Td className="tnum whitespace-nowrap">
+                    <Td className="tnum">
                       {order && !order.graceEnds ? w.noDate : formatDate(order?.graceEnds)}
                       {waiting?.recheckDate ? (
                         <span className="block text-xs text-muted">
-                          {w.recheckLabel} {formatDate(waiting.recheckDate)}
+                          {w.recheckLabel} <span className="whitespace-nowrap">{formatDate(waiting.recheckDate)}</span>
                         </span>
                       ) : noRecheck ? (
                         <span title={noRecheck} className="block cursor-help text-xs text-muted underline decoration-dotted underline-offset-4">
@@ -286,7 +286,8 @@ export function WatchingScreen() {
     <div className="flex flex-col gap-4">
       {summary}
       {holders}
-      <section ref={tableRef} className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
+      {/* Its place depends on how many holders there are, so with its data it is drawn anew instead of sliding there. */}
+      <section key={state.status} ref={tableRef} className="rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
         <p className="mb-3 mt-0 text-sm">{w.note}</p>
         {body}
       </section>

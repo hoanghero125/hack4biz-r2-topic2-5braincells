@@ -116,8 +116,11 @@ type Loaded =
 /** Routes keep one list per merchant: the key resets filters, paging and the open order. */
 /** Hides a low-value column at the larger text sizes when the frame is too narrow for every column (the order panel shows what is hidden). */
 const BIG_TEXT_NARROW_HIDDEN = 'big-text:@max-[74rem]:hidden'
-/** The channel over the provider; a long name takes another line rather than being cut. */
-const CHANNEL_CELL = 'min-w-28'
+/** The channel over the provider; a long name takes another line rather than being cut, and a long code breaks where it must. */
+const CHANNEL_CELL = 'min-w-28 wrap-anywhere'
+
+/** The filters whose choices come with the data keep one width, so nothing beside them moves when the choices arrive. */
+const CHOICE_WIDTH = 'w-44'
 
 /** Parts of the measures' provider keys that are not a provider, so no order can be asked for by them. */
 const NOT_A_PROVIDER = new Set(['NO_PAYMENT', 'SEVERAL_PROVIDERS'])
@@ -299,7 +302,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
             onChange={(e) => setCodeText(e.target.value)}
             className="w-full @min-[40rem]:w-48"
           />
-          <Select label={o.filters.channel} value={query.channel} onChange={(e) => setQuery((q) => ({ ...q, channel: e.target.value, page: 1 }))}>
+          <Select label={o.filters.channel} className={CHOICE_WIDTH} value={query.channel} onChange={(e) => setQuery((q) => ({ ...q, channel: e.target.value, page: 1 }))}>
             <option value="">{o.filters.all}</option>
             {choices(known.channels, query.channel).map((code) => (
               <option key={code} value={code}>
@@ -307,7 +310,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
               </option>
             ))}
           </Select>
-          <Select label={o.filters.provider} value={query.provider} onChange={(e) => setQuery((q) => ({ ...q, provider: e.target.value, page: 1 }))}>
+          <Select label={o.filters.provider} className={CHOICE_WIDTH} value={query.provider} onChange={(e) => setQuery((q) => ({ ...q, provider: e.target.value, page: 1 }))}>
             <option value="">{o.filters.all}</option>
             {choices(known.providers, query.provider).map((code) => (
               <option key={code} value={code}>
@@ -554,7 +557,7 @@ function OrderRow({
         if ((e.target as HTMLElement).closest('a, button')) return
         onOpen(e.currentTarget)
       }}
-      className={`cursor-pointer focus-target ${selected ? 'bg-accent-soft' : 'hover:bg-tint'}`}
+      className={`cursor-pointer focus-target ${selected ? 'bg-accent-soft [&_.text-muted]:text-text' : 'hover:bg-tint'}`}
     >
       <Td tight={panelOpen} className={nowrap}>
         <Link

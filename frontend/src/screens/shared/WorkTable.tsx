@@ -37,7 +37,7 @@ export function useWorkReferences(client: ApiClient, merchantId: string) {
 }
 
 /** The cause takes the width the other columns leave, and about a third of a wide table. */
-const CAUSE_COLUMN = 'w-full min-w-32 @min-[48rem]/table:w-[30%]'
+const CAUSE_COLUMN = 'w-full min-w-28 @max-[44rem]/table:min-w-24 @min-[48rem]/table:w-[30%]'
 
 /** In the table a long step ("waiting for the second approver") takes two lines, so the actions stay in view. */
 const STEP_CELL = '[&_[data-tone]]:h-auto [&_[data-tone]]:min-h-6 [&_[data-tone]]:whitespace-normal [&_[data-tone]]:rounded-[0.75rem] [&_[data-tone]]:py-0.5'
@@ -123,7 +123,7 @@ export function WorkTable({
     ]
     const nameOf = (label: string) => (orderId === null ? label : interpolate(w.actionFor, { action: label, orderId }))
     const button = (
-      <span className="inline-flex items-center gap-1.5">
+      <span className="inline-flex items-center gap-1.5 @max-[44rem]/table:gap-0.5">
         {steps.map(({ key, label, Icon, primary, reason, to }) => (
           <IconButton key={key} label={label} aria-label={nameOf(label)} primary={primary} unavailable={reason} icon={<Icon className={ACTION_ICON_CLASS} />} onClick={() => to && navigate(to)} />
         ))}
@@ -198,7 +198,7 @@ export function WorkTable({
               {/* A long cause takes a second line rather than being cut. */}
               <Td className={CAUSE_COLUMN}>{cause}</Td>
               <Td className={STEP_CELL}>
-                <span className="block min-w-[7rem]">{badge ?? <span className="text-muted">{t.common.emptyValue}</span>}</span>
+                <span className="block min-w-[8.25rem] @max-[44rem]/table:min-w-[7.25rem]">{badge ?? <span className="text-muted">{t.common.emptyValue}</span>}</span>
               </Td>
               <Td num className="font-medium">
                 {money}

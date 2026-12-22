@@ -132,7 +132,7 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
       : cards.tieOutFails)
 
   return (
-    <div className="@container mb-4">
+    <div className="mb-4">
     <section aria-label={t.overview.cardsLabel} className="grid grid-cols-1 gap-4 @min-[40rem]:grid-cols-3 @min-[80rem]:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
       {overview.status === 'loading' && (
         <p role="status" className="sr-only">

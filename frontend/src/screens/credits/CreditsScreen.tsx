@@ -57,7 +57,7 @@ function CreditsView({ merchantId }: { merchantId: string }) {
     NO_MATCH: summary?.noMatchCount,
     books: summary?.bookedWithoutCreditCount,
   }
-  const items = TABS.map((id) => ({ id, label: countOf[id] === undefined ? t.credits.tabs[id] : `${t.credits.tabs[id]} (${countOf[id]})` }))
+  const items = TABS.map((id) => ({ id, label: `${t.credits.tabs[id]} (${countOf[id] ?? t.common.emptyValue})` }))
 
   return (
     <section ref={cardRef} className="min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
