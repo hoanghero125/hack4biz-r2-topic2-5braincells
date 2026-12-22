@@ -1,42 +1,34 @@
-# Kịch bản sản xuất video demo REVIA
+# Kịch bản video giới thiệu REVIA
 
-Video ghép từ ba phần:
+Video giới thiệu sản phẩm cho chủ cửa hàng bán đa kênh. Mỗi cảnh trả lời một câu: REVIA giúp được gì cho bạn. Mọi màn hình là sản phẩm thật, mọi con số là dữ liệu của BTC.
 
-- **Giọng đọc tổng hợp** tiếng Việt (Microsoft `vi-VN-HoaiMyNeural`, tốc độ +5%), kèm **phụ đề tiếng Anh**.
-- **Màn hình sản phẩm**: script Playwright tự bấm trên app thật, không có người thao tác.
-- **Đồ họa chuyển động** (MOTION): mở đầu, thẻ commit, thẻ góc, dấu kết luận, thẻ kết.
+- **Giọng đọc:** tổng hợp, tiếng Việt (Microsoft `vi-VN-HoaiMyNeural`, tốc độ +5%), kèm phụ đề tiếng Anh.
+- **SCREEN:** script Playwright tự bấm trên app thật.
+- **MOTION:** đồ họa chuyển động ở mở đầu, kết thúc và các thẻ đi kèm.
 
 File này là nơi duy nhất giữ lời đọc và phụ đề. Công cụ dựng đọc ba dòng **Nhịp**, **Lời đọc**, **Phụ đề** của từng cảnh, đo giọng rồi tự tính thời điểm.
 
+## Nguyên tắc lời đọc
+
+1. Nói với chủ cửa hàng, gọi là "bạn", bằng từ họ dùng hằng ngày.
+2. Mỗi câu là một việc sản phẩm làm được và đang hiện trên màn hình.
+3. Không nói chuyện nội bộ: phiên bản, điểm kiểm thử, tên mô hình, số thứ tự tình huống của đề bài.
+4. Không nói quá: điều gì sản phẩm chỉ gợi ý thì nói là gợi ý, việc gì con người làm thì nói là con người làm.
+
 ## Đề bài yêu cầu gì, video đáp ứng ở đâu
 
-| Yêu cầu (đề bài mục 7 và mục 8, dòng 11) | Cảnh |
+| Yêu cầu (đề bài mục 6, 7 và mục 8, dòng 11) | Cảnh |
 |---|---|
-| Dài 3 đến 5 phút | Cả video, mục tiêu 4:10 đến 4:30 |
-| Sản phẩm thật chạy từ đúng commit nộp, có nêu mã commit | C03, C20 |
-| ORD-00047 (MCH-018): tiền có rủi ro | C05 đến C08 |
-| ORD-00373 (MCH-011): tiền của khách, có phê duyệt | C13 đến C15 |
-| ORD-02186 (MCH-018): không mất tiền, không truy thu | C09 |
-| ORD-02095 (MCH-030): tình huống đội chọn | C17 |
-| Màn của doanh nghiệp, khuyến nghị kênh MCH-018 và MCH-011, kèm phương án VPBank | C04, C09, C10, C11, C16 |
-| Sự đồng ý của chủ doanh nghiệp và màn của ngân hàng (đề bài mục 6.4) | C19 |
-| Năm nỗi khó của BRD | Dải năm ô ở C02; chốt kỳ C11; chờ tiền về C05, C09; khớp đơn C12; khoản trừ C17; đảo chiều C13 đến C15 |
-| Che dữ liệu cá nhân của người mua | Sản phẩm không nạp tên, số điện thoại, địa chỉ của người mua; C04 có dòng chú thích nói điều này |
-
-Tiêu chí chấm có một dòng riêng cho AI: *"Meaningful AI: value beyond data retrieval, static reports or rephrasing a mismatch report, with reliable, transparent outputs and handling of wrong or harmful ones."* Video trả lời ở C06 (AI điều tra mà không biết kết luận của bộ quy tắc), C07 (bộ kiểm tra), C08 (lá thư gửi đi), C17 (câu trả lời bị chặn, xem được trong sản phẩm) và C18 (số liệu trên cả tập, gồm phép thử với đơn không có lỗi).
-
-## AI nằm ở đâu, làm gì
-
-| Phần | Ai làm | Thấy ở đâu trong video |
-|---|---|---|
-| Tính số tiền phải thu, ngày thu, chênh lệch, phân loại từng đơn, gắn khoản chuyển khoản vào đơn | Bộ quy tắc (code, không dùng AI) | C04, C05, C09, C11, C12 |
-| Điều tra từng đơn ngoại lệ: tự chọn trong 6 công cụ chỉ đọc, nêu giả thuyết, cân bằng chứng, chọn nguyên nhân, viết giải thích và thư | AI: Claude Haiku 5.5 trước; Claude Opus 5.5 khi câu trả lời đầu chưa đạt | C06, C08, C17 |
-| Kiểm tra câu trả lời của AI trước khi hiện: 11 phép (C1 đến C11) | Bộ kiểm tra (code) | C07, C17 |
-| Lập đề xuất, số tiền đề xuất, khối số liệu của thư | Bộ quy tắc; người có tên duyệt | C08, C13, C14 |
-| Gửi ra ngoài, hoàn tiền, sửa sổ | Con người, ngoài REVIA; REVIA chỉ ghi nhận | C08, C15 |
-| Khuyến nghị kênh và so sánh VPBank | Bộ quy tắc (nhãn **Chỉ bộ quy tắc**) | C10, C16 |
-
-AI không tự viết con số và không thực hiện thao tác nào.
+| Dài 3 đến 5 phút | Cả video |
+| Sản phẩm thật chạy từ commit nộp, có nêu mã commit | Mọi cảnh SCREEN; mã ở thẻ cuối C17 |
+| ORD-00047 (MCH-018): tiền có rủi ro | C04 đến C06 |
+| ORD-00373 (MCH-011): tiền của khách, có phê duyệt | C09 đến C11 |
+| ORD-02186 (MCH-018): không mất tiền, không truy thu | C07 |
+| ORD-02095 (MCH-030): tình huống đội chọn | C12 |
+| Màn của doanh nghiệp, khuyến nghị kênh MCH-018 và MCH-011, kèm phương án VPBank | C03, C07, C13, C14, C15 |
+| Sự đồng ý của chủ doanh nghiệp và màn của ngân hàng | C16 |
+| AI có ích, đáng tin, xử lý được câu trả lời sai | C05, C08, C12 |
+| Che dữ liệu cá nhân của người mua | Sản phẩm không nạp tên, số điện thoại, địa chỉ của người mua; nói ở C16 |
 
 ## Giọng đọc
 
@@ -48,25 +40,21 @@ Lời đọc viết số bằng chữ và phiên âm tên riêng để giọng �
 | AI | ây-ai |
 | COD | thu hộ |
 | VPBank | Vê-pê-banh |
-| VNPAY | Vê-en-pây |
 | VietQR | mã Việt-kiu-a |
 | MoMo | Mô-Mô |
-| Shopee, TikTok Shop | hai sàn (không nêu tên, vì cả hai cách viết đều bị đọc méo) |
-| MCH-018 | doanh nghiệp mười tám |
-| ORD-00047 | đơn bốn mươi bảy |
-| Mã commit | không đọc, chỉ hiện trên thẻ |
+| Shopee, TikTok Shop | hai sàn |
+| Mã đơn, mã doanh nghiệp, mã commit | không đọc, chỉ hiện trên hình |
 
-Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người nghe lại cả bản đọc trước khi nộp, chú ý chữ "mã Việt-kiu-a".
+Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người nghe lại cả bản đọc trước khi nộp.
 
 ## Quy ước dựng
 
-- `BASE` là địa chỉ app. Tên nút, tab, vùng dưới đây là tên truy cập (accessible name); dùng `getByRole(...)` với đúng tên đó.
-- **Chờ chữ, không chờ giờ.** Trước mỗi lần dừng hãy chờ con số cần thấy, ví dụ `await page.getByText('1.853.890 ₫').first().waitFor()`.
+- Tên nút, tab, vùng dưới đây là tên truy cập (accessible name) của app; dùng `getByRole(...)` với đúng tên đó.
+- **Chờ chữ, không chờ giờ.** Trước mỗi lần dừng, chờ con số cần thấy hiện ra.
 - **Nhịp** ghi số giây im lặng trước và sau lời đọc.
-- **Dấu kết luận** (MOTION): bốn chữ cùng một kiểu, đóng ở cùng một góc, giữ khoảng 2 giây không có lời: **ĐÒI** (C08), **CHỜ** (C09), **HOÀN TIỀN** (C14), **SỬA SỔ** (C17).
-- **Thẻ góc** (MOTION, 3 giây) mở đầu mỗi tình huống.
-- Khung chú thích: xanh REVIA `#024A3F`, nền chữ `#F3F7EC`, phông Lexend cho tiêu đề và Inter cho chữ thường.
-- Đoạn đăng xuất, đăng nhập giữa các doanh nghiệp cắt bằng chuyển cảnh 0,5 giây; chỉ giữ lại tên tài khoản vừa chọn.
+- **Dấu kết luận** (MOTION): **ĐÒI** (C06), **CHỜ** (C07), **HOÀN TIỀN** (C10), **SỬA SỔ** (C12), cùng một kiểu, cùng một góc.
+- **Thẻ góc** (MOTION): tên việc sản phẩm làm được, kèm mã đơn và mã doanh nghiệp để đối chiếu.
+- Màu xanh REVIA `#024A3F`, nền chữ `#F3F7EC`, phông Lexend cho tiêu đề và Inter cho chữ thường.
 
 ## Cảnh chi tiết
 
@@ -74,7 +62,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Nhịp:** trước 1,2; sau 1,2
 
-**Hình:** nền trắng. Logo REVIA hiện nhỏ ở góc trên trái. Hai dòng đặt cạnh nhau, dữ liệu thật của MCH-018:
+**Hình:** nền trắng, logo REVIA nhỏ ở góc trên trái. Hai đơn thật của MCH-018 đặt cạnh nhau, tên dòng ở giữa. Dấu ✓ rơi vào hai cột cùng lúc, theo lời đọc. Câu hỏi hiện ở giữa khi giọng đọc hỏi.
 
 | | ORD-00047 | ORD-02186 |
 |---|---|---|
@@ -85,337 +73,266 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 | Công nợ trong sổ | Còn mở | Còn mở |
 | Số tiền | 418.460 ₫ | 120.990 ₫ |
 
-Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày luôn hiện rõ. Câu hỏi "Đơn nào phải đòi?" hiện ở giữa khi giọng đọc hỏi. Không nói "sổ sách giống hệt nhau": trạng thái giống nhau, ngày và số tiền thì khác.
+**Lời đọc:** Hai đơn của cùng một cửa hàng. Đều đã giao, khách đều đã trả tiền, mà tiền vẫn chưa về tới bạn. Một đơn phải đòi ngay, một đơn chỉ cần chờ. Đơn nào phải đòi?
 
-**Lời đọc:** Hai đơn của cùng một cửa hàng. Cùng đã giao, cùng đã thu tiền của khách, tiền đều chưa về. Một đơn phải đòi ngay, một đơn chỉ cần chờ. Đơn nào phải đòi?
+**Phụ đề:** Two orders from the same shop. Both delivered, both paid for by the buyer, and the money still has not reached you. One must be claimed now, the other only needs waiting. Which one do you claim?
 
-**Phụ đề:** Two orders from the same shop. Both delivered, both paid by the buyer, and neither payout has arrived. One must be claimed now, the other only needs waiting. Which one must be claimed?
+### C02 · MOTION · REVIA làm gì cho bạn
 
-### C02 · MOTION · REVIA là gì
+**Nhịp:** trước 0,4; sau 1,4
 
-**Nhịp:** trước 0,4; sau 3,6
+**Hình:** mỗi chấm là một đơn của MCH-018. 59 đơn nằm lẫn lộn, rồi tách về 10 nguồn tiền, mỗi nguồn có số ngày nhận tiền và mức trừ riêng (bảng dưới). Tất cả chảy về logo REVIA, dòng "Trợ lý đảm bảo doanh thu". Ba ô lần lượt hiện: **Tính đúng** số tiền bạn phải nhận; **AI** tìm lý do còn thiếu; **Bạn duyệt** việc đã soạn sẵn.
 
-**Hình:** số lớn "220 trong 451" với dòng "khoản phải thu còn mở chỉ cần chờ, không phải đòi" (dữ liệu của BTC, ngày chốt 02/12/2026). Tiếp theo logo REVIA, dòng "Trợ lý đảm bảo doanh thu" và ba ô: **Bộ quy tắc** tính từng đồng, **AI** điều tra nguyên nhân, **Con người** duyệt. Hết lời đọc, một dải năm ô hiện trong 3,5 giây, không có tiếng: "Chốt kỳ · Chờ tiền về · Khớp đơn · Khoản trừ · Đảo chiều", tiêu đề "Năm nỗi khó về tiền của cửa hàng bán đa kênh".
+| Nguồn | Số ngày trung vị để nhận tiền | Tỷ lệ khấu trừ tổng |
+|---|---|---|
+| MoMo | 1,5 ngày | trừ 1,23% |
+| OnePay | 3 ngày | trừ 2,03% |
+| VietQR | 1 ngày | miễn phí |
+| Tiền mặt | thu tại quầy | |
+| J&T Express | 9 ngày | trừ 7,85% |
+| ZaloPay | 1,5 ngày | trừ 1,20% |
+| VNPAY | 1,5 ngày | trừ 0,88% |
+| GHN | 11 ngày | trừ 14,29% |
+| Chuyển khoản | trong ngày | miễn phí |
+| GHTK | chưa trả đơn nào | |
 
-**Lời đọc:** Đề bài có bốn trăm năm mươi mốt khoản phải thu còn mở, hai trăm hai mươi khoản chỉ cần chờ. Rê-vi-a tách hai loại đó: bộ quy tắc tính từng đồng, ây-ai điều tra nguyên nhân, con người duyệt.
+**Lời đọc:** Bán càng nhiều kênh, tiền về càng lắt nhắt, mỗi nơi một ngày, mỗi nơi một mức phí. Rê-vi-a tính sẵn từng đơn bạn phải nhận bao nhiêu. Đơn nào thiếu, ây-ai tìm lý do, việc cần làm được soạn sẵn. Bạn xem lại rồi duyệt.
 
-**Phụ đề:** The case data has 451 open receivables, and 220 of them only need waiting. REVIA tells the two apart: rules compute every dong, AI investigates the cause, people approve.
+**Phụ đề:** The more channels you sell on, the more scattered your money, each with its own date and its own fee. REVIA works out what you should receive for every order. When one falls short, AI finds the reason, and the next step is drafted for you. You read it over and approve.
 
-### C03 · SCREEN + thẻ · Sản phẩm thật, đúng commit
-
-**Nhịp:** trước 0,4; sau 0,8
-
-**Màn hình:** `page.goto(BASE + '/sign-in')`. Trang **Đăng nhập** đứng yên cả cảnh.
-
-**Thẻ đè (MOTION, nửa dưới màn hình, nền `#024A3F`, chữ trắng):**
-
-- "Sản phẩm thật · commit `{COMMIT}` · tag `r2-submission`" (đủ 40 ký tự, phông đơn cách; thay `{COMMIT}` bằng kết quả `git rev-list -n 1 r2-submission`).
-- "Dữ liệu của BTC · ngày chốt số liệu 02/12/2026"
-- Dòng phông đơn cách, hiện như dòng lệnh: `PRACTICE SET GATE: net 50 of 50, date 50 of 50`
-
-**Lời đọc:** Đây là sản phẩm thật, chạy từ đúng phiên bản nộp bài. Trên năm mươi đơn mẫu, cả số tiền lẫn ngày tiền về đều đúng năm mươi trên năm mươi.
-
-**Phụ đề:** This is the real product, running from the exact version we submitted. On the 50 practice orders, both the amount and the payout date are right 50 out of 50.
-
-### C04 · SCREEN · Màn của doanh nghiệp MCH-018
+### C03 · SCREEN · Mở ra là thấy
 
 **Nhịp:** trước 1,2; sau 1,2
 
-**Màn hình:**
+**Màn hình:** trang **Đăng nhập**: gõ `MCH-018`, bấm **Đăng nhập: Chủ doanh nghiệp, MCH-018**. Trang **Tổng quan đối soát**.
 
-1. Ô **Tìm tài khoản** (`getByRole('searchbox', { name: 'Tìm tài khoản' })`): gõ `MCH-018` từng ký tự (80 ms mỗi ký tự).
-2. Bấm **Đăng nhập: Chủ doanh nghiệp, MCH-018**. Trang **Tổng quan đối soát**, dòng "Organic Góc Bếp · Dữ liệu đến 02/12/2026".
-3. Chờ `1.853.890 ₫`.
+**Làm nổi bật:** thẻ **Thiếu hụt** (1.853.890 ₫), rồi vùng **Lịch thu tiền dự kiến**.
 
-**Làm nổi bật:** thẻ **Thiếu hụt** (1.853.890 ₫), rồi vùng **Lịch thu tiền dự kiến**. Dòng chú thích nhỏ, không đọc: "Dữ liệu cá nhân của người mua không được nạp vào sản phẩm."
+**Lời đọc:** Mở ra là thấy ngay cửa hàng này đang thu thiếu hơn một triệu tám. Đơn nào sắp được trả tiền, lịch ghi sẵn.
 
-**Lời đọc:** Chủ doanh nghiệp mười tám thấy ngay mình còn thiếu một triệu tám trăm năm mươi ba nghìn tám trăm chín mươi đồng so với hợp đồng, và lịch tiền về từng ngày.
+**Phụ đề:** Open it and you see at once that this shop has been underpaid by more than VND 1.8 million. Orders due to be paid soon are already on the calendar.
 
-**Phụ đề:** The owner of merchant MCH-018 sees at once a shortfall of VND 1,853,890 against the contracts, and the expected payouts day by day.
+### C04 · SCREEN · Đòi khoản quá hạn, ORD-00047
 
-### C05 · SCREEN · Tình huống 1: tiền có rủi ro, ORD-00047
+**Nhịp:** trước 0,8; sau 1,4
 
-**Nhịp:** trước 0,8; sau 1,6
+**Màn hình:** **Việc cần làm**, liên kết **ORD-00047**. Tab **Tóm tắt**: bảng **Đối chiếu số tiền**, rồi bảng **Cách tính số phải thu** (411.000 + 25.000 − 17.540 = 418.460 ₫). Tab **Bằng chứng**: vận đơn và dòng "Chưa có khoản ghi có trên sao kê".
 
-**Thẻ góc:** "Tình huống 1 · Tiền có rủi ro · ORD-00047 · MCH-018".
+**Thẻ góc:** "Đòi khoản quá hạn · ORD-00047 · MCH-018".
 
-**Màn hình:**
+**Làm nổi bật:** "Phải thu theo hợp đồng 418.460 ₫"; ba dòng cộng trừ theo lời đọc; dòng vận đơn; dòng chưa có khoản ghi có.
 
-1. Thanh bên: **Việc cần làm** (`{ name: /Việc cần làm/ }`), bấm liên kết **ORD-00047**.
-2. Tab **Tóm tắt**: bảng **Đối chiếu số tiền** (Phải thu theo hợp đồng 418.460 ₫, Đã thu 0 ₫). Dừng 3 giây.
-3. Cuộn xuống bảng **Cách tính số phải thu**: 411.000 + 25.000 − 17.540 = 418.460 ₫, phí `1,5% × 436.000 ₫ + 11.000 ₫`, hợp đồng CTR-0211. Dừng 4 giây.
-4. Tab **Bằng chứng**: đơn hàng, thanh toán, vận đơn, bút toán với thời điểm và số tiền; dòng cuối "Chưa có khoản ghi có trên sao kê". Dừng 4 giây.
+**Lời đọc:** Đơn này giao từ đầu tháng chín. Hãng vận chuyển đã thu tiền của khách, nhưng chưa nộp lại. Rê-vi-a lấy tiền hàng, cộng tiền ship, trừ phí, ra đúng số bạn phải nhận. Dò sang sao kê: chưa có đồng nào.
 
-**Làm nổi bật:** ở Tóm tắt, "Phải thu theo hợp đồng 418.460 ₫", rồi ba dòng cộng trừ và tổng của **Cách tính số phải thu**; ở Bằng chứng, dòng vận đơn (436.000 ₫) và dòng "Chưa có khoản ghi có trên sao kê".
+**Phụ đề:** This order was delivered in early September. The carrier has collected the buyer's cash but has not paid it over. REVIA takes the goods, adds shipping, subtracts the fees, and gets exactly what you should receive. Then it checks the bank statement: nothing has come in.
 
-**Lời đọc:** Tình huống một: tiền có rủi ro. Đơn bốn mươi bảy đã giao, hãng vận chuyển đã thu tiền của khách, đáng lẽ phải chuyển về từ giữa tháng chín. Số phải thu tính từ hợp đồng: tiền hàng, cộng phí vận chuyển, trừ phí thanh toán. Phần bằng chứng chỉ rõ: sao kê chưa có khoản nào.
+### C05 · SCREEN · AI tìm ra tiền đang ở đâu
 
-**Phụ đề:** Situation 1: money at risk. Order ORD-00047 was delivered, the carrier collected the buyer's cash and should have paid it over in mid-September. The amount due comes from the contract: goods, plus shipping, less the payment fee. The evidence shows it plainly: no credit on the bank statement.
+**Nhịp:** trước 0,6; sau 1,4
 
-### C06 · SCREEN · AI điều tra
+**Màn hình:** tab **Phân tích AI**, vùng **Kết luận**; cuộn tới **Giả thuyết** "Được ủng hộ" với bảng chứng từ; bấm **Xem 2 giả thuyết bị bác bỏ**; bấm **Xem từng kiểm tra**.
 
-**Nhịp:** trước 0,5; sau 1,2
+**Thẻ bên (MOTION):** "AI lần theo dòng tiền": Mở hồ sơ, Dò sao kê, Đọc sổ sách, đánh dấu theo lời đọc.
 
-**Màn hình:**
+**Làm nổi bật:** Kết luận; bảng chứng từ; hai nhãn "Bị bác bỏ"; dòng "Đạt 10/10".
 
-1. Tab **Phân tích AI**, vùng **Kết luận**. Dừng 3 giây.
-2. Cuộn tới **Giả thuyết**: giả thuyết "Được ủng hộ" với bảng **Bằng chứng ủng hộ**. Dừng 3 giây.
-3. Bấm **Xem 2 giả thuyết bị bác bỏ**. Dừng 3 giây.
+**Lời đọc:** Vậy tiền đang ở đâu? Ây-ai lần theo như một kế toán, mở hồ sơ, dò sao kê, đọc sổ sách, rồi kết luận hãng vận chuyển vẫn đang giữ. Khả năng nào không khớp, ây-ai loại đi và nói rõ vì sao. Câu trả lời nào thiếu chứng từ, Rê-vi-a không cho hiện.
 
-**Làm nổi bật:** cột **Bản ghi**; nhãn "Bị bác bỏ". Thẻ nhỏ (MOTION) hiện lần lượt ba công cụ AI đã gọi ở đơn này: `get_order_dossier` (hồ sơ đơn), `list_unlinked_bank_lines` (khoản ghi có chưa gắn đơn), `get_journal` (bút toán).
+**Phụ đề:** So where is the money? The AI follows it the way an accountant would, opening the file, searching the statement and reading the books, and concludes that the carrier still holds it. It rules out what does not fit and says why. If an answer lacks records, REVIA does not show it.
 
-**Lời đọc:** Ây-ai không được cho biết kết luận của bộ quy tắc. Ở đơn này, nó tự mở hồ sơ, tìm trong sao kê các khoản chưa gắn đơn, đọc sổ, rồi bác bỏ hai giả thuyết. Mỗi con số đều trỏ về một bản ghi thật.
-
-**Phụ đề:** The AI is not told what the rules concluded. On this order it opened the case file, searched the statement for credits with no order, read the journal, and rejected two hypotheses. Every figure points to a real record.
-
-### C07 · SCREEN · Bộ kiểm tra
-
-**Nhịp:** trước 0,4; sau 1,8
-
-**Màn hình:** bấm **Xem từng kiểm tra**; tiêu đề **Kiểm tra của bộ quy tắc** ở đầu màn hình, "Đạt 10/10 kiểm tra áp dụng · 1 không áp dụng".
-
-**Làm nổi bật:** dòng "Đạt 10/10"; hai dòng C2 (mọi dẫn chiếu đều có trong hồ sơ) và C3 (mọi con số đều có dẫn chiếu).
-
-**Lời đọc:** Trước khi hiện ra, câu trả lời phải qua mười một phép kiểm tra.
-
-**Phụ đề:** Before it is shown, the answer must pass eleven checks.
-
-### C08 · SCREEN · Duyệt, và lá thư gửi hãng vận chuyển
-
-**Nhịp:** trước 0,5; sau 4,2
-
-**Màn hình:**
-
-1. Tab **Đề xuất**: lá thư **Thư gửi J&T Express**, bảng thông tin (vận đơn, 436.000 − 17.540 = 418.460 ₫, hạn thanh toán). Dừng 3 giây.
-2. Bấm **Duyệt**, hộp **Duyệt đề xuất này?**, bấm **Xác nhận duyệt**. Trạng thái chuyển "Đã duyệt".
-3. Bấm **In hoặc lưu PDF**: hiện trang thư khổ A4 (bản PDF của đúng thao tác này, đặt lên màn hình). Dừng 3 giây.
-
-**Làm nổi bật:** số vận đơn, số tiền, tên người duyệt trên thư; câu "REVIA không tự gửi thư này ra ngoài."
-
-**Dấu kết luận:** ĐÒI.
-
-**Lời đọc:** Người duyệt đọc đúng lá thư sẽ gửi: vận đơn nào, bao nhiêu tiền, hạn ngày nào. Duyệt xong thì in ra hoặc lưu lại. Rê-vi-a không tự gửi gì ra ngoài.
-
-**Phụ đề:** The approver reads the very letter that will go out: which waybill, how much, due when. Once approved, it can be printed or saved. REVIA sends nothing by itself.
-
-### C09 · SCREEN · Tình huống 3: không mất tiền, không truy thu, ORD-02186
-
-**Nhịp:** trước 0,6; sau 2,6
-
-**Thẻ góc:** "Tình huống 3 · Không mất tiền, không truy thu · ORD-02186 · MCH-018".
-
-**Màn hình:**
-
-1. Thanh bên: **Các khoản phải thu**. Vùng **Ai đang giữ tiền của bạn**. Dừng 2 giây.
-2. Bảng bên dưới, dòng `ORD-02186`: "Chưa đến hạn · Website · Giao Hàng Tiết Kiệm · 120.990 ₫ · 02/12/2026 · 03/12/2026 Rà soát 04/12/2026". Dừng 3 giây.
-
-**Làm nổi bật:** nhãn "Chưa đến hạn" và ô "Rà soát 04/12/2026".
-
-**Dấu kết luận:** CHỜ.
-
-**Lời đọc:** Tình huống ba: cũng trạng thái đó, nhưng đơn này còn trong hạn. Rê-vi-a không đòi, chỉ hẹn ngày xem lại.
-
-**Phụ đề:** Situation 3: the same statuses, but this order is still inside its payment term. REVIA does not chase it, it only sets a date to look again.
-
-### C10 · SCREEN · Khuyến nghị kênh MCH-018 và phương án VPBank
-
-**Nhịp:** trước 0,5; sau 1,2
-
-**Màn hình:**
-
-1. Thanh bên: **Phân tích kênh**, tab **Khuyến nghị**. Ba thẻ: **POS** "Giữ nguyên", **Website** "Đổi nhà cung cấp", **Cả doanh nghiệp** "Tách tài khoản kinh doanh". Dừng 3 giây.
-2. Trong thẻ **Website**, bấm **So sánh tham khảo với VPBank · 5 dịch vụ**, cuộn tới vùng **MerchantQR**, "Loại thanh toán: VietQR". Dừng 4 giây.
-
-**Làm nổi bật:** "Thu hộ COD chiếm 28,75% doanh thu gộp của kênh"; hai số 92.570 ₫ (chi phí hiện tại) và 5.139 ₫ (phí VPBank cho cùng các đơn); câu "đây không phải lời chào bán hay cam kết của VPBank".
-
-**Lời đọc:** Từ đó ra khuyến nghị kênh. Tiền thu hộ chiếm gần hai mươi chín phần trăm doanh thu website. Rê-vi-a khuyên chuyển sang trả trước bằng mã Việt-kiu-a, và đặt cạnh phương án của Vê-pê-banh: rẻ hơn thu hộ, nhưng đắt hơn mã đang có. Nói thẳng cả hai.
-
-**Phụ đề:** This leads to channel advice. Cash on delivery is almost 29% of website revenue. REVIA advises moving to prepayment by VietQR and sets VPBank's option beside it: cheaper than cash on delivery, dearer than the QR already in use. It says both.
-
-### C11 · SCREEN · Doanh thu theo kỳ
-
-**Nhịp:** trước 0,5; sau 1,4
-
-**Màn hình:**
-
-1. Thanh bên: **Doanh thu theo kỳ**. Chờ `13.225.000 ₫`. Dừng 3 giây. Rê chuột lên nút **Tải bảng cho Excel**, dừng 1 giây, không bấm.
-2. Cuộn tới **Khoản ghi có ngoài bán hàng**, dòng "Tiền chủ cửa hàng chuyển vào · 80.000.000 ₫". Dừng 3 giây.
-
-**Làm nổi bật:** cột **Tất cả kênh**; thẻ phép cộng (MOTION): "10.435.640 + 253.601 − 830.000 + 1.511.869 + 1.853.890 = 13.225.000"; dòng 80.000.000 ₫.
-
-**Lời đọc:** Cuối kỳ, doanh thu được dựng lại từ tiền đã nhận, tách từng kênh, tải về được để kê khai. Tám mươi triệu đồng chủ cửa hàng tự nạp vào được tách riêng.
-
-**Phụ đề:** At period end, revenue is rebuilt from the money received, channel by channel, and can be saved for the declaration. The VND 80,000,000 the owner paid in is kept apart.
-
-### C12 · SCREEN · Khớp đơn: chuyển khoản không ghi mã đơn, ORD-00186 (MCH-036)
-
-**Nhịp:** trước 1,2; sau 1,8
-
-**Thẻ góc:** "Khớp đơn · Tiền về mà không biết của đơn nào · ORD-00186 · MCH-036".
-
-**Màn hình:** (đăng nhập **Chủ doanh nghiệp, MCH-036** ngoài khung hình) **Việc cần làm**, liên kết **ORD-00186**, tab **Phân tích AI**: vùng **Kết luận**, rồi cuộn tới giả thuyết "Được ủng hộ". Dừng 4 giây.
-
-**Làm nổi bật:** ở Kết luận, "734.000 ₫" và "08/09/2026"; ở giả thuyết, câu nói việc gắn đơn dựa trên số tiền, thời điểm và ứng viên duy nhất, và dòng "Đơn khác cũng khớp: 0".
-
-**Vì sao là ứng viên duy nhất (cho người dựng, không đọc):** bộ quy tắc gắn một khoản khách chuyển vào một đơn chờ chuyển khoản khi cùng số tiền và ngày ghi có từ 0 đến 3 ngày sau lúc tạo thanh toán, và chỉ khi đơn đó và khoản đó là ứng viên duy nhất của nhau (`backend/src/mra/core/bank_lines.py`, `_match_transfers`; `core/params.py`, `transfer_match_window_days`). Bộ quy tắc không đọc nội dung chuyển khoản.
-
-**Lời đọc:** Có khoản chuyển khoản không ghi mã đơn. Rê-vi-a gắn được, vì chỉ một khoản khớp cả số tiền lẫn ngày.
-
-**Phụ đề:** Some transfers carry no order code. REVIA can still tie this one, because only one credit fits both the amount and the date.
-
-### C13 · SCREEN · Tình huống 2: tiền của khách, ORD-00373 (MCH-011)
-
-**Nhịp:** trước 1,0; sau 1,4
-
-**Thẻ góc:** "Tình huống 2 · Tiền của khách · ORD-00373 · MCH-011".
-
-**Màn hình:** (đăng nhập **Chủ doanh nghiệp, MCH-011** ngoài khung hình)
-
-1. **Việc cần làm**, liên kết **ORD-00373**, tab **Bằng chứng**: hai giao dịch VNPAY 931.000 ₫ đứng cạnh nhau. Dừng 3 giây.
-2. Tab **Tóm tắt**, bảng **Đối chiếu số tiền**. Dừng 4 giây.
-
-**Làm nổi bật:** hai dòng 931.000 ₫ ở Bằng chứng; "Phải hoàn trả khách 931.000 ₫" ở Tóm tắt.
-
-**Lời đọc:** Tình huống hai: tiền của khách. Vê-en-pây trừ khách hai lần, mỗi lần chín trăm ba mươi mốt nghìn đồng. Đây không phải doanh thu, và phải hoàn đủ cho khách trước.
-
-**Phụ đề:** Situation 2: customer money. VNPAY charged the buyer twice, VND 931,000 each time. This is not revenue, and the buyer must be refunded in full first.
-
-### C14 · SCREEN · Hai người duyệt
+### C06 · SCREEN · Thư đòi tiền viết sẵn
 
 **Nhịp:** trước 0,5; sau 3,6
 
-**Màn hình:**
+**Màn hình:** tab **Đề xuất**, **Thư gửi J&T Express**. **Duyệt**, **Xác nhận duyệt**. **In hoặc lưu PDF**: trang thư khổ A4 hiện trên màn hình.
 
-1. Khung **Đề xuất**: **Duyệt**, **Xác nhận duyệt**. "Chờ người duyệt thứ hai".
-2. (đăng nhập **Kế toán, MCH-011**, giữ tên tài khoản 0,5 giây) **Đề xuất và phê duyệt**, nút **Duyệt đề xuất của đơn ORD-00373**, **Xác nhận duyệt**. Hai dòng người duyệt.
+**Làm nổi bật:** mã vận đơn, số tiền, ngày thu dự kiến theo hợp đồng; trên trang in: tên người duyệt.
 
-**Làm nổi bật:** "1/2", rồi hai dòng tên người duyệt.
+**Dấu kết luận:** ĐÒI.
 
-**Dấu kết luận:** HOÀN TIỀN.
+**Lời đọc:** Thư đòi tiền đã viết sẵn, đủ mã vận đơn, số tiền và ngày phải trả. Bạn đọc lại, bấm duyệt, rồi in ra gửi đi. Rê-vi-a không bao giờ tự gửi thay bạn.
 
-**Lời đọc:** Hoàn tiền làm đổi sổ sách, nên cần hai người duyệt: chủ doanh nghiệp, rồi kế toán.
+**Phụ đề:** The claim letter is already written, with the waybill, the amount and the due date. You read it through, approve it, then print it and send it. REVIA never sends anything on your behalf.
 
-**Phụ đề:** A refund changes the books, so two people must approve: the owner, then the accountant.
+### C07 · SCREEN · Biết lúc nào nên chờ, ORD-02186
 
-### C15 · SCREEN · Bốn phần việc hoàn trả
+**Nhịp:** trước 0,6; sau 2,4
 
-**Nhịp:** trước 0,6; sau 2,8
+**Màn hình:** **Các khoản phải thu**: vùng **Ai đang giữ tiền của bạn**, rồi dòng `ORD-02186`.
 
-**Màn hình:**
+**Thẻ góc:** "Chưa đến hạn thì chờ · ORD-02186 · MCH-018".
 
-1. Hồ sơ ORD-00373, tab **Đề xuất**: **Xác nhận đã gửi**, xác nhận trong hộp. Khối **Bốn phần việc hoàn trả** hiện ra.
-2. **Đánh dấu đã xong: Hoàn tiền cho khách hàng, đúng một lần**, **Ghi nhận**. Dòng đó ghi tên người làm và thời điểm.
-3. Rê chuột lên **Đóng hồ sơ** (đang mờ, còn phần việc chưa xong). Dừng 1,5 giây.
+**Làm nổi bật:** bảng người đang giữ tiền; nhãn "Chưa đến hạn"; "Rà soát 04/12/2026".
 
-**Làm nổi bật:** bốn dòng phần việc; nút **Đóng hồ sơ** mờ.
+**Dấu kết luận:** CHỜ.
 
-**Lời đọc:** Hồ sơ chỉ đóng khi xong cả bốn việc: hoàn tiền đúng một lần, thu hồi phí, sửa sổ, và trả lời tra soát.
+**Lời đọc:** Ai đang giữ tiền của bạn, giữ bao nhiêu, bao giờ phải trả, xem một trang là rõ. Còn đơn thứ hai thì sao? Tiền cũng chưa về, nhưng chưa đến hạn. Đòi lúc này chỉ mất lòng đối tác. Cứ chờ, Rê-vi-a đã hẹn sẵn ngày xem lại.
 
-**Phụ đề:** The case closes only when all four legs are done: refund exactly once, recover the fees, correct the books, answer the dispute.
+**Phụ đề:** Who is holding your money, how much, and when it is due: one page shows it all. And the second order? The money has not come in either, but it is not due yet. Claiming now would only annoy your partner. Just wait, REVIA has already set the day to look again.
 
-### C16 · SCREEN · Khuyến nghị kênh MCH-011
+### C08 · SCREEN · Tiền về, biết của đơn nào, ORD-00186 (MCH-036)
 
 **Nhịp:** trước 1,0; sau 1,6
 
-**Màn hình:** **Phân tích kênh**, tab **Khuyến nghị**. Ba thẻ: **Shopee** "Giữ nguyên", **TikTok Shop** "Giữ nguyên", **Website** "Đổi nhà cung cấp", có "So sánh tham khảo với VPBank".
+**Màn hình:** đăng nhập **Chủ doanh nghiệp, MCH-036** ngoài khung hình. **Việc cần làm**, **ORD-00186**, tab **Phân tích AI**.
 
-**Làm nổi bật:** ba nhãn kết luận; "Thu hộ COD chiếm 23,53% doanh thu gộp của kênh".
+**Thẻ góc:** "Tiền về, biết của đơn nào · ORD-00186 · MCH-036".
 
-**Lời đọc:** Doanh nghiệp này giữ nguyên hai sàn, chỉ chuyển website sang trả trước.
+**Làm nổi bật:** "734.000 ₫ vào ngân hàng ngày 08/09/2026"; câu nói đây là ứng viên duy nhất; "Đơn khác cũng khớp: 0".
 
-**Phụ đề:** This merchant keeps Shopee and TikTok Shop as they are and moves only its website to prepayment.
+**Lời đọc:** Khách chuyển khoản mà quên ghi mã đơn? Rê-vi-a so số tiền với ngày chuyển, tìm ra đơn khớp. Bạn thấy đúng thì duyệt.
 
-### C17 · SCREEN · Tình huống 4 do đội chọn: khi câu trả lời AI không đạt kiểm tra, ORD-02095 (MCH-030)
+**Phụ đề:** A customer paid by transfer and forgot the order code? REVIA compares the amount and the date, and finds the order that fits. If it looks right, you approve it.
+
+### C09 · SCREEN · Tiền của khách, trả lại khách, ORD-00373 (MCH-011)
+
+**Nhịp:** trước 1,0; sau 1,4
+
+**Màn hình:** đăng nhập **Chủ doanh nghiệp, MCH-011** ngoài khung hình. **Việc cần làm**, **ORD-00373**, tab **Bằng chứng**: hai giao dịch VNPAY 931.000 ₫. Tab **Tóm tắt**, **Đối chiếu số tiền**.
+
+**Thẻ góc:** "Tiền của khách, trả lại khách · ORD-00373 · MCH-011".
+
+**Làm nổi bật:** hai dòng 931.000 ₫; "Phải hoàn trả khách 931.000 ₫".
+
+**Lời đọc:** Cũng có khi tiền về nhiều hơn số phải nhận. Đơn này, khách bị trừ tiền hai lần. Rê-vi-a không tính khoản thừa vào doanh thu, mà nhắc bạn trả lại khách đủ chín trăm ba mươi mốt nghìn đồng.
+
+**Phụ đề:** Sometimes more money comes in than it should. On this order, the customer was charged twice. REVIA keeps the extra out of your revenue and tells you to pay the customer back the full VND 931,000.
+
+### C10 · SCREEN · Hai người duyệt
+
+**Nhịp:** trước 0,5; sau 3,0
+
+**Màn hình:** khung **Đề xuất**: **Duyệt**, **Xác nhận duyệt**, "Chờ người duyệt thứ hai". Đăng nhập **Kế toán, MCH-011**; **Đề xuất và phê duyệt**; duyệt đề xuất của đơn ORD-00373.
+
+**Làm nổi bật:** "1/2", rồi hai dòng người duyệt.
+
+**Dấu kết luận:** HOÀN TIỀN.
+
+**Lời đọc:** Khoản hoàn này cần cả chủ cửa hàng và kế toán cùng duyệt. Không ai quyết một mình.
+
+**Phụ đề:** This refund needs both the owner and the accountant to approve it. Nobody decides alone.
+
+### C11 · SCREEN · Theo đến khi xong việc
+
+**Nhịp:** trước 0,6; sau 2,2
+
+**Màn hình:** hồ sơ ORD-00373: **Xác nhận đã gửi**; khối **Bốn phần việc hoàn trả**; đánh dấu xong phần hoàn tiền; rê chuột lên **Đóng hồ sơ** (đang mờ).
+
+**Làm nổi bật:** bốn dòng phần việc, theo lời đọc.
+
+**Lời đọc:** Duyệt xong, Rê-vi-a theo tiếp bốn việc: trả tiền cho khách, đòi lại phí, sửa sổ, trả lời tra soát. Chưa xong đủ bốn việc, hồ sơ chưa đóng được.
+
+**Phụ đề:** After approval, REVIA follows four jobs: refund the customer, recover the fee, correct the books, answer the dispute. Until all four are settled, the case cannot be closed.
+
+### C12 · SCREEN · Phí lệch, biết sửa ở đâu, ORD-02095 (MCH-030)
 
 **Nhịp:** trước 1,2; sau 2,8
 
-**Thẻ góc:** "Tình huống 4 (đội chọn) · Khi câu trả lời AI không đạt kiểm tra · ORD-02095 · MCH-030".
+**Màn hình:** đăng nhập **Chủ doanh nghiệp, MCH-030** ngoài khung hình. **Việc cần làm**, **ORD-02095**. Tab **Phân tích AI**, khối **Các lần chạy**. Tab **Tóm tắt**, bảng **Đối chiếu sổ sách**. Khung **Đề xuất**: "Điều chỉnh sổ · 6.712 ₫".
 
-**Màn hình:** (đăng nhập **Chủ doanh nghiệp, MCH-030** ngoài khung hình)
+**Thẻ góc:** "Phí lệch, biết sửa ở đâu · ORD-02095 · MCH-030".
 
-1. **Việc cần làm**, liên kết **ORD-02095**, tab **Phân tích AI**, khối **Các lần chạy**: lần 1 `claude-haiku-5-5` không đạt, 7 dẫn chiếu không có trong hồ sơ; lần 2 `claude-opus-5-5` đạt, được hiển thị. Dừng 5 giây.
-2. Tab **Tóm tắt**, bảng **Đối chiếu sổ sách**: phí đã bị trừ 25.170 ₫ (`1,5% × 1.678.000 ₫`, hợp đồng CTR-0343 đang áp dụng); đã ghi trên sổ 18.458 ₫ (`1,1% × 1.678.000 ₫`, hợp đồng CTR-0342 đã hết hiệu lực); sổ còn ghi thiếu 6.712 ₫. Dừng 5 giây.
-3. Khung **Đề xuất**: "Điều chỉnh sổ · 6.712 ₫".
-
-**Làm nổi bật:** dòng lần 1 và lý do bị từ chối; hai số phí; "Điều chỉnh sổ". Không nói mô hình nhỏ chọn sai nguyên nhân: nó chọn đúng, và bị từ chối vì dẫn chiếu.
+**Làm nổi bật:** lần chạy bị chặn và lý do; phí đã bị trừ 25.170 ₫; đã ghi trên sổ 18.458 ₫; "Điều chỉnh sổ".
 
 **Dấu kết luận:** SỬA SỔ.
 
-**Lời đọc:** Tình huống bốn, do đội chọn: khi câu trả lời của ây-ai không đạt. Lần đầu, mô hình nhỏ dẫn chiếu những bản ghi không có trong hồ sơ, nên bị chặn. Mô hình lớn chạy lại và đạt. Kết luận: Mô-Mô thu phí đúng hợp đồng mới, còn sổ vẫn ghi theo hợp đồng cũ. Sửa sổ, không khiếu nại.
+**Lời đọc:** Ví Mô-Mô trừ phí cao hơn mức ghi trong sổ. Khiếu nại chứ? Khoan đã. Câu trả lời đầu của ây-ai dẫn chứng từ không có trong hồ sơ nên bị chặn. Lần hai đủ căn cứ: Mô-Mô thu đúng theo hợp đồng mới, còn sổ vẫn ghi mức phí cũ. Chỉ cần sửa sổ.
 
-**Phụ đề:** Situation 4, the team's choice: when the AI's answer fails the checks. The small model first cited records that are not in the case, so it was stopped. The larger model ran again and passed. Conclusion: MoMo charged the fee of the new contract, and the books still use the old one. Correct the books, do not claim.
+**Phụ đề:** MoMo took a higher fee than the books show. File a complaint? Not so fast. The AI's first answer cited records that are not in the file, so it was blocked. The second one holds up: MoMo charged the rate in the new contract, while the books still use the old one. Just correct the books.
 
-### C18 · MOTION · Kết quả AI trên cả tập dữ liệu
+### C13 · SCREEN · Chốt doanh thu cuối kỳ
 
-**Nhịp:** trước 0,5; sau 1,2
+**Nhịp:** trước 0,8; sau 1,4
 
-**Hình:** nền `#024A3F`, chữ trắng. Số lớn "141 trong 507", dòng "lần chạy AI bị bộ kiểm tra chặn; không câu nào tới người dùng". Hai dòng nhỏ: "89 lần dẫn chiếu bản ghi ngoài hồ sơ · 43 lần tự viết con số". Khi giọng đọc sang câu sau: số lớn "0 trong 320", dòng "đơn không có lỗi bị AI đề nghị đòi tiền". Dòng nhỏ cuối: "Câu trả lời đầu tiên khớp bộ quy tắc: 335 trên 360 (93,06%) · chi phí 10,75 USD cho 367 đơn". Nguồn ở góc: "docs/generated/agent-eval.md, agent-controls.md".
+**Màn hình:** đăng nhập lại **Chủ doanh nghiệp, MCH-018** ngoài khung hình. **Doanh thu theo kỳ**: bảng theo kênh, nút **Tải bảng cho Excel**, dòng "Tiền chủ cửa hàng chuyển vào · 80.000.000 ₫".
 
-**Lời đọc:** Trên cả ba trăm sáu mươi bảy đơn ngoại lệ, một trăm bốn mươi mốt câu trả lời của ây-ai đã bị chặn, không câu nào tới người dùng. Đội còn thử ngược lại, với ba trăm hai mươi đơn không có lỗi: ây-ai không đòi nhầm đơn nào.
+**Thẻ góc:** "Chốt doanh thu cuối kỳ · MCH-018".
 
-**Phụ đề:** Across all 367 exception orders, 141 AI answers were stopped, and none of them reached a user. The team also tested the other way round, on 320 orders with nothing wrong: the AI claimed on none of them.
+**Làm nổi bật:** cột từng kênh; nút tải; dòng 80.000.000 ₫.
 
-### C19 · SCREEN · Chủ doanh nghiệp đồng ý, ngân hàng mới thấy
+**Lời đọc:** Cuối kỳ, doanh thu từng kênh tách sẵn, kế toán tải về rà lại. Tám mươi triệu đồng bạn tự nạp vào tài khoản cũng được để riêng, không lẫn vào tiền bán hàng.
 
-**Nhịp:** trước 1,4; sau 1,6
+**Phụ đề:** Period revenue comes split by channel, ready for your accountant to check. The VND 80,000,000 you put in yourself stays apart from your sales.
 
-**Màn hình:**
+### C14 · SCREEN · Chọn cách thu tiền có lợi hơn, và phương án VPBank
 
-1. (đăng nhập **Chủ doanh nghiệp, MCH-018** ngoài khung hình) **Phân tích kênh**, tab **Chia sẻ với ngân hàng**, bấm **Đồng ý chia sẻ: Tư vấn kênh thanh toán**, xác nhận trong hộp. Trạng thái "Đang chia sẻ".
-2. (đăng nhập tài khoản ngân hàng, giữ tên tài khoản 0,5 giây) Trang **Doanh nghiệp**: danh sách có một doanh nghiệp, Organic Góc Bếp. Dừng 1,5 giây.
-3. Mở doanh nghiệp đó: trang **Tóm tắt doanh nghiệp**, bốn số tổng và **Kết luận theo kênh**. Dừng 4 giây.
+**Nhịp:** trước 0,5; sau 1,4
 
-**Làm nổi bật:** nhãn "Đang chia sẻ"; dòng "Doanh nghiệp đã đồng ý chia sẻ ngày …"; bảng **Kết luận theo kênh**.
+**Màn hình:** **Phân tích kênh**, tab **Khuyến nghị**, thẻ **Website** "Đổi nhà cung cấp". Mở **So sánh tham khảo với VPBank**, vùng **MerchantQR**, "Loại thanh toán: VietQR".
 
-**Lời đọc:** Ngân hàng chỉ thấy dữ liệu khi chủ doanh nghiệp đồng ý. Đồng ý rồi, nhân viên Vê-pê-banh mới mở được bản tóm tắt: số liệu tổng và khuyến nghị từng kênh, không có đơn hàng, không có thông tin khách.
+**Thẻ góc:** "So sánh tham khảo: không phải lời chào bán hay cam kết của VPBank."
 
-**Phụ đề:** The bank sees data only when the owner agrees. Only then can VPBank staff open the summary: totals and advice per channel, with no orders and no customer details.
+**Làm nổi bật:** "Thu hộ COD chiếm 28,75% doanh thu gộp của kênh"; số đơn COD quá hạn chưa được chuyển tiền; 92.570 ₫ và 5.139 ₫; câu so với phương án rẻ nhất đã ký hợp đồng.
 
-### C20 · MOTION · Hai đơn, hai câu trả lời
+**Lời đọc:** Kênh nào đang làm bạn tốn tiền, Rê-vi-a chỉ ra luôn. Website này có gần ba mươi phần trăm doanh thu là thu hộ, vừa mất phí, vừa có hai đơn quá hạn chưa được trả tiền. Nên mời khách trả trước bằng mã Việt-kiu-a. Mức phí của Vê-pê-banh đặt ngay bên cạnh để bạn so.
 
-**Nhịp:** trước 0,4; sau 2,0
+**Phụ đề:** REVIA also shows which channel is costing you money. On this website, almost 30% of sales are cash on delivery, which costs fees, and two overdue orders still have not been paid over. So offer buyers prepayment by VietQR. VPBank's fee sits right beside it for you to compare.
 
-**Hình:** nền trắng, hai dòng của C01 trở lại đúng vị trí cũ. Dấu **ĐÒI** đóng lên ORD-00047, dấu **CHỜ** đóng lên ORD-02186. Sau đó logo REVIA ở giữa, logo Hack4Biz và VPBank ở dưới, dòng "Hack4Biz · Vòng 2 · Đề 2 · 5 braincells" và "commit `{COMMIT}`" nhỏ.
+### C15 · SCREEN · Kênh nào giữ, kênh nào đổi (MCH-011)
 
-**Lời đọc:** Đơn nào đòi, đơn nào chờ. Rê-vi-a trả lời, kèm bằng chứng.
+**Nhịp:** trước 0,9; sau 1,4
 
-**Phụ đề:** Which order to claim, which to leave waiting. REVIA answers, with the evidence.
+**Màn hình:** đăng nhập **Chủ doanh nghiệp, MCH-011** ngoài khung hình. **Phân tích kênh**, tab **Khuyến nghị**: **Shopee** và **TikTok Shop** "Giữ nguyên", **Website** "Đổi nhà cung cấp".
+
+**Làm nổi bật:** ba nhãn kết luận; "Thu hộ COD chiếm 23,53% doanh thu gộp của kênh".
+
+**Lời đọc:** Cửa hàng này thì hai sàn giữ nguyên, còn website cũng nên chuyển thu hộ sang trả trước.
+
+**Phụ đề:** For this shop, keep Shopee and TikTok Shop as they are, but move the website from cash on delivery to prepayment too.
+
+### C16 · SCREEN · Ngân hàng chỉ xem khi bạn đồng ý
+
+**Nhịp:** trước 1,2; sau 1,6
+
+**Màn hình:** đăng nhập **Chủ doanh nghiệp, MCH-018** ngoài khung hình. **Phân tích kênh**, tab **Chia sẻ với ngân hàng**, **Đồng ý chia sẻ: Tư vấn kênh thanh toán**. Đăng nhập tài khoản ngân hàng, mở Organic Góc Bếp: **Tóm tắt doanh nghiệp**, **Kết luận theo kênh**.
+
+**Thẻ góc:** "REVIA không nạp tên, số điện thoại hay địa chỉ của người mua."
+
+**Làm nổi bật:** "Đang chia sẻ"; các số tổng; **Kết luận theo kênh**.
+
+**Lời đọc:** Muốn Vê-pê-banh tư vấn? Bạn đồng ý thì ngân hàng mới xem được, rút lại lúc nào cũng được. Họ thấy tổng đã thu, còn thiếu và lời khuyên từng kênh. Họ không thấy từng đơn hay thông tin khách.
+
+**Phụ đề:** Want advice from VPBank? The bank can look only after you agree, and you can withdraw at any time. It sees what you have collected in total, what is still missing, and the advice for each channel. It does not see individual orders or customer details.
+
+### C17 · MOTION · Đơn này đòi, đơn này chờ
+
+**Nhịp:** trước 0,6; sau 3,4
+
+**Hình:** hai đơn của C01 trở lại đúng vị trí cũ. Dấu **ĐÒI** đóng lên ORD-00047, dấu **CHỜ** đóng lên ORD-02186, đúng lúc giọng đọc nói. Sau đó logo REVIA ở giữa, dòng "Trợ lý đảm bảo doanh thu", logo Hack4Biz và VPBank, dòng "Hack4Biz · Vòng 2 · Đề 2 · 5 braincells". Mã commit một dòng nhỏ ở cuối, không đọc.
+
+**Lời đọc:** Đơn này, đòi. Đơn này, chờ. Có Rê-vi-a, bạn biết tiền của mình đang ở đâu và phải làm gì tiếp.
+
+**Phụ đề:** This one: claim. This one: wait. With REVIA, you know where your money is and what to do next.
 
 ## Chuẩn bị trước khi quay
 
-1. **Đúng commit nộp.** Dùng worktree riêng: `git worktree add <thư mục> r2-submission`. Mã `git rev-list -n 1 r2-submission` thay cho `{COMMIT}` ở C03 và C20, và phải trùng mã ghi trên form nộp.
-2. **Mỗi lần quay một bản sao kho mới**, vì script bấm duyệt và ghi vào kho: `sqlite3 <kho có kết quả AI> ".backup <thư mục tạm>/demo-take-N.sqlite3"`.
-3. **Chạy app từ bản dựng chính thức.** API: `env -u ANTHROPIC_API_KEY MRA_SESSION_SECRET=<ngẫu nhiên> MRA_DATA_DIR=<thư mục dữ liệu BTC> MRA_DB_PATH=<bản sao> uv run --project backend mra serve --port <cổng API>`. Video chỉ đọc kết quả AI đã lưu, không gọi mô hình. Web: `npm --prefix frontend run build -- --outDir <thư mục dist>`, rồi một máy chủ tĩnh chuyển `/api` sang cổng API.
-4. **Playwright:** Chromium, khung 1440 × 810, ghi 1920 × 1080, `locale: 'vi-VN'`, `timezoneId: 'Asia/Ho_Chi_Minh'`, `colorScheme: 'light'`. Mỗi lần quay một context mới.
-5. **Chạy khô trước:** một lượt không ghi hình trên bản sao khác, kiểm tra từng chữ ở mục "Làm nổi bật" có trên màn hình. Chữ nào không có thì dừng, không quay.
-6. **Dữ liệu cá nhân:** sản phẩm không nạp tên, số điện thoại, địa chỉ của người mua, nên không có gì phải che. Đồ họa chỉ dùng các con số trong bảng dưới đây.
+1. **Đúng commit nộp.** Dùng worktree riêng ở tag `r2-submission`. Mã ở thẻ cuối phải trùng mã ghi trên form nộp.
+2. **Mỗi lần quay một bản sao kho mới**, vì script bấm duyệt và ghi vào kho.
+3. **Chạy app từ bản dựng chính thức**, không có `ANTHROPIC_API_KEY`: video chỉ đọc kết quả AI đã lưu, không gọi mô hình.
+4. **Playwright:** Chromium, khung 1440 × 720, `locale: 'vi-VN'`, `timezoneId: 'Asia/Ho_Chi_Minh'`, giao diện sáng. Mỗi lần quay một context mới.
+5. **Chạy khô trước:** kiểm tra từng chữ ở mục "Làm nổi bật" có trên màn hình. Chữ nào không có thì dừng, không quay.
 
 ## Kiểm tra sau khi quay
 
-- Mã commit ở C03 và C20 trùng mã trên form nộp và trùng commit của bản dựng đã quay.
 - Đủ bốn tình huống, màn Tổng quan, khuyến nghị kênh của MCH-018 và MCH-011, so sánh VPBank, sự đồng ý chia sẻ và màn của ngân hàng.
 - Mọi con số trên màn hình và trong phụ đề trùng bảng "Nguồn của từng con số".
 - Mỗi lời nói rơi vào lúc vùng được nhắc đang nổi bật.
 - Không lộ đường dẫn máy cá nhân, thông báo hệ thống hay dữ liệu cá nhân.
-- Tổng thời lượng không quá 4:55.
+- Tổng thời lượng từ 3:00 đến 4:55.
 
 ## Nguồn của từng con số
 
 | Con số | Cảnh | Nguồn |
 |---|---|---|
-| ORD-00047: đặt 02/09/2026, giao 03/09/2026, 418.460 ₫; ORD-02186: đặt 21/11/2026, giao 22/11/2026, 120.990 ₫ | C01, C20 | Hồ sơ hai đơn, MCH-018 |
-| 220 trong 451 | C02 | `docs/research/08-dataset-study.md`; BRD Phụ lục, bảng quan sát dữ liệu |
-| `PRACTICE SET GATE: net 50 of 50, date 50 of 50` | C03 | `npm run check` |
-| 1.853.890 ₫ | C04 | Tổng quan MCH-018, thẻ Thiếu hụt |
-| 436.000 − 17.540 = 418.460 ₫; 14/09/2026, 15/09/2026 | C05, C08 | Hồ sơ ORD-00047, Tóm tắt, Bằng chứng, thư |
-| Ba công cụ đã gọi | C06 | Kho kết quả AI, các bước của lần phân tích ORD-00047 |
-| 11 phép kiểm tra; 10/10 áp dụng | C07 | `backend/src/mra/guard/checker.py`; Phân tích AI của ORD-00047 |
-| 120.990 ₫; 02/12/2026, 03/12/2026, rà soát 04/12/2026 | C09 | Các khoản phải thu MCH-018, dòng ORD-02186 |
-| 28,75%; 92.570 ₫; 5.139 ₫; 0,3% | C10 | Khuyến nghị MCH-018, thẻ Website, MerchantQR |
-| 10.435.640 + 253.601 − 830.000 + 1.511.869 + 1.853.890 = 13.225.000; 80.000.000 ₫ | C11 | Doanh thu theo kỳ MCH-018 |
-| 734.000 ₫, 08/09/2026 | C12 | Hồ sơ ORD-00186, MCH-036 |
-| 931.000 ₫ hai lần; hoàn 931.000 ₫ | C13, C14 | Hồ sơ ORD-00373, Bằng chứng và Tóm tắt |
-| 23,53% | C16 | Khuyến nghị MCH-011, thẻ Website |
-| 7 dẫn chiếu; 25.170 ₫, 18.458 ₫, 6.712 ₫; CTR-0343, CTR-0342 | C17 | Hồ sơ ORD-02095, Phân tích AI |
-| 141 trong 507; 89; 43; 335 trên 360 = 93,06%; 10,75 USD; 367 | C18 | `docs/generated/agent-eval.md` |
-| 0 trong 320 | C18 | `docs/generated/agent-controls.md` |
+| ORD-00047: đặt 02/09/2026, giao 03/09/2026, 418.460 ₫; ORD-02186: đặt 21/11/2026, giao 22/11/2026, 120.990 ₫ | C01, C17 | Hồ sơ hai đơn, MCH-018 |
+| 59 đơn; số ngày và mức trừ của 10 nguồn | C02 | Phân tích kênh MCH-018, tab Chỉ số, nhóm theo nhà cung cấp |
+| 1.853.890 ₫ ("hơn một triệu tám") | C03 | Tổng quan MCH-018, thẻ Thiếu hụt |
+| 411.000 + 25.000 − 17.540 = 418.460 ₫; đến hạn 14/09/2026 | C02, C04, C06 | Hồ sơ ORD-00047, Tóm tắt, Bằng chứng, thư |
+| Đạt 10/10 kiểm tra áp dụng | C05 | Phân tích AI của ORD-00047 |
+| 120.990 ₫; rà soát 04/12/2026 | C07 | Các khoản phải thu MCH-018, dòng ORD-02186 |
+| 734.000 ₫, 08/09/2026 | C08 | Hồ sơ ORD-00186, MCH-036 |
+| 931.000 ₫ hai lần; hoàn 931.000 ₫ | C09, C10 | Hồ sơ ORD-00373, Bằng chứng và Tóm tắt |
+| 25.170 ₫, 18.458 ₫, 6.712 ₫; CTR-0343, CTR-0342 | C12 | Hồ sơ ORD-02095, Tóm tắt |
+| 80.000.000 ₫ | C13 | Doanh thu theo kỳ MCH-018 |
+| 28,75% ("gần ba mươi phần trăm"); 2 đơn COD quá hạn chưa được chuyển tiền; 92.570 ₫; 5.139 ₫ | C14 | Khuyến nghị MCH-018, thẻ Website, MerchantQR |
+| 23,53% | C15 | Khuyến nghị MCH-011, thẻ Website |
