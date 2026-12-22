@@ -11,6 +11,7 @@ import { interpolate, useT, type Dictionary, type Language } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { causeLabel } from './causeLabel'
 import { KIND_COLUMN, KindBadge } from './KindBadge'
+import { ProposalStateBadge } from './StateBadge'
 import { ACTION_ICON_CLASS, STEP_ICONS } from './actionIcon'
 import { leadAction } from './actionVerb'
 import { useLoad } from './useLoad'
@@ -74,6 +75,9 @@ export function WorkTable({
     // amount of the correction the proposal makes.
     const amount =
       f.differenceType === 'BOOKKEEPING' ? (f.bookGapVnd ?? (proposal?.components.includes('BOOK_CORRECTION') ? proposal.actionAmountVnd : null)) : Math.abs(f.exposureVnd)
+    // A case a person put back, a decision deferred or a proposal returned, still waits for one, and its row says so.
+    const step = f.deferred ? 'DEFERRED' : proposal?.state === 'REJECTED' ? 'REJECTED' : null
+    const badge = step === null ? null : <ProposalStateBadge state={step} />
     const cause = causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), w.unknownCause)
     const orderId = f.orderId
     const link =
@@ -115,7 +119,7 @@ export function WorkTable({
         ))}
       </span>
     )
-    return { f, cause, link, money, button, cardButton, target }
+    return { f, cause, link, money, badge, button, cardButton, target }
   })
 
   /** A click on the row, not on a link or button inside it, opens the case like the button does. */
@@ -126,11 +130,14 @@ export function WorkTable({
   if (narrow) {
     return (
       <ul aria-label={w.tableLabel} className="m-0 list-none p-0">
-        {items.map(({ f, cause, link, money, cardButton, target }) => (
+        {items.map(({ f, cause, link, money, badge, cardButton, target }) => (
           <li key={f.findingId} onClick={openRow(target)} className="flex cursor-pointer flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{link}</span>
-              {showKind && <KindBadge kind={f.differenceType} />}
+              <span className="flex flex-wrap justify-end gap-1">
+                {showKind && <KindBadge kind={f.differenceType} />}
+                {badge}
+              </span>
             </div>
             <span className="text-[0.8125rem] leading-5 text-muted">{cause}</span>
             <span className="font-medium">{money}</span>
@@ -155,9 +162,12 @@ export function WorkTable({
           </tr>
         </thead>
         <tbody>
-          {items.map(({ f, cause, link, money, button, target }) => (
+          {items.map(({ f, cause, link, money, badge, button, target }) => (
             <tr key={f.findingId} onClick={openRow(target)} className="cursor-pointer hover:bg-tint">
-              <Td className="whitespace-nowrap">{link}</Td>
+              <Td className="whitespace-nowrap">
+                {link}
+                {badge && <span className="mt-1 block">{badge}</span>}
+              </Td>
               {showKind && (
                 <Td className="whitespace-nowrap">
                   <KindBadge kind={f.differenceType} />
