@@ -25,6 +25,7 @@ const TONE: Record<InvestigationHypothesis['status'], Tone> = { SUPPORTED: 'ok',
 /**
  * One group of references under its heading: a row each, with the record, the field in words and the value in aligned
  * columns. In a narrow block (a phone) the value stands under its field, so an amount or a date keeps to one line.
+ * The block is `relative` for its hidden header: placed from the page instead, it would make the page itself scroll.
  */
 function EvidenceGroup({ title, keys, investigation }: { title: string; keys: string[]; investigation: Investigation }) {
   const { t } = useT()
@@ -32,7 +33,7 @@ function EvidenceGroup({ title, keys, investigation }: { title: string; keys: st
   if (keys.length === 0) return null
   const c = t.caseFile.investigation
   return (
-    <div className="@container mt-3">
+    <div className="@container relative mt-3">
       <h4 className="m-0 text-xs font-semibold text-muted">{title}</h4>
       <table className="mt-1 w-full table-fixed border-collapse text-[0.8125rem] @max-[28rem]:block">
         <colgroup>

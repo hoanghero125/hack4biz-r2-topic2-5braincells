@@ -11,7 +11,7 @@ import { partyName } from '../shared/partyName'
 import { useNarrowerThan } from './useNarrowerThan'
 
 /** The width the two order columns need beside the labels (measured: the table's narrowest width is 531 px). */
-const TWO_COLUMNS_FROM = 560
+const TWO_COLUMNS_FROM = 540
 
 /**
  * Two orders that one payment is linked to, side by side, one column per order. This table is the

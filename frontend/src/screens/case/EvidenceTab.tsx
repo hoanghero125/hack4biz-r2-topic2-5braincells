@@ -9,20 +9,22 @@ import { pick } from '../../i18n/lookup'
 import type { CaseData } from './caseData'
 import { useNarrowerThan } from './useNarrowerThan'
 
-/** The width the five columns need (measured: narrower, the amount leaves the block). */
-const COLUMNS_FROM = 600
+/** The width the five columns need (measured: narrower, the amount leaves the block), and with half the space between them. */
+const COLUMNS_FROM = 640
+const TIGHT_COLUMNS_FROM = 540
 
 /** The records the conclusion rests on, one row each, then the credit that is missing when that is the finding. */
 export function EvidenceTab({ data }: { data: CaseData }) {
   const { t } = useT()
   const c = t.caseFile.evidence
   const ref = useRef<HTMLDivElement>(null)
-  const narrow = useNarrowerThan(ref, COLUMNS_FROM)
+  const tight = useNarrowerThan(ref, COLUMNS_FROM)
+  const narrow = useNarrowerThan(ref, TIGHT_COLUMNS_FROM)
   const { evidence: records, missingCredit } = data.order
   if (records.length === 0 && !missingCredit) return <EmptyState message={c.empty} />
   return (
     <div ref={ref}>
-      {narrow ? <RecordList data={data} /> : <RecordTable data={data} />}
+      {narrow ? <RecordList data={data} /> : <RecordTable data={data} tight={tight} />}
     </div>
   )
 }
@@ -66,7 +68,7 @@ function RecordList({ data }: { data: CaseData }) {
   )
 }
 
-function RecordTable({ data }: { data: CaseData }) {
+function RecordTable({ data, tight }: { data: CaseData; tight: boolean }) {
   const { t } = useT()
   const c = t.caseFile.evidence
   const dash = t.common.emptyValue
@@ -76,35 +78,35 @@ function RecordTable({ data }: { data: CaseData }) {
       <table className={tableClass}>
         <thead>
           <tr>
-            <Th className="whitespace-nowrap @min-[32rem]/table:w-[17%]">{c.columns.kind}</Th>
-            <Th className="w-full max-w-0 min-w-32 @min-[32rem]/table:w-[23%]">{c.columns.recordId}</Th>
-            <Th className="min-w-28 @min-[32rem]/table:w-[25%]">{c.columns.status}</Th>
-            <Th className="whitespace-nowrap @min-[32rem]/table:w-[17%]">{c.columns.time}</Th>
-            <Th align="right" className="@min-[32rem]/table:w-[18%]">{c.columns.amount}</Th>
+            <Th tight={tight} className="whitespace-nowrap @min-[32rem]/table:w-[17%]">{c.columns.kind}</Th>
+            <Th tight={tight} className={`w-full max-w-0 ${tight ? 'min-w-24 @min-[30rem]/table:w-[26%]' : 'min-w-32 @min-[32rem]/table:w-[23%]'}`}>{c.columns.recordId}</Th>
+            <Th tight={tight} className={tight ? 'min-w-20 @min-[30rem]/table:w-[22%]' : 'min-w-28 @min-[32rem]/table:w-[25%]'}>{c.columns.status}</Th>
+            <Th tight={tight} className="whitespace-nowrap @min-[32rem]/table:w-[17%]">{c.columns.time}</Th>
+            <Th tight={tight} align="right" className="@min-[32rem]/table:w-[18%]">{c.columns.amount}</Th>
           </tr>
         </thead>
         <tbody>
           {records.map((r) => (
             <tr key={`${r.kind}-${r.recordId}`}>
-              <Td className="whitespace-nowrap">{pick(c.kinds, r.kind, r.kind)}</Td>
-              <Td className="max-w-0 min-w-32">
+              <Td tight={tight} className="whitespace-nowrap">{pick(c.kinds, r.kind, r.kind)}</Td>
+              <Td tight={tight} className={`max-w-0 ${tight ? 'min-w-24' : 'min-w-32'}`}>
                 <OneLine text={r.recordId} />
                 {r.partnerRef && <OneLine text={r.partnerRef} className="text-xs text-muted" />}
               </Td>
-              <Td>{r.status ? pick(c.statuses, r.status, r.status) : dash}</Td>
-              <Td className="tnum whitespace-nowrap">{r.occurredAt ? formatTimestampDate(r.occurredAt) : dash}</Td>
-              <Td num>{r.amountVnd === null ? dash : <Money vnd={r.amountVnd} />}</Td>
+              <Td tight={tight}>{r.status ? pick(c.statuses, r.status, r.status) : dash}</Td>
+              <Td tight={tight} className="tnum whitespace-nowrap">{r.occurredAt ? formatTimestampDate(r.occurredAt) : dash}</Td>
+              <Td tight={tight} num>{r.amountVnd === null ? dash : <Money vnd={r.amountVnd} />}</Td>
             </tr>
           ))}
           {missingCredit && (
             <tr className="bg-owed-bg text-owed-text">
-              <Td colSpan={2}>
+              <Td tight={tight} colSpan={2}>
                 <span className="block font-semibold">{c.missing.title}</span>
                 <span className="block text-xs">{c.missing.note}</span>
               </Td>
-              <Td className="font-semibold">{c.missing.status}</Td>
-              <Td className="tnum">{interpolate(c.missing.due, { date: formatDate(missingCredit.dueDate) })}</Td>
-              <Td num className="font-semibold">
+              <Td tight={tight} className="font-semibold">{c.missing.status}</Td>
+              <Td tight={tight} className="tnum">{interpolate(c.missing.due, { date: formatDate(missingCredit.dueDate) })}</Td>
+              <Td tight={tight} num className="font-semibold">
                 <Money vnd={missingCredit.expectedVnd} labels={missingCredit.labels} />
               </Td>
             </tr>
