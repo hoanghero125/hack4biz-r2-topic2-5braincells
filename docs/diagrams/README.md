@@ -7,7 +7,7 @@ How a merchant's money is checked today, how REVIA changes that, and how the sys
 | Diagram | Open | What it shows |
 |---|---|---|
 | Business flow, As-Is (deliverable 3) | [PDF](REVIA-BPMN-as-is.pdf), [PNG](REVIA-BPMN-as-is.png), [SVG](REVIA-BPMN-as-is.svg) | Today's work from the order to the closed case and period, by the sales staff, the shop owner and the accountant, with the messages to and from the customer, the partners and the bank |
-| Business flow, To-Be (deliverable 3) | [PDF](REVIA-BPMN-to-be.pdf), [PNG](REVIA-BPMN-to-be.png), [SVG](REVIA-BPMN-to-be.svg) | The same work with REVIA. The marks "Rules" and "AI" sit on the steps where the rules or the AI act, the mark "Person" where a person approves or decides. The [captions of the submitted PDF](../submission/src/business-flow.md) and [BRD Appendix D.2](../brd/brd.md#d2-to-be) say what the MVP does differently |
+| Business flow, To-Be (deliverable 3) | [PDF](REVIA-BPMN-to-be.pdf), [PNG](REVIA-BPMN-to-be.png), [SVG](REVIA-BPMN-to-be.svg) | The same work with REVIA, from the order to the report of the period and the owner's review. The marks "Rules" and "AI" sit on the steps where the rules or the AI act, the mark "Person" where a person approves or decides. The [captions of the submitted PDF](../submission/src/business-flow.md) and [BRD Appendix D.2](../brd/brd.md#d2-to-be) say what the MVP does differently |
 | Sequence (deliverable 6) | [PNG](sequence-exception.png), [SVG](sequence-exception.svg) | One exception through the user, the application, the AI, the rules and the data, in four panels |
 | System overview | [PNG](system-overview.png), [SVG](system-overview.svg) | The modules, which one uses which, who may do what, and what the model sees and never sees |
 

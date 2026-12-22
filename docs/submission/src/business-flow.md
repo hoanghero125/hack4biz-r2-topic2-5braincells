@@ -176,15 +176,27 @@ The next six pages enlarge the drawing and say what the MVP does differently.
 
 <div class="slot"></div>
 
+<div class="beside">
+<div class="slot"></div>
+<div class="beside">
+<div class="slot"></div>
+<div>
+
+**Where the results go.** These two drawings continue the one above. REVIA saves each matched or pending order for the period, and each match found after the grace period. The report of part 6 reads these results.
+
+</div>
+</div>
+</div>
+
 <div class="columns">
 <div>
 
-**Who acts.** The rules compute each order's net amount and payout date, then match orders, payouts, bank credits and books both ways. An exception goes on to part 3. A pending order waits: the rules set the day to look again, no claim is filed, and the order still counts in the current report. When the grace period ends it is checked against new records. If the money has arrived the match is recorded; if it has not, the order becomes an exception. No AI works here.
+**Who acts.** The rules compute each order's net amount and payout date, then match orders, payouts, bank credits and books both ways. An exception goes on to part 3. A pending order waits: the rules set the day to look again, and no claim is filed. When the grace period ends it is checked against new records. If the money has arrived the match is recorded; if it has not, the order becomes an exception. No AI works here.
 
 </div>
 <div>
 
-**What the MVP does differently.** The data is loaded once, so nothing checks a pending order again when its day comes. REVIA shows the day, and the check needs a newer data package.
+**What the MVP does differently.** The data is loaded once, so nothing checks a pending order again when its day comes. REVIA shows the day, and the check needs a newer data package. The results are computed from the data package; no list of them is saved for a period.
 
 **What the drawing leaves out.** When a bank credit has no order reference, the rules suggest up to five orders and a person confirms the right one.
 
@@ -202,12 +214,12 @@ The next six pages enlarge the drawing and say what the MVP does differently.
 <div class="columns">
 <div>
 
-**Who acts.** The rules set the cause and the amount of each exception, then put customers' money first in the list. The AI investigates without seeing the rules' answer, and a checker (code) accepts or refuses what it wrote. The accountant verifies the cause. If the evidence is not enough, the case waits for more until the period closes; evidence that comes later opens it again.
+**Who acts.** The rules set the cause and the amount of each exception, then put customers' money first in the list. The AI investigates without seeing the rules' answer, and a checker (code) accepts or refuses what it wrote. The accountant verifies the cause. If the evidence is not enough, the case waits for it until the period cut-off. It is then carried over, and opens again when the evidence arrives.
 
 </div>
 <div>
 
-**What the MVP does differently.** REVIA requests no evidence, sets no deadline for it and escalates nothing. A decision is required only where the rules find the evidence conflicting or unclear; every other proposal goes straight to the approvers. The owner or the accountant can defer that decision, and the case stays on the To do list until one of them decides.
+**What the MVP does differently.** REVIA requests no evidence, sets no deadline for it and escalates nothing, and it has no period cut-off. A decision is required only where the rules find the evidence conflicting or unclear; every other proposal goes straight to the approvers. The owner or the accountant can defer that decision, and the case stays on the To do list until one of them decides.
 
 </div>
 </div>
@@ -247,11 +259,11 @@ The next six pages enlarge the drawing and say what the MVP does differently.
 
 The rules close a claim when new bank data shows one credit of the exact amount from that partner. Every other case is closed by an approver: with a written reason or, for a refund, a cancellation or a chargeback, once its four steps (refund, fees, books, chargeback) are done or do not apply.
 
-The lower line from the left brings the cases of part 3 whose evidence has not come.
+A case that cannot be closed is carried into the next period by its status: awaiting evidence (the line from part 3) or awaiting an action result. When that result arrives, the outcome is verified again. REVIA saves every case, open or closed, and the report of part 6 reads them.
 
 **What the MVP does differently.** The bank data is loaded once, so a claim closes on its credit only with a newer data package. On the submitted data an approver closes it with a reason.
 
-A case that is not closed stays open on the list, with no new entry for the next period.
+No period closes, and no list of cases is saved for one. An open case stays on the list with its days open, and a person records the reply on the same case.
 
 </div>
 </div>
@@ -266,20 +278,22 @@ A case that is not closed stays open on the list, with no new entry for the next
 <div class="slot"></div>
 <div>
 
-**Who acts.** The rules report receipts, fees and exposure by channel and give each channel a verdict, with the closest VPBank service beside it. The shop owner reviews them and chooses. No AI works here.
+**Who acts.** At the reporting cut-off, once per period, the rules read the results saved in parts 2 and 5. They report receipts, fees and exposure by channel and give each channel a verdict, with the closest VPBank service beside it. The shop owner reviews them and chooses. No AI works here.
 
-The line at the top brings the matched and pending orders of part 2, the line from the right the cases of part 5.
-
-**What the MVP does differently.** The verdicts are computed once, from the data package.
+**What the MVP does differently.** No cut-off starts the report. The figures and the verdicts are computed once, from the whole data package, and the owner can open them at any time.
 
 </div>
 </div>
 
-<div class="beside">
 <div class="slot"></div>
+
+<div class="columns">
 <div>
 
 **Who acts.** "New use of data requested?" is about showing this merchant's results to the bank. Only the owner agrees or refuses, and can withdraw later. REVIA records the decision, and bank staff see the merchant's summary only after this consent.
+
+</div>
+<div>
 
 **What the MVP does differently.** The bank sends no request: the owner opens the consent page and decides there.
 
