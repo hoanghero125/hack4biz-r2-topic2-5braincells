@@ -2,7 +2,7 @@
 
 Video giới thiệu sản phẩm cho chủ cửa hàng bán đa kênh. Mỗi cảnh trả lời một câu: REVIA giúp được gì cho bạn. Mọi màn hình là sản phẩm thật, mọi con số là dữ liệu của BTC.
 
-- **Giọng đọc:** tổng hợp, tiếng Việt (Microsoft `vi-VN-HoaiMyNeural`, tốc độ +5%), kèm phụ đề tiếng Anh.
+- **Giọng đọc:** một thành viên của đội đọc, tiếng Việt, kèm phụ đề tiếng Anh. Hình chạy theo nhịp của người đọc.
 - **SCREEN:** script Playwright tự bấm trên app thật.
 - **MOTION:** đồ họa chuyển động ở mở đầu, kết thúc và các thẻ đi kèm.
 
@@ -98,7 +98,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Bán càng nhiều kênh, tiền về càng lắt nhắt, mỗi nơi một ngày, mỗi nơi một mức phí. Rê-vi-a tính sẵn từng đơn bạn phải nhận bao nhiêu. Đơn nào thiếu, ây-ai tìm lý do, việc cần làm được soạn sẵn. Bạn xem lại rồi duyệt.
 
-**Phụ đề:** The more channels you sell on, the more scattered the money: each pays on its own day and takes its own fee. REVIA works out what you should receive for every order. When one falls short, AI finds the reason, and the next step is drafted for you. You read it over and approve.
+**Phụ đề:** The more channels you sell on, the more scattered the money: each pays on its own day and takes its own fee. REVIA works out what each order should pay you. When one falls short, AI finds the reason and the next step is drafted. You review it and approve.
 
 ### C03 · SCREEN · Mở ra là thấy
 
@@ -110,7 +110,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Mở ra là thấy ngay cửa hàng này đang thu thiếu hơn một triệu tám. Đơn nào sắp được trả tiền, lịch ghi sẵn.
 
-**Phụ đề:** Open it and you see at once that this shop has been underpaid by more than VND 1.8 million. Orders due to be paid soon are already on the calendar.
+**Phụ đề:** At a glance: this shop has been underpaid by over VND 1.8 million. Orders due to be paid soon are already on the calendar.
 
 ### C04 · SCREEN · Đòi khoản quá hạn, ORD-00047
 
@@ -124,7 +124,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Đơn này giao từ đầu tháng chín, khách đã trả tiền khi nhận hàng. Rê-vi-a lấy tiền hàng, cộng tiền ship, trừ phí, ra đúng số bạn phải nhận. Theo hợp đồng, tiền phải về ngày mười bốn tháng chín. Dò sang sao kê, gần tám mươi ngày sau hạn, vẫn chưa có đồng nào.
 
-**Phụ đề:** This order was delivered in early September, and the buyer paid on delivery. REVIA takes the price of the goods, adds shipping, subtracts the fees, and gets exactly what you should receive. By contract, the money was due on 14 September. On the bank statement, almost 80 days later, nothing has come in.
+**Phụ đề:** This order was delivered in early September and paid for on delivery. REVIA takes the item price, adds shipping, subtracts the fees, and gets exactly what you should receive. By contract, the money was due on 14 September. Almost 80 days later, the bank statement still shows nothing.
 
 ### C05 · SCREEN · AI tìm ra tiền đang ở đâu
 
@@ -138,7 +138,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Vậy tiền đang ở đâu? Ây-ai lần theo như một kế toán, mở hồ sơ, dò sao kê, đọc sổ sách, rồi kết luận hãng vận chuyển vẫn đang giữ. Khả năng nào không khớp, ây-ai loại đi và nói rõ vì sao. Câu trả lời nào thiếu chứng từ, Rê-vi-a không cho hiện.
 
-**Phụ đề:** So where is the money? The AI follows it the way an accountant would, opening the file, searching the statement and reading the books, and concludes that the carrier still holds it. It rules out what does not fit and says why. If an answer lacks records, REVIA does not show it.
+**Phụ đề:** So where is the money? The AI follows it like an accountant: it opens the file, searches the statement, reads the books, and concludes that the carrier still holds it. It rules out what does not fit and says why. If an answer lacks records, REVIA does not show it.
 
 ### C06 · SCREEN · Thư đòi tiền viết sẵn
 
@@ -252,7 +252,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Cuối kỳ, doanh thu từng kênh tách sẵn, kế toán tải về rà lại. Tám mươi triệu đồng bạn tự nạp vào tài khoản cũng được để riêng, không lẫn vào tiền bán hàng.
 
-**Phụ đề:** At the end of the period, revenue is already split by channel, ready for your accountant to check. The VND 80,000,000 you put in yourself stays apart from your sales.
+**Phụ đề:** At period end, revenue is already split by channel for your accountant to check. The VND 80,000,000 you put in yourself stays apart from sales.
 
 ### C14 · SCREEN · Chọn cách thu tiền có lợi hơn, và phương án VPBank
 
@@ -266,7 +266,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Kênh nào đang làm bạn tốn tiền, Rê-vi-a chỉ ra luôn. Website này có gần ba mươi phần trăm doanh thu là thu hộ, vừa mất phí, vừa có hai đơn quá hạn chưa được trả tiền. Nên mời khách trả trước bằng mã Việt-kiu-a. Những đơn này đang mất hơn chín mươi nghìn tiền phí, bằng mã thì miễn phí, qua Vê-pê-banh chừng năm nghìn. Vê-pê-banh chỉ tốt hơn nếu tiền về trong một ngày làm việc, mà thời gian này ngân hàng chưa công bố.
 
-**Phụ đề:** REVIA also shows which channel is costing you money. On this website, almost 30% of sales are cash on delivery, which costs fees, and two overdue orders still have not been paid over. So offer buyers prepayment by VietQR. These orders now cost over VND 90,000 in fees; by QR they are free, by VPBank about VND 5,000. VPBank is the better choice only if it pays within one business day, a time it has not published.
+**Phụ đề:** REVIA also shows which channel costs you money. On this website, almost 30% of sales are cash on delivery: it costs fees, and two overdue orders are still unpaid. So offer buyers prepayment by VietQR. These orders now cost over VND 90,000 in fees; by QR they are free, by VPBank about VND 5,000. VPBank is better only if it pays within one business day, a time it has not published.
 
 ### C15 · SCREEN · Kênh nào giữ, kênh nào đổi (MCH-011)
 
@@ -280,7 +280,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Cửa hàng này thu thiếu hơn một triệu tám, lại thu thừa của khách hơn một triệu bảy. Hai khoản để riêng, không bù qua bù lại. Hai sàn giữ nguyên. Website cũng nên chuyển thu hộ sang trả trước: những đơn này mất hơn một trăm nghìn tiền phí, qua Vê-pê-banh chừng ba mươi nghìn, bằng mã đang dùng thì miễn phí.
 
-**Phụ đề:** This shop is short by over VND 1.8 million, and took over VND 1.7 million too much from customers. The two are never offset. Keep both marketplaces. On the website, move cash on delivery to prepayment too: these orders cost over VND 100,000 in fees, about VND 30,000 by VPBank, and nothing by the QR code already in use.
+**Phụ đề:** This shop is short by over VND 1.8 million, and took over VND 1.7 million too much from customers. The two are never offset. Keep both marketplaces. On the website, move COD to prepayment too: these orders cost over VND 100,000 in fees, about VND 30,000 by VPBank, nothing by the QR already in use.
 
 ### C16 · SCREEN · Ngân hàng chỉ xem khi bạn đồng ý
 
@@ -294,7 +294,7 @@ Phụ đề tiếng Anh ghi tiền theo dạng `VND 1,853,890`. Một người n
 
 **Lời đọc:** Muốn Vê-pê-banh tư vấn? Bạn đồng ý thì ngân hàng mới xem được, rút lại lúc nào cũng được. Họ thấy tổng đã thu, còn thiếu và lời khuyên từng kênh. Họ không thấy từng đơn hay thông tin khách.
 
-**Phụ đề:** Want advice from VPBank? The bank can look only after you agree, and you can withdraw at any time. It sees what you have collected in total, what is still missing, and the advice for each channel. It does not see individual orders or customer details.
+**Phụ đề:** Want advice from VPBank? The bank can look only if you agree, and you can withdraw any time. It sees total collections, what is missing, and the advice per channel. It does not see individual orders or customer details.
 
 ### C17 · MOTION · Đơn này đòi, đơn này chờ
 
