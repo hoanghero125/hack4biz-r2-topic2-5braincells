@@ -18,7 +18,7 @@ The listings in Part 3 are printed from the code by a command, and a test fails 
 
 | Choice | How | Why |
 |---|---|---|
-| The agent works blind | It is not told the rules' cause or amount | Agreement between the two means something. When they disagree, the larger model is asked once; if it disagrees too, the case says so and shows the rules' text |
+| The agent works blind | It is not told the rules' cause or amount | Agreement then tests how the agent reads the evidence. The tools return computed comparisons, such as the fee expected and the fee charged, so it is not proof of an independent discovery. When they disagree, the larger model is asked once; if it disagrees too, the case says so and shows the rules' text |
 | It weighs rival causes | It is asked for at least two explanations, with the evidence for or against each | The approver sees why the other explanation fails |
 | It writes no digits | Every amount, date and id is a reference such as `{{PAY-000045.amount_vnd}}`; the code puts the value in from the record or from the rules' result | The AI cannot type a figure of its own |
 | It only reads | Six tools, all read-only, bound to one merchant and without any merchant parameter | It cannot act, and it cannot reach another merchant's data |
@@ -86,7 +86,8 @@ Measured on the 367 exceptions of the organisers' data. The yardstick is the rul
 
 | Measure | Result |
 |---|---|
-| First answer names the same cause as the rules | 335 of 360 valid answers (93.06%); 7 first runs gave no valid answer |
+| First answer names the same cause as the rules | 335 of 367 (91.3%), or 93.1% of the 360 valid answers; 7 first runs gave no valid answer |
+| What the shown answers add to the rules' text | 108 of 333: 58 name a further step, 35 the book entry beside the action, 15 ask which of two orders a payment belongs to. Counted from the stored run; the repository lists each one |
 | Answered by the routine tier alone | 227 of 367 cases (61.85%) |
 | Asked again on the upper tier | 140 of 367 cases (38.15%), 130 of them because the checker refused the first answer; the upper answer was accepted on 129 and refused on 11 |
 | Cases that show the agent's answer | 333 of 367 (90.74%). The other 34 show the rules' text: 23 for wording (C11), 11 because the upper answer was refused |

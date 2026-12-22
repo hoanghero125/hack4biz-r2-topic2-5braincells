@@ -7,6 +7,7 @@ The claim is ORD-0043's (MCH-C): cash on delivery the carrier JNT has not remitt
 """
 
 import shutil
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -42,10 +43,13 @@ OWNER_C = Actor(ActorKind.USER, "U-OWNER-C", "Owner C", Role.MERCHANT_OWNER, MIN
 ACCOUNTANT_C = Actor(ActorKind.USER, "U-ACC-C", "Accountant C", Role.MERCHANT_ACCOUNTANT, MINI_C)
 
 
-def sent_claim(db: Path) -> str:
-    """ORD-0043's claim stored from the policy's plan, approved, and confirmed sent on 21 Dec."""
+def sent_claim(db: Path, finding_ids: tuple[str, ...] | None = None) -> str:
+    """ORD-0043's claim stored from the policy's plan, approved, and confirmed sent on 21 Dec.
+    `finding_ids` stores it as the claim of another case, for the same amount and carrier."""
     plan = plan_of(MINI_ROOT, ORDER)
     new = new_proposal(plan, merchant_run(MINI_ROOT, MINI_C), run_id_of(MINI_ROOT))
+    if finding_ids is not None:
+        new = replace(new, finding_ids=finding_ids)
     with WorkflowStore(db, clock=lambda: SENT_AT) as store:
         pid = store.create_proposal(MINI_C, new, OWNER_C).proposal_id
         store.decide(MINI_C, pid, OWNER_C, Decision.APPROVE)
@@ -120,6 +124,16 @@ def test_a_credit_for_another_amount_from_another_payer_or_before_sending_closes
     assert close_on(db, with_credit(tmp_path / "a", CLAIMED - 1, "2026-12-22")) == ()
     assert close_on(db, with_credit(tmp_path / "b", CLAIMED, "2026-12-22", "GHN")) == ()
     assert close_on(db, with_credit(tmp_path / "c", CLAIMED, "2026-12-20")) == ()
+
+
+def test_one_credit_that_two_sent_claims_fit_closes_neither(tmp_path: Path) -> None:
+    db = tmp_path / "w.sqlite3"
+    first = sent_claim(db)
+    second = sent_claim(db, finding_ids=("F-ANOTHER-ORDER",))
+    assert close_on(db, with_credit(tmp_path / "pkg", CLAIMED, "2026-12-22")) == ()
+    with WorkflowStore(db) as store:
+        states = [store.get_proposal(MINI_C, pid).state for pid in (first, second)]
+    assert states == [ProposalState.SENT, ProposalState.SENT]
 
 
 def test_the_creation_command_closes_a_matching_claim_and_says_so(tmp_path: Path) -> None:

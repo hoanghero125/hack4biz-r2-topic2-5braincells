@@ -11,8 +11,8 @@
   .wide { grid-column: 2 / 4; flex-direction: row; gap: 26px; }
   .wide .txt { display: flex; flex-direction: column; gap: 12px; flex: 1; }
   .banner { grid-column: 1 / 4; }
-  .two { display: grid; grid-template-columns: 134px 1fr; column-gap: 14px; row-gap: 10px; align-items: center; }
-  .two .hero { font-size: 58px; }
+  .two { display: grid; grid-template-columns: 150px 1fr; column-gap: 14px; row-gap: 10px; align-items: center; }
+  .two .hero { font-size: 48px; }
   .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; flex: none; width: 773px; }
   .shot img { width: 770px; height: auto; display: block; }
   .shot .screen { width: 773px; }
@@ -56,10 +56,10 @@
     <article class="panel">
       <h2><span class="n">03</span>Tested both ways</h2>
       <div class="two">
-        <div class="hero green">93%</div><p>of first answers on exceptions match the rules</p>
-        <div class="hero green">0</div><p>claims on 320 orders with nothing to claim</p>
+        <div class="hero green">91.3%</div><p>of first answers match the rules</p>
+        <div class="hero green">0</div><p>claims on 320 orders with none due</p>
       </div>
-      <p class="src push">335 of 360, 95% interval 89.95% to 95.25%</p>
+      <p class="src push">335 of 367, 95% interval 88.0% to 93.8%</p>
     </article>
 
     <article class="panel wide">
@@ -68,8 +68,8 @@
       </figure>
       <div class="txt">
         <h2><span class="n">04</span>What the AI wrote</h2>
-        <p>The checker refused its first draft: 7 references not in the case. Of 507 live runs it refused <strong>141</strong>; 333 of 367 exceptions show the agent's answer, 34&nbsp;the rules' text.</p>
-        <p class="src push">Agent and control test reports</p>
+        <p>The checker refused its first draft: 7 references not in the case. In all it refused <strong>141</strong> of 507 live runs. 333 of 367 exceptions show the agent's answer; <strong>108</strong> of them add to what the rules say.</p>
+        <p class="src push">Agent and control test reports; BRD §3.2.3</p>
       </div>
     </article>
 

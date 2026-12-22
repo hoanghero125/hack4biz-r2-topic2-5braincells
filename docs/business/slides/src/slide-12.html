@@ -9,7 +9,7 @@
   .after { grid-column: 1 / 4; flex-direction: row; align-items: baseline; gap: 32px; padding-top: 16px; padding-bottom: 16px; }
   .after h2 { flex: none; }
   .size { display: flex; gap: 24px; }
-  .bets { display: flex; flex-direction: column; gap: 10px; }
+  .bets { display: flex; flex-direction: column; gap: 6px; }
   .bets div { display: grid; grid-template-columns: 116px 1fr; align-items: baseline; gap: 14px; }
   .bets .mid { font-size: 40px; color: var(--amber); }
   .people, .banner { grid-column: 1 / 4; }
@@ -25,7 +25,7 @@
 <section class="slide">
   <header class="head">
     <h1>The ask and the team</h1>
-    <p class="claim">A 90-day pilot with 200 VPBank merchants, with three gates taken from the business case and one rule that stops it.</p>
+    <p class="claim">A 90-day pilot with 200 VPBank merchants, with three break-evens taken from the business case and two rules that stop it.</p>
   </header>
 
   <main class="board">
@@ -33,22 +33,23 @@
       <h2><span class="n">01</span>The pilot we propose</h2>
       <div class="size"><span class="hero">200<small>merchants</small></span><span class="hero">90<small>days</small></span></div>
       <ul class="facts">
-        <li>Our team loads each merchant's files, with the owner's consent; no link to core banking.</li>
-        <li>Merchants: hours a week reconciling, days from overdue to flagged, money recovered, consent (not a gate).</li>
-        <li>Their customers: days from a cancellation to its close.</li>
+        <li>COD-heavy sellers; a pass holds only for them.</li>
+        <li>Our team loads each merchant's files, with the owner's consent; no core banking link.</li>
+        <li>Merchants: hours reconciling, days to flag, money recovered, consent (not a gate).</li>
+        <li>Customers: days from cancellation to close.</li>
       </ul>
       <p class="src push">Size and length: the team's proposal. BRD §7.2, §7.4</p>
     </article>
 
     <article class="panel">
-      <h2><span class="n">02</span>Three gates</h2>
+      <h2><span class="n">02</span>Break-evens and stop rules</h2>
       <div class="bets">
         <div><span class="mid">16.5%</span><p>of collections move to VPBank QR; the base case assumes 20%</p></div>
         <div><span class="mid">15.5</span><p>days moved money stays in the account; the base case assumes 22.8</p></div>
         <div><span class="mid">666k</span><p>VND a year per merchant; the base case assumes 810,000</p></div>
       </div>
-      <p class="lead"><strong>Below 17% of collections, or VND 666,000 a merchant, we stop.</strong></p>
-      <p class="src push">Each is the break-even, other inputs at base. Financial model, Sensitivity; BRD §7.4 (A-14)</p>
+      <p class="lead"><strong>We stop below 17% of collections or VND 666,000 a merchant.</strong></p>
+      <p class="src push">Each alone, other inputs at base. BRD §7.4 (A-14)</p>
     </article>
 
     <article class="panel">

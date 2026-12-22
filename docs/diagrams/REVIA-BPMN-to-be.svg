@@ -614,7 +614,7 @@
     <rect x="0" y="0" width="365" height="43" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: none; stroke-width: 2px; fill: none;" />
     <path d="m 0, 0 m 10,0 l -10,0 l 0,43 l 10,0" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px;" />
     <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
-      <tspan x="7" y="17.799999999999997">Up to VND 1 million one approver is enough, even the accountant who prepared the case.</tspan>
+      <tspan x="7" y="17.799999999999997">Up to VND 1 million one named approver is enough: REVIA prepares the case, a person approves it.</tspan>
       <tspan x="7" y="32.199999999999996">Above that, or for any ledger change, two different people approve. The AI can never approve.</tspan>
     </text>
   </g>

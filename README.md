@@ -34,7 +34,7 @@ REVIA never moves money, changes the books or sends anything by itself.
 | Practice set | Net amount right on 50 of 50 orders, payout date right on 50 of 50 |
 | All 2,400 orders | 1,813 matched, 220 not yet due, 367 exceptions |
 | Money at stake | VND 62,569,719 owed to merchants, of which VND 10,560,034 is projected and VND 7,419,000 rests on conflicting records. VND 17,436,254 received in excess, never netted against it |
-| AI investigation | The first answer names the same cause as the rules on 335 of the 360 exceptions it answered (93.06%); on 7 it gave no usable answer. This measures agreement with the rules, since no answer key exists |
+| AI investigation | The first answer names the same cause as the rules on 335 of 367 exceptions (91.3%); on 7 it gave no usable answer. This measures agreement with the rules, since no answer key exists |
 | AI on 320 orders that need no action | 314 usable answers; none proposed chasing money |
 
 `npm run check` prints the first row. The product generates the reports behind the others: [`figures.md`](docs/generated/figures.md), [`agent-eval.md`](docs/generated/agent-eval.md) and [`agent-controls.md`](docs/generated/agent-controls.md).
@@ -49,7 +49,7 @@ REVIA never moves money, changes the books or sends anything by itself.
 
 ![System overview: the web app, the API, the workflow store, the checker, the agent and the rule engine](docs/diagrams/system-overview-slide.png)
 
-**What the AI adds.** The rules return a cause and an amount. The agent reads the records, names the other causes that could fit, cites the record that rules each one out, writes the explanation and the letter, and asks the question a person has to settle. Because it is not told the rules' answer, a disagreement is a warning: it happened on 16 first answers, and each was investigated again. See [seven cases as the agent worked them](docs/generated/agent-cases.md).
+**What the AI adds.** The rules return a cause and an amount. The agent reads the records, names the other causes that could fit, cites the record that rules each one out, writes the explanation and the letter, and asks the question a person has to settle. In 108 of the 333 answers approvers see, it says something the rules' text does not: a further step (58), the book entry beside the action (35) or which of two orders a payment belongs to (15). Because it is not told the rules' answer, a disagreement is a warning: it happened on 16 first answers, and each was investigated again. See [seven cases as the agent worked them](docs/generated/agent-cases.md).
 
 Claude Haiku 5.5 takes every case first. When the checker refuses its answer, or the answer does not match the rules, Claude Opus 5.5 is asked once (140 of 367 cases). If no answer can be shown, the case carries the rules' own text, labelled "Rules only" (34 of 367). The design is in the [architecture](docs/proposal/architecture.md).
 
@@ -63,7 +63,7 @@ export MRA_DATA_DIR="$PWD/assignment/dataset/ai-merchant-revenue-assurance"
 uv run --project backend mra proposals create   # prepare the proposed actions, once
 uv run --project backend mra agent rules-only   # explain each exception from the rules; no API key
 
-npm run dev:api                                 # terminal 1
+npm run dev:api                                 # terminal 1, the one where MRA_DATA_DIR is set
 npm run dev:web                                 # terminal 2, then open http://localhost:5173
 ```
 
@@ -80,7 +80,7 @@ Run these in the terminal where `MRA_DATA_DIR` is set; without it, the tests on 
 | Check | Command | Expected |
 |---|---|---|
 | Practice set | `npm run check` | The first line reads `PRACTICE SET GATE: net 50 of 50, date 50 of 50` |
-| Back-end and front-end tests | `npm test` | Back end 9,691 passed, 10 skipped; front end 1,305 passed |
+| Back-end and front-end tests | `npm test` | Back end 9,692 passed, 10 skipped; front end 1,305 passed |
 | The four situations, the edge case and the two merchant views, clicked through in a browser | The command under this table | 7 of 7 passed |
 
 ```bash
@@ -133,6 +133,7 @@ The bank sees nothing until the owner agrees. Sign in as `Owner MCH-018`, open C
 - VPBank's fees come from public sources and carry their dates. The VPBank pages we read state no settlement time, so we claim none.
 - Sign-in is simulated, and demo users are named by role and merchant code. The product is meant to run on one computer.
 - The AI investigates in a batch run from the command line. Channel advice comes from the rules alone.
+- The checker proves that every figure comes from a record or from the rules. It does not prove that a sentence uses the right one: the AI's explanations of ORD-00047 and ORD-00373 each hold one loose sentence. In both, the amount, the letter and the number of approvals are right.
 - The first model does not always repeat itself. Asked three times about 60 exceptions, it named the same cause every time on 43; on 15 at least one answer was unusable, and on 2 the cause changed.
 - A sent claim closes by itself when a later bank statement shows the credit. The data ends on 2 December 2026, so only a test can show this.
 - Two of the 54 user stories are built in part: [US-17 and US-44](docs/requirements/use-cases.md#story-summary-and-state-today).

@@ -340,7 +340,7 @@ The accountant finds the order behind a bank credit that names none.
 
 ## Part 3. The journey through the four situations
 
-Each situation of the case, and its edge case, is walked on one invented order of the same shape. The amounts differ from the organisers' order; the path through the screens is the same.
+Each situation of the case, and its edge case, is walked on one invented order of the same shape. The amounts differ from the organisers' order; the path through the screens is the same. The AI is off here; sections 2.6 and 2.7 show it at work on the organisers' ORD-02095 and ORD-00047.
 
 | Situation | Order shown here | Organisers' order | Signed in as |
 |---|---|---|---|
