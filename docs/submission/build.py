@@ -109,7 +109,7 @@ DOCUMENTS = [
 # The two deliverables whose files are made elsewhere, and the file each one is copied from.
 COPIED = {
     f"{TEAM}_Project Overview.pptx": "docs/business/slides/REVIA-deck.pptx",
-    f"{TEAM}_BRD.docx": "docs/brd/REVIA-BRD-v1.10.docx",
+    f"{TEAM}_BRD.docx": "docs/brd/REVIA-BRD-v1.11.docx",
 }
 
 

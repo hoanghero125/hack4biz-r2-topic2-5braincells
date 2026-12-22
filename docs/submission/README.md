@@ -5,7 +5,7 @@ The documents handed in to the organisers, in one zip named by their rule, `5 br
 | No. | File in the zip | Built from |
 |---|---|---|
 | 1 | `5 braincells_Project Overview.pptx` | [`REVIA-deck.pptx`](../business/slides/REVIA-deck.pptx), see [`docs/business/slides/`](../business/slides/README.md) |
-| 2 | `5 braincells_BRD.docx` | [`REVIA-BRD-v1.10.docx`](../brd/REVIA-BRD-v1.10.docx), see [`docs/brd/`](../brd/README.md) |
+| 2 | `5 braincells_BRD.docx` | [`REVIA-BRD-v1.11.docx`](../brd/REVIA-BRD-v1.11.docx), see [`docs/brd/`](../brd/README.md) |
 | 3 | [`5 braincells_Business Flow Diagram.pdf`](5%20braincells_Business%20Flow%20Diagram.pdf) | [`src/business-flow.md`](src/business-flow.md) and the BPMN diagrams of [`docs/diagrams/`](../diagrams/README.md) |
 | 4 | [`5 braincells_Use Cases & User Stories.pdf`](5%20braincells_Use%20Cases%20%26%20User%20Stories.pdf) | [`use-cases.md`](../requirements/use-cases.md); the closing table is shortened, without the names of the tests |
 | 5 | [`5 braincells_Wireframe UI Mockup.pdf`](5%20braincells_Wireframe%20UI%20Mockup.pdf) | [`ui-mockup.md`](../design/ui-mockup.md) |

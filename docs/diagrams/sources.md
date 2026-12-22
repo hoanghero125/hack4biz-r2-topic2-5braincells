@@ -1,6 +1,6 @@
 # Where each drawn element comes from
 
-For a reader who wants to check a drawing against the documents, or change one. "Case" is the [organisers' case](../../assignment/H4B%20S1_Round%202_Topic%202_Case.pdf), "BRD" is [version 1.10](../brd/brd.md), and "Architecture" is [architecture.md](../proposal/architecture.md). The two submitted BPMN diagrams are explained in [BRD Appendix D](../brd/brd.md#appendix-d-process-diagrams).
+For a reader who wants to check a drawing against the documents, or change one. "Case" is the [organisers' case](../../assignment/H4B%20S1_Round%202_Topic%202_Case.pdf), "BRD" is [version 1.11](../brd/brd.md), and "Architecture" is [architecture.md](../proposal/architecture.md). The two submitted BPMN diagrams are explained in the captions of the [submitted PDF](../submission/src/business-flow.md); [BRD Appendix D.1](../brd/brd.md#d1-rules-ai-and-people) says where the MVP differs from the To-Be.
 
 ## Submitted To-Be diagram (BPMN)
 
