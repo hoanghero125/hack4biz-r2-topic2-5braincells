@@ -17,6 +17,7 @@ What the marks and the words set by `gen/bpmn.py` rest on.
 | "Rules" on "Verify outcome", "Rules" and "Person" on "Close case": a claim closes on its bank credit, any other case by an approver | BR-49; R-47, R-48 |
 | "Rules" on the report and the channel advice | BR-03 to BR-07, BR-19, BR-20; R-41, R-42 |
 | "Person" on the owner's review and consent | BR-27; R-44 |
+| Results saved for the period, open cases carried into the next one, the report at the cut-off | None: steps of the full process that the MVP does not run, as the captions of the submitted PDF say |
 
 ## As-Is flow by stage
 

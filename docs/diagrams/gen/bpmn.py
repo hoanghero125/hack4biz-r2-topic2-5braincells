@@ -35,6 +35,8 @@ TO_BE = {
         "Channels": ["Recommend channels", "and compare VPBank"],
         "Maker": ["Up to VND 1 million one approver is enough, even the accountant who prepared the case.",
                   "Above that, or for any ledger change, two different people approve. The AI can never approve."],
+        "Late_label": ["Evidence received for a", "case carried over for", "missing evidence"],  # the same words, in fewer lines
+        "ActionResult_label": ["Action result", "received for a", "carried-over case"],
     },
     "marks": {
         "Net": "Rules", "Match": "Rules", "Priority": "Rules", "Cause": "Rules AI", "Propose": "Rules AI",
@@ -63,7 +65,7 @@ def text(x, y, words, size=12, weight="normal", anchor="middle", fill=INK, turn=
 
 
 def lines(words, width, height):
-    """Lines of text in the middle of a box, set as bpmn.io sets them."""
+    """Lines of text in the middle of a step, set as bpmn.io sets them."""
     top = height / 2 - len(words) * 7.2 + 10.8
     return [text(f"{width / 2:g}", f"{top + 14.4 * i:g}", line) for i, line in enumerate(words)]
 
@@ -136,6 +138,8 @@ def tidy(source, target, name, new):
                 for line, words in zip(e, new["words"][key], strict=True):
                     line.text = words
                 group.append(e)
+            elif first is None:  # a label starts at the top of its box
+                group.extend(text(f"{width / 2:g}", f"{9.9 + 13.2 * i:g}", line, 11) for i, line in enumerate(new["words"][key]))
             else:
                 group.extend(lines(new["words"][key], width, height))
         kinds = new["marks"].get(key, "").split()

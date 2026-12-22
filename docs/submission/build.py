@@ -84,11 +84,13 @@ DOCUMENTS = [
                  Drawing("To-Be, part 1, the sale", TO_BE, 77, (158, 114, 1900, 472)),
                  Drawing("To-Be, part 1, the records", TO_BE, 104, (158, 762, 1000, 1150)),
                  Drawing("To-Be, part 2", TO_BE, 112, (290, 974, 2064, 1520)),
+                 Drawing("To-Be, part 2, the match found later", TO_BE, 55, (578, 1395, 948, 1618)),
+                 Drawing("To-Be, part 2, the saved item", TO_BE, 55, (1900, 1340, 2390, 1558)),
                  Drawing("To-Be, part 3", TO_BE, 168, (1501, 764, 2975, 1460)),
-                 Drawing("To-Be, part 4", TO_BE, 172, (2540, 470, 3822, 1165)),
-                 Drawing("To-Be, part 5", TO_BE, 204, (2985, 764, 3822, 1500)),
-                 Drawing("To-Be, part 6, the review", TO_BE, 104, (1950, 1480, 2990, 1894)),
-                 Drawing("To-Be, part 6, the consent", TO_BE, 96, (905, 1520, 1950, 1894))]),
+                 Drawing("To-Be, part 4", TO_BE, 176, (2540, 470, 3822, 1185)),
+                 Drawing("To-Be, part 5", TO_BE, 222, (2985, 764, 3822, 1664)),
+                 Drawing("To-Be, part 6, the review", TO_BE, 100, (2240, 1472, 2990, 1894)),
+                 Drawing("To-Be, part 6, the consent", TO_BE, 82, (905, 1520, 2240, 1894))]),
     Document("stories", "Use Cases & User Stories", "4", "Use Cases and User Stories",
              "Thirteen use cases and 54 user stories with acceptance criteria, among them the case where the right action is to wait.",
              ["docs/requirements/use-cases.md"], levels=(2,), classes="stories"),
@@ -311,8 +313,10 @@ def inside(root, box, names_only=False):
             points = [float(v) for v in re.findall(r"-?[\d.]+", path.get("d"))]
             if names_only or max(points[::2]) < x0 or min(points[::2]) > x1 or max(points[1::2]) < y0 or min(points[1::2]) > y1:
                 continue
-            if any(points[0] == x + w and y < points[1] < y + h for x, y, w, h in left_out):  # from a step that is left out: from the edge
+            if any(points[0] == x + w and x < x0 and y < points[1] < y + h for x, y, w, h in left_out):  # from a step the edge cuts: from the edge
                 path.set("d", re.sub(r"^M[\d.]+", f"M{x0}", path.get("d")))
+            if any(points[-2] == x < x1 < x + w and y < points[-1] < y + h for x, y, w, h in left_out):  # to a step the edge cuts: to the edge
+                path.set("d", re.sub(r"[\d.]+(,[\d.]+)$", rf"{x1}\1", path.get("d")))
             out.append(group)
             continue
         x, y, w, h = (float(v) for v in group.get("data-box").split())
