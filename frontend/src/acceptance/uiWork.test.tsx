@@ -807,6 +807,17 @@ describe('UI AC-28 proposals', () => {
     expect(textOf(await pickByName(/^Chờ tôi duyệt/))).toContain('5')
   })
 
+  it('UI AC-28 the proposals that wait for this user follow the order of the findings, whatever order the API lists them in', async () => {
+    const world = buildCaseWorld()
+    const inOrder = world.findings[MERCHANT_A]!.map((f) => f.orderId!)
+    world.proposals[MERCHANT_A]!.reverse()
+    await openWork('proposals', world)
+    await proposalsReady()
+    const shown = codesIn(rowsOf())
+    expect(shown).toHaveLength(5)
+    expect(shown).toEqual(inOrder.filter((id) => shown.includes(id)))
+  })
+
   it('UI AC-28 only the proposals that wait for this user show; the sidebar entry carries the same count', async () => {
     await openWork('proposals', buildCaseWorld())
     await proposalsReady()

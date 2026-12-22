@@ -43,7 +43,7 @@ export async function loadProposals(client: ApiClient, merchantId: string, view:
     client.getProposals(merchantId, query),
     readOrderCodes(client, merchantId),
   ])
-  return { proposals: proposals.data, total: proposals.pagination.totalItems, orderOf, ordersOf, labelsOf }
+  return { proposals: view === 'mine' ? byPriority(proposals.data, [...ordersOf.keys()]) : proposals.data, total: proposals.pagination.totalItems, orderOf, ordersOf, labelsOf }
 }
 
 interface Loaded {
@@ -108,6 +108,13 @@ function RowActions({
 /** The labels of every finding a proposal rests on, each once. */
 function proposalLabels(proposal: Proposal, labelsOf: Map<string, Label[]>): Label[] {
   return [...new Set(proposal.findingIds.flatMap((id) => labelsOf.get(id) ?? []))]
+}
+
+/** In the order of the To do list, customer money first: the place of each proposal's first finding; ties keep the API's order. */
+function byPriority(proposals: Proposal[], findingIds: string[]): Proposal[] {
+  const place = new Map(findingIds.map((id, i) => [id, i]))
+  const rank = (p: Proposal) => Math.min(...p.findingIds.map((id) => place.get(id) ?? place.size), place.size)
+  return [...proposals].sort((a, b) => rank(a) - rank(b))
 }
 
 /** Every finding of the merchant, page after page, so a proposal can name its order. */

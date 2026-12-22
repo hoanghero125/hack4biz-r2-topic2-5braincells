@@ -71,6 +71,8 @@ async function shot(page: Page, name: string, from?: string): Promise<void> {
   if (from) await main(page).getByRole('heading', { name: from }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
   else await main(page).evaluate((e) => (e.scrollTop = 0))
   await page.waitForLoadState('networkidle')
+  // No loading bar is left: a picture shows the data.
+  await expect(main(page).locator('.skeleton-bar')).toHaveCount(0)
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)
   // Every finite animation has ended, or at most two seconds have passed (a paused animation never ends).
@@ -218,6 +220,7 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-work-en')
   await goTo(page, 'Receivables')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-watching-en')
   // The revenue of the period, then the orders behind its last line, which every amount opens.
   await goTo(page, 'Period revenue')
