@@ -21,7 +21,7 @@ import pytest
 from mra.core.measures import Credits, merchant_measures, ratio_bps
 from mra.core.params import DEFAULT_PARAMS, RuleParams, parameter_rows
 from mra.core.pipeline import run_identity, run_merchant
-from mra.core.recommend_text import render
+from mra.core.recommend_text import PHRASES, render
 from mra.core.records import PACKAGE_TZ
 from tests.core.causes_support import mini_dataset
 from tests.core.measures_support import mini_run, mini_scope
@@ -1294,10 +1294,7 @@ def test_ac36_keep_with_an_exception_and_a_late_payout_has_both_clauses() -> Non
     assert str(v.chosen.rule) == "KEEP_NO_SUPPORTED_ALTERNATIVE"
     text = v.reason.en
     assert text.startswith("Keep POS for now; the data supports no move.")
-    exceptions = (
-        f"It has 1 provider-caused money exception ({vnd(75_000)} owed); "
-        "they are in the action queue."
-    )
+    exceptions = f"It has 1 provider-caused money exception ({vnd(75_000)} owed)."
     late = f"6 of the 7 orders due for payout were paid on time, below the minimum of {bps(9_500)}."
     assert text.index("Keep POS for now") < text.index(exceptions) < text.index(late)
     assert set(v.chosen.clauses) == {"EXCEPTIONS", "LATE"}
@@ -1324,11 +1321,24 @@ def test_the_reference_qr_verdict_of_two_part_paid_orders() -> None:
         "That buyers will use it is an assumption."
     )
     assert "This period 2 orders were paid in part." in text
-    assert "could not be applied" not in text  # no clause for a count of 0 (AC-41)
+    assert "without an order code" not in text  # no clause for a count of 0 (AC-41)
     assert "120,000" not in text  # the amount is not quoted in the reason
     assert set(c.clauses) == {"SHORT"}
     assert "Trong kỳ có 2 đơn được trả thiếu." in v.reason.vi
     assert evidence(v, "SHORT_ORDERS").count == 2 and evidence(v, "UNAPPLIED_ORDERS").count == 0
+
+
+def test_a_transfer_without_an_order_code_is_named_as_the_cause_is() -> None:
+    sheet = changed_sheet("SND", "POS", unapplied_orders=2, short_orders=0, reference_vnd=0)
+    cand = next(
+        c
+        for c in candidates_of(case("SND"), "POS", sheet=sheet)
+        if str(c.rule).endswith("REFERENCE_QR")
+    )
+    assert cand.clauses == ("UNAPPLIED",)
+    said = PHRASES["UNAPPLIED"]
+    assert said.vi == "Trong kỳ có {n} khoản chuyển khoản không ghi mã đơn."
+    assert said.en == "This period {n} transfer{n_s} came without an order code."
 
 
 def test_a_single_part_paid_order_is_not_a_pattern() -> None:

@@ -31,9 +31,7 @@ from mra.core.vpbank_labels import product_label_vi
 
 CONTRACT_SOURCE = "Merchant contract"  # the source of a term the contract states
 DATA_SOURCE = "Merchant data"  # the source of a figure computed from the orders and the statement
-_CONTRACT_TERMS = frozenset(
-    {"CONTRACT_FEE_RATE", "SLA_CURRENT", "SLA_ALTERNATIVE", "CONTRACT_SETTLEMENT_DAYS"}
-)
+_CONTRACT_TERMS = frozenset({"SLA_CURRENT", "SLA_ALTERNATIVE", "CONTRACT_SETTLEMENT_DAYS"})
 
 
 def _names(pairs: Mapping[str, tuple[str, str]]) -> Mapping[str, BilingualText]:
@@ -82,11 +80,14 @@ NAMES = _names(
             "Exceptions of the alternative",
             "Ngoại lệ của phương án thay thế",
         ),
-        "UNAPPLIED_ORDERS": ("Transfers no order took", "Chuyển khoản chưa gắn với đơn"),
+        "UNAPPLIED_ORDERS": (
+            "Transfers without an order code",
+            "Chuyển khoản không ghi mã đơn",
+        ),
         "SHORT_ORDERS": ("Orders paid in part", "Đơn thanh toán thiếu"),
         "REFERENCE_AMOUNT": (
-            "Amount of unapplied and part payments",
-            "Số tiền chưa gắn được vào đơn hoặc trả thiếu",
+            "Still owed on orders paid in part",
+            "Số tiền còn thiếu của các đơn trả thiếu",
         ),
         "BUYER_ACCEPTANCE": ("Buyer acceptance", "Người mua có chấp nhận"),
         "OWNER_TOPUPS": ("Owner top-ups", "Chủ doanh nghiệp nạp tiền"),

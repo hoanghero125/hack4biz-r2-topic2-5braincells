@@ -192,8 +192,8 @@ PHRASES: Mapping[str, Text] = {
         "reference. That buyers will use it is an assumption.",
     ),
     "UNAPPLIED": Text(
-        vi="Trong kỳ có {n} khoản chuyển khoản không gắn được vào đơn.",
-        en="This period {n} transfer{n_s} could not be applied to an order.",
+        vi="Trong kỳ có {n} khoản chuyển khoản không ghi mã đơn.",
+        en="This period {n} transfer{n_s} came without an order code.",
     ),
     "SHORT": Text(
         vi="Trong kỳ có {n} đơn được trả thiếu.",
@@ -229,10 +229,8 @@ PHRASES: Mapping[str, Text] = {
         en="Keep {channel} for now; the data supports no move.",
     ),
     "EXCEPTIONS": Text(
-        vi="Kênh có {n} sai lệch tiền do nhà cung cấp (thiếu hụt {owed}); các sai lệch này "
-        "đã nằm trong danh sách việc cần làm.",
-        en="It has {n} provider-caused money exception{n_s} ({owed} owed); they are in the action "
-        "queue.",
+        vi="Kênh có {n} sai lệch tiền do nhà cung cấp (thiếu hụt {owed}).",
+        en="It has {n} provider-caused money exception{n_s} ({owed} owed).",
     ),
     "LATE": Text(
         vi="{ot_num} trên {ot_den} đơn đến hạn chi trả được trả đúng hạn, dưới mức tối thiểu "
