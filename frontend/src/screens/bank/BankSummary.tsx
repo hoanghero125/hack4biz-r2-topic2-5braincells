@@ -35,7 +35,7 @@ export function BankSummary() {
   else {
     const rec = state.data.recommendation
     verdicts =
-      rec && rec.verdicts.length > 0 ? <VerdictList verdicts={rec.verdicts} /> : <p className="m-0 py-3 text-muted">{b.noAdvice}</p>
+      rec && rec.verdicts.length > 0 ? <VerdictList verdicts={rec.verdicts} measuresTab={false} /> : <p className="m-0 py-3 text-muted">{b.noAdvice}</p>
   }
 
   return (

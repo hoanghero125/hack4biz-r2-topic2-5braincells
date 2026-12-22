@@ -14,6 +14,8 @@ export function EvidenceTab({ data }: { data: CaseData }) {
   const dash = t.common.emptyValue
   const { evidence: records, missingCredit } = data.order
   if (records.length === 0 && !missingCredit) return <EmptyState message={c.empty} />
+  // With no expected date on the order, the date of the missing credit is a projection.
+  const projected = !data.order.expectedPayoutDate
   return (
     <TableScroll label={c.tableLabel} plain>
       <table className={tableClass}>
@@ -43,10 +45,10 @@ export function EvidenceTab({ data }: { data: CaseData }) {
             <tr className="bg-owed-bg text-owed-text">
               <Td colSpan={2}>
                 <span className="block font-semibold">{c.missing.title}</span>
-                <span className="block text-xs">{c.missing.note}</span>
+                <span className="block text-xs">{projected ? c.missing.noteProjected : c.missing.note}</span>
               </Td>
               <Td className="font-semibold">{c.missing.status}</Td>
-              <Td className="tnum">{interpolate(c.missing.due, { date: formatDate(missingCredit.dueDate) })}</Td>
+              <Td className="tnum">{interpolate(projected ? c.missing.dueProjected : c.missing.due, { date: formatDate(missingCredit.dueDate) })}</Td>
               <Td num className="font-semibold">
                 <Money vnd={missingCredit.expectedVnd} labels={missingCredit.labels} />
               </Td>

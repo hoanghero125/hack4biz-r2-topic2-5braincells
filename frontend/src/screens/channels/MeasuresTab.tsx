@@ -260,14 +260,13 @@ function Ageing({ rows, total, group, merchantId }: { rows: MeasureRow[]; total:
   const { t } = useT()
   const m = t.channels.measures
   const a = m.ageing
-  const dash = t.common.emptyValue
   const [picked, setPicked] = useState('')
   const aged = rows.find((row) => row.key === picked) ?? total
   const agedName = aged === total ? m.total : partyName(t, aged.key)
   // On a phone both tables show every column: the figures pad less, and a long kind breaks into two lines.
   const narrow = useNarrow()
   const table = `${tableClass} ${narrow ? '[&_td]:px-1! [&_th]:px-1! [&_td:first-child]:pl-2! [&_th:first-child]:pl-2! [&_td:last-child]:pr-2! [&_th:last-child]:pr-2!' : ''}`
-  const days = (n: number | null) => (n === null ? dash : interpolate(a.days, { n }))
+  const days = (n: number | null) => (n === null ? a.noOldest : interpolate(a.days, { n }))
   const countOf = (row: MeasureRow, kind: ExceptionKind) => row.unresolved.find((u) => u.differenceType === kind)?.count ?? 0
   /** One line of the exceptions table; `filter` is null when the Orders list cannot show the row's orders. */
   const counts = (row: MeasureRow, name: string, filter: { group?: Group; key?: string } | null) => {

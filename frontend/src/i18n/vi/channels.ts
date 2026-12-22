@@ -48,6 +48,7 @@ export const channels = {
       total: 'Cộng',
       oldest: 'Khoản lâu nhất: thiếu hụt {owed}, thu thừa {held}.',
       days: '{n} ngày',
+      noOldest: 'không có',
       unresolvedTitle: 'Đơn ngoại lệ chưa xử lý',
       unresolvedLabel: {
         CHANNEL: 'Số đơn ngoại lệ chưa xử lý theo kênh và loại chênh lệch',
@@ -102,14 +103,18 @@ export const channels = {
     evidenceHead: { figure: 'Chỉ số', value: 'Giá trị', source: 'Nguồn' },
     providers: {
       title: 'Nhà cung cấp trên kênh',
-      columns: { provider: 'Nhà cung cấp', settled: 'Đơn đã quyết toán', exceptions: 'Sai lệch do nhà cung cấp', owed: 'Còn thiếu do nhà cung cấp' },
-      owedNote: 'Chỉ tính số còn thiếu mà chính nhà cung cấp này gây ra. Tổng còn thiếu của cả kênh nằm ở tab Số liệu.',
+      columns: { provider: 'Nhà cung cấp', settled: 'Đơn đã quyết toán', exceptions: 'Sai lệch do nhà cung cấp', owed: 'Thiếu hụt do nhà cung cấp' },
+      owedNote: 'Chỉ tính phần thiếu hụt do chính nhà cung cấp này gây ra.',
+      owedTabNote: 'Tổng thiếu hụt của cả kênh nằm ở tab Số liệu.',
       counterpartyRisk: 'Rủi ro đối tác',
       counterpartyRiskHint: 'Tiền nằm ở bên không phải tổ chức trung gian thanh toán được cấp phép.',
     },
   },
   figure: {
     status: { CONTRACT: 'Hợp đồng', PUBLISHED: 'Công bố', ASSUMPTION: 'Giả định' } satisfies Record<FigureStatus, string>,
+    ownData: 'Dữ liệu của doanh nghiệp',
+    noData: 'Chưa có dữ liệu',
+    notPublished: 'VPBank chưa công bố',
     publishedOn: 'Công bố {date}',
     sourceName: 'nguồn {source}',
     retrievedHint: 'lấy ngày {date}',
@@ -122,7 +127,7 @@ export const channels = {
   },
   vpbank: {
     title: 'So sánh tham khảo với VPBank',
-    note: 'Chỉ để tham khảo: đây không phải lời chào bán hay cam kết của VPBank, và REVIA không gửi dữ liệu nào cho ngân hàng.',
+    note: 'Chỉ để tham khảo: đây không phải lời chào bán hay cam kết của VPBank. REVIA chỉ chia sẻ dữ liệu với ngân hàng khi chủ doanh nghiệp đồng ý.',
     figuresLabel: 'Các khoản trong phép so sánh',
     services: '{n} dịch vụ',
     servicesOne: '{n} dịch vụ',

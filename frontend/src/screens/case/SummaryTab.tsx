@@ -235,7 +235,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
             ) : (
               hasDeductions && (
                 <table className="w-full table-fixed border-collapse text-left">
-                  <Head first={c.summary.deductionsTitle} />
+                  <Head first={related ? c.summary.statementColumns.line : c.summary.deductionsTitle} />
                   <tbody>
                     {feeLines.map((line) => (
                       <Row key={line.label} label={line.label}>

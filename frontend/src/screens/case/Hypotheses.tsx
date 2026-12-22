@@ -72,7 +72,7 @@ function EvidenceGroup({ title, keys, investigation }: { title: string; keys: st
             return (
               <tr key={key}>
                 <td className={`${cell} font-medium`}>{named ? subjectsOf(ref.subjectIds) || t.common.emptyValue : (ref.recordId ?? t.common.emptyValue)}</td>
-                <td className={`${cell} text-muted`}>{pick(c.derivedFields, field, fieldInWords(field))}</td>
+                <td className={`${cell} text-muted`}>{pick(c.derivedFields, ref.table === 'settlements' && field === 'net_vnd' ? 'payout_net_vnd' : field, fieldInWords(field))}</td>
                 <td className={`${cell} tnum pr-0`}>{value(key)}</td>
               </tr>
             )
