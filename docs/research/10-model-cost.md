@@ -89,6 +89,8 @@ Orders a year are yearly revenue divided by the mean order value in the data (VN
 | VND 600m (low) | 5% | 47 | VND 135,000 | VND 27,000 | VND 15,000 | VND 4,000 |
 | VND 2.4bn (high) | 5% | 187 | VND 463,000 | VND 107,000 | VND 59,000 | VND 12,000 |
 
+The evaluation run of 17 December 2026 measured USD 0.0306 per exception at published prices, and the business case has used that figure in place of this table's estimate since 22 December 2026 ([financial model](../business/financial-model.md)).
+
 The business case allows VND 200,000 per active merchant a year for model usage, onboarding and support together. Design A alone would exceed that in the base case. Design D uses about a quarter of it.
 
 ## The decision
