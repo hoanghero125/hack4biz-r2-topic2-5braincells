@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,8 +53,8 @@ class Document:
     levels: tuple[int, ...] = (2, 3)  # heading levels in the contents; none: no contents page
     classes: str = ""
     skip: list[str] = field(default_factory=list)  # sections (level 2 headings) left out of the PDF
-    parts: list[str] = field(default_factory=list)  # titles of the parts, when there is more than one source
     diagrams: dict[str, str] = field(default_factory=dict)  # slot id -> one-page PDF placed in it
+    css: str = ""  # rules for this document only
 
 
 DOCUMENTS = [
@@ -74,9 +75,9 @@ DOCUMENTS = [
              "The interfaces the product uses: what each route takes, what it answers and how it fails.",
              ["docs/api/README.md"], classes="api", skip=["Regenerating the contract"]),
     Document("prompt", "Prompt Engineering Documents", "8", "Prompt Engineering Documents",
-             "The model and its parameters, the system prompt, the examples, the guardrails and the edge cases, as the code runs them, with seven cases the agent worked.",
-             ["docs/submission/src/prompt-engineering.md", "docs/generated/agent-cases.md", "docs/generated/prompt-engineering.generated.md"], classes="break",
-             parts=["How the agent is designed", "Seven cases, as the agent worked them", "Reference, printed from the code"]),
+             "The models and their parameters, the system prompt, the examples, the guardrails and the edge cases, as the code runs them, with seven worked cases.",
+             ["docs/submission/src/prompt-engineering.md"], classes="break",
+             css=".keep { break-inside: avoid; } td:first-child a { white-space: nowrap; } .break [id^=part-3] { break-before: auto; margin-top: 2rem; } .note { break-inside: avoid; margin: .9rem 0 1.2rem; padding: .1rem 1rem; border-left: .2rem solid var(--amber); }"),
 ]
 # The two deliverables whose files are made elsewhere, and the file each one is copied from.
 COPIED = {
@@ -114,23 +115,73 @@ def link_target(target, folder):
     return f"{GITHUB}/{kind}/{TAG}/{quote(file.relative_to(ROOT).as_posix())}" + (f"#{anchor}" if anchor else "")
 
 
-def read_source(doc, name, part):
-    path = ROOT / name
-    text = path.read_text(encoding="utf-8")
-
+def with_links(text, folder):
     def change(piece):
-        piece = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: f"![{m[1]}]({(path.parent / unquote(m[2])).resolve().as_uri()})", piece)
-        return re.sub(r"(?<!!)\[((?:[^\[\]]|\[[^\]]*\])*)\]\(([^)\s]+)\)", lambda m: f"[{m[1]}]({link_target(m[2], path.parent)})", piece)
+        piece = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: f"![{m[1]}]({(folder / unquote(m[2])).resolve().as_uri()})", piece)
+        return re.sub(r"(?<!!)\[((?:[^\[\]]|\[[^\]]*\])*)\]\(([^)\s]+)\)", lambda m: f"[{m[1]}]({link_target(m[2], folder)})", piece)
 
-    text = outside_code(text, change)
+    return outside_code(text, change)
+
+
+# A source can take a section of another file, in the place of a comment on a line of its own:
+#     <!-- take text from docs/generated/agent-cases.md: ORD-00426, MCH-001; without Run 3: the rules' own text -->
+# "text" is everything under the heading, "code" only its code blocks, "table" only its first table.
+TAKE = re.compile(r"^<!-- take (text|code|table) from (\S+?): (.+?)(?:; without (.+?))? -->$", flags=re.M)
+FENCE = re.compile(r"^(`{3,})([^\n]*)\n(.*?)^\1 *$", flags=re.M | re.S)
+
+
+def find_section(text, title, where):
+    """Where the heading starts, and where the text under it starts and ends; headings inside code do not count."""
+    bare = FENCE.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text)
+    head = re.search(rf"^(#+) {re.escape(title)}$", bare, flags=re.M)
+    if head is None:
+        sys.exit(f"{where}: no section with the heading: {title}")
+    after = re.compile(rf"^#{{1,{len(head[1])}}} ", flags=re.M).search(bare, head.end())
+    return head.start(), head.end(), after.start() if after else len(text)
+
+
+def short_json(value, indent=0, before=0):
+    """The same JSON on fewer lines: an object or a list that fits on one line takes one, and a list of words is filled."""
+    line = json.dumps(value, ensure_ascii=False)
+    if not isinstance(value, dict | list) or indent + before + len(line) <= 92:
+        return line
+    pad = "\n" + " " * (indent + 2)
+    if isinstance(value, dict):
+        rows = f",{pad}".join(f"{json.dumps(key)}: {short_json(item, indent + 2, len(key) + 4)}" for key, item in value.items())
+    elif all(isinstance(item, str) and " " not in item for item in value):
+        rows = pad.join(textwrap.wrap(line[1:-1], 90 - indent))
+    else:
+        rows = f",{pad}".join(short_json(item, indent + 2) for item in value)
+    return line[0] + pad + rows + "\n" + " " * indent + line[-1]
+
+
+def taken(m):
+    kind, name, title, without = m.groups()
+    text = (ROOT / name).read_text(encoding="utf-8")
+    _, start, end = find_section(text, title, name)
+    text = text[start:end]
+    if without:
+        first, _, last = find_section(text, without, f"{name}, {title}")
+        text = text[:first] + text[last:]
+    text = FENCE.sub(lambda f: f"```json\n{short_json(json.loads(f[3]))}\n```" if f[2] == "json" else f[0], text)
+    if kind == "code":
+        text = "\n\n".join(f[0] for f in FENCE.finditer(text))
+    elif kind == "table":
+        text = "".join(re.findall(r"(?:^\|.*\n)+", text, flags=re.M)[:1])
+    if not text.strip():
+        sys.exit(f"{name}, {title}: no {kind} to take")
+    text = outside_code(text, lambda piece: re.sub(r"^(#+ )", r"#\1", piece, flags=re.M))  # under the heading of the source
+    return with_links(text, (ROOT / name).parent)
+
+
+def read_source(doc, name):
+    path = ROOT / name
+    text = with_links(TAKE.sub(taken, path.read_text(encoding="utf-8")), path.parent)
+    if "<!-- take " in text:
+        sys.exit(f"{name}: a line that takes a section is not written as the build reads it")
     for title in doc.skip:
         text = re.sub(rf"^## {re.escape(title)}\n.*?(?=^## |\Z)", "", text, flags=re.M | re.S)
-    if len(doc.sources) == 1:
-        text = re.sub(r"\A# [^\n]*\n", "", text)  # the cover carries the title
-    else:  # each source is a part: its title a level 2 heading, everything under it one level down
-        text = outside_code(text, lambda piece: re.sub(r"^(#+ )", r"#\1", piece, flags=re.M))
-        text = re.sub(r"\A## .*", f"## Part {part}. {doc.parts[part - 1]}", text)
-    text = text.replace(" Do not edit by hand.", "")
+    text = re.sub(r"\A# [^\n]*\n", "", text)  # the cover carries the title
     page = pypandoc.convert_text(text, "html5", format="gfm", extra_args=["--syntax-highlighting=none", "--wrap=none"])
     page = re.sub(r"<p>(<strong>[^<]*</strong>)</p>", r'<p class="label">\1</p>', page)  # stays with what follows it
     page = re.sub(r"<table>(\s*<thead>\s*<tr>\s*<th>Cause</th>\s*<th>What it would mean</th>)", r'<table class="evidence">\1', page)
@@ -195,7 +246,7 @@ def style(doc):
 @page :first {{ @top-left {{ content: none; }} @top-center {{ content: none; }} @top-right {{ content: none; }}
   @bottom-left {{ content: none; }} @bottom-center {{ content: none; }} @bottom-right {{ content: none; }} }}
 :root {{ --base: {doc.base}; --cover-height: {height - top - bottom - 1}mm; }}
-{(HERE / 'style.css').read_text(encoding='utf-8')}"""
+{(HERE / 'style.css').read_text(encoding='utf-8')}{doc.css}"""
 
 
 def contents(entries, pages):
@@ -273,7 +324,7 @@ def finish(doc, printed, target):
 
 
 def build(doc):
-    body = "\n".join(read_source(doc, name, i) for i, name in enumerate(doc.sources, 1))
+    body = "\n".join(read_source(doc, name) for name in doc.sources)
     entries = [(int(level), anchor, text) for level, anchor, text in re.findall(r'<h([1-6])\s+id="([^"]*)"[^>]*>(.*?)</h\1>', body, flags=re.S) if int(level) in doc.levels]
     width = round((SIZES[doc.page][0] - MARGINS[doc.page][1] - MARGINS[doc.page][3]) / 25.4 * 96)
     with tempfile.TemporaryDirectory() as folder:
