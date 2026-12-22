@@ -166,7 +166,7 @@ test.describe('UI AC-5 shapes at 1440', () => {
     // The work list has its own page; the Overview no longer carries it.
     await open(page, 'overview', 'vi')
     await page.getByRole('navigation').getByRole('link', { name: /^Việc cần làm/ }).click()
-    await expect(page.locator('main [data-tone]').first()).toBeVisible()
+    await expect(page.locator('main [data-tone]:not([data-tone="label"])').first()).toBeVisible()
     const chips = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main [data-tone]:not([data-tone="label"])')].map((el) => {
         const r = el.getBoundingClientRect()
