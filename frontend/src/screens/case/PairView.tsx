@@ -88,9 +88,9 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
           <table aria-label={c.pair.title} className={`${tableClass} text-left`}>
             <thead>
               <tr>
-                <Th className="w-[34%]">{c.statementColumns.line}</Th>
+                <Th className="static! w-[34%]">{c.statementColumns.line}</Th>
                 {orders.map((o) => (
-                  <Th key={o.orderId} align="right">
+                  <Th key={o.orderId} align="right" className="static!">
                     <Link to={linkTo(o)} className="min-h-6 rounded-sm text-[0.8125rem] font-semibold text-brand underline-offset-2 hover:underline">
                       {o.orderId}
                     </Link>
