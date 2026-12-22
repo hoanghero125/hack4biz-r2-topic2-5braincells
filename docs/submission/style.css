@@ -86,7 +86,14 @@ table.evidence th:nth-child(3) { width: 10%; }
 /* Diagram pages: one drawing per page, as large as the page allows */
 .sheet { break-before: page; break-inside: avoid; }
 .sheet h2 { break-before: auto; margin: 0 0 .8rem; }
-.sheet .slot { position: relative; margin: .4rem 0 .8rem; }
+.sheet .slot { margin: .4rem 0 .8rem; }
+.sheet .slot svg { display: block; margin-inline: auto; }
+.sheet .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; }
+.sheet .mark { display: inline-block; font: 600 .72rem Arial, sans-serif; border: .09rem solid #111; border-radius: 1rem; padding: .05rem .5rem; }
+.sheet .mark.ai { background: #111; color: #fff; }
+.sheet .mark.person { border-width: .14rem; border-radius: .15rem; }
+.sheet .mark svg { height: .62rem; vertical-align: -.02rem; }
+.sheet .beside { display: grid; grid-template-columns: auto 1fr; gap: 10mm; align-items: start; }
 .sheet .pictures figure img { max-height: none; width: 100%; }
 .sheet figcaption:empty { display: none; }
 

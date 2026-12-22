@@ -2,7 +2,24 @@
 
 For a reader who wants to check a drawing against the documents, or change one. "Case" is the [organisers' case](../../assignment/H4B%20S1_Round%202_Topic%202_Case.pdf), "BRD" is [version 1.10](../brd/brd.md), and "Architecture" is [architecture.md](../proposal/architecture.md). The two submitted BPMN diagrams are explained in [BRD Appendix D](../brd/brd.md#appendix-d-process-diagrams).
 
-## As-Is flow
+## Submitted To-Be diagram (BPMN)
+
+What the marks and the words set by `gen/bpmn.py` rest on.
+
+| Drawn | BRD requirements and rules |
+|---|---|
+| "Load sales records, payment data and contracts"; "Leave out personal data, log sources" | BR-02, BR-28; section 6.2 (no upload in the MVP) |
+| "Rules" on the net amount, the match, the order of the list and the re-check | BR-09, BR-10, BR-18, BR-33 |
+| "Rules" and "AI" on the investigation: the rules set the cause and the amount, the AI works without them, a checker screens its answer | BR-12, BR-13, BR-35; R-34 |
+| "Rules" and "AI" on the proposal: the rules set the action, the amount and the owner, the AI drafts the letter | BR-14 to BR-18; R-35 |
+| "Person" on "Verify cause and related orders" | BR-36; R-46 |
+| "Person" on the two approvals, and the note above them | BR-24, BR-25; R-27, R-28 |
+| "Rules" on "Verify outcome", "Rules" and "Person" on "Close case": a claim closes on its bank credit, any other case by an approver | BR-49; R-47, R-48 |
+| "Rules" on the report and the channel advice | BR-03 to BR-07, BR-19, BR-20; R-41, R-42 |
+| "Person" on the owner's review and consent | BR-27; R-44 |
+| Results saved for the period, open cases carried into the next one, the report at the cut-off | None: steps of the full process that the MVP does not run, as the captions of the submitted PDF say |
+
+## As-Is flow by stage
 
 The eight stages, their names, their order and most of the difficulties come from Case Appendix C. Steps 1 to 14 and the pain marks were drawn from the step table of BRD version 1.5; BRD section 3.1 now describes the same work as three processes.
 
@@ -21,7 +38,7 @@ The eight stages, their names, their order and most of the difficulties come fro
 - Choosing a collection channel is not a stage of Appendix C, so it is not drawn. The bank's own pain (PB) is not drawn either.
 - The slide version leaves out the steps and the "System" row.
 
-## To-Be flow
+## To-Be flow by stage
 
 | Step | Drawn | BRD requirements and rules |
 |---|---|---|

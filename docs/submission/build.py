@@ -16,14 +16,15 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote, unquote
 
 import pypandoc
-from pypdf import PdfReader, PdfWriter, Transformation
-from pypdf.generic import ContentStream, FloatObject, NameObject, RectangleObject, TextStringObject
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import NameObject, TextStringObject
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -32,7 +33,6 @@ GITHUB = "https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells"
 TAG = "r2-submission"
 DATE = "23 December 2026"
 ZIP = ROOT / "out" / "submission" / f"{TEAM}_Round 2_Deliverables.zip"
-MM = 72 / 25.4  # PDF points per millimetre
 FONTS = {  # the BRD's typeface comes with Windows; without it the documents use the product's own typeface
     ("Doc", 400, "normal"): "segoeui.ttf", ("Doc", 600, "normal"): "seguisb.ttf", ("Doc", 700, "normal"): "segoeuib.ttf",
     ("Doc", 400, "italic"): "segoeuii.ttf", ("DocMono", 400, "normal"): "consola.ttf", ("DocMono", 600, "normal"): "consolab.ttf",
@@ -43,11 +43,11 @@ FALLBACK = ROOT / "frontend" / "src" / "assets" / "fonts" / "Inter-vi.woff2"
 
 @dataclass
 class Drawing:
-    """A one-page PDF placed as vectors in the empty slot under a heading, whole or in part."""
-    heading: str  # how the heading above the slot starts
+    """A BPMN drawing, whole or in part, put as vectors into the next empty slot of the source."""
+    name: str  # read out in place of the drawing
     file: str
-    height: int  # of the slot in mm, as the source sets it
-    boxes: list[tuple[int, int, int, int]]  # the parts shown side by side: left, top, right, bottom in the drawing's points
+    height: int  # on the page, in mm; the width follows
+    box: tuple[int, int, int, int]  # the part shown: left, top, right, bottom in the drawing's units
 
 
 @dataclass
@@ -67,23 +67,30 @@ class Document:
     css: str = ""  # rules for this document only
 
 
-AS_IS, TO_BE = "docs/diagrams/REVIA-BPMN-as-is.pdf", "docs/diagrams/REVIA-BPMN-to-be.pdf"
-LANES = (26, 96)  # the lane names stand between these points of both drawings; a part from further right shows them again
+AS_IS, TO_BE = "docs/diagrams/REVIA-BPMN-as-is.svg", "docs/diagrams/REVIA-BPMN-to-be.svg"
+LANES = (158, 221)  # the lane names stand between these units of both drawings; a part from further right shows them again
 DOCUMENTS = [
     Document("flow", "Business Flow Diagram", "3", "Business Flow Diagram",
              "How a merchant reconciles its sales today, and how it does so with REVIA: where the rules compute, where the AI investigates and where people approve.",
              ["docs/submission/src/business-flow.md"], page="A3 landscape", base="13pt", levels=(),
-             diagrams=[  # the boxes run between the steps, so that no step is cut
-                 Drawing("As-Is: how", AS_IS, 194, [(26, 124, 2194, 1234)]),
-                 Drawing("As-Is, part 1", AS_IS, 117, [(26, 124, 1745, 648)]),
-                 Drawing("As-Is, part 2", AS_IS, 143, [(26, 646, 1590, 1234)]),
-                 Drawing("As-Is, part 3", AS_IS, 165, [(LANES[0], 646, LANES[1], 1234), (1415, 646, 2194, 1234)]),
-                 Drawing("To-Be: the same", TO_BE, 180, [(26, 124, 2654, 1464)]),
-                 Drawing("To-Be, part 1", TO_BE, 192, [(26, 199, 1145, 1042)]),
-                 Drawing("To-Be, part 2", TO_BE, 176, [(LANES[0], 581, LANES[1], 1095), (980, 581, 1760, 1095)]),
-                 Drawing("To-Be, part 3", TO_BE, 176, [(LANES[0], 381, LANES[1], 1066), (1655, 381, 2654, 1066)]),
-                 Drawing("To-Be, part 4", TO_BE, 184, [(LANES[0], 631, LANES[1], 1269), (1488, 631, 2654, 1269)]),
-                 Drawing("To-Be, part 5", TO_BE, 128, [(LANES[0], 905, LANES[1], 1464), (340, 905, 1945, 1464)])]),
+             diagrams=[  # a step that is not whole inside its box is left out
+                 Drawing("As-Is, the whole drawing", AS_IS, 147, (158, 88, 4522, 1782)),
+                 Drawing("As-Is, part 1", AS_IS, 131, (158, 88, 1960, 714)),
+                 Drawing("As-Is, part 1, the end of the lane", AS_IS, 70, (1960, 362, 2500, 714)),
+                 Drawing("As-Is, part 2", AS_IS, 166, (158, 802, 1941, 1590)),
+                 Drawing("As-Is, part 3", AS_IS, 168, (1936, 730, 3350, 1392)),
+                 Drawing("As-Is, part 4", AS_IS, 163, (2812, 1016, 4522, 1782)),
+                 Drawing("To-Be, the whole drawing", TO_BE, 176, (158, 114, 3822, 1894)),
+                 Drawing("To-Be, part 1, the sale", TO_BE, 77, (158, 114, 1900, 472)),
+                 Drawing("To-Be, part 1, the records", TO_BE, 104, (158, 762, 1000, 1150)),
+                 Drawing("To-Be, part 2", TO_BE, 112, (290, 974, 2064, 1520)),
+                 Drawing("To-Be, part 2, the match found later", TO_BE, 55, (578, 1395, 948, 1618)),
+                 Drawing("To-Be, part 2, the saved item", TO_BE, 55, (1900, 1340, 2390, 1558)),
+                 Drawing("To-Be, part 3", TO_BE, 168, (1501, 764, 2975, 1460)),
+                 Drawing("To-Be, part 4", TO_BE, 176, (2540, 470, 3822, 1185)),
+                 Drawing("To-Be, part 5", TO_BE, 222, (2985, 764, 3822, 1664)),
+                 Drawing("To-Be, part 6, the review", TO_BE, 100, (2240, 1472, 2990, 1894)),
+                 Drawing("To-Be, part 6, the consent", TO_BE, 82, (905, 1520, 2240, 1894))]),
     Document("stories", "Use Cases & User Stories", "4", "Use Cases and User Stories",
              "Thirteen use cases and 54 user stories with acceptance criteria, among them the case where the right action is to wait.",
              ["docs/requirements/use-cases.md"], levels=(2,), classes="stories"),
@@ -291,6 +298,75 @@ def read_source(doc, name):
     return keep_whole(halves(page))
 
 
+# ---------- drawings ----------
+SVG = "{http://www.w3.org/2000/svg}"
+ET.register_namespace("", SVG[1:-1])  # written without a prefix, as HTML reads it
+
+
+def inside(root, box, names_only=False):
+    """What a box shows of a drawing: the whole steps and labels, the lines, and each lane with its name in the middle of the part that shows."""
+    x0, y0, x1, y1 = box
+    out, left_out = [], []
+    for group in root:  # the lines come after the steps they join
+        if group.get("class") == "line":
+            path = group.find(f"{SVG}path")
+            points = [float(v) for v in re.findall(r"-?[\d.]+", path.get("d"))]
+            if names_only or max(points[::2]) < x0 or min(points[::2]) > x1 or max(points[1::2]) < y0 or min(points[1::2]) > y1:
+                continue
+            if any(points[0] == x + w and x < x0 and y < points[1] < y + h for x, y, w, h in left_out):  # from a step the edge cuts: from the edge
+                path.set("d", re.sub(r"^M[\d.]+", f"M{x0}", path.get("d")))
+            if any(points[-2] == x < x1 < x + w and y < points[-1] < y + h for x, y, w, h in left_out):  # to a step the edge cuts: to the edge
+                path.set("d", re.sub(r"[\d.]+(,[\d.]+)$", rf"{x1}\1", path.get("d")))
+            out.append(group)
+            continue
+        x, y, w, h = (float(v) for v in group.get("data-box").split())
+        if group.get("class") != "lane":
+            if x >= x0 and y >= y0 and x + w <= x1 and y + h <= y1 and not names_only:
+                out.append(group)
+            else:
+                left_out.append((x, y, w, h))
+            continue
+        name = group.find(f"{SVG}text")
+        turned = "rotate" in name.get("transform")
+        start, end = (max(y, y0) - y, min(y + h, y1) - y) if turned else (max(x, x0) - x, min(x + w, x1) - x)
+        if end - start < 6.3 * len(name.text) or names_only and not turned:  # no room for the name
+            group.remove(name)
+        else:
+            middle = f"{(start + end) / 2:g}"
+            name.set("transform", f"translate(18.6 {middle}) rotate(-90)" if turned else f"translate({middle} {h / 2 + 3.6:g})")
+        out.append(group)
+    return "".join(ET.tostring(group, encoding="unicode") for group in out)
+
+
+def drawn(drawing, room):
+    """The drawing as SVG for the page, at most `room` mm wide; a part that starts right of the lane names has them in a strip before it."""
+    source = (ROOT / drawing.file).read_bytes()
+    x0, y0, x1, y1 = drawing.box
+    views = [(x0, x1 - x0, inside(ET.fromstring(source), drawing.box))]
+    if x0 > LANES[0]:
+        views.insert(0, (LANES[0], LANES[1] - LANES[0], inside(ET.fromstring(source), (LANES[0], y0, LANES[1], y1), names_only=True)))
+    parts, at, high = [], 0, y1 - y0
+    for left, wide, content in views:
+        if x1 - x0 < 3000:  # a part, not the whole
+            content += f'<rect x="{left + 1}" y="{y0 + 1}" width="{wide - 2}" height="{high - 2}" style="fill: none; stroke: #b3b3b3; stroke-width: 2px;"/>'
+        parts.append(f'<svg x="{at}" width="{wide}" height="{high}" viewBox="{left} {y0} {wide} {high}">{content}</svg>')
+        at += wide + 10
+    width = (at - 10) * drawing.height / high
+    if width > room:
+        sys.exit(f"{drawing.name}: {width:.0f} mm wide at this height, and the page has {room} mm")
+    return (f'<svg xmlns="{SVG[1:-1]}" role="img" aria-label="{html.escape(drawing.name)}" viewBox="0 0 {at - 10} {high}" '
+            f'style="width: {width:.1f}mm; height: {drawing.height}mm">{"".join(parts)}</svg>')
+
+
+def with_drawings(doc, body):
+    slot, room = '<div class="slot"></div>', SIZES[doc.page][0] - MARGINS[doc.page][1] - MARGINS[doc.page][3]
+    if body.count(slot) != len(doc.diagrams):
+        sys.exit(f"{doc.key}: {body.count(slot)} empty slots for {len(doc.diagrams)} drawings")
+    for drawing in doc.diagrams:
+        body = body.replace(slot, f'<div class="slot">{drawn(drawing, room)}</div>', 1)
+    return body
+
+
 # ---------- the page around the text ----------
 def cover_facts():
     lines = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()
@@ -406,40 +482,6 @@ def print_page(source, target, width):
         sys.exit(f"{source.name}:\n  " + "\n  ".join(problems))
 
 
-def part_of(file, box):
-    """One part of a drawing: its page clipped to the box, without the words outside it, which would stay in the PDF's text."""
-    page = PdfReader(ROOT / file).pages[0]
-    x0, top, x1, bottom = box
-    y0, y1 = float(page.mediabox.height) - bottom, float(page.mediabox.height) - top
-    page.cropbox = RectangleObject((x0, y0, x1, y1))
-    stream = ContentStream(page.get_contents(), page.pdf)
-    kept, words, matrix, saved = [], None, (1, 0, 0, 1, 0, 0), []
-    for operands, operator in stream.operations:
-        if operator == b"q":
-            saved.append(matrix)
-        elif operator == b"Q":
-            matrix = saved.pop()
-        elif operator == b"cm":
-            matrix = Transformation(tuple(map(float, operands))).transform(Transformation(matrix)).ctm
-        elif operator == b"BT":
-            words, at = [], None
-        elif operator in (b"Tm", b"TD", b"Td") and at is None:
-            at = Transformation(matrix).apply_on([float(v) for v in operands[-2:]])
-        (kept if words is None else words).append((operands, operator))
-        if operator == b"ET":
-            if at and x0 <= at[0] <= x1 and y0 <= at[1] <= y1:
-                kept += words
-            elif at and matrix[0] == 0 and x0 == LANES[0] and at[0] < x0 + 30:  # the name of the pool: into the middle of what is left of its strip
-                kept += [([], b"q"), ([FloatObject(v) for v in (1, 0, 0, 1, (y0 + y1) / 2 - matrix[5], 0)], b"cm"), *words, ([], b"Q")]
-            words = None
-    stream.operations = kept
-    if x1 - x0 < float(page.mediabox.width) - 60:  # a part, not the whole
-        stream.set_data(stream.get_data() + f" q .7 G 2 w {x0} {y0} {x1 - x0} {y1 - y0} re S Q".encode())
-    page[NameObject("/Contents")] = stream
-    page["/Resources"]["/Font"].pop("/F1", None)  # Helvetica, which the As-Is file names but neither uses nor embeds
-    return page, x0, y0, x1 - x0, y1 - y0
-
-
 def single_titles(item):
     """Chromium writes the title of some headings twice in a row; a reader sees it in the bookmarks."""
     while item is not None:
@@ -454,21 +496,8 @@ def single_titles(item):
 
 
 def finish(doc, printed, target):
-    """Places the diagrams that are PDF files themselves, as vectors, and writes the file properties."""
+    """Corrects the bookmarks and writes the file properties."""
     writer = PdfWriter(clone_from=str(printed))
-    width, height = (x * MM for x in SIZES[doc.page])
-    top, right, bottom, left = (x * MM for x in MARGINS[doc.page])
-    for drawing in doc.diagrams:
-        number = next(n for title, n in outline(PdfReader(printed)) if title.startswith(drawing.heading))
-        parts = [part_of(drawing.file, box) for box in drawing.boxes]
-        room, gap = width - left - right, 2 * MM
-        wide, high = sum(w for _, _, _, w, _ in parts), parts[0][4]
-        scale = min((room - gap * (len(parts) - 1)) / wide, drawing.height * MM / high)
-        x = left + (room - gap * (len(parts) - 1) - wide * scale) / 2
-        for part, x0, y0, w, h in parts:
-            place = Transformation().translate(-x0, -y0).scale(scale).translate(x, height - top - 16 * MM - h * scale)
-            writer.pages[number - 1].merge_transformed_page(part, place)
-            x += w * scale + gap
     single_titles(writer.root_object["/Outlines"])
     writer.add_metadata({"/Title": f"REVIA: {doc.title}", "/Author": f"Team {TEAM}", "/Subject": "Hack4Biz Season 1, Round 2, Topic 2: AI Merchant Revenue Assurance Agent",
                          "/Creator": "REVIA submission build", "/Producer": "REVIA submission build"})
@@ -481,6 +510,7 @@ def build(doc):
     body = "\n".join(read_source(doc, name) for name in doc.sources)
     entries = [(int(level), anchor, text) for level, anchor, text in re.findall(r'<h([1-6])\s+id="([^"]*)"[^>]*>(.*?)</h\1>', body, flags=re.S) if int(level) in doc.levels]
     width = round((SIZES[doc.page][0] - MARGINS[doc.page][1] - MARGINS[doc.page][3]) / 25.4 * 96)
+    body = with_drawings(doc, body)
     with tempfile.TemporaryDirectory() as folder:
         source, printed = Path(folder) / f"{doc.key}.html", Path(folder) / f"{doc.key}.pdf"
         pages = None
