@@ -2031,6 +2031,11 @@ export interface components {
             dueLines: components["schemas"]["DueLine"][];
             /** @description Set when the finding is an amount missing from the books. */
             booksGap?: components["schemas"]["BooksGap"] | null;
+            /**
+             * Unpaideitherwayvnd
+             * @description Set on the two orders of a mis-linked payment when both were delivered for the same price: the amount one of them leaves unpaid, whichever link is right.
+             */
+            unpaidEitherWayVnd?: number | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRecord"][];
             /** @description Set when the finding is that a credit never came: no record can be cited. */

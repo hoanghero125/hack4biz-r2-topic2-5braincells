@@ -77,9 +77,9 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
   await expectNoTemplateMarks(page)
 
   await tab(page, 'Bằng chứng')
-  // the three records there are, and the bank credit that is missing with its amount and date
-  await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 14/09/2026', money(418_460)])
-  expect(await page.getByRole('tabpanel').getByRole('row').filter({ hasText: /(ORD|PAY|SHP|STL|BNK)-\d/ }).count()).toBe(3)
+  // the sale, the payment, the waybill, the books and the contract, and the bank credit that is missing with its amount and date
+  await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003', 'Công nợ phải thu còn mở', 'CTR-0211', 'Đang hiệu lực', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 14/09/2026', money(418_460)])
+  expect(await page.getByRole('tabpanel').getByRole('row').filter({ hasText: /(ORD|PAY|SHP|STL|BNK|CTR)-\d/ }).count()).toBe(5)
 
   // the stored investigation, written by the model
   await tab(page, 'Phân tích AI')
@@ -235,7 +235,8 @@ test('D4 books wrong, money right: ORD-02095, a book correction by two people', 
   expect(await mainText(page), 'no money is short').not.toContain('Thiếu hụt')
 
   await tab(page, 'Bằng chứng')
-  await expectAll(page, ['CTR-0342', 'PAY-002091', 'STL-01588-002'])
+  // what MoMo took, and the two contract rows: the ended one the books used and the one in force MoMo charged by
+  await expectAll(page, ['CTR-0342', 'Đã hết hiệu lực', 'CTR-0343', 'Đang hiệu lực', 'PAY-002091', 'STL-01588-002'])
 
   // the first answer of the AI was refused, and the larger model's is the one shown
   await tab(page, 'Phân tích AI')
@@ -265,6 +266,7 @@ test('Edge: ORD-01482 and ORD-01483, a pair that needs a person before anything 
   // the pair, side by side, with the mark of conflicting evidence
   await expectAll(page, ['ORD-01482', 'ORD-01483', money(1_918_000), money(1_889_230)])
   expect((await mainText(page)).toLowerCase()).toContain('chứng từ mâu thuẫn')
+  await expectAll(page, [`Dù liên kết nào đúng, một trong hai đơn đã giao vẫn chưa thu được ${money(1_918_000)}.`])
   await expect(page.getByRole('main').getByRole('link', { name: 'ORD-01483' }).first()).toBeVisible()
 
   // two hypotheses, neither settled, and what holds under both

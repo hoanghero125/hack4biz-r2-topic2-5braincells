@@ -204,6 +204,8 @@ DEFAULTED_FIELDS = {
     # the case file: the amount due taken apart, and what the books miss
     "OrderDetail.dueLines": "list[DueLine]",
     "OrderDetail.booksGap": "BooksGap|null",
+    # the case file: what holds for a mis-linked payment whichever link is right
+    "OrderDetail.unpaidEitherWayVnd": "integer|null",
     # the case file: what the AI asks, and what became of its answers
     "InvestigationResult.actionSummary": "BilingualText|null",
     "InvestigationResult.question": "BilingualText|null",

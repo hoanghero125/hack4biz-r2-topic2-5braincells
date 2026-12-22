@@ -130,6 +130,17 @@ class BooksGap:
     booked_priced_on: PricedOn | None = None
 
 
+def unpaid_either_way(ev: OrderEvidence) -> int | None:
+    """What one of the two orders of a mis-linked payment leaves unpaid whichever link is right:
+    both were delivered for the same price and one payment came. `None` where that does not hold
+    or no link conflicts."""
+    amounts = {
+        fact.oms_order_payable_vnd if fact.both_delivered and fact.same_payable else None
+        for fact in ev.link_conflicts
+    }
+    return amounts.pop() if len(amounts) == 1 else None
+
+
 def books_gap(
     a: OrderAssessment, ev: OrderEvidence, contracts: Iterable[ContractRow]
 ) -> BooksGap | None:

@@ -44,6 +44,20 @@ AWAITED_CREDIT_CODES = frozenset({SETTLEMENT_LATE, COD_NOT_REMITTED, PROVIDER_HO
 and no bank credit exists, so no record can be cited for it."""
 
 
+TRAIL = (
+    "order",
+    "payment",
+    "shipment",
+    "settlement_line",
+    "bank_statement",
+    "refund",
+    "cash_day",
+    "receivable",
+    "contract",
+)
+"""The order the records are read in: the sale, the money on its way, the books, the contract."""
+
+
 class RecordStatus(StrEnum):
     """What state a record is in, or what kind of line it is, in one word."""
 
@@ -155,15 +169,22 @@ class EvidenceTrail:
         }
 
     def rows(self, a: OrderAssessment, ev: OrderEvidence) -> tuple[EvidenceRow, ...]:
-        """Every record the order's findings cite, each once, in the order they are cited, then the
-        shipment of a cash-on-delivery order that no finding cites. A record is named by its table
-        and its id: two tables may give a row the same id."""
+        """Every record the order's findings cite, each once, with what no finding cites: the
+        shipment of a cash-on-delivery order and, on an order with a finding, its book row and the
+        contract row its amount due is priced on. They come in the order of `TRAIL`. A record is
+        named by its table and its id: two tables may give a row the same id."""
         refs = [ref for finding in a.findings for ref in finding.evidence]
         if ev.shipment is not None and ev.shipment.cod_amount_vnd > 0:
             refs.append(EvidenceRef("shipment", ev.shipment.shipment_id))
+        if a.findings:
+            order_id, contract_id = ev.order.order_id, ev.forecast.contract_id
+            if order_id in self._books:
+                refs.append(EvidenceRef("receivable", order_id))
+            if contract_id is not None:
+                refs.append(EvidenceRef("contract", contract_id))
         return tuple(
             EvidenceRow(ref.table, ref.record_id, *self._values(ref, ev))
-            for ref in dict.fromkeys(refs)
+            for ref in sorted(dict.fromkeys(refs), key=lambda ref: TRAIL.index(ref.table))
         )
 
     def _values(self, ref: EvidenceRef, ev: OrderEvidence) -> Values:
@@ -232,8 +253,10 @@ class EvidenceTrail:
 
 
 def _contract_status(row: ContractRow, ev: OrderEvidence) -> RecordStatus | None:
-    """Whether the row was in force on the date the order's clock started, as the fee comparison
-    found it."""
+    """Whether the row was in force on the date the order's clock started: the row the forecast
+    priced the order on is, and the fee comparison says it of the others."""
+    if row.contract_id == ev.forecast.contract_id:
+        return RecordStatus.IN_FORCE
     for fee in ev.fee_comparisons:
         if fee.contract_id == row.contract_id:
             if fee.in_force:

@@ -150,6 +150,7 @@ export const caseFile = {
     pair: {
       title: 'Hai đơn liên kết mâu thuẫn',
       note: 'Hai đơn này cùng nhận một khoản tiền nhưng chứng từ gắn khoản tiền với hai đơn khác nhau. Cần xác định liên kết đúng.',
+      eitherWay: 'Dù liên kết nào đúng, một trong hai đơn đã giao vẫn chưa thu được {amount}.',
       channel: 'Kênh',
       provider: 'Nhà cung cấp',
     },

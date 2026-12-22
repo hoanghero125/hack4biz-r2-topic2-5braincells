@@ -88,18 +88,19 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
   const steps = later < 0 ? [...contract, cutoff] : [...contract.slice(0, later), cutoff, ...contract.slice(later)]
 
   return (
-    <ol className="m-0 list-none p-0">
+    // Where the date has no column of its own (a phone), it stands above the step it belongs to.
+    <ol className="@container m-0 list-none p-0">
       {steps.map((step, i) => (
-        <li key={step.title} className="grid grid-cols-[1.5rem_9.5rem_minmax(0,1fr)] items-center gap-x-3 border-b border-rule py-2 text-[0.8125rem] last:border-b-0">
+        <li key={step.title} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 @min-[26rem]:grid-cols-[1.5rem_9.5rem_minmax(0,1fr)] border-b border-rule py-2 text-[0.8125rem] last:border-b-0">
           <span
             aria-hidden="true"
-            className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
+            className={`row-span-2 flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold @min-[26rem]:row-span-1 ${
               step.cutoff ? 'border border-accent bg-accent-soft text-brand' : 'text-muted'
             }`}
           >
             <span className="cap-centre tnum">{i + 1}</span>
           </span>
-          <span className="tnum font-semibold">{step.date}</span>
+          <span className={`tnum font-semibold ${step.missing && blank ? 'hidden @min-[26rem]:inline' : ''}`}>{step.date}</span>
           <span className="min-w-0">
             {step.title}
             {step.note && `: ${step.note}`}

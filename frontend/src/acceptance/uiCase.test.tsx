@@ -1265,6 +1265,18 @@ describe('UI AC-23 pair view', () => {
     expect(text).toContain('Chênh lệch')
   })
 
+  it('UI AC-23 what holds whichever link is right shows only when the API gives it', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.pairA))!
+    order.unpaidEitherWayVnd = 1_918_000
+    await openCase(N.pairA, undefined, { world })
+    await pageHas(`Dù liên kết nào đúng, một trong hai đơn đã giao vẫn chưa thu được ${money(1_918_000)}.`)
+    cleanup()
+    await openCase(N.pairA)
+    await pageHas(money(1_889_230))
+    expect(textOf(panel())).not.toContain('Dù liên kết nào đúng')
+  })
+
   it('UI AC-23 the difference of a pair that rests on conflicting evidence carries the chip of that label', async () => {
     await openCase(N.pairA)
     await pageHas(money(1_889_230))

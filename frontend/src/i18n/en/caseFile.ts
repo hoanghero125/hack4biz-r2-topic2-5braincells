@@ -124,6 +124,7 @@ export const caseFile: typeof vi = {
     pair: {
       title: 'Two orders with conflicting links',
       note: 'These two orders received one payment, but the records link it to different orders. The correct link must be determined.',
+      eitherWay: 'Whichever link is right, one of the two delivered orders is still unpaid: {amount}.',
       channel: 'Channel',
       provider: 'Provider',
     },

@@ -934,6 +934,11 @@ class OrderDetail(OrderSummary):
         default=None,
         description="Set when the finding is an amount missing from the books.",
     )
+    unpaid_either_way_vnd: int | None = Field(
+        default=None,
+        description="Set on the two orders of a mis-linked payment when both were delivered for"
+        " the same price: the amount one of them leaves unpaid, whichever link is right.",
+    )
     evidence: list[EvidenceRecord]
     missing_credit: MissingCredit | None = Field(
         default=None,
