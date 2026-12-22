@@ -2,7 +2,7 @@
 # Step 2 of 2, on a machine with Word (WSL on Windows): fills in the table of contents and page numbers, saves in
 # the current Word format, writes the real page count into the file properties and puts the team name (read from
 # the file before Word touched it) back as author and last editor, because Word writes the machine user's name,
-# and makes the fonts Word adds to the contents Segoe UI.
+# and makes the fonts Word adds to the contents Segoe UI. Word also embeds the fonts in the file.
 # Usage: docs/brd/export/update_contents.sh [file.docx]     (default: docs/brd/REVIA-BRD-v<version>.docx, as export.sh writes it)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)

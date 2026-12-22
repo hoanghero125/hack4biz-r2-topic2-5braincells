@@ -12,7 +12,7 @@ docs/brd/export/update_contents.sh
 ```
 
 1. `export.sh` builds the Word file: cover, header and footer, tables, diagrams.
-2. `update_contents.sh` opens it in Word, fills the table of contents with the real page numbers and saves it in the current Word format. Without this step the contents list is empty until Word updates it, and Word opens the file in compatibility mode.
+2. `update_contents.sh` opens it in Word, fills the table of contents with the real page numbers embeds the fonts and saves it in the current Word format. Without this step the contents list is empty until Word updates it, and Word opens the file in compatibility mode.
 
 Then save the PDF from Word (File, Save As, PDF) beside the Word file.
 
