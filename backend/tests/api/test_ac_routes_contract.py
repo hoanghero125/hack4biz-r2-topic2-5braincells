@@ -87,6 +87,8 @@ ADDED_ENUM_VALUES = {
     "EvidenceKind": {"SHIPMENT", "CONTRACT_ROW", "BOOK_ROW", "REFUND", "CASH_DAY"},
     "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET", "BOOKS_NEED_SECOND_PERSON"},
     "DifferenceType": {"NOT_ASSESSED"},
+    # what a blank payout date says when money arrived with no capture
+    "BlankReason": {"TRANSFER_UNCONFIRMED", "PARTIAL_PAYMENT"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
     # following a case until it is closed (feature list F20)
@@ -174,6 +176,12 @@ DEFAULTED_FIELDS = {
     "ChannelVerdict.providers": "list[ProviderFacts]",
     "ChannelVerdict.vpbankBlocks": "list[VpbankBlock]",
     "Recommendation.merchantVerdicts": "list[ChannelVerdict]",
+    # the answer a person recorded, and the two orders it is about
+    "OrderDetail.determination": "RecordedDetermination|null",
+    "Finding.linkConflict": "LinkConflict|null",
+    # a decision put off, and every proposal the case has had
+    "Finding.deferred": "boolean",
+    "OrderDetail.proposalIds": "list[string]",
     # F06: what the bank statement says about an order
     "OrderDetail.bookedWithoutCredit": "BookedWithoutCredit|null",
     "OrderDetail.creditMatch": "OrderCreditMatch|null",
@@ -648,8 +656,8 @@ MEASURE_FIELDS = {
     "MeasureSheet": {"total": "MeasureRow"},
     "Pile": {"parts": "ExposureBreakdown"},
     "Piles": {"notAssessed": "Pile"},
-    "OverviewTotals": {"earnedParts": "ExposureBreakdown"},
-    "MerchantOverview": {"earnedParts": "ExposureBreakdown"},
+    "OverviewTotals": {"earnedParts": "ExposureBreakdown", "tiesOut": "boolean"},
+    "MerchantOverview": {"earnedParts": "ExposureBreakdown", "tiesOut": "boolean"},
     "PriorityItem": {"labels": "list[LabelCode]"},
 }
 

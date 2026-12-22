@@ -152,19 +152,47 @@ def assert_the_books_and_the_contract_of_every_finding_are_listed(
     details: dict[str, tuple[str, Json]], root: Path
 ) -> int:
     """An order with a finding lists its own book row and the contract row its amount due was
-    priced on, each once and in force; an order with nothing to prove lists neither."""
+    priced on, each once and in force."""
     booked = {r["order_id"] for r in rows(root, "ar_subledger.csv")}
     checked = 0
     for order, (_, body) in details.items():
         listed = [(e["kind"], e["recordId"]) for e in body["evidence"]]
         assert len(listed) == len(set(listed)), order
         if body["rootCause"] in NO_FINDING:
-            assert not {kind for kind, _ in listed} & {"BOOK_ROW", "CONTRACT_ROW"}, order
             continue
         assert (("BOOK_ROW", order) in listed) == (order in booked), order
         if body["contractId"] is not None:
             states = {e["recordId"]: e["status"] for e in body["evidence"]}
             assert states[body["contractId"]] == "IN_FORCE", order
+        checked += 1
+    return checked
+
+
+def assert_an_order_without_a_finding_lists_its_own_records(
+    details: dict[str, tuple[str, Json]], root: Path
+) -> int:
+    """A matched order shows what proves it: the order, its book row, the contract row it is priced
+    on, and for every payout line the bank credit of that payout."""
+    booked = {r["order_id"] for r in rows(root, "ar_subledger.csv")}
+    payout_of = {r["line_id"]: r["settlement_id"] for r in rows(root, "settlement_lines.csv")}
+    reference = {r["settlement_id"]: r["bank_reference"] for r in rows(root, "settlements.csv")}
+    credit = {
+        r["end_to_end_id"]: r["statement_line_id"]
+        for r in rows(root, "bank_statement.csv")
+        if r["end_to_end_id"]
+    }
+    checked = 0
+    for order, (_, body) in details.items():
+        if body["rootCause"] not in NO_FINDING:
+            continue
+        listed = [(e["kind"], e["recordId"]) for e in body["evidence"]]
+        assert ("ORDER", order) in listed, order
+        assert (("BOOK_ROW", order) in listed) == (order in booked), order
+        if body["contractId"] is not None:
+            assert ("CONTRACT_ROW", body["contractId"]) in listed, order
+        for kind, record_id in listed:
+            if kind == "PAYOUT_LINE" and reference[payout_of[record_id]] in credit:
+                assert ("BANK_LINE", credit[reference[payout_of[record_id]]]) in listed, order
         checked += 1
     return checked
 
@@ -193,6 +221,12 @@ def test_mini_the_books_and_the_contract_of_every_finding_are_listed(
     mini_details: dict[str, tuple[str, Json]],
 ) -> None:
     assert assert_the_books_and_the_contract_of_every_finding_are_listed(mini_details, MINI_ROOT)
+
+
+def test_mini_an_order_without_a_finding_lists_its_own_records(
+    mini_details: dict[str, tuple[str, Json]],
+) -> None:
+    assert assert_an_order_without_a_finding_lists_its_own_records(mini_details, MINI_ROOT)
 
 
 def test_mini_the_missing_credit_is_named_only_where_it_is_the_finding(

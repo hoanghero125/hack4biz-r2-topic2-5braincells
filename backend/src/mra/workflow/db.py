@@ -176,6 +176,22 @@ SCHEMA = (
         UNIQUE (merchant_id, subject_id)
     )
     """,
+    # The answers given after a deferral. The first answer of a subject stays the one row above.
+    """
+    CREATE TABLE IF NOT EXISTS determinations_after_deferral (
+        answer_id INTEGER PRIMARY KEY,
+        determination_id TEXT NOT NULL,
+        merchant_id TEXT NOT NULL,
+        subject_id TEXT NOT NULL,
+        question TEXT NOT NULL,
+        answer TEXT NOT NULL,
+        note TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        recorded_at TEXT NOT NULL
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS consents (
         consent_id INTEGER PRIMARY KEY,
@@ -234,6 +250,16 @@ SCHEMA = (
     """
     CREATE TRIGGER IF NOT EXISTS determinations_no_delete BEFORE DELETE ON determinations
     BEGIN SELECT RAISE(ABORT, 'determinations rows cannot be deleted'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS determinations_after_deferral_no_update
+        BEFORE UPDATE ON determinations_after_deferral
+    BEGIN SELECT RAISE(ABORT, 'determinations_after_deferral rows cannot be changed'); END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS determinations_after_deferral_no_delete
+        BEFORE DELETE ON determinations_after_deferral
+    BEGIN SELECT RAISE(ABORT, 'determinations_after_deferral rows cannot be deleted'); END
     """,
     """
     CREATE TRIGGER IF NOT EXISTS consents_no_update BEFORE UPDATE ON consents

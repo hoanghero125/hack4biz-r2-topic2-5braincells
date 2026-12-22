@@ -47,15 +47,20 @@ export function fixtureOverview(merchantId: string): MerchantOverview {
   const onTheWay = orders.filter((o) => o.isException === false && o.insideWindow === true)
   const matched = orders.filter((o) => o.isException === false && o.insideWindow !== true)
   const earned = breakdown([...matched, ...onTheWay], net)
+  const received = breakdown(matched, net).totalVnd
+  const owed = breakdown(needsAction, exposure)
+  const held = { ...NO_PARTS, totalVnd: 120_000, contractualVnd: 120_000 }
+  const way = pile(onTheWay)
   return {
     merchantId,
     cutoffDate: fixtureMeta.cutoffDate,
     earnedVnd: earned.totalVnd,
     earnedParts: earned,
-    receivedVnd: breakdown(matched, net).totalVnd,
-    piles: { matched: pile(matched), onTheWay: pile(onTheWay), needsAction: pile(needsAction), notAssessed: pile(notAssessed) },
-    owed: breakdown(needsAction, exposure),
-    held: { ...NO_PARTS, totalVnd: 120_000, contractualVnd: 120_000 },
+    receivedVnd: received,
+    piles: { matched: pile(matched), onTheWay: way, needsAction: pile(needsAction), notAssessed: pile(notAssessed) },
+    owed,
+    held,
+    tiesOut: earned.totalVnd - received === owed.totalVnd + way.amountVnd - held.totalVnd,
     priorities: [],
   }
 }
@@ -91,6 +96,7 @@ function watchingFindings(merchantId: string): Finding[] {
       waiting: i % 3 === 2 ? { stillDueVnd: o.contractualNetVnd ?? 0, recheckDate: null, noRecheckReason: 'AWAITING_DELIVERY' } : { stillDueVnd: o.contractualNetVnd ?? 0, recheckDate: o.graceEnds, noRecheckReason: null },
       uncovered: [],
       needsPerson: false,
+      deferred: false,
     }))
 }
 
@@ -118,6 +124,7 @@ function exceptionFindings(merchantId: string): Finding[] {
         proposalId: proposed ? `FXT-PRP-${String(i + 1).padStart(3, '0')}` : null,
         uncovered: [],
         needsPerson: !proposed,
+        deferred: false,
       }
     })
 }

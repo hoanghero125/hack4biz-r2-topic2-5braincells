@@ -408,10 +408,10 @@ def test_ac40_a_returned_proposal_puts_its_finding_back_in_hand(
     pid = seed_proposal(mini_db, MINI_ROOT, "ORD-0019")
     owner = client_of(mini_app, OWNER, MINI_A)
     approve(owner, MINI_A, pid, "REJECT", "The marketplace already refunded it")
-    assert state_of_finding(owner, MINI_A, "ORD-0019") == ("OPEN", pid)
+    assert state_of_finding(owner, MINI_A, "ORD-0019") == ("PROPOSED", pid)
 
 
-def test_ac40_a_deferred_proposal_reads_closed_and_a_deferral_with_nothing_stored_too(
+def test_ac40_a_deferred_finding_still_awaits_a_decision_with_or_without_a_proposal(
     mini_app: FastAPI, mini_db: Path
 ) -> None:
     pid = seed_proposal(mini_db, MINI_ROOT, "ORD-0052")
@@ -425,7 +425,7 @@ def test_ac40_a_deferred_proposal_reads_closed_and_a_deferral_with_nothing_store
             "later",
             actor_for(mini_app, OWNER, MINI_C),
         )
-    assert state_of_finding(owner, MINI_C, "ORD-0052") == ("CLOSED", pid)
+    assert state_of_finding(owner, MINI_C, "ORD-0052") == ("AWAITING_DETERMINATION", pid)
 
     with store_on(mini_db) as store:  # ORD-0053: deferred with nothing stored for it
         store.record_determination(
@@ -436,7 +436,7 @@ def test_ac40_a_deferred_proposal_reads_closed_and_a_deferral_with_nothing_store
             "later",
             actor_for(mini_app, OWNER, MINI_C),
         )
-    assert state_of_finding(owner, MINI_C, "ORD-0053") == ("CLOSED", None)
+    assert state_of_finding(owner, MINI_C, "ORD-0053") == ("AWAITING_DETERMINATION", None)
 
 
 def test_ac40_with_no_proposal_each_finding_reads_by_what_the_policy_decided(

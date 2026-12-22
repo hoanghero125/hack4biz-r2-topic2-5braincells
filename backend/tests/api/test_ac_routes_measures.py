@@ -154,6 +154,7 @@ MINI_A_OVERVIEW: dict[str, Any] = {
         283_020, contractualVnd=75_000, projectedVnd=178_020, reportingConventionVnd=30_000
     ),
     # held 297,360 (ORD-0008) + 148,680 (ORD-0016) + 396,480 (ORD-0017), all contractual
+    "tiesOut": True,
     "held": parts(842_520, contractualVnd=842_520),
 }
 

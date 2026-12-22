@@ -1,3 +1,4 @@
+import { usePageTitle } from '../layout/usePageTitle'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { useT } from '../i18n'
@@ -7,6 +8,7 @@ import { useSession } from '../session'
 /** Where a bank user lands: the merchants by trade name. The summary of a business that agreed to share opens from here. */
 export function BankScreen() {
   const { t } = useT()
+  usePageTitle(t.bank.title)
   const { merchants, meta } = useSession()
   return (
     <div className="mx-auto w-full max-w-xl">

@@ -212,8 +212,91 @@ def test_ac72_a_finding_already_determined_is_409_invalid_state(
     mini_app: FastAPI, mini_db: Path
 ) -> None:
     owner = client_of(mini_app, OWNER, MINI_A)
-    assert determine(owner, MINI_A, "ORD-0012", "DEFER").status_code == 201
+    assert determine(owner, MINI_A, "ORD-0012", "ACCEPT_RULES").status_code == 201
     assert_error(determine(owner, MINI_A, "ORD-0012", "ACCEPT_RULES"), 409, "INVALID_STATE")
+
+
+def test_a_deferral_puts_the_decision_off_and_any_other_answer_ends_it(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    owner = client_of(mini_app, OWNER, MINI_B)
+    key = pair_id(owner)
+    assert determine(owner, MINI_B, key, "DEFER", "Waiting for the bank").status_code == 201
+    again = nothing_changed_by(mini_db, lambda: determine(owner, MINI_B, key, "DEFER"))
+    assert_error(again, 409, "INVALID_STATE")
+
+    later = determine(owner, MINI_B, key, "ACCEPT_GATEWAY_LINK", "The bank confirmed it")
+
+    assert later.status_code == 201, later.text
+    assert later.json()["findingState"] == "PROPOSED"
+    assert later.json()["proposal"]["state"] == "PROPOSED"
+    standing = owner.get(f"/api/merchants/{MINI_B}/orders/ORD-0036").json()["determination"]
+    assert (standing["answer"], standing["note"]) == (
+        "ACCEPT_GATEWAY_LINK",
+        "The bank confirmed it",
+    )
+    for answer in ("DEFER", "ACCEPT_OMS_LINK"):
+        refused = nothing_changed_by(mini_db, lambda a=answer: determine(owner, MINI_B, key, a))
+        assert_error(refused, 409, "INVALID_STATE")
+    recorded = [
+        e for e in audit_events(owner, MINI_B) if e["eventType"] == "DETERMINATION_RECORDED"
+    ]
+    assert [e["payload"]["answer"] for e in recorded] == ["DEFER", "ACCEPT_GATEWAY_LINK"]
+
+
+def test_a_proposal_held_through_a_deferral_is_released_by_the_later_answer(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    pid = seed_proposal(mini_db, MINI_ROOT, "ORD-0012")
+    owner = client_of(mini_app, OWNER, MINI_A)
+    assert determine(owner, MINI_A, "ORD-0012", "DEFER").status_code == 201
+    assert detail(owner, MINI_A, pid)["state"] == "DEFERRED"
+    assert determine(owner, MINI_A, "ORD-0012", "ACCEPT_RULES").status_code == 201
+    assert detail(owner, MINI_A, pid)["state"] == "PROPOSED"
+    assert [p.proposal_id for p in proposals_in_store(mini_db, MINI_A)] == [pid]
+
+
+# --- what the case shows of an answer ----------------------------------------------------------
+
+
+def test_both_orders_of_a_pair_give_the_answer_with_its_note_and_who_gave_it(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    accountant = client_of(mini_app, ACCOUNTANT, MINI_B)
+    key = pair_id(accountant)
+    orders = [f"/api/merchants/{MINI_B}/orders/{order}" for order in ("ORD-0036", "ORD-0037")]
+    assert [accountant.get(url).json()["determination"] for url in orders] == [None, None]
+
+    note = "The bank statement names the first order"
+    response = determine(accountant, MINI_B, key, "ACCEPT_GATEWAY_LINK", note)
+
+    first, second = (accountant.get(url).json()["determination"] for url in orders)
+    assert first == second
+    assert first == {
+        "answer": "ACCEPT_GATEWAY_LINK",
+        "note": note,
+        "displayName": user_of(mini_app, ACCOUNTANT, MINI_B)["displayName"],
+        "role": ACCOUNTANT,
+        "recordedAt": response.json()["recordedAt"],
+    }
+    (event,) = [
+        e for e in audit_events(accountant, MINI_B) if e["eventType"] == "DETERMINATION_RECORDED"
+    ]
+    assert event["payload"]["note"] == note
+
+
+def test_a_mislinked_pair_names_the_order_each_source_links(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    owner = client_of(mini_app, OWNER, MINI_B)
+    conflict = finding_of(owner, MINI_B, "ORD-0036")["linkConflict"]
+    assert {conflict["gatewayOrderId"], conflict["omsOrderId"]} == {"ORD-0036", "ORD-0037"}
+    # the loss is placed on the order the merchant's own system links
+    placed = finding_of(owner, MINI_B, "ORD-0036")
+    assert placed["linkConflict"]["omsOrderId"] == "ORD-0036"
+    assert (
+        finding_of(client_of(mini_app, OWNER, MINI_A), MINI_A, "ORD-0012")["linkConflict"] is None
+    )
 
 
 @pytest.mark.parametrize("unknown", ["NO-SUCH-FINDING", "ORD-0001", "ORD-0036-nope"])
@@ -375,7 +458,7 @@ def test_ac74_a_deferral_moves_the_held_proposal_to_deferred_and_creates_none(
 
     assert response.status_code == 201, response.text
     body = response.json()
-    assert body["findingState"] == "CLOSED"
+    assert body["findingState"] == "AWAITING_DETERMINATION"
     assert body["proposal"] == {"proposalId": pid, "state": "DEFERRED"}
     assert detail(owner, MINI_C, pid)["state"] == "DEFERRED"
     assert [p.proposal_id for p in proposals_in_store(mini_db, MINI_C)] == [pid]
@@ -386,13 +469,13 @@ def test_ac74_a_deferral_moves_the_held_proposal_to_deferred_and_creates_none(
     )
 
 
-def test_ac74_a_deferral_with_nothing_stored_creates_nothing_and_closes_the_finding(
+def test_ac74_a_deferral_with_nothing_stored_creates_nothing_and_the_finding_still_awaits_one(
     mini_app: FastAPI, mini_db: Path
 ) -> None:
     owner = client_of(mini_app, OWNER, MINI_C)
     response = determine(owner, MINI_C, "ORD-0052", "DEFER")
     assert response.status_code == 201
-    assert response.json()["findingState"] == "CLOSED"
+    assert response.json()["findingState"] == "AWAITING_DETERMINATION"
     assert response.json()["proposal"] is None
     assert proposals_in_store(mini_db, MINI_C) == ()
 

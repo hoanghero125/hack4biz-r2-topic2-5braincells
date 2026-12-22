@@ -203,15 +203,6 @@ export function InfoIcon({ className }: IconProps) {
   )
 }
 
-/** Confirm a case was sent: a paper plane, on the 16 px grid. */
-export function SendIcon({ className }: IconProps) {
-  return (
-    <svg {...base} className={className}>
-      <path d="M14 2L7 9M14 2l-4.5 12L7 9 2 6.5z" />
-    </svg>
-  )
-}
-
 /** The side bar entry for credits on the statement: a statement sheet with a line marked as received. */
 export function CreditsIcon({ className }: IconProps) {
   return (

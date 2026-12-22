@@ -10,7 +10,7 @@ import { useSession } from '../../session'
 import type { CaseData } from './caseData'
 import { CaseLifecycle } from './CaseLifecycle'
 import { BooksTable } from './FigureTables'
-import { keepWordsWhole } from './keepWordsWhole'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
 import { ProposalLetter } from './ProposalLetter'
 import { SectionTitle } from './SectionTitle'
 

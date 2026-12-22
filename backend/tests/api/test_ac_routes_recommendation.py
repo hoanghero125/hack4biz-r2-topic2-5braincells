@@ -18,6 +18,11 @@ from fastapi import FastAPI
 
 from mra.api import sample_data as sd
 from mra.api.app import create_app
+from mra.api.recommendation_assembly import figure_of
+from mra.api.schemas import FigureCode
+from mra.core import recommend
+from mra.core.recommend import Fig
+from mra.core.vpbank import Status
 from tests.api.route_support import (
     MINI_A,
     MINI_B,
@@ -756,3 +761,26 @@ def test_ac20_every_settled_order_of_a_channel_with_blocks_is_in_exactly_one_blo
             assert covered == settled, (merchant, v["channel"], covered, settled)
             checked += 1
     assert checked > 60
+
+
+def test_the_transfer_figures_are_named_for_what_they_hold() -> None:
+    def named(code: FigureCode) -> str:
+        figure = Fig(code=recommend.FigureCode(code.value), status=Status.CONTRACT)
+        caption = figure_of(figure).caption
+        assert caption is not None
+        return caption.vi
+
+    assert named(FigureCode.UNAPPLIED_ORDERS) == "Chuyển khoản không ghi mã đơn"
+    assert named(FigureCode.REFERENCE_AMOUNT) == "Số tiền còn thiếu của các đơn trả thiếu"
+
+
+def test_a_computed_figure_and_a_contract_term_name_different_sources() -> None:
+    def source(code: FigureCode) -> str | None:
+        figure = Fig(code=recommend.FigureCode(code.value), status=Status.CONTRACT)
+        return figure_of(figure).source
+
+    # the rate is the fees of the settled orders over their gross sales, not a term of a contract
+    assert source(FigureCode.CONTRACT_FEE_RATE) == "Merchant data"
+    assert source(FigureCode.SLA_CURRENT) == "Merchant contract"
+    assert source(FigureCode.SETTLED_ORDERS) == "Merchant data"
+    assert source(FigureCode.OWNER_TOPUPS) == "Merchant data"

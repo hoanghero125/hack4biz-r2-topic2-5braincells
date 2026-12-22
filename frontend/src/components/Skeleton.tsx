@@ -70,8 +70,8 @@ export function DonutShape() {
 /** The case file: its tabs and body on the left, the decision card on the right. */
 export function CaseShape() {
   return (
-    <div data-skeleton="case" aria-hidden="true" className="skeleton-delay grid items-start gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="order-2 flex flex-col gap-5 rounded-card border border-rule bg-sheet px-[1.125rem] py-4 @min-[80rem]:order-1">
+    <div data-skeleton="case" aria-hidden="true" className="skeleton-delay grid items-start gap-4 @min-[70rem]:grid-cols-[minmax(0,1fr)_18rem] @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="order-2 flex flex-col gap-5 rounded-card border border-rule bg-sheet px-[1.125rem] py-4 @min-[70rem]:order-1">
         <div className="flex gap-5 border-b border-rule pb-3">
           {[0, 1, 2, 3, 4].map((i) => (
             <Bar key={i} className="h-3 w-16" />
@@ -81,7 +81,7 @@ export function CaseShape() {
         <TableShape columns={2} rows={3} />
         <TableShape columns={2} rows={4} />
       </div>
-      <div className="order-1 flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5 @min-[80rem]:order-2">
+      <div className="order-1 flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5 @min-[70rem]:order-2">
         <Bar className="h-3.5 w-20" />
         <Bar className="h-4 w-4/5" />
         <Bar className="h-8 w-40" />

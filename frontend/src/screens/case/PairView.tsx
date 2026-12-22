@@ -1,41 +1,30 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { OrderDetail } from '../../api/types'
+import type { LinkConflict, OrderDetail } from '../../api/types'
 import { Money, moneyText } from '../../components/Money'
 import { Td, Th, tableClass } from '../../components/Table'
+import { formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
+import { answerText } from '../shared/pair'
 import { SectionTitle } from './SectionTitle'
 import { partyName } from '../shared/partyName'
+import { useNarrowerThan } from './useNarrowerThan'
 
 /** The width the two order columns need beside the labels (measured: the table's narrowest width is 531 px). */
-const TWO_COLUMNS_FROM = 560
-
-/** True while the element is narrower than `limit` px; false before it is measured, so a first paint shows the table. */
-function useNarrowerThan(ref: { current: HTMLElement | null }, limit: number): boolean {
-  const [narrow, setNarrow] = useState(false)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const measure = () => setNarrow(el.clientWidth > 0 && el.clientWidth < limit)
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [ref, limit])
-  return narrow
-}
+const TWO_COLUMNS_FROM = 540
 
 /**
  * Two orders that one payment is linked to, side by side, one column per order. This table is the
  * statement of the pair: entitlement, received and difference, each figure with the label it rests on.
  */
-export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
+export function PairView({ a, b, conflict }: { a: OrderDetail; b: OrderDetail; conflict: LinkConflict | null | undefined }) {
   const { t } = useT()
   const { merchantId = '' } = useParams()
   const c = t.caseFile.summary
   const dash = t.common.emptyValue
   const orders = [a, b]
+  const decision = a.determination
 
   const ref = useRef<HTMLDivElement>(null)
   const narrow = useNarrowerThan(ref, TWO_COLUMNS_FROM)
@@ -60,7 +49,15 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
   return (
     <section>
       <SectionTitle>{c.pair.title}</SectionTitle>
-      <p className="mb-2 mt-1 text-[0.8125rem] text-muted">{c.pair.note}</p>
+      <p className="mb-2 mt-1 text-[0.8125rem] text-muted">
+        {c.pair.note}
+        {(!decision || decision.answer === 'DEFER') && ` ${c.pair.open}`}
+        {decision && (
+          <span className="block text-text">
+            {keepWordsWhole(interpolate(c.pair.decided, { answer: answerText(t, decision.answer, conflict), name: decision.displayName, time: formatDateTime(decision.recordedAt) }))}
+          </span>
+        )}
+      </p>
       {a.unpaidEitherWayVnd != null && <p className="mb-3 text-[0.8125rem] font-semibold">{interpolate(c.pair.eitherWay, { amount: moneyText(a.unpaidEitherWayVnd) })}</p>}
       <div ref={ref}>
         {narrow ? (

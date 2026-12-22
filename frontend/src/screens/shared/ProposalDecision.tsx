@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import type { ApprovalRecord, ErrorCode, ExportPack, Label, Proposal } from '../../api/types'
@@ -11,6 +11,9 @@ import { pick } from '../../i18n/lookup'
 import { useSwap } from '../../motion'
 import { useSession } from '../../session'
 import { actionSentence } from './actionSentence'
+import { internalWords } from './internalWork'
+import { keepWordsWhole } from './keepWordsWhole'
+import { nextStep } from './nextStep'
 import { ProposalStateBadge } from './StateBadge'
 import { partyName } from './partyName'
 
@@ -38,6 +41,8 @@ function errorCode(e: unknown): ErrorCode {
  */
 export function ProposalDecision({
   proposal,
+  orderId,
+  orderIds = orderId === null ? [] : [orderId],
   labels = [],
   merchantId,
   onChanged,
@@ -46,6 +51,10 @@ export function ProposalDecision({
   question,
 }: {
   proposal: Proposal
+  /** The order the proposal is about; null while the list has not found it. */
+  orderId: string | null
+  /** Every order it covers, in the finding's own order: two when it corrects which order a payment is linked to. */
+  orderIds?: string[]
   /** The labels of the finding the amount rests on. */
   labels?: Label[]
   merchantId: string
@@ -72,7 +81,7 @@ export function ProposalDecision({
   // Set when the refusal came from someone else's decision: the card then shows that decision.
   const [overtaken, setOvertaken] = useState(false)
   const [pack, setPack] = useState<ExportPack | null>(null)
-  // Set after a decision so focus moves to the status line once it shows the new state.
+  // Set after an export so focus moves to the status line once it shows the new state.
   const [focusStatus, setFocusStatus] = useState(0)
 
   useEffect(() => {
@@ -97,7 +106,8 @@ export function ProposalDecision({
   const canExport = mayDecide && pack === null && (proposal.state === 'APPROVED' || sent)
   const writes = meta?.availability.writesStored !== false
   // A proposal addressed outside the company has a letter to print or copy; the export pack is then the second way out.
-  const hasLetter = proposal.recipientKind !== 'INTERNAL' && proposal.recipientKind !== 'BANK'
+  const internal = internalWords(t, proposal)
+  const hasLetter = !internal && proposal.recipientKind !== 'BANK'
   const waitingForOther = proposal.state === 'AWAITING_SECOND' && mine
 
   function open(kind: Exclude<Asking, null>) {
@@ -114,18 +124,16 @@ export function ProposalDecision({
     open(ask)
   })
 
-  // The page is inert while the modal dialog is open, so focus goes back to the opener only after the
-  // dialog has left the page; a decision that worked moves focus to the status line instead.
-  const returnFocus = useRef(false)
-  useEffect(() => {
-    if (asking === null && returnFocus.current) {
-      returnFocus.current = false
-      opener.current?.focus()
-    }
-  }, [asking])
+  // The page is inert until the modal dialog has left it, so focus moves only then: back to the opener, or to the status
+  // line once decided, as the buttons that opened the dialog are gone.
+  const decided = useRef(false)
+  function focusAfterDialog() {
+    if (decided.current) status.current?.focus()
+    else opener.current?.focus()
+    decided.current = false
+  }
 
   function close() {
-    returnFocus.current = true
     setAsking(null)
   }
 
@@ -142,25 +150,21 @@ export function ProposalDecision({
         .getProposal(merchantId, proposal.proposalId)
         .catch((): Proposal => ({ ...proposal, state: result.state, approvalsGiven }))
       // The card changes in place: its new state cross-fades in as the dialog leaves.
+      decided.current = true
       run(() => {
         setAsking(null)
         onChanged(next)
-        setFocusStatus((n) => n + 1)
       })
     } catch (e) {
       // Someone else may have decided first: the case is read again, so the card shows who did and when.
       const next =
         e instanceof ApiError && e.status === 409 ? await client.getProposal(merchantId, proposal.proposalId).catch(() => null) : null
-      returnFocus.current = next === null
+      decided.current = next !== null
       setAsking(null)
       run(() => {
         setError(errorCode(e))
         setOvertaken(next !== null && next.approvalsGiven.some((a) => a.userId !== user?.userId && !proposal.approvalsGiven.some((b) => b.userId === a.userId)))
-        if (next) {
-          onChanged(next)
-          // The buttons that opened the dialog are gone once decided, so focus goes to the status line.
-          setFocusStatus((n) => n + 1)
-        }
+        if (next) onChanged(next)
       })
     } finally {
       setBusy(false)
@@ -186,6 +190,18 @@ export function ProposalDecision({
   }
 
   const rejection = asking === 'reject'
+  const to = proposal.recipientRef ? partyName(t, proposal.recipientRef) : pick(t.caseFile.proposal.recipientKinds, proposal.recipientKind, t.common.emptyValue)
+  const facts: [string, ReactNode][] = [
+    [orderIds.length > 1 ? r.facts.orders : r.facts.order, orderIds.length > 0 ? keepWordsWhole(orderIds.join(', ')) : t.common.emptyValue],
+    [r.facts.action, actionSentence(t, proposal)],
+    [r.facts.recipient, to.charAt(0).toLocaleUpperCase(lang) + to.slice(1)],
+    [r.facts.amount, <Money key="amount" start vnd={proposal.actionAmountVnd} labels={labels} />],
+  ]
+  const steps = t.caseFile.lifecycle
+  const step = mayDecide ? nextStep(proposal) : null
+  const next =
+    step === null ? null : step === 'legs' ? steps.legsTitle : step === 'credit' ? steps.waitsForCredit : step === 'send' && internal ? internal.confirm : steps.actions[step]
+  const titled = (file: ExportPack) => (orderId ? { ...file, title: interpolate(r.packTitle, { orderId }) } : file)
   return (
     <div className="flex flex-col gap-3">
       <div>
@@ -202,7 +218,7 @@ export function ProposalDecision({
 
       <div ref={status} role="status" tabIndex={-1} className="focus-target flex flex-col gap-1 text-[0.8125rem]">
         <p className="m-0">
-          <ProposalStateBadge state={proposal.state} />
+          <ProposalStateBadge state={proposal.state} internal={internal} />
         </p>
         {proposal.approvalsGiven.length === 0 ? (
           // A proposal that waits for its first approval is already named by its badge; saying so again adds nothing.
@@ -232,8 +248,8 @@ export function ProposalDecision({
             <p className="m-0 text-muted">{interpolate(r.exported, { time: formatDateTime(pack.exportedAt) })}</p>
             <a
               className={hasLetter ? 'text-muted underline' : 'text-brand underline'}
-              download={`${pack.proposalId}.json`}
-              href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(pack, null, 2))}`}
+              download={`REVIA-${orderId ?? pack.proposalId}.json`}
+              href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(titled(pack), null, 2))}`}
             >
               {r.download}
             </a>
@@ -280,9 +296,19 @@ export function ProposalDecision({
       {/* "After approval you export" is only true while approval or export is still ahead. */}
       {(proposal.state === 'PROPOSED' || proposal.state === 'AWAITING_SECOND' || proposal.state === 'APPROVED') && (
         <p className="m-0 text-xs leading-5 text-muted">
-          {hasLetter ? r.nothingSentLetter : r.nothingSent}{' '}
+          {internal ? internal.note : hasLetter ? r.nothingSentLetter : r.nothingSent}{' '}
           <Link to={draftTo} className="text-brand underline">
             {hasLetter ? r.viewLetter : r.viewDraft}
+          </Link>
+        </p>
+      )}
+
+      {/* What the case waits for once approved is done in its Proposal tab. */}
+      {next && (
+        <p className="m-0 text-[0.8125rem]">
+          {r.nextStep}
+          <Link to={draftTo} className="font-medium text-brand underline">
+            {next}
           </Link>
         </p>
       )}
@@ -291,6 +317,7 @@ export function ProposalDecision({
         title={rejection ? r.rejectTitle : r.approveTitle}
         open={asking !== null}
         onClose={close}
+        onClosed={focusAfterDialog}
         actions={
           <>
             <Button onClick={close}>{r.cancel}</Button>
@@ -304,6 +331,14 @@ export function ProposalDecision({
           </>
         }
       >
+        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-control bg-band px-3 py-2 text-[0.8125rem] leading-5">
+          {facts.map(([name, value]) => (
+            <Fragment key={name}>
+              <dt className="text-muted">{name}</dt>
+              <dd className="m-0 break-words font-medium">{value}</dd>
+            </Fragment>
+          ))}
+        </dl>
         {rejection ? (
           <div className="flex flex-col gap-1">
             <label htmlFor={noteId} className="text-[0.8125rem] font-semibold">

@@ -1,6 +1,7 @@
 import type { shell as vi } from '../vi/shell'
 
 export const shell: typeof vi = {
+  noAccess: { title: 'No access', home: 'Go to your overview' },
   skipToContent: 'Skip to main content',
   navigationLabel: 'Main navigation',
   openMenu: 'Open navigation menu',

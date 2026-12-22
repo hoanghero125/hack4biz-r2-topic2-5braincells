@@ -5,12 +5,13 @@ import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page, type Response } from '@playwright/test'
 import { en } from '../src/i18n/en'
 import { vi } from '../src/i18n/vi'
-import { partyCode } from '../src/screens/shared/partyName'
 
 const contract = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', '..', 'docs', 'api', 'openapi.json'), 'utf8')) as {
   paths: Record<string, { get?: { parameters?: { name: string; schema: { enum?: string[] } }[] } }>
 }
 const CONTRACT_SORT_BY = contract.paths['/api/merchants/{merchantId}/orders']!.get!.parameters!.find((p) => p.name === 'sortBy')!.schema.enum!
+/** The amount column sorts by the amount it shows, amountDueVnd; the contract also keeps the net amount on its own, which no column shows. */
+const TABLE_SORT_BY = CONTRACT_SORT_BY.filter((by) => by !== 'contractualNetVnd')
 
 const t = vi
 
@@ -45,6 +46,9 @@ const isOrdersList = (r: Response) =>
 const isOrderDetail = (r: Response) => r.request().method() === 'GET' && /\/api\/merchants\/[^/]+\/orders\/[^/?]+$/.test(new URL(r.url()).pathname)
 
 // ---- helpers --------------------------------------------------------------------------------------
+
+/** The code a name on the screen stands for; a code without a name is shown as it is. */
+const codeOf = (names: Record<string, string>, name: string) => Object.keys(names).find((code) => names[code] === name) ?? name
 
 function templateRegExp(template: string): RegExp {
   const escaped = template.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{name\\}', '.+')
@@ -201,9 +205,9 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
 
   // sort: every sortable column, both directions
   const sortable = table.getByRole('columnheader').filter({ has: page.getByRole('button') })
-  expect(await sortable.count(), 'four sortable columns').toBe(CONTRACT_SORT_BY.length)
+  expect(await sortable.count(), 'one sortable column per key the table shows').toBe(TABLE_SORT_BY.length)
   const sortedBy: string[] = []
-  for (let i = 0; i < CONTRACT_SORT_BY.length; i += 1) {
+  for (let i = 0; i < TABLE_SORT_BY.length; i += 1) {
     const press = () => listWhile(page, () => sortable.nth(i).getByRole('button').click())
     const one = await press()
     const two = await press()
@@ -214,13 +218,15 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
     sortedBy.push(one.params.get('sortBy')!)
     await settledTable(page)
   }
-  expect([...sortedBy].sort()).toEqual([...CONTRACT_SORT_BY].sort())
+  expect([...sortedBy].sort()).toEqual([...TABLE_SORT_BY].sort())
 
   // page sizes and pages
   const sizeSelect = page.getByLabel(t.orders.paging.pageSize)
   const sizes = await sizeSelect.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))
   expect(sizes.length).toBeGreaterThanOrEqual(2)
-  for (const size of sizes) {
+  // the size in use is not asked for again; the smallest one is chosen just below
+  const inUse = await sizeSelect.inputValue()
+  for (const size of sizes.filter((x) => x !== inUse)) {
     const answer = await listWhile(page, () => sizeSelect.selectOption(size))
     expect(answer.status).toBe(200)
     expect(answer.params.get('pageSize')).toBe(size)
@@ -229,6 +235,7 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   const smallest = [...sizes].sort((a, b) => Number(a) - Number(b))[0]!
   const small = await listWhile(page, () => sizeSelect.selectOption(smallest))
   expect(small.status).toBe(200)
+  expect(small.params.get('pageSize')).toBe(smallest)
   if (small.body!.pagination.totalItems > Number(smallest)) {
     const next = await listWhile(page, () => page.getByRole('button', { name: t.orders.paging.next }).click())
     expect(next.status).toBe(200)
@@ -239,16 +246,16 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
   }
 
   // filters: channel and provider from what the first row shows; exceptions both ways
-  // One cell holds the channel, then " · " and the provider when there is one, on one line.
+  // One cell holds the channel, then a "·" for screen readers and the provider under it when there is one.
   const channelAt = await columnIndex(table, t.orders.table.columns.channelProvider)
-  const lines = (text: string) => text.split(/\n| · /).map((x) => x.trim()).filter((x) => x !== '')
+  const lines = (text: string) => text.split(/\n|·/).map((x) => x.trim()).filter((x) => x !== '')
   const row = table.getByRole('row').nth(1)
   const channel = lines(await row.getByRole('cell').nth(channelAt).innerText())[0]!
   expect(channel.length).toBeGreaterThan(0)
-  const byChannel = await listWhile(page, () => page.getByLabel(t.orders.filters.channel, { exact: true }).fill(channel))
+  const byChannel = await listWhile(page, () => page.getByLabel(t.orders.filters.channel, { exact: true }).selectOption({ label: channel }))
   expect(byChannel.status).toBe(200)
   // the cell shows the channel by its name; the filter asks for the code the name stands for
-  expect(byChannel.params.get('channel')).toBe(partyCode('channel', channel))
+  expect(byChannel.params.get('channel')).toBe(codeOf(vi.common.channelNames, channel))
   await settledTable(page)
   for (const cell of await table.getByRole('row').locator(`td:nth-child(${channelAt + 1})`).allInnerTexts()) expect(lines(cell)[0]).toBe(channel)
   const cleared = await listWhile(page, () => page.getByRole('button', { name: t.orders.filters.reset }).click())
@@ -258,9 +265,9 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
 
   const providers = (await table.getByRole('row').locator(`td:nth-child(${channelAt + 1})`).allInnerTexts()).map((x) => lines(x)[1] ?? '').filter((x) => x !== '')
   if (providers.length > 0) {
-    const byProvider = await listWhile(page, () => page.getByLabel(t.orders.filters.provider, { exact: true }).fill(providers[0]!))
+    const byProvider = await listWhile(page, () => page.getByLabel(t.orders.filters.provider, { exact: true }).selectOption({ label: providers[0]! }))
     expect(byProvider.status).toBe(200)
-    expect(byProvider.params.get('provider')).toBe(partyCode('provider', providers[0]!))
+    expect(byProvider.params.get('provider')).toBe(codeOf(vi.common.providerNames, providers[0]!))
     await settledTable(page)
     const again = await listWhile(page, () => page.getByRole('button', { name: t.orders.filters.reset }).click())
     expect(again.status).toBe(200)
@@ -282,6 +289,21 @@ test('API AC-5 a merchant user: rows, every sort in both directions, paging, eve
     await expect(page.getByRole('alert')).toHaveCount(0)
   }
   await listWhile(page, () => exceptions.selectOption({ label: t.orders.filters.all }))
+  await settledTable(page)
+
+  // an order found by its code, then the orders whose money is due
+  const code = lines(await table.getByRole('row').nth(1).getByRole('cell').first().innerText())[0]!
+  const found = await listWhile(page, () => page.getByLabel(t.orders.filters.orderId, { exact: true }).fill(code))
+  expect(found.status).toBe(200)
+  expect(found.params.get('orderId')).toBe(code)
+  await settledTable(page)
+  await expect(table.getByRole('row')).toHaveCount(2)
+  await listWhile(page, () => page.getByRole('button', { name: t.orders.filters.reset }).click())
+  await settledTable(page)
+  const due = await listWhile(page, () => page.getByLabel(t.orders.filters.status, { exact: true }).selectOption('DUE'))
+  expect(due.status).toBe(200)
+  expect(due.params.get('isDue')).toBe('true')
+  await listWhile(page, () => page.getByRole('button', { name: t.orders.filters.reset }).click())
   await settledTable(page)
 
   // a detail panel

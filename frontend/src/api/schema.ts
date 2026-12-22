@@ -826,7 +826,7 @@ export interface components {
          * BlankReason
          * @enum {string}
          */
-        BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE";
+        BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE" | "TRANSFER_UNCONFIRMED" | "PARTIAL_PAYMENT";
         /**
          * BookItem
          * @enum {string}
@@ -1500,6 +1500,14 @@ export interface components {
              * @default false
              */
             needsPerson: boolean;
+            /**
+             * Deferred
+             * @description A person put the decision off; the finding still waits for it.
+             * @default false
+             */
+            deferred: boolean;
+            /** @description Set when the finding is that one payment is linked to two orders. */
+            linkConflict?: components["schemas"]["LinkConflict"] | null;
         };
         /** FindingPage */
         FindingPage: {
@@ -1607,6 +1615,12 @@ export interface components {
             failedChecks: components["schemas"]["FailedCheck"][];
             /** Shown */
             shown: boolean;
+            /**
+             * Investigationid
+             * @description The run's id, which its events in the audit trail carry.
+             * @default
+             */
+            investigationId: string;
         };
         /** InvestigationHypothesis */
         InvestigationHypothesis: {
@@ -1753,6 +1767,24 @@ export interface components {
          */
         LetterDetailKind: "ORDER" | "CHANNEL_ORDER" | "WAYBILL" | "TRANSACTION" | "REFUND_TRANSACTION" | "PAYOUT" | "CALCULATION" | "AMOUNT" | "DUE_DATE" | "CONTRACT";
         /**
+         * LinkConflict
+         * @description One payment that two sources link to two orders.
+         */
+        LinkConflict: {
+            /** Paymentid */
+            paymentId: string;
+            /**
+             * Gatewayorderid
+             * @description The order the payment gateway's reference names.
+             */
+            gatewayOrderId: string;
+            /**
+             * Omsorderid
+             * @description The order the merchant's own system links.
+             */
+            omsOrderId: string;
+        };
+        /**
          * MeasureGroupBy
          * @enum {string}
          */
@@ -1844,6 +1876,8 @@ export interface components {
             piles: components["schemas"]["Piles"];
             owed: components["schemas"]["ExposureBreakdown"];
             held: components["schemas"]["ExposureBreakdown"];
+            /** Tiesout */
+            tiesOut: boolean;
             /** Priorities */
             priorities: components["schemas"]["PriorityItem"][];
         };
@@ -1987,6 +2021,8 @@ export interface components {
             provider: string | null;
             /** Contractualnetvnd */
             contractualNetVnd: number | null;
+            /** Amountduevnd */
+            amountDueVnd: number | null;
             /** Expectedpayoutdate */
             expectedPayoutDate: string | null;
             /** Graceends */
@@ -2047,6 +2083,13 @@ export interface components {
             bookedWithoutCredit?: components["schemas"]["BookedWithoutCredit"] | null;
             /** @description A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it. */
             creditMatch?: components["schemas"]["OrderCreditMatch"] | null;
+            /**
+             * Proposalids
+             * @description Every proposal made for the primary finding, oldest first: a returned one and the one drafted after it both count.
+             */
+            proposalIds?: string[];
+            /** @description The answer that stands for the order's primary finding. A `DEFER` can be followed by another answer; any other is final. */
+            determination?: components["schemas"]["RecordedDetermination"] | null;
         };
         /**
          * OrderRevenue
@@ -2086,6 +2129,8 @@ export interface components {
             provider: string | null;
             /** Contractualnetvnd */
             contractualNetVnd: number | null;
+            /** Amountduevnd */
+            amountDueVnd: number | null;
             /** Expectedpayoutdate */
             expectedPayoutDate: string | null;
             /** Graceends */
@@ -2126,6 +2171,8 @@ export interface components {
             piles: components["schemas"]["Piles"];
             owed: components["schemas"]["ExposureBreakdown"];
             held: components["schemas"]["ExposureBreakdown"];
+            /** Tiesout */
+            tiesOut: boolean;
         };
         /** Pagination */
         Pagination: {
@@ -2514,6 +2561,23 @@ export interface components {
          * @enum {string}
          */
         RecordStatus: "DELIVERED" | "IN_TRANSIT" | "CANCELLED" | "RETURNED" | "SUCCESS" | "PARTIAL" | "PENDING" | "COLLECTED_BY_CARRIER" | "HELD" | "FAILED" | "SALE" | "PAYMENT_FEE" | "COMMISSION" | "WITHHOLDING" | "SHIPPING_FEE" | "PLATFORM_SUBSIDY" | "REFUND" | "PENALTY" | "ADJUSTMENT" | "PAYOUT" | "CUSTOMER_TRANSFER" | "ACQUIRER_DEBIT" | "BANK_INTEREST" | "BANK_FEE" | "OWNER_TOPUP" | "OTHER" | "COD_REMITTED" | "COD_NOT_REMITTED" | "REFUND_COMPLETED" | "REFUND_PENDING" | "IN_FORCE" | "ENDED" | "OPEN_RECEIVABLE" | "BOOKED_LIABILITY" | "BOOKED_REVENUE" | "CASH_SHORT" | "CASH_OVER" | "CASH_EVEN";
+        /**
+         * RecordedDetermination
+         * @description The answer a person gave where the rules sent the order to one, as it was recorded.
+         */
+        RecordedDetermination: {
+            answer: components["schemas"]["DeterminationAnswer"];
+            /** Note */
+            note: string;
+            /** Displayname */
+            displayName: string;
+            role: components["schemas"]["UserRole"];
+            /**
+             * Recordedat
+             * Format: date-time
+             */
+            recordedAt: string;
+        };
         /** ReferenceDate */
         ReferenceDate: {
             kind: components["schemas"]["ReferenceDateKind"];
@@ -3090,13 +3154,14 @@ export interface operations {
     list_orders_api_merchants__merchantId__orders_get: {
         parameters: {
             query?: {
-                sortBy?: "orderTime" | "expectedPayoutDate" | "contractualNetVnd" | "exposureVnd" | "differenceType";
+                sortBy?: "orderTime" | "expectedPayoutDate" | "contractualNetVnd" | "exposureVnd" | "differenceType" | "amountDueVnd";
                 differenceType?: components["schemas"]["DifferenceType"] | null;
                 rootCause?: string | null;
                 channel?: string | null;
                 provider?: string | null;
                 isException?: boolean | null;
                 isDue?: boolean | null;
+                orderId?: string | null;
                 page?: number;
                 pageSize?: number;
                 sortOrder?: components["schemas"]["SortOrder"];
