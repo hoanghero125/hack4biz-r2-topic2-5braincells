@@ -172,6 +172,48 @@ def test_ac7_the_known_orders(
     assert wrong == 0
 
 
+@pytest.mark.parametrize(
+    ("order_id", "expected"),
+    [
+        (
+            "ORD-00047",
+            {
+                "contractualNetVnd": 418_460,
+                "contractId": "CTR-0211",
+                "clockStartedAt": "2026-09-02T11:05:28+07:00",
+                "baseDay": "2026-09-03",  # 2 September is the sandbox holiday
+                "baseDayMovedByCutoff": False,
+                "baseDayMovedByNonBusinessDay": True,
+                "expectedPayoutDate": "2026-09-14",
+                "graceEnds": "2026-09-15",
+                "insideWindow": False,
+            },
+        ),
+        (
+            "ORD-02186",
+            {
+                "contractualNetVnd": 120_990,
+                "contractId": "CTR-0210",
+                "clockStartedAt": "2026-11-21T18:58:13+07:00",  # a Saturday, after 17:00
+                "baseDay": "2026-11-23",
+                "baseDayMovedByCutoff": True,
+                "baseDayMovedByNonBusinessDay": True,
+                "expectedPayoutDate": "2026-12-02",
+                "graceEnds": "2026-12-03",
+                "insideWindow": True,
+            },
+        ),
+    ],
+)
+def test_us01_the_panel_values_of_the_late_order_and_of_the_waiting_one(
+    engine_app: FastAPI, owners: dict[str, str], order_id: str, expected: Json
+) -> None:
+    client = signed_in(engine_app, owners["MCH-018"])
+    body = client.get(f"/api/merchants/MCH-018/orders/{order_id}").json()
+    assert (body["cutoffHour"], body["slaBusinessDays"]) == (17, 7)
+    assert {name: body[name] for name in expected} == expected
+
+
 def check_detail(body: Json, f: Forecast) -> bool:
     ok: bool = (
         body["contractId"] == f.contract_id and body["capturePaymentId"] == f.capture_payment_id

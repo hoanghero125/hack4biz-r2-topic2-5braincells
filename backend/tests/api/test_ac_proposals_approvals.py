@@ -462,7 +462,7 @@ def test_ac66_two_approvers_at_once_on_a_one_approval_proposal_record_exactly_on
 
     assert sorted(a.status_code for a in answers) == [201, 409]
     loser = next(a for a in answers if a.status_code == 409)
-    assert loser.json()["error"]["code"] in {"ALREADY_DECIDED", "INVALID_STATE"}
+    assert loser.json()["error"]["code"] == "INVALID_STATE"  # decided, and by someone else
     assert types_of(mini_db, MINI_B, pid) == ["APPROVAL_GRANTED"]
     assert detail(owner, MINI_B, pid)["state"] == "APPROVED"
 
