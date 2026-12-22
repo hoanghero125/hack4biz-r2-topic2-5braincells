@@ -20,7 +20,7 @@ The listings in Part 3 are printed from the code by a command, and a test fails 
 |---|---|---|
 | The agent works blind | It is not told the rules' cause or amount | Agreement between the two means something. When they disagree, the larger model is asked once; if it disagrees too, the case says so and shows the rules' text |
 | It weighs rival causes | It must name at least two explanations, with evidence for and against each | The approver sees why the other explanation fails |
-| It writes no digits | Every amount, date and id is a reference such as `{{PAY-000045.amount_vnd}}`; the code puts the value in from the record or from the rules' result | A figure on the screen cannot be invented |
+| It writes no digits | Every amount, date and id is a reference such as `{{PAY-000045.amount_vnd}}`; the code puts the value in from the record or from the rules' result | The AI cannot type a figure of its own |
 | It only reads | Six tools, all read-only, bound to one merchant and without any merchant parameter | It cannot act, and it cannot reach another merchant's data |
 | It may say it does not know | `UNDETERMINED` and low confidence are valid answers; conflicting evidence becomes a question to a person | An unsure answer is asked once more on the larger model. If that is unsure too, the case shows the rules' text and says that the AI gave no conclusion |
 | It answers in a fixed form | One JSON object that must match a schema, in Vietnamese and English | The answer can be checked by code before anyone reads it |
@@ -78,7 +78,7 @@ C4, C6, C8, C9 and C10 never fired in these 507 live runs. They are a safety net
 
 **When an answer does not pass.** If the checker refuses the first answer, or the answer names another cause than the rules, the upper tier is asked once. If that answer cannot be shown either, the case shows the rules' own explanation, labelled "Rules only". When only the wording breaks a rule (C11), the cause stands, there is no second run for it, and the rules' text replaces the answer. Without an API key the whole product runs on the rules' text.
 
-**What the checker does not prove.** It proves that every figure comes from a record the agent read or from the rules' own result, which the agent may cite by name without seeing the value. It does not prove that the sentence uses the right figure or reads a date correctly. The answers on ORD-00047 and ORD-00373 in Part 2 each contain one loose sentence that passed. This is why the amount, the action and the number of approvals always come from the rules, and why a named person decides.
+**What the checker does not prove.** It proves that every figure in digits comes from a record the agent read or from the rules' own result, which the agent may cite by name without seeing the value. It does not prove that the sentence uses the right figure or reads a date correctly, and it does not recognise a figure spelled out in words. The answers on ORD-00047 and ORD-00373 in Part 2 each contain one loose sentence that passed. This is why the amount, the action and the number of approvals always come from the rules, and why a named person decides.
 
 ### Results
 

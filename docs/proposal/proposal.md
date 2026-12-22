@@ -245,7 +245,7 @@ In this dataset the rule engine can settle every cause on its own: each of the 2
 1. **A second reading of every exception,** reached without the engine's answer.
 2. **The explanation.** It sets out the competing explanations and the records that rule each one out. In situation 4, an open amount on a MoMo order could be a provider overcharge or books on an old rate; the agent shows why it is the second.
 3. **Conflicting evidence stated, not guessed away.** When the gateway reference and the OMS link point at different orders, the agent says so and the rules send the case to a person (the headline edge case).
-4. **A draft in the recipient's terms, checked.** The agent drafts the action; the checker tests the draft. An accepted draft whose amounts are the proposal's is the text of the letter; otherwise the letter carries the rules' draft.
+4. **A draft in the recipient's terms, checked.** The agent drafts the action; the checker tests the draft. An accepted draft that cites the proposal's amount is the text of the letter; otherwise the letter carries the rules' draft.
 5. **Channel advice in plain words,** from the cost and speed the engine measured for each channel. Not built: the channel verdicts are the rules' (section 10).
 
 Real merchant data is messier than this dataset: references go missing, formats differ, and one order can have several problems. That is where a second reading that weighs evidence earns its place.
@@ -308,7 +308,7 @@ Appendix A and the contract file: the net formula, fees on the amount the custom
 | 11 | Bank lines that are not payouts | Classified by counterparty: the merchant's own bank (interest, account fee), the merchant's own account name (owner top-up), a debit from a card acquirer (a card-dispute debit), anyone else (a customer transfer to match) | Uses structured fields, not description wording. Non-sales credits are recorded and classified, never dropped |
 | 12 | Matching a customer transfer to an order | Same merchant, same amount, dated 0 to 2 days after the order's payment was started; one credit to one order; the payer's name only corroborates | Matches 25 of 25 uniquely in the data |
 | 13 | Order-less payout deductions (advertising) | Shown at merchant level, never spread over orders | The package's guidance |
-| 14 | E-invoice timing | No rule in the MVP | No dated source for a deadline. An invoice left unadjusted after a refund is shown as a note only |
+| 14 | E-invoice timing | No rule in the MVP | No dated source for a deadline. An invoice left unadjusted after a refund is not reported in this version |
 
 ### Tolerances
 
