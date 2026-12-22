@@ -7,6 +7,7 @@ other. It imports `mra.core` and `mra.workflow` only, and no function of it take
 each takes a `MerchantRun` built from one merchant's scope.
 """
 
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -374,8 +375,9 @@ def close_claims_with_credit(
     """Close every sent claim of the run's merchant that one bank credit matches (feature list
     F20, `CaseParams.claim_credit_match`): from the claim's recipient, for the claimed amount,
     booked on or after the day it was sent, and not a line the run already explains or another case
-    closed on. The system is the actor; nothing is closed on anything but a statement line. Returns
-    the ids closed, oldest proposal first."""
+    closed on. A credit that two sent claims fit closes neither: a person decides which it pays.
+    The system is the actor; nothing is closed on anything but a statement line. Returns the ids
+    closed, oldest proposal first."""
     merchant_id = run.merchant_id
     explained = {
         c.statement_line_id
@@ -384,7 +386,7 @@ def close_claims_with_credit(
     }
     stored = store.list_proposals(merchant_id)
     taken = explained | {p.closing_credit_id for p in stored if p.closing_credit_id is not None}
-    closed: list[str] = []
+    fits: dict[str, BankLine] = {}
     for proposal in stored:
         if proposal.state is not ProposalState.SENT or proposal.closure_kind is not (
             ClosureKind.CLAIM
@@ -399,14 +401,18 @@ def close_claims_with_credit(
             sent_on=local_time(proposal.sent_at).date(),
             taken=taken,
         )
-        if found is None:
+        if found is not None:
+            fits[proposal.proposal_id] = found
+    claims_per_line = Counter(line.statement_line_id for line in fits.values())
+    closed: list[str] = []
+    for proposal_id, line in fits.items():
+        if claims_per_line[line.statement_line_id] > 1:
             continue
         store.close_by_credit(
             merchant_id,
-            proposal.proposal_id,
+            proposal_id,
             system,
-            CreditSeen(found.statement_line_id, found.amount_vnd, found.booking_date),
+            CreditSeen(line.statement_line_id, line.amount_vnd, line.booking_date),
         )
-        taken.add(found.statement_line_id)
-        closed.append(proposal.proposal_id)
+        closed.append(proposal_id)
     return tuple(closed)

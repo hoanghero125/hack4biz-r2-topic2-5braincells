@@ -5,7 +5,7 @@ The full testing detail: what the suites cover, the four demonstration situation
 ## Test counts
 
 Run the commands under [Checks](running.md#checks).
-Results on 22 December 2026, with the organisers' data: back end 9,691 passed and 10 skipped; front end 1,305 passed; browser layout suite 675 passed.
+Results on 23 December 2026, with the organisers' data: back end 9,692 passed and 10 skipped; front end 1,305 passed; browser layout suite 675 passed.
 Most skipped tests need the organisers' data, and each skips with a notice; the 10 that still skip with the data are the tests of the model client, which need the optional `ai` extra (the `anthropic` package) and run after `uv sync --extra ai` in `backend`.
 
 ## What the suites cover
@@ -117,7 +117,7 @@ The agent was run over the 367 exception orders of the organisers' data and the 
 
 Measured as agreement of the answer's primary cause with the rule engine, not as accuracy:
 
-- the routine tier's first answer agrees on 335 of 360 cases (93.06%, 95% interval 89.95% to 95.25%);
+- the routine tier's first answer agrees on 335 of 367 cases (91.3%, 95% interval 88.0% to 93.8%), or 93.06% of the 360 valid answers;
 - the latest answer, after at most one run on the upper tier when the routine run ends in a refusal, or its answer does not fit the schema, is rejected, agrees only in part, disagrees or gives no opinion, agrees on 367 of 367.
 
 The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. A control test was run on 220 orders waiting for a payout that is not due and 100 clean orders that look like an exception, 320 in all: the agent proposed chasing money on none ([`agent-controls.md`](generated/agent-controls.md)). Repeated runs: 60 exceptions, three of each of the 20 causes, were each asked three times on the small model. 161 of the 180 answers were valid (the other 19 did not fit the schema), and 159 of the 161 named the rules' cause. In 2 cases the cause changed between turns; in 15 cases at least one turn gave no valid answer, which the product sends to the larger model. The same cause came back all three times in 43 of 60. The whole control test was 500 calls and cost USD 1.28. The comparison of models was not done.

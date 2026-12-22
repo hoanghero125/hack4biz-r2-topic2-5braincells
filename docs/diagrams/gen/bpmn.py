@@ -33,7 +33,7 @@ TO_BE = {
         "Cause": ["Rules set cause and amount;", "AI investigates apart,", "a checker screens it"],
         "Propose": ["Rules set action,", "amount and owner;", "AI drafts the letter"],
         "Channels": ["Recommend channels", "and compare VPBank"],
-        "Maker": ["Up to VND 1 million one approver is enough, even the accountant who prepared the case.",
+        "Maker": ["Up to VND 1 million one named approver is enough: REVIA prepares the case, a person approves it.",
                   "Above that, or for any ledger change, two different people approve. The AI can never approve."],
         "Late_label": ["Evidence received for a", "case carried over for", "missing evidence"],  # the same words, in fewer lines
         "ActionResult_label": ["Action result", "received for a", "carried-over case"],

@@ -219,7 +219,7 @@ The next six pages enlarge the drawing and say what the MVP does differently.
 </div>
 <div>
 
-**What the MVP does differently.** REVIA requests no evidence, sets no deadline for it and escalates nothing, and it has no period cut-off. A decision is required only where the rules find the evidence conflicting or unclear; every other proposal goes straight to the approvers. The owner or the accountant can defer that decision, and the case stays on the To do list until one of them decides.
+**What the MVP does differently.** The drawing puts customers' money first before the cause is known. The rules find the cause first, because the cause shows whose money it is. REVIA requests no evidence, sets no deadline for it and escalates nothing, and it has no period cut-off. A decision is required only where the rules find the evidence conflicting or unclear; every other proposal goes straight to the approvers. The owner or the accountant can defer that decision, and the case stays on the To do list until one of them decides.
 
 </div>
 </div>
