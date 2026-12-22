@@ -49,10 +49,12 @@ export function Tag({ title, children }: { title?: string; children: ReactNode }
       aria-description={title}
       className={`inline-block flex-none whitespace-nowrap font-sans text-[0.6875rem] font-medium leading-4 text-muted ${title ? 'cursor-help' : ''}`}
     >
-      {/* One line of text: the note sits on the baseline of the words, level with a figure beside it, and the mark is
-          raised to the middle of the capitals. */}
-      <InfoIcon className="mr-1 inline-block size-3 align-[calc(0.5cap-0.375rem)]" />
-      <span className="underline decoration-dotted decoration-1 underline-offset-2">{children}</span>
+      {/* The mark takes no room of its own: it stands in the padding at the start of the words, so the two never part when
+          a narrow column wraps the note, on either side the text is aligned to. */}
+      <span className="relative pl-4 underline decoration-dotted decoration-1 underline-offset-2">
+        <InfoIcon className="absolute top-[0.04rem] left-0 size-3" />
+        {children}
+      </span>
     </span>
   )
   if (!title) return note

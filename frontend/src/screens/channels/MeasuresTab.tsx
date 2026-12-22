@@ -122,13 +122,17 @@ function Row({
         {row.settlement.medianDays === null ? dash : formatDecimal(row.settlement.medianDays, lang)}
       </Td>
       <Td num className="whitespace-nowrap">
-        {/* As with an amount, the label tags come before the figure, which keeps the column's right edge. */}
-        <span className="inline-flex items-center gap-x-1.5">
-          {[...new Set(row.contractFeeLabels)].map((label) => (
-            <LabelChip key={label} label={label} />
-          ))}{' '}
-          {bps(row.contractFeeBps)}
-        </span>
+        {/* As with an amount, the notes stand under the figure, which keeps the column's right edge. */}
+        {row.contractFeeLabels.length === 0 ? (
+          bps(row.contractFeeBps)
+        ) : (
+          <span className="inline-flex flex-col items-end gap-0.5 align-middle">
+            <span>{bps(row.contractFeeBps)}</span>{' '}
+            {[...new Set(row.contractFeeLabels)].map((label) => (
+              <LabelChip key={label} label={label} />
+            ))}
+          </span>
+        )}
       </Td>
       <Td num className="whitespace-nowrap">
         {bps(row.totalDeductionRateBps)}
@@ -163,7 +167,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1 [&_th:not(:first-child)]:px-1'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[3.5rem] [&_th]:leading-4 @max-[64rem]/table:[&_[data-tone=label]]:max-w-[6.5rem] @max-[64rem]/table:[&_[data-tone=label]]:whitespace-normal`}>
+        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1 [&_th:not(:first-child)]:px-1'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[3.5rem] [&_th]:leading-4 @max-[64rem]/table:[&_[data-tone=label]]:max-w-[min(6.5rem,100%)] @max-[64rem]/table:[&_[data-tone=label]]:whitespace-normal`}>
           <thead>
             <tr>
               <Th className={`left-0 z-20 ${'@min-[48rem]/table:w-[15%]'}`}>{m.group[group]}</Th>
@@ -183,6 +187,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
             {state.data.rows.map((row) => {
               const filter = group === 'PROVIDER' && NOT_A_PROVIDER.has(row.key) ? null : { group, key: row.key }
               const toOrders = filter && ordersPath(merchantId, filter)
+              const name = narrow ? <Code value={partyName(t, row.key)} /> : <OneLine text={partyName(t, row.key)} className="[&>span]:whitespace-normal" />
               return (
               <Row
                 key={row.key}
@@ -192,34 +197,21 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 name={partyName(t, row.key)}
                 ordersOf={filter && ((kind) => ordersPath(merchantId, { ...filter, ...behind(kind) }))}
                 first={
-                  narrow ? (
-                    // On a phone the name and the two money columns must be seen together, so here, and only here, the
-                    // name wraps after an underscore with its tag under it, and a tag goes above its amount.
-                    <span className="flex flex-col items-start gap-0.5">
-                      <span className="font-semibold">
-                        {toOrders ? (
-                          <Link to={toOrders} className={linkClass}>
-                            <Code value={partyName(t, row.key)} />
-                          </Link>
-                        ) : (
-                          <Code value={partyName(t, row.key)} />
-                        )}
-                      </span>
-                      {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
-                    </span>
-                  ) : (
-                    // One line: the name, cut with an ellipsis when long (whole in a tooltip), then its low-data tag.
-                    <span className="flex max-w-40 min-w-0 items-center gap-2">
+                  // The name, then its low-data tag under it, as under an amount. A name of several words wraps between them
+                  // when the column is short of room; a code longer than the column ends in an ellipsis, whole in a tooltip.
+                  // On a phone the name and the two money columns must be seen together, so there a code wraps too.
+                  <span className={`flex flex-col items-start gap-0.5 ${narrow ? '' : 'max-w-40 min-w-24'}`}>
+                    <span className="max-w-full font-semibold">
                       {toOrders ? (
-                        <Link to={toOrders} className={`${linkClass} min-w-0`}>
-                          <OneLine text={partyName(t, row.key)} className="font-semibold" />
+                        <Link to={toOrders} className={linkClass}>
+                          {name}
                         </Link>
                       ) : (
-                        <OneLine text={partyName(t, row.key)} className="font-semibold" />
+                        name
                       )}
-                      {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
                     </span>
-                  )
+                    {row.lowVolume && <Tag title={m.lowVolumeHint}>{m.lowVolume}</Tag>}
+                  </span>
                 }
               />
               )
