@@ -580,3 +580,30 @@ html.lang-switching dialog[open] > * {
     transition: none;
   }
 }
+
+/*
+ * The letter of an approved proposal prints alone, on A4: the sheet is not on the screen, and while it is in the page
+ * nothing else is on paper. A page without one prints as it is.
+ */
+.letter-sheet {
+  display: none;
+}
+@page letter {
+  size: A4;
+  margin: 18mm;
+}
+@media print {
+  .letter-sheet {
+    display: block;
+    page: letter;
+  }
+  /* The margins of the page take the colour of the root, so on the dark theme they too go back to white. */
+  :root:has(.letter-sheet),
+  :root:has(.letter-sheet) body {
+    background: transparent;
+    color-scheme: light;
+  }
+  body:has(> .letter-sheet) > :not(.letter-sheet) {
+    display: none !important;
+  }
+}

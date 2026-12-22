@@ -103,6 +103,7 @@ export const orders: typeof vi = {
     exceptions: 'Exceptions',
     status: 'Status',
     all: 'All',
+    due: 'Due',
     exceptionsOnly: 'Exceptions only',
     withoutExceptions: 'Without exceptions',
     reset: 'Clear filters',

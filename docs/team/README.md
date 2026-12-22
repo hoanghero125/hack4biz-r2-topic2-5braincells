@@ -1,3 +1,5 @@
+Working notes of the team, not part of the submission.
+
 # Hướng dẫn làm việc của nhóm trên BuildToLaunch
 
 Tài liệu này là cách cả nhóm dùng BuildToLaunch trong Vòng 2.
@@ -17,7 +19,7 @@ Các tên nút và tên ô trong tài liệu này được chép từ nền tả
 
 | Vai trò | Phụ trách | Tờ việc |
 |---|---|---|
-| Quản lý dự án (PM) | Space và bảng việc, mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be (khớp bảng các bước ở mục 3 của BRD), sơ đồ tuần tự, câu hỏi cho BTC, backlog bốn tình huống demo, video, rà soát và nộp bài | [tasks/pm.md](tasks/pm.md) |
+| Quản lý dự án (PM) | Space và bảng việc, mục tiêu tuần, cập nhật, retro, sơ đồ luồng As-Is và To-Be (khớp mục 3 của BRD), sơ đồ tuần tự, câu hỏi cho BTC, backlog bốn tình huống demo, video, rà soát và nộp bài | [tasks/pm.md](tasks/pm.md) |
 | Kỹ sư fullstack (chủ repo) | API, giao diện, luồng phê duyệt và nhật ký, tab điều tra, tài liệu API; từ 14/12 còn phụ trách bộ quy tắc tính toán: đối chiếu, nguyên nhân và số tiền chênh lệch, chính sách hành động và bản nháp không AI, bộ chỉ số và lệnh xuất bảng số liệu, bộ dữ liệu mini cho kiểm thử; viết bản nháp đầu tiên của BRD và ghi chú thị trường SME để chủ từng phần hoàn thiện; chủ repo | [tasks/ky-su-fullstack.md](tasks/ky-su-fullstack.md) |
 | Kỹ sư AI và dữ liệu | Bộ kiểm tra đầu ra, agent điều tra, đánh giá, khuyến nghị kênh, tài liệu prompt | [tasks/ky-su-ai-du-lieu.md](tasks/ky-su-ai-du-lieu.md) |
 | Sản phẩm và marketing | Đề xuất sản phẩm và nhóm người dùng (chốt ngày 14/12), wireframe bản đầu và bản cuối, mục 1 và mục 7 của BRD (rà soát và hoàn thiện từ bản nháp), bảng điều khoản VPBank, mô hình tài chính, slide | [tasks/san-pham-marketing.md](tasks/san-pham-marketing.md) |
@@ -125,7 +127,7 @@ Pull request đã merge vào `develop` có hiện trên bảng (thành việc ri
 
 Việc tài liệu: đặt tệp vào Dumper, gắn tệp vào việc bằng nút "Gắn từ Dumper", chuyển việc sang "Chờ duyệt" và nhắn người xem lại.
 
-Bản nháp đầy đủ của BRD nằm ở `docs/brd/brd.md`. Mỗi người rà soát các mục của mình (bảng ở đầu BRD ghi mục nào thuộc về ai). Khi cần sửa, gửi nội dung cho hai kỹ sư để đưa vào repo.
+Bản nháp đầy đủ của BRD nằm ở `docs/brd/brd.md`. Mỗi người rà soát các mục của mình. Khi cần sửa, gửi nội dung cho hai kỹ sư để đưa vào repo.
 
 ## 6. Nhịp làm việc
 

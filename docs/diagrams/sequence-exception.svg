@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="4574" viewBox="0 0 1600 4574"><rect width="1600" height="4574" fill="rgb(248, 247, 244)"/><g xmlns="http://www.w3.org/2000/svg" transform="translate(0,0)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="p1-sq1-title p1-sq1-desc">
-  <title id="p1-sq1-title">Sequence, panel 1 of 3: the batch run</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="5352" viewBox="0 0 1600 5352"><rect width="1600" height="5352" fill="rgb(248, 247, 244)"/><g xmlns="http://www.w3.org/2000/svg" transform="translate(0,0)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="p1-sq1-title p1-sq1-desc">
+  <title id="p1-sq1-title">Sequence, panel 1 of 4: the batch run</title>
   <desc id="p1-sq1-desc">Before anyone opens a case, the batch run loads the data package and runs one merchant's rules. For each exception it gets the rules' decision and finding, which it keeps from the agent, and has the agent investigate on the routine tier through read-only tools; the checker checks the answer against the rules' decision. If the answer is refused, off-schema, rejected, partial, disagreeing or without an opinion, the agent runs once more on the upper tier, never a third time, and the checker checks again. If no live answer can be shown, a stand-in drafts from the rules' finding and the checker checks that draft too. The workflow store saves the investigation, the check report, the agreement and the audit events. No proposal is made here: mra proposals create stores each plan of the rules, with the rules' draft, whatever the agent answered.</desc>
   <defs>
     
     
   </defs>
   <rect width="1600" height="1960" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
-  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 1 of 3: the batch run, before anyone opens the case</text>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 1 of 4: the batch run, before anyone opens the case</text>
   <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">The batch run starts every investigation. The agent only reads and replies; only the workflow store writes.</text>
 
   <!-- lifelines: batch 164, workflow 416, checker 668, agent 920, rule engine 1172, connectors 1424 -->
@@ -144,14 +144,14 @@
   <text x="216" y="1936" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">loop: repeats; opt: only when the condition in brackets holds</text>
   <text x="1560" y="1936" font-size="14" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: Architecture §2.1 and its note on entry points, §4.5 to §4.9, §5.2</text>
 </g><g xmlns="http://www.w3.org/2000/svg" transform="translate(0,2008)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="p2-sq2-title p2-sq2-desc">
-  <title id="p2-sq2-title">Sequence, panel 2 of 3: viewing a case and deciding</title>
+  <title id="p2-sq2-title">Sequence, panel 2 of 4: viewing a case and deciding</title>
   <desc id="p2-sq2-desc">The user opens an order; the web app asks the API for the order detail. The API reads the rule engine's forecast and findings and, from the workflow store, the findings' state, the proposal and a reference to the latest investigation; a second call reads that stored investigation with its check report and agreement. No model is called. Where the rules send a finding to a person, the person records a determination; the API asks the rule engine for the plan with that answer, and the workflow store records the determination and, in one transaction, creates the proposal or releases the held one.</desc>
   <defs>
     
     
   </defs>
   <rect width="1600" height="1418" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
-  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 2 of 3: viewing a case and deciding</text>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 2 of 4: viewing a case and deciding</text>
   <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">No model is called while a case is viewed: the case reads the investigation the batch run stored.</text>
 
   <!-- lifelines: user 192, web app 496, API 800, rule engine 1104, workflow 1408 -->
@@ -248,14 +248,14 @@
   <text x="216" y="1394" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt: only when the condition in brackets holds</text>
   <text x="1560" y="1394" font-size="14" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: Architecture §4.6, §5.2, §8.2, §8.3</text>
 </g><g xmlns="http://www.w3.org/2000/svg" transform="translate(0,3474)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="p3-sq3-title p3-sq3-desc">
-  <title id="p3-sq3-title">Sequence, panel 3 of 3: approving and exporting</title>
-  <desc id="p3-sq3-desc">A named person approves or rejects the stored proposal; the API compares the finding with the rules now and refuses a changed one, or a held one; above VND 1,000,000 or for a change to the books a second, different named person approves; a named approver exports the document; the workflow store records each decision and the export, and nothing leaves the product.</desc>
+  <title id="p3-sq3-title">Sequence, panel 3 of 4: approving and exporting</title>
+  <desc id="p3-sq3-desc">A named person approves or returns the stored proposal; the API compares the finding with the rules now and refuses a changed one, or a held one; above VND 1,000,000 or for a change to the books a second, different named person approves; a named approver exports the document; the workflow store records each decision and the export, and nothing leaves the product.</desc>
   <defs>
     
     
   </defs>
   <rect width="1600" height="1100" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
-  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 3 of 3: approving and exporting</text>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 3 of 4: approving and exporting</text>
   <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Starts from a stored proposal: the rules' plan and draft, stored by mra proposals create, or after a determination (panel 2).</text>
 
   <!-- lifelines: user 228, web app 608, API 988, workflow 1368 -->
@@ -270,7 +270,7 @@
 
   <path id="p3-sq3-n1" d="M 228 232 H 607" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="596.00,227.00 608.00,232.00 596.00,237.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/>
   <rect x="240" y="188" width="84" height="20" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="282" y="203" font-size="14" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Approves</text>
-  <text x="332" y="202" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="332" y="202" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approve, or reject with</tspan><tspan x="332" y="220" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a reason</tspan></text>
+  <text x="332" y="202" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="332" y="202" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Approve, or return with</tspan><tspan x="332" y="220" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">a reason</tspan></text>
   <path id="p3-sq3-n2" d="M 608 276 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,272.00 988.00,276.00 978.00,280.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="620" y="264" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST approval</text>
   <g transform="translate(620,292)">
@@ -280,7 +280,8 @@
   <path id="p3-sq3-n3" d="M 988 332 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,328.00 1368.00,332.00 1358.00,336.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="1000" y="302" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1000" y="302" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">One decision per person;</tspan><tspan x="1000" y="320" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">APPROVAL_GRANTED or APPROVAL_REJECTED</tspan></text>
   <path id="p3-sq3-n4" d="M 1368 380 H 989" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="998.00,384.00 988.00,380.00 998.00,376.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
-  <text x="1356" y="368" font-size="14" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">APPROVED, AWAITING_SECOND or REJECTED</text>
+  <text x="1356" y="368" font-size="14" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">APPROVED, AWAITING_SECOND or returned</text>
+  <text x="1356" y="400" font-size="14" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">returned is stored as REJECTED</text>
   <path id="p3-sq3-n5" d="M 988 420 H 609" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="618.00,424.00 608.00,420.00 618.00,416.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="976" y="408" font-size="14" text-anchor="end" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">New state</text>
 
@@ -343,4 +344,72 @@
   <rect x="124" y="1060" width="80" height="24" rx="3" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/><text x="164" y="1077" font-size="14" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</text>
   <text x="216" y="1076" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt: only when the condition in brackets holds</text>
   <text x="1560" y="1076" font-size="14" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: Architecture §5.2, §8.2; decisions log</text>
+</g><g xmlns="http://www.w3.org/2000/svg" transform="translate(0,4622)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="p4-sq4-title p4-sq4-desc">
+  <title id="p4-sq4-title">Sequence, panel 4 of 4: following the case to close</title>
+  <desc id="p4-sq4-desc">A person confirms the approved case was sent, records the partner's reply, marks the four legs of a reversal, and the case closes by a matching bank credit, by an approver's written reason, or once every leg is done or not applicable. A returned proposal can be resubmitted as a new one with no approval carried over.</desc>
+  <defs>
+    
+  </defs>
+  <rect width="1600" height="730" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 4 of 4: following the case to close</text>
+  <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Starts from an approved proposal. REVIA sends nothing: people act outside the product and record what happened.</text>
+  <line x1="228" y1="176" x2="228" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="608" y1="176" x2="608" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="988" y1="176" x2="988" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1368" y1="176" x2="1368" y2="650" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <path id="p4-sq4-a0" d="M 228 232 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,228.00 608.00,232.00 598.00,236.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="220" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Confirm the case was sent</text>
+  <path id="p4-sq4-b0" d="M 608 232 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,228.00 988.00,232.00 978.00,236.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="220" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST sent</text>
+  <path id="p4-sq4-c0" d="M 988 232 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,228.00 1368.00,232.00 1358.00,236.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="220" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">SENT</text>
+  <path id="p4-sq4-a1" d="M 228 304 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,300.00 608.00,304.00 598.00,308.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="292" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record the partner's reply</text>
+  <path id="p4-sq4-b1" d="M 608 304 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,300.00 988.00,304.00 978.00,308.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="292" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST replies</text>
+  <path id="p4-sq4-c1" d="M 988 304 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,300.00 1368.00,304.00 1358.00,308.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="292" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">ACCEPTED or DISPUTED</text>
+  <path id="p4-sq4-a2" d="M 228 376 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,372.00 608.00,376.00 598.00,380.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="364" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Mark the legs of a reversal</text>
+  <path id="p4-sq4-b2" d="M 608 376 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,372.00 988.00,376.00 978.00,380.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="364" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST legs</text>
+  <path id="p4-sq4-c2" d="M 988 376 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,372.00 1368.00,376.00 1358.00,380.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="364" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Refund, fees, books, chargeback</text>
+  <path id="p4-sq4-a3" d="M 228 448 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,444.00 608.00,448.00 598.00,452.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="436" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Close with a written reason</text>
+  <path id="p4-sq4-b3" d="M 608 448 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,444.00 988.00,448.00 978.00,452.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="436" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST close</text>
+  <path id="p4-sq4-c3" d="M 988 448 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,444.00 1368.00,448.00 1358.00,452.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="436" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">CLOSED (a reversal: four legs marked)</text>
+  <path id="p4-sq4-a4" d="M 228 520 H 607" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="598.00,516.00 608.00,520.00 598.00,524.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="240" y="508" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A returned case: resubmit</text>
+  <path id="p4-sq4-b4" d="M 608 520 H 987" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="978.00,516.00 988.00,520.00 978.00,524.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="620" y="508" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST resubmit</text>
+  <path id="p4-sq4-c4" d="M 988 520 H 1367" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1358.00,516.00 1368.00,520.00 1358.00,524.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1000" y="508" font-size="14" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A new proposal, no approval carried over</text>
+  <g transform="translate(40,580)">
+    <rect width="1520" height="44" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+    <text x="16" y="28" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A claim also closes when the bank statement shows a credit of the exact amount (checked when mra proposals create runs on new data).</text>
+  </g>
+  <g transform="translate(116,100)">
+    <rect width="224" height="76" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">User</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="48" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Accountant, owner or</tspan><tspan x="12" y="66" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">second approver</tspan></text>
+  </g>
+  <g transform="translate(496,100)">
+    <rect width="224" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Web app</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">The screens</text>
+  </g>
+  <g transform="translate(876,100)">
+    <rect width="224" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">API</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="48" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Routes, sign-in,</tspan><tspan x="12" y="66" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">merchant scope</tspan></text>
+  </g>
+  <g transform="translate(1256,100)">
+    <rect width="224" height="76" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/>
+    <text x="12" y="28" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Workflow store</text>
+    <text x="12" y="48" font-size="14" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="48" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">and audit trail; the</tspan><tspan x="12" y="66" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">only writer</tspan></text>
+  </g>
+  <text x="1560" y="700" font-size="14" text-anchor="end" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Source: Architecture §8.2; BRD R-49</text>
 </g></svg>

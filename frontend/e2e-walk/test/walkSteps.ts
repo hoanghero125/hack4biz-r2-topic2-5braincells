@@ -77,17 +77,6 @@ export function rowWith(page: Page, text: string): Locator {
   return page.getByRole('main').getByRole('row').filter({ hasText: text }).first()
 }
 
-/** Opens a case from a row's own button on the Overview, naming the verb on it. */
-export async function openFromOverview(page: Page, orderId: string, verb: string): Promise<void> {
-  const row = rowWith(page, orderId)
-  await expect(row, `${orderId} is on the Overview work list`).toBeVisible()
-  // The row has its three actions: "Quyết định" where a finding awaits one, otherwise "Xem đề xuất", named with the verb.
-  const action = verb === 'Quyết định' ? row.getByRole('button', { name: /^Quyết định/ }) : row.getByRole('button', { name: new RegExp(`^Xem đề xuất: ${verb}`) })
-  await expect(action).toBeVisible()
-  await action.click()
-  await expect(page.getByRole('heading', { level: 1, name: `Hồ sơ đơn ${orderId}` })).toBeVisible()
-}
-
 /** Opens a case from the work list: the sidebar entry, an optional tab, paging until the row is found. */
 export async function openFromWork(page: Page, orderId: string, tabName?: string): Promise<void> {
   await goTo(page, 'Việc cần làm')

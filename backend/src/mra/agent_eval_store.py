@@ -42,7 +42,7 @@ class StoreRead:
         self.earlier = earlier
 
 
-def _connect(path: Path) -> sqlite3.Connection:
+def connect(path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     connection.execute("PRAGMA query_only = ON")
     connection.row_factory = sqlite3.Row
@@ -84,7 +84,7 @@ def read_store(path: Path, run_id: str) -> StoreRead:
     """The stored cases of rule run `run_id`. A case of an order is the latest when no case of the
     same order and run was recorded after it (by time, then by row, as the store orders them)."""
     try:
-        connection = _connect(path)
+        connection = connect(path)
     except sqlite3.Error as error:
         raise StoreUnreadable("the workflow database cannot be opened") from error
     try:

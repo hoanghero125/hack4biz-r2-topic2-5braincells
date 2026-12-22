@@ -35,10 +35,10 @@ m = re.match(r"^# REVIA: (.+?)\. Business Requirements Document", first_line)
 if not m: fail(f"the first line of {SOURCE} is not '# REVIA: <topic title>. Business Requirements Document …'")
 TOPIC_TITLE = m.group(1)
 readme = open("README.md", encoding="utf8").read().split("\n")
-parts = [x.strip() for x in readme[2].split("·")]
-if len(parts) < 5 or not parts[0].startswith("Hack4Biz") or parts[3] != TEAM:
-    fail("line 3 of README.md is not 'Hack4Biz … · Round … · Topic … · <team> · case sponsor …'")
-COMPETITION = " · ".join(parts[:3])
+parts = [x.strip() for x in next((r[2:] for r in readme if r.startswith("- Hack4Biz")), "").split("·")]
+if len(parts) != 3 or parts[1] != TEAM or not parts[2].startswith("case sponsor"):
+    fail("README.md has no line '- Hack4Biz …, Round …, Topic … · <team> · case sponsor …'")
+COMPETITION = " · ".join(x.strip() for x in parts[0].split(","))
 team_rows, in_team = [], False
 for line in readme:
     if line.startswith("## "): in_team = line.strip() == "## Team"
@@ -206,7 +206,7 @@ for ti, t in enumerate(d.tables):
         sub(b, "w:" + side, w_val="single", w_sz=4, w_space=0, w_color=RULE)
     sub(pr, "w:tblLayout", w_type="fixed")
     m = sub(pr, "w:tblCellMar")
-    for side, w in (("top", 50), ("left", 100), ("bottom", 50), ("right", 100)):
+    for side, w in (("top", 30), ("left", 100), ("bottom", 30), ("right", 100)):
         sub(m, "w:" + side, w_w=w, w_type="dxa")
     ncols = len(t.columns)
     texts = [[row.cells[ci].text for row in t.rows] for ci in range(ncols)]
@@ -274,7 +274,7 @@ for ti, t in enumerate(d.tables):
             if ri == 0: sub(tcpr, "w:shd", w_val="clear", w_color="auto", w_fill="E4EEEB")
             for p in c.paragraphs:
                 pf = p.paragraph_format
-                pf.space_before = Pt(1.5); pf.space_after = Pt(1.5); pf.line_spacing = 1.1
+                pf.space_before = Pt(1); pf.space_after = Pt(1); pf.line_spacing = 1.05
                 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if ci in right else WD_ALIGN_PARAGRAPH.LEFT
                 for r in p.runs:
                     r.font.size = Pt(fs)
@@ -299,8 +299,8 @@ for tbl in body.findall(qn("w:tbl")):
 title = next(p for p in body.iter(qn("w:p")) if style_of(p) == "Title")
 for tag in ("Subtitle", "Date"):
     for p in [p for p in body.iter(qn("w:p")) if style_of(p) == tag]: p.getparent().remove(p)
-# a line that follows the title in the Markdown before the first heading (for the submission edition: which edition
-# this is and where the other one is) moves from the page after the contents to the cover, under the title
+# a line that follows the title in the Markdown before the first heading, if there is one, moves from the page after
+# the contents to the cover, under the title
 lead = None
 for el in title.itersiblings():
     if el.tag == qn("w:p") and style_of(el) in ("FirstParagraph", "BodyText"): lead = el; break
@@ -373,14 +373,14 @@ break_before(toch)
 
 # ---------- contents styles (pandoc's output has none; Word would otherwise add its plain defaults) ----------
 styles_el = d.styles.element
-for sid, (size, bold, indent, before) in {"TOC1": (10.5, True, 0, 120), "TOC2": (10, False, 340, 20), "TOC3": (9.5, False, 680, 0)}.items():
+for sid, (size, bold, indent, before) in {"TOC1": (10.5, True, 0, 30), "TOC2": (10, False, 340, 0), "TOC3": (9.5, False, 680, 0)}.items():
     for old in styles_el.findall(qn("w:style")):
         if old.get(qn("w:styleId")) == sid: styles_el.remove(old)
     styles_el.append(parse_xml(
         f'<w:style {nsdecls("w")} w:type="paragraph" w:styleId="{sid}"><w:name w:val="toc {sid[-1]}"/><w:basedOn w:val="Normal"/>'
         '<w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:unhideWhenUsed/><w:pPr>'
         f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{text_width_tw}"/></w:tabs>'
-        f'<w:spacing w:before="{before}" w:after="20" w:line="264" w:lineRule="auto"/><w:ind w:left="{indent}"/></w:pPr>'
+        f'<w:spacing w:before="{before}" w:after="10" w:line="240" w:lineRule="auto"/><w:ind w:left="{indent}"/></w:pPr>'
         f'<w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" w:cs="{FONT}" w:eastAsia="{FONT}"/>' + ("<w:b/><w:bCs/>" if bold else "")
         + f'<w:color w:val="000000"/><w:sz w:val="{int(size * 2)}"/><w:szCs w:val="{int(size * 2)}"/></w:rPr></w:style>'))
 
@@ -419,20 +419,42 @@ def fill(paragraph, left_text, right_items, border):
 fill(sec.header.paragraphs[0], "REVIA: Business Requirements Document", ["Version " + control["Version"]], "bottom")
 fill(sec.footer.paragraphs[0], TEAM, ["Page ", field_runs("PAGE"), " of ", field_runs("NUMPAGES")], "top")
 
-# ---------- headings: chapters start on a new page ----------
+# ---------- headings: the body runs on, each appendix starts a new page ----------
+# Document control starts the page after the contents; the summary and chapters 1 to 7 follow on (the body is limited
+# to 20 pages); each appendix, outside that limit, starts its own page
 h1s = [p for p in body.findall(qn("w:p")) if style_of(p) == "Heading1"]
-# the submission edition's summary follows Document control on the same page (the detailed edition's starts its page)
-NO_BREAK_HEADINGS = ("Summary of the solution",) if SOURCE.endswith("brd-submission.md") else ()
-# the submission edition (at most 20 pages) runs its chapters on after the first one; the detailed edition breaks each
-SUBMISSION = SOURCE.endswith("brd-submission.md")
+def heading_text(h): return "".join(t.text or "" for t in h.iter(qn("w:t"))).strip()
 for i, h in enumerate(h1s):
-    if SUBMISSION and i > 0: continue
-    if "".join(t.text or "" for t in h.iter(qn("w:t"))).strip() not in NO_BREAK_HEADINGS: break_before(h)
+    if i == 0 or heading_text(h).startswith("Appendix "): break_before(h)
+first_appendix = next((h for h in h1s if heading_text(h).startswith("Appendix ")), None)
 
-# ---------- figures: each diagram on its own landscape page ----------
-# A diagram more than 4000 pixels wide goes on an A3 page, the others on A4: the dense ones are unreadable at A4.
+# The contents list chapters and sections (levels 1 and 2) on one page: an appendix's sections (B.1, E.2 ...) take a
+# copy of the Heading 2 style without an outline level, so the contents field leaves them out
+if first_appendix is not None:
+    h2_style = next(st for st in d.styles.element.findall(qn("w:style")) if st.get(qn("w:styleId")) == "Heading2")
+    app_style = copy.deepcopy(h2_style)
+    app_style.set(qn("w:styleId"), "AppendixHeading2")
+    app_style.find(qn("w:name")).set(qn("w:val"), "Appendix Heading 2")
+    for tag in ("w:link", "w:qFormat"):
+        for e in app_style.findall(qn(tag)): app_style.remove(e)
+    for e in app_style.iter(qn("w:outlineLvl")): e.getparent().remove(e)
+    d.styles.element.append(app_style)
+    in_appendix = False
+    for el in body:
+        if el is first_appendix: in_appendix = True
+        if in_appendix and el.tag == qn("w:p") and style_of(el) == "Heading2":
+            el.find(qn("w:pPr")).find(qn("w:pStyle")).set(qn("w:val"), "AppendixHeading2")
+
+# ---------- figures: in the body inline, in the appendices each diagram on its own landscape page ----------
+# A figure before the first appendix (the compact To-Be overview) stays in the portrait text, at most text width and
+# half a page high. An appendix diagram more than 4000 pixels wide goes on an A3 page, the others on A4: the dense
+# ones are unreadable at A4.
 sect = body.find(qn("w:sectPr"))
-figs = [p for p in body.findall(qn("w:p")) if style_of(p) == "CaptionedFigure"]
+all_figs = [p for p in body.findall(qn("w:p")) if style_of(p) == "CaptionedFigure"]
+position = {id(el): i for i, el in enumerate(body)}
+def before_appendices(el): return first_appendix is None or position[id(el)] < position[id(first_appendix)]
+inline_figs = [f for f in all_figs if before_appendices(f)]
+figs = [f for f in all_figs if not before_appendices(f)]
 blocks_expected = bool(figs or landscape_tables)
 first_sect = copy.deepcopy(sect)  # the cover's section keeps the "different first page" header and footer
 later_portrait = copy.deepcopy(sect)
@@ -457,7 +479,7 @@ def sect_para(template, landscape=None):
 
 WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
-HEADINGS = ("Heading1", "Heading2", "Heading3")
+HEADINGS = ("Heading1", "Heading2", "AppendixHeading2", "Heading3")
 blocks = []   # (first element, last element, page edges) of every landscape section, found in document order below
 
 def lead_in(el):
@@ -469,6 +491,18 @@ def lead_in(el):
         start = prev; prev = start.getprevious()
     return start
 
+INLINE_MAX_H = 12 * 360000   # EMU: half of the 24.7 cm text height
+for fig in inline_figs:
+    caption = fig.getnext()
+    if caption is None or style_of(caption) != "ImageCaption":
+        fail("a figure is not followed by its caption")
+    text_w = int(sec.page_width) - margin_l - margin_r   # EMU
+    ext = fig.find(".//" + WP + "extent")
+    if ext is None: fail("a figure of the body has no image")
+    cx, cy = int(ext.get("cx")), int(ext.get("cy"))
+    new_cx = min(text_w, int(INLINE_MAX_H * cx / cy)); new_cy = int(cy * new_cx / cx)
+    ext.set("cx", str(new_cx)); ext.set("cy", str(new_cy))
+    for a in fig.iter(A + "ext"): a.set("cx", str(new_cx)); a.set("cy", str(new_cy))
 for fig in figs:
     caption = fig.getnext()
     if caption is None or style_of(caption) != "ImageCaption":
@@ -479,7 +513,7 @@ for fig in figs:
     page_w = A3_LONG if a3 else A4_LONG       # long edge of the page, twips
     page_h = A3_SHORT if a3 else A4_SHORT
     land_w = page_w * 635 - margin_l - margin_r   # EMU
-    max_h = (19 if a3 else 12.8) * 360000
+    max_h = (18 if a3 else 11.5) * 360000   # an A4 page also holds the heading, the note on the MVP and the caption
     ext = fig.find(".//" + WP + "extent")
     cx, cy = int(ext.get("cx")), int(ext.get("cy"))
     new_cx = min(land_w, int(max_h * cx / cy)); new_cy = int(cy * new_cx / cx)
@@ -532,12 +566,12 @@ def pull_tail(start):
     return first if acc < MIN_TAIL_CM and (el is None or el.tag != qn("w:tbl")) else start
 
 for tbl in body.findall(qn("w:tbl")):   # a paragraph before a table stays with it, and so does the header row;
-    prev = tbl.getprevious()               # a longer table also keeps its first three rows, so no page holds one row
+    prev = tbl.getprevious()               # a longer table also keeps its first rows, so no page holds one row
     if prev is not None and prev.tag == qn("w:p"): keep(prev)
     trs = tbl.findall(qn("w:tr"))
-    for tr in trs[:4 if len(trs) >= 6 else 1]:
+    for tr in trs[:2 if len(trs) >= 6 else 1]:
         for p in tr.iter(qn("w:p")): keep(p)
-for fig in figs:
+for fig in all_figs:
     prev = fig.getprevious()
     if prev is not None and prev.tag == qn("w:p"): keep(prev)
 
@@ -547,8 +581,10 @@ for start, end, page in sorted(blocks, key=lambda b: order[id(b[0])]):
     if style_of(start) == "Heading1":
         ppr = start.find(qn("w:pPr"))
         for e in ppr.findall(qn("w:pageBreakBefore")): ppr.remove(e)  # the section break already starts the page
-    if prev_end is not None and start.getprevious() is prev_end[0] and prev_end[1] == page:
-        prev_end[0].getparent().remove(prev_end[0])   # the two landscape sections are one
+    if prev_end is not None and start.getprevious() is prev_end[0]:
+        if prev_end[1] == page:
+            prev_end[0].getparent().remove(prev_end[0])   # the two landscape sections are one
+        # otherwise the next landscape section follows directly, with no empty portrait page between them
     else:
         start.addprevious(sect_para(first_sect if first_break else later_portrait))
         first_break = False

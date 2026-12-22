@@ -31,6 +31,7 @@ from tests.api.proposal_support import (
     MINI_B,
     MINI_C,
     MINI_ROOT,
+    ONE_APPROVER,
     OWNER,
     SECOND,
     actor_for,
@@ -125,7 +126,7 @@ def test_ac57_the_granted_event_carries_the_amount_the_number_and_the_rule(
     assert event.payload["action_amount_vnd"] == 383_000  # README: ORD-0043 net 383,000
     assert event.payload["approvals_required"] == 1
     assert event.payload["approval_rule"] == "SINGLE_APPROVAL"
-    assert event.payload["approval_rule_text"] == "One approver is required."
+    assert event.payload["approval_rule_text"] == ONE_APPROVER
     assert event.actor_role is not None and event.actor_role.value == ACCOUNTANT
 
 

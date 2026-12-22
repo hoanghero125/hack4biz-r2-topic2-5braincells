@@ -1,8 +1,15 @@
 # Diagrams
 
-The diagrams for the submission: the business flow diagrams, As-Is and To-Be, for BRD version 1.5 and the deck (deliverable 3), with the two PDF pages handed in; the business analyst's BPMN diagrams of the As-Is and To-Be processes; the sequence diagram (deliverable 6); and the system overview for the slides.
+The diagrams for the submission: the business analyst's BPMN diagrams of the As-Is and the To-Be (deliverable 3, handed in); the team's business flow diagrams, the same journey from the AI's role, for BRD version 1.5 and the deck; the earlier BPMN models of BP-01 to BP-04; the sequence diagram (deliverable 6); and the system overview for the slides.
 
 ## Deliverable 3: the files handed in
+
+| File | What it is | Page | Smallest text |
+|---|---|---|---|
+| `REVIA-BPMN-as-is.pdf` | The business analyst's As-Is BPMN: sales payment reconciliation from the order to the closed period. Rendered at 150 dpi as `REVIA-BPMN-as-is.png` (4625 pixels wide) for BRD Appendix D.1 | One page, 2220 by 1270 pt | Not measured |
+| `REVIA-BPMN-to-be.pdf` | The business analyst's To-Be BPMN: merchant payment reconciliation and exception handling, with where the AI agent acts and where people approve; BRD Appendix D.2 says where the MVP differs. Rendered at 130 dpi as `REVIA-BPMN-to-be.png` (4839 pixels wide) for BRD Appendix D.2 | One page, 2680 by 1510 pt | Not measured |
+
+The team's business flow diagrams below are not deliverable 3; they show the same journey from the AI's role and feed the deck.
 
 | File | What it is | Page | Smallest text |
 |---|---|---|---|
@@ -12,22 +19,26 @@ The diagrams for the submission: the business flow diagrams, As-Is and To-Be, fo
 
 Each PDF page carries the diagram's title, legend and source line. The export script (below) prints them from `as-is-flow.html` and `to-be-flow.html`: the drawing is fitted inside 8 mm margins, so 1600 drawing units take 281 mm and text of 15 units, the smallest on both pages, prints at 7.5 pt. The overview's smallest text is 17 units on a 1200-unit width.
 
-## BPMN diagrams in the BRD
+## Earlier BPMN models (BRD 1.5)
+
+No longer placed in the BRD since version 1.6, which shows the two BPMN diagrams above in Appendix D.
 
 | Diagram | Source | Images placed in BRD §3 |
 |---|---|---|
-| As-Is: the merchant's order-to-cash journey today | `as-is-bpmn.pdf` | `as-is-bpmn.png` (BRD §3.1) |
-| To-Be: four business processes, BP-01 to BP-04 | `to-be-bpmn.pdf` | `to-be-bp-01.png` to `to-be-bp-04.png`, one per process (BRD §3.2) |
+| As-Is: the merchant's order-to-cash journey today | `as-is-bpmn.pdf` | `as-is-bpmn.png` (BRD 1.5 Appendix D.1) |
+| To-Be: four business processes, BP-01 to BP-04 | `to-be-bpmn.pdf` | `to-be-bp-01.png` to `to-be-bp-04.png`, one per process (BRD 1.5 Appendix D.2 to D.5); the overview `to-be-overview-brd.png` was in BRD §3.2 until version 1.7 |
 
-The PDF files are the business analyst's diagrams and are not edited. The PNG files are rendered from them at 150 dpi (`pdftoppm -png -r 150`); each To-Be image is the part of the page that holds one process, cropped with the `-x`, `-y`, `-W` and `-H` options of `pdftoppm`. The As-Is and BP-01 images are wide: fitted to an A4 portrait page, their smallest text is about 2 pt, so they are for zooming on screen; the PDF shows them at full size. BRD §3 holds the step tables that match the diagrams, and under each To-Be process says in what the MVP differs from it.
+The PDF files are the business analyst's diagrams and are not edited. The PNG files are rendered from them at 150 dpi (`pdftoppm -png -r 150`); each To-Be image is the part of the page that holds one process, cropped with the `-x`, `-y`, `-W` and `-H` options of `pdftoppm`. The As-Is and BP-01 images are wide: fitted to an A4 portrait page, their smallest text is about 2 pt, so they are for zooming on screen; the PDF shows them at full size. BRD 1.5 §3 held the step tables that match these diagrams.
 
 ## Business flows, sequence and overview
+
+Earlier team drawings, made for BRD 1.5; the submitted flow diagrams are the two BPMN files above. They keep BRD 1.5 step numbers, section numbers and pain codes #1 to #5 (in BRD 1.10 the pains are PP01 to PP05, section 1.3).
 
 | Diagram | Source (edit this) | Files |
 |---|---|---|
 | As-Is business flow | `gen/make_asis.py`, which writes `as-is-flow.html` | `as-is-flow` (full, also printed as `REVIA-business-flow-as-is.pdf`), `as-is-flow-slide` (slide cut) |
 | To-Be business flow | `gen/make_tobe.py` with `gen/tobe_full.py` and `gen/tobe_small.py`, which write `to-be-flow.html` | `to-be-flow` (full, also printed as `REVIA-business-flow-to-be.pdf`), `to-be-flow-slide` (slide cut), `to-be-overview-brd` (BRD body) |
-| Sequence: one exception | `sequence-exception.html` | `sequence-exception` (three panels stacked), `sequence-exception-1`, `-2`, `-3` (one panel each), `sequence-exception-slide` (slide cut) |
+| Sequence: one exception | `sequence-exception.html` | `sequence-exception` (four panels stacked), `sequence-exception-1`, `-2`, `-3`, `-4` (one panel each), `sequence-exception-slide` (slide cut) |
 | System overview | `system-overview.html` | `system-overview` (full), `system-overview-slide` (slide cut) |
 
 Every file name above exists as `.svg` and as `.png`. The PNG files are 3200 pixels wide, except `to-be-overview-brd.png`, which is 2400. The SVG files carry their width, height and colours in plain attributes, so they display the same in a browser, an office program or an image viewer.
@@ -38,14 +49,15 @@ The table gives the smallest text on the page, in points, when the image is fitt
 
 | Use | Files to use | Smallest text |
 |---|---|---|
-| Deliverable 3, as handed in | `REVIA-business-flow-as-is.pdf`, `REVIA-business-flow-to-be.pdf` | 7.5 pt |
+| Deliverable 3, as handed in | `REVIA-BPMN-as-is.pdf`, `REVIA-BPMN-to-be.pdf` | Not measured |
+| The same journey from the AI's role | `REVIA-business-flow-as-is.pdf`, `REVIA-business-flow-to-be.pdf` | 7.5 pt |
 | BRD body, half an A4 portrait page | `to-be-overview-brd.png` | 6.8 pt |
 | Slide, As-Is | `as-is-flow-slide.png` | 10.1 pt |
 | Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |
 | Slide, sequence | `sequence-exception-slide.png` | 10.0 pt |
 | Slide, system overview | `system-overview-slide.png` | 10.1 pt |
-| Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3` | As-Is 6.0, To-Be 6.2 pt; sequence 3.1, 4.3 and 5.6 pt |
-| A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow`, `sequence-exception-1` to `-3`, `system-overview` | 4.5 pt for the business flows, 4.2 pt for the others (the width decides) |
+| Slide, a full diagram or panel, one per slide (for detail only) | `as-is-flow.png`, `to-be-flow.png`; `sequence-exception-1.png`, `-2`, `-3`, `-4` | As-Is 6.0, To-Be 6.2 pt; sequence 3.1, 4.3 and 5.6 pt |
+| A4 portrait, each full diagram or panel | `as-is-flow`, `to-be-flow`, `sequence-exception-1` to `-4`, `system-overview` | 4.5 pt for the business flows, 4.2 pt for the others (the width decides) |
 | A4 portrait, a slide cut | any `-slide` file | 5.4 pt |
 | A4 landscape | `as-is-flow` 6.6 pt; `to-be-flow` 6.7 pt; `sequence-exception-1` 3.4, `-2` 4.8, `-3` 6.1 pt; `system-overview` 5.4 pt; any `-slide` file 8.2 pt | as listed |
 | A stacked whole on one page | `sequence-exception` | 2.2 pt on A4 portrait: for a scrolling screen or an appendix, not for print |
@@ -116,11 +128,12 @@ Left out on purpose:
 
 ## Sequence: one exception from start to finish
 
-Three panels:
+Four panels:
 
 1. **The batch run, before anyone opens the case.** At start-up the batch run loads the package (the rule engine reads the files and checks the manifest; no personal or free-text field is loaded) and runs one merchant's rules. For each exception it gets the rules' decision and finding from the rule engine, keeps them from the agent, and has the agent investigate on the routine tier through read-only tools. The checker checks the answer against the rules' decision. An `opt` frame runs the agent once more on the upper tier, never a third time, when the routine answer was refused, off-schema, rejected, partial, disagreeing or without an opinion, and the checker checks the second answer. A second `opt` frame, "no live answer can be shown", hands the rules' finding to the stand-in and checks its draft too: accepted, it is shown as "Rules only"; rejected, nothing is shown. The workflow store saves the investigation, the check report, the agreement and the audit events. No proposal is made here: a note says that `mra proposals create` stores each plan of the rules, with the rules' draft, whatever the agent answered.
 2. **Viewing a case and deciding.** The web app asks the API for the order detail (the rule engine's forecast and findings, and from the workflow store the findings' state, the proposal and a reference to the latest investigation), and then, in a second call, for the stored investigation with its check report and agreement; no model is called. Where the rules send a finding to a person, the person records a determination; the API asks the rule engine for the plan with that answer, and the workflow store records the determination and, in one transaction, creates the proposal or releases the held one. A note says that a deferral creates no proposal.
 3. **Approving and exporting.** From the stored proposal: one approval, or two from different people; the API compares the finding with the rules now and refuses a changed one (`409 STALE_FINDING`) or a held one (`409 DETERMINATION_REQUIRED`). Then the export, which sends nothing.
+4. **Following the case to close.** A person confirms they sent the approved case, records the partner's reply and marks the four legs of a reversal; the case closes on a matching bank credit, on the legs, or on an approver's written reason. A returned proposal is resubmitted as a new one.
 
 The agent's messages only read through tools or reply to the batch run: no arrow leaves the agent toward a write. Each panel shows only the lifelines it uses. In panels 2 and 3 the web app is drawn as "The screens": the messages are the API's calls, and the screens that make these calls are the Case file and Proposals and approvals. The Case file is the one named, on the answer to the person in panel 2.
 

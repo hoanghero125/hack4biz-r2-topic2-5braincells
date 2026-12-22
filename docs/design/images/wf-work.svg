@@ -4,7 +4,7 @@
 <rect class="w" x="0" y="0" width="1440" height="900"/>
 <rect class="g" x="0" y="0" width="248" height="900"/>
 <rect class="w" x="24" y="24" width="32" height="32"/><text x="35" y="45" class="t">R</text><text x="68" y="45" class="t">REVIA</text>
-<text x="28" y="93">Overview</text><text x="28" y="131">Orders</text><rect class="w" x="16" y="148" width="216" height="32"/><text x="28" y="169" class="t">To do</text><text x="200" y="169">n</text><text x="28" y="207">Not yet due</text><text x="28" y="245">Proposals</text><text x="216" y="245">n</text><text x="28" y="283">Channel analysis</text>
+<text x="28" y="93">Overview</text><text x="28" y="131">Orders</text><rect class="w" x="16" y="148" width="216" height="32"/><text x="28" y="169" class="t">To do</text><text x="200" y="169">n</text><text x="28" y="207">Receivables</text><text x="28" y="245">Proposals</text><text x="216" y="245">n</text><text x="28" y="283">Channel analysis</text>
 <rect class="w d" x="16" y="724" width="216" height="26"/><text x="24" y="742">Chips: Sample data · AI off</text><line x1="16" y1="772" x2="232" y2="772"/><rect class="w" x="16" y="784" width="216" height="56"/><circle class="w" cx="40" cy="812" r="14"/><text x="64" y="806" class="t">Business name</text><text x="64" y="826">Role</text><text x="212" y="817">⌃</text><text x="24" y="870">Menu: Settings, Sign out</text>
 <text x="276" y="40" class="t">Heading: To do</text><text x="276" y="70">Business name · Data as of dd/mm/yyyy</text>
 <rect class="w" x="276" y="100" width="1136" height="520"/>

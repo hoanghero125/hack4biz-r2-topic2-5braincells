@@ -76,7 +76,9 @@ class DraftContext:
 
 _APPROVAL: dict[str, dict[ApprovalRule, str]] = {
     "vi": {
-        ApprovalRule.SINGLE_APPROVAL: "Cần một người phê duyệt.",
+        ApprovalRule.SINGLE_APPROVAL: (
+            "Số tiền không vượt {threshold} và sổ sách không thay đổi, nên cần một người phê duyệt."
+        ),
         ApprovalRule.AMOUNT_ABOVE_THRESHOLD: (
             "Số tiền vượt {threshold}, nên cần hai người phê duyệt có tên."
         ),
@@ -85,7 +87,10 @@ _APPROVAL: dict[str, dict[ApprovalRule, str]] = {
         ),
     },
     "en": {
-        ApprovalRule.SINGLE_APPROVAL: "One approver is required.",
+        ApprovalRule.SINGLE_APPROVAL: (
+            "The amount is not above {threshold} and the books do not change, "
+            "so one approver is required."
+        ),
         ApprovalRule.AMOUNT_ABOVE_THRESHOLD: (
             "The amount is above {threshold}, so two named approvers are required."
         ),
@@ -240,6 +245,12 @@ _DATE_LABEL: dict[str, dict[ReferenceDateKind, str]] = {
         ReferenceDateKind.LEGAL_COMPENSATION_DUE: (
             "Hạn pháp lý: bồi hoàn, nếu có, trước ngày {day} ({source})."
         ),
+        ReferenceDateKind.DOCUMENTS_DUE: (
+            "Ngày ước tính, không phải hạn pháp lý: gửi hóa đơn thanh toán thẻ, hóa đơn bán hàng "
+            "và chứng từ giao hàng trước ngày {day}. Dữ liệu không có ngày ngân hàng yêu cầu "
+            "chứng từ nên ngày này tính từ ngày ghi nợ; hợp đồng chấp nhận thẻ của đơn vị quyết "
+            "định thời hạn thật."
+        ),
         ReferenceDateKind.OUR_TARGET: (
             "Mục tiêu của chúng tôi, không phải hạn pháp lý: hoàn tiền trước ngày {day}."
         ),
@@ -258,8 +269,31 @@ _DATE_LABEL: dict[str, dict[ReferenceDateKind, str]] = {
         ReferenceDateKind.LEGAL_COMPENSATION_DUE: (
             "Legal deadline: any compensation is due by {day} ({source})."
         ),
+        ReferenceDateKind.DOCUMENTS_DUE: (
+            "Estimated date, not a legal deadline: send the card slip, the sales invoice and the "
+            "proof of delivery by {day}. The data does not hold the day the bank asked for the "
+            "documents, so this is counted from the day of the debit; the merchant's own card "
+            "acceptance contract sets the real one."
+        ),
         ReferenceDateKind.OUR_TARGET: "Our target, not a legal deadline: refund by {day}.",
     },
+}
+
+_DOCUMENTS_LATE: dict[str, str] = {
+    "vi": (
+        "Ngày ước tính để gửi chứng từ tranh chấp là {day}, đã qua trước ngày chốt số liệu: liên "
+        "hệ nhà cung cấp thanh toán ngay để hỏi còn nhận chứng từ không, và gửi hóa đơn thanh "
+        "toán thẻ, hóa đơn bán hàng, chứng từ giao hàng. Dữ liệu không có ngày ngân hàng yêu cầu "
+        "chứng từ nên ngày này tính từ ngày ghi nợ; hợp đồng chấp nhận thẻ của đơn vị quyết định "
+        "thời hạn thật."
+    ),
+    "en": (
+        "The estimated date to send the dispute documents was {day}, before the data date: ask "
+        "the payment provider at once whether it still takes them, and send the card slip, the "
+        "sales invoice and the proof of delivery. The data does not hold the day the bank asked "
+        "for the documents, so this is counted from the day of the debit; the merchant's own card "
+        "acceptance contract sets the real one."
+    ),
 }
 
 # A complaint window that ended before the data date: the provider's duties on a complaint no
@@ -275,6 +309,11 @@ _COMPLAINT_ENDED: dict[str, str] = {
         "before the data date ({source}); the excess is still owed back to the customer, so the "
         "refund stands."
     ),
+}
+
+_DATE_OVER = {
+    ReferenceDateKind.LEGAL_COMPLAINT_UNTIL: _COMPLAINT_ENDED,
+    ReferenceDateKind.DOCUMENTS_DUE: _DOCUMENTS_LATE,
 }
 
 _ACCOUNT: dict[str, dict[str, str]] = {
@@ -561,9 +600,9 @@ def render_plan(lang: str, plan: ProposalPlan, context: DraftContext) -> str:
         if explanation is not None:
             lines.append(explanation)
     for ref in plan.reference_dates:
-        ended = ref.kind is ReferenceDateKind.LEGAL_COMPLAINT_UNTIL and ref.on < context.as_of
+        over = _DATE_OVER.get(ref.kind) if ref.on < context.as_of else None
         lines.append(
-            (_COMPLAINT_ENDED[lang] if ended else _DATE_LABEL[lang][ref.kind]).format(
+            (_DATE_LABEL[lang][ref.kind] if over is None else over[lang]).format(
                 day=format_day(ref.on),
                 source=dict(context.citation)[lang],
                 resolution=context.resolution_days,

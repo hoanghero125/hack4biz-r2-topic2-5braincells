@@ -1,7 +1,7 @@
 // Sample data of the period revenue, derived from the sample orders so its figures agree with the overview's: money
 // received is the net of the matched orders, money on the way the net of the orders inside their window, the shortfall
 // the exposure of the exceptions, and the overpayment the overview's held amount. Every column adds up to its gross.
-import type { CreditReconcilingLine, Label, NonSalesCredit, OrderDetail, PeriodRevenue, RevenueBridge, RevenueBridgeLine } from '../types'
+import type { CreditReconcilingLine, NonSalesCredit, OrderDetail, OrderRevenue, PeriodRevenue, RevenueBridge, RevenueBridgeLine } from '../types'
 import { fixtureMeta, fixtureOrderDetails } from './data'
 
 const LINES: RevenueBridgeLine[] = [
@@ -21,50 +21,46 @@ const LINES: RevenueBridgeLine[] = [
   'NOT_ASSESSED',
 ]
 
-/** The overpayment the overview shows, put on the first channel. */
+/** The overpayment the overview shows, put on the first order of the first channel. */
 const HELD_VND = 120_000
-
-type Amounts = Record<RevenueBridgeLine, number>
-type Labels = Record<RevenueBridgeLine, Label[]>
 
 const net = (o: OrderDetail) => o.contractualNetVnd ?? 0
 
-function bridge(key: string, orders: OrderDetail[], held: number): RevenueBridge {
-  const amounts = Object.fromEntries(LINES.map((line) => [line, 0])) as Amounts
-  const labels = Object.fromEntries(LINES.map((line) => [line, [] as Label[]])) as Labels
-  const tag = (line: RevenueBridgeLine, order: OrderDetail) => {
-    for (const label of order.labels) if (!labels[line].includes(label)) labels[line].push(label)
+/** One order's share of every line. */
+function share(o: OrderDetail, held: number): OrderRevenue {
+  const lines: OrderRevenue['lines'] = []
+  const add = (line: RevenueBridgeLine, amountVnd: number, labelled = false) => {
+    if (amountVnd !== 0) lines.push({ line, amountVnd, labels: labelled ? [...o.labels] : [] })
   }
-  for (const o of orders) {
-    if (o.isException === null) {
-      amounts.NOT_ASSESSED += 100_000
-      continue
-    }
-    if (o.fees) {
-      amounts.PAYMENT_FEE += o.fees.processingFeeVnd
-      amounts.COMMISSION += o.fees.commissionVnd
-      amounts.CONTRACT_DEDUCTION += o.fees.payoutDeductionVnd
-      if (o.fees.processingFeeVnd > 0) tag('PAYMENT_FEE', o)
-    }
-    if (o.channel !== 'WEBSITE' && o.fees) amounts.PLATFORM_SUBSIDY -= Math.floor(o.fees.commissionVnd / 5)
-    if (o.isException) {
-      amounts.OPEN_OWED += Math.abs(o.exposureVnd ?? 0)
-      tag('OPEN_OWED', o)
-    } else if (o.insideWindow === true) {
-      amounts.ON_THE_WAY += net(o)
-      tag('ON_THE_WAY', o)
-    } else {
-      amounts.SALES_RECEIVED += net(o)
-    }
+  if (o.isException === null) add('NOT_ASSESSED', 100_000)
+  else {
+    add('PAYMENT_FEE', o.fees?.processingFeeVnd ?? 0, true)
+    add('COMMISSION', o.fees?.commissionVnd ?? 0)
+    add('CONTRACT_DEDUCTION', o.fees?.payoutDeductionVnd ?? 0)
+    if (o.channel !== 'WEBSITE') add('PLATFORM_SUBSIDY', -Math.floor((o.fees?.commissionVnd ?? 0) / 5))
+    if (o.isException) add('OPEN_OWED', Math.abs(o.exposureVnd ?? 0), true)
+    else if (o.insideWindow === true) add('ON_THE_WAY', net(o), true)
+    else add('SALES_RECEIVED', net(o))
   }
-  amounts.OPEN_HELD = -held
+  add('OPEN_HELD', -held)
+  lines.sort((a, b) => LINES.indexOf(a.line) - LINES.indexOf(b.line))
   return {
-    key,
-    orders: orders.length,
-    standingOrders: orders.length,
-    lines: LINES.map((line) => ({ line, amountVnd: amounts[line], labels: labels[line] })),
-    grossRevenueVnd: LINES.reduce((sum, line) => sum + amounts[line], 0),
+    orderId: o.orderId,
+    channel: o.channel,
+    orderDate: o.orderTime.slice(0, 10),
+    standing: true,
+    lines,
+    grossRevenueVnd: lines.reduce((total, l) => total + l.amountVnd, 0),
   }
+}
+
+/** The bridge of a channel: the sum of its orders. */
+function bridge(key: string, orders: OrderRevenue[]): RevenueBridge {
+  const lines = LINES.map((line) => {
+    const shares = orders.flatMap((o) => o.lines.filter((l) => l.line === line))
+    return { line, amountVnd: shares.reduce((total, l) => total + l.amountVnd, 0), labels: [...new Set(shares.flatMap((l) => l.labels))] }
+  })
+  return { key, orders: orders.length, standingOrders: orders.length, lines, grossRevenueVnd: lines.reduce((total, l) => total + l.amountVnd, 0) }
 }
 
 function sum(key: string, columns: RevenueBridge[]): RevenueBridge {
@@ -106,22 +102,26 @@ function reconciling(count: number): { line: CreditReconcilingLine; amountVnd: n
 }
 
 export function fixturePeriodRevenue(merchantId: string): PeriodRevenue {
-  const orders = fixtureOrderDetails(merchantId)
-  const keys = [...new Set(orders.map((o) => o.channel))].sort()
-  const channels = keys.map((key, index) => bridge(key, orders.filter((o) => o.channel === key), index === 0 ? HELD_VND : 0))
+  const details = fixtureOrderDetails(merchantId)
+  const keys = [...new Set(details.map((o) => o.channel))].sort()
+  const holding = details.find((o) => o.channel === keys[0])
+  const orders = details
+    .map((o) => share(o, o === holding ? HELD_VND : 0))
+    .sort((a, b) => a.orderDate.localeCompare(b.orderDate) || a.orderId.localeCompare(b.orderId))
+  const channels = keys.map((key) => bridge(key, orders.filter((o) => o.channel === key)))
   const total = sum('ALL', channels)
   const items = credits(merchantId, orders.length)
   const nonSales = items.reduce((t, c) => t + c.amountVnd, 0)
   const received = total.lines[0]?.amountVnd ?? 0
   const lines = reconciling(orders.length)
   const sales = received - lines.reduce((t, l) => t + l.amountVnd, 0)
-  const dates = orders.map((o) => o.orderTime.slice(0, 10)).sort()
   return {
     merchantId,
-    periodFrom: dates[0] ?? null,
+    periodFrom: orders[0]?.orderDate ?? null,
     periodTo: fixtureMeta.cutoffDate,
     channels,
     total,
+    orders,
     bankCredits: {
       totalCreditsVnd: sales + nonSales,
       salesCreditsVnd: sales,

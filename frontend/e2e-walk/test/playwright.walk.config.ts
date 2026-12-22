@@ -3,11 +3,14 @@ import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
-// The walk over the organisers' data: five demo situations, each clicked through as a signed-in user in engine mode.
+// The walk over the organisers' data: the demo situations and the two merchant views, each clicked through as a signed-in user in engine mode.
 // It approves and exports, which writes the store, so it never runs on the store it is given: the file named by
 // MRA_WALK_STORE_SOURCE is copied into a private folder and the API is started on the copy (MRA_DB_PATH).
 //
 //   MRA_DATA_DIR=<the organisers' data package>  MRA_WALK_STORE_SOURCE=<a store file made on that data>  npm run test:walk
+//
+// MRA_WALK_NO_MODEL=1 says that the store holds no answer of the model, only the rules' own reading stored by
+// `mra agent rules-only`; the walk then expects every case to say so.
 //
 // Without both variables, or when the folder or the file is not there, no server is started and every test is skipped
 // with its reason. The API is on port 8000 and the Vite server on port 5173, like the smoke, so run it alone.

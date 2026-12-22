@@ -29,7 +29,7 @@ function OverviewView({ merchantId }: { merchantId: string }) {
           is room, so both are on the first screen; the To do list has its own page. */}
       <div className="mb-4 grid min-w-0 gap-4 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5 @min-[70rem]:grid-cols-2 @min-[70rem]:gap-0">
         <div className="min-w-0 @min-[70rem]:pr-5">
-          <OrdersByState overview={state} retry={retry} plain seeOnTheWay={`/merchants/${encodeURIComponent(merchantId)}/watching`} />
+          <OrdersByState overview={state} retry={retry} plain merchantId={merchantId} seeOnTheWay={`/merchants/${encodeURIComponent(merchantId)}/watching`} />
         </div>
         <div className="min-w-0 border-t border-rule pt-4 @min-[70rem]:border-l @min-[70rem]:border-t-0 @min-[70rem]:pl-5 @min-[70rem]:pt-0">
           <PayoutDays client={client} merchantId={merchantId} cutoffDate={meta?.cutoffDate} plain />

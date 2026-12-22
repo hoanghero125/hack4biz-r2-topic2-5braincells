@@ -97,14 +97,17 @@ NAMES = _names(
         ),
         "TOP_CHOICE_COST": (
             "Cost of the cheapest supported contracted option",
-            "Chi phí của phương án có hợp đồng, được hỗ trợ, rẻ nhất",
+            "Chi phí của phương án rẻ nhất đã ký hợp đồng",
         ),
         "VPBANK_RATE": ("VPBank rate", "Mức phí VPBank"),
         "VPBANK_PER_TRANSACTION_FEE": ("VPBank fee per transaction", "Phí VPBank mỗi giao dịch"),
         "VPBANK_MONTHLY_FEE_TERM": ("VPBank monthly fee", "Phí tháng VPBank"),
         "VPBANK_FEES": ("VPBank fees on these orders", "Phí VPBank cho các đơn này"),
         "VPBANK_MONTHLY_FEES": ("VPBank monthly fees", "Phí tháng VPBank"),
-        "VPBANK_DIFFERENCE": ("VPBank minus the top choice", "VPBank trừ phương án hàng đầu"),
+        "VPBANK_DIFFERENCE": (
+            "VPBank cost compared with the cheapest option (negative: VPBank is cheaper)",
+            "Chi phí VPBank so với phương án rẻ nhất (số âm: VPBank rẻ hơn)",
+        ),
         "VPBANK_NOT_PRICED": ("Orders VPBank cannot price", "Đơn VPBank chưa thể tính phí"),
         "CONTRACT_SETTLEMENT_DAYS": (
             "Contract settlement term",

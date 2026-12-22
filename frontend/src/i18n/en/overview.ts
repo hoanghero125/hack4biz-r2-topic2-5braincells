@@ -7,8 +7,8 @@ export const overview: typeof vi = {
   cards: {
     earned: { title: 'Due under contract', sub: 'Under contract, for the orders assessed' },
     received: { title: 'Received', sub: 'Recorded for the orders assessed' },
-    owed: { title: 'Shortfall', sub: 'Past the contractual payment date' },
-    held: { title: 'Overpayments to refund', sub: 'Customers paid more than due; refund required' },
+    owed: { title: 'Shortfall', sub: 'Not received in full under the contract' },
+    held: { title: 'Excess received', sub: 'The refund due is on each proposal and includes fees' },
     composition: 'Made up of',
     within: 'Of which',
     contractual: 'Under the contract',
@@ -43,7 +43,7 @@ export const overview: typeof vi = {
       needsAction: 'Needs action',
       notAssessed: 'Not assessed',
     },
-    needsActionNote: 'covers Shortfall and Overpayments to refund',
+    needsActionNote: 'covers Shortfall, Overpayment and Ledger mismatch',
     error: 'Could not load the orders by status.',
   },
   channels: {
@@ -51,6 +51,7 @@ export const overview: typeof vi = {
     tableLabel: 'Automatic matching by sales channel',
     columns: { channel: 'Channel', orders: 'Orders', matched: 'Matched', inTransit: 'Not yet due', owed: 'Shortfall' },
     matchedOf: '{n}/{m} orders',
+    seeDue: '{n}/{m} orders, see the due orders of {channel}',
     empty: 'No figures by channel yet.',
     error: 'Could not load the figures by channel.',
   },

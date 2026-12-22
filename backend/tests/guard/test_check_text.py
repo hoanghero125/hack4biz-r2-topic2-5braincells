@@ -1895,6 +1895,8 @@ def test_ac76_the_guard_tests_load_the_mini_data_only_through_the_shared_helpers
         "tests.core.causes_support",
         "tests.core.policy_support",
         "tests.core.test_ac_policy_window",
+        # the organisers' package, for the orders the user stories name
+        "tests.core.assess_builders",
     }
     files = sorted(GUARD_TESTS.glob("*.py"))
     assert {f.name for f in files} >= {"check_support.py", "test_check_text.py"}

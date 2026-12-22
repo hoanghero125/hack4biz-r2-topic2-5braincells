@@ -1,19 +1,20 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { DifferenceType, MeasureGroupBy, MeasureRow, Rate } from '../../api/types'
+import type { MeasureGroupBy, MeasureRow, Rate } from '../../api/types'
 import { Tag } from '../../components/Badge'
 import { Code } from '../../components/Code'
 import { LabelChip, Money, labelsOfParts } from '../../components/Money'
+import { NativeSelect } from '../../components/Select'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { OneLine } from '../../components/Tooltip'
-import { counted, interpolate, useT } from '../../i18n'
+import { interpolate, useT } from '../../i18n'
 import { useNarrow } from '../../focus'
 import { useSession } from '../../session'
 import { EmptyToOrders, Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { useSwap } from '../../motion'
 import { formatBps, formatDecimal } from '../shared/formatRate'
-import { KindBadge } from '../shared/KindBadge'
+import { ordersPath, type OrdersStatus } from '../shared/ordersPath'
 import { partyName } from '../shared/partyName'
 
 type Group = NonNullable<MeasureGroupBy>
@@ -22,22 +23,15 @@ const PHONE_PADDING = '[&_td:not(:first-child)]:px-1 [&_th:not(:first-child)]:px
 const GROUPS: Group[] = ['CHANNEL', 'PROVIDER']
 /** The provider rows that gather orders with no provider or several: the Orders list has no filter for them. */
 const NOT_A_PROVIDER = new Set(['NO_PAYMENT', 'SEVERAL_PROVIDERS'])
+/** The kinds of difference that are exceptions, in the order of urgency the Orders list uses. */
+const EXCEPTION_KINDS = ['LOSS', 'EXCESS', 'BOOKKEEPING'] as const
+/** The heading line of the two lower tables, one height with or without a control, so their headers line up. */
+const HEADING = 'mb-1.5 flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1'
+type ExceptionKind = (typeof EXCEPTION_KINDS)[number]
 const linkClass = 'text-brand underline-offset-2 hover:underline'
 
-/**
- * The Orders list behind a figure: the row's channel or provider (none for the whole business), and the unresolved
- * exceptions of one kind when given, the set the owed, held and unresolved figures are counted on.
- */
-export function measureOrdersPath(merchantId: string, filter: { group: Group; key: string } | null, kind?: DifferenceType): string {
-  const params = new URLSearchParams()
-  if (filter !== null) params.set(filter.group === 'CHANNEL' ? 'channel' : 'provider', filter.key)
-  if (kind) {
-    params.set('status', kind)
-    params.set('isException', 'true')
-  }
-  const query = params.toString()
-  return `/merchants/${encodeURIComponent(merchantId)}/orders${query ? `?${query}` : ''}`
-}
+/** The orders a figure of a row is counted on: the unresolved exceptions of one kind, or the due orders for a match rate. */
+const behind = (kind: OrdersStatus) => ({ status: kind, exceptions: kind !== 'DUE' })
 
 /** The grouping toggle: two buttons, the pressed one is the current view. */
 function GroupToggle({ value, onChange }: { value: Group; onChange: (group: Group) => void }) {
@@ -84,24 +78,24 @@ function Row({
   first: ReactNode
   sticky: string
   narrow: boolean
-  /** The Orders list of one kind of exception of this row; null when the list cannot show the row's orders. */
-  ordersOf: ((kind: DifferenceType) => string) | null
+  /** The Orders list behind a figure of this row; null when the list cannot show the row's orders. */
+  ordersOf: ((kind: OrdersStatus) => string) | null
   name: string
 }) {
   const { t, lang } = useT()
   const c = t.channels.measures.columns
   const dash = t.common.emptyValue
   const bps = (value: number | null) => (value === null ? dash : formatBps(value, lang))
-  // An amount owed or held leads to the orders it is made of; a zero has nothing behind it.
-  const open = (vnd: number, money: ReactNode, kind: DifferenceType, figure: string) =>
-    ordersOf && vnd !== 0 ? (
-      // The amount is the link's name; what it opens is said after it for a screen reader.
+  // An amount owed or held leads to the orders it is made of, a match rate to the due orders it is counted over; a zero has nothing behind it.
+  const open = (count: number, shown: ReactNode, kind: OrdersStatus, figure: string) =>
+    ordersOf && count !== 0 ? (
+      // The figure is the link's name; what it opens is said after it for a screen reader.
       <Link to={ordersOf(kind)} className={linkClass}>
-        {money}
+        {shown}
         <span className="sr-only">{` ${interpolate(t.channels.measures.seeOrders, { figure, row: name })}`}</span>
       </Link>
     ) : (
-      money
+      shown
     )
   return (
     <tr className="group hover:bg-tint">
@@ -113,10 +107,10 @@ function Row({
         {open(row.openHeld.totalVnd, <Money vnd={row.openHeld.totalVnd} labels={labelsOfParts(row.openHeld)} />, 'EXCESS', c.held)}
       </Td>
       <Td num className="whitespace-nowrap">
-        <RateCell rate={row.moneyMatched} />
+        {open(row.moneyMatched.denominator, <RateCell rate={row.moneyMatched} />, 'DUE', c.money)}
       </Td>
       <Td num className="whitespace-nowrap">
-        <RateCell rate={row.fullyMatched} />
+        {open(row.fullyMatched.denominator, <RateCell rate={row.fullyMatched} />, 'DUE', c.full)}
       </Td>
       <Td num className="whitespace-nowrap">
         {bps(row.effectiveFeeBps)}
@@ -188,7 +182,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
           <tbody>
             {state.data.rows.map((row) => {
               const filter = group === 'PROVIDER' && NOT_A_PROVIDER.has(row.key) ? null : { group, key: row.key }
-              const toOrders = filter && measureOrdersPath(merchantId, filter)
+              const toOrders = filter && ordersPath(merchantId, filter)
               return (
               <Row
                 key={row.key}
@@ -196,7 +190,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
                 sticky={sticky}
                 narrow={narrow}
                 name={partyName(t, row.key)}
-                ordersOf={filter && ((kind) => measureOrdersPath(merchantId, filter, kind))}
+                ordersOf={filter && ((kind) => ordersPath(merchantId, { ...filter, ...behind(kind) }))}
                 first={
                   narrow ? (
                     // On a phone the name and the two money columns must be seen together, so here, and only here, the
@@ -235,7 +229,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
               sticky={sticky}
               narrow={narrow}
               name={m.total}
-              ordersOf={(kind) => measureOrdersPath(merchantId, null, kind)}
+              ordersOf={(kind) => ordersPath(merchantId, behind(kind))}
               first={<span className={`font-semibold ${narrow ? '' : 'whitespace-nowrap'}`}>{m.total}</span>} />
           </tbody>
         </table>
@@ -251,27 +245,70 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
       <div aria-busy={stale} className="busy-dim">
         {body}
       </div>
-      {state.status === 'ready' && state.data.rows.length > 0 && <Ageing total={state.data.total} merchantId={merchantId} />}
+      {state.status === 'ready' && state.data.rows.length > 0 && <Ageing key={group} rows={state.data.rows} total={state.data.total} group={group} merchantId={merchantId} />}
     </div>
   )
 }
 
 /**
- * The open differences of the whole business by age, owed and held apart, with the oldest of each; beside them the
- * unresolved exceptions by kind, each leading to its orders. Money still inside its payment term is in neither.
+ * The open differences of the whole business, or of the channel or provider picked, by age, owed and held apart, with
+ * the oldest of each; beside them the
+ * unresolved exceptions of each channel or provider by kind, each count leading to its orders. Money still inside its
+ * payment term is in neither.
  */
-function Ageing({ total, merchantId }: { total: MeasureRow; merchantId: string }) {
+function Ageing({ rows, total, group, merchantId }: { rows: MeasureRow[]; total: MeasureRow; group: Group; merchantId: string }) {
   const { t } = useT()
-  const a = t.channels.measures.ageing
+  const m = t.channels.measures
+  const a = m.ageing
   const dash = t.common.emptyValue
+  const [picked, setPicked] = useState('')
+  const aged = rows.find((row) => row.key === picked) ?? total
+  const agedName = aged === total ? m.total : partyName(t, aged.key)
+  // On a phone both tables show every column: the figures pad less, and a long kind breaks into two lines.
+  const narrow = useNarrow()
+  const table = `${tableClass} ${narrow ? '[&_td]:px-1! [&_th]:px-1! [&_td:first-child]:pl-2! [&_th:first-child]:pl-2! [&_td:last-child]:pr-2! [&_th:last-child]:pr-2!' : ''}`
   const days = (n: number | null) => (n === null ? dash : interpolate(a.days, { n }))
-  const open = total.unresolved.filter((u) => u.count > 0)
+  const countOf = (row: MeasureRow, kind: ExceptionKind) => row.unresolved.find((u) => u.differenceType === kind)?.count ?? 0
+  /** One line of the exceptions table; `filter` is null when the Orders list cannot show the row's orders. */
+  const counts = (row: MeasureRow, name: string, filter: { group?: Group; key?: string } | null) => {
+    const strong = row === total ? 'font-semibold' : ''
+    return (
+      <tr key={row.key} className={row === total ? '' : 'hover:bg-tint'}>
+        <Td className={`h-10! ${strong}`}>{name}</Td>
+        {EXCEPTION_KINDS.map((kind) => {
+          const count = countOf(row, kind)
+          return (
+            <Td key={kind} num className={`h-10! ${count === 0 ? 'text-muted' : strong}`}>
+              {filter && count > 0 ? (
+                <Link to={ordersPath(merchantId, { ...filter, ...behind(kind) })} className={linkClass}>
+                  {count}
+                  <span className="sr-only">{` ${interpolate(m.seeOrders, { figure: t.common.kinds[kind], row: name })}`}</span>
+                </Link>
+              ) : (
+                count
+              )}
+            </Td>
+          )
+        })}
+      </tr>
+    )
+  }
   return (
-    <div className="grid gap-4 @min-[56rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid gap-4 @min-[56rem]:grid-cols-2">
       <div className="min-w-0">
-        <h3 className="m-0 mb-1.5 text-[0.8125rem] font-semibold">{a.title}</h3>
-        <TableScroll plain label={a.tableLabel}>
-          <table className={tableClass}>
+        <div className={HEADING}>
+          <h3 className="m-0 text-[0.8125rem] font-semibold">{a.title}</h3>
+          <NativeSelect aria-label={m.group[group]} value={picked} onChange={(e) => setPicked(e.target.value)}>
+            <option value="">{m.total}</option>
+            {rows.map((row) => (
+              <option key={row.key} value={row.key}>
+                {partyName(t, row.key)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <TableScroll plain label={interpolate(a.tableLabel, { row: agedName })}>
+          <table className={table}>
             <thead>
               <tr>
                 <Th>{a.bucket}</Th>
@@ -280,9 +317,9 @@ function Ageing({ total, merchantId }: { total: MeasureRow; merchantId: string }
               </tr>
             </thead>
             <tbody>
-              {total.ageing.map((bucket) => (
+              {aged.ageing.map((bucket) => (
                 <tr key={bucket.fromDays} className="hover:bg-tint">
-                  <Td className="h-10! whitespace-nowrap">
+                  <Td className={`h-10! ${narrow ? '' : 'whitespace-nowrap'}`}>
                     {bucket.toDays === null ? interpolate(a.over, { from: bucket.fromDays }) : interpolate(a.range, { from: bucket.fromDays, to: bucket.toDays })}
                   </Td>
                   <Td num className={`h-10! ${bucket.owedVnd === 0 ? 'text-muted' : ''}`}>
@@ -298,35 +335,38 @@ function Ageing({ total, merchantId }: { total: MeasureRow; merchantId: string }
               <tr>
                 <Td className="h-10! font-semibold">{a.total}</Td>
                 <Td num className="h-10! font-semibold">
-                  <Money vnd={total.openOwed.totalVnd} />
+                  <Money vnd={aged.openOwed.totalVnd} labels={labelsOfParts(aged.openOwed)} />
                 </Td>
                 <Td num className="h-10! font-semibold">
-                  <Money vnd={total.openHeld.totalVnd} />
+                  <Money vnd={aged.openHeld.totalVnd} labels={labelsOfParts(aged.openHeld)} />
                 </Td>
               </tr>
             </tfoot>
           </table>
         </TableScroll>
-        <p className="m-0 mt-1.5 text-xs text-muted">{interpolate(a.oldest, { owed: days(total.oldestOwedDays), held: days(total.oldestHeldDays) })}</p>
+        <p className="m-0 mt-1.5 text-xs text-muted">{interpolate(a.oldest, { owed: days(aged.oldestOwedDays), held: days(aged.oldestHeldDays) })}</p>
       </div>
       <div className="min-w-0">
-        <h3 className="m-0 mb-1.5 text-[0.8125rem] font-semibold">{a.unresolvedTitle}</h3>
-        {open.length === 0 ? (
+        <div className={HEADING}>
+          <h3 className="m-0 text-[0.8125rem] font-semibold">{a.unresolvedTitle}</h3>
+        </div>
+        {EXCEPTION_KINDS.every((kind) => countOf(total, kind) === 0) ? (
           <p className="m-0 text-[0.8125rem] text-muted">{a.unresolvedNone}</p>
         ) : (
-          <ul aria-label={a.unresolvedLabel} className="m-0 flex list-none flex-col p-0 text-[0.8125rem]">
-            {open.map((u) => (
-              <li key={u.differenceType} className="border-b border-rule last:border-b-0">
-                <Link
-                  to={measureOrdersPath(merchantId, null, u.differenceType)}
-                  className="flex h-10 items-center justify-between gap-3 rounded-control px-2 hover:bg-tint"
-                >
-                  <KindBadge kind={u.differenceType} />
-                  <span className="tnum font-medium text-brand">{counted(u.count, a.unresolvedCountOne, a.unresolvedCount)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <TableScroll plain label={a.unresolvedLabel[group]}>
+            <table className={table}>
+              <thead>
+                <tr>
+                  <Th>{m.group[group]}</Th>
+                  {EXCEPTION_KINDS.map((kind) => (
+                    <Th key={kind} align="right">{t.common.kinds[kind]}</Th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>{rows.map((row) => counts(row, partyName(t, row.key), group === 'PROVIDER' && NOT_A_PROVIDER.has(row.key) ? null : { group, key: row.key }))}</tbody>
+              <tfoot>{counts(total, m.total, {})}</tfoot>
+            </table>
+          </TableScroll>
         )}
       </div>
     </div>

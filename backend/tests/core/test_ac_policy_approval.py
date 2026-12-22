@@ -78,6 +78,13 @@ def test_ac5_the_texts_are_in_both_languages_and_differ_per_rule() -> None:
     assert len({t.text_en for t in texts.values()}) == 3
 
 
+def test_ac5_the_text_of_the_single_approval_gives_both_reasons_with_the_threshold() -> None:
+    got = approval_requirement(418_460, False, P)
+    assert vnd_vi(1_000_000) in got.text_vi and "sổ sách không thay đổi" in got.text_vi
+    assert vnd_en(1_000_000) in got.text_en and "the books do not change" in got.text_en
+    assert vnd_vi(500) in approval_requirement(400, False, with_threshold(500)).text_vi
+
+
 def test_ac5_the_text_of_the_threshold_rule_shows_the_threshold_from_the_parameter() -> None:
     got = approval_requirement(1_000_001, False, P)
     assert vnd_vi(1_000_000) in got.text_vi

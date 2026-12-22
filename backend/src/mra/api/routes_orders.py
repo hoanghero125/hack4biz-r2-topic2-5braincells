@@ -9,7 +9,7 @@ from mra.api import assembly
 from mra.api.credits_assembly import order_credit_match
 from mra.api.deps import MerchantContext, MerchantDep, PageDep
 from mra.api.errors import error_responses, not_found
-from mra.api.investigations import investigation_of, investigation_ref
+from mra.api.investigations import deadline_of, investigation_of, investigation_ref
 from mra.api.paging import paginate
 from mra.api.schemas import (
     DifferenceType,
@@ -19,6 +19,7 @@ from mra.api.schemas import (
     OrderSummaryPage,
 )
 from mra.core.params import DEFAULT_PARAMS as PARAMS
+from mra.core.records import OrderId
 
 router = APIRouter(prefix="/api/merchants/{merchantId}", tags=["orders"])
 
@@ -26,6 +27,10 @@ OrderSortBy = Literal[
     "orderTime", "expectedPayoutDate", "contractualNetVnd", "exposureVnd", "differenceType"
 ]
 OrderIdPath = Annotated[str, Path(alias="orderId")]
+
+# An order's payment is due unless it is still inside its term or was never assessed; the match
+# rates are counted over the due orders (core/measures.py).
+NOT_DUE = (None, DifferenceType.DELAY, DifferenceType.NOT_ASSESSED)
 
 # The status column reads most urgent first, so it sorts in this order, not by the codes.
 STATUS_PRIORITY = {
@@ -79,6 +84,7 @@ def list_orders(
     channel: Annotated[str | None, Query()] = None,
     provider: Annotated[str | None, Query()] = None,
     is_exception: Annotated[bool | None, Query(alias="isException")] = None,
+    is_due: Annotated[bool | None, Query(alias="isDue")] = None,
 ) -> OrderSummaryPage:
     if ctx.engine is not None:
         rows = ctx.engine.view.summaries
@@ -95,6 +101,7 @@ def list_orders(
         and (channel is None or row.channel == channel)
         and (provider is None or row.provider == provider)
         and (is_exception is None or row.is_exception == is_exception)
+        and (is_due is None or (row.difference_type not in NOT_DUE) == is_due)
     ]
     page, pagination = paginate(kept, paging, SORT_KEYS[sort_by])
     return OrderSummaryPage(data=page, pagination=pagination)
@@ -150,6 +157,14 @@ def get_investigation(
         raise not_found()
     with ctx.store() as store:
         view = store.get_investigation(ctx.merchant_id, investigation_id)
-    if view is None:
-        raise not_found()
-    return investigation_of(view)
+        if view is None:
+            raise not_found()
+        runs = store.case_runs(ctx.merchant_id, view.check.case_id)
+    order_id = OrderId(view.investigation.order_id)
+    assessment = ctx.engine.run.assessments.get(order_id)
+    return investigation_of(
+        view,
+        runs,
+        "" if assessment is None else assessment.primary,
+        deadline_of(ctx.engine.decisions.get(order_id)),
+    )

@@ -2,7 +2,7 @@
 
 `vpbank-terms.csv` lists VPBank's payment-acceptance fees as research note 09 (Q8) records them, and the terms VPBank does not publish, which the product has to assume. The product's VPBank alternative (Proposal §10) reads its figures from here. Its columns follow the design, Architecture §7.3, exactly. The sandbox contracts' fees never appear in this table.
 
-All values come from note 09 and, for T20, note 11 through BRD M22, with the sources listed in `docs/research/09-market-research-sources.csv` and `docs/research/11-market-sme-multichannel-sources.csv`, as read on 10 and 15 December 2026. A fee VPBank changed after that would not show here.
+All values come from note 09 and, for T20, note 11 through sources S25 and N31, with the sources listed in `docs/research/09-market-research-sources.csv` and `docs/research/11-market-sme-multichannel-sources.csv`, as read on 10 and 15 December 2026. A fee VPBank changed after that would not show here.
 
 ## File format
 
@@ -44,8 +44,8 @@ The published rows cover MerchantQR (VietQR Pay 0.3%, VietQR Global 0.6%, QR pay
 | Row | Why it is assumed |
 |---|---|
 | T18, Any service, settlement time | No VPBank page opened states one (S21, S22, S27, S33). Only a press article (S25) says MerchantQR money arrives "near real time". Treated as unknown (BRD A-01). The value is empty |
-| T19, Any service, reconciliation data | VPBank advertises real-time reconciliation against its own accounts inside its own apps (Shop Thịnh Vượng Pro, BRD M46, N30), QR revenue by product, shift or store in Shop Thinh Vuong (S23), and a Merchant Zone Portal for MerchantQR (press, S25), but describes no settlement file, API or reference code (S21, S22, S33). The product assumes VPBank provides reconciliation data (BRD A-03). The value is empty |
-| T20, MerchantQR, eligibility of a QR per order whose order reference returns in a statement or file | VPBank's SME QR Payment page says dynamic QR can be created on NEOBiz (BRD M22, from note 11, N31; this corrects note 09, which found none). What it does not state is whether the QR carries an order reference that comes back in a statement or file. The product assumes it, in the words of BRD A-02: "A VPBank QR can be issued per order, paid at delivery, and carries an order reference that comes back in a statement or settlement file, so the payment matches its order on arrival." The value is empty |
+| T19, Any service, reconciliation data | VPBank advertises real-time reconciliation against its own accounts inside its own apps (Shop Thịnh Vượng Pro, N30), QR revenue by product, shift or store in Shop Thinh Vuong (S23), and a Merchant Zone Portal for MerchantQR (press, S25), but describes no settlement file, API or reference code (S21, S22, S33). The product assumes VPBank provides reconciliation data (BRD A-03). The value is empty |
+| T20, MerchantQR, eligibility of a QR per order whose order reference returns in a statement or file | VPBank's SME QR Payment page says dynamic QR can be created on NEOBiz (S25 and N31, from note 11; this corrects note 09, which found none). What it does not state is whether the QR carries an order reference that comes back in a statement or file. The product assumes it, in the words of BRD A-02: "A VPBank QR can be issued per order, paid at delivery, and carries an order reference that comes back in a statement or settlement file, so the payment matches its order on arrival." The value is empty |
 
 An assumed row never moves VPBank up a ranking: options are ranked on contract and published figures only (BRD R-42).
 
@@ -64,7 +64,7 @@ An assumed row never moves VPBank up a ranking: options are ranked on contract a
   - "Other POS" machines supplied by VPBank (page 1, I.2a, item 3): the rental is "per VPBank's rules from time to time" ("Theo quy định của VPBank từng thời kỳ"), with no figure. The same wording governs when the rental is collected.
   - The gateway processing fee for payment intermediaries and master merchants, Cybersource 2,500 and MPGS 2,000 a transaction (page 2, III.2a, item 1), is not in T16, which holds the ordinary merchants' 2,500 to 3,000 (page 3, item 2).
 - A press article (S25) reported a MerchantQR promotion of 0% domestic and 0.3% foreign until 26 November 2026. It has ended.
-- VPBank's "Zero Fee" programme for merchants registering for QR Payment in 2026 (N31, BRD M21) is in note 11, not note 09, and BRD §7.3 does not model it.
+- VPBank's "Zero Fee" programme for merchants registering for QR Payment in 2026 (N31) is in note 11, not note 09, and the BRD does not model it (Appendix E.2).
 - The settlement-time pages checked for each service: MerchantQR (S21, S25), POS (S22), EcomPay (S33). The table holds one settlement-time row for any service, as the design's example does, and names these sources in its note.
 
 ## Format points, settled
@@ -77,3 +77,5 @@ The loader is `backend/src/mra/core/vpbank.py`. It reads this table and the serv
 4. **Empty values on the unknown rows (T18, T19, T20).** An empty `value_min` and `value_max` mean "not published", read as no value.
 
 The service map `backend/src/mra/reference/vpbank_service_map.csv` gives, for each channel, covered transaction type and card rail, the VPBank service, the fit, whether the buyer has to change how they pay, and the term ids that price it (Architecture §7.2). The loader refuses a mapping that names a term of the wrong kind, such as a monthly fee in the percentage column.
+
+In `vpbank-terms.csv`, M22 and M46 in the notes are ids of BRD 1.4; the sources are N31 and N30.

@@ -65,8 +65,11 @@ test.beforeEach(async ({ request }) => {
   expect(ids.has('DEMO-OWNER-MCH-A') && ids.has('DEMO-OWNER-MCH-B') && ids.has('DEMO-ACCOUNTANT-MCH-C'), 'the invented data set is behind the API').toBe(true)
 })
 
-/** Waits for the screen to settle, then writes `docs/design/images/<name>.png`. */
-async function shot(page: Page, name: string): Promise<void> {
+/** Waits for the screen to settle, then writes `docs/design/images/<name>.png`: the top of the page, or the page from
+ * the heading named. */
+async function shot(page: Page, name: string, from?: string): Promise<void> {
+  if (from) await main(page).getByRole('heading', { name: from }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  else await main(page).evaluate((e) => (e.scrollTop = 0))
   await page.waitForLoadState('networkidle')
   await page.mouse.move(0, 0)
   await page.waitForTimeout(400)
@@ -184,7 +187,7 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await page.getByRole('button', { name: /^Sign in: / }).click()
   await expect(accountButton(page)).toBeVisible()
 
-  await expect(main(page).getByRole('link', { name: 'ORD-0008', exact: true }).first()).toBeVisible()
+  await expect(main(page).getByRole('link').first()).toBeVisible()
   await shot(page, 'shot-overview-en')
   await vietnamese(page)
   await page.waitForLoadState('networkidle')
@@ -214,8 +217,17 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await goTo(page, 'To do')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-work-en')
-  await goTo(page, 'Not yet due')
+  await goTo(page, 'Receivables')
   await shot(page, 'shot-watching-en')
+  // The revenue of the period, then the orders behind its last line, which every amount opens.
+  await goTo(page, 'Period revenue')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-period-revenue-en')
+  await main(page).getByRole('row', { name: /^Sales revenue/ }).getByRole('button').last().click()
+  await expect(page.getByRole('dialog').getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-period-revenue-orders-en')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await goTo(page, 'Proposals')
   await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'shot-proposals-en')
@@ -241,6 +253,13 @@ test('the screens of the working journey, as Owner MCH-A', async ({ page }) => {
   await shot(page, 'shot-channels-sharing-en')
 })
 
+test('the credits not tied to an order, as Owner MCH-C', async ({ page }) => {
+  await signIn(page, 'Owner MCH-C')
+  await goTo(page, 'Untied credits')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
+  await shot(page, 'shot-credits-en')
+})
+
 test('the bank screen, as Bank staff', async ({ page }) => {
   await signIn(page, 'Bank staff')
   const businesses = main(page).getByRole('list', { name: 'List of businesses' })
@@ -254,6 +273,8 @@ test('the bank screen, as Bank staff', async ({ page }) => {
 
 test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) => {
   await signIn(page, 'Accountant MCH-C')
+  await goTo(page, 'To do')
+  await expect(main(page).getByRole('row').nth(1)).toBeVisible()
   await shot(page, 'journey-1-overview')
   await openCase(page, 'ORD-0043')
   await shot(page, 'journey-1-summary')
@@ -265,6 +286,13 @@ test('journey 1, money at risk: ORD-0043 as Accountant MCH-C', async ({ page }) 
   await page.getByRole('button', { name: 'Export case file' }).click()
   await expect(page.getByText(/Nothing .*sent/i).first()).toBeVisible()
   await shot(page, 'journey-1-exported')
+  // The letter to the carrier, which can be printed or copied from the approval on.
+  await shot(page, 'journey-1-letter', 'Letter to J&T Express')
+  // The accountant sent it on their own and says so; the case then waits for its bank credit.
+  await main(page).getByRole('button', { name: /^Confirm as sent/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm as sent', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await shot(page, 'journey-1-sent')
 })
 
 test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH-A)', async ({ page }) => {
@@ -286,14 +314,14 @@ test('journey 2, the customer\'s money: ORD-0008 by two different approvers (MCH
 
 test('journey 3, nothing to chase: ORD-0028 as Owner MCH-B', async ({ page }) => {
   await signIn(page, 'Owner MCH-B')
-  await expect(main(page).getByRole('link', { name: 'ORD-0028', exact: true }).first()).toBeVisible()
+  await expect(main(page).getByRole('link').first()).toBeVisible()
   await shot(page, 'journey-3-overview')
+  await goTo(page, 'Receivables')
+  await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0028' }).first()).toBeVisible()
+  await shot(page, 'journey-3-watching')
   await main(page).getByRole('link', { name: 'ORD-0028', exact: true }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: /ORD-0028/ })).toBeVisible()
   await shot(page, 'journey-3-case')
-  await goTo(page, 'Not yet due')
-  await expect(main(page).getByRole('row').filter({ hasText: 'ORD-0028' }).first()).toBeVisible()
-  await shot(page, 'journey-3-watching')
 })
 
 test('journey 4, books wrong, money right: ORD-0009 by two people (MCH-A)', async ({ page }) => {

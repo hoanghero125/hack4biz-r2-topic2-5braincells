@@ -106,6 +106,49 @@ class EvidenceKind(StrEnum):
     CASH_DAY = "CASH_DAY"
 
 
+class RecordStatus(StrEnum):
+    """The state of a record of the evidence trail, or what kind of line it is."""
+
+    DELIVERED = "DELIVERED"
+    IN_TRANSIT = "IN_TRANSIT"
+    CANCELLED = "CANCELLED"
+    RETURNED = "RETURNED"
+    SUCCESS = "SUCCESS"
+    PARTIAL = "PARTIAL"
+    PENDING = "PENDING"
+    COLLECTED_BY_CARRIER = "COLLECTED_BY_CARRIER"
+    HELD = "HELD"
+    FAILED = "FAILED"
+    SALE = "SALE"
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    WITHHOLDING = "WITHHOLDING"
+    SHIPPING_FEE = "SHIPPING_FEE"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+    REFUND = "REFUND"
+    PENALTY = "PENALTY"
+    ADJUSTMENT = "ADJUSTMENT"
+    PAYOUT = "PAYOUT"
+    CUSTOMER_TRANSFER = "CUSTOMER_TRANSFER"
+    ACQUIRER_DEBIT = "ACQUIRER_DEBIT"
+    BANK_INTEREST = "BANK_INTEREST"
+    BANK_FEE = "BANK_FEE"
+    OWNER_TOPUP = "OWNER_TOPUP"
+    OTHER = "OTHER"
+    COD_REMITTED = "COD_REMITTED"
+    COD_NOT_REMITTED = "COD_NOT_REMITTED"
+    REFUND_COMPLETED = "REFUND_COMPLETED"
+    REFUND_PENDING = "REFUND_PENDING"
+    IN_FORCE = "IN_FORCE"
+    ENDED = "ENDED"
+    OPEN_RECEIVABLE = "OPEN_RECEIVABLE"
+    BOOKED_LIABILITY = "BOOKED_LIABILITY"
+    BOOKED_REVENUE = "BOOKED_REVENUE"
+    CASH_SHORT = "CASH_SHORT"
+    CASH_OVER = "CASH_OVER"
+    CASH_EVEN = "CASH_EVEN"
+
+
 class Priority(StrEnum):
     HIGH = "HIGH"
     MEDIUM = "MEDIUM"
@@ -173,6 +216,32 @@ class RuleOutcome(StrEnum):
     FIRED = "FIRED"
     NOT_APPLICABLE = "NOT_APPLICABLE"
     NOT_RUN = "NOT_RUN"
+
+
+class CheckDisposition(StrEnum):
+    """What the checker made of one run's answer."""
+
+    PASS = "PASS"
+    PASS_WITH_WARNINGS = "PASS_WITH_WARNINGS"
+    ROUTE_TO_PERSON = "ROUTE_TO_PERSON"
+    REJECT = "REJECT"
+    FAILED = "FAILED"
+
+
+class StandInReason(StrEnum):
+    """Why the rules' answer is shown in place of the AI's."""
+
+    CHECK_FAILED = "CHECK_FAILED"
+    DISAGREEMENT = "DISAGREEMENT"
+    NO_OPINION = "NO_OPINION"
+    NO_ANSWER = "NO_ANSWER"
+
+
+class RefundDeductedOn(StrEnum):
+    """The sale whose fees and deductions a refund also gives back."""
+
+    EXTRA_PAYMENT = "EXTRA_PAYMENT"
+    CANCELLED_ORDER = "CANCELLED_ORDER"
 
 
 class HypothesisStatus(StrEnum):
@@ -288,11 +357,12 @@ class ApprovalDecision(StrEnum):
 
 
 class ReferenceDateKind(StrEnum):
-    """The legal clock and our own target are kept apart."""
+    """The legal clock, an estimate and our own target are kept apart."""
 
     LEGAL_COMPLAINT_UNTIL = "LEGAL_COMPLAINT_UNTIL"
     LEGAL_RESOLUTION_DUE = "LEGAL_RESOLUTION_DUE"
     LEGAL_COMPENSATION_DUE = "LEGAL_COMPENSATION_DUE"
+    DOCUMENTS_DUE = "DOCUMENTS_DUE"
     OUR_TARGET = "OUR_TARGET"
 
 
@@ -663,13 +733,94 @@ class MoneyPosition(ApiModel):
     labels: list[LabelCode]
 
 
+class DuePart(StrEnum):
+    SELLING_PRICE = "SELLING_PRICE"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+    BUYER_SHIPPING = "BUYER_SHIPPING"
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    CONTRACT_DEDUCTION = "CONTRACT_DEDUCTION"
+    SELLER_SHIPPING = "SELLER_SHIPPING"
+    LATE_DELIVERY_PENALTY = "LATE_DELIVERY_PENALTY"
+    REFUND = "REFUND"
+
+
+class FeeTerms(ApiModel):
+    """The contract's terms behind a fee: each rate on `baseVnd`, plus the fixed part."""
+
+    base_vnd: int
+    rates_bps: list[int]
+    fixed_vnd: int
+
+
+class DueLine(ApiModel):
+    """One part of the amount due, with the signed amount it adds."""
+
+    part: DuePart
+    amount_vnd: int
+    terms: FeeTerms | None = Field(
+        default=None, description="Only on a fee whose contract row is known."
+    )
+
+
+class BookItem(StrEnum):
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    WITHHOLDING = "WITHHOLDING"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+
+
+class PricedOn(ApiModel):
+    """The contract row a fee was priced on, the day it came into force and its terms."""
+
+    contract_id: str
+    effective_from: date
+    terms: FeeTerms | None
+
+
+class BooksGap(ApiModel):
+    """An amount the books carry too little of: what the payout shows, what the books carry and
+    the difference the proposed entry books."""
+
+    item: BookItem
+    on_payout_vnd: int
+    booked_vnd: int
+    gap_vnd: int
+    payout_priced_on: PricedOn | None = Field(
+        default=None,
+        description="Only for a fee booked on an old schedule: the row in force, which prices the"
+        " fee taken.",
+    )
+    booked_priced_on: PricedOn | None = Field(
+        default=None,
+        description="Only for a fee booked on an old schedule: the superseded row the books used.",
+    )
+
+
 class EvidenceRecord(ApiModel):
-    """One record of the evidence trail: its kind and id, never its personal fields."""
+    """One record of the evidence trail: its kind, id and source values, never its personal
+    fields."""
 
     kind: EvidenceKind
     record_id: str
     occurred_at: AwareDatetime | None
     amount_vnd: int | None
+    partner_ref: str | None = Field(
+        default=None,
+        description="The reference the other party knows the record by: the channel's order"
+        " reference, the provider's transaction id, the waybill number or the bank's reference.",
+    )
+    status: RecordStatus | None = None
+
+
+class MissingCredit(ApiModel):
+    """A payout or a cash remittance that is past its date with no credit on the bank statement."""
+
+    expected_vnd: int
+    due_date: Day = Field(
+        description="The expected payout date under the contract, without the days of grace."
+    )
+    labels: list[LabelCode]
 
 
 class ReferenceDate(ApiModel):
@@ -774,7 +925,25 @@ class OrderDetail(OrderSummary):
     fees: FeeBreakdown | None
     findings: list[Finding]
     money_position: MoneyPosition | None
+    due_lines: list[DueLine] = Field(
+        default=[],
+        description="The parts the amount due is made of; they add up to"
+        " `moneyPosition.entitlementVnd`. Empty when nothing is due or no such split exists.",
+    )
+    books_gap: BooksGap | None = Field(
+        default=None,
+        description="Set when the finding is an amount missing from the books.",
+    )
+    unpaid_either_way_vnd: int | None = Field(
+        default=None,
+        description="Set on the two orders of a mis-linked payment when both were delivered for"
+        " the same price: the amount one of them leaves unpaid, whichever link is right.",
+    )
     evidence: list[EvidenceRecord]
+    missing_credit: MissingCredit | None = Field(
+        default=None,
+        description="Set when the finding is that a credit never came: no record can be cited.",
+    )
     related_order_ids: list[str]
     latest_investigation: InvestigationRef | None
     proposal: ProposalRef | None
@@ -826,6 +995,49 @@ class InvestigationResult(ApiModel):
     explanation: BilingualText | None = None
     hypotheses: list[InvestigationHypothesis] = []
     conclusion_under_all_hypotheses: BilingualText | None = None
+    action_summary: BilingualText | None = None
+    question: BilingualText | None = Field(
+        default=None,
+        description="What a person is asked to confirm. Null when nothing is asked, or when the"
+        " question is about a date the case file already shows.",
+    )
+
+
+class FailedCheck(ApiModel):
+    """The issues of one kind that one rule of the checker raised on a run."""
+
+    rule: str
+    code: str
+    count: int
+
+
+class InvestigationAttempt(ApiModel):
+    """One live run of the case and what became of it. The text of a run that is not shown is not
+    served."""
+
+    position: int
+    model_served: str | None
+    disposition: CheckDisposition
+    agreement: Agreement
+    failed_checks: list[FailedCheck]
+    shown: bool
+
+
+class StandIn(ApiModel):
+    """Why the AI's answer is not shown and the rules' conclusion is, with the rules of the checker
+    the last answer failed."""
+
+    reason: StandInReason
+    rules: list[str]
+
+
+class CaseRefund(ApiModel):
+    """The refund the rules computed for a case where money goes back to the customer.
+    `deducted_vnd` is the part of it that never reached the merchant."""
+
+    amount_vnd: int
+    deducted_vnd: int
+    deducted_on: RefundDeductedOn
 
 
 class CheckResult(ApiModel):
@@ -875,11 +1087,22 @@ class Investigation(ApiModel):
     prompt_version: str
     usage: TokenUsage | None
     references: list[InvestigationReference] = []
+    attempts: list[InvestigationAttempt] = Field(
+        default=[], description="Every live run of the case, in order."
+    )
+    stand_in: StandIn | None = None
+    refund: CaseRefund | None = None
 
 
 class DeterminationRequest(RequestModel):
     answer: DeterminationAnswer
     note: str = Field(max_length=2000)
+
+    @field_validator("note", mode="after")
+    @classmethod
+    def _note_has_text(cls, note: str) -> str:
+        _with_text(note, "A determination")
+        return note
 
 
 class DeterminationResult(ApiModel):
@@ -931,6 +1154,53 @@ class PartnerReply(ApiModel):
     recorded_at: AwareDatetime
 
 
+class LetterDetailKind(StrEnum):
+    """A row of a letter's reference block."""
+
+    ORDER = "ORDER"
+    CHANNEL_ORDER = "CHANNEL_ORDER"
+    WAYBILL = "WAYBILL"
+    TRANSACTION = "TRANSACTION"
+    REFUND_TRANSACTION = "REFUND_TRANSACTION"
+    PAYOUT = "PAYOUT"
+    CALCULATION = "CALCULATION"
+    AMOUNT = "AMOUNT"
+    DUE_DATE = "DUE_DATE"
+    CONTRACT = "CONTRACT"
+
+
+class LetterDetail(ApiModel):
+    kind: LetterDetailKind
+    value: BilingualText
+
+
+class ProposalLetter(ApiModel):
+    """The letter of a proposal addressed outside the company. A person sends it; REVIA does not."""
+
+    recipient_kind: RecipientKind
+    recipient: BilingualText = Field(
+        description="The partner's name; a customer is only named as the customer of the order."
+    )
+    sender_name: str = Field(description="The merchant's trade name.")
+    source: InvestigationSource = Field(
+        description="LIVE when the body is the AI's text, which was used because its amounts are "
+        "the proposal's; DETERMINISTIC when the rules wrote it."
+    )
+    body: BilingualText = Field(
+        description="An AI text may hold `{{reference}}` markers, filled from `references`. Its "
+        "closing sentence about waiting for approval is taken off once the proposal is approved."
+    )
+    references: list[InvestigationReference]
+    details: list[LetterDetail] = Field(
+        description="The reference block, written by the rules: identifiers, amount, dates."
+    )
+    labels: list[LabelCode] = Field(description="The labels the amount carries.")
+    audit_code: str | None = Field(
+        description="`<position>:<hash>` of the approval that completed the proposal in the "
+        "merchant's audit trail; null until it is approved, when the letter may be sent."
+    )
+
+
 class Proposal(ApiModel):
     proposal_id: str
     state: ProposalState
@@ -972,6 +1242,10 @@ class Proposal(ApiModel):
         default_factory=list, description="The four legs of a reversal; empty for any other case."
     )
     replies: list[PartnerReply] = Field(default_factory=list)
+    letter: ProposalLetter | None = Field(
+        default=None,
+        description="Null when nothing leaves the company, and in a list of proposals.",
+    )
 
 
 def _with_text(value: str | None, what: str) -> str | None:
@@ -1133,14 +1407,16 @@ class AgeingBucket(ApiModel):
 
 class HolderKind(StrEnum):
     """Who holds money not yet received: the carrier of a COD order, a marketplace, a payment
-    gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. UNKNOWN: no
-    payment, cash, or payments from more than one group."""
+    gateway or a wallet. BANK: a bank transfer not made in full, which no one holds. CUSTOMER: an
+    underpaid order, the customer still owes. UNKNOWN: no payment, cash, payments from more than
+    one group, or a payment that only reported success."""
 
     CARRIER = "CARRIER"
     MARKETPLACE = "MARKETPLACE"
     WALLET = "WALLET"
     BANK = "BANK"
     GATEWAY = "GATEWAY"
+    CUSTOMER = "CUSTOMER"
     UNKNOWN = "UNKNOWN"
 
 
@@ -1341,15 +1617,31 @@ class BankCreditBridge(ApiModel):
     sales_received_vnd: int
 
 
+class OrderRevenue(ApiModel):
+    """One order's share of the bridge. `lines` holds, in reading order, only the amounts that are
+    not zero; they add up to `grossRevenueVnd`, the seller basis of an order whose sale still
+    stands (`standing`: neither cancelled nor returned) and 0 of any other."""
+
+    order_id: str
+    channel: str
+    order_date: date
+    standing: bool
+    lines: list[BridgeAmount]
+    gross_revenue_vnd: int
+
+
 class PeriodRevenue(ApiModel):
     """The merchant's revenue of the data period, bridged from the money received, for review.
-    It is not a tax return."""
+    It is not a tax return. `orders` holds every order's share, by order date: for each line and
+    channel, the amounts of the orders add up to the line. It is empty in the sample, whose totals
+    are invented."""
 
     merchant_id: str
     period_from: date | None
     period_to: date
     channels: list[RevenueBridge]
     total: RevenueBridge
+    orders: list[OrderRevenue]
     bank_credits: BankCreditBridge
 
 
@@ -1528,6 +1820,19 @@ class Consent(ApiModel):
     recorded_at: AwareDatetime | None
 
 
+# The versions of the consent texts the web app shows (i18n/*/channels.ts), by purpose.
+CONSENT_TEXT_VERSIONS: dict[ConsentPurpose, tuple[str, ...]] = {
+    ConsentPurpose.BANK_ADVISORY: (
+        "bank-advisory-2026-12-18-v2-vi",
+        "bank-advisory-2026-12-18-v2-en",
+    ),
+    ConsentPurpose.FINANCING_PRECHECK: (
+        "financing-precheck-2026-12-18-v2-vi",
+        "financing-precheck-2026-12-18-v2-en",
+    ),
+}
+
+
 class ConsentRequest(RequestModel):
     purpose: ConsentPurpose
     decision: ConsentDecision
@@ -1535,7 +1840,7 @@ class ConsentRequest(RequestModel):
 
     @field_validator("text_version", mode="after")
     @classmethod
-    def _text_version_is_required(cls, value: str) -> str:
+    def _text_version_is_required(cls, value: str, info: ValidationInfo) -> str:
         if not value.strip():
             raise PydanticCustomError("text_version_required", "A text version is required.")
         if any(c.isspace() or unicodedata.category(c) in ("Cc", "Cf") for c in value):
@@ -1543,6 +1848,9 @@ class ConsentRequest(RequestModel):
                 "text_version_plain",
                 "A text version has no spaces or control characters.",
             )
+        purpose = info.data.get("purpose")
+        if purpose is not None and value not in CONSENT_TEXT_VERSIONS[purpose]:
+            raise PydanticCustomError("text_version_unknown", "This text version is not known.")
         return value
 
 

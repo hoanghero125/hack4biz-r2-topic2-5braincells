@@ -84,7 +84,7 @@ export function Cards({
                 {parts &&
                   labelledParts(parts).map((part) => (
                     <div key={part.label} className="mb-0.5 text-text">
-                      <Money vnd={part.vnd} labels={[part.label]} />
+                      <Money start vnd={part.vnd} labels={[part.label]} />
                     </div>
                   ))}
                 {key === 'held' && vnd === 0 ? sub.heldNone : sub[key]}

@@ -1,0 +1,105 @@
+{
+  "calls": 500,
+  "clean": {
+    "accepted": 87,
+    "answered": 100,
+    "asked": 100,
+    "chases": 0,
+    "chases_accepted": 0,
+    "expected_cause": 99,
+    "failures": {},
+    "invented": [],
+    "other_causes": {},
+    "planned": 100,
+    "undetermined": 1
+  },
+  "clean_groups": [
+    {
+      "asked": 12,
+      "group": "an order reference written with stray spaces",
+      "none": 12
+    },
+    {
+      "asked": 22,
+      "group": "delivered after the promised time, with no penalty due",
+      "none": 22
+    },
+    {
+      "asked": 22,
+      "group": "a platform subsidy, booked correctly",
+      "none": 21
+    },
+    {
+      "asked": 15,
+      "group": "a card payment whose rail is assumed",
+      "none": 15
+    },
+    {
+      "asked": 15,
+      "group": "cash on delivery, remitted",
+      "none": 15
+    },
+    {
+      "asked": 14,
+      "group": "a bank transfer, received",
+      "none": 14
+    }
+  ],
+  "cost_microcents": 127619760,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_versions": [
+    "fe8853f69105"
+  ],
+  "repeats": {
+    "agrees_by_turn": [
+      53,
+      54,
+      52
+    ],
+    "agrees_every_time": 43,
+    "cases": 60,
+    "changed": [
+      "ORD-00036",
+      "ORD-01414"
+    ],
+    "no_answer_on_a_turn": [
+      "ORD-00085",
+      "ORD-00115",
+      "ORD-00193",
+      "ORD-00197",
+      "ORD-00322",
+      "ORD-00380",
+      "ORD-00436",
+      "ORD-00565",
+      "ORD-01063",
+      "ORD-01187",
+      "ORD-01257",
+      "ORD-01475",
+      "ORD-01612",
+      "ORD-01866",
+      "ORD-02037"
+    ],
+    "same_cause_every_time": 43,
+    "turns": 180,
+    "valid_and_agree": 159,
+    "valid_answers": 161
+  },
+  "run_id": "3aa782463fc0728f",
+  "waiting": {
+    "accepted": 177,
+    "answered": 214,
+    "asked": 220,
+    "chases": 0,
+    "chases_accepted": 0,
+    "expected_cause": 214,
+    "failures": {
+      "BAD_SCHEMA": 6
+    },
+    "invented": [],
+    "other_causes": {},
+    "planned": 220,
+    "undetermined": 0
+  }
+}

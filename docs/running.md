@@ -7,7 +7,7 @@ The full setup and run steps, every command of the product, and how the reposito
 | Path | Contents |
 |---|---|
 | [`backend/`](../backend/) | The Python package `mra` (`backend/src/mra/`): the engine in `core/`, the workflow store in `workflow/`, the HTTP API in `api/` and the command line in `cli.py`. The tests are in `backend/tests/` |
-| [`frontend/`](../frontend/) | The web app (Vite, React, TypeScript, Tailwind): screens 1 to 10 of BRD section 4 (see [Status](status.md#status)) |
+| [`frontend/`](../frontend/) | The web app (Vite, React, TypeScript, Tailwind): screens 1 to 12 of BRD section 4.1 (see [Status](status.md#status)) |
 | [`docs/`](.) | All documents: `api/` (the API specification and the generated API description), `brd/`, `business/`, `design/` (the wireframes, screenshots and the UI mockup document), `diagrams/`, `generated/` (the figures and rules tables, the prompt engineering document and the agent evaluation), `proposal/`, `requirements/`, `research/` and `team/` (see [Documents](status.md#documents)) |
 | [`assignment/`](../assignment/) | The official case study. On your machine only, the organisers' data package and their guide to the BuildToLaunch platform |
 | [`research/dataset-study/scripts/`](../research/dataset-study/scripts/) | The scripts that reproduce every figure in the dataset study |
@@ -42,7 +42,7 @@ It is git-ignored: never commit it, and never paste a real value into an issue, 
 | Variable | Purpose |
 |---|---|
 | `MRA_DATA_DIR` | The folder of the organisers' data package, the one that holds `data/`, `reference/` and `practice_set/`. Use an absolute path: the tests start the command line from other folders, and a relative path breaks them |
-| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)). It needs the optional `ai` extra (`uv sync --extra ai` in `backend`). The API and every other command call no model |
+| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)). With no key, `mra agent rules-only` stores the rules' own reading of each exception. The key needs the optional `ai` extra (`uv sync --extra ai` in `backend`). The API and every other command call no model |
 | `MRA_SESSION_SECRET` | Signs the API's sign-in cookie. See [Run the API](#run-the-api) |
 
 To set the data folder for one shell, run this from the repository root:
@@ -60,7 +60,7 @@ export MRA_DATA_DIR="$PWD/assignment/dataset/ai-merchant-revenue-assurance"
 ```bash
 npm run lint                    # ruff check, ruff format check, mypy (all without their caches), ESLint and the TypeScript check
 env -u MRA_DATA_DIR npm test    # pytest over backend/tests, then Vitest over the web app; data tests skip with a notice
-MRA_DATA_DIR=<absolute path to the package folder> npm test   # the same with the data package: nothing skips
+MRA_DATA_DIR=<absolute path to the package folder> npm test   # the same with the data package: only the 10 tests of the optional ai extra skip
 npm run check                   # with the data package: the practice-set gate
 ```
 
@@ -120,7 +120,7 @@ The routes answer under `/api`. For example, `curl http://127.0.0.1:8000/api/met
 - **Sign-in is simulated.** Pick a user from `GET /api/demo-users`, then `POST /api/session {"userId": ...}`. The session is a signed, HttpOnly cookie named `mra_session`. `MRA_SESSION_SECRET` is the signing key. It has a fixed development default, so set your own value anywhere but on a development machine.
 - **The API description and the types.** After a change to the routes or models, run `npm run gen:api`. It rewrites `docs/api/openapi.json` and then the web app's types in `frontend/src/api/schema.ts`. A test fails when either committed file differs from what the code generates.
 - **The figures and the rules table.** After a change to the rules or their parameters, run `npm run gen:figures` with the data package set. It rewrites `docs/generated/figures.md` (with the recommendation counts of section 9) and `docs/generated/rules.md` (with the recommendation thresholds). A test fails when the committed rules table differs from the code and, with the package, when the committed figures differ from a fresh run.
-- **The agent evaluation.** After a new stored run, run `npm run gen:agent-eval` with the data package set (it reads `var/mra.sqlite3`, or `MRA_DB_PATH`). It rewrites `docs/generated/agent-eval.md` and `agent-eval.json`. No test compares them with a fresh run, because CI has no store; a test checks that they agree with each other.
+- **The agent evaluation.** After a new stored run, run `npm run gen:agent-eval` with the data package set (it reads `var/mra.sqlite3`, or `MRA_DB_PATH`). It rewrites `docs/generated/agent-eval.md` and `agent-eval.json`. No test compares them with a fresh run, because CI has no store; a test checks that they agree with each other. `npm run gen:agent-cases` rewrites `docs/generated/agent-cases.md` from the same store.
 - **The prompt engineering document.** After a change to the agent, its prompt, tools, schema, checker or parameters, run `npm run gen:prompt-document` (no data package needed). It rewrites `docs/generated/prompt-engineering.generated.md`, built from the code. A test fails when the committed file differs from what the code generates.
 
 The routes, the modes, the errors and merchant isolation are specified in [`api/README.md`](api/README.md).
@@ -156,6 +156,7 @@ It signs in as a merchant user and as a bank user, and fails on any answer of 4x
 In engine mode, on a fresh database, the bank page must show its empty list, and the smoke also clicks through the mirror of each situation and of the edge case on the mini data set.
 
 `test:walk` runs only when both variables point at something that exists: the folder of the organisers' data package, and a store file made on it that holds the proposals (`mra proposals create`) and the agent's investigations (`mra agent run`), because the walk reads the stored investigation of each case.
+With no API key, make the store with `mra proposals create` and `mra agent rules-only` and set `MRA_WALK_NO_MODEL=1`: the same walk then expects every case to say that the rules alone wrote it. It also opens the two merchant views, MCH-018 and MCH-011, with their channel recommendation and the VPBank services.
 It copies the store into a private temporary folder and approves and exports on the copy, so the store it is given is never written; without the variables every test is skipped with its reason.
 
 `shots:docs` needs no data package and no model key: it starts the API over the mini data set with a new store of its own and rewrites the pictures in `docs/design/images/`. `test:walk` and `shots:docs` both use ports 8000 and 5173.
@@ -163,7 +164,7 @@ It copies the store into a private temporary folder and approves and exports on 
 ## Verify the audit trail
 
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default or the path in `MRA_DB_PATH`. The file is git-ignored.
-In engine mode the API writes it: a consent, a person's answer to a finding, an approval or rejection of a proposal and the export of an approved one are stored there, and `mra proposals create` writes the proposals (below).
+In engine mode the API writes it: a consent, a person's answer to a finding, an approval or return of a proposal (a return is stored as `REJECTED`) and the export of an approved one are stored there, and `mra proposals create` writes the proposals (below).
 Starting the server writes nothing, and a file that is not a workflow database, or whose audit chain does not verify, stops the start. On a fresh checkout the check below prints `no workflow database at var/mra.sqlite3`.
 
 ```bash
@@ -211,7 +212,7 @@ It prints ids and counts only, one line each:
 - the proposals awaiting a decision whose draft was reworded;
 - the plans the store or the policy refused.
 
-Running it again on the same data stores nothing. After a new data package or new rules it supersedes the open proposals whose finding changed and stores their replacements; approved, rejected, exported and deferred proposals are never touched. When only the wording of the drafts changed, it rewrites the draft of every proposal still awaiting a decision in place (same id, same approvals, one `PROPOSAL_DRAFT_REWORDED` event); a decided proposal keeps the words it was decided on. Run it on an existing store after updating the code, before a demo.
+Running it again on the same data stores nothing. After a new data package or new rules it supersedes the open proposals whose finding changed and stores their replacements; approved, returned, exported and deferred proposals are never touched. When only the wording of the drafts changed, it rewrites the draft of every proposal still awaiting a decision in place (same id, same approvals, one `PROPOSAL_DRAFT_REWORDED` event); a decided proposal keeps the words it was decided on. Run it on an existing store after updating the code, before a demo.
 It exits 0, 1 when something was refused or the database's audit chain does not verify, and 2 when the data package or the database cannot be used. Check the trail afterwards with `mra audit verify`.
 
 ## Run the agent
@@ -225,6 +226,16 @@ It needs the `ai` extra and `ANTHROPIC_API_KEY`, and refuses without them (exit 
 It resumes: a completed investigation that the checker accepted, with the same inputs, is not asked again, while failed ones are; `--force` asks every one again. The spend is capped at USD 15 (`run_budget_cents`), and a reserve is held for each case that may call the model.
 
 It prints counts, tokens and cost, never text. It exits 0, 1, 2, 4, or 5 when it stopped early or a case failed for a reason a later run can fix. A case the rules refuse is reported and the command exits 2.
+
+### Without an API key
+
+```bash
+uv run --project backend mra agent rules-only   # add --data DIR and --db PATH to name either
+```
+
+It asks no model. For every exception of every merchant that has no stored case yet, it stores the rules-only stand-in: the rule engine's own cause, evidence and proposed action, written in the schema the agent answers in, checked by the same checker, and labelled "Rules only" on the AI analysis tab. On the organisers' data that is 367 cases in about ten seconds.
+A case already stored is left as it is, so an answer of the agent is never replaced, and running it again stores nothing; `mra agent run` later stores the agent's own case over it.
+It exits 0, 1 when the policy refuses an order or the audit chain does not verify, and 2 when the data package or the database cannot be used.
 
 ## Evaluate the agent
 
@@ -242,11 +253,19 @@ The upper tier runs again when the routine run ends in a refusal, or its answer 
 The report holds the figures; the two headline rates are repeated in the README's Testing section and in [`testing.md`](testing.md#the-agent). Runs that failed are listed by class and are never scored. The files hold counts only: no order or merchant id and no text of an answer.
 The committed files come from the real store, which CI does not have, so a test keeps the two files equal to each other and the JSON equal to the structure the code makes, not to a fresh run.
 
+To read single cases instead of counts:
+
+```bash
+uv run --project backend mra agent cases --order ORD-00047 --order ORD-02095 --out docs/generated   # or: npm run gen:agent-cases
+```
+
+It writes `agent-cases.md`: for each named order, what the rules found, each run of the agent with the records it read, the causes it weighed with the evidence for and against, the checker's result and the drafted action. A refused answer is listed with its reasons and no text, because its text is not stored. It also opens the database read-only and calls no model.
+
 ## How we work
 
 - **Branches:** GitFlow. `develop` integrates and `main` holds releases. Work lands in `develop` through pull requests. A task on the team's BuildToLaunch board uses the branch name the board gives it; other work uses `feature/<short-slug>`.
 - **Review:** the fullstack engineer reviews and merges every pull request into `develop` once the automated checks pass (decision D-31).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), for example `docs(research): add payout rule notes`.
 - **Tasks:** GitHub issues, each with a role label (`role: pm`, `role: ba`, `role: product`, `role: eng-fs`, `role: eng-ai`) and a type, and the same tasks on the BuildToLaunch board. See [`research/07-buildtolaunch.md`](research/07-buildtolaunch.md).
-- **Milestones:** 17 December, the four situations end to end without AI, and 18 December, the same with AI. On 18 December the screens walk the four situations and the edge case on the organisers' data with the agent's run of 17 December stored, and the engine-mode smoke walks their mirrors on the mini data set with no model; a run with no model from a fresh clone on the organisers' data is still to do. 19 December, every order classified (reached on 15 December, in pull request 31); 20 December, features frozen (the figures were frozen on 18 December); 21 December, the submission commit; 23 December, submission.
+- **Milestones:** 17 December, the four situations end to end without AI, and 18 December, the same with AI. On 18 December the screens walk the four situations and the edge case on the organisers' data with the agent's run of 17 December stored, and the engine-mode smoke walks their mirrors on the mini data set with no model; on 22 December the same walk, with the two merchant views, passed on a new clone with no API key, on a store made by the README's commands. 19 December, every order classified (reached on 15 December, in pull request 31); 20 December, features frozen (the figures were frozen on 18 December); 21 December, the submission commit; 23 December, submission.
 - **Numbers:** every figure in a document is reproducible from the data package or carries a dated outside source.

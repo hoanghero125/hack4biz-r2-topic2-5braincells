@@ -15,14 +15,15 @@ Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17
 - Facts come from four places and are kept apart: the case, the data package, dated market research, and our own assumptions. Each claim says which.
 - The detail behind each section is in the research notes under `docs/research/`.
 - Where this proposal and a later document differ, the later document wins. These points have since been corrected or added to in later documents:
-  - Sections 4 and 10, a QR code per order at the bank: VPBank NEOBiz creates dynamic QR, and what is not published is whether the order reference comes back with the credit (BRD market row M22, research note 11, architecture 7.2).
+  - Sections 4 and 10, a QR code per order at the bank: VPBank NEOBiz creates dynamic QR, and what is not published is whether the order reference comes back with the credit (sources S25 and N31, research note 11, architecture 7.2).
   - Section 7, the checker: the proposal lists six grounds for rejection; architecture 4.7 defines 11 checker rules.
   - Section 8, rule 12, the transfer-matching window: the proposal says 0 to 2 days; the window is 0 to 3 days after the payment was started, because the observed delay is 0 to 2 days and the measured result decides (BRD R-15; parameter `transfer_match_window_days` in `core/params.py`).
   - Section 11, a request outside the signed-in user's scope: the proposal says "not found"; for another merchant's data the interface answers `403 FORBIDDEN_MERCHANT`, and for another merchant's order `404 NOT_FOUND` (architecture 8.1, test T10).
   - Section 11, "No rule reads a description": two narrow exceptions exist. The first reads a description's text: a chargeback's bank-line text may only choose among the shortlist the structured fields give, and such a tie always goes to a person. The second compares order ids: a cash day's shortage is shown on one order by the data package's reporting convention, which breaks a tie on the largest order id, and that order is labelled `REPORTING_CONVENTION` (BRD section 5.1, note under the table; architecture 3.4 and 3.6).
-  - Section 12, the bank's 2026 "Zero Fee" QR programme: it is in BRD section 7.3 and not in this proposal.
-  - Section 12, the success metric "days from a payout falling due to the difference being flagged": BRD section 7.1 measures the days from an order becoming overdue (the expected payout date plus one business day of grace, B-13), and only for causes whose ageing starts at the expected payout date (COD not remitted, late payout, hold; R-24).
-  - Section 12, the success metrics for recovered money and for the bank: BRD section 7.1 leaves out of "revenue recovered" money on orders that were only late, and adds two bank metrics that section 12 does not list, collections moved to VPBank QR and active merchants.
+  - Section 12, the bank's 2026 "Zero Fee" QR programme: it is in BRD Appendix E.2 and not in this proposal.
+  - Sections 1, 5 and 12, the customer: since BRD 1.5 the target is multi-channel household businesses and micro enterprises, and the primary user is whoever keeps the books (BRD section 1.2); these sections keep the earlier wording.
+  - Section 12, the success metric "days from a payout falling due to the difference being flagged": BRD section 7.2 measures the days from an order becoming overdue (the expected payout date plus one business day of grace, B-13), and only for causes whose ageing starts at the expected payout date (COD not remitted, late payout, hold; R-24).
+  - Section 12, the success metrics for recovered money and for the bank: BRD section 7.2 leaves out of "revenue recovered" money on orders that were only late, and adds two bank metrics that section 12 does not list, collections moved to VPBank QR and active merchants.
   - Section 16, D-29: its five-code precedence list is superseded; `primary_precedence` in `core/params.py` lists all 21 cause codes (decisions D-29 and D-39 in `docs/research/06-decisions.md`, architecture 3.2, BRD R-20).
   - "Words used here" and section 7, the count of cause codes: the proposal says 22 cause codes; the catalogue has 22 codes, of which 21 are causes and one is `NONE` (BRD BR-12).
 
@@ -101,7 +102,7 @@ The three fixed demo orders come out of the general logic, with no special handl
 
 ## 4. What the market shows
 
-Source: desk research on 10 December 2026, 65 sources of which 18 are official or primary. Detail and every source: research note 09. The sources behind 16 key claims were re-opened and checked: 11 were fully confirmed and 5 partly, and the corrections are applied here. For the agreed customer, the multi-channel SME retailer, research note 11 (15 December 2026, 39 sources) adds what could and could not be found, and section 1.3 of the BRD says how far that evidence carries the focus.
+Source: desk research on 10 December 2026, 65 sources of which 18 are official or primary. Detail and every source: research note 09. The sources behind 16 key claims were re-opened and checked: 11 were fully confirmed and 5 partly, and the corrections are applied here. For the agreed customer, the multi-channel SME retailer, research note 11 (15 December 2026, 39 sources) adds what could and could not be found, and section 1.2 of the BRD says how far that evidence carries the focus.
 
 **What is well supported**
 
@@ -115,7 +116,7 @@ Source: desk research on 10 December 2026, 65 sources of which 18 are official o
 **What is thin, and we will say so in the BRD**
 
 - **Nobody has sized own-store sellers.** The bounds are loose: e-commerce projected at about USD 31 billion for 2025, 650,000 video-commerce sellers, and sales-software vendors claiming 230,000 to 300,000 users each.
-- **Multi-channel SME retailers are not counted, and their reconciliation time is not measured.** No source in notes 09 or 11 does either, and how many of VPBank's SME customers are multi-channel retailers is unknown. A ceiling for the segment can be stated, not a size (research note 11; BRD section 1.3).
+- **Multi-channel SME retailers are not counted, and their reconciliation time is not measured.** No source in notes 09 or 11 does either, and how many of VPBank's SME customers are multi-channel retailers is unknown. A ceiling for the segment can be stated, not a size (research note 11; BRD section 1.2).
 - **COD's share cannot be pinned down.** Published figures run from 16% to over 80% and do not measure the same thing.
 - **No Vietnamese study measures reconciliation time or leakage.** The organisers' default of 6 hours a week per merchant is supported by one vendor-sponsored survey of 435 Australian SME decision-makers, which counts accounting and reconciliation together, and is contradicted by nothing.
 - **We did not find settlement times, reconciliation files or a per-order QR on VPBank's pages.** Anything we say about those is an assumption and will be labelled. We also found no public figure for how many merchants use VPBank's acceptance services.
@@ -146,7 +147,7 @@ The source is the team's product proposal, [`revia-de-xuat-nhom.md`](revia-de-xu
 - Accounting detail is shown directly to the user, beside the plain finding, and not hidden behind a click.
 - The accountant prepares the action; the second approval normally comes from the owner or finance manager, who also gives the merchant's consent.
 
-**The honest weakness, and our answer.** The market research, including note 11 on the SME segment, has no count of multi-channel SME retailers in Vietnam, so a ceiling can be stated but not a size, and no Vietnamese measurement of reconciliation time or leakage; the 6-hour default rests on one Australian, vendor-sponsored survey that counts accounting and reconciliation together. We also found no public figure for how many merchants use VPBank's acceptance services, and the bank cannot see COD or wallet money. So we do not pitch this as a service that depends on the bank already holding the merchant's collections. We pitch it as a way to win and deepen merchants: the product reconciles whatever the merchant brings, shows what each provider really costs and how fast it pays, and recommends moving collections onto rails the bank can see. That matches VPBank's stated 2026 pillar. The wording of the primary user is left open for the team (BRD Appendix C, point C25), and section 1.3 of the BRD says what the evidence does not support.
+**The honest weakness, and our answer.** The market research, including note 11 on the SME segment, has no count of multi-channel SME retailers in Vietnam, so a ceiling can be stated but not a size, and no Vietnamese measurement of reconciliation time or leakage; the 6-hour default rests on one Australian, vendor-sponsored survey that counts accounting and reconciliation together. We also found no public figure for how many merchants use VPBank's acceptance services, and the bank cannot see COD or wallet money. So we do not pitch this as a service that depends on the bank already holding the merchant's collections. We pitch it as a way to win and deepen merchants: the product reconciles whatever the merchant brings, shows what each provider really costs and how fast it pays, and recommends moving collections onto rails the bank can see. That matches VPBank's stated 2026 pillar. The wording of the primary user was left open for the team (BRD Appendix C, point C25, until version 1.4; Appendix C was removed on 21 December 2026 and BRD section 1.4 restates the primary user), and section 1.2 of the BRD says what the evidence does not support.
 
 **Alternatives considered**
 
@@ -174,7 +175,7 @@ This round delivers the eleven items listed in section 14: a working MVP on the 
 
 What is cut first if time runs short, and what is never cut, is in section 13.
 
-**The team's names for the parts.** The team's proposal groups the product into features F01 to F16: data intake (F01–F03), forecast (F04–F05), matching (F06, F07, F13), cause investigation (F08–F09), proposal and approval (F10–F12) and channel analysis (F14–F16). The definitions of the individual features are in Appendix D of the BRD.
+**The team's names for the parts.** The team's proposal groups the product into features F01 to F16: data intake (F01–F03), forecast (F04–F05), matching (F06, F07, F13), cause investigation (F08–F09), proposal and approval (F10–F12) and channel analysis (F14–F16). The names of the individual features are in section 2 of the requirements matrix (`docs/requirements/rtm.md`).
 
 ### The merchant's journey
 
@@ -235,7 +236,7 @@ The engine and the agent reach their conclusions separately and are then compare
 - **They disagree or the agent cannot decide:** the case is run once more on the stronger model; if the last answer still does not agree, the agent's answer is not shown and the rules' finding stands with a checked rules-only draft. A disagreement does not send the case to a person.
 - **The evidence conflicts, or the rules' plan leaves a finding open:** the rules send the case to a person, who sees the readings side by side and decides. This is the rules' decision, not the agreement's.
 
-The evaluation run of 17 December 2026 measured it on the 367 exceptions (`docs/generated/agent-eval.md`). The first answer, on the small model, agrees with the engine on 335 of 360 cases (93.06%, 95% interval 89.95% to 95.25%). The latest answer, after at most one more run on the stronger model when the model refuses, the first answer does not fit the schema or is rejected by the checker, or it agrees only in part, disagrees or gives no opinion, agrees on 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. The 100 control orders, the comparison of models and repeated runs were not run. Two limits are stated wherever these numbers appear. It measures agreement with the rule engine, not accuracy against an outside truth. And both read the same loaded records and the same payout arithmetic, which the practice set and the tests cover separately.
+The evaluation run of 17 December 2026 measured it on the 367 exceptions (`docs/generated/agent-eval.md`). The first answer, on the small model, agrees with the engine on 335 of 360 cases (93.06%, 95% interval 89.95% to 95.25%). The latest answer, after at most one more run on the stronger model when the model refuses, the first answer does not fit the schema or is rejected by the checker, or it agrees only in part, disagrees or gives no opinion, agrees on 367 of 367. The agent's own answer is shown on 333 of 367 cases (90.74%); the other 34 are shown from the rules. A control test was run on 220 orders waiting for a payout that is not due and 100 clean orders that look like an exception, 320 in all: the agent proposed chasing money on none ([`agent-controls.md`](../generated/agent-controls.md)). Repeated runs: 60 exceptions were each asked three times; the same cause came back all three times in 43, the cause changed between turns in 2, and 15 had a turn with no valid answer. The comparison of models was not done. Two limits are stated wherever these numbers appear. It measures agreement with the rule engine, not accuracy against an outside truth. And both read the same loaded records and the same payout arithmetic, which the practice set and the tests cover separately.
 
 ### What the agent adds
 
@@ -375,7 +376,7 @@ The first three were already in the design; the last two are new. Both are shown
 
 On a VND 436,000 order the carrier's fee is VND 17,540, and the money is out of the merchant's hands for at least seven business days. The same order paid by VietQR Pay would cost VND 1,308. Two of this merchant's COD orders are overdue, with VND 1,161,970 at stake. That is the recommendation the data supports: move what you can from COD to QR, and it is also the one that brings the collections to the bank.
 
-**What is built.** The rules give one verdict per listed channel, each with the rule that produced it, and the VPBank block beside it, with every VPBank figure sourced and dated or labelled an assumption. The agent's part, choosing and ordering among the verdicts and writing the reasons, is not built. On the 40 merchants of the data package the rules give 99 channel verdicts: keep 66, change provider 20, add 11 and drop 2, with no channel left without enough data; 4 merchants are also advised to open a separate business account (`docs/generated/figures.md`, section 9). Of the 295 VPBank blocks, 2 show VPBank cheaper and 45 dearer; the other 248 are not ranked, because the VPBank service is not a direct match, not every order could be priced, a term is an assumption, or the volume is low (`backend/tests/data_expectations.toml`, `[recommendation]`; computed by `backend/src/mra/core/recommend.py`). For MCH-018 the rules give change provider, from COD to prepaid, on its website and keep on its POS, and advise a separate business account (BRD, Appendix E.1, example 7).
+**What is built.** The rules give one verdict per listed channel, each with the rule that produced it, and the VPBank block beside it, with every VPBank figure sourced and dated or labelled an assumption. The agent's part, choosing and ordering among the verdicts and writing the reasons, is not built. On the 40 merchants of the data package the rules give 99 channel verdicts: keep 66, change provider 20, add 11 and drop 2, with no channel left without enough data; 4 merchants are also advised to open a separate business account (`docs/generated/figures.md`, section 9). Of the 295 VPBank blocks, 2 show VPBank cheaper and 45 dearer; the other 248 are not ranked, because the VPBank service is not a direct match, not every order could be priced, a term is an assumption, or the volume is low (`backend/tests/data_expectations.toml`, `[recommendation]`; computed by `backend/src/mra/core/recommend.py`). For MCH-018 the rules give change provider, from COD to prepaid, on its website and keep on its POS, and advise a separate business account (README, Testing).
 
 ## 11. Architecture
 
@@ -433,7 +434,7 @@ The organisers' data is not in the repository, so the automated checks on GitHub
 
 ## 12. Business case and success metrics
 
-The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. This first pass was settled on 17 December 2026; BRD §7.3 gives the reason for each input.
+The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. This first pass was settled on 17 December 2026; BRD §7.4 gives the reason for each input.
 
 **Fixed by the case (Appendix B):** 3-year horizon; 12% discount rate; 1,760 productive hours per FTE per year; adoption of 20%, 50% and 80% of the target base in years 1, 2 and 3; 6 hours of reconciliation per merchant per week today. The case gives no number of weeks; we count 44, the working year behind its 1,760 hours (44 weeks of 40 hours).
 
@@ -441,7 +442,7 @@ The slides need CapEx, OpEx, benefits and ROI in low, base and high scenarios. T
 
 | Assumption | Low | Base | High | Basis |
 |---|---|---|---|---|
-| Target base (merchants) | 5,000 | 20,000 | 50,000 | Assumption about reach, not a measured segment: 2.5%, 10% and 25% of VPBank's about 200,000 SME customers of all industries. How many are multi-channel retailers is unknown (research note 11; BRD section 1.3). Household businesses, the secondary segment, are not counted. For scale: the base is 5.5% of the 363,585 enterprises in wholesale and retail, a ceiling for the segment |
+| Target base (merchants) | 5,000 | 20,000 | 50,000 | Assumption about reach, not a measured segment: 2.5%, 10% and 25% of VPBank's about 200,000 SME customers of all industries. How many are multi-channel retailers is unknown (research note 11; BRD section 1.2). Household businesses, the secondary segment, are not counted. For scale: the base is 5.5% of the 363,585 enterprises in wholesale and retail, a ceiling for the segment |
 | Share of reconciliation time saved | 50% | 70% | 80% | Assumption |
 | Value of an hour | VND 25,500 | VND 25,500 | VND 25,500 | Region I minimum wage for 2026. A floor, so benefits are understated |
 | Merchant's yearly revenue | VND 600M | VND 1.2bn | VND 2.4bn | Assumption, below the VND 10bn ceiling of a micro enterprise in trade and around the VND 1bn household-business line. At this size the 6 weekly hours are about 0.15 FTE: reconciliation is a part-time task of the owner or a part-time or outsourced bookkeeper, not of a dedicated accountant |
@@ -525,7 +526,7 @@ Against the plan of 14 December: the journey without AI moves from "every order 
 
 | Role | Owns |
 |---|---|
-| Project manager | Weekly goals, updates and retro, the As-Is and To-Be flows (matching the step tables of the BRD's section 3), the sequence diagram, questions to the organisers, the backlog for the four situations, the video, the final check and submission |
+| Project manager | Weekly goals, updates and retro, the As-Is and To-Be flows (matching the BRD's section 3), the sequence diagram, questions to the organisers, the backlog for the four situations, the video, the final check and submission |
 | Fullstack engineer | API, screens, approvals and audit, the investigation view, the API specification. Since 14 December also the deterministic engine: matching, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini data set for tests. Wrote the first draft of the BRD and the SME market note for their owners to finish. Owns the repository |
 | AI and data engineer | The checker, the investigation agent, the evaluation, the channel recommendation, the prompt engineering document |
 | Product and marketing | The product proposal and its focus (agreed 14 December), wireframes (first and final), sections 1 and 7 of the BRD (reviewed and finished from the draft), the VPBank terms table, the financial case, the slides |
@@ -566,7 +567,7 @@ The order does not change. One case is added: if the other 16 causes are not don
 | No. | Deliverable | Comes from | Suggested owner | Ready |
 |---|---|---|---|---|
 | 1 | Project overview slides (at most 12, the cover and the closing slide included, as the organisers confirmed on 20 December 2026) | Sections 1, 5, 7, 10 and 12 | Product and marketing | 21 Dec |
-| 2 | BRD (.docx; the file handed in is the submission edition, within the organisers' 20-page limit, and the detailed edition is `docs/brd/brd.md`), with all seven contents the case lists: market, segment and problem; stakeholders and user needs; As-Is and To-Be; business requirements and their priority; rules and parameters; scope, exclusions, assumptions and risks; success metrics and expected benefits | Research notes 08 and 09; sections 5, 8, 9 and 12; the generated rules table | Business analyst, with product and marketing | 21 Dec |
+| 2 | BRD (.docx, built from `docs/brd/brd.md`; body at most 20 pages, cover and appendices not counted), with all seven contents the case lists: market, segment and problem; stakeholders and user needs; As-Is and To-Be; business requirements and their priority; rules and parameters; scope, exclusions, assumptions and risks; success metrics and expected benefits | Research notes 08 and 09; sections 5, 8, 9 and 12; the generated rules table | Business analyst, with product and marketing | 21 Dec |
 | 3 | Business flow, As-Is and To-Be, showing where AI acts and where humans approve | Appendix C of the case; sections 6, 7 and 9 | Project manager | 16 Dec |
 | 4 | Use cases and user stories with acceptance criteria | Section 6; the worklist levels in section 8. Must include a "no action, wait" case: ORD-02186 | Business analyst | 18 Dec |
 | 5 | Wireframes | Section 6 screens, then replaced by the real screens | Product and marketing | 16 Dec, final 21 Dec |
@@ -587,7 +588,7 @@ To raise in the official Q&A channel. For each, we state our assumption now and 
 2. **Card orders with an undetermined rail.** Appendix A says to use the domestic rail; the practice set leaves the net blank. Our assumption: Appendix A, labelled.
 3. **Held and partly paid orders.** The practice set gives them no expected date. May teams use their own projected date? Our assumption: rule 5 above.
 4. **Submission.** Where are the exact deadline and submission format published?
-5. **The clarifications log.** Where is it published, and has anything been posted yet?
+5. **The clarifications log.** Where is it published, and has anything been posted yet? (Answered in part: the limits of 12 slides and 20 BRD pages were received; see [`assignment/README.md`](../../assignment/README.md).)
 
 Replies to help questions on the platform send no notification, so someone must check back.
 ## 16. Decisions in this proposal, and what is needed next
@@ -640,4 +641,4 @@ Replies to help questions on the platform send no notification, so someone must 
 | The dataset study: every cause, sizing, our rule choices | `docs/research/08-dataset-study.md` |
 | Market research and its 65 sources | `docs/research/09-market-research.md` |
 | Market note on multi-channel SME retailers, 39 sources | `docs/research/11-market-sme-multichannel.md` |
-| The BRD | `docs/brd/brd-submission.md` (the submission edition handed in, `REVIA-BRD-v1.3.docx`, within the organisers' 20-page limit); the detailed edition is `docs/brd/brd.md` (`REVIA-BRD-v1.3-detailed.docx`) |
+| The BRD | `docs/brd/brd.md` (the one BRD, `REVIA-BRD-v1.10.docx` and its PDF; body at most 20 pages, cover and appendices not counted) |

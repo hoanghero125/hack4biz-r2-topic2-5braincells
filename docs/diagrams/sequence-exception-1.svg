@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1600 1960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq1-title sq1-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1960">
-  <title id="sq1-title">Sequence, panel 1 of 3: the batch run</title>
+  <title id="sq1-title">Sequence, panel 1 of 4: the batch run</title>
   <desc id="sq1-desc">Before anyone opens a case, the batch run loads the data package and runs one merchant's rules. For each exception it gets the rules' decision and finding, which it keeps from the agent, and has the agent investigate on the routine tier through read-only tools; the checker checks the answer against the rules' decision. If the answer is refused, off-schema, rejected, partial, disagreeing or without an opinion, the agent runs once more on the upper tier, never a third time, and the checker checks again. If no live answer can be shown, a stand-in drafts from the rules' finding and the checker checks that draft too. The workflow store saves the investigation, the check report, the agreement and the audit events. No proposal is made here: mra proposals create stores each plan of the rules, with the rules' draft, whatever the agent answered.</desc>
   <defs>
     
     
   </defs>
   <rect width="1600" height="1960" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
-  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 1 of 3: the batch run, before anyone opens the case</text>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Sequence, panel 1 of 4: the batch run, before anyone opens the case</text>
   <text x="40" y="76" font-size="15" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">The batch run starts every investigation. The agent only reads and replies; only the workflow store writes.</text>
 
   <!-- lifelines: batch 164, workflow 416, checker 668, agent 920, rule engine 1172, connectors 1424 -->

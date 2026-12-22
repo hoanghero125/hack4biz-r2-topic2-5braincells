@@ -171,7 +171,7 @@ describe('UI AC-10 cards', () => {
     expect(textOf(cardOf('Phải thu theo hợp đồng'))).toContain(money(7_654_321))
     expect(textOf(cardOf('Đã thu'))).toContain(money(5_432_100))
     expect(textOf(cardOf('Thiếu hụt'))).toContain(money(2_222_221))
-    expect(textOf(cardOf('Thu thừa phải trả khách'))).toContain(money(456_789))
+    expect(textOf(cardOf('Thu thừa đã về tài khoản'))).toContain(money(456_789))
   })
 
   it('UI AC-10 the held amount is shown without a minus sign, and no figure carries one', async () => {
@@ -199,7 +199,7 @@ describe('UI AC-10 cards', () => {
   it('UI AC-10 a non-zero reporting-convention part is listed under the held figure with its label', async () => {
     await openOverview()
     await settled()
-    const card = textOf(cardOf('Thu thừa phải trả khách'))
+    const card = textOf(cardOf('Thu thừa đã về tài khoản'))
     expect(card).toContain(money(2_000))
     expect(card.toLowerCase()).toContain(LABEL_TEXT.REPORTING_CONVENTION)
   })
@@ -230,7 +230,8 @@ describe('UI AC-10 cards', () => {
     const area = main()
     const text = norm(area.textContent)
     expect(text).not.toMatch(/%/)
-    expect(text).not.toMatch(/so với|kỳ trước|Xuất file|Tất cả sàn|Tuần này|Tháng này/i)
+    // the shortfall's own line says what it is measured against, which compares no periods
+    expect(text.replace('Chưa thu đủ so với hợp đồng', '')).not.toMatch(/so với|kỳ trước|Xuất file|Tất cả sàn|Tuần này|Tháng này/i)
     for (const name of ['Tuần', 'Tháng', 'Năm', 'Xuất file']) {
       expect(within(area).queryByRole('button', { name }), name).not.toBeInTheDocument()
     }
@@ -359,6 +360,15 @@ describe('UI AC-12 orders by state', () => {
     expect(item).toContain(money(1_300_222))
   })
 
+  it('UI AC-12 each pile opens the orders it counts', async () => {
+    await openOverview()
+    const block = await ringBlock()
+    const to = (name: string) => within(block).getByRole('link', { name }).getAttribute('href')
+    expect(to(VI.matched)).toBe(`${BASE}/orders?status=NONE`)
+    expect(to(VI.onTheWay)).toBe(`${BASE}/orders?status=DELAY`)
+    expect(to(VI.needsAction)).toBe(`${BASE}/orders?isException=true`)
+  })
+
   it('UI AC-12 "Cần xử lý" shows its count and no amount', async () => {
     await openOverview()
     const item = textOf(legendItem(await ringBlock(), VI.needsAction))
@@ -416,6 +426,12 @@ describe('UI AC-13 matching per channel', () => {
     expect(two[2]).toMatch(/^22\/30( đơn)?$/)
     expect(two[3]).toBe('2')
     expect(two[4]).toBe(money(1_853_890))
+  })
+
+  it('UI AC-13 the matched figure opens the due orders of its channel', async () => {
+    await openOverview()
+    const link = within(await channelTable()).getByRole('link', { name: /^22\/30 đơn, .*CH_BETA/ })
+    expect(link.getAttribute('href')).toBe(`${BASE}/orders?channel=CH_BETA&status=DUE`)
   })
 
   it('UI AC-13 the matched figure is the numerator over dueOrders, not over orders', async () => {

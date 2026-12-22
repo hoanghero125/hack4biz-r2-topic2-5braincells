@@ -85,7 +85,7 @@ NOT_AVAILABLE_OPERATIONS = {
 ADDED_ENUM_VALUES = {
     "TieStrength": {"NONE"},
     "EvidenceKind": {"SHIPMENT", "CONTRACT_ROW", "BOOK_ROW", "REFUND", "CASH_DAY"},
-    "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET"},
+    "ErrorCode": {"ROLE_NOT_ALLOWED", "NOT_AVAILABLE_YET", "BOOKS_NEED_SECOND_PERSON"},
     "DifferenceType": {"NOT_ASSESSED"},
     "LabelCode": {"CONFLICTING_EVIDENCE", "NOT_YET_ASSESSED", "CAUSE_PENDING"},
     "Agreement": {"PARTIAL", "NO_OPINION"},
@@ -124,6 +124,15 @@ NEW_ENUMS = {
     "RevenueBridgeLine",
     "NonSalesCreditKind",
     "CreditReconcilingLine",
+    # the case file: the source values of the evidence, and what became of the AI's answers
+    "RecordStatus",
+    "CheckDisposition",
+    "StandInReason",
+    "RefundDeductedOn",
+    "LetterDetailKind",
+    # the case file: the amount due taken apart, and what the books miss
+    "DuePart",
+    "BookItem",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -188,6 +197,22 @@ DEFAULTED_FIELDS = {
     "Proposal.closingCreditId": "null|string",
     "Proposal.legs": "list[CaseLeg]",
     "Proposal.replies": "list[PartnerReply]",
+    # the case file: the source values of the evidence
+    "EvidenceRecord.partnerRef": "null|string",
+    "EvidenceRecord.status": "RecordStatus|null",
+    "OrderDetail.missingCredit": "MissingCredit|null",
+    # the case file: the amount due taken apart, and what the books miss
+    "OrderDetail.dueLines": "list[DueLine]",
+    "OrderDetail.booksGap": "BooksGap|null",
+    # the case file: what holds for a mis-linked payment whichever link is right
+    "OrderDetail.unpaidEitherWayVnd": "integer|null",
+    # the case file: what the AI asks, and what became of its answers
+    "InvestigationResult.actionSummary": "BilingualText|null",
+    "InvestigationResult.question": "BilingualText|null",
+    "Investigation.attempts": "list[InvestigationAttempt]",
+    "Investigation.standIn": "StandIn|null",
+    "Investigation.refund": "CaseRefund|null",
+    "Proposal.letter": "ProposalLetter|null",
 }
 
 AVAILABILITY_PARTS = (
@@ -491,6 +516,18 @@ def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
         "CASH_DAY_CONVENTION",
         "NOT_ASSESSED",
     }
+    assert now["DuePart"] == {
+        "SELLING_PRICE",
+        "PLATFORM_SUBSIDY",
+        "BUYER_SHIPPING",
+        "PAYMENT_FEE",
+        "COMMISSION",
+        "CONTRACT_DEDUCTION",
+        "SELLER_SHIPPING",
+        "LATE_DELIVERY_PENALTY",
+        "REFUND",
+    }
+    assert now["BookItem"] == {"PAYMENT_FEE", "COMMISSION", "WITHHOLDING", "PLATFORM_SUBSIDY"}
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
     assert now["RuleOutcome"] == {"PASSED", "FIRED", "NOT_APPLICABLE", "NOT_RUN"}
@@ -524,7 +561,8 @@ def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
         "PREPAID_AT_CHECKOUT",
         "DYNAMIC_QR_PER_ORDER",
     }
-    assert now["HolderKind"] == {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN"}
+    kinds = {"CARRIER", "MARKETPLACE", "WALLET", "BANK", "GATEWAY", "UNKNOWN", "CUSTOMER"}
+    assert now["HolderKind"] == kinds
     assert now["ReceivableStatus"] == {"OVERDUE", "IN_TERM"}
     from tests.core.recommend_support import FIGURE_CODES
 

@@ -96,7 +96,7 @@ test('D1 mirror: ORD-0043, a COD the carrier never remitted, claim, approve, exp
   await expectAll(page, ['Chưa có phân tích AI cho đơn này. Kết luận hiện tại do bộ quy tắc đối soát xác định.'])
 
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Khiếu nại', 'J&T Express', money(383_000), 'Cần một người phê duyệt.'])
+  await expectAll(page, ['Khiếu nại', 'J&T Express', money(383_000), 'Số tiền không vượt 1.000.000 ₫ và sổ sách không thay đổi, nên cần một người phê duyệt.'])
   await decide(page, 'Duyệt')
   await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toBeVisible()
   expect(await pageText(page)).toContain('Đã duyệt')

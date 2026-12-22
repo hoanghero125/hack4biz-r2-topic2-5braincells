@@ -52,6 +52,7 @@ from mra.agent_eval import (
     Rate,
     RunFacts,
     Table,
+    _cache_write_gap,
     compute,
     format_cell,
     microcents_text,
@@ -67,7 +68,7 @@ from mra.agent_eval import (
 from mra.agent_eval_store import StoreUnreadable, read_store
 from mra.batch.case import EscalationReason
 from mra.batch.run import run_batch
-from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS
+from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS, MICROCENTS_PER_CENT
 from mra.core.records import OrderId
 from mra.guard.checker import Agreement, Disposition, Rule, RuleOutcome
 from mra.workflow import CaseShown, InvestigationStatus, ProposalSource
@@ -725,9 +726,9 @@ def test_the_store_is_opened_read_only_and_not_a_byte_changes(
 
 
 def test_a_reader_cannot_write_even_when_asked_to(scenario: Scenario) -> None:
-    from mra.agent_eval_store import _connect
+    from mra.agent_eval_store import connect
 
-    connection = _connect(scenario.db)
+    connection = connect(scenario.db)
     try:
         with pytest.raises(sqlite3.OperationalError):
             connection.execute("DELETE FROM investigation_cases")
@@ -945,6 +946,17 @@ def _case(
     )
 
 
+def test_the_report_says_what_cache_writes_cost_more_at_their_published_price() -> None:
+    name, price_in, _, _ = DEFAULT_AGENT_PARAMS.model_prices.value[0]
+    assert price_in == 10  # cents per million tokens, so a quarter more is 2.5 cents per million
+    runs = [
+        _run_facts(model_asked=name, model_served=name, cache_write_tokens=2_000_000),
+        # a served model without a price is charged as the one asked for
+        _run_facts(model_asked=name, model_served="unpriced", cache_write_tokens=1_200_000),
+    ]
+    assert _cache_write_gap(runs, DEFAULT_AGENT_PARAMS) == 8 * MICROCENTS_PER_CENT
+
+
 def test_a_served_model_that_differs_and_a_missing_one_are_reported() -> None:
     exceptions = {("M", "O1"): CoreView("A", "LOSS"), ("M", "O2"): CoreView("A", "LOSS")}
     latest = {
@@ -1106,10 +1118,10 @@ def test_times_keep_the_stored_precision_and_only_the_display_rounds() -> None:
 
 def test_the_opening_text_says_what_of_the_design_is_not_in_the_report(scenario: Scenario) -> None:
     sentence = (
-        "Not in this report (architecture 4.10): the 100 control orders, the model comparison and"
-        " the routed result, repeated runs, the oracle and null-agent wiring checks, the"
-        " hand-verified cases, the separate metrics other than those below, and the commit in the"
-        " stamp."
+        "Not in this report (architecture 4.10): the control orders and the repeated runs, which"
+        " have their own report (`docs/generated/agent-controls.md`), the model comparison and"
+        " the routed result, the oracle and null-agent wiring checks, the hand-verified cases,"
+        " the separate metrics other than those below, and the commit in the stamp."
     )
     assert re.sub(r"\s+", " ", scenario.markdown).count(sentence) == 1
     assert scenario.document["about"].count(sentence) == 1

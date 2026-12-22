@@ -1,9 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { OrderDetail } from '../../api/types'
-import { Money } from '../../components/Money'
+import { Money, moneyText } from '../../components/Money'
 import { Td, Th, tableClass } from '../../components/Table'
-import { useT } from '../../i18n'
+import { interpolate, useT } from '../../i18n'
 import { SectionTitle } from './SectionTitle'
 import { partyName } from '../shared/partyName'
 
@@ -61,6 +61,7 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
     <section>
       <SectionTitle>{c.pair.title}</SectionTitle>
       <p className="mb-2 mt-1 text-[0.8125rem] text-muted">{c.pair.note}</p>
+      {a.unpaidEitherWayVnd != null && <p className="mb-3 text-[0.8125rem] font-semibold">{interpolate(c.pair.eitherWay, { amount: moneyText(a.unpaidEitherWayVnd) })}</p>}
       <div ref={ref}>
         {narrow ? (
           // Where two columns do not fit, each order is a block of its own with the same five lines, and nothing scrolls.
@@ -76,7 +77,7 @@ export function PairView({ a, b }: { a: OrderDetail; b: OrderDetail }) {
                   {lines.map((line) => (
                     <div key={line.label} className="flex items-baseline justify-between gap-3 border-t border-rule py-1.5 first:border-t-0">
                       <dt className="text-muted">{line.label}</dt>
-                      <dd className="tnum m-0 min-w-0 break-words text-right">{line.cell(o)}</dd>
+                      <dd className="tnum m-0 break-words text-right">{line.cell(o)}</dd>
                     </div>
                   ))}
                 </dl>

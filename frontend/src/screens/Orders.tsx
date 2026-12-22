@@ -23,7 +23,8 @@ import { partyCode, partyName } from './shared/partyName'
 type ExceptionFilter = '' | 'true' | 'false'
 /** The statuses an order can be filtered by, in the order of the list: what needs work first, then what does not. */
 const STATUSES = ['LOSS', 'EXCESS', 'BOOKKEEPING', 'DELAY', 'NONE'] as const satisfies readonly DifferenceType[]
-type StatusFilter = '' | (typeof STATUSES)[number]
+/** `DUE` is every order whose payment is due, whatever came of it: the orders a match rate is counted over. */
+type StatusFilter = '' | 'DUE' | (typeof STATUSES)[number]
 
 interface Query {
   channel: string
@@ -68,12 +69,15 @@ function queryOf(search: string): Query {
   const params = new URLSearchParams(search)
   const isException = params.get('isException')
   const status = params.get('status')
+  const due = status === 'DUE'
   return {
     ...INITIAL,
+    // The due orders open with the ones that do not match first.
+    ...(due && { sortBy: 'differenceType', sortOrder: 'ASC' }),
     channel: params.get('channel')?.trim() ?? '',
     provider: params.get('provider')?.trim() ?? '',
     isException: isException === 'true' || isException === 'false' ? isException : '',
-    status: STATUSES.find((s) => s === status) ?? '',
+    status: due ? 'DUE' : (STATUSES.find((s) => s === status) ?? ''),
   }
 }
 
@@ -156,7 +160,8 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
         channel: query.channel || undefined,
         provider: query.provider || undefined,
         isException: query.isException === '' ? undefined : query.isException === 'true',
-        differenceType: query.status || undefined,
+        differenceType: query.status === 'DUE' ? undefined : query.status || undefined,
+        isDue: query.status === 'DUE' || undefined,
         page: query.page,
         pageSize: query.pageSize,
         sortBy: query.sortBy,
@@ -278,6 +283,7 @@ function OrdersView({ merchantId, search }: { merchantId: string; search: string
             onChange={(e) => setQuery((q) => ({ ...q, status: e.target.value as StatusFilter, page: 1 }))}
           >
             <option value="">{o.filters.all}</option>
+            <option value="DUE">{o.filters.due}</option>
             {STATUSES.map((status) => (
               <option key={status} value={status}>
                 {t.common.kinds[status]}

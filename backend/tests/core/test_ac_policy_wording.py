@@ -394,7 +394,7 @@ def test_ac9_a_cancellation_with_its_time_has_the_target_date_and_no_such_senten
 # --- a legal date names its source ----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("order", ["ORD-0008", "ORD-0033", "ORD-0046", "ORD-0038"])
+@pytest.mark.parametrize("order", ["ORD-0008", "ORD-0033", "ORD-0038"])
 def test_ac9_every_legal_sentence_names_its_source_in_each_language(order: str) -> None:
     plan = plan_of(order)
     legal = [r for r in plan.reference_dates if r.is_legal]

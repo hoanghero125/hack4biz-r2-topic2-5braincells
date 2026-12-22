@@ -1,12 +1,12 @@
 {
-  "about": "Screens of the product used in the deck, all on the small invented data set (backend/tests/fixtures/mini), never on the organisers' data. capture.mjs signs in as the demo user named, opens the page, and the tab named, and takes the clip at twice the pixel density. The clip is in CSS pixels of the window, 1440 x 900 unless viewport says otherwise. The slides use these screens only to show what the product looks like; the case's own figures are written on the slides as text, with their sources.",
+  "about": "Screens of the product used in the deck, all on the organisers' data package and only of the orders and the merchants the case names (ORD-02095 is the team's own choice). No buyer data can appear, because the loader does not read it. capture.mjs signs in as the demo user named, opens the page and the tab or the folded part named, and takes the clip at twice the pixel density. The clip is in CSS pixels of the window, 1440 x 900 unless viewport says otherwise.",
   "shots": [
     {
-      "file": "demo-order-overdue.png",
+      "file": "case-order-overdue.png",
       "slide": 3,
-      "use": "Two orders that look alike: a cash-on-delivery order past its contractual payment date (shortfall)",
-      "user": "Accountant MCH-C",
-      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "use": "Two orders that look alike: ORD-00047, cash on delivery past its contractual payment date (shortfall)",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-00047",
       "clip": {
         "x": 319,
         "y": 134,
@@ -19,11 +19,11 @@
       ]
     },
     {
-      "file": "demo-order-on-the-way.png",
+      "file": "case-order-in-window.png",
       "slide": 3,
-      "use": "Two orders that look alike: an order still before its contractual payment date (not yet due)",
-      "user": "Owner MCH-B",
-      "path": "/merchants/MCH-B/orders/ORD-0028",
+      "use": "Two orders that look alike: ORD-02186, still before its contractual payment date (not yet due)",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-02186",
       "clip": {
         "x": 319,
         "y": 134,
@@ -36,50 +36,50 @@
       ]
     },
     {
-      "file": "demo-case-timeline.png",
+      "file": "case-timeline.png",
       "slide": 5,
-      "use": "How the rules date an order: the timeline of a case file, grace days included",
-      "user": "Accountant MCH-C",
-      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "use": "How the rules date an order: the timeline of ORD-00047, a public holiday and the grace day included",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-00047",
       "viewport": [
         1440,
-        1200
+        1500
       ],
       "clip": {
         "x": 330,
-        "y": 850,
+        "y": 1027,
         "width": 673,
-        "height": 298
+        "height": 314
       }
     },
     {
-      "file": "demo-product-overview.png",
+      "file": "case-overview.png",
       "slide": 6,
-      "use": "The product as a window: the reconciliation overview of a merchant, with the shortfall, the orders by status and the expected receipts",
-      "user": "Owner MCH-B",
-      "path": "/merchants/MCH-B/overview",
+      "use": "The product as a window: the reconciliation overview of MCH-018, with the shortfall, the orders by status and the expected receipts",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/overview",
       "viewport": [
         1350,
         900
       ],
       "clip": {
         "x": 0,
-        "y": 14,
+        "y": 6,
         "width": 1350,
-        "height": 708
+        "height": 696
       }
     },
     {
-      "file": "demo-proposal-claim.png",
+      "file": "case-proposal-claim.png",
       "slide": 7,
-      "use": "What the proposal card looks like: a claim from the carrier, one approver",
-      "user": "Accountant MCH-C",
-      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "use": "The case's own order ORD-00047: a claim from J&T Express, one approver",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-00047",
       "clip": {
         "x": 1031,
-        "y": 186,
+        "y": 178,
         "width": 378,
-        "height": 268
+        "height": 322
       },
       "viewport": [
         1440,
@@ -87,16 +87,16 @@
       ]
     },
     {
-      "file": "demo-proposal-refund.png",
+      "file": "case-proposal-refund.png",
       "slide": 7,
-      "use": "What the proposal card looks like: a refund to the customer, two approvers",
-      "user": "Owner MCH-A",
-      "path": "/merchants/MCH-A/orders/ORD-0008",
+      "use": "The case's own order ORD-00373: a refund to the customer, two approvers",
+      "user": "Owner MCH-011",
+      "path": "/merchants/MCH-011/orders/ORD-00373",
       "clip": {
         "x": 1031,
-        "y": 186,
+        "y": 178,
         "width": 378,
-        "height": 268
+        "height": 276
       },
       "viewport": [
         1440,
@@ -104,16 +104,16 @@
       ]
     },
     {
-      "file": "demo-proposal-wait.png",
+      "file": "case-proposal-wait.png",
       "slide": 7,
-      "use": "What the proposal card looks like: nothing to do, look again after the window",
-      "user": "Owner MCH-B",
-      "path": "/merchants/MCH-B/orders/ORD-0028",
+      "use": "The case's own order ORD-02186: nothing to do, look again after the window",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-02186",
       "clip": {
         "x": 1031,
-        "y": 186,
+        "y": 178,
         "width": 378,
-        "height": 140
+        "height": 148
       },
       "viewport": [
         1440,
@@ -121,16 +121,16 @@
       ]
     },
     {
-      "file": "demo-proposal-books.png",
+      "file": "case-proposal-books.png",
       "slide": 7,
-      "use": "What the proposal card looks like: correct the books, two approvers",
-      "user": "Owner MCH-A",
-      "path": "/merchants/MCH-A/orders/ORD-0009",
+      "use": "The team's fourth order ORD-02095: correct the books, two approvers",
+      "user": "Owner MCH-030",
+      "path": "/merchants/MCH-030/orders/ORD-02095",
       "clip": {
         "x": 1031,
-        "y": 186,
+        "y": 178,
         "width": 378,
-        "height": 268
+        "height": 276
       },
       "viewport": [
         1440,
@@ -138,29 +138,29 @@
       ]
     },
     {
-      "file": "demo-ai-investigation.png",
+      "file": "case-ai-runs.png",
       "slide": 8,
-      "use": "The AI analysis tab in rules-only mode: the stand-in stored when no model is asked",
-      "user": "Accountant MCH-C",
-      "path": "/merchants/MCH-C/orders/ORD-0043",
+      "use": "The runs of ORD-02095 on the AI analysis tab: the first draft failed the checks, the stronger model's draft passed and is shown",
+      "user": "Owner MCH-030",
+      "path": "/merchants/MCH-030/orders/ORD-02095",
       "tab": "AI analysis",
       "clip": {
         "x": 341,
-        "y": 208,
-        "width": 651,
-        "height": 146
+        "y": 1224,
+        "width": 771,
+        "height": 173
       },
       "viewport": [
-        1440,
-        900
+        1560,
+        1900
       ]
     },
     {
-      "file": "demo-advice-add-account.png",
+      "file": "case-advice-cod.png",
       "slide": 9,
-      "use": "The one change the product advises on the invented demo data set: add a separate business account",
-      "user": "Owner MCH-B",
-      "path": "/merchants/MCH-B/channels",
+      "use": "The channel advice for MCH-018: cash on delivery on its website, with the closest VPBank service",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/channels",
       "tab": "Advice",
       "viewport": [
         1100,
@@ -168,9 +168,9 @@
       ],
       "clip": {
         "x": 341,
-        "y": 1039,
+        "y": 571,
         "width": 707,
-        "height": 226
+        "height": 284
       }
     }
   ]

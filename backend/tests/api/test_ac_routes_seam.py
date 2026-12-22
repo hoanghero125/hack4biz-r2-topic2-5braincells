@@ -30,7 +30,11 @@ from tests.api.support import all_pages, signed_in
 
 API_TESTS = Path(__file__).resolve().parent
 SRC_API = Path(__file__).resolve().parents[2] / "src" / "mra" / "api"
-GRANT = {"purpose": "BANK_ADVISORY", "decision": "GRANT", "textVersion": "v1"}
+GRANT = {
+    "purpose": "BANK_ADVISORY",
+    "decision": "GRANT",
+    "textVersion": "bank-advisory-2026-12-18-v2-vi",
+}
 
 
 def read_everything(app: FastAPI, merchant: str, role: str) -> None:

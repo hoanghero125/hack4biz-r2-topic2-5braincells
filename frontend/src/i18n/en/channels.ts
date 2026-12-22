@@ -12,7 +12,7 @@ export const channels: typeof vi = {
     columns: {
       orders: 'Orders',
       dueOf: '{n} due',
-      money: 'Money right',
+      money: 'Right amount',
       full: 'Fully matched',
       effectiveFee: 'Fee taken',
       contractFee: 'Contract fee',
@@ -29,7 +29,7 @@ export const channels: typeof vi = {
     seeOrders: 'See the orders: {figure}, {row}',
     ageing: {
       title: 'Age of the unresolved differences',
-      tableLabel: 'Age of the unresolved differences of the whole business',
+      tableLabel: 'Age of the unresolved differences: {row}',
       bucket: 'Days open',
       range: '{from}–{to} days',
       over: '{from} days or more',
@@ -39,9 +39,10 @@ export const channels: typeof vi = {
       oldest: 'Oldest: shortfall {owed}, overpayment {held}.',
       days: '{n} days',
       unresolvedTitle: 'Unresolved exceptions',
-      unresolvedLabel: 'Unresolved exceptions by kind of difference',
-      unresolvedCountOne: '{n} order',
-      unresolvedCount: '{n} orders',
+      unresolvedLabel: {
+        CHANNEL: 'Unresolved exceptions by channel and kind of difference',
+        PROVIDER: 'Unresolved exceptions by provider and kind of difference',
+      },
       unresolvedNone: 'No unresolved exceptions.',
     },
     empty: 'No measures to show yet.',
@@ -122,8 +123,8 @@ export const channels: typeof vi = {
       ADJACENT: 'Neighbouring service',
     },
     ranking: {
-      VPBANK_CHEAPER: 'VPBank costs less than the current choice',
-      VPBANK_COSTLIER: 'VPBank costs more than the current choice',
+      VPBANK_CHEAPER: 'VPBank costs less than the cheapest supported contracted option',
+      VPBANK_COSTLIER: 'VPBank costs more than the cheapest supported contracted option',
       NOT_DECIDED: 'Not enough support to say which costs less',
       NOT_RANKED: 'Not ranked',
     },
@@ -135,6 +136,7 @@ export const channels: typeof vi = {
       LOW_VOLUME: 'not enough orders',
       MONTHLY_FEES_NOT_COMPUTED: 'monthly fees not computed',
     },
+    serviceNames: { 'POS and softPOS': 'POS and softPOS' } as Record<string, string>,
     covered: {
       VIETQR: 'VietQR',
       TRANSFER: 'bank transfer',

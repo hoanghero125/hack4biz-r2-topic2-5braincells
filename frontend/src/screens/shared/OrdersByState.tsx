@@ -4,6 +4,7 @@ import type { MerchantOverview, Pile } from '../../api/types'
 import { SectionCard } from '../../components/Card'
 import { Money, labelsOfParts } from '../../components/Money'
 import { counted, useT } from '../../i18n'
+import { ordersPath } from './ordersPath'
 import type { Loaded } from './useLoad'
 import { Failed, Loading } from './states'
 
@@ -59,6 +60,7 @@ export function OrdersByState({
   retry,
   needsActionNote,
   seeOnTheWay,
+  merchantId,
   plain = false,
 }: {
   overview: Loaded<MerchantOverview>
@@ -66,6 +68,8 @@ export function OrdersByState({
   needsActionNote?: string
   /** Where the money on the way is listed; a plain link under the piles, worded as navigation. */
   seeOnTheWay?: string
+  /** The business whose Orders list the piles open; left out where the reader has no such list (the bank). */
+  merchantId?: string
   /** Inside a frame shared with another block: no frame of its own, and a smaller ring. */
   plain?: boolean
 }) {
@@ -77,10 +81,10 @@ export function OrdersByState({
   else if (overview.status === 'error') body = <Failed message={s.error} code={overview.code} onRetry={retry} />
   else {
     const { piles } = overview.data
-    const entries: { key: keyof typeof s.piles; pile: Pile; colorVar: string; amount: boolean }[] = [
-      { key: 'matched', pile: piles.matched, colorVar: '--color-g-matched', amount: true },
-      { key: 'onTheWay', pile: piles.onTheWay, colorVar: '--color-g-way', amount: true },
-      { key: 'needsAction', pile: piles.needsAction, colorVar: '--color-g-action', amount: false },
+    const entries: { key: keyof typeof s.piles; pile: Pile; colorVar: string; amount: boolean; orders?: Parameters<typeof ordersPath>[1] }[] = [
+      { key: 'matched', pile: piles.matched, colorVar: '--color-g-matched', amount: true, orders: { status: 'NONE' } },
+      { key: 'onTheWay', pile: piles.onTheWay, colorVar: '--color-g-way', amount: true, orders: { status: 'DELAY' } },
+      { key: 'needsAction', pile: piles.needsAction, colorVar: '--color-g-action', amount: false, orders: { exceptions: true } },
     ]
     if (piles.notAssessed.orderCount > 0) {
       entries.push({ key: 'notAssessed', pile: piles.notAssessed, colorVar: '--color-rule-strong', amount: false })
@@ -101,12 +105,20 @@ export function OrdersByState({
         />
         <ul className={`m-0 flex min-w-0 flex-1 list-none flex-col p-0 ${plain ? 'gap-1.5' : 'gap-2'}`}>
           {entries.map((e) => {
-            const detail = e.key === 'needsAction' ? (needsActionNote ?? s.needsActionNote) : e.amount ? <Money vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
+            const detail = e.key === 'needsAction' ? (needsActionNote ?? s.needsActionNote) : e.amount ? <Money start vnd={e.pile.amountVnd} labels={labelsOfParts(e.pile.parts)} /> : null
             const inner = (
               <>
                 <i className="mt-1 size-3 rounded-[3px]" style={{ background: `var(${e.colorVar})` }} />
                 <div>
-                  <b className="block font-semibold">{s.piles[e.key]}</b>
+                  <b className="block font-semibold">
+                    {merchantId !== undefined && e.orders && e.pile.orderCount > 0 ? (
+                      <Link to={ordersPath(merchantId, e.orders)} className="text-brand underline-offset-2 hover:underline">
+                        {s.piles[e.key]}
+                      </Link>
+                    ) : (
+                      s.piles[e.key]
+                    )}
+                  </b>
                   <span className="block text-[0.8125rem] leading-[1.125rem] text-muted">
                     {counted(e.pile.orderCount, s.countOne, s.count)}
                     {detail !== null && <> · {detail}</>}

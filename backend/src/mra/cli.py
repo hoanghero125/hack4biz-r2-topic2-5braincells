@@ -1,8 +1,10 @@
 """Command line: `mra forecast`, `mra assess`, `mra check`, `mra serve`, `mra openapi` and
-`mra audit verify` and `mra agent smoke` and `mra agent run`."""
+`mra audit verify` and `mra agent smoke`, `mra agent run`, `mra agent rules-only`,
+`mra agent eval`, `mra agent cases` and `mra agent controls`."""
 
 import argparse
 import csv
+import json
 import os
 import sqlite3
 import sys
@@ -16,6 +18,9 @@ from mra.core.loader import Dataset, DatasetError, load_dataset, load_practice_s
 from mra.core.match import match_scope
 from mra.core.params import DEFAULT_AGENT_PARAMS, DEFAULT_PARAMS, MICROCENTS_PER_CENT
 from mra.core.pipeline import MerchantFindingKind, run_all, run_identity, run_merchant
+from mra.core.policy import decide
+from mra.core.policy_draft import format_day
+from mra.core.policy_types import ProposalPlan, Wait
 from mra.core.records import MerchantId, OrderId
 from mra.core.sizing import MoneyLabel
 from mra.env import load_env_file
@@ -28,6 +33,7 @@ from mra.figures import (
     write_texts,
 )
 from mra.proposals import (
+    SYSTEM_ACTOR,
     CreationReport,
     DecisionRefused,
     close_claims_with_credit,
@@ -171,6 +177,14 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
     )
+    rules_only = agent_sub.add_parser(
+        "rules-only",
+        help="store the rules' own reading of every exception that has none (no model, no key)",
+    )
+    rules_only.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    rules_only.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
     evaluate = agent_sub.add_parser(
         "eval", help="write the evaluation report of the stored runs (no model is called)"
     )
@@ -179,6 +193,33 @@ def build_parser() -> argparse.ArgumentParser:
         "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
     )
     evaluate.add_argument("--out", required=True, type=Path, help="folder to write into")
+    cases = agent_sub.add_parser(
+        "cases", help="write what the agent read and answered on named orders (no model is called)"
+    )
+    cases.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    cases.add_argument(
+        "--db", type=Path, help="database file (default: MRA_DB_PATH, else var/mra.sqlite3)"
+    )
+    cases.add_argument("--order", required=True, action="append", help="an order; may be repeated")
+    cases.add_argument("--out", required=True, type=Path, help="folder to write into")
+    controls = agent_sub.add_parser(
+        "controls",
+        help="give the agent orders that need no action, and some exceptions three times",
+    )
+    controls.add_argument("--data", type=Path, help="data package folder (default: MRA_DATA_DIR)")
+    controls.add_argument(
+        "--results",
+        required=True,
+        type=Path,
+        help="file of finished calls; a call in it is not made again",
+    )
+    controls.add_argument(
+        "--budget-cents", type=_at_least_one, default=500, help="stop at this cost"
+    )
+    controls.add_argument(
+        "--pool", type=_pool_size, default=DEFAULT_AGENT_PARAMS.run_pool_max.value
+    )
+    controls.add_argument("--out", required=True, type=Path, help="folder to write into")
     return parser
 
 
@@ -554,6 +595,27 @@ def _usd(microcents: int) -> str:
     return f"{Decimal(microcents) / Decimal(unit):.8f}"
 
 
+def _unusable_database(path: Path) -> int | None:
+    """The exit code, with its message printed, when a file at `path` must not be written to: it is
+    not a workflow database, or its audit chain is broken. None when there is no file yet."""
+    if not path.is_file():
+        return None
+    try:
+        checked = verify_file(path)
+    except (DatabaseUnavailable, NotAWorkflowDatabase):
+        print(f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    if not checked.ok:
+        where = (
+            ""
+            if checked.first_bad_sequence is None
+            else f" at sequence {checked.first_bad_sequence}"
+        )
+        print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
+        return EXIT_GATE_FAILED
+    return None
+
+
 def _agent_run(
     data: Path,
     merchant: str,
@@ -584,22 +646,9 @@ def _agent_run(
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_NO_DATA
     path = db if db is not None else default_db_path()
-    if path.is_file():
-        try:
-            checked = verify_file(path)
-        except (DatabaseUnavailable, NotAWorkflowDatabase):
-            print(
-                f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr
-            )
-            return EXIT_NO_DATA
-        if not checked.ok:
-            where = (
-                ""
-                if checked.first_bad_sequence is None
-                else f" at sequence {checked.first_bad_sequence}"
-            )
-            print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
-            return EXIT_GATE_FAILED
+    unusable = _unusable_database(path)
+    if unusable is not None:
+        return unusable
     run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
     settings = Settings(
         pool=pool,
@@ -646,6 +695,83 @@ def _agent_run(
             on_case=show,
         )
     return _print_run_summary(report, settings)
+
+
+def _agent_rules_only(data: Path | None, db: Path | None) -> int:
+    """Store the rules' own reading of every exception that has no case yet, merchant by merchant,
+    and print counts only. No model is asked and no key is needed. Running it again stores
+    nothing."""
+    from mra.batch.rules_only import store_rules_only
+    from mra.core.policy_table import PolicyError
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    path = db if db is not None else default_db_path()
+    unusable = _unusable_database(path)
+    if unusable is not None:
+        return unusable
+    run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
+    try:
+        opened = WorkflowStore(path)
+    except (sqlite3.Error, OSError, WorkflowError):
+        print(f"error: the workflow database cannot be opened: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    stored = kept = not_shown = 0
+    merchants = sorted(dataset.merchant_ids())
+    with opened as store:
+        for merchant_id in merchants:
+            scope = dataset.scope(merchant_id)
+            try:
+                report = store_rules_only(
+                    store, run_merchant(scope, DEFAULT_PARAMS), scope, run_id, SYSTEM_ACTOR
+                )
+            except PolicyError:
+                print(f"error: policy refused an order of merchant {merchant_id}", file=sys.stderr)
+                return EXIT_GATE_FAILED
+            stored += report.stored
+            kept += report.kept
+            not_shown += report.not_shown
+    print(f"Run {run_id}: {len(merchants)} merchants")
+    print(f"Stored {stored} rules-only cases; {kept} exceptions already had a case")
+    if not_shown:
+        print(f"Not shown, because the checker did not accept the text: {not_shown}")
+    return EXIT_OK
+
+
+def _agent_controls(
+    data: Path | None, results: Path, budget_cents: int, pool: int, out: Path
+) -> int:
+    """Ask what is not in the results file yet, then write `agent-controls.md` and `.json`. With
+    every call in the file no model is asked and no key is needed."""
+    from mra.agent_controls import compute, markdown, select
+    from mra.batch.controls import ask_all, read_results
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    assurance = run_all(dataset, DEFAULT_PARAMS)
+    asks = select(assurance.merchant_runs, dataset.scope)
+    left = [ask for ask in asks if ask.key not in read_results(results)]
+    if left:
+        client = _model_client()
+        if isinstance(client, int):
+            return client
+        ask_all(
+            asks, assurance, dataset.scope, client, results, pool=pool, budget_cents=budget_cents
+        )
+    report = compute(asks, read_results(results), assurance.run_id)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "agent-controls.md").write_text(markdown(report), encoding="utf-8")
+    (out / "agent-controls.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(f"calls {report['calls']} of {len(asks)}, cost USD {_usd(report['cost_microcents'])}")
+    return EXIT_OK
 
 
 def _agent_eval(data: Path | None, db: Path | None, out: Path) -> int:
@@ -702,6 +828,60 @@ def _agent_eval(data: Path | None, db: Path | None, out: Path) -> int:
         print(f"error: cannot write {out}", file=sys.stderr)
         return EXIT_CANNOT_WRITE
     print(f"AGENT EVALUATION WRITTEN: {covered} of {len(exceptions)} cases, run {assurance.run_id}")
+    return EXIT_OK
+
+
+def _agent_cases(data: Path | None, db: Path | None, orders: Sequence[str], out: Path) -> int:
+    """Write `agent-cases.md`: the stored runs of the named orders, told case by case. The store is
+    opened read-only and no model is asked."""
+    from mra.agent_cases import FILE_NAME, RulesView, read_runs, render
+    from mra.agent_eval_store import StoreUnreadable
+
+    try:
+        dataset = load_dataset(_data_root(data))
+    except DatasetError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_NO_DATA
+    assurance = run_all(dataset, DEFAULT_PARAMS)
+    views: dict[str, RulesView] = {}
+    for merchant_id, found in assurance.merchant_runs.items():
+        for order_id in found.assessments.keys() & set(orders):
+            seen = found.assessments[order_id]
+            decision = decide(found, order_id, DEFAULT_PARAMS)
+            if isinstance(decision, ProposalPlan):
+                action = "action " + ", ".join(f"`{c.kind.value}`" for c in decision.components)
+            elif isinstance(decision, Wait):
+                again = decision.waiting.recheck_date
+                action = "wait" if again is None else f"wait, review again on {format_day(again)}"
+            else:
+                action = "no action"
+            views[order_id] = RulesView(
+                merchant_id,
+                order_id,
+                seen.primary or "none",
+                seen.difference_type.value,
+                seen.exposure_vnd,
+                action,
+            )
+    unknown = [order for order in orders if order not in views]
+    if unknown:
+        print(f"error: not in the data package: {', '.join(unknown)}", file=sys.stderr)
+        return EXIT_NO_DATA
+    path = db if db is not None else default_db_path()
+    if not path.is_file():
+        print(f"error: the workflow database does not exist: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    named = [views[order] for order in dict.fromkeys(orders)]
+    try:
+        text = render(assurance.run_id, named, read_runs(path, assurance.run_id, named))
+        write_texts(out, [(FILE_NAME, text)])
+    except StoreUnreadable as exc:
+        print(f"error: {exc}: {path}", file=sys.stderr)
+        return EXIT_NO_DATA
+    except OSError:
+        print(f"error: cannot write {out}", file=sys.stderr)
+        return EXIT_CANNOT_WRITE
+    print(f"AGENT CASES WRITTEN: {len(named)} orders, run {assurance.run_id}")
     return EXIT_OK
 
 
@@ -767,22 +947,9 @@ def _proposals_create(dataset: Dataset, db: Path | None) -> int:
     """Store the proposals the policy plans, merchant by merchant, and print what was done: ids
     and counts only. Running it again on the same data stores nothing."""
     path = db if db is not None else default_db_path()
-    if path.is_file():
-        try:
-            checked = verify_file(path)
-        except (DatabaseUnavailable, NotAWorkflowDatabase):
-            print(
-                f"error: not a workflow database, or it cannot be read now: {path}", file=sys.stderr
-            )
-            return EXIT_NO_DATA
-        if not checked.ok:
-            where = (
-                ""
-                if checked.first_bad_sequence is None
-                else f" at sequence {checked.first_bad_sequence}"
-            )
-            print(f"error: audit chain broken{where}: {checked.reason}", file=sys.stderr)
-            return EXIT_GATE_FAILED
+    unusable = _unusable_database(path)
+    if unusable is not None:
+        return unusable
     run_id = run_identity(dataset.manifest_digest, DEFAULT_PARAMS)
     reports: list[CreationReport] = []
     refusals: list[tuple[str, str, str]] = []
@@ -842,6 +1009,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _agent_run(
                 args.data, args.merchant, args.order, args.limit, args.pool, args.force, args.db
             )
+        if args.agent_command == "rules-only":
+            return _agent_rules_only(args.data, args.db)
+        if args.agent_command == "controls":
+            return _agent_controls(args.data, args.results, args.budget_cents, args.pool, args.out)
+        if args.agent_command == "cases":
+            return _agent_cases(args.data, args.db, args.order, args.out)
         if args.agent_command == "eval":
             return _agent_eval(args.data, args.db, args.out)
         return _agent_smoke(args.data, args.merchant, args.order, args.tier)
