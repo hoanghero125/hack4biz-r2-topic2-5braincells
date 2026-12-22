@@ -13,15 +13,15 @@
   .banner { grid-column: 1 / 4; }
   .two { display: grid; grid-template-columns: 134px 1fr; column-gap: 14px; row-gap: 10px; align-items: center; }
   .two .hero { font-size: 58px; }
-  .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; flex: none; width: 774px; }
-  .shot img { width: 771px; height: auto; display: block; }
-  .shot .screen { width: 774px; }
-  .map { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 34px; row-gap: 32px; }
+  .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; flex: none; width: 773px; }
+  .shot img { width: 770px; height: auto; display: block; }
+  .shot .screen { width: 773px; }
+  .map { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 34px; row-gap: 14px; }
   .map .node { position: relative; font-size: 21px; line-height: 1.25; padding: 8px 12px 10px; }
   .map .node b { font-size: 22px; color: var(--ink); }
   .map .api { grid-column: 2 / 4; }
   .map .to::after { content: ''; position: absolute; right: -26px; top: 50%; width: 14px; height: 14px; border-top: 3.5px solid var(--green-bright); border-right: 3.5px solid var(--green-bright); transform: translateY(-50%) rotate(45deg); }
-  .map .down::before { content: ''; position: absolute; left: 50%; bottom: -26px; width: 14px; height: 14px; border-right: 3.5px solid var(--green-bright); border-bottom: 3.5px solid var(--green-bright); transform: translateX(-50%) rotate(45deg); }
+  .map .down::before { content: ''; position: absolute; left: 50%; bottom: -13px; width: 14px; height: 14px; border-right: 3.5px solid var(--green-bright); border-bottom: 3.5px solid var(--green-bright); transform: translateX(-50%) rotate(45deg); }
 </style>
 </head>
 <body>
@@ -49,8 +49,8 @@
     <article class="panel">
       <h2><span class="n">02</span>AI cost per merchant a year</h2>
       <svg id="cost" class="chart"></svg>
-      <p>140 of 367 cases (38.15%) ran again on the stronger model, against 22% planned: VND 18,000 a merchant a year over the AI budget. The measured cost fits the VND 200,000 total only if onboarding and support take 128,000 instead of 146,000.</p>
-      <p class="src push">VND, base, 94 exceptions. Research note 10; agent evaluation; BRD&nbsp;§7.4, App.&nbsp;E.2</p>
+      <p>140 of 367 cases (38.15%) ran again on the stronger model, against 22% planned: VND 18,000 over the AI budget. The VND 200,000 total holds only if onboarding and support take 128,000 instead of 146,000.</p>
+      <p class="src push">VND, base, 94 exceptions. Research note 10; BRD&nbsp;§7.4, App.&nbsp;E.2</p>
     </article>
 
     <article class="panel">
@@ -64,16 +64,16 @@
 
     <article class="panel wide">
       <figure class="shot">
-        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>AI analysis tab, ORD-02095: the runs of the case</span></div><img src="../images/case-ai-runs.png" alt="The runs of ORD-02095: run 1, claude-haiku-5-5, did not pass the checks, 7 references not in the case records, not shown; run 2, claude-opus-5-5, passed the checks, same conclusion as the rules, shown here"></div>
+        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>AI analysis tab, ORD-02095</span></div><img src="../images/case-ai-answer.png" alt="The agent's answer on ORD-02095, same conclusion as the rules, confidence high: MoMo charged a fee of 25.170 ₫, exactly as the new contract CTR-0343 says; the net amount of 1.652.830 ₫ has reached the bank; the books recorded 18.458 ₫ under the old contract CTR-0342, so 6.712 ₫ is left open in the receivable"></div>
       </figure>
       <div class="txt">
-        <h2><span class="n">04</span>Every draft checked</h2>
-        <p>The checker rejected <strong>141 of 507</strong> live runs. The agent's own answer is shown for 333 of 367 exceptions; the other 34 show the rules' text, labelled.</p>
+        <h2><span class="n">04</span>What the AI wrote</h2>
+        <p>The checker refused its first draft: 7 references not in the case. Of 507 live runs it refused <strong>141</strong>; 333 of 367 exceptions show the agent's answer, 34&nbsp;the rules' text.</p>
         <p class="src push">Agent and control test reports</p>
       </div>
     </article>
 
-    <div class="banner risk"><div>Rules compute every amount; the AI's measured cost runs VND 18,000 a merchant a year over its budget.</div></div>
+    <div class="banner risk"><div>The AI reads each case without the rules' answer; a checker and a named person come before any action.</div></div>
   </main>
 
   <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">08 / 12</span></footer>

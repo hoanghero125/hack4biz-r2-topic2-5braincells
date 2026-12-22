@@ -138,27 +138,27 @@
       ]
     },
     {
-      "file": "case-ai-runs.png",
+      "file": "case-ai-answer.png",
       "slide": 8,
-      "use": "The runs of ORD-02095 on the AI analysis tab: the first draft failed the checks, the stronger model's draft passed and is shown",
+      "use": "What the agent wrote about ORD-02095, on the AI analysis tab: the answer that passed the checks",
       "user": "Owner MCH-030",
       "path": "/merchants/MCH-030/orders/ORD-02095",
       "tab": "AI analysis",
       "clip": {
         "x": 341,
-        "y": 1224,
-        "width": 771,
-        "height": 173
+        "y": 208,
+        "width": 770,
+        "height": 211
       },
       "viewport": [
         1560,
-        1900
+        1100
       ]
     },
     {
       "file": "case-advice-cod.png",
       "slide": 9,
-      "use": "The channel advice for MCH-018: cash on delivery on its website, with the closest VPBank service",
+      "use": "The channel advice for the website of MCH-018: the move out of cash on delivery and the closest VPBank service, with the cost of each on the same orders",
       "user": "Owner MCH-018",
       "path": "/merchants/MCH-018/channels",
       "tab": "Advice",
@@ -168,9 +168,9 @@
       ],
       "clip": {
         "x": 341,
-        "y": 571,
+        "y": 850,
         "width": 707,
-        "height": 284
+        "height": 156
       }
     }
   ]

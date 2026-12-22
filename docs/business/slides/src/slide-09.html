@@ -9,9 +9,10 @@
   .board { display: grid; grid-template-rows: auto 1fr auto; gap: 20px; }
   .r1 { display: grid; grid-template-columns: 620px 1fr; gap: 20px; }
   .r2 { display: grid; grid-template-columns: 560px 712px 1fr; gap: 20px; }
-  .shot { margin: 0; width: 712px; align-self: start; display: flex; flex-direction: column; gap: 8px; }
+  .shot { margin: 0; width: 712px; align-self: stretch; display: flex; flex-direction: column; gap: 8px; }
   .shot img { width: 707px; height: auto; display: block; }
   .shot .screen { width: 710px; }
+  .shot .says { margin: 6px 0 0; }
   .ttable th, .ttable td { text-align: left; white-space: normal; vertical-align: top; }
   .ttable td:first-child, .ttable th:first-child { padding-left: 12px; }
   .ttable td:first-child { font-weight: 700; white-space: nowrap; }
@@ -67,8 +68,9 @@
       </article>
 
       <figure class="shot">
-        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Channel advice, merchant MCH-018</span></div><img src="../images/case-advice-cod.png" alt="Channel advice for the website of MCH-018: offer cash-on-delivery buyers VietQR, which the channel already takes; cash on delivery is 28.75% of its gross sales, and 7 cash orders would have cost 92.570 ₫ less on VietQR"></div>
-        <figcaption class="src">40 merchants: 66 channels kept, 20 moved, 11 added, 2 dropped</figcaption>
+        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Channel advice, MCH-018: website, COD to VietQR</span></div><img src="../images/case-advice-cod.png" alt="Channel advice for the website of MCH-018, which is to move cash on delivery to VietQR. Closest VPBank service: MerchantQR, published fee 0.3% before VAT; on the same 9 orders 5.139 ₫ with VPBank, 0 ₫ with VietQR, 92.570 ₫ under the current contract; VPBank is better only if it pays within 1 business day"></div>
+        <p class="says">On these orders VPBank costs far less than today's COD contracts, and more than the 0% QR the shop already has.</p>
+        <figcaption class="src push">40 merchants: 66 channels kept, 20 moved, 11 added, 2 dropped</figcaption>
       </figure>
 
       <article class="panel">
@@ -82,7 +84,7 @@
       </article>
     </div>
 
-    <div class="banner risk"><div>VPBank earns when COD moves to its QR. Against a 0% QR provider it is dearer, and REVIA says so.</div></div>
+    <div class="banner risk"><div>VPBank earns when COD and plain transfers move to its QR. Against a 0% QR it is dearer, and REVIA says so.</div></div>
   </main>
 
   <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">09 / 12</span></footer>
