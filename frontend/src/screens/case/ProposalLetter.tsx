@@ -95,10 +95,6 @@ function LetterSheet({ letter, proposal }: { letter: Letter; proposal: Proposal 
             </li>
           ))}
         </ul>
-        <p className="mb-0 mt-[2mm] break-all">
-          {c.auditCode}: {letter.auditCode}
-        </p>
-        <p className="mb-0 mt-[2mm]">{c.notSent}</p>
       </footer>
     </article>,
     document.body,

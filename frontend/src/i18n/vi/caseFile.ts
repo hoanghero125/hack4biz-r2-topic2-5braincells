@@ -599,7 +599,6 @@ export const caseFile = {
     waitingNote: 'Thư gửi được sau khi đề xuất được duyệt.',
     approvedNote: 'Người duyệt đã duyệt hành động và số tiền.',
     approvedBy: 'Người duyệt đã duyệt hành động và số tiền:',
-    auditCode: 'Mã nhật ký',
     notSent: 'REVIA không tự gửi thư này ra ngoài.',
     regards: 'Trân trọng,',
   },

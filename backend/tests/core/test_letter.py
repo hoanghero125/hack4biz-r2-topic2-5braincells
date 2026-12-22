@@ -12,6 +12,7 @@ from mra.core.letter import (
     LETTER_CAUSES,
     Bilingual,
     UsableDraft,
+    addressed,
     letter_details,
     paid_by_customer,
     recipient_name,
@@ -109,6 +110,27 @@ def test_a_draft_that_waits_for_approval_in_other_words_is_not_used() -> None:
 def test_a_draft_without_a_closing_is_used_as_it_is() -> None:
     result = used(Bilingual("Hoàn {{T-1.amount_vnd}}.", "Refund {{T-1.amount_vnd}}."))
     assert result is not None and result.written == result.approved
+
+
+# --- the addressee --------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("vi", "en"),
+    [
+        ("Kính gửi nhà cung cấp dịch vụ thanh toán, đề nghị", "To the payment provider: please"),
+        ("Kính gửi MOMO: đề nghị", "Dear payment provider, please"),
+    ],
+)
+def test_a_partner_is_addressed_by_its_name(vi: str, en: str) -> None:
+    named = addressed(Bilingual(vi, en), Bilingual("MoMo", "MoMo"))
+    assert named.vi in ("Kính gửi MoMo, đề nghị", "Kính gửi MoMo: đề nghị")
+    assert named.en in ("To MoMo: please", "Dear MoMo, please")
+
+
+def test_a_letter_that_opens_another_way_is_left_as_it_is() -> None:
+    body = Bilingual("Đề nghị kiểm tra, kính gửi quý đơn vị.", "Please check: to the provider.")
+    assert addressed(body, Bilingual("MoMo", "MoMo")) == body
 
 
 # --- the rules' own letter ------------------------------------------------------------------------

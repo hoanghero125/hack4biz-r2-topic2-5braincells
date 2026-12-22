@@ -570,7 +570,6 @@ export const caseFile: typeof vi = {
     waitingNote: 'The letter can be sent once the proposal is approved.',
     approvedNote: 'The approver approved the action and the amount.',
     approvedBy: 'The action and the amount were approved by:',
-    auditCode: 'Audit log code',
     notSent: 'REVIA does not send this letter itself.',
     regards: 'Yours faithfully,',
   },
