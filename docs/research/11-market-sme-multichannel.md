@@ -4,6 +4,8 @@ Sources: desk research on 15 December 2026, web only, no interviews. The 39 sour
 
 **Purpose.** On 14 December 2026 the team fixed its target customer as small and medium-sized retail businesses that sell on several channels, with household businesses as a secondary segment, and the accountant in charge of reconciliation as primary user. Note 09 was written before that. This note supplements it with what can be found on the SME segment and says what cannot. It does not repeat note 09.
 
+**Since then:** on 21 December 2026 the customer became household businesses and micro enterprises (BRD section 1.2, D-42), partly because of the section "Findings that argue against the SME multi-channel focus" below.
+
 **Conventions** (as in note 09). Each question has Facts (sourced), Inference (labelled, the reasoning is ours) and Not found (with what was searched). Confidence: high = official or primary and recent (grade [A] in the sources file); medium = reputable secondary ([B]); low = weak, old, undated, conflicting or vendor-made ([C]). Vietnamese figures are quoted as published and the claim is translated. A vendor's survey of its own customers describes those customers, not the market. Figures seen only in search summaries are in the appendix and are not used as facts.
 
 This note is market evidence. It is kept apart from observations about the organisers' synthetic dataset (notes 02, 05 and 08).

@@ -4,7 +4,7 @@ Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Status: as buil
 
 REVIA: an AI-powered collection assurance service for multi-channel sellers. The target customer was changed after this proposal to household businesses and micro enterprises (BRD section 1.2); sections 1, 5 and 12 keep the earlier wording.
 
-The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
+The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product, except on the customer, which BRD section 1.2 now sets (D-42). This document keeps the design, the evidence and the plan.
 
 Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17 December 2026.
 
