@@ -145,6 +145,9 @@ export function SummaryTab({ data }: { data: CaseData }) {
   const hasDeductions = feeLines.length > 0 || Boolean(order.contractId)
   // The amount due taken apart, when it has more than its price. A pair shows both orders' figures side by side instead.
   const working = !related && position && order.dueLines.length > 1 ? { lines: order.dueLines, dueVnd: position.entitlementVnd } : null
+  // Cancelled or refunded, an order is due less than its contract net: the net stands above it, so both can be checked.
+  const reversed = position?.basis === 'ZERO_CANCELLED' || position?.basis === 'NET_AFTER_REFUND'
+  const beforeReversal = reversed ? order.contractualNetVnd : null
   const books = related ? null : (order.booksGap ?? null)
   const owner = proposal?.ownerTeam ?? cause?.defaultOwner ?? null
 
@@ -201,7 +204,9 @@ export function SummaryTab({ data }: { data: CaseData }) {
         {reason && (
           <Fact label={c.summary.facts.blank}>
             {reason.label}
-            <span className="block text-muted">{reason.explanation}</span>
+            <span className="block text-muted">
+              {conflict?.paymentId && order.blankReason === 'NO_PAYMENT' ? interpolate(c.summary.paymentOfAnother, { paymentId: conflict.paymentId }) : reason.explanation}
+            </span>
           </Fact>
         )}
       </dl>
@@ -241,6 +246,11 @@ export function SummaryTab({ data }: { data: CaseData }) {
                 <table className="w-full table-fixed border-collapse text-left">
                   <Head first={c.summary.statementColumns.line} />
                   <tbody>
+                    {beforeReversal !== null && (
+                      <Row label={c.summary.netBeforeReversal}>
+                        <Money vnd={beforeReversal} labels={labels} />
+                      </Row>
+                    )}
                     <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} /> : dash}</Row>
                     <Row label={position && position.moneyReceivedVnd < 0 ? c.summary.receivedNet : c.summary.received}>
                       {position ? <Money vnd={position.moneyReceivedVnd} /> : dash}

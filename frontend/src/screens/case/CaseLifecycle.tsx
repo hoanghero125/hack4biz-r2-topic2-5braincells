@@ -313,6 +313,13 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
               const reason = why === null ? undefined : l.unavailable[why]
               const secondPerson = leg.leg === 'BOOKS' && leg.status === 'OPEN' && legsMarkable && oneApprover
               const markReason = reason ?? (secondPerson && approvers.has(user?.userId ?? '') ? t.common.errors.BOOKS_NEED_SECOND_PERSON : undefined)
+              // The plan pays the customer nothing: the money already went back, so the open step must not be read as a payment to make.
+              const refunded =
+                leg.leg === 'CUSTOMER_REFUND' && leg.status === 'OPEN' && !p.components.includes('REFUND_CUSTOMER')
+                  ? p.components.includes('DISPUTE_CHARGEBACK')
+                    ? l.refundedByBank
+                    : l.refundedAlready
+                  : null
               const name = (action: string) => interpolate(l.actions.legFor, { action, leg: l.legs[leg.leg] })
               return (
                 <li key={leg.leg} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-rule py-2 last:border-b-0">
@@ -324,6 +331,7 @@ export function CaseLifecycle({ proposal: p, merchantId, onChanged }: { proposal
                         {leg.note ? `. ${leg.note}` : ''}
                       </span>
                     )}
+                    {refunded && <span className="block text-xs font-medium text-text">{refunded}</span>}
                     {secondPerson && <span className="block text-xs text-muted">{t.common.errors.BOOKS_NEED_SECOND_PERSON}</span>}
                   </span>
                   <LegStatusBadge status={leg.status} />

@@ -112,3 +112,70 @@ describe('the separate business account card', () => {
     })
   }
 })
+
+describe('the closest VPBank service, open on the card', () => {
+  const figure = (code: string, over: object) => ({ code, label: code, caption: null, valueVnd: null, valueBps: null, valueCount: null, valueBusinessDays: null, labels: [], status: 'PUBLISHED', source: null, ...over })
+  const block = (covers: string, over: object = {}) => ({
+    service: 'MerchantQR',
+    fit: 'DIRECT',
+    covers,
+    ranking: 'VPBANK_COSTLIER',
+    notRankedReasons: [],
+    betterIf: null,
+    betterIfText: null,
+    comparison: [
+      figure('TOP_CHOICE_COST', { valueVnd: 0, valueCount: 9 }),
+      figure('CURRENT_CONTRACT_COST', { valueVnd: 92_570, valueCount: 9, pricedOn: ['GHN', 'VIETQR'] }),
+      figure('VPBANK_RATE', { valueBps: 30, effectiveDate: '2026-08-01' }),
+      figure('VPBANK_FEES', { valueVnd: 5_139, valueCount: 9 }),
+      figure('CONTRACT_SETTLEMENT_DAYS', { valueBusinessDays: 1 }),
+    ],
+    ...over,
+  })
+  const show = (over: object, language: Language = 'en') => {
+    const { container } = render(
+      <LanguageProvider initialLanguage={language}>
+        <VerdictCard verdict={{ ...verdict, verdict: 'CHANGE_PROVIDER', alternativeProvider: 'VIETQR', vpbankBlocks: [block('CARD'), block('VIETQR')], ...over } as unknown as ChannelVerdict} />
+      </LanguageProvider>,
+    )
+    return container.textContent!.replace(/\s+/g, ' ')
+  }
+
+  it('names the service for the recommended payment, its fee, the three costs and when it would be better', () => {
+    expect(show({})).toContain(
+      'Closest VPBank service: MerchantQR' +
+        'Published fee 0.3%, before VAT, in force from 01/08/2026. ' +
+        'On the 9 orders through Giao Hàng Nhanh, VietQR: 5.139 ₫ with VPBank, 0 ₫ with VietQR, 92.570 ₫ under the current contract. ' +
+        'VPBank is better only if it pays within 1 business day; it publishes no settlement time.',
+    )
+  })
+
+  it('says the same in Vietnamese', () => {
+    expect(show({}, 'vi')).toContain('Với 9 đơn qua Giao Hàng Nhanh, VietQR: phí VPBank 5.139 ₫, VietQR 0 ₫, hợp đồng hiện tại 92.570 ₫.')
+  })
+
+  it('where VPBank is cheaper, says that instead of a condition', () => {
+    const text = show({ vpbankBlocks: [block('VIETQR', { ranking: 'VPBANK_CHEAPER' })] })
+    expect(text).toContain(`${en.channels.vpbank.ranking.VPBANK_CHEAPER}.`)
+    expect(text).not.toContain('VPBank is better only if')
+  })
+
+  it('puts that service first among the comparisons', () => {
+    show({})
+    const covers = screen.getAllByText(/^Payment type: /).map((el) => el.textContent)
+    expect(covers[0]).toContain('VietQR')
+  })
+
+  it('leaves the costs out when they are not of the same orders', () => {
+    const uneven = block('VIETQR')
+    uneven.comparison[1] = figure('CURRENT_CONTRACT_COST', { valueVnd: 92_570, valueCount: 7, pricedOn: ['GHN'] })
+    const text = show({ vpbankBlocks: [uneven] })
+    expect(text).toContain('Published fee 0.3%')
+    expect(text).not.toContain('92.570 ₫ under')
+  })
+
+  it('is absent when no other provider is recommended or no VPBank service covers it', () => {
+    expect(show({ alternativeProvider: null })).not.toContain('Closest VPBank service')
+    expect(show({ vpbankBlocks: [block('CARD')] })).not.toContain('Closest VPBank service')
+  })
+})

@@ -175,6 +175,22 @@ describe('F20 the four steps of a reversal', () => {
     expect(close).toHaveAccessibleName(/còn phần việc hoàn trả chưa xong/)
   })
 
+  it('an open refund step of a plan that pays the customer nothing says the money already went back, and how to mark it', async () => {
+    const byBank = 'Ngân hàng đã ghi nợ để trả lại chủ thẻ. Không hoàn thêm cho khách; đánh dấu không áp dụng.'
+    const already = 'Khách đã được hoàn tiền (xem tab Bằng chứng). Không hoàn thêm; đánh dấu đã xong.'
+    const shows = async (components: string[], statuses: string[]) => {
+      await openProposalTab(worldWith(N.approved, { ...sentReversal(statuses), components }), OWNER_ID)
+      const shown = [byBank, already].filter((words) => page().includes(words))
+      cleanup()
+      return shown
+    }
+    expect(await shows(['DISPUTE_CHARGEBACK'], [])).toEqual([byBank])
+    expect(await shows(['CORRECT_BOOKS'], [])).toEqual([already])
+    // a plan that refunds the customer, or a step already marked, says neither
+    expect(await shows(['REFUND_CUSTOMER'], [])).toEqual([])
+    expect(await shows(['DISPUTE_CHARGEBACK'], ['NOT_APPLICABLE'])).toEqual([])
+  })
+
   it('marking a step not applicable needs a note, and sends the step, its state and the note', async () => {
     const world = worldWith(N.approved, sentReversal([]))
     const app = await openProposalTab(world, ACCOUNTANT_ID, (c) => (c.method === 'POST' && c.path.endsWith('/legs') ? answer({ ...world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.approved)) }) : undefined))

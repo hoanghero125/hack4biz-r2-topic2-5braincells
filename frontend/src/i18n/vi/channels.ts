@@ -132,6 +132,15 @@ export const channels = {
     services: '{n} dịch vụ',
     servicesOne: '{n} dịch vụ',
     covers: 'Loại thanh toán: {type}',
+    // The VPBank service for the recommended kind of payment, shown open on the verdict card.
+    closest: {
+      title: 'Dịch vụ VPBank gần nhất: {service}',
+      fee: 'Phí công bố {rate}, chưa gồm VAT, áp dụng từ {date}.',
+      cost: 'Với {orders} qua {providers}: phí VPBank {vpbank}, {to} {best}, hợp đồng hiện tại {now}.',
+      orders: '{n} đơn',
+      ordersOne: '{n} đơn',
+      betterIf: 'VPBank chỉ tốt hơn nếu tiền về trong {days}; ngân hàng chưa công bố thời gian quyết toán.',
+    },
     fit: {
       DIRECT: 'Cùng loại dịch vụ',
       SUBSTITUTE: 'Có thể thay thế',
