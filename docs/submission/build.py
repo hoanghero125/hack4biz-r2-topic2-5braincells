@@ -1,6 +1,6 @@
 """Builds the submission package: the PDF documents in this folder and the zip file for the organisers.
 
-The sources stay where they are (docs/requirements, docs/design, docs/api, docs/generated, docs/diagrams and
+The sources stay where they are (docs/design, docs/api, docs/generated, docs/diagrams and
 src/ here); this script puts the cover, the contents and the running header around them and prints them with
 Chromium. Links to other files of the repository become links to GitHub at the submitted tag.
 
@@ -91,9 +91,6 @@ DOCUMENTS = [
                  Drawing("To-Be, part 5", TO_BE, 222, (2985, 764, 3822, 1664)),
                  Drawing("To-Be, part 6, the review", TO_BE, 100, (2240, 1472, 2990, 1894)),
                  Drawing("To-Be, part 6, the consent", TO_BE, 82, (905, 1520, 2240, 1894))]),
-    Document("stories", "Use Cases & User Stories", "4", "Use Cases and User Stories",
-             "Thirteen use cases and 54 user stories with acceptance criteria, among them the case where the right action is to wait.",
-             ["docs/requirements/use-cases.md"], levels=(2,), classes="stories"),
     Document("mockup", "Wireframe UI Mockup", "5", "Wireframes and UI Mockup",
              "The key screens of the working journey: a wireframe beside the running product, then the four situations screen by screen.",
              ["docs/design/ui-mockup.md"], page="A4 landscape", base="10pt", classes="mockup", skip=["Retaking the screenshots"]),
@@ -108,10 +105,11 @@ DOCUMENTS = [
              ["docs/submission/src/prompt-engineering.md"], classes="break",
              css="th, td { padding-block: .24rem; } .keep { break-inside: avoid; } td:first-child a { white-space: nowrap; } .break [id^=part-3] { break-before: auto; margin-top: 2rem; } .note { break-inside: avoid; margin: .9rem 0 1.2rem; padding: .1rem 1rem; border-left: .2rem solid var(--amber); }"),
 ]
-# The two deliverables whose files are made elsewhere, and the file each one is copied from.
+# The deliverables made elsewhere, and the file each one is copied from.
 COPIED = {
     f"{TEAM}_Project Overview.pptx": "docs/business/slides/REVIA-deck.pptx",
-    f"{TEAM}_BRD.docx": "docs/brd/REVIA-BRD-v1.11.docx",
+    f"{TEAM}_BRD.docx": "docs/brd/REVIA-BRD-v1.14.docx",
+    f"{TEAM}_Use Cases & User Stories.pdf": f"docs/submission/{TEAM}_Use Cases & User Stories.pdf",  # printed by Word
 }
 
 
@@ -264,25 +262,9 @@ def taken(m):
     return with_links(text, (ROOT / name).parent)
 
 
-def short_summary(text):
-    """The closing table of the use cases, with what each story gives in place of the names of its tests."""
-    wants = dict(re.findall(r"^\*\*(US-\d+)\.\*\* As (?:an? |the )?.*?, I want (.*?)(?:, so that .*|\.)$", text, flags=re.M))
-    rows = re.findall(r"^\| (US-\d+) \| ([^|]*) \| ([^|]*) \| [^|]* \| (Built|In part)\b.*\|$", text, flags=re.M)
-    if not rows or [row[0] for row in rows] != list(wants):
-        sys.exit("use-cases.md: the stories and the rows of the closing table do not match")
-    table = "| Story | The user wants | BRD | Screen | State |\n|---|---|---|---|---|\n" + "".join(
-        f"| {story} | {wants[story]} | {brd} | {screen} | {state} |\n" for story, brd, screen, state in rows)
-    before, after = text.split("| Story | BRD | Screen | Matrix row | State today |\n")
-    after = re.sub(r"\A(?:\|.*\n)+", "", after)
-    note = "The tests behind each acceptance criterion are named in [this table in the repository](use-cases.md#story-summary-and-state-today).\n\n"
-    return before + note + table + after
-
-
 def read_source(doc, name):
     path = ROOT / name
     text = path.read_text(encoding="utf-8")
-    if doc.key == "stories":
-        text = short_summary(text)
     text = with_links(TAKE.sub(taken, text), path.parent)
     if "<!-- take " in text:
         sys.exit(f"{name}: a line that takes a section is not written as the build reads it")

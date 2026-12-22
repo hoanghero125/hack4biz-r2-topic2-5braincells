@@ -127,7 +127,7 @@ Pull request đã merge vào `develop` có hiện trên bảng (thành việc ri
 
 Việc tài liệu: đặt tệp vào Dumper, gắn tệp vào việc bằng nút "Gắn từ Dumper", chuyển việc sang "Chờ duyệt" và nhắn người xem lại.
 
-Bản nháp đầy đủ của BRD nằm ở `docs/brd/brd.md`. Mỗi người rà soát các mục của mình. Khi cần sửa, gửi nội dung cho hai kỹ sư để đưa vào repo.
+Bản nháp đầy đủ của BRD nằm ở `docs/brd/brd.md`. Mỗi người rà soát các mục của mình. Bản gốc là file Word trong `docs/brd/`; khi cần sửa, sửa trong Word rồi gửi cho kỹ sư fullstack để đưa vào repo.
 
 ## 6. Nhịp làm việc
 

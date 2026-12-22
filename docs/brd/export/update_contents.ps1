@@ -1,5 +1,5 @@
 # Opens a .docx in its own Word instance, updates the table of contents and all fields, saves it in the current
-# format and prints the page count on the last line. Never attaches to a Word the user has open; on any error the
+# format, saves the PDF beside it and prints the page count on the last line. Never attaches to a Word the user has open; on any error the
 # document is closed without saving.
 param([Parameter(Mandatory)][string]$Path)
 $ErrorActionPreference = "Stop"
@@ -54,12 +54,13 @@ try {
     $after = ($doc.TablesOfContents | ForEach-Object { $_.Range.Text }) -join ""
     if ($before -eq $after) { break }
   }
-  # The fonts travel in the file, whole, so it looks the same and can be edited where Segoe UI is not installed (a Mac).
+  # The fonts travel in the file, whole, so it looks the same and can be edited on a machine without them.
   $doc.EmbedTrueTypeFonts = $true
   $doc.SaveSubsetFonts = $false
   $doc.DoNotEmbedSystemFonts = $false
   $pages = $doc.ComputeStatistics(2)   # wdStatisticPages
   $doc.Save()
+  $doc.ExportAsFixedFormat([IO.Path]::ChangeExtension($Path, ".pdf"), 17, $false, 0, 0, 1, 1, 0, $true, $true, 1)   # PDF with bookmarks
   $doc.Close(0)
   $doc = $null
   Write-Output $pages

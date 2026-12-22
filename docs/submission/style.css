@@ -68,7 +68,6 @@ th, td { border: .05rem solid var(--rule); padding: .35rem .5rem; vertical-align
 tr { break-inside: avoid; }
 tr.tall { break-inside: auto; }
 table:not(:has(tbody tr:nth-child(6))) { break-inside: avoid; }
-.stories th, .stories td { padding-block: .22rem; }
 table.tight { font-size: .82rem; }
 table.tight td { overflow-wrap: break-word; }
 table.evidence { table-layout: fixed; }
