@@ -15,7 +15,7 @@ The team's business flow diagrams below are not deliverable 3; they show the sam
 |---|---|---|---|
 | `REVIA-business-flow-as-is.pdf` | As-Is business flow: the eight stages of Case Appendix C with the steps of the As-Is step table and their pain codes | One A4 landscape page | 7.5 pt |
 | `REVIA-business-flow-to-be.pdf` | To-Be business flow: the BRD 1.5 process from data intake to the period close, with where the AI acts and where people approve | One A4 landscape page | 7.5 pt |
-| `to-be-overview-brd.png` and `.svg` | Compact To-Be flow for the BRD body, sized for half an A4 portrait page (170 mm wide, 112 mm tall) | Image | 6.8 pt |
+| `to-be-overview-brd.png` and `.svg` | Compact To-Be flow for the body of BRD 1.5 to 1.7, sized for half an A4 portrait page (170 mm wide, 112 mm tall) | Image | 6.8 pt |
 
 Each PDF page carries the diagram's title, legend and source line. The export script (below) prints them from `as-is-flow.html` and `to-be-flow.html`: the drawing is fitted inside 8 mm margins, so 1600 drawing units take 281 mm and text of 15 units, the smallest on both pages, prints at 7.5 pt. The overview's smallest text is 17 units on a 1200-unit width.
 
@@ -37,7 +37,7 @@ Earlier team drawings, made for BRD 1.5; the submitted flow diagrams are the two
 | Diagram | Source (edit this) | Files |
 |---|---|---|
 | As-Is business flow | `gen/make_asis.py`, which writes `as-is-flow.html` | `as-is-flow` (full, also printed as `REVIA-business-flow-as-is.pdf`), `as-is-flow-slide` (slide cut) |
-| To-Be business flow | `gen/make_tobe.py` with `gen/tobe_full.py` and `gen/tobe_small.py`, which write `to-be-flow.html` | `to-be-flow` (full, also printed as `REVIA-business-flow-to-be.pdf`), `to-be-flow-slide` (slide cut), `to-be-overview-brd` (BRD body) |
+| To-Be business flow | `gen/make_tobe.py` with `gen/tobe_full.py` and `gen/tobe_small.py`, which write `to-be-flow.html` | `to-be-flow` (full, also printed as `REVIA-business-flow-to-be.pdf`), `to-be-flow-slide` (slide cut), `to-be-overview-brd` (body of BRD 1.5 to 1.7) |
 | Sequence: one exception | `sequence-exception.html` | `sequence-exception` (four panels stacked), `sequence-exception-1`, `-2`, `-3`, `-4` (one panel each), `sequence-exception-slide` (slide cut) |
 | System overview | `system-overview.html` | `system-overview` (full), `system-overview-slide` (slide cut) |
 
@@ -51,7 +51,7 @@ The table gives the smallest text on the page, in points, when the image is fitt
 |---|---|---|
 | Deliverable 3, as handed in | `REVIA-BPMN-as-is.pdf`, `REVIA-BPMN-to-be.pdf` | Not measured |
 | The same journey from the AI's role | `REVIA-business-flow-as-is.pdf`, `REVIA-business-flow-to-be.pdf` | 7.5 pt |
-| BRD body, half an A4 portrait page | `to-be-overview-brd.png` | 6.8 pt |
+| Body of BRD 1.5 to 1.7, half an A4 portrait page | `to-be-overview-brd.png` | 6.8 pt |
 | Slide, As-Is | `as-is-flow-slide.png` | 10.1 pt |
 | Slide, To-Be | `to-be-flow-slide.png` | 10.1 pt |
 | Slide, sequence | `sequence-exception-slide.png` | 10.0 pt |
@@ -171,7 +171,7 @@ One picture of the product, in a full version and a slide cut:
 - The agent reaching the language model through read-only tools scoped to one merchant, on the routine tier with one re-run on the upper tier; the checked stand-in when no live answer can be shown; and what the model sees and never sees.
 - The workflow module as the only writer, into the stored state; its box lists proposals, investigations, approvals, determinations, consents and the audit trail.
 - The evaluation harness, outside the product: it reads the stored runs through the workflow store and calls no model.
-- The roles with their rights, and the screens of the web app (Sign in, Overview, Orders, To do, Not yet due, Proposals and approvals, Channel analysis; for bank staff, Businesses). The Case file opens from an order, and the Business summary from the list of businesses.
+- The roles with their rights, and the screens of the web app (Sign in, Overview, Orders, Case file, To do and proposals, Receivables, Untied credits, Period revenue, Channel analysis; for bank staff, Businesses and Business summary). The Case file opens from an order, and the Business summary from the list of businesses.
 
 | Element | Source |
 |---|---|
@@ -182,7 +182,7 @@ One picture of the product, in a full version and a slide cut:
 | Data package read once at start-up, checked against its manifest | Architecture §1.1, §2.4, §5.2 |
 | Language model: Claude, every case on the routine tier, one re-run on the upper tier when the first answer fails or does not agree, never a third. The rule that chooses a tier (as designed) is not built and is not drawn; Architecture §4.1, §4.5 | Architecture §1.1, §4.1, §4.5 |
 | The agent's stand-in, handed the finding, checked, labelled "Rules only", used when no live answer can be shown | Architecture §2.2, §4.9 |
-| What the model sees and never sees | Architecture §2.4 (point 4), §2.5, §4.2, §4.3; BRD §2.5 |
+| What the model sees and never sees | Architecture §2.4 (point 4), §2.5, §4.2, §4.3; BRD BR-28 (section 4.3) and R-43 (section 5.4) |
 | Roles and their rights | Architecture §5.1 |
 | The screens of the web app; Businesses and Business summary as bank staff's screens | Architecture §8.3, §2.4 (point 6), §5.4; the built navigation |
 | Evaluation harness: reads the stored runs through the workflow store, calls no model | Architecture §4.10 |
@@ -223,4 +223,4 @@ node docs/diagrams/gen/check.mjs docs/diagrams/to-be-flow.html <empty folder for
 
 Each `make_` script prints the drawing heights. Keep the full drawings at most 1104 units tall, or the PDF text drops below 7.5 pt; keep the overview at most 900. `check.mjs` reports the smallest text, text outside its box, overlapping text, and connectors that cross a box or text or touch each other, and writes a 1x PNG of each drawing for a look. The flags expected on these pages are the circled continuation numbers over their node and the T-junctions where the exception path branches.
 
-The script reads every `.html` page in this folder and writes all the SVG and PNG files listed above, and the two PDF pages of deliverable 3 from the drawings marked `data-pdf`. It uses the front end's installed Playwright (the `@playwright/test` package) and nothing else.
+The script reads every `.html` page in this folder and writes all the SVG and PNG files listed above, and the two business flow PDF pages from the drawings marked `data-pdf`. It uses the front end's installed Playwright (the `@playwright/test` package) and nothing else.

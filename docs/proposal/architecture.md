@@ -1,6 +1,6 @@
 # Architecture: AI Merchant Revenue Assurance Agent (MVP)
 
-Status: as built, 18 December 2026. The document states what is built; the design of 15 December is kept where marked. The product idea was agreed on 14 December 2026, and the product is named REVIA, short for Revenue Intelligence Assistant (decided 17 December 2026). The customer and the user follow the team's product proposal ([`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md)).
+Status: as built, 22 December 2026; figures frozen on 18 December 2026. The document states what is built; the design of 15 December is kept where marked. The product idea was agreed on 14 December 2026, and the product is named REVIA, short for Revenue Intelligence Assistant (decided 17 December 2026). The customer and the user are those of BRD section 1.2; they replace the ones in the team's first product proposal ([`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md)).
 Submission deadline: 23:59, 23 December 2026 (Vietnam time).
 
 This is the full design that section 11 of the [solution proposal](proposal.md) summarises. The product decisions (the focus, the role of the AI, the protections, the demonstration situations) are made in the proposal. This document says how the product is put together.
@@ -14,12 +14,12 @@ Beside this document:
 
 A Python core computes, with integer arithmetic and no model, what every order was entitled to and when (Appendix A), ties payments, payouts, bank lines and book entries together, keeps every finding on an order with one primary cause, and sizes the money gap at order level. A Claude agent then investigates each exception blind to the core's verdict, through six read-only tools bound to one merchant, and returns hypotheses, cited evidence and a drafted action in Vietnamese and English. The agent never types a number: every figure in its text is a reference to a record field, and a deterministic checker resolves the references, compares the agent's cause with the core's, and rejects anything outside the action policy. The agreement between the two readings is computed, stored and shown; it decides only whether a case is run once more on the upper tier and whether the agent's answer is shown. Proposals do not depend on it: they are made from the rules' plan, with the rules' draft, whatever the agent answered, and only a finding that the rules send to a person (conflicting evidence, or a finding the action leaves out) waits for that person's determination. Actions are proposals only, approved by one or two named people, recorded in an append-only audit trail. A FastAPI service exposes this to a bilingual React front end. The agent command refuses to start without an API key; a case with no live answer that can be shown carries a checked rules-only draft, labelled as such, and the proposals, approvals and export work the same without a model.
 
-**Sources, in the order they win:** the organisers' clarifications log (none seen), the case, the data package, then the project's own published documents: the [solution proposal](proposal.md) for product decisions, and the research notes for the evidence behind them. Two research notes shape this design most:
+**Sources, in the order they win:** the organisers' clarifications (applied so far: at most 12 slides, 20 December 2026; BRD body at most 20 pages), the case, the data package, then the project's own published documents: the [solution proposal](proposal.md) for product decisions, and the research notes for the evidence behind them. Two research notes shape this design most:
 
 | Research note | What it settles here |
 |---|---|
 | The [dataset study](../research/08-dataset-study.md), with its scripts in [`research/dataset-study/scripts/`](../../research/dataset-study/scripts/) | The dataset study was re-derived independently and agreed on all 2,400 orders (1,813 clean, 220 in transit, 367 exceptions), so the rule structure is safe to build on. (1) A mis-linked payment is an evidence conflict with a provisional exposure, not a zero (section 3.5). (2) Bank lines are classified by structured fields, never by description text (section 3.4). (3) An order can carry several findings with one primary, and money is sized at order level (section 3.6). (4) No positional reads of payments; gross receivable from the order's own fields; medians at their true value; assumed-rail exposure labelled wherever shown; the worked examples reproduce on the 20 that can be tested |
-| The [market research](../research/09-market-research.md), with its [source list](../research/09-market-research-sources.csv) | (1) The earlier focus on small merchants with no accounting staff, now the secondary segment. The team's agreed customer is the multi-channel SME retailer, with the reconciliation accountant as primary user, so the merchant screens show the plain finding with its accounting entries beside it (section 8.3). (2) VPBank's published fee schedule (Q8 of that note): VPBank terms live in a reference table where each row has a source, a date and a status of `PUBLISHED` or `ASSUMPTION` (section 7.3). (3) The payment-complaint clock, and a refund target of our own for cancelled orders, appear as labelled reference dates, not as engine rules (section 5.5) |
+| The [market research](../research/09-market-research.md), with its [source list](../research/09-market-research-sources.csv) | (1) The target customer: household businesses and micro enterprises that sell on several channels and have no finance team; the primary user is whoever keeps the books (BRD section 1.2). The merchant screens therefore state the finding in plain words, with its accounting entries beside it for the person who books it (section 8.3). (2) VPBank's published fee schedule (Q8 of that note): VPBank terms live in a reference table where each row has a source, a date and a status of `PUBLISHED` or `ASSUMPTION` (section 7.3). (3) The payment-complaint clock, and a refund target of our own for cancelled orders, appear as labelled reference dates, not as engine rules (section 5.5) |
 
 The demonstration situations are set in the proposal: the fourth is ORD-02095, and the mis-linked pair ORD-01482 / ORD-01483 is the headline edge case (section 8.4).
 
@@ -218,6 +218,8 @@ def record_case(merchant_id: str, new: NewCase, actor: Actor) -> RecordedCase   
 | `proposals` | id, merchant, state, action components (kind, recipient, owner team, amount, changes-books flag), action amount, changes-books flag, required approvals with the rule and its text, finding snapshot and its hash, draft (vi, en), source, investigation id, determination subject, created by and at, exported at | The findings it covers are in `proposal_findings` |
 | `proposal_findings` | proposal, finding id, position | The findings of a proposal in the order given; a row cannot be changed or deleted |
 | `approvals` | proposal, user, display name, role, decision, note, time | Unique on (proposal, user); a row cannot be changed or deleted |
+| `case_legs` | proposal, leg, status, note, user, role, time | The steps of a reversal; a row cannot be changed or deleted |
+| `partner_replies` | proposal, outcome, note, user, role, time | The other side's answer; a row cannot be changed or deleted |
 | `determinations` | merchant, subject, question, answer, user, display name, role, note, time | A person's recorded answer where the rules send a finding to a person (as designed, also where the agent disagrees; as built, the agent's agreement is not read); unique on (merchant, subject); a row cannot be changed or deleted |
 | `consents` | merchant, purpose, status, user, display name, role, text version, time | Section 5.4; a row cannot be changed or deleted |
 | `investigations` | merchant, investigation id, attempt, order, source, status, failure class, tier, model asked and served, effort, prompt version, input hash, tokens, cost in micro-cents, the checked result and the facts it cites (only when the checker accepted it unchanged), the owner the model named when the checker replaced it, the steps without their messages, started and completed, recorded by and at | One row per attempt; a later run of the same id is a new attempt; a row cannot be changed or deleted |
@@ -530,7 +532,7 @@ The model is told to write no digits. Every amount, date, count and identifier i
 - The web app replaces each reference with the value the API lists for it: amounts and dates in one format for both languages (`418.460 ₫`, `14/09/2026`), rates with the language's decimal mark; a reference is not a link (`frontend/src/screens/case/RefText.tsx`).
 - The checker rejects any text that still contains a digit once the references are removed, and any reference that is not in the registry.
 
-So a number on the screen is either the core's or absent. The alternative, letting the model write numbers and validating them afterwards, was rejected: Vietnamese and English number styles, rounding in prose and "about 0.4 million" make extraction unreliable in both directions. A known limit: a number spelled out in words would pass the checker. The prompt forbids it, and the agent's text is shown only on the AI analysis tab, never in a proposal.
+So a number on the screen is either the core's or absent. The alternative, letting the model write numbers and validating them afterwards, was rejected: Vietnamese and English number styles, rounding in prose and "about 0.4 million" make extraction unreliable in both directions. A known limit: a number spelled out in words would pass the checker. The prompt forbids it. The agent's text is shown on the AI analysis tab and, when the checker accepted it and its amounts are the proposal's, as the text of the letter (section 5.2); the reference block with the amounts is always written by the rules.
 
 ### 4.5 Running over all exceptions: batching, caching, cost and time
 
@@ -612,7 +614,7 @@ The agreement is computed by the guard, stored with the check report, and shown.
 | `PARTIAL` | The agent's primary equals one of the core's secondary findings, or the reverse | "Same order, different lead cause", both shown | A routine run is run again on the upper tier; the agent's answer is shown only if the last run agrees, otherwise the rules-only stand-in is shown |
 | `DISAGREE` | Anything else, including an exception the agent sees on an order the core cleared and the reverse | Both readings side by side with their evidence | As `PARTIAL` |
 | `NO_OPINION` | The agent answers `UNDETERMINED` or low confidence | "AI could not decide" | As `PARTIAL` |
-| `NOT_RUN`, `FAILED` | Refusal, timeout, error, or the stand-in | "Rules only" | The rules-only stand-in is shown if the checker accepts its draft; if it rejects it, nothing is shown. The proposal is the core's, with its own draft, as in every row |
+| `NOT_RUN`, `FAILED` | Refusal, timeout, error, or the stand-in | "Rules only" | The rules-only stand-in is shown if the checker accepts its draft; if it rejects it, nothing is shown. The proposal is the core's, and its letter is the rules' text |
 
 A case that ran on the routine tier and came out as `PARTIAL`, `DISAGREE` or `NO_OPINION`, or whose answer the checker rejected, or whose answer did not fit the result schema, or that ended in a refusal, is run once more on the upper tier before anything is shown. A routine run that failed in any other way (a timeout, an API error, a limit reached, a truncated answer, an answer about another order, a missing tool call or a tool error) is not. The outcome of that second run is the one in the table. Both runs are kept in the case's record and stored with it (section 4.5).
 
@@ -671,7 +673,7 @@ Whoever holds the money is the carrier for cash on delivery, the marketplace whe
 
 | Failure | Detection | What the user gets |
 |---|---|---|
-| No credentials, no network, authentication error | `mra agent run` refuses to start without `ANTHROPIC_API_KEY`; an SDK error fails the case | The API never calls a model: a case shows its stored investigation, or the rules' own reading once `mra agent rules-only` has stored it, or none, and its proposal carries the rules' draft either way |
+| No credentials, no network, authentication error | `mra agent run` refuses to start without `ANTHROPIC_API_KEY`; an SDK error fails the case | The API never calls a model: a case shows its stored investigation, or the rules' own reading once `mra agent rules-only` has stored it, or none, and its letter is the AI's stored text when that was accepted, otherwise the rules' draft |
 | Refusal | `stop_reason` is `refusal`, checked before reading content | On the routine tier the case is run again on the upper tier. On the upper tier the server-side fallback has already retried on another model and the serving model is recorded. If the final answer is still a refusal: "Rules only". No tool from that turn is executed |
 | Truncated | `stop_reason` is `max_tokens` | One retry with a doubled limit, cut to what the investigation's output ceiling leaves (no retry if that is less than the first limit), then failed |
 | Malformed | The answer does not fit the result schema, or the model stops in a way that gives no answer | It does occur on the routine tier despite structured output; the run is failed. On the routine tier the case is run again on the upper tier; on the upper tier it stays failed: "Rules only" |
@@ -722,7 +724,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 
 The owner, the accountant and the designated second approver may each return a proposal with a reason, which sends it back to drafting, and export an approved one; bank staff and the agent may do neither. Only the owner may grant or withdraw consent, and only the owner and the accountant may record determinations (the role sets of the workflow store in `backend/src/mra/workflow/store.py`: `DECIDERS` for approving, returning, exporting and closing, `PREPARERS` for confirming a case as sent, recording a partner's reply, marking the steps of a reversal and resubmitting a returned proposal, `DETERMINERS` and `CONSENTERS`; decision D-27 for the refusal code and for a return by any approver).
 
-The roles stay as they are. The merchant accountant is the primary user: the person who works the worklist, reviews the evidence and prepares the actions (the case lists merchant accountants as preparing claims, research note 01). The owner, director or finance manager (the merchant owner role) gives the merchant's consent, and the second approval normally comes from them; the table above still lets the accountant approve. This is a design decision that follows from the agreed user (research note 01).
+The roles stay as they are. The person who keeps the books is the primary user (BRD section 1.2), in the product the accountant role or, in a household business, the owner: the person who works the worklist, reviews the evidence and prepares the actions (the case lists merchant accountants as preparing claims, research note 01). The owner, director or finance manager (the merchant owner role) gives the merchant's consent, and the second approval normally comes from them; the table above still lets the accountant approve. This is a design decision that follows from that user.
 
 Sign-in is simulated: the user picks a seeded demo user, and the README says so. The session is a signed cookie holding the user id.
 
@@ -773,7 +775,7 @@ Every event is one row, written in the same transaction as the change it records
 | Sequence, time | Monotonic number; UTC timestamp |
 | Actor | Kind (`USER`, `AGENT`, `SYSTEM`), id, display name, role at the time |
 | Merchant | Always present for merchant events |
-| Event type | `INVESTIGATION_COMPLETED`, `CHECK_REPORTED`, `AGREEMENT_COMPUTED`, `DETERMINATION_RECORDED`, `PROPOSAL_CREATED`, `APPROVAL_GRANTED`, `APPROVAL_REJECTED`, `PROPOSAL_SUPERSEDED`, `PROPOSAL_EXPORTED`, `PROPOSAL_SENT`, `PARTNER_REPLY_RECORDED`, `LEG_RECORDED`, `PROPOSAL_CLOSED`, `PROPOSAL_RESUBMITTED`, `PROPOSAL_DRAFT_REWORDED`, `CONSENT_GRANTED`, `CONSENT_WITHDRAWN`, `RECOMMENDATION_GENERATED`, `ACCESS_DENIED` (`RECOMMENDATION_GENERATED` is defined and never written: the recommendation is not stored) |
+| Event type | `INVESTIGATION_COMPLETED`, `CHECK_REPORTED`, `AGREEMENT_COMPUTED`, `DETERMINATION_RECORDED`, `PROPOSAL_CREATED`, `APPROVAL_GRANTED`, `APPROVAL_REJECTED`, `PROPOSAL_SUPERSEDED`, `PROPOSAL_EXPORTED`, `PROPOSAL_SENT`, `PARTNER_REPLY_RECORDED`, `LEG_RECORDED`, `PROPOSAL_CLOSED`, `PROPOSAL_RESUBMITTED`, `PROPOSAL_DRAFT_REWORDED`, `CONSENT_GRANTED`, `CONSENT_WITHDRAWN`, `RECOMMENDATION_GENERATED`, `CREDIT_MATCH_RECORDED`, `CREDIT_MATCH_UNDONE`, `ACCESS_DENIED` (`RECOMMENDATION_GENERATED` is defined and never written: the recommendation is not stored) |
 | Subject | Type and id (finding, proposal, consent, …) |
 | Payload | The finding snapshot and its hash; the source record ids (table, record, fields) that the finding and the proposal rest on; run id, rules version; for agent events the prompt version, model asked, model served, API message ids, check report; for approvals the amount and the rule that set the number of approvals |
 | Chain | Hash of the previous event and hash of this one |
@@ -960,7 +962,7 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | 403 | `FORBIDDEN_MERCHANT`, `CONSENT_REQUIRED`, `ROLE_NOT_ALLOWED` |
 | 404 | `NOT_FOUND` (also for an order of another merchant) |
 | 405 | `METHOD_NOT_ALLOWED` |
-| 409 | `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED` |
+| 409 | `INVALID_STATE`, `SECOND_APPROVER_MUST_DIFFER`, `ALREADY_DECIDED`, `STALE_FINDING`, `DETERMINATION_REQUIRED`, `BOOKS_NEED_SECOND_PERSON` |
 | 422 | `VALIDATION_ERROR` |
 | 500 | `INTERNAL` (no internal detail) |
 | 501 | `NOT_AVAILABLE_YET` |
@@ -986,6 +988,11 @@ The full table is the file [`docs/business/vpbank-terms.csv`](../business/vpbank
 | `POST /api/merchants/{merchantId}/proposals/{proposalId}/export` | | The pack as a document: proposal id, state `EXPORTED`, title, draft and notice in both languages, components, action amount, finding ids, snapshot hash, approvals, journal lines, reference dates, evidence record ids, time of export and `head` (`<position>:<hash>` of the export event in the merchant's own trail). Repeating it returns the same pack | 404, 409 `INVALID_STATE`, 501 in sample mode |
 | `POST /api/merchants/{merchantId}/proposals/{proposalId}/sent`, `/replies`, `/legs`, `/close`, `/resubmit` | `{note?}`; `{outcome, note}`; `{leg, status, note?}`; `{reason?}`; `{note?}` | `200` the proposal with its stage (`201` for the new proposal of a resubmit) | 404, 409 `INVALID_STATE`, 403 `ROLE_NOT_ALLOWED`, 422 `VALIDATION_ERROR` (a reply without words, a step marked not applicable without a note, a claim or another action closed without a reason), 501 in sample mode |
 | `GET /api/merchants/{merchantId}/measures` | `groupBy=CHANNEL` (default) or `PROVIDER` | `MeasureRow[]`, the merchant's own row and merchant-level credits | 422 |
+| `GET …/receivables/holders` | | Money not yet received, by holder and age | |
+| `GET …/period-revenue` | | The period's revenue rebuilt from money received, per channel | |
+| `GET …/unmatched-credits` | `status`, sort, paging | Credits tied to no order, with suggested orders | |
+| `POST …/unmatched-credits/{statementLineId}/decision`, `DELETE` the same | `{decision, orderId}` | The credit with its decision; `DELETE` undoes the latest | 404, 409, 422, 501 in sample mode |
+| `GET …/books-without-credit` | | Orders booked as received with no bank credit | |
 | `GET /api/merchants/{merchantId}/recommendation` | | One verdict per listed channel and the merchant-level advice, each with its evidence, provider facts and VPBank blocks with their statuses; `source` is `DETERMINISTIC`. The answer is the same on every read. in engine mode it answers the engine's result and in sample mode the invented sample, and it never answers `501`, so the contract no longer documents that response for it | |
 | `POST /api/merchants/{merchantId}/recommendation/regenerate` | | `Recommendation` (`200`); never reached, because the route answers 501: the rules-only recommendation is computed once from the loaded data and not stored, so there is nothing to regenerate | 501 in both modes |
 | `GET /api/merchants/{merchantId}/consents`, `POST …/consents` | `{purpose, decision, textVersion}` with `decision` either `GRANT` or `WITHDRAW` | Consent records | 422; the `POST` 501 in sample mode |
@@ -998,7 +1005,7 @@ The live re-run from the screen is cut; the investigation tab reads the stored i
 
 ### 8.3 Screens
 
-Principle for every merchant screen: **the plain finding, with its evidence and its accounting entries side by side.** The user is the accountant who reconciles revenue, so accounts, debits and credits, contract rows and record ids are shown directly beside the sentence that states the finding, not behind a click. This is a design decision that follows from the agreed user (the case lists merchant accountants as preparing claims, research note 01). A journal correction is explained in words and shown as lines together.
+Principle for every merchant screen: **the plain finding, with its evidence and its accounting entries side by side.** The user is whoever keeps the books (the owner, a relative or an accountant; BRD section 1.2), so accounts, debits and credits, contract rows and record ids are shown directly beside the sentence that states the finding, not behind a click. This is a design decision that follows from that user. A journal correction is explained in words and shown as lines together.
 
 | # | Screen | Shows | Serves |
 |---|---|---|---|
@@ -1023,8 +1030,8 @@ Numbers are those of BRD section 4.1. Not built: 13 Rules and method; 14 Ask.
 |---|---|---|---|
 | 1. Money at risk | ORD-00047, MCH-018 | Overview → Case file | The holiday moves the base day; expected 14 September; past grace; carrier collected, nothing remitted; amount is the net after the carrier fee; claim to the carrier; one approver (below the threshold, no book change) |
 | 2. Customer money | ORD-00373, MCH-011 | Top of To do → Case file → second approver signs in | Two captures three minutes apart, both paid out; the merchant holds one net too many; refund proposal and book entry; two approvers because the books change; the payment-complaint clock with its source |
-| 3. No loss, no chase | ORD-02186, MCH-018 | Not yet due → Case file | Same surface as situation 1; expected 2 December, grace to 3 December; inside the window; no action; the checker rule that forbids anything else |
-| 4. Books wrong, money right | ORD-02095, MCH-030 (household, the secondary segment) | Case file → Proposals and approvals | The payout fee is right under the contract row in force; the books used the superseded rate; explanation in words with the journal lines beside it; internal correction, no claim to the provider; two approvers (owner and designated second approver) |
+| 3. No loss, no chase | ORD-02186, MCH-018 | Receivables → Case file | Same surface as situation 1; expected 2 December, grace to 3 December; inside the window; no action; the checker rule that forbids anything else |
+| 4. Books wrong, money right | ORD-02095, MCH-030 (a household business) | Case file → Proposals and approvals | The payout fee is right under the contract row in force; the books used the superseded rate; explanation in words with the journal lines beside it; internal correction, no claim to the provider; two approvers (owner and designated second approver) |
 | Edge case: two identifiers disagree | ORD-01482 / ORD-01483, MCH-031 | Case file, pair view | Two hypotheses with evidence for each; the conclusion that holds under both; nothing sent to either customer; a named person decides; then link and book correction with two approvers |
 | Merchant views | MCH-018, MCH-011 | Overview → Channel analysis (Measures, Advice) | Measures, verdict per channel, the VPBank block for both |
 
@@ -1076,16 +1083,18 @@ No screen links these cases, and no order or merchant id appears in `backend/src
 │   │   ├── core/                records, loader, scope, calendar, money, params, forecast, match, comparisons,
 │   │   │                        bank_lines, tie, identifier_rule, evidence, entitlement, clean, classify, sizing,
 │   │   │                        measures, recommend, recommend_text, vpbank, policy, policy_table, policy_types,
-│   │   │                        policy_draft, policy_journal, queue, pipeline
+│   │   │                        policy_draft, policy_journal, queue, pipeline, letter, closure, holders,
+│   │   │                        period_revenue, credit_suggest
 │   │   ├── agent/               client, prompt, schema, tools, types, investigator, deterministic
 │   │   │   └── prompts/         investigator.system.md
 │   │   ├── batch/               the batch run, started by `mra agent run`
 │   │   ├── guard/               checker (the checker and the agreement)
-│   │   ├── workflow/            store, db (the schema), types, errors, audit
+│   │   ├── workflow/            store, db (the schema), types, errors, audit, credit_match
 │   │   ├── api/                 app, assembly, deps, engine, errors, investigations, measures_assembly, paging,
-│   │   │                        recommendation_assembly, sample_data, schemas, session, routes_*.py
+│   │   │                        recommendation_assembly, sample_data, schemas, session, letters, routes_*.py
 │   │   ├── reference/           vpbank_terms.csv, vpbank_service_map.csv
 │   │   ├── agent_eval.py, agent_eval_store.py, agent_cases.py   the evaluation report and the casebook
+│   │   ├── agent_controls.py    the control test's report
 │   │   ├── figures.py, prompt_document.py       the figures pack and the prompt document
 │   │   ├── env.py               reads the root .env file
 │   │   ├── proposals.py         the action policy's decisions as stored proposals
@@ -1098,7 +1107,7 @@ No screen links these cases, and no order or merchant id appears in `backend/src
 │   ├── proposal/                proposal.md, architecture.md (this document), agent-contracts.md
 │   ├── research/                research notes 01 to 11 and the decision log
 │   ├── api/openapi.json         generated
-│   ├── generated/               figures.md, rules.md, agent-eval.md, prompt-engineering.generated.md
+│   ├── generated/               figures.md, rules.md, agent-eval.md, agent-cases.md, agent-controls.md, prompt-engineering.generated.md
 │   └── …                        BRD, slides, diagrams, wireframes (authored)
 ├── var/                         SQLite file (git-ignored)
 └── out/                         exports (git-ignored)
@@ -1117,7 +1126,7 @@ No screen links these cases, and no order or merchant id appears in `backend/src
 | Fast check | `npm run check` | `mra check`: the practice-set gate on the real data, 50 of 50 on net and on date; fails when the package is absent |
 | Agent | `uv run --project backend mra agent run --data <folder> --merchant <id>`; `npm run gen:agent-eval` | Investigates one merchant's exceptions (needs `ANTHROPIC_API_KEY`); writes the evaluation report from the stored runs |
 | Rules only | `uv run --project backend mra agent rules-only` | With no key: stores the rules' own reading of every exception that has no case, labelled as the rules' |
-| Generated documents | `npm run gen:api`, `gen:figures`, `gen:prompt-document`, `gen:agent-eval`, `gen:agent-cases` | OpenAPI and front-end types; figures pack and rules table; prompt document; agent evaluation |
+| Generated documents | `npm run gen:api`, `gen:figures`, `gen:prompt-document`, `gen:agent-eval`, `gen:agent-cases`, `gen:agent-controls` | OpenAPI and front-end types; figures pack and rules table; prompt document; agent evaluation; control test |
 | End to end | `npm --prefix frontend run test:smoke`; `npm --prefix frontend run test:walk` | Playwright: the smoke against the API (also in CI), and the walk of the four situations, the edge case and the two merchant views on the organisers' data |
 
 Credentials for the agent: set `ANTHROPIC_API_KEY` (for example in `.env`); `mra agent run` refuses to start without it. The product needs no key to run: `mra agent rules-only` stores the rules' own reading of each exception instead.
@@ -1235,7 +1244,7 @@ This is the risk plan of 15 December 2026, kept as a record. How the agent pass 
 | **Analyze:** match rate | Section 6, money matched and fully matched; screen 9 (Channel analysis, tab Measures); `core/measures.py` |
 | Deductions and effective fee | Section 6, deductions as taken and as contracted, effective fee and total deduction rate |
 | Settlement speed | Section 6, true median, maximum, on-time rate |
-| Unresolved differences | Section 6; screens 2 (Overview) and 7 |
+| Unresolved differences | Section 6; screens 2 (Overview) and 9 (Measures) |
 | Open exposure and ageing | Section 6, owed and held apart with labelled parts; ageing on both |
 | Sales apart from non-sales credits | Sections 3.4 and 6 |
 | **Forecast:** contractual net and expected payout date for each order | Sections 3.1 and 3.2; `core/forecast.py`; screen 3 (Orders); test T1 |
@@ -1259,7 +1268,7 @@ This is the risk plan of 15 December 2026, kept as a record. How the agent pass 
 
 | Protection | Part of the design |
 |---|---|
-| The agent proposes and never executes | The agent has six read-only tools and no route that writes (section 4.3); proposals end at `EXPORTED`, a document (section 5.2); the output schema has no field for execution |
+| The agent proposes and never executes | The agent has six read-only tools and no route that writes (section 4.3); a proposal is exported as a document and a person sends it (section 5.2); the output schema has no field for execution |
 | A named human approval for every action | Section 5.2; approvals table with the user; no proposal leaves `PROPOSED` without one |
 | A second named approver above VND 1,000,000 or for any change to the books | Section 5.2, computed by the core; unique constraint on (proposal, user); the threshold is tested in the rule engine (`backend/tests/core/test_ac_policy_approval.py`), the workflow store refuses a single approval above it, and the workflow test T13 is built (`backend/tests/workflow/test_t13_approvals_at_the_boundary.py`) |
 | An audit trail linking each finding and action to its source records and approvers | Section 5.3; evidence references on findings; history tab |
@@ -1301,13 +1310,13 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | AD-16 | A chargeback is tied by structure (acquirer, timing, amount relation); the text only corroborates and can never classify alone | Text ties fail silently when a format changes | Reading the order reference from the description |
 | AD-17 | A mis-linked payment is one finding over two orders with conflicting evidence, a provisional exposure, a mandatory human determination and no customer contact before it | Exactly one sale is unpaid and the two keys disagree about which | Exposure 0 on both; trusting the gateway reference without review |
 | AD-18 | Difference type is derived from the order's money position | It answers the case's question for every order, including one with several causes | Mapping each cause to a type |
-| AD-19 | Approvals computed by the core; two different named people enforced by the database; export is the end state | The model must not be able to lower a control | Letting the agent state the approval path |
+| AD-19 | Approvals computed by the core; two different named people enforced by the database; nothing is executed: a person exports, sends and closes | The model must not be able to lower a control | Letting the agent state the approval path |
 | AD-20 | Append-only audit table with a hash chain, written in the same transaction as each change | The trail must be trustworthy and cheap to verify | A log file; mutable history |
 | AD-21 | Two consent purposes; bank staff reach a merchant only with consent | Bank access refused without the advisory consent, tested on the route and on the list; it places consent at a real point in the journey | A single checkbox with no effect |
 | AD-22 | VPBank terms in a table with a status per figure; ranking uses contract and published figures only; a break-even states what would make VPBank better | Keeps the ranking honest whatever the state of the sources | Hard-coding fees; ranking on assumed figures |
 | AD-23 | The payment-complaint clock (Circular 15/2024/TT-NHNN, Article 6) is a labelled reference date from a table, used for double charges and provider claims. A card dispute shows an estimated day to send its documents instead, from the shortest period two banks publish, labelled as an estimate. A merchant's own refund of a cancelled order gets a target of our own, 7 days from the cancellation, held as a parameter and labelled "our target, not a legal deadline" | Dates inform priority without becoming rules the case did not set; no general legal deadline for a merchant's own refund was found | Engine rules on statutory dates; Article 38 of the Consumer Protection Law 19/2023/QH15 as a general refund deadline (it covers only a consumer ending a distance contract over inaccurate or incomplete seller information) |
 | AD-24 | Deterministic mode builds the same result through the same checker; recorded runs stay in the machine's workflow database and are not committed (export and import are not built, section 4.9). Seven named cases are written out as text in `docs/generated/agent-cases.md` (22 December 2026), so that the agent's work can be read without a key | The journey must run with no key and no network; derived data stays out of the repository | Committing a recorded run; a separate demo path |
-| AD-25 | Merchant screens show a plain sentence with its evidence and accounting entries side by side; a journal correction is explained in words and shown as lines | The agreed customer is the multi-channel SME retailer and the primary user is its reconciliation accountant; a design decision that follows from it (research note 01) | Plain language first with the accounting one click away, for an owner with no accountant (the earlier focus) |
+| AD-25 | Merchant screens show a plain sentence with its evidence and accounting entries side by side; a journal correction is explained in words and shown as lines | The person who keeps the books needs both: the sentence to understand the case and the lines to book it (BRD section 1.2) | Plain language first with the accounting one click away |
 | AD-26 | The deterministic engine is built by engineer A (matching, evidence, causes and sizing, the action policy and the non-AI drafts, the measures and the figures export, the mini fixture); engineer B keeps the checker, the agent, the evaluation, the recommendation and the prompt document (14 December; D-23) | After four lost days everything from matching to the agent sat with one person, so the product's whole journey depended on one queue | Keep the split and accept the risk; pair on every item |
 | AD-27 | Build situation by situation: the four situations and the edge case end to end without AI by the end of 17 December and with AI by the end of 18 December, then every order and cause on 18 and 19 December (14 December; D-24) | A journey that runs early is what the video, the judges' checklist and the documents all need; building layer by layer for all 2,400 orders first risks having nothing that runs | Finish each layer for every order before joining them |
 | AD-28 | A 403 `ROLE_NOT_ALLOWED` when a signed-in user's role may not perform an action; any approver may return a proposal with a reason, which sends it back to drafting; the workflow store enforces both (15 December; D-27; the return to drafting 21 December, F20) | The code table had no code for "wrong role", and section 5.2 already says a return comes with a reason | Reuse `NOT_AN_APPROVER` for every role refusal |
@@ -1316,7 +1325,7 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 
 ## 16. Points raised at the proposal review
 
-16.1 lists the choices this design put to the team at the proposal review; 16.2 lists the questions still open.
+16.1 lists the choices this design put to the team at the proposal review; 16.2 lists the assumptions that stand.
 
 ### 16.1 Decisions
 
@@ -1333,10 +1342,7 @@ In the format of the decision log, [`../research/06-decisions.md`](../research/0
 | The dates in section 11.3 | As proposed; or a later freeze with less spare time before submission | As proposed |
 | Who records a determination | Any approver; or the owner and the accountant | The owner and the accountant; the one who records may also approve, and a second approval must come from someone else |
 
-### 16.2 Open questions
+### 16.2 Assumptions that stand
 
-1. An API key with about USD 150 has been in place since 14 December. At which rate-limit tier?
-2. Is the dispute handling charge of VND 100,000, taken from the package's worked example, acceptable as a sandbox parameter, and should the reliance on it be raised in the organisers' Q&A channel?
-3. Is 7 days from the cancellation the right target for a merchant's own refund of a cancelled order?
-4. Is the bank-staff view expected in the video, or is one consent-gated merchant page enough?
-5. Has a clarifications log been published since 9 December?
+1. The dispute handling charge of VND 100,000 is taken from the package's worked example and used as a sandbox parameter.
+2. Seven days from the cancellation is our own target for a refund of a cancelled order (BRD R-29).
