@@ -15,7 +15,7 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 | What | In one line | Video | Read | Proof |
 |---|---|---|---|---|
 | Business Analysis (30%) | Five merchant pains, dated sources, rules with reasons, traced to tests | 0:15 | [BRD 1.10](docs/brd/brd.md), sections 1 to 5 | [`rtm.md`](docs/requirements/rtm.md), [`figures.md`](docs/generated/figures.md) |
-| Solution Design (25%) | Rules compute every figure; the AI investigates and is checked; people approve | 0:59, 2:42 | [Architecture](docs/proposal/architecture.md) | [`agent-cases.md`](docs/generated/agent-cases.md): seven cases as the AI worked them; [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md), [`backend/tests/guard/`](backend/tests/guard/) |
+| Solution Design (25%) | Rules compute every figure; the AI investigates and is checked; people approve | 0:59, 2:42 | [BRD 3.2.2](docs/brd/brd.md#322-to-be-process-description), what the agent adds; [Architecture, section 4](docs/proposal/architecture.md#4-the-agent) | [`agent-cases.md`](docs/generated/agent-cases.md): seven cases as the AI worked them; [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md), [`backend/tests/guard/`](backend/tests/guard/) |
 | MVP quality (25%) | Every order, from the finding to the approval, the letter and the follow-up | 0:42 | [Testing](#testing) | [`situations.spec.ts`](frontend/e2e-walk/situations.spec.ts), [`test_proposal_letter.py`](backend/tests/api/test_proposal_letter.py) |
 | Documentation and Presentation (20%) | The eleven deliverables | All | [Deliverables](#deliverables) | [`status.md`](docs/status.md) |
 | Money at risk: ORD-00047 | Cash on delivery 79 days overdue: claim VND 418,460 from the carrier | 0:42 | BRD Appendix F.2, example 1 | `test_ac10_situation_1_*` in [`test_ac_policy_data.py`](backend/tests/core/test_ac_policy_data.py) |
@@ -89,7 +89,7 @@ uv sync --project backend --extra ai
 uv run --project backend mra agent run --data DIR --merchant ID [--order ID] [--limit N] [--pool N] [--force] [--db PATH]
 ```
 
-It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only: `mra agent rules-only` gives every exception the rules' own reading, checked like an answer of the AI and labelled "Rules only" on the AI tab. Our stored run is not committed; [`agent-cases.md`](docs/generated/agent-cases.md) tells seven of its cases: what the AI read, the causes it weighed, what the checker refused and the letter it drafted.
+It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only: `mra agent rules-only` gives every exception the rules' own reading, checked like an answer of the AI and labelled "Rules only" on the AI analysis tab. Our stored run is not committed; [`agent-cases.md`](docs/generated/agent-cases.md) tells seven of its cases: what the AI read, the causes it weighed, what the checker refused and the letter it drafted.
 Three commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case; `mra agent controls` runs the control test and asks only the calls missing from its results file (none, as committed).
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default.
 
@@ -109,7 +109,7 @@ Proposals, approvals, determinations, consent, the agent's investigations and th
 | ORD-00047, MCH-018 | Cash on delivery placed on a holiday; `JNT` holds VND 436,000 | `COD_NOT_REMITTED`, loss VND 418,460: 79 days past its date, net of the carrier fee | Approve the claim (one person), then print the letter |
 | ORD-00373, MCH-011 | Two paid `VNPAY` captures of VND 931,000 | `DUPLICATE_CAPTURE`, excess: one sale's net is VND 922,807 and twice that arrived; the customer is owed VND 931,000 | Two different people approve the refund and book entry |
 | ORD-02186, MCH-018 | Cash on delivery placed on a Saturday; `GHTK` holds VND 134,000 | `IN_TRANSIT`, delay, exposure 0: inside the payout window at the cut-off | Receivables lists it; there is no button |
-| ORD-02095, MCH-030 | `MOMO` fee at the contract's 150 bps; books at the old 110 bps | `STALE_FEE_SCHEDULE`, bookkeeping: money is right, books differ by VND 6,712 | AI tab: first run refused, second passed. Two people approve the correction |
+| ORD-02095, MCH-030 | `MOMO` fee at the contract's 150 bps; books at the old 110 bps | `STALE_FEE_SCHEDULE`, bookkeeping: money is right, books differ by VND 6,712 | AI analysis tab: first run refused, second passed. Two people approve the correction |
 | Edge: ORD-01482 and ORD-01483, MCH-031 | One `MOMO` payment of VND 1,918,000; gateway and merchant system name different orders | One `ORDER_MAPPING_ERROR`, `CONFLICTING_EVIDENCE`: a person decides before any customer is contacted | Record the determination, then two approvals |
 
 Both blocks below walk them on screen by themselves (free ports 8000 and 5173 first). With the data package, no API key and the store made by the steps of [Run it](#run-it), the two merchant views included; the walk works on a copy of the store:
@@ -126,10 +126,18 @@ MRA_DATA_DIR="$PWD/backend/tests/fixtures/mini" MRA_DB_PATH="$(mktemp -d)/mra.sq
 
 ### The two merchant views
 
-- MCH-018: 45 orders matched, 6 not yet due, 8 needing action (VND 1,853,890 shortfall); WEB is CHANGE_PROVIDER, POS is KEEP; for the business, `ADD_SEPARATE_BUSINESS_ACCOUNT`.
-- MCH-011: shortfall VND 1,838,585 and overpayments to refund VND 1,720,047, never netted; WEB is CHANGE_PROVIDER, SHOPEE and TIKTOK are KEEP.
+| | MCH-018 | MCH-011 |
+|---|---|---|
+| Orders: matched / not yet due / needing action | 45 / 6 / 8 | 46 / 5 / 8 |
+| Due orders fully matched | 45 of 53 (84.91%) | 46 of 54 (85.19%) |
+| Fees and commission taken, share of settled orders' value | 1.94% | 7.24% |
+| Median days to be paid; paid on time | 2.0; 39 of 42 | 3.5; 52 of 53 |
+| Shortfall | VND 1,853,890 | VND 1,838,585 |
+| Overpayments to refund, never netted | none | VND 1,720,047 |
+| Advice by channel | Website: change provider. POS: keep | Website: change provider. Shopee and TikTok Shop: keep |
+| Advice for the business | Open a separate business account | none |
 
-The verdicts are computed by rules, each shown with the closest VPBank service ([`figures.md`](docs/generated/figures.md), section 9).
+The figures are in [`figures.md`](docs/generated/figures.md), sections 1 to 7; the verdicts are computed by rules, each shown with the closest VPBank service (section 9).
 
 Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day and carries the order reference; VPBank publishes no settlement time. MCH-018's store keeps its provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
 
@@ -142,6 +150,7 @@ Holidays, weekends and the cut-off hour to the second; a short payout inside and
 - The rules of the case's Appendix A and the contract file are taken as given; where silent, our own rule choices stand ([BRD 1.10](docs/brd/brd.md), section 6.3). The 4 card orders whose rail matches neither contract fee are priced on the domestic rail and labelled `ASSUMED_CARD_RAIL`.
 - The data is synthetic: it shows how the product behaves, not the market. VPBank figures are not in it, so each carries a dated source or an "assumption" label.
 - Every integration with a bank, provider, marketplace or carrier is simulated from the organisers' data package, the only data the product reads. Sign-in is simulated, and the product runs locally and is not deployed.
+- Demo approvers are named by role and merchant code (`Owner MCH-018`, `Accountant MCH-011`), because the data package has no list of staff and the team invents no person. Each is a separate user; where two approvals are needed the second must come from another user, and the audit trail records who decided.
 - The AI runs only from the command line; channel verdicts come from the rules alone. A comparison of models was not run.
 - A sent claim closes on its bank credit when new bank lines are loaded and `mra proposals create` is run; the data package ends on 2 December 2026, so this is shown by a test, not on the screen.
 - REVIA ties every customer credit in the package, so the Untied credits screen has none to show.
@@ -164,7 +173,7 @@ Holidays, weekends and the cut-off hour to the second; a short payout inside and
 | 5 | Wireframe or UI Mockup | [`ui-mockup.md`](docs/design/ui-mockup.md) |
 | 6 | Sequence Diagram | [`sequence-exception.png`](docs/diagrams/sequence-exception.png) |
 | 7 | API Specification | [`docs/api/README.md`](docs/api/README.md) |
-| 8 | Prompt Engineering Document | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); results in [`agent-eval.md`](docs/generated/agent-eval.md) and [`agent-controls.md`](docs/generated/agent-controls.md) |
+| 8 | Prompt Engineering Document | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); results in [`agent-eval.md`](docs/generated/agent-eval.md) and [`agent-controls.md`](docs/generated/agent-controls.md); seven cases told one by one in [`agent-cases.md`](docs/generated/agent-cases.md) |
 | 9 | Source code | This repository, tag `r2-submission` (hash in the submission form and the video) |
 | 10 | README | This page |
 | 11 | Video Demo (3 to 5 minutes) | [Release `r2-submission`](https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/releases/tag/r2-submission); script: [`demo-script.md`](docs/demo-script.md) |
