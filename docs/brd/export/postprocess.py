@@ -182,7 +182,19 @@ def balance_widths(items, mins, total):
         if best is None:  # no single step helps: widen the column holding the tallest cell
             best = max(range(ncols), key=lambda ci: max(lines(ci, ri, widths[ci]) for ri in range(nrows)))
         widths[best] += st; spare -= st
-    return widths
+    # the steps above only ever add width; move width between two columns while that makes the table shorter
+    while True:
+        base = sum(heights(widths))
+        moves = []
+        for donor in range(ncols):
+            for ci in range(ncols):
+                for k in range(1, 9):
+                    if ci == donor or widths[donor] - k * step < mins[donor]: continue
+                    trial = list(widths); trial[donor] -= k * step; trial[ci] += k * step
+                    moves.append((sum(heights(trial)), k, trial))
+        best = min(moves, default=None)
+        if best is None or best[0] >= base: return widths
+        widths = best[2]
 
 A4_SHORT, A3_SHORT, A3_LONG = 11906, 16838, 23811  # page edges in twips
 A4_LONG = A3_SHORT
