@@ -15,10 +15,11 @@ How a merchant's money is checked today, how REVIA changes that, and how the sys
 
 | Panel | What happens |
 |---|---|
-| [1. The batch run](sequence-exception-1.png) | The AI investigates each exception without the rules' answer; the checker screens it; the result is stored |
-| [2. Viewing and deciding](sequence-exception-2.png) | A person opens the case; no model is called. Where the rules send a finding to a person, that person decides before anything is proposed |
-| [3. Approving and exporting](sequence-exception-3.png) | One person approves, or two different people. The export sends nothing |
+| [1. The investigation and the proposal](sequence-exception-1.png) | The AI investigates each exception without the rules' answer, the checker screens it and the result is stored. A second command stores the rules' proposal |
+| [2. Opening and deciding](sequence-exception-2.png) | A person opens the case; no model is called. Where the rules send a finding to a person, that person decides before anything can be approved |
+| [3. Approving and exporting](sequence-exception-3.png) | One person approves, or two different people. A returned proposal is resubmitted. The export sends nothing |
 | [4. Following to the close](sequence-exception-4.png) | People record what they sent and the reply, until the case closes |
+| [All four in one view](sequence-exception-slide.png) | The main messages of the four panels, the second page of the Sequence Diagram PDF |
 
 ## Supporting drawings
 
@@ -26,7 +27,7 @@ How a merchant's money is checked today, how REVIA changes that, and how the sys
 |---|---|
 | [`as-is-flow.png`](as-is-flow.png), [`to-be-flow.png`](to-be-flow.png), printed as [`REVIA-business-flow-as-is.pdf`](REVIA-business-flow-as-is.pdf) and [`REVIA-business-flow-to-be.pdf`](REVIA-business-flow-to-be.pdf) | The same journey by the eight stages of the case's Appendix C. The To-Be shows where the AI acts and where people approve |
 | [`to-be-overview-brd.png`](to-be-overview-brd.png) | The To-Be flow on half a page |
-| [`as-is-flow-slide.png`](as-is-flow-slide.png), [`to-be-flow-slide.png`](to-be-flow-slide.png), [`sequence-exception-slide.png`](sequence-exception-slide.png), [`system-overview-slide.png`](system-overview-slide.png) | Shorter versions with larger text, for a slide |
+| [`as-is-flow-slide.png`](as-is-flow-slide.png), [`to-be-flow-slide.png`](to-be-flow-slide.png), [`system-overview-slide.png`](system-overview-slide.png) | Shorter versions with larger text, for a slide |
 | [`as-is-bpmn.pdf`](as-is-bpmn.pdf), [`to-be-bpmn.pdf`](to-be-bpmn.pdf), with one picture per process: [BP-01](to-be-bp-01.png), [BP-02](to-be-bp-02.png), [BP-03](to-be-bp-03.png), [BP-04](to-be-bp-04.png) | A first BPMN set: reconciliation, channel advice, consent, and the bank's access to a merchant's summary. The submitted flows are the two at the top of this page |
 
 Every PNG but the BPMN ones has an SVG of the same name.

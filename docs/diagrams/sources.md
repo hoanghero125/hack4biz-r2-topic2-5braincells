@@ -53,16 +53,18 @@ No arrow leaves the agent toward a write: it reads through its tools and replies
 | Panel 1: one loop over the exceptions, each stored when it ends | 4.5 |
 | Panel 1: the agent is not told the rules' answer; six read-only tools on one merchant; no digits in its text | 4.2, 4.3, 4.4 |
 | Panel 1: the checker's report and the agreement; at most one more run on the upper tier | 4.6, 4.7 |
-| Panel 1: "Rules only" when no answer of the AI can be shown | 4.9 |
-| Panel 1, note: proposals are stored by `mra proposals create` | 2.1, 5.2 |
+| Panel 1: "Rules only" when no answer of the AI can be shown. The batch run fills the template, so the AI's lifeline carries only the AI | 4.9 |
+| Panel 1: `mra proposals create` stores the rules' plans, before or after the investigation | 2.1, 4.9, 5.2 |
 | Panel 2: order detail, then the stored investigation; no model call | 8.2 |
 | Panel 2: a person's determination creates or releases the proposal | 5.2, 8.2 |
+| Panel 3: the proposal with its letter, in the AI's wording if the checker accepted it, otherwise the rules' | 4.4, 5.2 |
 | Panel 3: one decision per person; a changed finding or a held proposal is refused | 5.2, 8.2 |
+| Panel 3: a returned proposal is resubmitted by the accountant or the owner | 5.1, 5.2, 8.2 |
 | Panel 3: the export returns a document and sends nothing | 5.2, 8.2 |
-| Panel 4: sent, replies, the four legs of a reversal, close, resubmit | 5.2, 8.2; BRD R-46 to R-49 |
+| Panel 4: sent, replies, the four legs of a reversal, close, and who may do each | 5.1, 5.2, 8.2; BRD R-46 to R-49 |
 | Names of the audit events | 5.3 |
 
-Left out: error codes other than the two named in panel 3, consent, and the channel advice. One agent lifeline stands for both model tiers.
+Left out: error codes other than the three named in panel 3, consent, and the channel advice. One agent lifeline stands for both model tiers.
 
 ## System overview
 
@@ -83,6 +85,7 @@ Left out: the frameworks, the files inside each module, and the two screens that
 
 - Colours are set once per page, in the `:root` block of the `<style>` element. The four pages use the same values; for the flows they are in `gen/page.py`.
 - Keep the two full flows at most 1,104 units tall, or their A4 page prints text below 7.5 pt. Keep `to-be-overview-brd` at most 900. Each `make_` script prints the heights.
+- Keep the text of the sequence panels at 18 units or more on a drawing 1,600 units wide: that prints at 8 pt on the A3 pages of the Sequence Diagram PDF.
 - After a change to a page, look for text outside its box, overlaps and lines through a box:
 
 ```bash
