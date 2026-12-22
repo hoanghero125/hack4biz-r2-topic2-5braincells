@@ -41,6 +41,7 @@ from tests.api.proposal_support import (
 )
 from tests.api.route_support import db_rows, db_state
 from tests.api.support import Json, assert_error
+from tests.core.assess_builders import load_data_run
 
 
 class World(NamedTuple):
@@ -592,3 +593,23 @@ def test_ac70_the_second_approver_of_a_household_with_a_pair_is_refused_on_the_p
     assert [e["eventType"] for e in events[before:]] == ["ACCESS_DENIED"]
     assert events[-1]["actorId"] == user_of(org_world.app, SECOND, merchant)["userId"]
     assert finding_of(owner, merchant, entry["findingId"])["state"] == "AWAITING_DETERMINATION"
+
+
+# --- the number of approvals of every stored proposal of the package ------------------------------
+
+
+def test_us19_two_approvals_exactly_when_the_books_change_or_the_amount_is_above_a_million(
+    org_world: World,
+) -> None:
+    seen: dict[tuple[bool, bool], int] = {}
+    merchants = load_data_run(org_world.root).dataset.merchant_ids()
+    with store_on(org_world.db) as store:
+        stored = [p for m in merchants for p in store.list_proposals(m)]
+    for p in stored:
+        above = p.action_amount_vnd > 1_000_000
+        assert p.approvals_required == (2 if p.changes_books or above else 1), p.proposal_id
+        seen[p.changes_books, above] = seen.get((p.changes_books, above), 0) + 1
+    # every combination is met on real orders; the command stored 351, and a determination recorded
+    # by another test of this module may have added its own
+    assert set(seen) == {(books, above) for books in (False, True) for above in (False, True)}
+    assert sum(seen.values()) >= 351

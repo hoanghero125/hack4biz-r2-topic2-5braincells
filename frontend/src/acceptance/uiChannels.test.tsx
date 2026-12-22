@@ -563,6 +563,15 @@ describe('UI AC-32 the sharing tab', () => {
     expect(app.calls.filter((c) => c.status >= 400)).toEqual([])
   })
 
+  it('UI AC-32 each purpose says what is shared under it and what is not', async () => {
+    await openChannels('sharing', worldToGrant())
+    await screen.findByRole('button', { name: GRANT })
+    const items = within(screen.getByRole('list', { name: 'Các mục đích chia sẻ' })).getAllByRole('listitem').map((li) => li.textContent)
+    expect(items).toHaveLength(2)
+    expect(items[0]).toMatch(/Số liệu tổng: phải thu theo hợp đồng, đã thu, thiếu hụt.*Không gồm từng đơn hàng, thông tin người mua/)
+    expect(items[1]).toMatch(/Bảng doanh thu đã xác minh.*ngân hàng chưa xem được dữ liệu nào theo mục đích này/)
+  })
+
   it('UI AC-32 the owner sees "Đồng ý chia sẻ" and "Rút lại"', async () => {
     await openChannels('sharing', worldToGrant())
     expect(await screen.findByRole('button', { name: GRANT })).toBeInTheDocument()

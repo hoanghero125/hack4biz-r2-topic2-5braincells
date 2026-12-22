@@ -232,7 +232,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "T4",
         "T",
         "Built in part: no History tab (FS-07); investigation events wait for the agent (AI-05)",
-        "Built in part: `mra agent run` writes each stored investigation's events, and the History tab lists the events of the finding, the investigation and the proposal",
+        "Built and tested: `mra agent run` writes each stored investigation's events, and the History tab lists the events of the finding, the investigation and the proposal",
     ),
     (
         "U1",

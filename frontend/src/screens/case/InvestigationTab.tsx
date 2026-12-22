@@ -117,7 +117,8 @@ function Runs({ attempts }: { attempts: InvestigationAttempt[] }) {
                 <Th className="whitespace-nowrap">{c.runs.columns.run}</Th>
                 <Th className="whitespace-nowrap">{c.runs.columns.model}</Th>
                 <Th className="w-full">{c.runs.columns.check}</Th>
-                <Th>{c.runs.columns.agreement}</Th>
+                {/* the full-width column beside it would squeeze this one to a word a line */}
+                <Th className="min-w-30">{c.runs.columns.agreement}</Th>
                 <Th className="whitespace-nowrap">{c.runs.columns.shown}</Th>
               </tr>
             </thead>

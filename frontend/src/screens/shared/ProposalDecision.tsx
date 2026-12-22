@@ -314,8 +314,12 @@ export function ProposalDecision({
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
+              aria-describedby={`${noteId}-hint`}
               className="w-full rounded-control border border-rule-strong bg-sheet p-2 text-[0.8125rem]"
             />
+            <p id={`${noteId}-hint`} className="m-0 text-xs text-muted">
+              {r.rejectHint}
+            </p>
           </div>
         ) : (
           <p className="m-0 text-[0.8125rem] text-muted">{r.approveBody}</p>

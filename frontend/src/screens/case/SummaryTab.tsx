@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import type { DifferenceType, Finding, OrderDetail } from '../../api/types'
 import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
-import { Td, Th } from '../../components/Table'
 import { formatDate, formatDateTime, localDay } from '../../format'
 import { counted, interpolate, useT, type Dictionary } from '../../i18n'
 import { pick } from '../../i18n/lookup'
@@ -10,6 +9,7 @@ import { useSession } from '../../session'
 import { StatementCheck, hasStatementCheck } from '../credits/StatementCheck'
 import { causeLabel } from '../shared/causeLabel'
 import type { CaseData } from './caseData'
+import { BooksTable, Head, Row, WorkingTable } from './FigureTables'
 import { PairView } from './PairView'
 import { SectionTitle } from './SectionTitle'
 
@@ -46,34 +46,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
       <dt className="inline text-muted">{label}: </dt>
       <dd className="m-0 inline break-words">{children}</dd>
     </div>
-  )
-}
-
-/** A statement line; `code` marks a value that is a code, not a figure, so it keeps its own letter spacing. */
-function Row({ label, children, total = false, code = false }: { label: string; children: ReactNode; total?: boolean; code?: boolean }) {
-  return (
-    <tr className={total ? 'bg-band font-semibold' : ''}>
-      <Td className="first:rounded-l-control">{label}</Td>
-      {code ? (
-        <Td className="text-right last:rounded-r-control">{children}</Td>
-      ) : (
-        <Td num className="last:rounded-r-control">
-          {children}
-        </Td>
-      )}
-    </tr>
-  )
-}
-
-function Head({ first }: { first: string }) {
-  const { t } = useT()
-  return (
-    <thead>
-      <tr>
-        <Th className="w-[60%]">{first}</Th>
-        <Th align="right">{t.caseFile.summary.statementColumns.amount}</Th>
-      </tr>
-    </thead>
   )
 }
 
@@ -161,6 +133,10 @@ export function SummaryTab({ data }: { data: CaseData }) {
       ].filter((line) => line.vnd !== 0)
     : []
   const hasDeductions = feeLines.length > 0 || Boolean(order.contractId)
+  // The amount due taken apart, when it has more than its price. A pair shows both orders' figures side by side instead.
+  const working = !related && position && order.dueLines.length > 1 ? { lines: order.dueLines, dueVnd: position.entitlementVnd } : null
+  const books = related ? null : (order.booksGap ?? null)
+  const owner = proposal?.ownerTeam ?? cause?.defaultOwner ?? null
 
   const difference = position
     ? position.exposureVnd > 0
@@ -196,6 +172,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
             (causeLabel(t, lang, causeCode, cause) ?? <Code value={causeCode} />)
           )}
         </Fact>
+        {owner && <Fact label={c.proposal.owner}>{pick(c.proposal.ownerTeams, owner, c.proposal.unknownOwner)}</Fact>}
         {investigation?.status === 'COMPLETED' && <Fact label={c.summary.facts.agreement}>{c.agreements[investigation.agreement]}</Fact>}
         {reason && (
           <Fact label={c.summary.facts.blank}>
@@ -222,47 +199,54 @@ export function SummaryTab({ data }: { data: CaseData }) {
           <SectionTitle>{related ? c.summary.deductionsTitle : c.summary.statementTitle}</SectionTitle>
           <div className={`mt-2 grid items-start gap-x-8 gap-y-4 ${related ? '' : '@2xl:grid-cols-2'}`}>
             {!related && (
-              <table className="w-full table-fixed border-collapse text-left">
-                <Head first={c.summary.statementColumns.line} />
-                <tbody>
-                  <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} /> : dash}</Row>
-                  <Row label={position && position.moneyReceivedVnd < 0 ? c.summary.receivedNet : c.summary.received}>
-                    {position ? <Money vnd={position.moneyReceivedVnd} /> : dash}
-                  </Row>
-                  {refund ? (
-                    <>
-                      <Row label={c.summary.excessReceived}>
-                        <Money vnd={refund.excess} labels={labels} />
-                      </Row>
-                      <Row label={interpolate(c.summary.refundFee, { account: refund.account })}>
-                        <Money vnd={refund.fee} />
-                      </Row>
-                      <Row label={c.summary.refundOwed} total>
-                        <Money vnd={refund.total} labels={labels} />
-                      </Row>
-                    </>
-                  ) : (
-                    <Row label={difference?.label ?? c.summary.difference} total>
-                      {difference ? <Money vnd={difference.vnd} labels={labels} /> : dash}
+              <div className="flex flex-col gap-4">
+                <table className="w-full table-fixed border-collapse text-left">
+                  <Head first={c.summary.statementColumns.line} />
+                  <tbody>
+                    <Row label={c.summary.entitlement}>{position ? <Money vnd={position.entitlementVnd} labels={labels} /> : dash}</Row>
+                    <Row label={position && position.moneyReceivedVnd < 0 ? c.summary.receivedNet : c.summary.received}>
+                      {position ? <Money vnd={position.moneyReceivedVnd} /> : dash}
                     </Row>
-                  )}
-                </tbody>
-              </table>
+                    {refund ? (
+                      <>
+                        <Row label={c.summary.excessReceived}>
+                          <Money vnd={refund.excess} labels={labels} />
+                        </Row>
+                        <Row label={interpolate(c.summary.refundFee, { account: refund.account })}>
+                          <Money vnd={refund.fee} />
+                        </Row>
+                        <Row label={c.summary.refundOwed} total>
+                          <Money vnd={refund.total} labels={labels} />
+                        </Row>
+                      </>
+                    ) : (
+                      <Row label={difference?.label ?? c.summary.difference} total>
+                        {difference ? <Money vnd={difference.vnd} labels={labels} /> : dash}
+                      </Row>
+                    )}
+                  </tbody>
+                </table>
+                {books && <BooksTable gap={books} />}
+              </div>
             )}
-            {hasDeductions && (
-              <table className="w-full table-fixed border-collapse text-left">
-                <Head first={c.summary.deductionsTitle} />
-                <tbody>
-                  {feeLines.map((line) => (
-                    <Row key={line.label} label={line.label}>
-                      <Money vnd={line.vnd} />
+            {working ? (
+              <WorkingTable {...working} contractId={order.contractId} labels={labels} />
+            ) : (
+              hasDeductions && (
+                <table className="w-full table-fixed border-collapse text-left">
+                  <Head first={c.summary.deductionsTitle} />
+                  <tbody>
+                    {feeLines.map((line) => (
+                      <Row key={line.label} label={line.label}>
+                        <Money vnd={line.vnd} />
+                      </Row>
+                    ))}
+                    <Row label={c.summary.contract} code>
+                      {order.contractId ?? dash}
                     </Row>
-                  ))}
-                  <Row label={c.summary.contract} code>
-                    {order.contractId ?? dash}
-                  </Row>
-                </tbody>
-              </table>
+                  </tbody>
+                </table>
+              )
             )}
           </div>
         </section>

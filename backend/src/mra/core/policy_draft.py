@@ -76,7 +76,9 @@ class DraftContext:
 
 _APPROVAL: dict[str, dict[ApprovalRule, str]] = {
     "vi": {
-        ApprovalRule.SINGLE_APPROVAL: "Cần một người phê duyệt.",
+        ApprovalRule.SINGLE_APPROVAL: (
+            "Số tiền không vượt {threshold} và sổ sách không thay đổi, nên cần một người phê duyệt."
+        ),
         ApprovalRule.AMOUNT_ABOVE_THRESHOLD: (
             "Số tiền vượt {threshold}, nên cần hai người phê duyệt có tên."
         ),
@@ -85,7 +87,10 @@ _APPROVAL: dict[str, dict[ApprovalRule, str]] = {
         ),
     },
     "en": {
-        ApprovalRule.SINGLE_APPROVAL: "One approver is required.",
+        ApprovalRule.SINGLE_APPROVAL: (
+            "The amount is not above {threshold} and the books do not change, "
+            "so one approver is required."
+        ),
         ApprovalRule.AMOUNT_ABOVE_THRESHOLD: (
             "The amount is above {threshold}, so two named approvers are required."
         ),
