@@ -94,7 +94,7 @@ const figures = {};
     ['No QR fee in any year', -5.0], ['Half the merchants act on the advice', -6.0], ['No margin on balances', -7.0],
   ];
   const lo = -8, hi = 4, xa = 350, xb = 970, X = (v) => xa + (xb - xa) * (v - lo) / (hi - lo), top = 84, step = 40;
-  let s = title('Every single change but one takes the base case below zero');
+  let s = title('Five of the six changes shown take the base case below zero');
   const bottom = top + step * rows.length;
   for (const v of [-8, -4, 0, 4]) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${top - 14}" y2="${bottom}" stroke="${v === 0 ? MUTED : LINE}"/>` + text(X(v), bottom + 24, v < 0 ? `−${-v}` : v > 0 ? `+${v}` : 0, { size: 17, fill: MUTED, anchor: 'middle' });
   rows.forEach(([name, v], i) => {

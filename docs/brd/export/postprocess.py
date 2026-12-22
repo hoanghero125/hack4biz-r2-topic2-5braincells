@@ -287,6 +287,7 @@ for ti, t in enumerate(d.tables):
                 pf = p.paragraph_format
                 pf.space_before = Pt(1); pf.space_after = Pt(1); pf.line_spacing = 1.0
                 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if ci in right else WD_ALIGN_PARAGRAPH.LEFT
+                if 0 < ri == len(t.rows) - 2: pf.keep_with_next = True  # the last row never stands alone on a page
                 for r in p.runs:
                     r.font.size = Pt(fs)
                     if ri == 0: r.font.bold = True
@@ -496,6 +497,7 @@ def lead_in(el):
     return start
 
 INLINE_MAX_H = 11 * 360000   # EMU: two figures with their captions fit in the 24.7 cm text height
+TALL_MAX_H = 17.5 * 360000   # a figure taller than it is wide is read at text width
 for fig in figs:
     caption = fig.getnext()
     if caption is None or style_of(caption) != "ImageCaption":
@@ -504,7 +506,7 @@ for fig in figs:
     ext = fig.find(".//" + WP + "extent")
     if ext is None: fail("a figure has no image")
     cx, cy = int(ext.get("cx")), int(ext.get("cy"))
-    new_cx = min(text_w, int(INLINE_MAX_H * cx / cy)); new_cy = int(cy * new_cx / cx)
+    new_cx = min(text_w, int((TALL_MAX_H if cy > cx else INLINE_MAX_H) * cx / cy)); new_cy = int(cy * new_cx / cx)
     ext.set("cx", str(new_cx)); ext.set("cy", str(new_cy))
     for a in fig.iter(A + "ext"): a.set("cx", str(new_cx)); a.set("cy", str(new_cy))
 for tbl in landscape_tables:
@@ -628,6 +630,16 @@ for p in body.iter(qn("w:p")):
     if ppr is not None and ppr.find(qn("w:numPr")) is not None and p.getparent().tag != qn("w:tc"):
         for e in ppr.findall(qn("w:jc")): ppr.remove(e)
         sub(ppr, "w:jc", w_val="both")
+
+# ---------- a paragraph with a long file path is set left: justified, the path leaves wide gaps on the line before it ----------
+for p in body.findall(qn("w:p")):
+    if any(len("".join(t.text or "" for t in r.iter(qn("w:t")))) > 20 for r in p.iter(qn("w:r"))
+           if r.find(qn("w:rPr")) is not None and r.find(qn("w:rPr")).find(qn("w:rStyle")) is not None
+           and r.find(qn("w:rPr")).find(qn("w:rStyle")).get(qn("w:val")) == "VerbatimChar"):
+        ppr = p.find(qn("w:pPr"))
+        if ppr is None: ppr = OxmlElement("w:pPr"); p.insert(0, ppr)
+        for e in ppr.findall(qn("w:jc")): ppr.remove(e)
+        sub(ppr, "w:jc", w_val="left")
 
 # ---------- every direct font setting is Segoe UI (inline code keeps its character style) ----------
 for rpr in body.iter(qn("w:rPr")):
