@@ -42,7 +42,7 @@ It is git-ignored: never commit it, and never paste a real value into an issue, 
 | Variable | Purpose |
 |---|---|
 | `MRA_DATA_DIR` | The folder of the organisers' data package, the one that holds `data/`, `reference/` and `practice_set/`. Use an absolute path: the tests start the command line from other folders, and a relative path breaks them |
-| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)). With no key, `mra agent rules-only` stores the rules' own reading of each exception. The key needs the optional `ai` extra (`uv sync --extra ai` in `backend`). The API and every other command call no model |
+| `ANTHROPIC_API_KEY` | Key for the AI agent. Leave it empty to run with rules only. Three commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case (see [Run the agent](#run-the-agent)); `mra agent controls` runs the control test and asks only the calls missing from its results file (none, as committed). With no key, `mra agent rules-only` stores the rules' own reading of each exception. The key needs the optional `ai` extra (`uv sync --extra ai` in `backend`). The API and every other command call no model |
 | `MRA_SESSION_SECRET` | Signs the API's sign-in cookie. See [Run the API](#run-the-api) |
 
 To set the data folder for one shell, run this from the repository root:
@@ -250,7 +250,7 @@ It takes the exception orders and the rule engine's primary cause of each from t
 "Correct" means that the answer's primary cause is the rule engine's: agreement with the engine, not accuracy against an outside truth.
 The upper tier runs again when the routine run ends in a refusal, or its answer does not fit the schema, is rejected, agrees only in part, disagrees or has no opinion, so the latest answer includes that second run; the report therefore gives the routine tier's first answer as its first row and the latest answer after it.
 
-The report holds the figures; the two headline rates are repeated in the README's Testing section and in [`testing.md`](testing.md#the-agent). Runs that failed are listed by class and are never scored. The files hold counts only: no order or merchant id and no text of an answer.
+The report holds the figures; the first-answer rate is repeated in the README (The result), and both headline rates in [`testing.md`](testing.md#the-agent). Runs that failed are listed by class and are never scored. The files hold counts only: no order or merchant id and no text of an answer.
 The committed files come from the real store, which CI does not have, so a test keeps the two files equal to each other and the JSON equal to the structure the code makes, not to a fresh run.
 
 To read single cases instead of counts:

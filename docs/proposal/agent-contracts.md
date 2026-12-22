@@ -285,7 +285,7 @@ The list of causes is generated from `reference/root_causes.csv` at start-up, wi
 | `human_determination` | The question the agent would put to a person. Its text is checked; it routes nothing (only the rules' plan sends a finding to a person) | C2, C3, C8, C11 |
 | `explanation` | Two or three sentences the owner or finance manager can read when approving | C2, C3, C8, C11 |
 | `plain_summary` | The proposed action in one plain sentence | Same; checked, not served by the API |
-| `draft` | The agent's text for the recipient: a claim, a refund proposal, a journal correction in words | Same; checked, not served: a proposal carries the rules' draft |
+| `draft` | The agent's text for the recipient: a claim, a refund proposal, a journal correction in words | Same; checked, and served as the text of the proposal's letter when its amounts are the proposal's; otherwise the letter carries the rules' draft |
 | `components`, `recipient`, `owner_team` | The action in structured form | C4, C5, C6, C7 |
 
 References allowed that the model has not seen: `{{finding.exposure_vnd}}`, `{{finding.action_amount_vnd}}`, `{{finding.book_gap_vnd}}`, `{{finding.recheck_date}}`, `{{finding.reference_deadline}}`. They resolve from the core's finding when the text is rendered.
