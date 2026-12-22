@@ -1,0 +1,1395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="120 -100 4440 1920" width="4440" height="1920">
+  <g id="Customer" class="lane" data-box="160 90 4360 45" transform="translate(160 90)">
+    <rect x="0" y="0" width="4360" height="45" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.95;" />
+    <text x="0" y="0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);" transform="translate(2180 26.1)">Customer</text>
+  </g>
+  <g id="Merchant" class="lane" data-box="160 155 4360 1480" transform="translate(160 155)">
+    <rect x="0" y="0" width="4360" height="1480" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.95;" />
+    <path style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px;" d="M30,0L30,1480" />
+    <text x="0" y="0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);" transform="translate(18.6 740) rotate(-90)">AS-IS Merchant Sales and Payment Reconciliation Process</text>
+  </g>
+  <g id="Accounts" class="lane" data-box="190 915 4330 720" transform="translate(190 915)">
+    <rect x="0" y="0" width="4330" height="720" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.25;" />
+    <text x="0" y="0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);" transform="translate(18.6 360) rotate(-90)">Reconciliation accountant</text>
+  </g>
+  <g id="Owner" class="lane" data-box="190 715 4330 200" transform="translate(190 715)">
+    <rect x="0" y="0" width="4330" height="200" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.25;" />
+    <text x="0" y="0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);" transform="translate(18.6 100) rotate(-90)">Shop owner</text>
+  </g>
+  <g id="Cashier" class="lane" data-box="190 155 4330 560" transform="translate(190 155)">
+    <rect x="0" y="0" width="4330" height="560" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.25;" />
+    <text x="0" y="0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);" transform="translate(18.6 280) rotate(-90)">Sales staff / Cashier</text>
+  </g>
+  <g id="N210_430" class="sign" data-box="334 414 32 32" transform="translate(334 414)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 7.52,10.08 l 0,11.2 l 16.799999999999997,0 l 0,-11.2 z l 8.399999999999999,4.8 l 8.399999999999999,-4.8" style="fill: white; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N375_430" class="step" data-box="420 398 190 64" transform="translate(420 398)">
+    <rect x="0" y="0" width="190" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="52.3173828125" y="28.4">Record order ID</tspan>
+      <tspan x="51.6318359375" y="42.8">and amount due</tspan>
+    </text>
+  </g>
+  <g id="N605_430" class="sign" data-box="723 408 44 44" transform="translate(723 408)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N830_275" class="sign" data-box="948 253 44 44" transform="translate(948 253)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N830_545" class="sign" data-box="948 523 44 44" transform="translate(948 523)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N1250_210" class="step" data-box="1270 178 240 64" transform="translate(1270 178)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="65.302734375" y="35.6">Count cash received</tspan>
+    </text>
+  </g>
+  <g id="N1250_335" class="step" data-box="1270 303 240 64" transform="translate(1270 303)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="73.9716796875" y="28.4">Verify the deposit</tspan>
+      <tspan x="67.962890625" y="42.8">in the bank account</tspan>
+    </text>
+  </g>
+  <g id="N1250_440" class="step" data-box="1270 408 240 64" transform="translate(1270 408)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="71.642578125" y="28.4">Check waybill and</tspan>
+      <tspan x="59.6396484375" y="42.8">COD amount collected</tspan>
+    </text>
+  </g>
+  <g id="N1250_545" class="step" data-box="1270 513 240 64" transform="translate(1270 513)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="73.9775390625" y="28.4">Verify transaction</tspan>
+      <tspan x="84.6474609375" y="42.8">ID and status</tspan>
+    </text>
+  </g>
+  <g id="N1250_650" class="step" data-box="1270 618 240 64" transform="translate(1270 618)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="69.64453125" y="28.4">Check order status</tspan>
+      <tspan x="68.970703125" y="42.8">on the marketplace</tspan>
+    </text>
+  </g>
+  <g id="N1510_275" class="sign" data-box="1628 253 44 44" transform="translate(1628 253)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N1700_275" class="step" data-box="1740 243 200 64" transform="translate(1740 243)">
+    <rect x="0" y="0" width="200" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="58.978515625" y="28.4">Record amount</tspan>
+      <tspan x="54.6396484375" y="42.8">received by shop</tspan>
+    </text>
+  </g>
+  <g id="N1510_545" class="sign" data-box="1628 523 44 44" transform="translate(1628 523)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N1700_545" class="step" data-box="1740 513 200 64" transform="translate(1740 513)">
+    <rect x="0" y="0" width="200" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="47.30078125" y="28.4">Record amount and</tspan>
+      <tspan x="43.6357421875" y="42.8">transaction reference</tspan>
+    </text>
+  </g>
+  <g id="N1920_430" class="sign" data-box="2038 408 44 44" transform="translate(2038 408)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N2110_430" class="step" data-box="2150 398 200 64" transform="translate(2150 398)">
+    <rect x="0" y="0" width="200" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="64.978515625" y="28.4">Update order</tspan>
+      <tspan x="59.3125" y="42.8">payment status</tspan>
+    </text>
+  </g>
+  <g id="N2310_430" class="sign" data-box="2434 414 32 32" transform="translate(2434 414)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 4px; fill: white; fill-opacity: 0.95;" />
+  </g>
+  <g id="N2110_620" class="sign" data-box="2223 595 54 50" transform="translate(2223 595)">
+    <path d="m  0,6.65 l  0,36.885245901639344 c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 l  0,-36.885245901639344 c -1.7704918032786885,-8.196721311475411 -51.34426229508197,-8.196721311475411 -53.114754098360656,0c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411 53.114754098360656,0m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0" style="fill: white; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill-opacity: 0.95;" />
+  </g>
+  <g id="N210_1100" class="sign" data-box="334 1084 32 32" transform="translate(334 1084)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <circle cx="16" cy="16" r="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white;" />
+    <path d="M 16,16 l 2,-6.666666666666666 m -2,6.666666666666666 l 4.666666666666666,1.3333333333333333 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px;" />
+    <path transform="rotate(0,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(30,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(60,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(90,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(120,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(150,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(180,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(210,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(240,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(270,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(300,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(330,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N390_1100" class="step" data-box="420 1068 220 64" transform="translate(420 1068)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="57.640625" y="28.4">Compile orders and</tspan>
+      <tspan x="57.9775390625" y="42.8">statements in Excel</tspan>
+    </text>
+  </g>
+  <g id="N650_1100" class="step" data-box="680 1068 220 64" transform="translate(680 1068)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="63.318359375" y="28.4">Classify incoming</tspan>
+      <tspan x="77.650390625" y="42.8">bank credits</tspan>
+    </text>
+  </g>
+  <g id="N910_1100" class="step" data-box="940 1068 220 64" transform="translate(940 1068)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="56.3046875" y="21.200000000000003">Determine expected</tspan>
+      <tspan x="70.3056640625" y="35.6">payout amount</tspan>
+      <tspan x="86.64453125" y="50">and date</tspan>
+    </text>
+  </g>
+  <g id="N1170_1100" class="step" data-box="1200 1068 220 64" transform="translate(1200 1068)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="56.6357421875" y="21.200000000000003">Check amounts and</tspan>
+      <tspan x="62.6298828125" y="35.6">due dates against</tspan>
+      <tspan x="56.3017578125" y="50">contracts and books</tspan>
+    </text>
+  </g>
+  <g id="N1380_1100" class="sign" data-box="1498 1078 44 44" transform="translate(1498 1078)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N1650_1100" class="step" data-box="1670 1068 240 64" transform="translate(1670 1068)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="63.6298828125" y="35.6">Open exception case</tspan>
+    </text>
+  </g>
+  <g id="N1650_974" class="sign" data-box="1763 949 54 50" transform="translate(1763 949)">
+    <path d="m  0,6.65 l  0,36.885245901639344 c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 l  0,-36.885245901639344 c -1.7704918032786885,-8.196721311475411 -51.34426229508197,-8.196721311475411 -53.114754098360656,0c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411 53.114754098360656,0m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0" style="fill: white; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill-opacity: 0.95;" />
+  </g>
+  <g id="N1650_1230" class="step" data-box="1670 1198 240 64" transform="translate(1670 1198)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="64.640625" y="21.200000000000003">Investigate customer</tspan>
+      <tspan x="78.978515625" y="35.6">funds first, then</tspan>
+      <tspan x="67.9716796875" y="50">other discrepancies</tspan>
+    </text>
+  </g>
+  <g id="N1070_975" class="step" data-box="1090 943 240 64" transform="translate(1090 943)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="82.65234375" y="35.6">Record match</tspan>
+    </text>
+  </g>
+  <g id="N830_975" class="sign" data-box="954 959 32 32" transform="translate(954 959)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 4px; fill: white; fill-opacity: 0.95;" />
+  </g>
+  <g id="N230_1500" class="sign" data-box="354 1484 32 32" transform="translate(354 1484)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <circle cx="16" cy="16" r="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white;" />
+    <path d="M 16,16 l 2,-6.666666666666666 m -2,6.666666666666666 l 4.666666666666666,1.3333333333333333 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px;" />
+    <path transform="rotate(0,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(30,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(60,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(90,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(120,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(150,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(180,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(210,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(240,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(270,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(300,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(330,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N500_1500" class="step" data-box="520 1468 240 64" transform="translate(520 1468)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="82.65234375" y="28.4">Report results</tspan>
+      <tspan x="78.97265625" y="42.8">and open items</tspan>
+    </text>
+  </g>
+  <g id="N750_1500" class="sign" data-box="863 1475 54 50" transform="translate(863 1475)">
+    <path d="m  0,6.65 l  0,36.885245901639344 c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 l  0,-36.885245901639344 c -1.7704918032786885,-8.196721311475411 -51.34426229508197,-8.196721311475411 -53.114754098360656,0c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411 53.114754098360656,0m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0" style="fill: white; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill-opacity: 0.95;" />
+  </g>
+  <g id="N680_850" class="step" data-box="710 818 220 64" transform="translate(710 818)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="71.65625" y="35.6">Confirm report</tspan>
+    </text>
+  </g>
+  <g id="N940_850" class="sign" data-box="1064 834 32 32" transform="translate(1064 834)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 4px; fill: white; fill-opacity: 0.95;" />
+  </g>
+  <g id="N1880_1100" class="sign" data-box="1998 1078 44 44" transform="translate(1998 1078)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N1880_1240" class="sign" data-box="1998 1218 44 44" transform="translate(1998 1218)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N2180_1100" class="step" data-box="2210 1068 220 64" transform="translate(2210 1068)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="63.96875" y="35.6">Propose a refund</tspan>
+    </text>
+  </g>
+  <g id="N2180_1240" class="step" data-box="2210 1208 220 64" transform="translate(2210 1208)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="64.302734375" y="28.4">Propose a ledger</tspan>
+      <tspan x="80.650390625" y="42.8">adjustment</tspan>
+    </text>
+  </g>
+  <g id="N2180_1340" class="step" data-box="2210 1308 220 64" transform="translate(2210 1308)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="59.9697265625" y="28.4">Propose an inquiry</tspan>
+      <tspan x="56.3046875" y="42.8">or collection request</tspan>
+    </text>
+  </g>
+  <g id="N2400_1240" class="sign" data-box="2518 1218 44 44" transform="translate(2518 1218)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N2580_1100" class="step" data-box="2633 1068 174 64" transform="translate(2633 1068)">
+    <rect x="0" y="0" width="174" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="43.6435546875" y="28.4">Submit proposal</tspan>
+      <tspan x="50.6455078125" y="42.8">with evidence</tspan>
+    </text>
+  </g>
+  <g id="N2580_820" class="step" data-box="2620 788 200 64" transform="translate(2620 788)">
+    <rect x="0" y="0" width="200" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="55.64453125" y="35.6">Review proposal</tspan>
+    </text>
+  </g>
+  <g id="N2790_820" class="sign" data-box="2908 798 44 44" transform="translate(2908 798)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N3010_820" class="step" data-box="3040 788 220 64" transform="translate(3040 788)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="66.3125" y="28.4">Record rejection</tspan>
+      <tspan x="63.98046875" y="42.8">reason for review</tspan>
+    </text>
+  </g>
+  <g id="N3010_980" class="step" data-box="3040 948 220 64" transform="translate(3040 948)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="65.9814453125" y="28.4">Review rejection</tspan>
+      <tspan x="57.634765625" y="42.8">and revise proposal</tspan>
+    </text>
+  </g>
+  <g id="N2790_1100" class="step" data-box="2820 1068 220 64" transform="translate(2820 1068)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="85.326171875" y="28.4">Carry out</tspan>
+      <tspan x="67.302734375" y="42.8">approved action</tspan>
+    </text>
+  </g>
+  <g id="N3090_1100" class="step" data-box="3120 1068 220 64" transform="translate(3120 1068)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="72.6435546875" y="28.4">Follow up and</tspan>
+      <tspan x="70.9853515625" y="42.8">verify outcome</tspan>
+    </text>
+  </g>
+  <g id="N3310_1100" class="sign" data-box="3428 1078 44 44" transform="translate(3428 1078)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N3500_1280" class="step" data-box="3520 1248 240 64" transform="translate(3520 1248)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="64.9541015625" y="28.4">Keep case open and</tspan>
+      <tspan x="70.3037109375" y="42.8">schedule follow-up</tspan>
+    </text>
+  </g>
+  <g id="N3290_1440" class="sign" data-box="3414 1424 32 32" transform="translate(3414 1424)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.95;" />
+    <circle cx="16" cy="16" r="13" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: none;" />
+    <circle cx="16" cy="16" r="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white;" />
+    <path d="M 16,16 l 2,-6.666666666666666 m -2,6.666666666666666 l 4.666666666666666,1.3333333333333333 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px;" />
+    <path transform="rotate(0,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(30,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(60,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(90,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(120,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(150,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(180,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(210,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(240,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(270,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(300,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(330,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N3540_1100" class="sign" data-box="3658 1078 44 44" transform="translate(3658 1078)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N3780_1100" class="step" data-box="3800 1068 240 64" transform="translate(3800 1068)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="52.9599609375" y="28.4">Send refund confirmation</tspan>
+      <tspan x="88.6552734375" y="42.8">to customer</tspan>
+    </text>
+  </g>
+  <g id="N3980_1100" class="sign" data-box="4098 1078 44 44" transform="translate(4098 1078)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N4150_1100" class="step" data-box="4190 1068 200 64" transform="translate(4190 1068)">
+    <rect x="0" y="0" width="200" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="55.978515625" y="28.4">Record outcome</tspan>
+      <tspan x="59.974609375" y="42.8">and close case</tspan>
+    </text>
+  </g>
+  <g id="N4320_1100" class="sign" data-box="4444 1084 32 32" transform="translate(4444 1084)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 4px; fill: white; fill-opacity: 0.95;" />
+  </g>
+  <g id="N4150_1280" class="sign" data-box="4263 1255 54 50" transform="translate(4263 1255)">
+    <path d="m  0,6.65 l  0,36.885245901639344 c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 l  0,-36.885245901639344 c -1.7704918032786885,-8.196721311475411 -51.34426229508197,-8.196721311475411 -53.114754098360656,0c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411 53.114754098360656,0m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0" style="fill: white; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill-opacity: 0.95;" />
+  </g>
+  <g id="N700_1270" class="step" data-box="725 1268 230 64" transform="translate(725 1268)">
+    <rect x="0" y="0" width="230" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="66.9765625" y="28.4">Recheck payment</tspan>
+      <tspan x="98.9921875" y="42.8">status</tspan>
+    </text>
+  </g>
+  <g id="N500_1270" class="sign" data-box="618 1278 44 44" transform="translate(618 1278)">
+    <polygon points="22,0 44,22 22,44 0,22" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <path d="m 14.08,13.2 6.537142857142857,8.54857142857143 -6.537142857142857,8.54857142857143 3.0171428571428573,0 5.0285714285714285,-6.5685211428571435 5.0285714285714285,6.5685211428571435 3.0171428571428573,0 -6.537142857142857,-8.54857142857143 6.537142857142857,-8.54857142857143 -3.0171428571428573,0 -5.0285714285714285,6.5685211428571435 -5.0285714285714285,-6.5685211428571435 -3.0171428571428573,0 z" style="fill: rgb(34, 36, 42); stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N920_1270" class="sign" data-box="1034 1284 32 32" transform="translate(1034 1284)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.95;" />
+    <circle cx="16" cy="16" r="13" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: none;" />
+    <circle cx="16" cy="16" r="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white;" />
+    <path d="M 16,16 l 2,-6.666666666666666 m -2,6.666666666666666 l 4.666666666666666,1.3333333333333333 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px;" />
+    <path transform="rotate(0,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(30,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(60,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(90,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(120,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(150,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(180,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(210,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(240,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(270,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(300,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+    <path transform="rotate(330,16,16)" d="M 16,16 m 0,6.666666666666666 l -0,2 " style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px;" />
+  </g>
+  <g id="N1160_1270" class="step" data-box="1190 1268 220 64" transform="translate(1190 1268)">
+    <rect x="0" y="0" width="220" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="54.634765625" y="28.4">Record pending item</tspan>
+      <tspan x="51.62890625" y="42.8">and schedule recheck</tspan>
+    </text>
+  </g>
+  <g id="Activity_0gv2c88" class="step" data-box="710 1168 240 64" transform="translate(710 1168)">
+    <rect x="0" y="0" width="240" height="64" rx="10" ry="10" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill: white; fill-opacity: 0.95;" />
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="82.65234375" y="35.6">Record match</tspan>
+    </text>
+  </g>
+  <g id="Event_0npfgfd" class="sign" data-box="994 1184 32 32" transform="translate(994 1184)">
+    <circle cx="16" cy="16" r="16" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 4px; fill: white; fill-opacity: 0.95;" />
+  </g>
+  <g id="N1380_1430" class="sign" data-box="1493 1425 54 50" transform="translate(1493 1425)">
+    <path d="m  0,6.65 l  0,36.885245901639344 c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 l  0,-36.885245901639344 c -1.7704918032786885,-8.196721311475411 -51.34426229508197,-8.196721311475411 -53.114754098360656,0c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411 53.114754098360656,0m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0" style="fill: white; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill-opacity: 0.95;" />
+  </g>
+  <g id="N280_1270" class="sign" data-box="413 1345 54 50" transform="translate(413 1345)">
+    <path d="m  0,6.65 l  0,36.885245901639344 c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 l  0,-36.885245901639344 c -1.7704918032786885,-8.196721311475411 -51.34426229508197,-8.196721311475411 -53.114754098360656,0c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0 m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411 53.114754098360656,0m  -53.114754098360656,5.737704918032787c  1.7704918032786885,8.196721311475411 51.34426229508197,8.196721311475411  53.114754098360656,0" style="fill: white; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; fill-opacity: 0.95;" />
+  </g>
+  <g id="Flow1" class="line">
+    <defs>
+      <marker id="marker-bnmrf55x94p4s13q67sm58nun" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-bnmrf55x94p4s13q67sm58nun');" d="M366,430L420,430" />
+  </g>
+  <g id="Flow2" class="line">
+    <defs>
+      <marker id="marker-2flnauitc12s0rtj2ay08d840" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-2flnauitc12s0rtj2ay08d840');" d="M610,430L723,430" />
+  </g>
+  <g id="Flow3" class="line">
+    <defs>
+      <marker id="marker-33p20iu605xverw6fl5hf4a5p" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-33p20iu605xverw6fl5hf4a5p');" d="M745,408L745,280C745,277.5,747.5,275,750,275L948,275" />
+  </g>
+  <g id="Flow4" class="line">
+    <defs>
+      <marker id="marker-2ypuc1e05n8u3hc23y0udo8y1" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-2ypuc1e05n8u3hc23y0udo8y1');" d="M745,452L745,540C745,542.5,747.5,545,750,545L948,545" />
+  </g>
+  <g id="Flow5" class="line">
+    <defs>
+      <marker id="marker-2aitv8183tlzoivwor5a7jik3" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-2aitv8183tlzoivwor5a7jik3');" d="M970,253L970,215C970,212.5,972.5,210,975,210L1270,210" />
+  </g>
+  <g id="Flow7" class="line">
+    <defs>
+      <marker id="marker-4mztc8jpmhmwvxthomzzxm2ot" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-4mztc8jpmhmwvxthomzzxm2ot');" d="M970,297L970,330C970,332.5,972.5,335,975,335L1270,335" />
+  </g>
+  <g id="Flow9" class="line">
+    <defs>
+      <marker id="marker-9ls6p6cj8qyc33byf4keieo61" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-9ls6p6cj8qyc33byf4keieo61');" d="M970,523L970,445C970,442.5,972.5,440,975,440L1270,440" />
+  </g>
+  <g id="Flow11" class="line">
+    <defs>
+      <marker id="marker-6l4i1ob4qnbvaipu9rrlmzpwd" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-6l4i1ob4qnbvaipu9rrlmzpwd');" d="M992,545L1270,545" />
+  </g>
+  <g id="Flow13" class="line">
+    <defs>
+      <marker id="marker-6opok3rp2ats8rwxtfen1szzt" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-6opok3rp2ats8rwxtfen1szzt');" d="M970,567L970,645C970,647.5,972.5,650,975,650L1270,650" />
+  </g>
+  <g id="Flow6" class="line">
+    <defs>
+      <marker id="marker-b6jbv1du0w3gf9ldiry034vqv" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-b6jbv1du0w3gf9ldiry034vqv');" d="M1510,210L1645,210C1647.5,210,1650,212.5,1650,215L1650,253" />
+  </g>
+  <g id="Flow8" class="line">
+    <defs>
+      <marker id="marker-36hefcichu356iw8hljhw2kjh" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-36hefcichu356iw8hljhw2kjh');" d="M1510,335L1645,335C1647.5,335,1650,332.5,1650,330L1650,297" />
+  </g>
+  <g id="Flow10" class="line">
+    <defs>
+      <marker id="marker-4p07zay5rh9x6o6s1vacvofwe" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-4p07zay5rh9x6o6s1vacvofwe');" d="M1510,440L1645,440C1647.5,440,1650,442.5,1650,445L1650,523" />
+  </g>
+  <g id="Flow12" class="line">
+    <defs>
+      <marker id="marker-e12furnr4oce1zo4encxy87t4" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-e12furnr4oce1zo4encxy87t4');" d="M1510,545L1628,545" />
+  </g>
+  <g id="Flow14" class="line">
+    <defs>
+      <marker id="marker-0ehx3pkz1pn7evwmk2tp4qa82" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-0ehx3pkz1pn7evwmk2tp4qa82');" d="M1510,650L1645,650C1647.5,650,1650,647.5,1650,645L1650,567" />
+  </g>
+  <g id="Flow15" class="line">
+    <defs>
+      <marker id="marker-4gwzakgw4g0c4o7emr9in5fbi" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-4gwzakgw4g0c4o7emr9in5fbi');" d="M1672,275L1740,275" />
+  </g>
+  <g id="Flow16" class="line">
+    <defs>
+      <marker id="marker-0m68fgmk338yge3qer3xx6p5y" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-0m68fgmk338yge3qer3xx6p5y');" d="M1940,275L2055,275C2057.5,275,2060,277.5,2060,280L2060,408" />
+  </g>
+  <g id="Flow17" class="line">
+    <defs>
+      <marker id="marker-cxr4y8p9yagu3ecwzc0gkmxpt" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-cxr4y8p9yagu3ecwzc0gkmxpt');" d="M1672,545L1740,545" />
+  </g>
+  <g id="Flow18" class="line">
+    <defs>
+      <marker id="marker-b5vh4rhgpn51wqdk86ek63j76" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-b5vh4rhgpn51wqdk86ek63j76');" d="M1940,545L2055,545C2057.5,545,2060,542.5,2060,540L2060,452" />
+  </g>
+  <g id="Flow19" class="line">
+    <defs>
+      <marker id="marker-cj0l8wu1zbpagsdy5zuq64r11" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-cj0l8wu1zbpagsdy5zuq64r11');" d="M2082,430L2150,430" />
+  </g>
+  <g id="Flow20" class="line">
+    <defs>
+      <marker id="marker-0wjlul8hd4n3y3lj1maehutd1" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-0wjlul8hd4n3y3lj1maehutd1');" d="M2350,430L2434,430" />
+  </g>
+  <g id="Flow23" class="line">
+    <defs>
+      <marker id="marker-70bhrem94fov91n0w0co5kycb" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-70bhrem94fov91n0w0co5kycb');" d="M366,1100L420,1100" />
+  </g>
+  <g id="Flow24" class="line">
+    <defs>
+      <marker id="marker-8ryujbuoxkjgrt8glavz4kwe3" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-8ryujbuoxkjgrt8glavz4kwe3');" d="M640,1100L680,1100" />
+  </g>
+  <g id="Flow25" class="line">
+    <defs>
+      <marker id="marker-26j461cwxbzdy1jqzk4f2r6xd" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-26j461cwxbzdy1jqzk4f2r6xd');" d="M900,1100L940,1100" />
+  </g>
+  <g id="Flow26" class="line">
+    <defs>
+      <marker id="marker-780gqw9zxan5srttouwsj7pgu" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-780gqw9zxan5srttouwsj7pgu');" d="M1160,1100L1200,1100" />
+  </g>
+  <g id="Flow27" class="line">
+    <defs>
+      <marker id="marker-azplff08urn5ca3zsuumd5fzv" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-azplff08urn5ca3zsuumd5fzv');" d="M1420,1100L1498,1100" />
+  </g>
+  <g id="Flow28" class="line">
+    <defs>
+      <marker id="marker-23sm08a323d5mfbrc4g6p345z" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-23sm08a323d5mfbrc4g6p345z');" d="M1542,1100L1670,1100" />
+  </g>
+  <g id="Flow32" class="line">
+    <defs>
+      <marker id="marker-bejczfwxs1rauhcwihq4bzcii" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-bejczfwxs1rauhcwihq4bzcii');" d="M1520,1078L1520,980C1520,977.5,1517.5,975,1515,975L1330,975" />
+  </g>
+  <g id="Flow34" class="line">
+    <defs>
+      <marker id="marker-6xf57w5shfyjrr2pgoghigqxp" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-6xf57w5shfyjrr2pgoghigqxp');" d="M1520,1122L1520,1295C1520,1297.5,1517.5,1300,1515,1300L1410,1300" />
+  </g>
+  <g id="Flow40" class="line">
+    <defs>
+      <marker id="marker-de2i0atoe9fyc6ktfdz6e15bb" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-de2i0atoe9fyc6ktfdz6e15bb');" d="M640,1322L640,1355C640,1357.5,642.5,1360,645,1360L1625,1360C1627.5,1360,1630,1357.5,1630,1355L1630,1124C1630,1121.5,1632.5,1119,1635,1119L1670,1119" />
+  </g>
+  <g id="Flow30" class="line">
+    <defs>
+      <marker id="marker-ces9yntky94ey8o1s033jyulh" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-ces9yntky94ey8o1s033jyulh');" d="M1790,1132L1790,1198" />
+  </g>
+  <g id="Flow31" class="line">
+    <defs>
+      <marker id="marker-03biup03ytryv3vcqum5f4uch" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-03biup03ytryv3vcqum5f4uch');" d="M1910,1230L1925,1230C1927.5,1230,1930,1227.5,1930,1225L1930,1105C1930,1102.5,1932.5,1100,1935,1100L1998,1100" />
+  </g>
+  <g id="Flow33" class="line">
+    <defs>
+      <marker id="marker-bqyxv6ofnu40mjfe8xn47x7sh" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-bqyxv6ofnu40mjfe8xn47x7sh');" d="M1090,975L986,975" />
+  </g>
+  <g id="Flow41" class="line">
+    <defs>
+      <marker id="marker-1l3nvw2422icy3ci415hzgw37" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-1l3nvw2422icy3ci415hzgw37');" d="M386,1500L520,1500" />
+  </g>
+  <g id="Flow44" class="line">
+    <defs>
+      <marker id="marker-84ddc38c9doo4113dmv982p3u" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-84ddc38c9doo4113dmv982p3u');" d="M640,1532L640,1565C640,1567.5,637.5,1570,635,1570L293,1570C290.5,1570,288,1567.5,288,1565L288,855C288,852.5,290.5,850,293,850L710,850" />
+  </g>
+  <g id="Flow45" class="line">
+    <defs>
+      <marker id="marker-e7xfoueiyu37xx91ma65lvnz8" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-e7xfoueiyu37xx91ma65lvnz8');" d="M930,850L1064,850" />
+  </g>
+  <g id="Flow46" class="line">
+    <defs>
+      <marker id="marker-d4oy3ml2frdbn59ujfv74gccc" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-d4oy3ml2frdbn59ujfv74gccc');" d="M2042,1100L2210,1100" />
+  </g>
+  <g id="Flow47" class="line">
+    <defs>
+      <marker id="marker-2p09up34gafxq0xkruikd9c72" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-2p09up34gafxq0xkruikd9c72');" d="M2020,1122L2020,1218" />
+  </g>
+  <g id="Flow48" class="line">
+    <defs>
+      <marker id="marker-7fx2p4rir34mtnxb1izuv3gry" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-7fx2p4rir34mtnxb1izuv3gry');" d="M2042,1240L2210,1240" />
+  </g>
+  <g id="Flow49" class="line">
+    <defs>
+      <marker id="marker-cstxzmsly6z80dkm896szhon2" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-cstxzmsly6z80dkm896szhon2');" d="M2020,1262L2020,1335C2020,1337.5,2022.5,1340,2025,1340L2210,1340" />
+  </g>
+  <g id="Flow50" class="line">
+    <defs>
+      <marker id="marker-acfowah645kfm7hjn60qgpjkd" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-acfowah645kfm7hjn60qgpjkd');" d="M2430,1100L2535,1100C2537.5,1100,2540,1102.5,2540,1105L2540,1218" />
+  </g>
+  <g id="Flow51" class="line">
+    <defs>
+      <marker id="marker-7pihz4mop71c9lq0p9tkigc8c" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-7pihz4mop71c9lq0p9tkigc8c');" d="M2430,1240L2518,1240" />
+  </g>
+  <g id="Flow52" class="line">
+    <defs>
+      <marker id="marker-91hx1894tzccamwvd96vtltop" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-91hx1894tzccamwvd96vtltop');" d="M2430,1340L2535,1340C2537.5,1340,2540,1337.5,2540,1335L2540,1262" />
+  </g>
+  <g id="Flow53" class="line">
+    <defs>
+      <marker id="marker-8nm5r5wo247pgg8raedznw3u7" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-8nm5r5wo247pgg8raedznw3u7');" d="M2562,1240L2715,1240C2717.5,1240,2720,1237.5,2720,1235L2720,1132" />
+  </g>
+  <g id="Flow58" class="line">
+    <defs>
+      <marker id="marker-4g15lky0n3htqseemk5y4ue0k" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-4g15lky0n3htqseemk5y4ue0k');" d="M3260,980L3315,980C3317.5,980,3320,977.5,3320,975L3320,749C3320,746.5,3317.5,744,3315,744L2595,744C2592.5,744,2590,746.5,2590,749L2590,1095C2590,1097.5,2592.5,1100,2595,1100L2633,1100" />
+  </g>
+  <g id="Flow54" class="line">
+    <defs>
+      <marker id="marker-02knd84p593u4aabsoyreo1nq" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-02knd84p593u4aabsoyreo1nq');" d="M2720,1068L2720,852" />
+  </g>
+  <g id="Flow55" class="line">
+    <defs>
+      <marker id="marker-9k30bngtk3grz37qxmw2dg3yj" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-9k30bngtk3grz37qxmw2dg3yj');" d="M2820,820L2908,820" />
+  </g>
+  <g id="Flow56" class="line">
+    <defs>
+      <marker id="marker-28ujkyrfoxrkk23cda08c2vg5" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-28ujkyrfoxrkk23cda08c2vg5');" d="M2952,820L3040,820" />
+  </g>
+  <g id="Flow59" class="line">
+    <defs>
+      <marker id="marker-1c4buclt14pt19owwwof4tviu" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-1c4buclt14pt19owwwof4tviu');" d="M2930,842L2930,1068" />
+  </g>
+  <g id="Flow57" class="line">
+    <defs>
+      <marker id="marker-4r4n31r75ndh2ri4v0w7dht6o" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-4r4n31r75ndh2ri4v0w7dht6o');" d="M3150,852L3150,948" />
+  </g>
+  <g id="Flow60" class="line">
+    <defs>
+      <marker id="marker-4favf0vld0raf3373p0xunpp0" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-4favf0vld0raf3373p0xunpp0');" d="M3040,1100L3120,1100" />
+  </g>
+  <g id="Flow64" class="line">
+    <defs>
+      <marker id="marker-2cqy2ew6ci2q1smxjix7xolq6" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-2cqy2ew6ci2q1smxjix7xolq6');" d="M3414,1440L3275,1440C3272.5,1440,3270,1437.5,3270,1435L3270,1132" />
+  </g>
+  <g id="Flow61" class="line">
+    <defs>
+      <marker id="marker-8kcly5n59ptzsdgv7taqziasq" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-8kcly5n59ptzsdgv7taqziasq');" d="M3340,1100L3428,1100" />
+  </g>
+  <g id="Flow62" class="line">
+    <defs>
+      <marker id="marker-e9vpj108vbzydxhvtmi3bliii" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-e9vpj108vbzydxhvtmi3bliii');" d="M3450,1122L3450,1275C3450,1277.5,3452.5,1280,3455,1280L3520,1280" />
+  </g>
+  <g id="Flow65" class="line">
+    <defs>
+      <marker id="marker-aruiefpvm8uhrkrey91p9ljcp" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-aruiefpvm8uhrkrey91p9ljcp');" d="M3472,1100L3658,1100" />
+  </g>
+  <g id="Flow63" class="line">
+    <defs>
+      <marker id="marker-9f8f4ap7jxj5ol3yf6j21ua9x" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-9f8f4ap7jxj5ol3yf6j21ua9x');" d="M3760,1280L3865,1280C3867.5,1280,3870,1282.5,3870,1285L3870,1435C3870,1437.5,3867.5,1440,3865,1440L3446,1440" />
+  </g>
+  <g id="Flow66" class="line">
+    <defs>
+      <marker id="marker-6fym9ov8dlnrpxolo1os6g83l" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-6fym9ov8dlnrpxolo1os6g83l');" d="M3702,1100L3800,1100" />
+  </g>
+  <g id="Flow68" class="line">
+    <defs>
+      <marker id="marker-7rnmpc4h1pc8egtvtgq01i5nt" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-7rnmpc4h1pc8egtvtgq01i5nt');" d="M3680,1122L3680,1185C3680,1187.5,3682.5,1190,3685,1190L4115,1190C4117.5,1190,4120,1187.5,4120,1185L4120,1122" />
+  </g>
+  <g id="Flow67" class="line">
+    <defs>
+      <marker id="marker-5rtndw687zziveah8oy5jmu7j" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-5rtndw687zziveah8oy5jmu7j');" d="M4040,1100L4098,1100" />
+  </g>
+  <g id="Flow69" class="line">
+    <defs>
+      <marker id="marker-50ubjqlhtf9g3yuxv6x87yvx6" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-50ubjqlhtf9g3yuxv6x87yvx6');" d="M4142,1100L4190,1100" />
+  </g>
+  <g id="Flow70" class="line">
+    <defs>
+      <marker id="marker-a7n7urwqx2la6dfszg3bt3e2v" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-a7n7urwqx2la6dfszg3bt3e2v');" d="M4390,1100L4444,1100" />
+  </g>
+  <g id="Flow37" class="line">
+    <defs>
+      <marker id="marker-bb49ra622xbcpueo5afdgn06b" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-bb49ra622xbcpueo5afdgn06b');" d="M1034,1300L955,1300" />
+  </g>
+  <g id="Flow38" class="line">
+    <defs>
+      <marker id="marker-68wtc1hhms4tv3q5cmaqapp13" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-68wtc1hhms4tv3q5cmaqapp13');" d="M725,1300L662,1300" />
+  </g>
+  <g id="Flow_1008u7a" class="line">
+    <defs>
+      <marker id="marker-9t6n77xwa5idj7p3blecp0f9a" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-9t6n77xwa5idj7p3blecp0f9a');" d="M640,1278L640,1205C640,1202.5,642.5,1200,645,1200L710,1200" />
+  </g>
+  <g id="Flow36" class="line">
+    <defs>
+      <marker id="marker-7o5doeshv4i186eak727tcxnv" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-7o5doeshv4i186eak727tcxnv');" d="M1190,1300L1066,1300" />
+  </g>
+  <g id="Flow_0x1b9qe" class="line">
+    <defs>
+      <marker id="marker-exzi85bkj8f14akhqmx1t9cpb" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15 Z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: rgb(34, 36, 42);" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-exzi85bkj8f14akhqmx1t9cpb');" d="M950,1200L994,1200" />
+  </g>
+  <g id="Partners" class="lane" data-box="160 1670 4360 45" transform="translate(160 1670)">
+    <rect x="0" y="0" width="4360" height="45" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.95;" />
+    <text x="0" y="0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);" transform="translate(2180 26.1)">Payment &amp; Collection Partners (Payment Providers, Logistics Providers &amp; Marketplaces)</text>
+  </g>
+  <g id="Bank" class="lane" data-box="160 1735 4360 45" transform="translate(160 1735)">
+    <rect x="0" y="0" width="4360" height="45" rx="0" ry="0" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; fill: white; fill-opacity: 0.95;" />
+    <text x="0" y="0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 12px; font-weight: normal; fill: rgb(34, 36, 42);" transform="translate(2180 26.1)">Bank</text>
+  </g>
+  <g id="N210_430_label" class="sign" data-box="305 451 90 14" transform="translate(305 451)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="8.624267578125" y="9.899999999999999">Order received</tspan>
+    </text>
+  </g>
+  <g id="N2310_430_label" class="sign" data-box="2405 451 90 14" transform="translate(2405 451)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="7.705810546875" y="9.899999999999999">Order recorded</tspan>
+    </text>
+  </g>
+  <g id="N210_1100_label" class="sign" data-box="305 1121 90 14" transform="translate(305 1121)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="0.0546875" y="9.899999999999999">Reconciliation due</tspan>
+    </text>
+  </g>
+  <g id="N1650_974_label" class="sign" data-box="1830 949 90 14" transform="translate(1830 949)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="3.728515625" y="9.899999999999999">Exception Cases</tspan>
+    </text>
+  </g>
+  <g id="N830_975_label" class="sign" data-box="925 996 90 14" transform="translate(925 996)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="11.680419921875" y="9.899999999999999">Item matched</tspan>
+    </text>
+  </g>
+  <g id="N230_1500_label" class="sign" data-box="325 1521 90 14" transform="translate(325 1521)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="4.440185546875" y="9.899999999999999">Reporting cut-off</tspan>
+    </text>
+  </g>
+  <g id="N940_850_label" class="sign" data-box="1035 871 90 14" transform="translate(1035 871)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="11.675048828125" y="9.899999999999999">Period closed</tspan>
+    </text>
+  </g>
+  <g id="N3290_1440_label" class="sign" data-box="3385 1461 90 14" transform="translate(3385 1461)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="10.453125" y="9.899999999999999">Follow-up due</tspan>
+    </text>
+  </g>
+  <g id="N4320_1100_label" class="sign" data-box="4415 1121 90 14" transform="translate(4415 1121)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="14.73388671875" y="9.899999999999999">Case closed</tspan>
+    </text>
+  </g>
+  <g id="N4150_1280_label" class="sign" data-box="4330 1255 90 14" transform="translate(4330 1255)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="3.728515625" y="9.899999999999999">Exception Cases</tspan>
+    </text>
+  </g>
+  <g id="Flow46_label" class="sign" data-box="2080 1072 90 14" transform="translate(2080 1072)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="36.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="N500_1270_label" class="sign" data-box="546 1247 90 40" transform="translate(546 1247)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="11.986572265625" y="9.899999999999999">Payment fully </tspan>
+      <tspan x="24.211181640625" y="23.099999999999998">received</tspan>
+      <tspan x="10.1416015625" y="36.3">and matched?</tspan>
+    </text>
+  </g>
+  <g id="N920_1270_label" class="sign" data-box="1005 1321 90 27" transform="translate(1005 1321)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="13.205810546875" y="9.899999999999999">Grace period </tspan>
+      <tspan x="33.073486328125" y="23.099999999999998">ends</tspan>
+    </text>
+  </g>
+  <g id="Flow40_label" class="sign" data-box="655 1364 90 14" transform="translate(655 1364)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="8.833740234375" y="9.899999999999999">No • Exception</tspan>
+    </text>
+  </g>
+  <g id="Flow_1008u7a_label" class="sign" data-box="657 1183 18 14" transform="translate(657 1183)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="0.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="label_12" class="sign" data-box="965 1225 90 14" transform="translate(965 1225)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="11.680419921875" y="9.899999999999999">Item matched</tspan>
+    </text>
+  </g>
+  <g id="Flow0_label" class="sign" data-box="325 262 90 14" transform="translate(325 262)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="30.941162109375" y="9.899999999999999">Order</tspan>
+    </text>
+  </g>
+  <g id="N605_430_label" class="sign" data-box="655 386 90 27" transform="translate(655 386)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="9.531982421875" y="9.899999999999999">Does the shop </tspan>
+      <tspan x="7.40234375" y="23.099999999999998">collect directly?</tspan>
+    </text>
+  </g>
+  <g id="N830_275_label" class="sign" data-box="895 249 90 14" transform="translate(895 249)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="29.1015625" y="9.899999999999999">Cash?</tspan>
+    </text>
+  </g>
+  <g id="Flow3_label" class="sign" data-box="755 257 90 14" transform="translate(755 257)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="36.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="N830_545_label" class="sign" data-box="885 506 90 27" transform="translate(885 506)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="11.37158203125" y="9.899999999999999">Who pays the </tspan>
+      <tspan x="30.0146484375" y="23.099999999999998">shop?</tspan>
+    </text>
+  </g>
+  <g id="Flow4_label" class="sign" data-box="765 526 90 14" transform="translate(765 526)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="37.96923828125" y="9.899999999999999">No</tspan>
+    </text>
+  </g>
+  <g id="Flow7_label" class="sign" data-box="1080 313 120 14" transform="translate(1080 313)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="5.502197265625" y="9.899999999999999">No • Transfer / VietQR</tspan>
+    </text>
+  </g>
+  <g id="Flow5_label" class="sign" data-box="1080 190 90 14" transform="translate(1080 190)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="36.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="Flow9_label" class="sign" data-box="1080 421 90 14" transform="translate(1080 421)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="28.19384765625" y="9.899999999999999">Carrier</tspan>
+    </text>
+  </g>
+  <g id="Flow11_label" class="sign" data-box="1080 527 140 14" transform="translate(1080 527)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="3.5703125" y="9.899999999999999">Card / Wallet / QR gateway</tspan>
+    </text>
+  </g>
+  <g id="Flow13_label" class="sign" data-box="1080 630 90 14" transform="translate(1080 630)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="15.042724609375" y="9.899999999999999">Marketplace</tspan>
+    </text>
+  </g>
+  <g id="N2110_620_label" class="sign" data-box="2290 606 90 27" transform="translate(2290 606)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="2.812744140625" y="9.899999999999999">Sales &amp; Payment</tspan>
+      <tspan x="24.52001953125" y="23.099999999999998">Records</tspan>
+    </text>
+  </g>
+  <g id="Flow32_label" class="sign" data-box="1375 955 90 14" transform="translate(1375 955)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="23.905029296875" y="9.899999999999999">Matched</tspan>
+    </text>
+  </g>
+  <g id="N1380_1100_label" class="sign" data-box="1435 1065 90 27" transform="translate(1435 1065)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="10.75927734375" y="9.899999999999999">Reconciliation </tspan>
+      <tspan x="27.267333984375" y="23.099999999999998">status?</tspan>
+    </text>
+  </g>
+  <g id="Flow28_label" class="sign" data-box="1559 1083 90 14" transform="translate(1559 1083)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="20.84619140625" y="9.899999999999999">Exception</tspan>
+    </text>
+  </g>
+  <g id="Flow34_label" class="sign" data-box="1445 1183 90 14" transform="translate(1445 1183)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="24.8154296875" y="9.899999999999999">Pending</tspan>
+    </text>
+  </g>
+  <g id="N1380_1430_label" class="sign" data-box="1475 1480 90 27" transform="translate(1475 1480)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="2.812744140625" y="9.899999999999999">Sales &amp; Payment</tspan>
+      <tspan x="24.52001953125" y="23.099999999999998">Records</tspan>
+    </text>
+  </g>
+  <g id="N750_1500_label" class="sign" data-box="845 1461 90 14" transform="translate(845 1461)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="3.728515625" y="9.899999999999999">Exception Cases</tspan>
+    </text>
+  </g>
+  <g id="N280_1270_label" class="sign" data-box="395 1308 90 27" transform="translate(395 1308)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="2.812744140625" y="9.899999999999999">Sales &amp; Payment</tspan>
+      <tspan x="24.52001953125" y="23.099999999999998">Records</tspan>
+    </text>
+  </g>
+  <g id="Flow47_label" class="sign" data-box="1955 1144 90 14" transform="translate(1955 1144)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="37.96923828125" y="9.899999999999999">No</tspan>
+    </text>
+  </g>
+  <g id="N1880_1240_label" class="sign" data-box="1938 1202 75 27" transform="translate(1938 1202)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="5.69775390625" y="9.899999999999999">Bookkeeping </tspan>
+      <tspan x="11.211181640625" y="23.099999999999998">error only?</tspan>
+    </text>
+  </g>
+  <g id="Flow48_label" class="sign" data-box="2065 1225 90 14" transform="translate(2065 1225)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="36.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="Flow49_label" class="sign" data-box="2065 1320 90 14" transform="translate(2065 1320)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="37.96923828125" y="9.899999999999999">No</tspan>
+    </text>
+  </g>
+  <g id="N2790_820_label" class="sign" data-box="2885 783 90 14" transform="translate(2885 783)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="18.39697265625" y="9.899999999999999">Approved?</tspan>
+    </text>
+  </g>
+  <g id="Flow56_label" class="sign" data-box="2950 803 90 14" transform="translate(2950 803)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="37.96923828125" y="9.899999999999999">No</tspan>
+    </text>
+  </g>
+  <g id="Flow59_label" class="sign" data-box="2900 888 90 14" transform="translate(2900 888)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="36.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="Flow76_label" class="sign" data-box="2815 1282 90 14" transform="translate(2815 1282)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="30.94384765625" y="9.899999999999999">Claim</tspan>
+    </text>
+  </g>
+  <g id="Flow77_label" class="sign" data-box="2915 1353 61 14" transform="translate(2915 1353)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="0.23388671875" y="9.899999999999999">Bank inquiry</tspan>
+    </text>
+  </g>
+  <g id="Flow79_label" class="sign" data-box="3180 1473 90 14" transform="translate(3180 1473)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="19.0146484375" y="9.899999999999999">Bank reply</tspan>
+    </text>
+  </g>
+  <g id="Flow78_label" class="sign" data-box="3055 1403 90 14" transform="translate(3055 1403)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="13.5146484375" y="9.899999999999999">Partner reply</tspan>
+    </text>
+  </g>
+  <g id="N3310_1100_label" class="sign" data-box="3415 1063 90 14" transform="translate(3415 1063)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="6.78466796875" y="9.899999999999999">Case resolved?</tspan>
+    </text>
+  </g>
+  <g id="Flow65_label" class="sign" data-box="3515 1083 90 14" transform="translate(3515 1083)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="36.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="Flow62_label" class="sign" data-box="3422 1178 90 14" transform="translate(3422 1178)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="37.96923828125" y="9.899999999999999">No</tspan>
+    </text>
+  </g>
+  <g id="N3540_1100_label" class="sign" data-box="3646 1063 68 14" transform="translate(3646 1063)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="0.06005859375" y="9.899999999999999">Refund case?</tspan>
+    </text>
+  </g>
+  <g id="Flow66_label" class="sign" data-box="3705 1083 90 14" transform="translate(3705 1083)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="36.027587890625" y="9.899999999999999">Yes</tspan>
+    </text>
+  </g>
+  <g id="Flow68_label" class="sign" data-box="3651 1162 90 14" transform="translate(3651 1162)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="37.96923828125" y="9.899999999999999">No</tspan>
+    </text>
+  </g>
+  <g id="Flow75_label" class="sign" data-box="3415 563 90 14" transform="translate(3415 563)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="7.711181640625" y="9.899999999999999">Customer reply</tspan>
+    </text>
+  </g>
+  <g id="Flow73_label" class="sign" data-box="3825 386 90 27" transform="translate(3825 386)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="27.2646484375" y="9.899999999999999">Refund </tspan>
+      <tspan x="15.042724609375" y="23.099999999999998">confirmation</tspan>
+    </text>
+  </g>
+  <g id="Flow74_label" class="sign" data-box="3261 414 110 27" transform="translate(3261 414)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="26.876953125" y="9.899999999999999">Payment or </tspan>
+      <tspan x="8.838134765625" y="23.099999999999998">verification request</tspan>
+    </text>
+  </g>
+  <g id="N1880_1100_label" class="sign" data-box="1975 1063 90 14" transform="translate(1975 1063)">
+    <text lineHeight="1.2" class="djs-label" style="font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; fill: rgb(34, 36, 42);">
+      <tspan x="13.501220703125" y="9.899999999999999">Refund due?</tspan>
+    </text>
+  </g>
+  <g id="Flow73" class="line">
+    <defs>
+      <marker id="marker-7g4yc6s4oulczbormhigk5d0s" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-21ta6pq55l2zr75m8staewy1o" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-7g4yc6s4oulczbormhigk5d0s'); marker-start: url('#marker-21ta6pq55l2zr75m8staewy1o'); stroke-dasharray: 10, 11;" d="M3920,1068L3920,135" />
+  </g>
+  <g id="Flow74" class="line">
+    <defs>
+      <marker id="marker-e5yoxzeu406hdabcoz9o00n1g" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-7d3xj65bupl40is180qwk5qwu" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-e5yoxzeu406hdabcoz9o00n1g'); marker-start: url('#marker-7d3xj65bupl40is180qwk5qwu'); stroke-dasharray: 10, 11;" d="M3010,1068L3010,1041C3010,1038.5,3012.5,1036,3015,1036L3365,1036C3367.5,1036,3370,1033.5,3370,1031L3370,135" />
+  </g>
+  <g id="Flow0" class="line">
+    <defs>
+      <marker id="marker-3i620s8qikgfl2c76o3802sks" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-0p2apoq3b27oljp0zwu7r1v9t" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-3i620s8qikgfl2c76o3802sks'); marker-start: url('#marker-0p2apoq3b27oljp0zwu7r1v9t'); stroke-dasharray: 10, 11;" d="M350,135L350,414" />
+  </g>
+  <g id="Flow75" class="line">
+    <defs>
+      <marker id="marker-ertthwt1ke8qngd4uku7hbzzb" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-eqic69wr52uesqz8vn3xfk3mu" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-ertthwt1ke8qngd4uku7hbzzb'); marker-start: url('#marker-eqic69wr52uesqz8vn3xfk3mu'); stroke-dasharray: 10, 11;" d="M3410,135L3410,1045C3410,1047.5,3407.5,1050,3405,1050L3285,1050C3282.5,1050,3280,1052.5,3280,1055L3280,1068" />
+  </g>
+  <g id="Flow21" class="line">
+    <defs>
+      <marker id="marker-94fu665yhfjrtjlf7spnha9gm" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-94fu665yhfjrtjlf7spnha9gm'); stroke-dasharray: 0, 5;" d="M2250,462L2250,595" />
+  </g>
+  <g id="Flow22" class="line">
+    <defs>
+      <marker id="marker-2hvemrno4i3m8jqkzb3vbr09g" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-2hvemrno4i3m8jqkzb3vbr09g'); stroke-dasharray: 0, 5;" d="M2250,645L2250,795C2250,797.5,2247.5,800,2245,800L535,800C532.5,800,530,802.5,530,805L530,1068" />
+  </g>
+  <g id="Flow29" class="line">
+    <defs>
+      <marker id="marker-0ios4nglvziay8ltx4hxvk9g3" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-0ios4nglvziay8ltx4hxvk9g3'); stroke-dasharray: 0, 5;" d="M1790,1068L1790,999" />
+  </g>
+  <g id="Flow42" class="line">
+    <defs>
+      <marker id="marker-a2zuo1304e6bgrrw2vxl2vnqf" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-a2zuo1304e6bgrrw2vxl2vnqf'); stroke-dasharray: 0, 5;" d="M863,1500L760,1500" />
+  </g>
+  <g id="Flow43" class="line">
+    <defs>
+      <marker id="marker-0q3lp6hsa9vv1p0yf552d0xpf" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-0q3lp6hsa9vv1p0yf552d0xpf'); stroke-dasharray: 0, 5;" d="M423,1395L422.57247877713763,1395.7125353714373C421.2862393885688,1397.8562676857186,422.5,1400,425,1400L550,1400C552.5,1400,555,1402.5,555,1405L555,1468" />
+  </g>
+  <g id="Flow76" class="line">
+    <defs>
+      <marker id="marker-ei5mcxyr10eynfpwnvqniib2v" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-bg4wfnjdljai40se6wlmdiaz4" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-ei5mcxyr10eynfpwnvqniib2v'); marker-start: url('#marker-bg4wfnjdljai40se6wlmdiaz4'); stroke-dasharray: 10, 11;" d="M2880,1132L2880,1670" />
+  </g>
+  <g id="Flow77" class="line">
+    <defs>
+      <marker id="marker-6f6u8o3pr56nthydhvcpost7e" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-55e53df5f5e8xjgmpgby3z353" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-6f6u8o3pr56nthydhvcpost7e'); marker-start: url('#marker-55e53df5f5e8xjgmpgby3z353'); stroke-dasharray: 10, 11;" d="M2980,1132L2980,1735" />
+  </g>
+  <g id="Flow78" class="line">
+    <defs>
+      <marker id="marker-333hd4o9orbto3pylamlp7vb6" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-elzszx6k3yob5f435eqrlfwuk" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-333hd4o9orbto3pylamlp7vb6'); marker-start: url('#marker-elzszx6k3yob5f435eqrlfwuk'); stroke-dasharray: 10, 11;" d="M3140,1670L3140,1132" />
+  </g>
+  <g id="Flow79" class="line">
+    <defs>
+      <marker id="marker-6sa94sx89cpefj9m7ub94n2ud" viewBox="0 0 20 20" refX="8.5" refY="5" markerWidth="20" markerHeight="20" orient="auto">
+        <path d="m 1 5 l 0 -3 l 7 3 l -7 3 z" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+      <marker id="marker-8sqqqluckdnwqnhxnb2joy0u3" viewBox="0 0 20 20" refX="6" refY="6" markerWidth="20" markerHeight="20" orient="auto">
+        <circle cx="6" cy="6" r="3.5" style="stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1px; fill: white; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; marker-end: url('#marker-6sa94sx89cpefj9m7ub94n2ud'); marker-start: url('#marker-8sqqqluckdnwqnhxnb2joy0u3'); stroke-dasharray: 10, 11;" d="M3190,1735L3190,1132" />
+  </g>
+  <g id="Flow72" class="line">
+    <defs>
+      <marker id="marker-ewvq4cngtq7bm1d5hbmfib2yv" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-ewvq4cngtq7bm1d5hbmfib2yv'); stroke-dasharray: 0, 5;" d="M3710,1312L3710,1365C3710,1367.5,3712.5,1370,3715,1370L4285,1370C4287.5,1370,4290,1367.5,4290,1365L4290,1305" />
+  </g>
+  <g id="Flow71" class="line">
+    <defs>
+      <marker id="marker-490a0e62wesc0b7aws72e0qgw" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-490a0e62wesc0b7aws72e0qgw'); stroke-dasharray: 0, 5;" d="M4290,1132L4290,1255" />
+  </g>
+  <g id="Flow35" class="line">
+    <defs>
+      <marker id="marker-6hcioklfxv61bkuam6t0mqdj4" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 1 5 L 11 10 L 1 15" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 1.5px; stroke-dasharray: 10000, 1;" />
+      </marker>
+    </defs>
+    <path data-corner-radius="5" style="fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: rgb(34, 36, 42); stroke-width: 2px; marker-end: url('#marker-6hcioklfxv61bkuam6t0mqdj4'); stroke-dasharray: 0, 5;" d="M1300,1332L1300,1385C1300,1387.5,1302.5,1390,1305,1390L1515,1390C1517.5,1390,1520,1392.5,1520,1395L1520,1425" />
+  </g>
+  <g id="title-band" class="band" data-box="160.0 -60.0 4360.0 150">
+    <text x="160.0" y="-32.0" text-anchor="start" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 20px; font-weight: bold; fill: rgb(34, 36, 42);">REVIA   /   AS-IS</text>
+    <text x="2340.0" y="16.0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 40px; font-weight: bold; fill: rgb(34, 36, 42);">Sales Payment Reconciliation</text>
+    <text x="2340.0" y="60.0" text-anchor="middle" xml:space="preserve" style="font-family: Arial, sans-serif; font-size: 21px; font-weight: normal; fill: rgb(34, 36, 42);">Confirm customer payments   •   Verify merchant receipts   •   Resolve discrepancies and close the period</text>
+  </g>
+</svg>
