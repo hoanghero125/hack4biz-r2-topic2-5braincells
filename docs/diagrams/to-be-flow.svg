@@ -73,7 +73,7 @@
   <path id="tb-f10" d="M 1352 725 H 1371" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1362.00,721.00 1372.00,725.00 1362.00,729.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <g transform="translate(40,958)">
     <rect id="tb-audit" width="1520" height="36" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
-    <text x="12" y="24" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Audit trail:</text><text x="94.69" y="24" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">every check, determination, approval, return, export, mark and close is an event chained to the one before; refused actions are logged (BR-26)</text>
+    <text x="12" y="24" font-size="16" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Audit trail:</text><text x="94.69" y="24" font-size="15" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">every check, determination, approval, return, export, mark and close is an event chained to the one before; a refusal by role is logged too (BR-26)</text>
   </g>
   <line x1="40" y1="1006" x2="1560" y2="1006" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
   <text x="40" y="1032" font-size="15" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Legend</text>

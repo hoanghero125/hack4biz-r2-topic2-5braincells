@@ -109,7 +109,7 @@ def build(prefix='tb'):
     ya = botB + 8
     out.append(f'<g transform="translate({LX},{fmt(ya)})">\n    <rect class="node box-code" id="{prefix}-audit" width="{W - 2 * LX}" height="36" rx="2"/>\n    '
                + t(12, 24, 'Audit trail:', 16, True)
-               + t(12 + measure('Audit trail: ', 16, True), 24, 'every check, determination, approval, return, export, mark and close is an event chained to the one before; refused actions are logged (BR-26)', 15)
+               + t(12 + measure('Audit trail: ', 16, True), 24, 'every check, determination, approval, return, export, mark and close is an event chained to the one before; a refusal by role is logged too (BR-26)', 15)
                + '\n  </g>')
     # legend
     yl = ya + 36 + 12

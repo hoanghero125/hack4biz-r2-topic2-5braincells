@@ -634,7 +634,7 @@ There is no separate reject: an approver who does not approve returns the propos
 - E1. The merchant accountant or the designated second approver tries to grant or withdraw: `403 ROLE_NOT_ALLOWED`, with an `ACCESS_DENIED` event.
 - E2. Bank staff open a merchant that has not granted `BANK_ADVISORY`: `403 CONSENT_REQUIRED`.
 - E3. Bank staff call a merchant route (`/api/merchants/...`): `403 FORBIDDEN_MERCHANT`.
-- E4. The text version is empty: `422 VALIDATION_ERROR`; nothing changes.
+- E4. The text version is empty or unknown: `422 VALIDATION_ERROR`; nothing changes.
 
 **What the product never does.** It never shares a merchant's figures, or lists the merchant to the bank, without consent; never lets bank staff approve or return a merchant's actions; never shows bank staff buyer data; and offers no lending: lending on verified revenue is a roadmap item (BR-45).
 
@@ -643,7 +643,7 @@ There is no separate reject: an approver who does not approve returns the propos
 **US-41.** As a merchant owner, I want to grant consent for a stated purpose and see exactly what is shared, so that I decide knowingly.
 
 - AC-1. Given no consent is recorded for MCH-018, when I call `GET /api/merchants/MCH-018/consents` as its owner, then it lists one entry per purpose, each `NOT_ASKED`.
-- AC-2. Given I am the owner of MCH-018, when I grant `BANK_ADVISORY` with text version `v1`, then the status of that purpose is `GRANTED`, the record holds my user, the time and `v1`, and one `CONSENT_GRANTED` event is written.
+- AC-2. Given I am the owner of MCH-018, when I grant `BANK_ADVISORY` with text version `bank-advisory-2026-12-18-v2-en`, then the status of that purpose is `GRANTED`, the record holds my user, the time and that version, and one `CONSENT_GRANTED` event is written.
 - AC-3. Given I am the owner of MCH-018, when I open screen 11, then each purpose shows the figures that are shared and how to withdraw.
 
 **US-42.** As a merchant owner, I want only the owner to give or take back consent, so that sharing is the owner's decision.
