@@ -5,7 +5,7 @@ export const credits: typeof vi = {
   tabsLabel: 'Filter credits by handling status',
   tabs: { OPEN: 'Open', CONFIRMED: 'Tied to an order', NO_MATCH: 'No matching order', books: 'Booked, no bank credit' },
   intro:
-    'The bank statement shows money that customers transferred but that is not tied to any order. The system suggests the orders that may fit by amount, order time and payment method; the accountant confirms or rejects each suggestion.',
+    'Money that customers transferred, shown on the bank statement but tied to no order, is listed here. The system suggests the orders that may fit by amount, order time and payment method; the accountant confirms or rejects each suggestion.',
   summary: '{count} open, {amount} in total',
   loading: 'Loading the credits…',
   error: 'The credits not tied to an order could not be loaded.',
