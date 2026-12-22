@@ -63,7 +63,7 @@ DOCUMENTS = [
              diagrams={"as-is": "docs/diagrams/REVIA-BPMN-as-is.pdf", "to-be": "docs/diagrams/REVIA-BPMN-to-be.pdf"}),
     Document("stories", "Use Cases & User Stories", "4", "Use Cases and User Stories",
              "Thirteen use cases and 54 user stories with acceptance criteria, among them the case where the right action is to wait.",
-             ["docs/requirements/use-cases.md"], levels=(2,), classes="break"),
+             ["docs/requirements/use-cases.md"], levels=(2,), classes="stories"),
     Document("mockup", "Wireframe UI Mockup", "5", "Wireframes and UI Mockup",
              "The key screens of the working journey: a wireframe beside the running product, then the four situations screen by screen.",
              ["docs/design/ui-mockup.md"], page="A4 landscape", base="10pt", classes="mockup", skip=["Retaking the screenshots"]),
@@ -114,6 +114,64 @@ def link_target(target, folder):
     return f"{GITHUB}/{kind}/{TAG}/{quote(file.relative_to(ROOT).as_posix())}" + (f"#{anchor}" if anchor else "")
 
 
+# An id, an amount, a date, a model name or a command option never breaks across lines.
+WHOLE = re.compile(r"(\b(?:ORD|PAY|SHP|CTR|MCH|US|UC|AC|RTM|BR|D|R|B)-[A-Z]?\d+(?:-\d+)?\b|\bVND\s-?\d[\d,]*\d|\b\d{4}-\d{2}-\d{2}\b"
+                   r"|\bclaude-[a-z]+(?:-\d+)+\b|(?<![\w-])--[a-z][a-z-]*)")
+# A picture of one screen that is shown in two halves, side by side, so that its text can be read: the part of the
+# 1440 x 1500 picture each half shows (CSS insets: top, right, bottom, left) and what it adds to the caption.
+HALVES = {"case-ord-02095-ai.png": [("0 427px 960px 320px", "the answer"), ("540px 427px 55px 320px", "the hypothesis, the checks and the runs")]}
+
+
+def keep_whole(page):
+    """Keeps ids and the like on one line, and lets a long code name break after a separator or before a capital."""
+    out, code = [], False
+    for piece in re.split(r"(<pre.*?</pre>|<h[1-6][ >].*?</h[1-6]>|<[^>]+>)", page, flags=re.S):
+        if piece.startswith("<"):
+            code = piece == "<code>" or (code and piece != "</code>")
+            out.append(piece)
+            continue
+        for i, text in enumerate(WHOLE.split(piece)):
+            if i % 2:
+                out.append(f'<span class="whole">{text}</span>')
+            elif code:  # a name in braces, as in a route, stays whole
+                out.append("".join(f"<wbr>{x}" if x.startswith("{") else re.sub(r"(?<=[_./:,-])(?=[\w{])|(?<=[a-z])(?=[A-Z])", "<wbr>", x)
+                                   for x in re.split(r"((?<=/)\{\w+\})", text)))
+            else:
+                out.append(text)
+    return "".join(out)
+
+
+def halves(page):
+    for name, parts in HALVES.items():
+        page = re.sub(rf'<img src="([^"]*/{re.escape(name)})" alt="([^"]*)" />', lambda m: " ".join(
+            f'<img src="{m[1]}" alt="{m[2]}: {what}" style="object-view-box: inset({inset})" />' for inset, what in parts), page)
+    return page
+
+
+def fields_of_the_main_answers():
+    """The appendix of the API specification, printed from the contract."""
+    schemas = json.loads((ROOT / "docs" / "api" / "openapi.json").read_text(encoding="utf-8"))["components"]["schemas"]
+
+    def kind(s):
+        if "$ref" in s:
+            return f"`{s['$ref'].rsplit('/', 1)[1]}`"
+        if "anyOf" in s:
+            return " or ".join(kind(x) for x in s["anyOf"])
+        if s.get("type") == "array":
+            return f"list of {kind(s['items'])}"
+        return s.get("format") or s.get("type", "any")
+
+    out = ["## Appendix: fields of the main answers", "",
+           "Printed from [`openapi.json`](openapi.json), which also defines the types named here. \"Or null\" marks a field that can be empty. A meaning is given where the contract has one.",
+           "", '<div class="fields">']
+    for name in ["OrderDetail", "Finding", "Investigation", "Proposal", "ExportPack", "MerchantOverview"]:
+        out += ["", f"### {name}", "", "| Field | Type and meaning |", "|---|---|"]
+        for f, s in schemas[name]["properties"].items():
+            meaning = " ".join(s.get("description", "").split()).replace("|", "\\|")
+            out.append(f"| `{f}` | {kind(s)}{'<br>' + meaning if meaning else ''} |")
+    return "\n".join(out + ["", "</div>"]) + "\n"
+
+
 def read_source(doc, name, part):
     path = ROOT / name
     text = path.read_text(encoding="utf-8")
@@ -131,11 +189,13 @@ def read_source(doc, name, part):
         text = outside_code(text, lambda piece: re.sub(r"^(#+ )", r"#\1", piece, flags=re.M))
         text = re.sub(r"\A## .*", f"## Part {part}. {doc.parts[part - 1]}", text)
     text = text.replace(" Do not edit by hand.", "")
+    if doc.key == "api":
+        contract = link_target("openapi.json", path.parent)
+        text += "\n" + fields_of_the_main_answers().replace("](openapi.json)", f"]({contract})")
     page = pypandoc.convert_text(text, "html5", format="gfm", extra_args=["--syntax-highlighting=none", "--wrap=none"])
     page = re.sub(r"<p>(<strong>[^<]*</strong>)</p>", r'<p class="label">\1</p>', page)  # stays with what follows it
     page = re.sub(r"<table>(\s*<thead>\s*<tr>\s*<th>Cause</th>\s*<th>What it would mean</th>)", r'<table class="evidence">\1', page)
-    # A long code name breaks after a separator or before a capital, not inside a word.
-    return re.sub(r"(<code>)([^<]*)(</code>)", lambda m: m[1] + re.sub(r"(?<=[_./:,-])(?=[\w{])|(?<=[a-z])(?=[A-Z])", "<wbr>", m[2]) + m[3], page)
+    return keep_whole(halves(page))
 
 
 # ---------- the page around the text ----------
