@@ -33,6 +33,8 @@ Sources, in the repository: the [architecture](../../proposal/architecture.md), 
 
 ![](../../diagrams/sequence-exception-2.svg)
 
+**Example: ORD-01482 and ORD-01483 (MCH-031).** One payment of VND 1,918,000 carries two identifiers that name different orders. Nothing is proposed until the owner or the accountant says which one holds. The proposal that follows needs two approvers, because the books change.
+
 </div>
 
 <div class="sheet">
@@ -48,5 +50,7 @@ Sources, in the repository: the [architecture](../../proposal/architecture.md), 
 ## 4. Following the case to its end
 
 ![](../../diagrams/sequence-exception-4.svg)
+
+**Example: ORD-00047 (MCH-018).** The claim to the carrier is VND 418,460. It closes on one credit of that amount from the carrier, booked on or after the day the claim was sent, or when an approver closes it with a reason.
 
 </div>

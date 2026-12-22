@@ -384,7 +384,7 @@ Signature: a payment whose OMS order differs from the order named by its gateway
 | Finding | One finding spanning both orders, `always_review = true`. It goes to a person whatever the agent says |
 | Guard | The action policy forbids `COLLECT_FROM_CUSTOMER`, and any recipient of `CUSTOMER`, on both orders until a determination is recorded. The checker rejects an agent output that proposes it |
 | Determination | A named person records which order is unpaid: "gateway reference holds", "OMS link holds" or "cannot tell". Only then can a proposal be created: correct the link and the books (two approvers: the books change, and where the amount is above the threshold that applies too), and, separately and only for the confirmed order, contact the customer |
-| On screen | A pair view: the two orders side by side, the two hypotheses with the evidence for each, the conclusion that holds under both, and the sentence "two identifiers disagree, so nothing is sent to either customer until a person confirms" |
+| On screen | A pair view on the Summary tab: the two orders side by side and the conclusion that holds under both; the two hypotheses with the evidence for each on the AI analysis tab; and the sentence "two identifiers disagree, so nothing is sent to either customer until a person confirms" |
 
 ### 3.6 Several findings on one order, one primary, sizing at order level
 
@@ -611,8 +611,8 @@ The agreement is computed by the guard, stored with the check report, and shown.
 | Outcome | Condition | Shown as | Route, as built |
 |---|---|---|---|
 | `AGREE` | The agent's primary cause equals the core's primary | "Rules and AI agree" | The agent's answer is shown, if the checker accepted it unchanged. The proposal does not depend on it |
-| `PARTIAL` | The agent's primary equals one of the core's secondary findings, or the reverse | "Same order, different lead cause", both shown | A routine run is run again on the upper tier; the agent's answer is shown only if the last run agrees, otherwise the rules-only stand-in is shown |
-| `DISAGREE` | Anything else, including an exception the agent sees on an order the core cleared and the reverse | Both readings side by side with their evidence | As `PARTIAL` |
+| `PARTIAL` | The agent's primary equals one of the core's secondary findings, or the reverse | The list of runs gives the result of each. If the last run still differs, the AI analysis tab says "The AI answer reached a different conclusion from the rules and is not shown." and gives the rules' draft | A routine run is run again on the upper tier; the agent's answer is shown only if the last run agrees, otherwise the rules-only stand-in is shown |
+| `DISAGREE` | Anything else, including an exception the agent sees on an order the core cleared and the reverse | As `PARTIAL` | As `PARTIAL` |
 | `NO_OPINION` | The agent answers `UNDETERMINED` or low confidence | "AI could not decide" | As `PARTIAL` |
 | `NOT_RUN`, `FAILED` | Refusal, timeout, error, or the stand-in | "Rules only" | The rules-only stand-in is shown if the checker accepts its draft; if it rejects it, nothing is shown. The proposal is the core's, and its letter is the rules' text |
 
@@ -722,7 +722,7 @@ Purpose: state the agent's reliability as numbers, measured against the core's l
 | Bank staff | Seeded for the bank | See consenting merchants' summaries, channel verdicts and VPBank comparisons, not the merchant-level advice; no approval rights over a merchant's actions |
 | Agent | System actor | Create investigations and drafts. Has no route to approve, export or change anything |
 
-The owner, the accountant and the designated second approver may each return a proposal with a reason, which sends it back to drafting, and export an approved one; bank staff and the agent may do neither. Only the owner may grant or withdraw consent, and only the owner and the accountant may record determinations (the role sets of the workflow store in `backend/src/mra/workflow/store.py`: `DECIDERS` for approving, returning, exporting and closing, `PREPARERS` for confirming a case as sent, recording a partner's reply, marking the steps of a reversal and resubmitting a returned proposal, `DETERMINERS` and `CONSENTERS`; decision D-27 for the refusal code and for a return by any approver).
+The owner, the accountant and the designated second approver may each return a proposal with a reason, which sends it back to drafting, and export an approved one; bank staff and the agent may do neither. Only the owner may grant or withdraw consent, and only the owner and the accountant may record determinations (the role sets of the workflow store in `backend/src/mra/workflow/store.py`: `DECIDERS` for approving, returning, exporting and closing, `PREPARERS` for confirming a case as sent, recording a partner's reply, marking the steps of a reversal (the second approver may also mark the books step) and resubmitting a returned proposal, `DETERMINERS` and `CONSENTERS`; decision D-27 for the refusal code and for a return by any approver).
 
 The roles stay as they are. The person who keeps the books is the primary user (BRD section 1.2), in the product the accountant role or, in a household business, the owner: the person who works the worklist, reviews the evidence and prepares the actions (the case lists merchant accountants as preparing claims, research note 01). The owner, director or finance manager (the merchant owner role) gives the merchant's consent, and the second approval normally comes from them; the table above still lets the accountant approve. This is a design decision that follows from that user.
 

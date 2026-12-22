@@ -51,7 +51,7 @@ The proposal, the evidence and the approval live in messages and spreadsheets. T
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14mm">
 <div>
 
-**Who acts.** The sales staff or cashier record each order and check its money in one of five ways: cash counted, bank credit, waybill, transaction ID or marketplace status.
+**Who acts.** The sales staff or the cashier records each order and checks its money in one of five ways: cash counted, bank credit, waybill, transaction ID or marketplace status.
 
 </div>
 <div>
@@ -98,7 +98,7 @@ The proposal, the evidence and the approval live in messages and spreadsheets. T
 </div>
 <div>
 
-**What goes wrong.** No record of the approval is kept, and a case can be closed before the money is back. The drawing leaves out one return: a rejected proposal goes back to the accountant, who reworks it and submits it again.
+**What goes wrong.** The approval is only a message, which cannot be checked later as a record can, and a case can be closed before the money is back. The drawing leaves out one return: a rejected proposal goes back to the accountant, who reworks it and submits it again.
 
 </div>
 </div>
@@ -109,14 +109,14 @@ The proposal, the evidence and the approval live in messages and spreadsheets. T
 
 ## To-Be: the same work with REVIA
 
-<div class="slot" style="height: 188mm"></div>
+<div class="slot" style="height: 180mm"></div>
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14mm">
 <div>
 
 <span style="display: inline-block; font: 600 .72rem Arial, sans-serif; border: .09rem solid #111; border-radius: 1rem; padding: .05rem .5rem;">Rules</span> The rule engine (code) computes this step. It also answers two questions drawn without the mark: "Reconciliation status?" and "Over VND 1 million or any ledger change?".
 
-<span style="display: inline-block; font: 600 .72rem Arial, sans-serif; border: .09rem solid #111; border-radius: 1rem; padding: .05rem .5rem; background: #111; color: #fff;">AI</span> The agent works here. Before anyone opens the case it gives one answer per exception: the cause, found without seeing the rules' answer, and the draft of the letter.
+<span style="display: inline-block; font: 600 .72rem Arial, sans-serif; border: .09rem solid #111; border-radius: 1rem; padding: .05rem .5rem; background: #111; color: #fff;">AI</span> The agent works here. Before anyone opens the case, one answer gives both the cause, found without seeing the rules' answer, and the draft of the letter. If that answer does not pass, the agent is asked once more.
 
 </div>
 <div>
@@ -204,12 +204,12 @@ The next five pages enlarge the drawing and say where the product differs from i
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14mm">
 <div>
 
-**Who acts.** A person carries out the approved action outside REVIA, marks the case as sent and records the reply. REVIA counts the days open. The rules close a claim when newly loaded bank data shows one credit of the exact amount from that partner.
+**Who acts.** A person carries out the approved action outside REVIA, marks the case as sent and records the reply. REVIA counts the days open. The rules close a claim when newly loaded bank data shows one credit of the exact amount from that partner. In the MVP this needs a newer data package; on the submitted data an approver closes a claim with a reason.
 
 </div>
 <div>
 
-**What the drawing simplifies.** Every other case is closed by an approver: with a written reason or, for a refund or a cancellation, once its four steps (refund, fees, books, chargeback) are done or do not apply. A case that is not closed stays open, with no new entry for the next period.
+**What the drawing simplifies.** Every other case is closed by an approver: with a written reason or, for a refund, a cancellation or a chargeback, once its four steps (refund, fees, books, chargeback) are done or do not apply. A case that is not closed stays open, with no new entry for the next period.
 
 </div>
 </div>
@@ -225,12 +225,12 @@ The next five pages enlarge the drawing and say where the product differs from i
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14mm">
 <div>
 
-**Who acts.** The rules report receipts, fees and exposure by channel and give each channel a verdict, with the closest VPBank service beside it. The shop owner reviews them and chooses. No AI works here. The two lines that enter at the top come from "Reconciliation status?": pending and matched orders go straight to the report.
+**Who acts.** The rules report receipts, fees and exposure by channel and give each channel a verdict, with the closest VPBank service beside it. The shop owner reviews them and chooses. No AI works here. The two lines that enter at the top left come from "Reconciliation status?": pending and matched orders go straight to the report. The line at the top right belongs to part 2.
 
 </div>
 <div>
 
-**What the drawing simplifies.** "New use of data requested?" asks whether the bank may see this merchant's results. Only the owner agrees or refuses, and can withdraw later. Bank staff see the merchant's summary only after this consent. In the MVP the verdicts are computed once, and nothing re-checks a pending order when its date comes.
+**What the drawing simplifies.** "New use of data requested?" is about one use: showing this merchant's results to the bank. When it is asked for, only the owner agrees or refuses, and can withdraw later. Bank staff see the merchant's summary only after this consent. In the MVP the verdicts are computed once, and nothing re-checks a pending order when its date comes.
 
 </div>
 </div>

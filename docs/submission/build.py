@@ -23,7 +23,7 @@ from urllib.parse import quote, unquote
 
 import pypandoc
 from pypdf import PdfReader, PdfWriter, Transformation
-from pypdf.generic import ContentStream, NameObject, RectangleObject
+from pypdf.generic import ContentStream, FloatObject, NameObject, RectangleObject, TextStringObject
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -78,7 +78,7 @@ DOCUMENTS = [
                  Drawing("As-Is, part 1", AS_IS, 117, [(26, 124, 1745, 648)]),
                  Drawing("As-Is, part 2", AS_IS, 143, [(26, 646, 1590, 1234)]),
                  Drawing("As-Is, part 3", AS_IS, 165, [(LANES[0], 646, LANES[1], 1234), (1415, 646, 2194, 1234)]),
-                 Drawing("To-Be: the same", TO_BE, 188, [(26, 124, 2654, 1464)]),
+                 Drawing("To-Be: the same", TO_BE, 180, [(26, 124, 2654, 1464)]),
                  Drawing("To-Be, part 1", TO_BE, 192, [(26, 199, 1145, 1042)]),
                  Drawing("To-Be, part 2", TO_BE, 176, [(LANES[0], 581, LANES[1], 1095), (980, 581, 1760, 1095)]),
                  Drawing("To-Be, part 3", TO_BE, 176, [(LANES[0], 381, LANES[1], 1066), (1655, 381, 2654, 1066)]),
@@ -99,7 +99,7 @@ DOCUMENTS = [
     Document("prompt", "Prompt Engineering Documents", "8", "Prompt Engineering Documents",
              "The models and their parameters, the system prompt, the examples, the guardrails and the edge cases, as the code runs them, with seven worked cases.",
              ["docs/submission/src/prompt-engineering.md"], classes="break",
-             css=".keep { break-inside: avoid; } td:first-child a { white-space: nowrap; } .break [id^=part-3] { break-before: auto; margin-top: 2rem; } .note { break-inside: avoid; margin: .9rem 0 1.2rem; padding: .1rem 1rem; border-left: .2rem solid var(--amber); }"),
+             css="th, td { padding-block: .24rem; } .keep { break-inside: avoid; } td:first-child a { white-space: nowrap; } .break [id^=part-3] { break-before: auto; margin-top: 2rem; } .note { break-inside: avoid; margin: .9rem 0 1.2rem; padding: .1rem 1rem; border-left: .2rem solid var(--amber); }"),
 ]
 # The two deliverables whose files are made elsewhere, and the file each one is copied from.
 COPIED = {
@@ -142,19 +142,22 @@ WHOLE = re.compile(r"(\b(?:ORD|PAY|SHP|CTR|MCH|US|UC|AC|RTM|BR|D|R|B)-[A-Z]?\d+(
                    r"|\bclaude-[a-z]+(?:-\d+)+\b|(?<![\w-])--[a-z][a-z-]*)")
 # A picture of one screen that is shown in two halves, side by side, so that its text can be read: the part of the
 # 1440 x 1500 picture each half shows (CSS insets: top, right, bottom, left) and what it adds to the caption.
-HALVES = {"case-ord-02095-ai.png": [("0 427px 960px 320px", "the answer"), ("540px 427px 55px 320px", "the hypothesis, the checks and the runs")]}
+HALVES = {"case-ord-02095-ai.png": [("0 420px 960px 300px", "the answer"), ("540px 427px 55px 320px", "the hypothesis, the checks and the runs")]}
 
 
 def keep_whole(page):
     """Keeps ids and the like on one line, and lets a long code name break after a separator or before a capital."""
-    out, code = [], False
+    out, code, table = [], False, False
     for piece in re.split(r"(<pre.*?</pre>|<h[1-6][ >].*?</h[1-6]>|<[^>]+>)", page, flags=re.S):
         if piece.startswith("<"):
             code = piece == "<code>" or (code and piece != "</code>")
+            table = piece.startswith("<table") or (table and piece != "</table>")
             out.append(piece)
             continue
         for i, text in enumerate(WHOLE.split(piece)):
             if i % 2:
+                out.append(f'<span class="whole">{text}</span>')
+            elif code and not table and re.fullmatch(r"(?:\d{3} )?[A-Z]+(?:_[A-Z]+)+", text):  # an error code or a state in running text
                 out.append(f'<span class="whole">{text}</span>')
             elif code:  # a name in braces, as in a route, stays whole
                 out.append("".join(f"<wbr>{x}" if x.startswith("{") else re.sub(r"(?<=[_./:,-])(?=[\w{])|(?<=[a-z])(?=[A-Z])", "<wbr>", x)
@@ -167,7 +170,7 @@ def keep_whole(page):
 def halves(page):
     for name, parts in HALVES.items():
         page = re.sub(rf'<img src="([^"]*/{re.escape(name)})" alt="([^"]*)" />', lambda m: " ".join(
-            f'<img src="{m[1]}" alt="{m[2]}: {what}" style="object-view-box: inset({inset})" />' for inset, what in parts), page)
+            f'<img src="{m[1]}" alt="{m[2]}, {what}" style="object-view-box: inset({inset})" />' for inset, what in parts), page)
     return page
 
 
@@ -254,9 +257,26 @@ def taken(m):
     return with_links(text, (ROOT / name).parent)
 
 
+def short_summary(text):
+    """The closing table of the use cases, with what each story gives in place of the names of its tests."""
+    wants = dict(re.findall(r"^\*\*(US-\d+)\.\*\* As (?:an? |the )?.*?, I want (.*?)(?:, so that .*|\.)$", text, flags=re.M))
+    rows = re.findall(r"^\| (US-\d+) \| ([^|]*) \| ([^|]*) \| [^|]* \| (Built|In part)\b.*\|$", text, flags=re.M)
+    if not rows or [row[0] for row in rows] != list(wants):
+        sys.exit("use-cases.md: the stories and the rows of the closing table do not match")
+    table = "| Story | The user wants | BRD | Screen | State |\n|---|---|---|---|---|\n" + "".join(
+        f"| {story} | {wants[story]} | {brd} | {screen} | {state} |\n" for story, brd, screen, state in rows)
+    before, after = text.split("| Story | BRD | Screen | Matrix row | State today |\n")
+    after = re.sub(r"\A(?:\|.*\n)+", "", after)
+    note = "The tests behind each acceptance criterion are named in [this table in the repository](use-cases.md#story-summary-and-state-today).\n\n"
+    return before + note + table + after
+
+
 def read_source(doc, name):
     path = ROOT / name
-    text = with_links(TAKE.sub(taken, path.read_text(encoding="utf-8")), path.parent)
+    text = path.read_text(encoding="utf-8")
+    if doc.key == "stories":
+        text = short_summary(text)
+    text = with_links(TAKE.sub(taken, text), path.parent)
     if "<!-- take " in text:
         sys.exit(f"{name}: a line that takes a section is not written as the build reads it")
     for title in doc.skip:
@@ -409,6 +429,8 @@ def part_of(file, box):
         if operator == b"ET":
             if at and x0 <= at[0] <= x1 and y0 <= at[1] <= y1:
                 kept += words
+            elif at and matrix[0] == 0 and x0 == LANES[0] and at[0] < x0 + 30:  # the name of the pool: into the middle of what is left of its strip
+                kept += [([], b"q"), ([FloatObject(v) for v in (1, 0, 0, 1, (y0 + y1) / 2 - matrix[5], 0)], b"cm"), *words, ([], b"Q")]
             words = None
     stream.operations = kept
     if x1 - x0 < float(page.mediabox.width) - 60:  # a part, not the whole
@@ -416,6 +438,19 @@ def part_of(file, box):
     page[NameObject("/Contents")] = stream
     page["/Resources"]["/Font"].pop("/F1", None)  # Helvetica, which the As-Is file names but neither uses nor embeds
     return page, x0, y0, x1 - x0, y1 - y0
+
+
+def single_titles(item):
+    """Chromium writes the title of some headings twice in a row; a reader sees it in the bookmarks."""
+    while item is not None:
+        item = item.get_object()
+        title = str(item.get("/Title", ""))
+        half = len(title) // 2
+        if title and len(title) % 2 == 0 and title[:half] == title[half:]:
+            item[NameObject("/Title")] = TextStringObject(title[:half])
+        if "/First" in item:
+            single_titles(item["/First"])
+        item = item.get("/Next")
 
 
 def finish(doc, printed, target):
@@ -434,6 +469,7 @@ def finish(doc, printed, target):
             place = Transformation().translate(-x0, -y0).scale(scale).translate(x, height - top - 16 * MM - h * scale)
             writer.pages[number - 1].merge_transformed_page(part, place)
             x += w * scale + gap
+    single_titles(writer.root_object["/Outlines"])
     writer.add_metadata({"/Title": f"REVIA: {doc.title}", "/Author": f"Team {TEAM}", "/Subject": "Hack4Biz Season 1, Round 2, Topic 2: AI Merchant Revenue Assurance Agent",
                          "/Creator": "REVIA submission build", "/Producer": "REVIA submission build"})
     for p in writer.pages:

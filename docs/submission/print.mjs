@@ -1,8 +1,7 @@
 // Prints HTML pages to PDF with the front end's Chromium. Called by build.py.
 // Usage: node print.mjs jobs.json, a list of {"html", "pdf"} with absolute paths. For each page it writes the
 // PDF (with an outline, which build.py reads to number the contents) and prints one line of JSON with what it
-// found: tables or pictures wider than the page, pictures that did not load, and where the empty slots for
-// diagrams are.
+// found: tables or pictures wider than the page, and pictures that did not load.
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';

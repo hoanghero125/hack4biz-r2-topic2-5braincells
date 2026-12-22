@@ -10,7 +10,7 @@ Deliverable 5 of the case: what each screen of REVIA looks like and how a person
 | The screenshots of the running product, English (and Vietnamese for the Overview and the Case summary) | Files starting with `shot-`, for example [`images/shot-overview-en.png`](images/shot-overview-en.png) and [`images/shot-overview-vi.png`](images/shot-overview-vi.png) |
 | The journey steps of the four situations and the edge case | Files starting with `journey-`, for example [`images/journey-1-overview.png`](images/journey-1-overview.png) |
 
-The screenshots in this folder show a small invented data set, `backend/tests/fixtures/mini`. Each is 1440 × 900 and under 400 KB. For the product on the organisers' data, see the two pictures in [`docs/images/`](../images/README.md) and the [slides](../business/slides/README.md).
+The screenshots in this folder show a small invented data set, `backend/tests/fixtures/mini`. Each is 1440 pixels wide, 900 to 1350 high and under 400 KB; the letter of Journey 1 is cut out on its own. For the product on the organisers' data, see the two pictures in [`docs/images/`](../images/README.md) and the [slides](../business/slides/README.md).
 
 ## Retaking the screenshots
 

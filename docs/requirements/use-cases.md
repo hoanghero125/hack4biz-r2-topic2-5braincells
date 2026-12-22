@@ -6,7 +6,7 @@
 | Date | 23 December 2026 |
 | Case deliverable | No. 4, "Use Cases and User Stories: key interactions with acceptance criteria, including at least one 'no action, wait' case" (Case §8) |
 | Companion document | [Requirements traceability matrix](rtm.md), which traces each requirement of the case to its stories, screens and tests |
-| State checked against | The product as submitted; the closing table names the test behind each story |
+| State checked against | The product as submitted; the closing table gives the state of each story |
 
 ## Conventions
 
@@ -22,7 +22,7 @@
 
 Sign-in is simulated: the user picks a seeded demo user (BRD §2.1). With the data package loaded, each merchant has two users: an owner, plus an accountant for a company or a designated second approver for a household business. The bank staff user is seeded for the bank.
 
-**Names.** States, error codes and labels are written as the product writes them, with the plain meaning in brackets where it helps: proposal states `PROPOSED`, `AWAITING_SECOND`, `APPROVED`, `REJECTED` (returned), `NEEDS_DETERMINATION`, `DEFERRED`, `SUPERSEDED`, `EXPORTED`; difference types `DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE` (matched), `NOT_ASSESSED`; determination answers `ACCEPT_GATEWAY_LINK` (the gateway reference holds), `ACCEPT_OMS_LINK` (the merchant system's link holds), `ACCEPT_RULES` (the rule engine's finding holds), `DEFER` (cannot tell); error codes as in architecture §8.1. A refusal by the workflow store maps to the API as its code says: `INVALID_STATE` to `409`, `VALIDATION_ERROR` to `422`, `ROLE_NOT_ALLOWED` to `403`. Screens are numbered as in BRD §4.1 and named as the product names them: 1 Sign in, 2 Overview, 3 Orders, 4 Case file (tabs Summary, Evidence, AI analysis, Proposal and History), 5 To do and Proposals (page title "Proposals and approvals"), 6 Receivables, 7 Untied credits, 8 Period revenue, 9 Measures, 10 Advice and 11 Sharing with the bank (the three tabs of Channel analysis), 12 Businesses and Business summary (bank staff). A criterion checked on a screen quotes the words of the screen in English, with the code in brackets where it has one. `…` in a route stands for `/api/merchants/{merchantId}`.
+**Names.** States, error codes and labels are written as the product writes them, with the plain meaning in brackets where it helps: proposal states `PROPOSED`, `AWAITING_SECOND`, `APPROVED`, `REJECTED` (returned), `NEEDS_DETERMINATION`, `DEFERRED`, `SUPERSEDED`, `EXPORTED`, `SENT`, `CLOSED`; difference types `DELAY`, `LOSS`, `EXCESS`, `BOOKKEEPING`, `NONE` (matched), `NOT_ASSESSED`; determination answers `ACCEPT_GATEWAY_LINK` (the gateway reference holds), `ACCEPT_OMS_LINK` (the merchant system's link holds), `ACCEPT_RULES` (the rule engine's finding holds), `DEFER` (cannot tell); error codes as in architecture §8.1. A refusal by the workflow store maps to the API as its code says: `INVALID_STATE` to `409`, `VALIDATION_ERROR` to `422`, `ROLE_NOT_ALLOWED` to `403`. Screens are numbered as in BRD §4.1 and named as the product names them: 1 Sign in, 2 Overview, 3 Orders, 4 Case file (tabs Summary, Evidence, AI analysis, Proposal and History), 5 To do and Proposals (page title "Proposals and approvals"), 6 Receivables, 7 Untied credits, 8 Period revenue, 9 Measures, 10 Advice and 11 Sharing with the bank (the three tabs of Channel analysis), 12 Businesses and Business summary (bank staff). A criterion checked on a screen quotes the words of the screen in English, with the code in brackets where it has one. `…` in a route stands for `/api/merchants/{merchantId}`.
 
 **Figures.** Figures for the demonstration orders come from [`docs/research/04-demo-situations.md`](../research/04-demo-situations.md), the tests of the rule engine, [`docs/generated/figures.md`](../generated/figures.md), and `mra assess` run on the organisers' data. Money is in whole VND. Dates on screen are shown as `dd/MM/yyyy`; this document writes them in full. The reference cut-off is the end of 2 December 2026. Where the organisers' data holds no example, a criterion uses the mini data set, a small test package in [`backend/tests/fixtures/mini`](../../backend/tests/fixtures/mini); its order ids have four digits.
 
@@ -247,7 +247,7 @@ Each line is the union of the references of the use case's stories (closing tabl
 
 **US-17.** As a merchant accountant, I want a disagreement between the agent and the rule engine shown with both readings, so that I see where they differ.
 
-- AC-1. Given an exception where the agent's primary cause differs from the rule engine's and from all its secondary findings (in the run of 17 December 2026, 16 routine first answers; no latest answer disagrees), when I open the case, then both readings are shown side by side with their evidence. Not built in this version: the case is run once more on the upper tier, the AI analysis tab lists each run with its result and says when the last answer is not shown (UC-02 A3), and the proposal is the rules' own, held in `NEEDS_DETERMINATION` only if the rules' plan sends the finding to a person.
+- AC-1. Given an exception where the agent's primary cause differs from the rule engine's and from all its secondary findings (in the run of 17 December 2026, 16 routine first answers; no latest answer disagrees), when I open the case, then both readings are shown side by side with their evidence. This side-by-side view is not built in this version. What the product does instead: it runs the case once more on the upper tier, the AI analysis tab lists each run with its result and says when the last answer is not shown (UC-02 A3), and the proposal is the rules' own, held in `NEEDS_DETERMINATION` only if the rules' plan sends the finding to a person.
 - AC-2. Given a held proposal, when I record `ACCEPT_RULES`, then the proposal moves to `PROPOSED` with the figures of the rule engine.
 - AC-3. Given that case, when anyone tries to create an action from the agent's reading alone, then no proposal is created.
 
@@ -448,7 +448,7 @@ There is no separate reject: an approver who does not approve returns the propos
 |---|---|---|
 | Carrier and amount due | J&T Express, VND 418,460 | GHTK, VND 120,990 |
 | Placed | Wednesday 2 September 2026, the sandbox holiday | Saturday 21 November 2026, 18:58 |
-| Clock starts | Thursday 3 September | Monday 23 November |
+| Base day (day 0) | Thursday 3 September | Monday 23 November |
 | Expected, seven business days later | 14 September | 2 December, the cut-off day |
 | Grace ends | 15 September | 3 December |
 | Position on 2 December 2026 | 79 days past the expected date | Inside the payment term |
@@ -476,7 +476,7 @@ There is no separate reject: an approver who does not approve returns the propos
 - AC-2. Given I am the accountant of MCH-018, when I open screen 6, then ORD-02186 is listed as "Not yet due" with VND 120,990, expected receipt 2 December 2026, payment due 3 December 2026 and review on 4 December 2026 (the day after grace ends, rule R-36), under the note "Not yet due: within the contract payment term, no action needed."
 - AC-3. Given the data package is loaded, when `mra assess` runs, then it prints `DELAY: 220` and `IN_TRANSIT: 220 orders, exposure 0`, and none of these 220 orders is counted among the 367 exceptions.
 - AC-4. Given the same records, when the rule engine runs with a data date of 3 December 2026, then ORD-02186 is still `IN_TRANSIT` with exposure 0 and nothing is proposed; when it runs with 4 December 2026, then the order is `COD_NOT_REMITTED`, the type `LOSS`, the exposure VND 120,990, and a claim to GHTK for that amount is planned with one approval.
-- AC-5. Given I am signed in as the owner of MCH-034, when I open screen 6, then ORD-02400, a cash-on-delivery order of VND 776,015 not yet delivered, is listed as "Not yet due" with "No date yet" for both dates, the reason "There is no delivery date yet, so no review date can be set." in place of a review date, and no button.
+- AC-5. Given I am signed in as the owner of MCH-034, when I open screen 6, then ORD-02400, a cash-on-delivery order not yet delivered, is listed as "Not yet due" with VND 776,015 labelled "Provisional" (`PROJECTION`), "No date yet" for the expected receipt, the payment due date and the review, the reason "There is no delivery date yet, so no review date can be set." shown on hover, and no button.
 
 **US-31.** As a merchant owner, I want no action proposed for money still due inside its window, so that nobody claims or writes off money that is on its way.
 
@@ -566,7 +566,7 @@ There is no separate reject: an approver who does not approve returns the propos
 
 1. Screen 10 shows one verdict per channel (keep, change provider, add or drop) with its evidence: share of gross sales, cost, speed, reliability, counterparty risk and reconciliation burden (proposal §10).
 2. Where a verdict names or keeps a non-VPBank service, a VPBank block shows the closest VPBank service (MerchantQR, POS and SmartPOS, SoftPOS or EcomPay), how it compares with the top choice, and what would make it the better choice.
-3. Every VPBank figure carries its status, `PUBLISHED` or `ASSUMPTION`: a published figure shows "Published" with its date and source, an assumed one the chip "Assumption".
+3. Every VPBank figure carries its status, `PUBLISHED` or `ASSUMPTION`: a published figure shows "Published" with its date and source, an assumed one the chip "Assumption", and one that VPBank does not publish reads "Not published by VPBank".
 4. The comparison is for reference only and no button asks VPBank for anything; the owner gives consent on the Sharing with the bank tab (UC-10).
 
 **Alternate flows.**
@@ -584,14 +584,14 @@ There is no separate reject: an approver who does not approve returns the propos
 
 **US-37.** As a merchant owner, I want one verdict for each of my channels, so that I know what to keep, change, add or drop.
 
-- AC-1. Given I am the owner of MCH-018 (channels POS and WEB), when I open screen 10, then WEB has the one verdict "Change provider": offer cash-on-delivery buyers VietQR, which the channel already takes (rule `CHANGE_PROVIDER_COD_TO_PREPAID`); and POS has the one verdict "Keep" (`KEEP_NO_SUPPORTED_ALTERNATIVE`). The verdicts come from the rules, not from the AI.
-- AC-2. Given I am the owner of MCH-011 (channels WEB, SHOPEE and TIKTOK), when I open screen 10, then WEB reads "Change provider" by the same rule, SHOPEE "Keep" (`KEEP_NO_SUPPORTED_ALTERNATIVE`) and TIKTOK "Keep" (`KEEP_SOUND`), one verdict each.
+- AC-1. Given I am the owner of MCH-018 (channels POS and Website, `WEB`), when I open screen 10, then Website has the one verdict "Change provider": offer cash-on-delivery buyers VietQR, which the channel already takes (rule `CHANGE_PROVIDER_COD_TO_PREPAID`); and POS has the one verdict "Keep" (`KEEP_NO_SUPPORTED_ALTERNATIVE`). The verdicts come from the rules, not from the AI.
+- AC-2. Given I am the owner of MCH-011 (channels Website, `WEB`; Shopee, `SHOPEE`; and TikTok Shop, `TIKTOK`), when I open screen 10, then Website reads "Change provider" by the same rule, Shopee "Keep" (`KEEP_NO_SUPPORTED_ALTERNATIVE`) and TikTok Shop "Keep" (`KEEP_SOUND`), one verdict each.
 - AC-3. Given a recommendation output that leaves a listed channel without a verdict, when the rules' completeness check runs before display (the agent's checker comes with the agent), then it is rejected and not shown.
 
 **US-38.** As a merchant owner, I want the closest VPBank service shown beside any non-VPBank choice, so that I can compare honestly.
 
-- AC-1. Given I am the owner of MCH-018, when I open screen 10 and read the WEB verdict, which moves cash on delivery to VietQR, then the block under it names "Closest VPBank service: MerchantQR" with the published fee of 0.3% before VAT, in force from 1 August 2026, and the comparison links the fee to its source, VPBank's fee schedule.
-- AC-2. Given the same block, when I read VPBank's settlement time, then it carries the status `ASSUMPTION`.
+- AC-1. Given I am the owner of MCH-018, when I open screen 10 and read the Website verdict, which moves cash on delivery to VietQR, then the block under it names "Closest VPBank service: MerchantQR" with the published fee of 0.3% before VAT, in force from 1 August 2026, and the comparison links the fee to its source, VPBank's fee schedule.
+- AC-2. Given the same block, when I read VPBank's settlement time, then the block says that VPBank publishes no settlement time, and the comparison under it shows "Not published by VPBank" (status `ASSUMPTION` in the API).
 - AC-3. Given the same block, when I read it, then it states how VPBank compares with the cheapest supported option under contract and what would make VPBank the better choice.
 
 **US-39.** As a merchant owner, I want VPBank ranked first only on the same evidence as any other service, so that I can trust the advice.
@@ -798,7 +798,7 @@ There is no separate reject: an approver who does not approve returns the propos
 
 **US-53.** As a merchant owner, I want a claim closed only when the money arrives or an approver closes it with a reason, so that a claim is never dropped quietly.
 
-- AC-1. Given the claim of ORD-00047 is sent, when a later statement holds exactly one credit from J&T Express for VND 418,460, booked on or after the day the claim was sent and not already explained by another order, then the case closes and names the credit; when two credits fit, it stays open for a person. The delivered statement ends on 2 December 2026, so the tests add the credit to the mini data set.
+- AC-1. Given the claim of ORD-00047 is sent, when a later statement holds exactly one credit from J&T Express for VND 418,460, booked on or after the day the claim was sent and not already explained by another order, then the case closes and names the credit; when two credits fit, it stays open for a person. The delivered data end on 2 December 2026, before any claim is sent, so the tests add the credit to the mini data set.
 - AC-2. Given the same claim with no matching credit, when an approver closes it without a reason, then the answer is `422 VALIDATION_ERROR` and the case stays sent; when the approver gives a reason, then the case closes with the approver's name and the reason.
 - AC-3. Given the same claim, when bank staff or a user of another merchant tries to close it, then the answer is `403 FORBIDDEN_MERCHANT` and the case is unchanged.
 

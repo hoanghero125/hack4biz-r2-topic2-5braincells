@@ -2,7 +2,7 @@
 
 REVIA, the Revenue Intelligence Assistant, is a web app that tells a merchant who sells on several channels what is due, what arrived, what is missing and what to do about it. The business owner, the accountant and the second approver work in it; bank staff see a business only with its consent.
 
-Each screen below has a grey wireframe, a screenshot of the running product, or both. The wireframes are layout sketches that have not followed every change; where they differ, the screenshot is the product, and a line under the screen says what changed. In all of them, the side bar now has three groups and two more entries, Period revenue and Untied credits. The screenshots use an invented data set with the AI off. Two more, in 2.6 and 2.7, use the organisers' data and show the AI at work.
+Each screen below has a grey wireframe, a screenshot of the running product, or both. The wireframes are layout sketches that have not followed every change; where they differ, the screenshot is the product, and a line under the screen says what changed. In the product, the side bar has three groups and two entries that the wireframes do not show: Period revenue and Untied credits. The screenshots use an invented data set with the AI off. Two more, in 2.6 and 2.7, use the organisers' data and show the AI at work.
 
 Every screen keeps to five rules:
 
@@ -61,7 +61,7 @@ The user sees how much money is missing and where to start.
 
 **AI and people.** No AI acts here: the rules compute every figure. A person acts from the To do list.
 
-**Since the wireframe.** The To do panel became its own page, which has room for its tabs and actions. Shortfall now leads, because the money still owed matters most.
+**Since the wireframe.** The To do panel was removed, because the To do page already lists the same cases. Shortfall now leads, because the money still owed matters most. The card "Overpayments to refund" is now "Excess received".
 
 **API** `GET …/overview`, `GET …/orders?differenceType=DELAY`, `GET …/measures?groupBy=CHANNEL`, `GET /api/meta`; for the counts in the side bar, `GET …/findings`, `GET …/proposals`, `GET …/unmatched-credits` · **Requirements** RTM-03, RTM-06, RTM-07, RTM-11, RTM-18, RTM-37
 
@@ -79,7 +79,7 @@ The user finds an order and checks what it should pay, when, and whether it did.
 
 **AI and people.** No AI acts here: the rules forecast every order. Nothing is approved on this screen.
 
-**Since the wireframe.** Order code and status filters help to find one order. A row opens the side panel itself, so the Details button went.
+**Since the wireframe.** Order code and status filters help to find one order. A row opens the side panel itself, so the Details button was removed.
 
 **API** `GET …/orders`, `GET …/orders/{orderId}`, `GET …/measures` · **Requirements** RTM-09, RTM-11
 
@@ -99,7 +99,7 @@ The user reads what happened to one order and decides on the proposal beside it.
 
 **AI and people.** The rules reach the conclusion, and a named person approves the proposal or returns it with a reason. Where the rules cannot conclude, a person decides first.
 
-**Since the wireframe.** The owning team was added. The fee table moved under the amounts, because the decision panel takes the width beside them.
+**Since the wireframe.** The owning team was added, and the fee table moved under the amounts.
 
 **API** `GET …/orders/{orderId}`, `GET …/proposals/{proposalId}`, `POST …/proposals/{proposalId}/approvals`, `POST …/proposals/{proposalId}/export`, `POST …/findings/{findingId}/determinations` · **Requirements** RTM-09, RTM-12, RTM-15, RTM-16, RTM-33 to RTM-36, RTM-39
 
@@ -137,7 +137,7 @@ The user reads whether the AI agrees with the rules, and on what evidence.
 
 **AI and people.** The AI investigates and explains, and a checker tests each answer before anyone sees it. The AI approves nothing.
 
-**Since the wireframe.** The tab adds what is suggested and lists the live runs. The checks are summed in one line, so the explanation comes first.
+**Since the wireframe.** The tab adds what is suggested and lists the live runs. The checks are summed in one line, which opens to show each check.
 
 **API** `GET …/investigations/{investigationId}` · **Requirements** RTM-12, RTM-38, RTM-C4
 
@@ -185,8 +185,9 @@ The user works through the cases that need a person.
 
 ### 2.9 Receivables
 
-![Wireframe: Receivables](images/wf-watching.svg)
 ![Screenshot: Receivables](images/shot-watching-en.png)
+
+![Wireframe: Receivables](images/wf-watching.svg)
 
 The user sees who holds the money not yet received, and how much of it is overdue.
 
@@ -284,7 +285,7 @@ Bank staff read a summary of each business that agreed to share.
 
 **AI and people.** The verdicts are the rules'. Bank staff can only read: they decide and approve nothing for a business.
 
-**Since the wireframe.** The "Overdue receivables" card is now "Shortfall", the name the merchant's own Overview uses.
+**Since the wireframe.** The cards "Overdue receivables" and "Overpayments to refund" are now "Shortfall" and "Excess received", the names the merchant's own Overview uses.
 
 **API** `GET /api/merchants`, `GET /api/bank/merchants/{merchantId}/summary` · **Requirements** RTM-30
 
@@ -306,6 +307,7 @@ The user sets how REVIA looks, in a dialog over the current screen.
 ### 2.16 Period revenue
 
 ![Screenshot: Period revenue](images/shot-period-revenue-en.png)
+
 ![Screenshot: Period revenue, the orders behind an amount](images/shot-period-revenue-orders-en.png)
 
 The accountant or the owner rebuilds the period's revenue from the money received.

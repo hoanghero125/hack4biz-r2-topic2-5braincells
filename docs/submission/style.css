@@ -89,7 +89,6 @@ table.evidence th:nth-child(3) { width: 10%; }
 .sheet .slot { position: relative; margin: .4rem 0 .8rem; }
 .sheet .pictures figure img { max-height: none; width: 100%; }
 .sheet figcaption:empty { display: none; }
-.sheet.join { break-before: auto; margin-top: 1.6rem; }
 
 /* UI mockup: a screen starts a page; at most two pictures in a row; the steps of a journey two by two */
 .mockup .cover { zoom: .9; height: calc(var(--cover-height) / .9); }
@@ -101,15 +100,14 @@ table.evidence th:nth-child(3) { width: 10%; }
 .mockup main > h2:first-of-type { break-before: auto; margin-top: 1.6rem; }
 /* A main screen or a picture of the AI at work, alone in its paragraph, takes the page. */
 .mockup .pictures figure:only-child img:is([src$="/mockup-overview.png"], [src$="/shot-overview-en.png"], [src$="/shot-case-summary-en.png"],
-  [src$="/shot-case-timeline-en.png"], [src$="/shot-case-proposal-en.png"], [src$="/shot-bank-en.png"],
+  [src$="/shot-case-timeline-en.png"], [src$="/shot-case-proposal-en.png"], [src$="/shot-bank-en.png"], [src$="/shot-watching-en.png"], [src$="/shot-period-revenue-en.png"],
   [src$="/shot-period-revenue-credits-en.png"], [src$="/case-ord-00047.png"]) { max-height: 14.8cm; }
-.mockup img[src$="/case-ord-00047.png"] { object-view-box: inset(0 0 260px 0); }
+.mockup img[src$="/case-ord-00047.png"] { object-view-box: inset(0 0 195px 0); }
 .mockup img[src*="/case-ord-02095-ai.png"] { max-height: 14.8cm; }
-.mockup .pictures img:is([src$="/shot-period-revenue-en.png"], [src$="/shot-period-revenue-orders-en.png"]) { max-height: 10cm; }
+.mockup .pictures img[src$="/shot-period-revenue-orders-en.png"] { max-height: 10cm; }
 .mockup ol:has(img) { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1.6rem; padding: 0; list-style-position: inside; }
 .mockup ol:has(img) li { margin: 0; break-inside: avoid; }
 .mockup ol:has(img) li:last-child:nth-child(odd) { grid-column: 1 / -1; text-align: center; }
-.mockup img[src$="/shot-watching-en.png"] { max-height: 9cm; }
 .mockup ol:has(img) img { display: block; width: 100%; margin-top: .4rem; border: .05rem solid #cfd8d3; border-radius: .25rem; }
 .mockup ol:has(img) li:last-child:nth-child(odd) img { width: 62%; margin-inline: auto; }
 

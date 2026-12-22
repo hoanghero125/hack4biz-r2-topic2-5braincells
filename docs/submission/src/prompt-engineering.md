@@ -18,9 +18,9 @@ The listings in Part 3 are printed from the code by a command, and a test fails 
 
 | Choice | How | Why |
 |---|---|---|
-| The agent works blind | It is not told the rules' cause or amount | Agreement between the two means something. When they disagree, the case says so and shows the rules' text |
+| The agent works blind | It is not told the rules' cause or amount | Agreement between the two means something. When they disagree, the larger model is asked once; if it disagrees too, the case says so and shows the rules' text |
 | It weighs rival causes | It must name at least two explanations, with evidence for and against each | The approver sees why the other explanation fails |
-| It writes no digits | Every amount, date and id is a reference such as `{{PAY-000045.amount_vnd}}`; the code puts the value in from the record | A figure on the screen cannot be invented |
+| It writes no digits | Every amount, date and id is a reference such as `{{PAY-000045.amount_vnd}}`; the code puts the value in from the record or from the rules' result | A figure on the screen cannot be invented |
 | It only reads | Six tools, all read-only, bound to one merchant and without any merchant parameter | It cannot act, and it cannot reach another merchant's data |
 | It may say it does not know | `UNDETERMINED` and low confidence are valid answers; conflicting evidence becomes a question to a person | An unsure answer is asked once more on the larger model. If that is unsure too, the case shows the rules' text and says that the AI gave no conclusion |
 | It answers in a fixed form | One JSON object that must match a schema, in Vietnamese and English | The answer can be checked by code before anyone reads it |
@@ -51,7 +51,7 @@ A checker written in code reads every answer before it is stored or shown. It ne
 | Rule | The checker refuses, replaces or flags | So that | Routine | Upper |
 |---|---|---|---|---|
 | C1 | No answer, an answer that does not fit the schema, or one about another order | Nothing incomplete is read any further | 7 | 0 |
-| C2 | A reference to a fact the tools did not return | No record is made up | 84 | 5 |
+| C2 | A reference to a fact that neither the tools returned nor the rules hold | No record is made up | 84 | 5 |
 | C3 | A digit typed by the model | No figure is made up | 37 | 6 |
 | C4 | Any action that chases money while the payout window is still open | Money on its way is never treated as a loss | 0 | 0 |
 | C5 | An action, order of actions or recipient the policy does not allow for the case | Customer money comes first, and an error in the books is never claimed from a provider | 24 | 0 |
@@ -76,9 +76,9 @@ C4, C6, C8, C9 and C10 never fired in these 507 live runs. They are a safety net
 
 </div>
 
-**When an answer does not pass.** If the checker refuses the first answer, or it does not agree with the rules, the upper tier is asked once. If that answer cannot be shown either, the case shows the rules' own explanation, labelled "Rules only". When only the wording breaks a rule (C11), the cause stands, there is no second run for it, and the rules' text replaces the answer. Without an API key the whole product runs on the rules' text.
+**When an answer does not pass.** If the checker refuses the first answer, or the answer names another cause than the rules, the upper tier is asked once. If that answer cannot be shown either, the case shows the rules' own explanation, labelled "Rules only". When only the wording breaks a rule (C11), the cause stands, there is no second run for it, and the rules' text replaces the answer. Without an API key the whole product runs on the rules' text.
 
-**What the checker does not prove.** It proves that every figure comes from a record the agent read. It does not prove that the sentence uses the right figure or reads a date correctly. The answers on ORD-00047 and ORD-00373 in Part 2 each contain one loose sentence that passed. This is why the amount, the action and the number of approvals always come from the rules, and why a named person decides.
+**What the checker does not prove.** It proves that every figure comes from a record the agent read or from the rules' own result, which the agent may cite by name without seeing the value. It does not prove that the sentence uses the right figure or reads a date correctly. The answers on ORD-00047 and ORD-00373 in Part 2 each contain one loose sentence that passed. This is why the amount, the action and the number of approvals always come from the rules, and why a named person decides.
 
 ### Results
 
@@ -87,7 +87,7 @@ Measured on the 367 exceptions of the organisers' data. The yardstick is the rul
 | Measure | Result |
 |---|---|
 | First answer names the same cause as the rules | 335 of 360 valid answers (93.06%); 7 first runs gave no valid answer |
-| Settled by the routine tier alone | 227 of 367 cases (61.85%) |
+| Answered by the routine tier alone | 227 of 367 cases (61.85%) |
 | Asked again on the upper tier | 140 of 367 cases (38.15%), 130 of them because the checker refused the first answer; the upper answer was accepted on 129 and refused on 11 |
 | Cases that show the agent's answer | 333 of 367 (90.74%). The other 34 show the rules' text: 23 for wording (C11), 11 because the upper answer was refused |
 | Orders that need no action, given to the routine tier without saying so | 320 asked, 314 valid answers: 313 named the expected state, 1 said the evidence does not settle it, none proposed chasing money |
@@ -100,8 +100,8 @@ The figures use the latest attempt on each order. 36 earlier attempts that faile
 
 The input of a case is what the agent read through its tools. The output is the causes it weighed, its answer and the letter it drafted. All of it comes from the stored runs.
 
-- The agent writes the name of a fact and never a figure. The code fills in the value from the record. The tables show each name beside its value.
-- When the checker refuses the first answer, or it does not agree with the rules, the upper tier is asked once. If that fails too, the rules' own text is shown.
+- The agent writes the name of a fact and never a figure. The code fills in the value from the record or from the rules' result. The tables show each name beside its value.
+- If the checker refuses the first answer, or the answer names another cause than the rules, the upper tier is asked once. If that fails too, the rules' own text is shown.
 - When only the wording breaks a rule (C11), the cause stands, the upper tier is not asked, and the rules' text replaces the answer.
 
 | Order | Situation | The rules found | The agent |
@@ -145,7 +145,7 @@ Merchant MCH-011. The first answer passed the checker and is shown.
 
 <div class="note">
 
-**Loose wording in this answer.** The letter is right: the customer paid 931.000 ₫ twice and is owed 931.000 ₫. The explanation says that 922.807 ₫ must be returned. That is what the merchant holds after the provider's fee of 8.193 ₫. Both figures are in the records, so the checker accepts both. The refund comes from the rules, the case file prints it under the explanation as 931.000 ₫ including the fee, and two different people approve it.
+**Loose wording in this answer.** The letter is right: the customer paid 931.000 ₫ twice and is owed 931.000 ₫. The explanation says that 922.807 ₫ must be returned. That is what the merchant holds after the provider's fee of 8.193 ₫. Both figures are the rules' own, cited by name, so the checker accepts both. The case file prints the refund under the explanation as 931.000 ₫ including the fee, and two different people approve it.
 
 </div>
 
@@ -157,7 +157,7 @@ Merchant MCH-018. The payout is not due yet, so there is nothing to investigate.
 
 ### ORD-02095: the books use an old fee
 
-Merchant MCH-030. The first answer was refused. The second, from the upper tier, passed and is shown. The 7 places in the first run are two references in the explanation, in each of its two languages, and three in the evidence for its first cause.
+Merchant MCH-030. The first answer was refused. The second, from the upper tier, passed and is shown. In the first run the checker found 7 references to facts that are not in the records: two in the explanation, in each of its two languages, and three in the evidence for its first cause.
 
 <!-- take text from docs/generated/agent-cases.md: ORD-02095, MCH-030 -->
 
@@ -177,7 +177,7 @@ Merchant MCH-031. The first answer passed the checker and is shown. The cause is
 
 ### ORD-00426: both answers refused
 
-Merchant MCH-001. Neither answer passed the checker, so the case shows the rules' text. The 8 places in the second run are the explanation, the summary, the letter and the first cause, each in two languages.
+Merchant MCH-001. Neither answer passed the checker, so the case shows the rules' text. In the second run the model typed a figure in 8 places: the explanation, the summary, the letter and the first cause, each in two languages.
 
 <!-- take text from docs/generated/agent-cases.md: ORD-00426, MCH-001; without Run 3: the rules' own text -->
 
@@ -215,7 +215,7 @@ In the listings, "the core" is the rule engine, and "the decision" is what the r
 
 ### System prompt
 
-This is the prompt as sent, except for part 4. Part 4 lists the causes with the organisers' own names, definitions and default actions. That text is theirs and is not reprinted here; a marker line stands in its place. Each cause is one line of this form, where the words in capitals stand for the organisers' text:
+This is the prompt as sent, except for part 4. Part 4 lists the causes with the organisers' own names, definitions and default actions. That text is theirs and is not reprinted here; a marker line stands in its place. Each cause is one line of this form, where `NAME_VI`, `DEFINITION_VI`, `DEFAULT_ACTION_VI` and `OWNER` stand for the organisers' text:
 
 ```
 - FEE_OVERCHARGE | NAME_VI | DEFINITION_VI | Default action: DEFAULT_ACTION_VI | Proposed by this product: CLAIM. Owner: OWNER.
@@ -233,7 +233,7 @@ The first message names the order, the merchant's business type and its channels
 
 ### Tools
 
-Six tools, all read-only and bound to one merchant. The text under each name is the description the model reads.
+Six tools, all read-only and bound to one merchant. The text under each name is what the model reads.
 
 A tool returns records and computed blocks, each with its id and fields. Every field with a single value enters the list of facts that rule C2 checks references against. An empty field is returned as `null` and cannot be cited. An id or code that holds more than letters, digits and the marks `_ . : -` is withheld, and the text of a bank line is never returned. A tool that cannot answer returns `INVALID_INPUT`, `NOT_FOUND` or `LIMIT_EXCEEDED`.
 
@@ -357,7 +357,7 @@ The upper tier is asked for these reasons only. One case can have two.
 | `DISAGREE` | It names another cause than the rules | 16 |
 | `NO_OPINION` | It is `UNDETERMINED` or has low confidence | 9 |
 | `BAD_SCHEMA` | It does not fit the schema | 7 |
-| `PARTIAL` | It names a second finding of the rules first, or their cause only second | 0 |
+| `PARTIAL` | Its main cause is another finding of the rules on this order, or it gives the rules' main cause only as an additional cause | 0 |
 | `REFUSAL` | The model declined to answer | 0 |
 
 </div>

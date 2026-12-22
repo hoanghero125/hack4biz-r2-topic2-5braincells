@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="5608" viewBox="0 0 1600 5608"><rect width="1600" height="5608" fill="rgb(248, 247, 244)"/><g xmlns="http://www.w3.org/2000/svg" transform="translate(0,0)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="p1-sq1-title p1-sq1-desc">
   <title id="p1-sq1-title">Sequence, panel 1 of 4: the investigation and the rules' proposal, before anyone opens the case</title>
-  <desc id="p1-sq1-desc">Before anyone opens a case, two commands run. The first loads the data package, runs one merchant's rules and has the agent investigate each exception through six read-only tools that never return the cause; the rules' decision is kept from the agent. The checker checks the answer against the rules' decision. If the routine answer is refused, does not fit the schema, is rejected or does not agree with the rules, the agent runs once more on the upper tier, never a third time. If no answer of the AI can be shown, a template is filled from the rules' finding and checked too. The workflow store saves the case with its audit events. The second command stores the proposal of each plan of the rules, whatever the agent answered.</desc>
+  <desc id="p1-sq1-desc">Before anyone opens a case, two commands run. The first loads the data package, runs one merchant's rules and has the agent investigate each exception through six read-only tools that never return the cause; the rules' decision is kept from the agent. The checker checks the answer against the rules' decision. If the AI declines, or its answer does not fit the schema, is rejected or does not agree with the rules, the agent runs once more on the upper tier, never a third time. If no answer of the AI can be shown, a template is filled from the rules' finding and checked too. The workflow store saves the case with its audit events. The second command stores the proposal of each plan of the rules, whatever the agent answered.</desc>
   <defs>
     
     
@@ -21,8 +21,8 @@
   <!-- frames, with the condition of each -->
   <rect x="56" y="844" width="1144" height="216" rx="4" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
   <rect x="56" y="844" width="48" height="28" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/><text x="80" y="864" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</text>
-  <rect x="110" y="849" width="921" height="22" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
-  <text x="116" y="866" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">[the routine answer is refused, does not fit the schema, is rejected by the checker or does not agree with the rules]</text>
+  <rect x="110" y="849" width="930" height="22" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="116" y="866" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">[the AI declines, or its answer does not fit the schema, is rejected by the checker or does not agree with the rules]</text>
   <rect x="56" y="1076" width="1144" height="188" rx="4" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
   <rect x="56" y="1076" width="48" height="28" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/><text x="80" y="1096" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</text>
   <rect x="110" y="1081" width="293" height="22" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
@@ -92,7 +92,7 @@
   <path id="p1-sq1-m23" d="M 160 1604 H 415" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="404.00,1599.00 416.00,1604.00 404.00,1609.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
   <text x="172" y="1572" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="172" y="1572" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Store the proposal;</tspan><tspan x="172" y="1594" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">PROPOSAL_CREATED</tspan></text>
   <rect x="428" y="1556" width="772" height="60" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
-  <text x="440" y="1580" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="440" y="1580" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The proposal is the rules' plan, whatever the agent answered. Where the rules</tspan><tspan x="440" y="1602" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">send the finding to a person, it waits for that person's answer (panel 2).</tspan></text>
+  <text x="440" y="1580" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="440" y="1580" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The proposal is the rules' plan, whatever the agent answered. Where the rules</tspan><tspan x="440" y="1602" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">ask a person first, it is held, or stored only after that answer (panel 2).</tspan></text>
 
   <!-- heads -->
   <g transform="translate(40,56)">
