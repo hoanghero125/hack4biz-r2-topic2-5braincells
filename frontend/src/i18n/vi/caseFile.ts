@@ -95,6 +95,10 @@ export const caseFile = {
     statementTitle: 'Đối chiếu số tiền',
     statementColumns: { line: 'Khoản', amount: 'Số tiền' },
     entitlement: 'Phải thu theo hợp đồng',
+    // A cancelled or refunded order: what the contract would have paid, above what is still due.
+    netBeforeReversal: 'Thực nhận theo hợp đồng, trước khi hủy hoặc hoàn tiền',
+    // The payment exists, but the gateway names another order: "no payment found" would contradict the evidence.
+    paymentOfAnother: 'Khoản thanh toán {paymentId} được hệ thống bán hàng gắn vào đơn này, nhưng cổng thanh toán ghi cho đơn khác, nên chưa tính được ngày thu dự kiến.',
     received: 'Đã thu',
     receivedNet: 'Thực thu ròng',
     shortfall: 'Thiếu hụt',
@@ -565,14 +569,14 @@ export const caseFile = {
     } as Record<string, string>,
     datesTitle: 'Mốc thời gian',
     dateKinds: {
-      LEGAL_COMPLAINT_UNTIL: 'Hạn khiếu nại theo quy định',
+      LEGAL_COMPLAINT_UNTIL: 'Hết thời hạn 60 ngày để khách khiếu nại giao dịch',
       LEGAL_RESOLUTION_DUE: 'Hạn bên nhận phải phản hồi theo quy định',
       LEGAL_COMPENSATION_DUE: 'Hạn bồi hoàn theo quy định',
       DOCUMENTS_DUE: 'Ngày cần gửi chứng từ tranh chấp (ước tính)',
       OUR_TARGET: 'Ngày mục tiêu do REVIA đề xuất',
     } satisfies Record<ReferenceDateKind, string>,
     dateCitations: {
-      LEGAL_COMPLAINT_UNTIL: 'Căn cứ: thời hạn khiếu nại theo điều khoản của bên nhận và quy định pháp luật liên quan.',
+      LEGAL_COMPLAINT_UNTIL: 'Căn cứ: Thông tư 15/2024/TT-NHNN, Điều 6. Quá ngày này doanh nghiệp vẫn phải hoàn khoản thu trùng.',
       LEGAL_RESOLUTION_DUE: 'Căn cứ: thời hạn giải quyết khiếu nại theo điều khoản của bên nhận và quy định pháp luật liên quan.',
       LEGAL_COMPENSATION_DUE: 'Căn cứ: thời hạn bồi hoàn theo điều khoản của bên nhận và quy định pháp luật liên quan.',
       DOCUMENTS_DUE: 'Không phải hạn pháp lý: tính từ ngày ghi nợ, theo thời hạn ngắn nhất trong điều khoản chấp nhận thẻ mà các ngân hàng công bố. Thời hạn thật nằm trong hợp đồng chấp nhận thẻ của đơn vị.',
@@ -651,6 +655,8 @@ export const caseFile = {
     } satisfies Record<ReversalLeg, string>,
     legStatus: { OPEN: 'Chưa xong', DONE: 'Đã xong', NOT_APPLICABLE: 'Không áp dụng' } satisfies Record<LegStatus, string>,
     legBy: '{name}, {time}',
+    refundedAlready: 'Khách đã được hoàn tiền (xem tab Bằng chứng). Không hoàn thêm; đánh dấu đã xong.',
+    refundedByBank: 'Ngân hàng đã ghi nợ để trả lại chủ thẻ. Không hoàn thêm cho khách; đánh dấu không áp dụng.',
     repliesTitle: 'Phản hồi của đối tác',
     repliesNote: 'Do người dùng ghi nhận lại. REVIA không nhận phản hồi trực tiếp từ đối tác.',
     noReplies: 'Chưa ghi nhận phản hồi nào.',

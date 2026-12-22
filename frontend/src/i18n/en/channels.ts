@@ -122,6 +122,15 @@ export const channels: typeof vi = {
     services: '{n} services',
     servicesOne: '{n} service',
     covers: 'Payment type: {type}',
+    // The VPBank service for the recommended kind of payment, shown open on the verdict card.
+    closest: {
+      title: 'Closest VPBank service: {service}',
+      fee: 'Published fee {rate}, before VAT, in force from {date}.',
+      cost: 'On the {orders} through {providers}: {vpbank} with VPBank, {best} with {to}, {now} under the current contract.',
+      orders: '{n} orders',
+      ordersOne: '{n} order',
+      betterIf: 'VPBank is better only if it pays within {days}; it publishes no settlement time.',
+    },
     fit: {
       DIRECT: 'Same kind of service',
       SUBSTITUTE: 'Can substitute',

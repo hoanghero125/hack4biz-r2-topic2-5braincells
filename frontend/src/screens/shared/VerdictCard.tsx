@@ -7,7 +7,8 @@ import { interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { FigureTable } from './FigureTable'
 import { Fold } from './Fold'
-import { VpbankSection } from './VpbankSection'
+import { ClosestVpbank, VpbankSection } from './VpbankSection'
+import { keepWordsWhole } from './keepWordsWhole'
 import { partyName } from './partyName'
 
 function Providers({ providers, measuresTab }: { providers: ProviderFacts[]; measuresTab: boolean }) {
@@ -82,7 +83,10 @@ export function VerdictCard({ verdict, wholeBusiness = false, measuresTab = true
   const { t, lang } = useT()
   const a = t.channels.advice
   const titleId = useId()
-  const blocks = verdict.vpbankBlocks.length > 0 ? verdict.vpbankBlocks : verdict.vpbank ? [verdict.vpbank] : []
+  const served = verdict.vpbankBlocks.length > 0 ? verdict.vpbankBlocks : verdict.vpbank ? [verdict.vpbank] : []
+  // The VPBank service for the recommended kind of payment stands open on the card and comes first among the comparisons.
+  const closest = verdict.alternativeProvider ? served.find((block) => block.covers === verdict.alternativeProvider) : undefined
+  const blocks = closest ? [closest, ...served.filter((block) => block !== closest)] : served
   const reason = verdict.reason ? verdict.reason[lang] : verdict.summary
   const lines: string[] = []
   if (verdict.alternativeProvider) {
@@ -107,12 +111,13 @@ export function VerdictCard({ verdict, wholeBusiness = false, measuresTab = true
       <p className="m-0 mt-1 text-[0.8125rem] text-muted">
         {interpolate(a.rule, { rule: pick(a.rules, verdict.rule, a.unknownRule) })}
       </p>
-      <p className="m-0 mt-2 text-sm leading-[1.375rem]">{reason}</p>
+      <p className="m-0 mt-2 text-sm leading-[1.375rem]">{keepWordsWhole(reason)}</p>
       {lines.map((line) => (
         <p key={line} className="m-0 mt-1 text-sm font-medium">
           {line}
         </p>
       ))}
+      {closest && verdict.alternativeProvider && <ClosestVpbank block={closest} alternative={verdict.alternativeProvider} />}
       {verdict.evidence.length > 0 && (
         <Fold title={a.evidence} count={verdict.evidence.length}>
           <FigureTable figures={verdict.evidence} label={a.evidence} />

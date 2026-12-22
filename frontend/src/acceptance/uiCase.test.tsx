@@ -305,6 +305,31 @@ describe('UI AC-17 summary', () => {
     expect(within(panel()).getAllByText('Thu thừa đã về tài khoản', { exact: true }).length).toBeGreaterThan(0)
   })
 
+  it('UI AC-17 a cancelled or refunded order also shows its contract net; an order due its net does not repeat it', async () => {
+    const line = 'Thực nhận theo hợp đồng, trước khi hủy hoặc hoàn tiền'
+    for (const basis of ['ZERO_CANCELLED', 'NET_AFTER_REFUND', 'CONTRACTUAL_NET'] as const) {
+      const world = buildCaseWorld()
+      const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+      order.contractualNetVnd = 273_000
+      Object.assign(order.moneyPosition!, { basis, entitlementVnd: 0 })
+      await openCase(N.loss, undefined, { world })
+      await pageHas('Phải thu theo hợp đồng')
+      const row = within(panel()).queryByRole('row', { name: new RegExp(line) })
+      if (basis === 'CONTRACTUAL_NET') expect(row, basis).toBeNull()
+      else expect(textOf(row!), basis).toContain(money(273_000))
+      cleanup()
+    }
+  })
+
+  it('UI AC-17 a payment recorded for another order is named as the reason of the missing date, not "no payment found"', async () => {
+    await openCase(N.pairA)
+    await pageHas('Khoản thanh toán T-PAY-PAIR được hệ thống bán hàng gắn vào đơn này, nhưng cổng thanh toán ghi cho đơn khác')
+    expect(page()).not.toContain('Không tìm thấy khoản thanh toán nào của đơn hàng này.')
+    cleanup()
+    await openCase(N.blank)
+    await pageHas('Không tìm thấy khoản thanh toán nào của đơn hàng này.')
+  })
+
   it('UI AC-17 a zero exposure is named "Chênh lệch"', async () => {
     await openCase(N.books)
     await pageHas(money(1_652_830))
@@ -859,7 +884,7 @@ describe('UI AC-20 proposal tab', () => {
   it('UI AC-20 a reference date before the data date says it is already past; a later one does not', async () => {
     await openCase(N.loss, 'proposal')
     await pageHas('13/11/2026')
-    expect(page()).toContain('13/11/2026 · Hạn khiếu nại theo quy định · đã qua trước ngày chốt số liệu')
+    expect(page()).toContain('13/11/2026 · Hết thời hạn 60 ngày để khách khiếu nại giao dịch · đã qua trước ngày chốt số liệu')
     cleanup()
     const world = buildCaseWorld({ ...ENGINE_META, cutoffDate: '2026-11-13' })
     await openCase(N.loss, 'proposal', { world })
