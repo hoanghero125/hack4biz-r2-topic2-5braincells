@@ -21,9 +21,9 @@ export const overview: typeof vi = {
   work: {
     tabAll: 'All',
     tableLabel: 'Work to do',
-    columns: { orderId: 'Order', kind: 'Difference type', cause: 'Cause', step: 'Progress', amount: 'Difference', action: 'Action' },
+    columns: { orderId: 'Order', kind: 'Difference type', cause: 'Cause', step: 'Progress', amount: 'Amount to resolve', action: 'Action' },
     refund: 'Refund {amount}',
-    refundHint: 'The refund in the proposal includes the fees taken out of the payment, so it differs from the overpayment that reached the account.',
+    refundHint: 'The refund is worked out from what the customer paid, and the overpayment from the money that reached the account, so the two differ.',
     decide: 'Decide',
     openCase: 'Open case',
     actionFor: '{action} for order {orderId}',

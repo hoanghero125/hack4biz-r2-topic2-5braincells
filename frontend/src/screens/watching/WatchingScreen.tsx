@@ -6,7 +6,7 @@ import { Badge } from '../../components/Badge'
 import { SummaryCard } from '../../components/Card'
 import { Money } from '../../components/Money'
 import { Bar } from '../../components/Skeleton'
-import { TableScroll, Td, Th, tableClass } from '../../components/Table'
+import { TableScroll, Td, Th, compactTable, tableClass } from '../../components/Table'
 import { formatDate } from '../../format'
 import { counted, interpolate, useT } from '../../i18n'
 import { useSwapScope } from '../../motion'
@@ -192,7 +192,7 @@ export function WatchingScreen() {
         <>
         <HolderFilterLine holder={holderRow} shown={rows.length} total={all.length} onClear={() => choose(null)} />
         <TableScroll plain label={w.tableLabel}>
-          <table className={tableClass} aria-label={w.tableLabel}>
+          <table className={`${tableClass} ${compactTable}`} aria-label={w.tableLabel}>
             <thead>
               <tr>
                 <Th className="whitespace-nowrap">{w.columns.orderId}</Th>

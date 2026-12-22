@@ -132,7 +132,7 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
       : cards.tieOutFails)
 
   return (
-    <div className="mb-4">
+    <div className="@container mb-4">
     <section aria-label={t.overview.cardsLabel} className="grid grid-cols-1 gap-4 @min-[40rem]:grid-cols-3 @min-[80rem]:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
       {overview.status === 'loading' && (
         <p role="status" className="sr-only">
@@ -141,8 +141,8 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
       )}
       {(['owed', 'earned', 'received', 'held'] as const).map(card)}
     </section>
-    {/* The line keeps its height while the figures load. */}
-    <p className={`tnum m-0 mt-1.5 min-h-[1.125rem] text-xs leading-[1.125rem] ${tie && !tie.tiesOut ? 'text-danger' : 'text-muted'}`}>{tieLine}</p>
+    {/* The line keeps the height its sentence takes at this width while the figures load. */}
+    <p className={`tnum m-0 mt-1.5 min-h-[3.375rem] @min-[28rem]:min-h-[2.25rem] @min-[50rem]:min-h-[1.125rem] text-xs leading-[1.125rem] ${tie && !tie.tiesOut ? 'text-danger' : 'text-muted'}`}>{tieLine}</p>
     </div>
   )
 }

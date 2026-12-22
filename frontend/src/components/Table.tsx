@@ -63,7 +63,7 @@ export const tableClass = 'w-full border-collapse text-[0.8125rem]'
  * no column is pushed out of view and no figure is broken.
  */
 export const compactTable =
-  '@max-[64rem]/table:[&_td]:px-1.5 @max-[64rem]/table:[&_th]:px-1.5 @max-[64rem]/table:[&_[data-tone=label]]:max-w-[6.5rem] @max-[64rem]/table:[&_[data-tone=label]]:whitespace-normal'
+  '@max-[64rem]/table:[&_td]:px-1.5 @max-[64rem]/table:[&_th]:px-1.5 @max-[64rem]/table:[&_[data-tone=label]]:max-w-[6.5rem] @max-[64rem]/table:[&_[data-tone=label]]:whitespace-normal @max-[64rem]/table:[&_[data-tone=label]]:shrink @max-[64rem]/table:[&_[data-tone=label]]:min-w-0'
 
 /**
  * The column of row actions: as narrow as its icon buttons, right-aligned, its buttons on one line.

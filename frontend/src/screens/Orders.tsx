@@ -213,7 +213,12 @@ function OrdersView({ merchantId }: { merchantId: string }) {
         sortBy: query.sortBy,
         sortOrder: query.sortOrder,
       })
-      .then((r) => !cancelled && swapResults(() => setLoaded({ key, query, rows: r.data, pagination: r.pagination })))
+      .then((r) => {
+        if (cancelled) return
+        // An address can name a page past the last one; the list then shows the last page there is.
+        if (r.data.length === 0 && r.pagination.totalItems > 0) return setQuery((q) => ({ ...q, page: r.pagination.totalPages }))
+        swapResults(() => setLoaded({ key, query, rows: r.data, pagination: r.pagination }))
+      })
       .catch((e: unknown) => !cancelled && swapResults(() => setLoaded(
           e instanceof ApiError
             ? { key, code: e.code, status: e.status }
@@ -222,7 +227,7 @@ function OrdersView({ merchantId }: { merchantId: string }) {
     return () => {
       cancelled = true
     }
-  }, [client, merchantId, search, key, swapResults])
+  }, [client, merchantId, search, key, swapResults, setQuery])
 
   const o = t.orders
   const filtersActive = FILTERS.some((name) => query[name] !== '')

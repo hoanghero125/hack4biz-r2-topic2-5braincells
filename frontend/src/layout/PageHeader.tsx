@@ -47,7 +47,8 @@ export function PageHeader({
       <div className="flex min-w-0 flex-wrap items-center sm:w-0 sm:min-w-full">
         {/* A page that has a way back puts it first on the line under the title, so the header has one shape on every page. */}
         {title === null && <div ref={crumbRef} className="flex text-[0.8125rem] leading-[1.125rem] empty:hidden after:whitespace-pre after:text-muted after:content-['_·_']" />}
-        <p className="m-0 text-[0.8125rem] leading-[1.125rem] text-muted">{context}</p>
+        {/* It keeps its height while the session loads and the business has no name yet. */}
+        <p className="m-0 min-h-[1.125rem] text-[0.8125rem] leading-[1.125rem] text-muted">{context}</p>
       </div>
     </header>
   )

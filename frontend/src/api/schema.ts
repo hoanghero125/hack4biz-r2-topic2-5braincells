@@ -826,7 +826,7 @@ export interface components {
          * BlankReason
          * @enum {string}
          */
-        BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE" | "DIRECT_TRANSFER" | "PARTIAL_PAYMENT";
+        BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE" | "TRANSFER_UNCONFIRMED" | "PARTIAL_PAYMENT";
         /**
          * BookItem
          * @enum {string}

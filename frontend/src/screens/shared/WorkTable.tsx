@@ -38,6 +38,9 @@ export function useWorkReferences(client: ApiClient, merchantId: string) {
 /** The cause takes the width the other columns leave, and about a third of a wide table. */
 const CAUSE_COLUMN = 'w-full min-w-32 @min-[48rem]/table:w-[30%]'
 
+/** In the table a long step ("waiting for the second approver") takes two lines, so the actions stay in view. */
+const STEP_CELL = '[&_[data-tone]]:h-auto [&_[data-tone]]:min-h-6 [&_[data-tone]]:whitespace-normal [&_[data-tone]]:rounded-[0.75rem] [&_[data-tone]]:py-0.5'
+
 /**
  * Findings that wait for a person, one row each, with the one action that opens the case. Below 560 px the
  * rows stack: the code and kind on top, the cause under them, the amount and the action at the bottom.
@@ -149,8 +152,8 @@ export function WorkTable({
         {items.map(({ f, cause, link, money, badge, cardButton, target }) => (
           <li key={f.findingId} onClick={openRow(target)} className="flex cursor-pointer flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">{link}</span>
-              <span className="flex flex-wrap justify-end gap-1">
+              <span className="shrink-0 whitespace-nowrap font-semibold">{link}</span>
+              <span className="flex min-w-0 flex-wrap justify-end gap-1">
                 {showKind && <KindBadge kind={f.differenceType} />}
                 {badge}
               </span>
@@ -192,7 +195,9 @@ export function WorkTable({
               )}
               {/* A long cause takes a second line rather than being cut. */}
               <Td className={CAUSE_COLUMN}>{cause}</Td>
-              <Td className="whitespace-nowrap">{badge ?? <span className="text-muted">{t.common.emptyValue}</span>}</Td>
+              <Td className={STEP_CELL}>
+                <span className="block min-w-[7rem]">{badge ?? <span className="text-muted">{t.common.emptyValue}</span>}</span>
+              </Td>
               <Td num className="font-medium">
                 {money}
               </Td>

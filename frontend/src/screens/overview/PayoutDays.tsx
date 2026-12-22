@@ -101,8 +101,9 @@ export function PayoutDays({
               )
             })}
           </div>
-          {/* The pressed day's orders, one line each; past three lines the list scrolls inside its own box. */}
-          <ul aria-label={c.listLabel} className="m-0 mt-2 max-h-[7.25rem] list-none overflow-y-auto border-t border-rule p-0 [scrollbar-width:thin]">
+          {/* The pressed day's orders, one line each, two on a phone (the dates under the code and amount); past three
+              orders the list scrolls inside its own box. */}
+          <ul aria-label={c.listLabel} className="m-0 mt-2 max-h-[7.25rem] max-sm:max-h-[9.25rem] list-none overflow-y-auto border-t border-rule p-0 [scrollbar-width:thin]">
             {pressed.orders.map((order) => (
               <li key={order.orderId} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-rule px-1 py-1.5 last:border-b-0">
                 <Link
@@ -111,13 +112,13 @@ export function PayoutDays({
                 >
                   {order.orderId}
                 </Link>{' '}
-                <span className="text-xs leading-4 text-muted">
+                <span className="text-xs leading-4 text-muted max-sm:order-last max-sm:col-span-3">
                   {interpolate(c.rowDates, {
                     expected: dayAndMonth(order.expectedPayoutDate, dash),
                     grace: dayAndMonth(order.graceEnds, dash),
                   })}
                 </span>{' '}
-                <span className="whitespace-nowrap text-right font-semibold">
+                <span className="whitespace-nowrap text-right font-semibold max-sm:col-start-3">
                   {order.contractualNetVnd === null ? dash : <Money vnd={order.contractualNetVnd} labels={order.labels} />}
                 </span>
               </li>

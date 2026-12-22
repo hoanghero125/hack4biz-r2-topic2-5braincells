@@ -51,7 +51,7 @@ export function HoldersSkeleton() {
 }
 
 /** The holder takes the width the figures leave, never less than its names need on two lines. */
-const HOLDER_COLUMN = 'w-full min-w-20 @min-[48rem]/table:w-[36%]'
+const HOLDER_COLUMN = 'w-full min-w-20 @max-[30rem]/table:w-auto @max-[30rem]/table:pl-2! @min-[48rem]/table:w-[36%]'
 
 /** A figure of the table: the amount, or a quiet dash where there is none. */
 function Amount({ vnd, labels = [], strong = false }: { vnd: number; labels?: Label[]; strong?: boolean }) {
@@ -165,7 +165,7 @@ function HolderLine({
             e.stopPropagation()
             onSelect(chosen ? null : key)
           }}
-          className="flex min-h-9 w-full min-w-0 flex-col items-start justify-center rounded-sm text-left @max-[30rem]/table:w-[5.5rem]"
+          className="flex min-h-9 w-full min-w-0 flex-col items-start justify-center rounded-sm text-left @max-[30rem]/table:w-[5rem]"
         >
           {/* The holder's name takes a second line rather than being cut. */}
           <span className="font-semibold text-brand">{name}</span>

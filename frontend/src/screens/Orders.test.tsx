@@ -84,12 +84,12 @@ describe('Orders table', () => {
 
   it('shows the amount due the case has, and says in the date\'s place why there is no date', async () => {
     const world = makeWorld()
-    const due = makeOrder(309, { contractualNetVnd: null, amountDueVnd: 263_000, expectedPayoutDate: null, blankReason: 'DIRECT_TRANSFER' })
+    const due = makeOrder(309, { contractualNetVnd: null, amountDueVnd: 263_000, expectedPayoutDate: null, blankReason: 'TRANSFER_UNCONFIRMED' })
     world.orders[MERCHANT_A] = [due, blank]
     await openApp({ path: ORDERS, signedInAs: OWNER, world })
     const table = await ordersTable()
     expect(cell(table, due, c.contractualNet).textContent).toContain('263.000')
-    expect(cell(table, due, c.expectedPayoutDate).textContent).toBe(t.orders.blankReasons.DIRECT_TRANSFER.label)
+    expect(cell(table, due, c.expectedPayoutDate).textContent).toBe(t.orders.blankReasons.TRANSFER_UNCONFIRMED.label)
     // With no amount due on the case either, the amount stays blank.
     expect(cell(table, blank, c.contractualNet).textContent).toContain(t.common.emptyValue)
     expect(cell(table, blank, c.expectedPayoutDate).textContent).toBe(t.orders.blankReasons.NO_CAPTURE.label)
@@ -302,6 +302,16 @@ describe('Orders found by their code', () => {
     await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('orderId')).toBe('0303'))
     await vi.waitFor(() => expect(screen.queryByRole('link', { name: matched.orderId })).not.toBeInTheDocument())
     expect(screen.getByRole('link', { name: loss.orderId })).toBeInTheDocument()
+  })
+
+  it('shows the last page for an address past it, not an empty business', async () => {
+    const world = makeWorld()
+    world.orders[MERCHANT_A] = [matched, loss]
+    const app = await openApp({ path: `${ORDERS}?page=99`, signedInAs: OWNER, world })
+    const table = await ordersTable()
+    expect(within(table).getByRole('link', { name: loss.orderId })).toBeTruthy()
+    expect(screen.queryByText(t.orders.states.emptyNoFilter)).toBeNull()
+    expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('page')).toBe('1')
   })
 
   it('opens from an address with the code, the page and the sort it carries', async () => {

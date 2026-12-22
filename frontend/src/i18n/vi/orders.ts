@@ -45,9 +45,9 @@ export const orders = {
       label: 'Chưa ghi nhận thu tiền',
       explanation: 'Có thanh toán nhưng chưa có giao dịch ghi nhận thu tiền thành công.',
     },
-    DIRECT_TRANSFER: {
-      label: 'Chuyển khoản trực tiếp, không có đợt chi trả',
-      explanation: 'Khách chuyển khoản trực tiếp cho người bán, không qua đợt chi trả nào, nên không có ngày thu dự kiến.',
+    TRANSFER_UNCONFIRMED: {
+      label: 'Chuyển khoản chưa được xác nhận vào đơn',
+      explanation: 'Khoản chuyển khoản của đơn hàng chưa được xác nhận vào đơn nên chưa tính được ngày thu dự kiến.',
     },
     PARTIAL_PAYMENT: {
       label: 'Mới thu một phần, chưa có ngày thu',

@@ -19,9 +19,9 @@ export const overview = {
   work: {
     tabAll: 'Tất cả',
     tableLabel: 'Việc cần làm',
-    columns: { orderId: 'Mã đơn', kind: 'Loại chênh lệch', cause: 'Nguyên nhân', step: 'Tiến độ', amount: 'Chênh lệch', action: 'Thao tác' },
+    columns: { orderId: 'Mã đơn', kind: 'Loại chênh lệch', cause: 'Nguyên nhân', step: 'Tiến độ', amount: 'Số tiền cần xử lý', action: 'Thao tác' },
     refund: 'Hoàn khách {amount}',
-    refundHint: 'Số hoàn khách trong đề xuất gồm cả phí đã trừ trên khoản thu, nên khác số thu thừa đã về tài khoản.',
+    refundHint: 'Số hoàn khách tính theo số tiền khách đã trả, còn số thu thừa tính theo tiền đã về tài khoản, nên hai số khác nhau.',
     decide: 'Quyết định',
     openCase: 'Mở hồ sơ',
     actionFor: '{action} cho đơn {orderId}',
