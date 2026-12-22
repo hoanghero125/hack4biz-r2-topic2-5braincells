@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { fixtureMeasures } from '../../api/fixtures/overviewData'
 import { ACCOUNTANT, M1, dict, interpolate, setup, vnd } from '../../acceptance/harness'
@@ -41,24 +42,50 @@ for (const language of ['vi', 'en'] as const) {
       const says = (key: string) => interpolate(dict[language].channels.measures.seeOrders, { figure: c.owed, row: key })
       const owed = within(table).getAllByRole('link').find((l) => l.textContent?.includes(says(row.key)))!
       expect(owed.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(row.key)}&status=LOSS&isException=true`)
+      // A match rate leads to the due orders it is counted over.
+      const full = within(table).getAllByRole('link').find((l) => l.textContent?.includes(interpolate(dict[language].channels.measures.seeOrders, { figure: c.full, row: row.key })))!
+      expect(full.textContent).toContain(`${row.fullyMatched.numerator}/${row.dueOrders}`)
+      expect(full.getAttribute('href')).toBe(`/merchants/${M1}/orders?channel=${encodeURIComponent(row.key)}&status=DUE`)
       // A zero is not a link.
       const zero = sheet.rows.find((r) => r.openOwed.totalVnd === 0)!
       expect(within(table).getAllByRole('link').filter((l) => l.textContent?.includes(says(zero.key)))).toEqual([])
     })
 
-    it('shows the age of the open amounts and the unresolved orders of the whole business', async () => {
+    it('shows the age of the open amounts of the whole business, then of the channel picked', async () => {
       await openMeasures(language)
-      const a = dict[language].channels.measures.ageing
-      const total = fixtureMeasures(M1, 'CHANNEL').total
-      const region = screen.getByRole('region', { name: a.tableLabel })
-      const rows = within(within(region).getByRole('table')).getAllByRole('row').slice(1)
-      expect(rows).toHaveLength(total.ageing.length + 1)
-      expect(region.textContent).toContain(vnd(total.openOwed.totalVnd))
-      const counts = screen.getByRole('list', { name: a.unresolvedLabel })
-      const loss = total.unresolved.find((u) => u.differenceType === 'LOSS')!
-      const link = within(counts).getByRole('link', { name: new RegExp(dict[language].common.kinds.LOSS) })
-      expect(link.textContent).toContain(String(loss.count))
-      expect(link.getAttribute('href')).toBe(`/merchants/${M1}/orders?status=LOSS&isException=true`)
+      const m = dict[language].channels.measures
+      const sheet = fixtureMeasures(M1, 'CHANNEL')
+      const aged = (row: string) => within(screen.getByRole('region', { name: interpolate(m.ageing.tableLabel, { row }) })).getByRole('table')
+      const amounts = (table: HTMLElement) => within(table).getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell').slice(1).map((d) => d.textContent?.trim()))
+      const wanted = (row: (typeof sheet)['total']) => [
+        ...row.ageing.map((b) => [`${vnd(b.owedVnd)} ₫`, `${vnd(b.heldVnd)} ₫`]),
+        // the total rests on an assumed card rail, so it carries the label the table above gives it
+        [`${vnd(row.openOwed.totalVnd)} ₫${row.openOwed.assumedCardRailVnd ? ` ${dict[language].orders.labels.ASSUMED_CARD_RAIL.label}` : ''}`, `${vnd(row.openHeld.totalVnd)} ₫`],
+      ]
+      expect(amounts(aged(m.total))).toEqual(wanted(sheet.total))
+      const row = sheet.rows.find((r) => r.openOwed.totalVnd !== 0)!
+      await userEvent.selectOptions(screen.getByRole('combobox', { name: m.group.CHANNEL }), row.key)
+      expect(amounts(aged(row.key))).toEqual(wanted(row))
+    })
+
+    it('counts the unresolved exceptions of each channel by kind, each count leading to its orders', async () => {
+      await openMeasures(language)
+      const m = dict[language].channels.measures
+      const sheet = fixtureMeasures(M1, 'CHANNEL')
+      const region = screen.getByRole('region', { name: m.ageing.unresolvedLabel.CHANNEL })
+      const lines = within(within(region).getByRole('table')).getAllByRole('row').slice(1)
+      expect(lines).toHaveLength(sheet.rows.length + 1)
+      const kinds = ['LOSS', 'EXCESS', 'BOOKKEEPING'] as const
+      for (const [i, row] of [...sheet.rows, sheet.total].entries()) {
+        const cells = within(lines[i]!).getAllByRole('cell')
+        for (const [k, kind] of kinds.entries()) {
+          const count = row.unresolved.find((u) => u.differenceType === kind)!.count
+          expect(cells[k + 1]!.textContent?.trim()).toMatch(new RegExp(`^${count}(\\D|$)`))
+          const link = within(cells[k + 1]!).queryByRole('link')
+          const channel = row === sheet.total ? '' : `channel=${encodeURIComponent(row.key)}&`
+          expect(link?.getAttribute('href') ?? null).toBe(count === 0 ? null : `/merchants/${M1}/orders?${channel}status=${kind}&isException=true`)
+        }
+      }
     })
   })
 }

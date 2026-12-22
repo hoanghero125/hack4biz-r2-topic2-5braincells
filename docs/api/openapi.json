@@ -370,6 +370,22 @@
             }
           },
           {
+            "name": "isDue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Isdue"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,

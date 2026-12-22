@@ -51,6 +51,7 @@ export const overview: typeof vi = {
     tableLabel: 'Automatic matching by sales channel',
     columns: { channel: 'Channel', orders: 'Orders', matched: 'Matched', inTransit: 'Not yet due', owed: 'Shortfall' },
     matchedOf: '{n}/{m} orders',
+    seeDue: '{n}/{m} orders, see the due orders of {channel}',
     empty: 'No figures by channel yet.',
     error: 'Could not load the figures by channel.',
   },

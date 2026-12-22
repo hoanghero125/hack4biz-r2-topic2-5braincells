@@ -50,7 +50,7 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 |---|---|---|
 | Rule engine | Built and tested | All 21 causes, bank lines classified |
 | Workflow store | Built and tested | Two-person approvals, hash-chained audit trail |
-| API behind the contract | Built in part | Only the regeneration of the recommendation is missing in engine mode |
+| API behind the contract | Built and tested | Every read and write of the screens answers from the engine and the store; the recommendation is worked out from the loaded data at each start, so there is nothing stored to regenerate |
 | Web app | Built | Screens 1 to 12 of BRD section 4.1, among them Receivables, Untied credits and Period revenue; screens 13 (rules and method) and 14 (Ask) are out of this round. The case file shows the evidence with time, amount, partner reference and status, every AI run and the question to confirm |
 | Case follow-up | Built and tested | Sent, replies, the steps of a reversal (a step is recorded done once; the books need a second person), closing and days open |
 | Investigation agent and its checker | Built and tested | Asks the small model first and the larger one once when needed; a checked answer or the rules' text is stored for every exception of the organisers' data ([`agent-eval.md`](docs/generated/agent-eval.md)) |

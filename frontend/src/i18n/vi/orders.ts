@@ -103,6 +103,7 @@ export const orders = {
     exceptions: 'Ngoại lệ',
     status: 'Trạng thái',
     all: 'Tất cả',
+    due: 'Đã đến hạn',
     exceptionsOnly: 'Chỉ ngoại lệ',
     withoutExceptions: 'Không có ngoại lệ',
     reset: 'Xóa bộ lọc',

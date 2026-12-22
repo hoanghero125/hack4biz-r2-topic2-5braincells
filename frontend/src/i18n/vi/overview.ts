@@ -49,6 +49,7 @@ export const overview = {
     tableLabel: 'Tỷ lệ khớp theo kênh',
     columns: { channel: 'Kênh', orders: 'Số đơn', matched: 'Đã khớp', inTransit: 'Chưa đến hạn', owed: 'Thiếu hụt' },
     matchedOf: '{n}/{m} đơn',
+    seeDue: '{n}/{m} đơn, xem các đơn đã đến hạn của {channel}',
     empty: 'Chưa có số liệu theo kênh.',
     error: 'Không tải được số liệu theo kênh.',
   },

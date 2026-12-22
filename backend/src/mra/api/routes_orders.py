@@ -28,6 +28,10 @@ OrderSortBy = Literal[
 ]
 OrderIdPath = Annotated[str, Path(alias="orderId")]
 
+# An order's payment is due unless it is still inside its term or was never assessed; the match
+# rates are counted over the due orders (core/measures.py).
+NOT_DUE = (None, DifferenceType.DELAY, DifferenceType.NOT_ASSESSED)
+
 # The status column reads most urgent first, so it sorts in this order, not by the codes.
 STATUS_PRIORITY = {
     kind: rank
@@ -80,6 +84,7 @@ def list_orders(
     channel: Annotated[str | None, Query()] = None,
     provider: Annotated[str | None, Query()] = None,
     is_exception: Annotated[bool | None, Query(alias="isException")] = None,
+    is_due: Annotated[bool | None, Query(alias="isDue")] = None,
 ) -> OrderSummaryPage:
     if ctx.engine is not None:
         rows = ctx.engine.view.summaries
@@ -96,6 +101,7 @@ def list_orders(
         and (channel is None or row.channel == channel)
         and (provider is None or row.provider == provider)
         and (is_exception is None or row.is_exception == is_exception)
+        and (is_due is None or (row.difference_type not in NOT_DUE) == is_due)
     ]
     page, pagination = paginate(kept, paging, SORT_KEYS[sort_by])
     return OrderSummaryPage(data=page, pagination=pagination)

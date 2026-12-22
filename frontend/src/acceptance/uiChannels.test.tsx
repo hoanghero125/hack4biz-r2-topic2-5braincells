@@ -42,6 +42,12 @@ function pct(bps: number): RegExp {
   return new RegExp(frac === '' ? `\\b${whole}(?:[,.]0+)?\\s?%` : `\\b${whole}[,.]${frac}0*\\s?%`)
 }
 /** "n/m" with optional spaces around the slash. */
+/** The row of a channel or provider in the measures table, the first table of the tab (the tables under it name it too). */
+const measuresRow = (key: string) =>
+  waitFor(() => {
+    const [table] = within(main()).getAllByRole('table')
+    return within(table!).getByText(key).closest('tr')!
+  })
 const ratio = (n: number, m: number) => new RegExp(`\\b${n}\\s?/\\s?${m}\\b`)
 
 function rowOf(text: string | RegExp): HTMLElement {
@@ -240,7 +246,7 @@ const openChannels = (tab: string, world: World = channelWorld(), as = OWNER_ID,
 describe('UI AC-29 measures', () => {
   it('UI AC-29 the tab asks for measures grouped by CHANNEL, in capitals', async () => {
     const app = await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     const asked = calls(app, '/measures').map((c) => c.params.get('groupBy'))
     expect(asked.length).toBeGreaterThan(0)
     expect(asked.every((g) => g === 'CHANNEL')).toBe(true)
@@ -249,7 +255,7 @@ describe('UI AC-29 measures', () => {
 
   it('UI AC-29 a channel row shows orders, due, money matched and fully matched as n/m with the percentage, fees, rates, days, owed and held', async () => {
     await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     const row = textOf(rowOf(CH_A))
     expect(row).toMatch(/\b120\b/)
     expect(row).toMatch(/\b100\b/)
@@ -268,7 +274,7 @@ describe('UI AC-29 measures', () => {
 
   it('UI AC-29 the column headers name every measure', async () => {
     await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     const headers = within(main()).getAllByRole('columnheader')
     expect(headers.length).toBeGreaterThanOrEqual(11)
     expect(headers.every((h) => textOf(h).length > 0)).toBe(true)
@@ -276,7 +282,7 @@ describe('UI AC-29 measures', () => {
 
   it('UI AC-29 only the row with lowVolume carries the "Ít dữ liệu" chip', async () => {
     await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     expect(textOf(rowOf(CH_B))).toContain('Ít dữ liệu')
     expect(textOf(rowOf(CH_A))).not.toContain('Ít dữ liệu')
     expect(within(main()).getAllByText('Ít dữ liệu')).toHaveLength(1)
@@ -284,7 +290,7 @@ describe('UI AC-29 measures', () => {
 
   it('UI AC-29 the merchant row is `total` as the API sent it, not a sum of the rows', async () => {
     await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     const total = textOf(rowOf(money(1_500_000)))
     expect(total).toMatch(/\b131\b/)
     expect(total).toContain(money(666_000))
@@ -294,7 +300,7 @@ describe('UI AC-29 measures', () => {
 
   it('UI AC-29 a row with nothing due shows no percentage, no NaN and no null', async () => {
     await openChannels('measures')
-    await screen.findByText(CH_C)
+    await measuresRow(CH_C)
     const row = textOf(rowOf(CH_C))
     expect(row).not.toMatch(/NaN|null|undefined|Infinity/)
     expect(row).not.toContain('%')
@@ -302,7 +308,7 @@ describe('UI AC-29 measures', () => {
 
   it('UI AC-31 an owed figure that rests on an assumed card rail carries its chip in its own cell', async () => {
     await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     const cell = within(rowOf(CH_A)).getAllByRole('cell').find((c) => textOf(c).includes(money(1_234_000)))!
     expect(textOf(cell).toLowerCase()).toContain('giả định')
     const heldCell = within(rowOf(CH_A)).getAllByRole('cell').find((c) => textOf(c).includes(money(456_000)))!
@@ -311,11 +317,11 @@ describe('UI AC-29 measures', () => {
 
   it('UI AC-29 the group toggle offers Kênh and Nhà cung cấp, and Nhà cung cấp asks for PROVIDER', async () => {
     const app = await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     const toggle = (name: string) => [...screen.queryAllByRole('button', { name }), ...screen.queryAllByRole('radio', { name })][0]
     expect(toggle('Kênh')).toBeTruthy()
     await app.user.click(toggle('Nhà cung cấp')!)
-    await screen.findByText(PV_ONE)
+    await measuresRow(PV_ONE)
     expect(app.callsTo('GET', `${API}/measures`).some((c) => c.params.get('groupBy') === 'PROVIDER')).toBe(true)
     expect(screen.queryByText(CH_A)).toBeNull()
     expect(textOf(rowOf(PV_ONE))).toMatch(ratio(55, 70))
@@ -333,14 +339,14 @@ describe('UI AC-29 measures', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     broken = false
     await app.user.click(screen.getByRole('button', { name: VI.retry }))
-    expect(await screen.findByText(CH_A)).toBeInTheDocument()
+    expect(await measuresRow(CH_A)).toBeInTheDocument()
   })
 })
 
 describe('UI AC-29 the three tabs', () => {
   it('UI AC-29 the page has three ARIA tabs and each sets ?tab=', async () => {
     const app = await openChannels('measures')
-    await screen.findByText(CH_A)
+    await measuresRow(CH_A)
     const tabs = screen.getAllByRole('tab').filter((t) => t.closest('main'))
     expect(tabs).toHaveLength(3)
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
@@ -688,6 +694,8 @@ describe('UI AC-32 the bank sees a merchant only after a grant', () => {
     for (const title of VI.cards.map((c) => (c))) expect(within(main()).getAllByText(title).length).toBeGreaterThan(0)
     expect(cardOf('Thu thừa đã về tài khoản')).toHaveTextContent(money(456_789))
     expect(within(main()).getAllByRole('img').length).toBeGreaterThan(0)
+    // the bank has no list of the orders, so no figure leads to one
+    expect(within(main()).queryAllByRole('link').filter((l) => l.getAttribute('href')?.includes('/orders'))).toEqual([])
     expect(pageText()).toContain(REASON_B.vi)
     expect(pageText()).not.toContain(REASON_WHOLE.vi)
     expect(app.callsTo('GET', `/api/bank/merchants/${MERCHANT_A}/summary`).length).toBeGreaterThan(0)
