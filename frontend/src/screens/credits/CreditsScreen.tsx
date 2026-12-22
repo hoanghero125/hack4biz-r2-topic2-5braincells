@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { CreditStatus, UnmatchedCreditSummary } from '../../api/types'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
@@ -123,7 +123,19 @@ function CreditsPanel({
         </p>
       )}
       {none ? (
-        <EmptyState message={c.empty[status]} />
+        // A credit marked "no order fits" has found none, so the sentence about every credit is not said then.
+        status !== 'OPEN' ? (
+          <EmptyState message={c.empty[status]} />
+        ) : (
+          <EmptyState
+            message={shown.noMatchCount > 0 ? c.noneOpen : c.empty.OPEN}
+            action={
+              <Link to={`/merchants/${merchantId}/work`} className="text-[0.8125rem] font-medium text-accent hover:underline">
+                {c.toWork}
+              </Link>
+            }
+          />
+        )
       ) : (
         <>
           <CreditsTable merchantId={merchantId} rows={data} patches={patches} onChanged={changed} />

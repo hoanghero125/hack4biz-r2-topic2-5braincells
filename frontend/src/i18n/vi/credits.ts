@@ -8,10 +8,12 @@ export const credits = {
   loading: 'Đang tải các khoản ghi có…',
   error: 'Không tải được các khoản ghi có chưa gắn đơn.',
   empty: {
-    OPEN: 'Không có khoản ghi có nào chưa gắn đơn. Mọi khoản khách chuyển về đều đã khớp với một đơn hàng.',
+    OPEN: 'Mọi khoản khách chuyển về đều đã tìm được đơn của mình. Khoản chưa ghi vào sổ nằm ở Việc cần làm.',
     CONFIRMED: 'Chưa có khoản ghi có nào được xác nhận gắn đơn.',
     NO_MATCH: 'Chưa có khoản ghi có nào được đánh dấu là không có đơn khớp.',
   },
+  noneOpen: 'Không có khoản ghi có nào chưa xử lý.',
+  toWork: 'Mở Việc cần làm',
   count: '{n} khoản',
   countOne: '{n} khoản',
   pagerLabel: 'Chuyển trang danh sách khoản ghi có',

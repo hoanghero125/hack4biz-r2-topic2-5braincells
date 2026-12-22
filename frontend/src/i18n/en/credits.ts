@@ -10,10 +10,12 @@ export const credits: typeof vi = {
   loading: 'Loading the credits…',
   error: 'The credits not tied to an order could not be loaded.',
   empty: {
-    OPEN: 'No credit is waiting to be tied to an order. Every transfer from a customer is matched to an order.',
+    OPEN: 'Every customer credit has found its order. Credits not yet recorded in the books are in To do.',
     CONFIRMED: 'No credit has been confirmed against an order yet.',
     NO_MATCH: 'No credit has been marked as having no matching order.',
   },
+  noneOpen: 'There are no open credits.',
+  toWork: 'Open To do',
   count: '{n} credits',
   countOne: '{n} credit',
   pagerLabel: 'Move between pages of the credits list',
