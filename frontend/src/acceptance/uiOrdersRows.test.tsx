@@ -57,7 +57,7 @@ describe('Orders rows', () => {
     const id = FIXTURE_IDS.movedForCutoffOrderId
     await h.user.click(within(rowOf(table, id)).getAllByRole('cell')[1]!)
     await findPanel()
-    const field = screen.getByLabelText(t.orders.filters.channel, { exact: true }) as HTMLInputElement
+    const field = screen.getByLabelText(t.orders.filters.orderId, { exact: true }) as HTMLInputElement
     await h.user.click(field)
     await h.user.type(field, 'ZZZ')
     await screen.findByText(t.orders.states.empty, {}, { timeout: 10_000 })

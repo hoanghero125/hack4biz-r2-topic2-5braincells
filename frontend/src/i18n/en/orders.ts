@@ -7,7 +7,7 @@ export const orders: typeof vi = {
     columns: {
       orderId: 'Order',
       orderTime: 'Order date',
-      contractualNet: 'Contractual net',
+      contractualNet: 'Due under the contract',
       expectedPayoutDate: 'Expected payout date',
       exposure: 'Difference',
       status: 'Status',
@@ -44,6 +44,14 @@ export const orders: typeof vi = {
     NO_CAPTURE: {
       label: 'No capture recorded',
       explanation: 'There is a payment, but no successful capture of the money.',
+    },
+    TRANSFER_UNCONFIRMED: {
+      label: 'Transfer not yet confirmed for the order',
+      explanation: 'The bank transfer for this order has not been confirmed for it, so no expected payout date can be worked out.',
+    },
+    PARTIAL_PAYMENT: {
+      label: 'Paid in part, no date yet',
+      explanation: 'The customer has paid only part of the order, so the expected payout date cannot be worked out yet.',
     },
     CAPTURE_TIE: {
       label: 'Captures tied',
@@ -107,8 +115,8 @@ export const orders: typeof vi = {
     exceptionsOnly: 'Exceptions only',
     withoutExceptions: 'Without exceptions',
     reset: 'Clear filters',
-    channelPlaceholder: 'All channels',
-    providerPlaceholder: 'All providers',
+    orderId: 'Order code',
+    orderIdPlaceholder: 'Whole code or part of it',
   },
   sort: {
     label: 'Sort by',
@@ -132,7 +140,7 @@ export const orders: typeof vi = {
     close: 'Close details',
     loading: 'Loading order details…',
     summary: 'Summary',
-    contractualNet: 'Contractual net',
+    contractualNet: 'Due under the contract',
     expectedPayoutDate: 'Expected payout date',
     orderTime: 'Order date',
     graceEnds: 'Payment due',

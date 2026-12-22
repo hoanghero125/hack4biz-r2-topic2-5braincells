@@ -11,9 +11,12 @@ from dataclasses import dataclass
 from datetime import date
 
 from mra.core.calendar import local_time
+from mra.core.classify import Finding
+from mra.core.match import LinkConflict
 from mra.core.params import OMS_LINKED_ORDER, RuleParams
 from mra.core.pipeline import MerchantRun
 from mra.core.policy import NoAction, NoActionReason, PolicyError, ProposalPlan, Wait, decide
+from mra.core.policy_table import Determination
 from mra.core.records import OrderId
 from mra.core.sizing import PRIMARY_CAUSE_PENDING, PRIMARY_NOT_ASSESSED, OrderAssessment
 
@@ -29,13 +32,15 @@ STATE_OPEN = "OPEN"
 STATE_PROPOSED = "PROPOSED"
 STATE_CLOSED = "CLOSED"
 
-# Where a stored proposal puts the finding it covers.
-_HELD = "NEEDS_DETERMINATION"
+# Where a stored proposal puts the finding it covers. A decision put off is still to be taken.
+_HELD = frozenset({"NEEDS_DETERMINATION", "DEFERRED"})
 _SUPERSEDED = "SUPERSEDED"
 # A case is followed until it is closed (feature list F20): exporting or sending it is not closing
-# it. A returned proposal is back in drafting, so its finding is open again (F11).
-_OPEN_PROPOSALS = frozenset({"PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT"})
-_ENDED_PROPOSALS = frozenset({"CLOSED", "DEFERRED"})
+# it, and a returned proposal is back in drafting (F11), so it still waits for a person.
+_OPEN_PROPOSALS = frozenset(
+    {"PROPOSED", "AWAITING_SECOND", "APPROVED", "EXPORTED", "SENT", "REJECTED"}
+)
+_CLOSED_PROPOSAL = "CLOSED"
 
 _BOOKKEEPING = "BOOKKEEPING"
 _NO_TIE = "NONE"
@@ -64,6 +69,8 @@ class QueueEntry:
     first_reference_day: date | None
     level: int
     priority: str
+    link_conflict: LinkConflict | None = None
+    """The two orders one payment is linked to, when the finding is that they differ."""
 
 
 def deciding_order(run: MerchantRun, key: str, p: RuleParams) -> OrderId | None:
@@ -78,25 +85,37 @@ def deciding_order(run: MerchantRun, key: str, p: RuleParams) -> OrderId | None:
     if finding is not None:
         if len(finding.orders) == 1:
             return finding.orders[0]
-        return _linked_order(run, finding.orders, {r.record_id for r in finding.evidence}, p)
+        return _linked_order(run, finding, p)
     assessment = run.assessments.get(OrderId(key))
     if assessment is not None and assessment.primary == PRIMARY_CAUSE_PENDING:
         return assessment.order_id
     return None
 
 
-def _linked_order(
-    run: MerchantRun, orders: tuple[OrderId, ...], payments: set[str], p: RuleParams
-) -> OrderId:
+def _linked_order(run: MerchantRun, finding: Finding, p: RuleParams) -> OrderId:
     if p.mislinked_exposure_placement.value != OMS_LINKED_ORDER:
         raise ValueError("a finding on several orders is decided on a placement this rule lacks")
-    if len(orders) != 2:
+    if len(finding.orders) != 2:
         raise ValueError("only a link conflict between two orders is decided on a linked order")
-    for order_id in orders:
+    conflict = _link_conflict(run, finding)
+    if conflict is None:
+        raise ValueError("a finding on two orders names no link conflict")
+    return conflict.oms_order_id
+
+
+def _link_conflict(run: MerchantRun, finding: Finding) -> LinkConflict | None:
+    """The link conflict a finding on two orders cites; None for a finding on one order."""
+    if len(finding.orders) != 2:
+        return None
+    payments = {record.record_id for record in finding.evidence}
+    for order_id in finding.orders:
         for fact in run.evidence[order_id].link_conflicts:
-            if fact.conflict.payment_id in payments and fact.conflict.oms_order_id in orders:
-                return fact.conflict.oms_order_id
-    raise ValueError("a finding on two orders names no link conflict")
+            if (
+                fact.conflict.payment_id in payments
+                and fact.conflict.oms_order_id in finding.orders
+            ):
+                return fact.conflict
+    return None
 
 
 def _since(run: MerchantRun, order_id: OrderId | None, on: date | None) -> date:
@@ -147,6 +166,7 @@ def _entry(
     book_gap: int | None,
     ranking_amount: int,
     since: date | None = None,
+    link_conflict: LinkConflict | None = None,
 ) -> QueueEntry:
     decision = None if order_id is None else decisions[order_id]
     assessment = None if order_id is None else run.assessments[order_id]
@@ -170,6 +190,7 @@ def _entry(
         first_reference_day=_first_reference_day(decision),
         level=level,
         priority=priorities[level],
+        link_conflict=link_conflict,
     )
 
 
@@ -215,6 +236,7 @@ def queue_entries(
                 explained=finding.explanatory_amount_vnd,
                 book_gap=finding.book_gap_vnd,
                 ranking_amount=amount,
+                link_conflict=_link_conflict(run, finding),
             )
         )
     for assessment in run.assessments.values():
@@ -318,16 +340,16 @@ def entry_state(
     or a further finding is open; a stored proposal decides next; else the current decision."""
     if entry.kind == KIND_MERCHANT_LEVEL or not entry.is_primary:
         return STATE_OPEN
-    if proposal_state == _HELD:
+    if proposal_state in _HELD:
         return STATE_AWAITING_DETERMINATION
     if proposal_state in _OPEN_PROPOSALS:
         return STATE_PROPOSED
-    if proposal_state in _ENDED_PROPOSALS:
+    if proposal_state == _CLOSED_PROPOSAL:
         return STATE_CLOSED
     if isinstance(now, Wait):
         return STATE_WATCHING
     if isinstance(now, NoAction) and now.reason is NoActionReason.DEFERRED:
-        return STATE_CLOSED
+        return STATE_AWAITING_DETERMINATION
     if isinstance(now, ProposalPlan) and now.needs_person and not determination_stored:
         return STATE_AWAITING_DETERMINATION
     return STATE_OPEN
@@ -347,9 +369,15 @@ def lacks_second_approver(proposal_state: str, approvers: Set[str], decided_by: 
     return proposal_state == "AWAITING_SECOND" and approvers <= decided_by
 
 
+def put_off(state: str, answer: str | None) -> bool:
+    """Whether a person has put off the decision an entry waits for."""
+    return state == STATE_AWAITING_DETERMINATION and answer == Determination.DEFER.value
+
+
 def accepts_determination(entry: QueueEntry, d0: PolicyDecision | None, state: str) -> bool:
     """Whether a person's answer may be recorded on this entry: it is the subject of its deciding
-    order's plan (decided with no answer) and nothing has answered it yet."""
+    order's plan (decided with no answer) and nothing has answered it yet, or the decision was
+    put off."""
     return (
         isinstance(d0, ProposalPlan)
         and d0.determination_subject == entry.key

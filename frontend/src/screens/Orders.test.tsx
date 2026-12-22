@@ -82,12 +82,17 @@ describe('Orders table', () => {
     expect(cell(table, loss, c.exposure).textContent).toContain('88.000')
   })
 
-  it('shows the blank reason in the place of the amount, with no dash above it, where the amount is blank', async () => {
-    const { table } = await open()
-    const net = cell(table, blank, c.contractualNet)
-    expect(net.textContent?.trim()).toBe(t.orders.blankReasons.NO_CAPTURE.label)
-    expect(within(net).getByText(t.orders.blankReasons.NO_CAPTURE.label)).toBeVisible()
-    expect(net.textContent).not.toContain(t.common.emptyValue)
+  it('shows the amount due the case has, and says in the date\'s place why there is no date', async () => {
+    const world = makeWorld()
+    const due = makeOrder(309, { contractualNetVnd: null, amountDueVnd: 263_000, expectedPayoutDate: null, blankReason: 'TRANSFER_UNCONFIRMED' })
+    world.orders[MERCHANT_A] = [due, blank]
+    await openApp({ path: ORDERS, signedInAs: OWNER, world })
+    const table = await ordersTable()
+    expect(cell(table, due, c.contractualNet).textContent).toContain('263.000')
+    expect(cell(table, due, c.expectedPayoutDate).textContent).toBe(t.orders.blankReasons.TRANSFER_UNCONFIRMED.label)
+    // With no amount due on the case either, the amount stays blank.
+    expect(cell(table, blank, c.contractualNet).textContent).toContain(t.common.emptyValue)
+    expect(cell(table, blank, c.expectedPayoutDate).textContent).toBe(t.orders.blankReasons.NO_CAPTURE.label)
   })
 
   // Changed: a label tag always sits in the amount column, before the amount or, with no amount shown, before the
@@ -145,7 +150,7 @@ describe('Orders filters from an address', () => {
     const first = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`)[0]!
     expect(first.params.get('channel')).toBe('CH_ONE')
     expect(first.params.get('differenceType')).toBe('LOSS')
-    expect((screen.getByRole('combobox', { name: t.orders.filters.channel }) as HTMLInputElement).value).toBe('CH_ONE')
+    expect((screen.getByRole('combobox', { name: t.orders.filters.channel }) as HTMLSelectElement).value).toBe('CH_ONE')
     expect((screen.getByRole('combobox', { name: t.orders.filters.status }) as HTMLSelectElement).value).toBe('LOSS')
   })
 
@@ -284,5 +289,37 @@ describe('Orders on a phone', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('Orders found by their code', () => {
+  it('asks the API for the part of a code that is typed, and keeps the filters in the address', async () => {
+    const world = makeWorld()
+    world.orders[MERCHANT_A] = [matched, loss]
+    const app = await openApp({ path: ORDERS, signedInAs: OWNER, world })
+    await ordersTable()
+    await app.user.type(screen.getByRole('textbox', { name: t.orders.filters.orderId }), '0303')
+    await vi.waitFor(() => expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('orderId')).toBe('0303'))
+    await vi.waitFor(() => expect(screen.queryByRole('link', { name: matched.orderId })).not.toBeInTheDocument())
+    expect(screen.getByRole('link', { name: loss.orderId })).toBeInTheDocument()
+  })
+
+  it('shows the last page for an address past it, not an empty business', async () => {
+    const world = makeWorld()
+    world.orders[MERCHANT_A] = [matched, loss]
+    const app = await openApp({ path: `${ORDERS}?page=99`, signedInAs: OWNER, world })
+    const table = await ordersTable()
+    expect(within(table).getByRole('link', { name: loss.orderId })).toBeTruthy()
+    expect(screen.queryByText(t.orders.states.emptyNoFilter)).toBeNull()
+    expect(app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`).at(-1)!.params.get('page')).toBe('1')
+  })
+
+  it('opens from an address with the code, the page and the sort it carries', async () => {
+    const world = makeWorld()
+    const app = await openApp({ path: `${ORDERS}?orderId=T-ORD&page=2&sortBy=orderTime&sortOrder=ASC`, signedInAs: OWNER, world })
+    await ordersTable()
+    const asked = app.callsTo('GET', `/api/merchants/${MERCHANT_A}/orders`)[0]!.params
+    expect([asked.get('orderId'), asked.get('page'), asked.get('sortBy'), asked.get('sortOrder')]).toEqual(['T-ORD', '2', 'orderTime', 'ASC'])
+    expect((screen.getByRole('textbox', { name: t.orders.filters.orderId }) as HTMLInputElement).value).toBe('T-ORD')
   })
 })

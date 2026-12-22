@@ -145,6 +145,7 @@ def test_every_live_run_is_listed_in_order_with_the_checks_it_failed_and_no_text
             {"rule": "C3", "code": "DIGIT", "count": 1},
         ],
         "shown": False,
+        "investigationId": "inv-refused00001",
     }
     assert (second["position"], second["modelServed"], second["shown"]) == (2, OPUS, True)
     assert second["disposition"] == "PASS" and second["failedChecks"] == []

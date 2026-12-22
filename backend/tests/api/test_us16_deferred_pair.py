@@ -1,6 +1,6 @@
 """US-16 AC-3 on the mini set's mis-linked pair (ORD-0036 and ORD-0037 of MCH-B): recording `DEFER`
-stores the answer, creates no proposal and closes the finding; running the creation command
-afterwards creates nothing for the pair either.
+stores the answer, creates no proposal and leaves the finding waiting for a decision, marked as put
+off; running the creation command afterwards creates nothing for the pair either.
 """
 
 from pathlib import Path
@@ -48,19 +48,21 @@ def proposals_of_the_pair(db: Path, client: TestClient, key: str) -> list[str]:
     return found
 
 
-def test_us16_ac3_deferring_the_pair_answers_201_closes_the_finding_and_creates_no_proposal(
+def test_us16_ac3_deferring_the_pair_answers_201_keeps_it_waiting_and_creates_no_proposal(
     mini_app: FastAPI, mini_db: Path
 ) -> None:
     owner = client_of(mini_app, OWNER, MINI_B)
     key = pair_key(owner)
     assert finding_of(owner, MINI_B, key)["state"] == "AWAITING_DETERMINATION"
+    assert finding_of(owner, MINI_B, key)["deferred"] is False
 
     response = determine(owner, key, "DEFER")
 
     assert response.status_code == 201, response.text
-    assert response.json()["findingState"] == "CLOSED"
+    assert response.json()["findingState"] == "AWAITING_DETERMINATION"
     assert response.json()["proposal"] is None
-    assert finding_of(owner, MINI_B, key)["state"] == "CLOSED"
+    assert finding_of(owner, MINI_B, key)["state"] == "AWAITING_DETERMINATION"
+    assert finding_of(owner, MINI_B, key)["deferred"] is True
     assert proposals_in_store(mini_db, MINI_B) == ()
     assert proposals_of_the_pair(mini_db, owner, key) == []
 
@@ -89,7 +91,7 @@ def test_us16_ac3_creating_proposals_again_afterwards_creates_nothing_for_the_pa
 
     assert run.code == 0, run.out + run.err
     assert proposals_of_the_pair(mini_db, owner, key) == []
-    assert finding_of(owner, MINI_B, key)["state"] == "CLOSED"
+    assert finding_of(owner, MINI_B, key)["state"] == "AWAITING_DETERMINATION"
     # the merchant's other findings did get their proposals, so the command did run
     assert proposals_in_store(mini_db, MINI_B) != ()
     for entry in findings_of(owner, MINI_B):

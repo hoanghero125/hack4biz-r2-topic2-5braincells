@@ -46,13 +46,22 @@ def money(reference: str, value: int) -> dict[str, object]:
     }
 
 
-def drafted(app: FastAPI, order: str, recipient: str, value: int, **run: Any) -> Any:
-    """A case shown live whose draft to `recipient` names one amount, `value`."""
+def drafted(
+    app: FastAPI,
+    order: str,
+    recipient: str,
+    value: int,
+    vi: str = "JNT",
+    en: str = "JNT",
+    **run: Any,
+) -> Any:
+    """A case shown live whose draft to `recipient`, greeted as `vi` and `en`, names one amount,
+    `value`."""
     result = full_result(order)
     result["proposed_action"]["recipient"] = recipient
     result["proposed_action"]["draft"] = {
-        "vi": f"Kính gửi JNT, đề nghị chuyển khoản net {{{{T-1.amount_vnd}}}}. {CLOSING}",
-        "en": "To JNT: please remit {{T-1.amount_vnd}}. This message waits for a person's "
+        "vi": f"Kính gửi {vi}, đề nghị chuyển khoản net {{{{T-1.amount_vnd}}}}. {CLOSING}",
+        "en": f"To {en}: please remit {{{{T-1.amount_vnd}}}}. This message waits for a person's "
         "approval.",
     }
     new = inv(
@@ -101,6 +110,26 @@ def test_the_ai_draft_is_the_letter_when_its_amount_is_the_proposals(
     assert letter["auditCode"] is None
     rows = {row["kind"]: row["value"]["vi"] for row in letter["details"]}
     assert (rows["WAYBILL"], rows["AMOUNT"]) == ("TRK-0001", "383.000 ₫")
+
+
+def test_an_ai_draft_that_says_only_what_the_partner_is_greets_it_by_name(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    written = drafted(mini_app, COD, "CARRIER", 383_000, vi="đơn vị vận chuyển", en="the carrier")
+    store_cases(mini_db, MINI_C, written)
+    body = proposal(mini_app, MINI_C, seed_proposal(mini_db, MINI_ROOT, COD))["letter"]["body"]
+    assert body["vi"].startswith("Kính gửi J&T Express, đề nghị")
+    assert body["en"].startswith("To J&T Express: please remit")
+
+
+def test_a_letter_to_the_customer_keeps_the_greeting_it_was_written_with(
+    mini_app: FastAPI, mini_db: Path
+) -> None:
+    written = drafted(mini_app, DOUBLE, "CUSTOMER", 300_000, vi="Quý khách", en="our customer")
+    store_cases(mini_db, MINI_A, written)
+    body = proposal(mini_app, MINI_A, seed_proposal(mini_db, MINI_ROOT, DOUBLE))["letter"]["body"]
+    assert body["vi"].startswith("Kính gửi Quý khách, ")
+    assert body["en"].startswith("To our customer: ")
 
 
 def test_the_rules_write_the_letter_when_the_draft_names_another_amount_or_recipient(

@@ -666,3 +666,19 @@ def choose_cash_carrier(
     if ev.cash_day is None:
         return ev
     return replace(ev, cash_day=_cash_day(scope, ev.order_id, links, p, own_difference_orders))
+
+
+def shown_blank_reason(ev: OrderEvidence) -> BlankReason | None:
+    """The reason a screen gives for a blank payout date. With no capture, "no money recorded"
+    would contradict the money received on a payment made in part, and on a bank transfer not yet
+    confirmed for the order."""
+    reason = ev.forecast.reason
+    if reason is not BlankReason.NO_CAPTURE:
+        return reason
+    if any(pay.status == PARTIAL_STATUS for pay in ev.payments):
+        return BlankReason.PARTIAL_PAYMENT
+    if any(
+        pay.method_code == TRANSFER_METHOD and pay.status == PENDING_STATUS for pay in ev.payments
+    ):
+        return BlankReason.TRANSFER_UNCONFIRMED
+    return reason

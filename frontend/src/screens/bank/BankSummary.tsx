@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../layout/usePageTitle'
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { BankMerchantSummary, MerchantOverview } from '../../api/types'
@@ -26,6 +27,7 @@ export function BankSummary() {
   const { state, retry } = useLoad(load)
 
   const tradeName = merchants.find((m) => m.merchantId === merchantId)?.tradeName ?? t.common.emptyValue
+  usePageTitle(tradeName)
   const overview: Loaded<MerchantOverview> =
     state.status === 'ready' ? { status: 'ready', data: asOverview(state.data) } : state
 
@@ -35,7 +37,7 @@ export function BankSummary() {
   else {
     const rec = state.data.recommendation
     verdicts =
-      rec && rec.verdicts.length > 0 ? <VerdictList verdicts={rec.verdicts} /> : <p className="m-0 py-3 text-muted">{b.noAdvice}</p>
+      rec && rec.verdicts.length > 0 ? <VerdictList verdicts={rec.verdicts} measuresTab={false} /> : <p className="m-0 py-3 text-muted">{b.noAdvice}</p>
   }
 
   return (

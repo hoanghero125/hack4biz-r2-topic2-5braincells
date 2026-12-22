@@ -24,6 +24,7 @@ from mra.core.letter import (
     LETTER_CAUSES,
     Bilingual,
     UsableDraft,
+    addressed,
     letter_details,
     paid_by_customer,
     recipient_name,
@@ -82,7 +83,10 @@ def letter_of(
         as_of = DEFAULT_PARAMS.cutoff_date.value
         body, references = _served(rules_letter(cause, recipient, name, amount, ev, as_of)), []
     else:
-        body = _in_product_words(draft.approved if approved else draft.written)
+        text = draft.approved if approved else draft.written
+        # A partner whose name is known is addressed by it, as in the rules' own letter.
+        named = recipient is not Recipient.CUSTOMER and component.recipient_ref is not None
+        body = _in_product_words(addressed(text, name) if named else text)
     return ProposalLetter(
         recipient_kind=RecipientKind(recipient.value),
         recipient=_served(name),

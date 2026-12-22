@@ -49,7 +49,7 @@ describe('the letter on the proposal tab', () => {
     expect(text).toContain('Kính gửi J&T Express, đề nghị chuyển 418.460 ₫ của đơn T-WEB-1.')
     expect(text).toContain('Nội dung do AI soạn')
     const rows = within(letter).getAllByRole('row').map((r) => textOf(r))
-    expect(rows).toEqual(['Mã vận đơnT-WAYBILL-1', 'Cách tính436.000 ₫ (thu hộ) − 17.540 ₫ (phí) = 418.460 ₫', 'Số tiền418.460 ₫', 'Ngày đến hạn14/09/2026'])
+    expect(rows).toEqual(['Mã vận đơnT-WAYBILL-1', 'Cách tính436.000 ₫ (thu hộ) − 17.540 ₫ (phí) = 418.460 ₫', 'Số tiền418.460 ₫', 'Ngày thu dự kiến theo hợp đồng14/09/2026'])
     const all = textOf(panel())
     expect(all.indexOf('Thư gửi J&T Express')).toBeLessThan(all.indexOf('Bút toán dự kiến'))
     // the memo to the approver folds away behind its title
@@ -89,7 +89,7 @@ describe('the letter on the proposal tab', () => {
 describe('the approved letter', () => {
   const approved = (letter: Record<string, unknown> = {}) => worldWith(N.approved, { ...LETTER, auditCode: '12:abc123', ...letter }, { approvalsGiven: [APPROVAL] })
 
-  it('prints on a sheet of its own: sender, recipient, body, references, who approved, the audit code', async () => {
+  it('prints on a sheet of its own: sender, recipient, body, references, who approved, and nothing meant for the shop alone', async () => {
     const print = vi.fn(() => expect(document.title).toContain('J&T Express'))
     vi.stubGlobal('print', print)
     const app = await openTab(N.approved, approved())
@@ -103,10 +103,12 @@ describe('the approved letter', () => {
     const paper = sheet()!
     const text = textOf(paper)
     expect(within(paper).getByAltText('REVIA')).toBeInTheDocument()
-    for (const part of ['Cửa Hàng Thử', 'J&T Express', 'đề nghị chuyển 418.460 ₫', 'T-WAYBILL-1', '12:abc123', OWNER_NAME, '09/12/2026 10:00']) expect(text).toContain(part)
+    for (const part of ['Cửa Hàng Thử', 'J&T Express', 'đề nghị chuyển 418.460 ₫', 'T-WAYBILL-1', OWNER_NAME, '09/12/2026 10:00']) expect(text).toContain(part)
     expect(textOf(paper.querySelector('header'))).toBe('Cửa Hàng Thử09/12/2026')
     expect(text).toContain('Người duyệt đã duyệt hành động và số tiền')
-    expect(text).toContain('REVIA không tự gửi thư này ra ngoài.')
+    expect(text).not.toContain('REVIA không tự gửi thư này ra ngoài.')
+    expect(text).not.toContain('12:abc123')
+    expect(textOf(letter), 'the shop still reads it on the screen').toContain('REVIA không tự gửi thư này ra ngoài.')
     expect(paper.querySelectorAll('button, nav, a')).toHaveLength(0)
     vi.unstubAllGlobals()
   })
@@ -120,6 +122,8 @@ describe('the approved letter', () => {
     expect(text).toContain('đề nghị chuyển 418.460 ₫')
     expect(text).toContain('Mã vận đơn: T-WAYBILL-1')
     expect(text).toContain('Trân trọng, Cửa Hàng Thử')
+    expect(text).not.toContain('REVIA')
+    expect(text).not.toContain('12:abc123')
     expect(await within(letter).findByRole('button', { name: 'Đã sao chép' })).toBeInTheDocument()
   })
 

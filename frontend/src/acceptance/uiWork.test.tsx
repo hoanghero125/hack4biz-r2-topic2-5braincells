@@ -126,6 +126,25 @@ describe('UI AC-26 work', () => {
     expect(codes).toEqual([...AWAITING, ...PROPOSED].map(orderIdOf))
   })
 
+  it('UI AC-26 a decision put off and a proposal returned stay in the list, each with its badge; the other rows have none', async () => {
+    const world = makeWorld({}, ENGINE_META)
+    world.orders[MERCHANT_A] = [901, 902, 910, 911].map((n) => makeOrder(n))
+    world.findings[MERCHANT_A] = [
+      makeFinding(901, { state: 'AWAITING_DETERMINATION', proposalId: null, needsPerson: true, deferred: true }),
+      makeFinding(902, { state: 'AWAITING_DETERMINATION', proposalId: null, needsPerson: true }),
+      makeFinding(910),
+      makeFinding(911),
+    ]
+    world.proposals[MERCHANT_A] = [makeProposal(910, { state: 'REJECTED' }), makeProposal(911)]
+    await openWork('work', world)
+    await workReady()
+    const row = (n: number) => rowsOf().find((r) => textOf(r).includes(orderIdOf(n)))!
+    expect(within(row(901)).getByText('Đã hoãn')).toBeInTheDocument()
+    expect(within(row(901)).getByRole('button', { name: /^Quyết định/ })).toBeEnabled()
+    expect(within(row(910)).getByText('Đã trả lại')).toBeInTheDocument()
+    for (const n of [902, 911]) expect(textOf(row(n))).not.toMatch(/Đã hoãn|Đã trả lại/)
+  })
+
   it('UI AC-26 a first page shorter than the whole list has a way to the next page', async () => {
     await openWork('work')
     await workReady()
@@ -149,23 +168,20 @@ describe('UI AC-26 work', () => {
     expect(decide).not.toHaveAttribute('aria-disabled')
   })
 
-  // Changed: so that every row keeps one height, the cause is one line, cut with an ellipsis when it does not fit and
-  // shown whole in a tooltip. It is never clamped to some lines, and its whole text stays in the page for a screen reader.
-  it('UI AC-26 the cause cell is one line that keeps its whole text in the page, never a clamp of lines', async () => {
+  // Changed: a cause takes a second line rather than being cut.
+  it('UI AC-26 the cause cell shows its whole text, never cut or clamped', async () => {
     const world = workWorld()
     world.findings[MERCHANT_A] = world.findings[MERCHANT_A]!.map((f) => (f.orderId === code(901) ? { ...f, rootCause: 'T_CAUSE_NO_ENGLISH' } : f))
     await openApp({ path: `${BASE}/work`, signedInAs: OWNER_ID, world, language: 'en' })
     await waitFor(() => expect(rowsOf().length).toBeGreaterThan(0), { timeout: 5000 })
     const row = rowsOf().find((r) => r.textContent?.includes(code(901)))!
     const heads = within(main()).getAllByRole('columnheader').map((h) => textOf(h).toLowerCase())
-    const cell = within(row).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!
+    const at = heads.findIndex((h) => h.includes('cause'))
     // English shows the code when the catalogue has no English name
-    expect(cell.textContent).toBe('T_CAUSE_NO_ENGLISH')
-    expect(cell.querySelector('.truncate')?.textContent).toBe('T_CAUSE_NO_ENGLISH')
-    expect([cell, ...cell.querySelectorAll('*')].filter((el) => /(^|\s)line-clamp/.test(el.getAttribute('class') ?? ''))).toEqual([])
+    expect(within(row).getAllByRole('cell')[at]!.textContent).toBe('T_CAUSE_NO_ENGLISH')
     for (const other of rowsOf()) {
-      const c = within(other).getAllByRole('cell')[heads.findIndex((h) => h.includes('cause'))]!
-      expect([c, ...c.querySelectorAll('*')].filter((el) => /(^|\s)line-clamp/.test(el.getAttribute('class') ?? ''))).toEqual([])
+      const c = within(other).getAllByRole('cell')[at]!
+      expect([c, ...c.querySelectorAll('*')].filter((el) => /(^|\s)(line-clamp|truncate)/.test(el.getAttribute('class') ?? ''))).toEqual([])
     }
   })
 
@@ -225,6 +241,14 @@ describe('UI AC-26 work', () => {
   const rowButtons = (n: number) => within(rowOf(n)).getAllByRole('button')
   const nameOf = (button: HTMLElement) => button.getAttribute('aria-label') ?? ''
 
+  it('UI AC-26 each row says the step its proposal has reached', async () => {
+    const world = workWorld()
+    world.proposals[MERCHANT_A] = world.proposals[MERCHANT_A]!.map((p) => ({ ...p, state: 'SENT' }))
+    await openApp({ path: `${BASE}/work`, signedInAs: OWNER_ID, world })
+    await workReady()
+    expect(textOf(rowOf(910))).toContain('Đã gửi')
+  })
+
   it('UI AC-26 the order code is a link to the case', async () => {
     await openWork('work')
     await workReady()
@@ -255,8 +279,8 @@ describe('UI AC-26 work', () => {
     for (const row of rowsOf()) {
       for (const cell of within(row).getAllByRole('cell')) expect(chipNames, textOf(row)).not.toContain(textOf(cell))
     }
-    // the body has one cell fewer than on "Tất cả": code, cause, amount, actions
-    expect(within(rowOf(shown)).getAllByRole('cell')).toHaveLength(4)
+    // the body has one cell fewer than on "Tất cả": code, cause, step, amount, actions
+    expect(within(rowOf(shown)).getAllByRole('cell')).toHaveLength(5)
   })
 
   it('UI AC-26 coming back to "Tất cả" brings the kind column back', async () => {

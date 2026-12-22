@@ -105,14 +105,19 @@ for (const width of WIDTHS) {
           })
           expect(cut).toEqual([])
         }
-        // "23/23 100%" is one line in every row
+        // "23/23" is one line in every row; the words only a screen reader reads out are clipped, so they do not count
         const wrapped = await table.locator('tbody td').evaluateAll((tds) =>
           tds
             .filter((td) => /^\s*\d+\/\d+/.test(td.textContent ?? ''))
             .filter((td) => {
-              const range = document.createRange()
-              range.selectNodeContents(td)
-              const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top / 4)))
+              const tops = new Set<number>()
+              const texts = document.createTreeWalker(td, NodeFilter.SHOW_TEXT)
+              while (texts.nextNode()) {
+                if (texts.currentNode.parentElement!.closest('.sr-only')) continue
+                const range = document.createRange()
+                range.selectNodeContents(texts.currentNode)
+                for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top / 4))
+              }
               return tops.size > 1
             })
             .map((td) => td.textContent),

@@ -24,7 +24,12 @@ from mra.core.records import OrderId
 router = APIRouter(prefix="/api/merchants/{merchantId}", tags=["orders"])
 
 OrderSortBy = Literal[
-    "orderTime", "expectedPayoutDate", "contractualNetVnd", "exposureVnd", "differenceType"
+    "orderTime",
+    "expectedPayoutDate",
+    "contractualNetVnd",
+    "exposureVnd",
+    "differenceType",
+    "amountDueVnd",
 ]
 OrderIdPath = Annotated[str, Path(alias="orderId")]
 
@@ -51,6 +56,7 @@ SORT_KEYS: dict[str, Callable[[OrderSummary], Any]] = {
     "orderTime": lambda o: o.order_time,
     "expectedPayoutDate": lambda o: o.expected_payout_date,
     "contractualNetVnd": lambda o: o.contractual_net_vnd,
+    "amountDueVnd": lambda o: o.amount_due_vnd,
     "exposureVnd": lambda o: o.exposure_vnd,
     "differenceType": lambda o: (
         None if o.difference_type is None else STATUS_PRIORITY[o.difference_type]
@@ -85,6 +91,7 @@ def list_orders(
     provider: Annotated[str | None, Query()] = None,
     is_exception: Annotated[bool | None, Query(alias="isException")] = None,
     is_due: Annotated[bool | None, Query(alias="isDue")] = None,
+    code: Annotated[str | None, Query(alias="orderId")] = None,
 ) -> OrderSummaryPage:
     if ctx.engine is not None:
         rows = ctx.engine.view.summaries
@@ -102,6 +109,7 @@ def list_orders(
         and (provider is None or row.provider == provider)
         and (is_exception is None or row.is_exception == is_exception)
         and (is_due is None or (row.difference_type not in NOT_DUE) == is_due)
+        and (code is None or code.casefold() in row.order_id.casefold())
     ]
     page, pagination = paginate(kept, paging, SORT_KEYS[sort_by])
     return OrderSummaryPage(data=page, pagination=pagination)

@@ -3,6 +3,7 @@ import { ApiError, type ApiClient } from '../api/client'
 import type { DemoUser, ErrorCode, Meta } from '../api/types'
 import { BrandMark } from '../components/BrandMark'
 import { counted, interpolate, useT } from '../i18n'
+import { usePageTitle } from '../layout/usePageTitle'
 import { pick } from '../i18n/lookup'
 import { PageHeader } from '../layout/PageHeader'
 import { SkipLink } from '../layout/SkipLink'
@@ -32,6 +33,7 @@ export function SignIn({
   onSignIn: (userId: string) => Promise<boolean>
 }) {
   const { t } = useT()
+  usePageTitle(t.signIn.title)
   const [users, setUsers] = useState<Users>({ status: 'loading' })
   const [busy, setBusy] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)

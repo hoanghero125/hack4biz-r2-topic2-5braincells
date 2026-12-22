@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time
 from enum import StrEnum
 
-from mra.core.bank_lines import BankLineClass, BankLineKind
+from mra.core.bank_lines import BankLineClass, BankLineKind, payouts_named_by_bank_lines
 from mra.core.calendar import local_time
 from mra.core.classify import (
     COD_NOT_REMITTED,
@@ -156,6 +156,7 @@ class EvidenceTrail:
         self._payments: dict[str, Payment] = {p.payment_id: p for p in scope.payments}
         self._lines: dict[str, SettlementLine] = {x.line_id: x for x in scope.settlement_lines}
         self._payouts = scope.settlements
+        self._named_payouts = payouts_named_by_bank_lines(scope)
         self._bank: dict[str, BankLine] = {x.statement_line_id: x for x in scope.bank_lines}
         self._bank_kinds: dict[str, BankLineKind] = {
             x.statement_line_id: x.kind for x in bank_lines
@@ -169,23 +170,45 @@ class EvidenceTrail:
         }
 
     def rows(self, a: OrderAssessment, ev: OrderEvidence) -> tuple[EvidenceRow, ...]:
-        """Every record the order's findings cite, each once, with what no finding cites: the
-        shipment of a cash-on-delivery order and, on an order with a finding, its book row and the
-        contract row its amount due is priced on. They come in the order of `TRAIL`. A record is
-        named by its table and its id: two tables may give a row the same id."""
+        """Every record the order's findings cite, or on an order with none the records of its own
+        sale and money, each once, with the shipment of a cash-on-delivery order, its book row and
+        the contract row its amount due is priced on. They come in the order of `TRAIL`. A record
+        is named by its table and its id: two tables may give a row the same id."""
         refs = [ref for finding in a.findings for ref in finding.evidence]
+        if not a.findings:
+            refs = self._own_records(ev)
         if ev.shipment is not None and ev.shipment.cod_amount_vnd > 0:
             refs.append(EvidenceRef("shipment", ev.shipment.shipment_id))
-        if a.findings:
-            order_id, contract_id = ev.order.order_id, ev.forecast.contract_id
-            if order_id in self._books:
-                refs.append(EvidenceRef("receivable", order_id))
-            if contract_id is not None:
-                refs.append(EvidenceRef("contract", contract_id))
+        order_id, contract_id = ev.order.order_id, ev.forecast.contract_id
+        if order_id in self._books:
+            refs.append(EvidenceRef("receivable", order_id))
+        if contract_id is not None:
+            refs.append(EvidenceRef("contract", contract_id))
         return tuple(
             EvidenceRow(ref.table, ref.record_id, *self._values(ref, ev))
             for ref in sorted(dict.fromkeys(refs), key=lambda ref: TRAIL.index(ref.table))
         )
+
+    def _own_records(self, ev: OrderEvidence) -> list[EvidenceRef]:
+        """The order, its payments and refunds, its payout lines and the bank lines of its money:
+        the credit of each of those payouts, a tied debit and a matched transfer."""
+        paid = {line.settlement_id for line in ev.payout_lines}
+        credits = [
+            line_id
+            for line_id, payouts in self._named_payouts.items()
+            if len(payouts) == 1 and payouts[0] in paid
+        ]
+        tied = [*ev.tied_bank_debits]
+        if ev.matched_transfer is not None:
+            tied.append(ev.matched_transfer)
+        return [
+            EvidenceRef("order", ev.order.order_id),
+            *(EvidenceRef("payment", pay.payment_id) for pay in ev.payments),
+            *(EvidenceRef("settlement_line", line.line_id) for line in ev.payout_lines),
+            *(EvidenceRef("bank_statement", line_id) for line_id in credits),
+            *(EvidenceRef("bank_statement", fact.statement_line_id) for fact in tied),
+            *(EvidenceRef("refund", refund.refund_id) for refund in ev.refunds),
+        ]
 
     def _values(self, ref: EvidenceRef, ev: OrderEvidence) -> Values:
         """When, how much, the partner's reference and the state, of the row a reference names."""

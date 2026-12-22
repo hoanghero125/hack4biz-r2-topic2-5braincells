@@ -1,5 +1,10 @@
 import type { Finding, Investigation, OrderDetail, Proposal, RootCause } from '../../api/types'
 
+export const TABS = ['summary', 'evidence', 'investigation', 'proposal', 'history'] as const
+export type TabId = (typeof TABS)[number]
+/** What the ids of the case's tabs and their panel start with. */
+export const CASE_TABS = 'case'
+
 /** Everything the case screen shows, read once when it opens. */
 export interface CaseData {
   order: OrderDetail

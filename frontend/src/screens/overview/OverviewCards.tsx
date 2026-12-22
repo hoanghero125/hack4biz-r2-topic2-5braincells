@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { ExposureBreakdown, MerchantOverview } from '../../api/types'
 import { Button } from '../../components/Button'
-import { LabelChip, Money, labelledParts } from '../../components/Money'
+import { LabelChip, Money, labelledParts, moneyText } from '../../components/Money'
 import { Bar } from '../../components/Skeleton'
-import { useT } from '../../i18n'
+import { interpolate, useT } from '../../i18n'
 import type { Loaded } from '../shared/useLoad'
 
 type Key = 'earned' | 'received' | 'owed' | 'held'
@@ -53,6 +53,9 @@ function Composition({ parts, withContract }: { parts: ExposureBreakdown; withCo
     </div>
   )
 }
+
+/** An amount that stays on one line inside a sentence. */
+const unbroken = (vnd: number) => moneyText(vnd).replace(' ', '\u00a0')
 
 /**
  * The four totals as four cards of one build: the title, the figure, two lines about it, and, when part of it is
@@ -114,8 +117,23 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
     )
   }
 
+  // The figures of the cards and of the money not yet due, put side by side; whether they tie is the API's word.
+  const tie = overview.status === 'ready' ? overview.data : null
+  const tieLine =
+    tie &&
+    (tie.tiesOut
+      ? interpolate(cards.tieOut, {
+          due: unbroken(tie.earnedVnd),
+          received: unbroken(tie.receivedVnd),
+          owed: unbroken(tie.owed.totalVnd),
+          notDue: unbroken(tie.piles.onTheWay.amountVnd),
+          held: unbroken(tie.held.totalVnd),
+        })
+      : cards.tieOutFails)
+
   return (
-    <section aria-label={t.overview.cardsLabel} className="mb-4 grid grid-cols-1 gap-4 @min-[40rem]:grid-cols-3 @min-[80rem]:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
+    <div className="mb-4">
+    <section aria-label={t.overview.cardsLabel} className="grid grid-cols-1 gap-4 @min-[40rem]:grid-cols-3 @min-[80rem]:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
       {overview.status === 'loading' && (
         <p role="status" className="sr-only">
           {t.overview.loading}
@@ -123,5 +141,8 @@ export function OverviewCards({ overview, retry, merchantId }: { overview: Loade
       )}
       {(['owed', 'earned', 'received', 'held'] as const).map(card)}
     </section>
+    {/* The line keeps the height its sentence takes at this width while the figures load. */}
+    <p className={`tnum m-0 mt-1.5 min-h-[3.375rem] @min-[28rem]:min-h-[2.25rem] @min-[50rem]:min-h-[1.125rem] text-xs leading-[1.125rem] ${tie && !tie.tiesOut ? 'text-danger' : 'text-muted'}`}>{tieLine}</p>
+    </div>
   )
 }

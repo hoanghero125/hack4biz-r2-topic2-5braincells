@@ -14,7 +14,7 @@ describe('empty and missing states', () => {
   it('a filter that matches nothing shows its sentence with the clear-filters button beside it, and no empty table frame', async () => {
     const h = await setup({ path: ORDERS_PATH, signedInAs: ACCOUNTANT })
     await ordersTable()
-    await setFilter(h, t.orders.filters.channel, 'NO-SUCH-CHANNEL')
+    await setFilter(h, t.orders.filters.orderId, 'NO-SUCH-CODE')
     const sentence = await screen.findByText(t.orders.states.empty, {}, { timeout: 10_000 })
     const box = sentence.closest('[data-empty]') as HTMLElement
     expect(box, 'the sentence sits in an empty-state box').not.toBeNull()

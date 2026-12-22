@@ -21,7 +21,7 @@ import pytest
 from mra.core.measures import Credits, merchant_measures, ratio_bps
 from mra.core.params import DEFAULT_PARAMS, RuleParams, parameter_rows
 from mra.core.pipeline import run_identity, run_merchant
-from mra.core.recommend_text import render
+from mra.core.recommend_text import PHRASES, render
 from mra.core.records import PACKAGE_TZ
 from tests.core.causes_support import mini_dataset
 from tests.core.measures_support import mini_run, mini_scope
@@ -757,7 +757,7 @@ def test_ac10_the_cheaper_rail_reason_names_the_saving_and_the_assumption() -> N
     saving = sum_pct(A6, 88)
     text = v.reason.en
     assert text.startswith(
-        "On POS, move VNPAY payments to VietQR. Under your contracts in force on "
+        "On POS, move VNPAY payments to VietQR. Under the business's contracts in force on "
     )
     assert (
         f", this period's 6 settled VNPAY orders would have cost {vnd(saving)} less "
@@ -853,7 +853,8 @@ def test_ac36_the_fewer_exceptions_reason_with_its_clause_and_the_also_supported
     lower = vnd(sum_pct(A6, 88))
     head = (
         "On POS, move VNPAY payments to VietQR. VNPAY has 2 provider-caused money exceptions on "
-        "this channel; VietQR has none over 6 settled orders. Under your contracts the fees on "
+        "this channel; VietQR has none over 6 settled orders. Under the business's contracts the "
+        "fees on "
         f"these orders would be {lower} lower. That buyers will pay with VietQR is an assumption."
     )
     assert text.startswith(head)
@@ -1076,7 +1077,8 @@ def test_ac36_the_cod_reason_is_the_head_and_the_clauses_whose_conditions_hold()
         f"1 COD order is past due and not remitted ({vnd(net_of_cod(ghn_unremitted[0]))} owed)."
     )
     fees = (
-        f"Under your contracts, this period's 4 priced COD orders would have cost {vnd(current)} "
+        f"Under the business's contracts, this period's 4 priced COD orders would have cost "
+        f"{vnd(current)} "
         "less on VietQR: the carrier's COD fee is avoided and delivery cost is unchanged."
     )
     text = v.reason.en
@@ -1232,12 +1234,12 @@ def test_ac43_prepaid_methods_with_too_few_settled_orders_get_the_too_few_head()
     )
     assert (
         "The prepaid methods this channel already takes have too few settled orders to compare "
-        "(each below the minimum of 5, across all your channels)."
+        "(each below the minimum of 5, across all the business's channels)."
     ) in text
     assert "add payment at checkout" not in text.lower()
     assert "None of the prepaid methods" not in text
     assert (
-        "(mỗi phương thức dưới mức tối thiểu 5 đơn, tính trên tất cả các kênh của bạn)"
+        "(mỗi phương thức dưới mức tối thiểu 5 đơn, tính trên tất cả các kênh của doanh nghiệp)"
         in v.reason.vi
     )
 
@@ -1251,8 +1253,8 @@ def test_ac43_a_prepaid_method_with_no_settled_order_on_the_channel_gets_the_neu
         "On Website, make paying at checkout the default for buyers who now pay cash on delivery."
     )
     assert (
-        "None of the prepaid methods this channel already takes can be compared on your "
-        "contracts and orders."
+        "None of the prepaid methods this channel already takes can be compared on the "
+        "contracts and orders of the business."
     ) in text
     assert "too few settled orders" not in text
     assert "add payment at checkout" not in text.lower()
@@ -1292,10 +1294,7 @@ def test_ac36_keep_with_an_exception_and_a_late_payout_has_both_clauses() -> Non
     assert str(v.chosen.rule) == "KEEP_NO_SUPPORTED_ALTERNATIVE"
     text = v.reason.en
     assert text.startswith("Keep POS for now; the data supports no move.")
-    exceptions = (
-        f"It has 1 provider-caused money exception ({vnd(75_000)} owed); "
-        "they are in the action queue."
-    )
+    exceptions = f"It has 1 provider-caused money exception ({vnd(75_000)} owed)."
     late = f"6 of the 7 orders due for payout were paid on time, below the minimum of {bps(9_500)}."
     assert text.index("Keep POS for now") < text.index(exceptions) < text.index(late)
     assert set(v.chosen.clauses) == {"EXCEPTIONS", "LATE"}
@@ -1322,11 +1321,24 @@ def test_the_reference_qr_verdict_of_two_part_paid_orders() -> None:
         "That buyers will use it is an assumption."
     )
     assert "This period 2 orders were paid in part." in text
-    assert "could not be applied" not in text  # no clause for a count of 0 (AC-41)
+    assert "without an order code" not in text  # no clause for a count of 0 (AC-41)
     assert "120,000" not in text  # the amount is not quoted in the reason
     assert set(c.clauses) == {"SHORT"}
     assert "Trong kỳ có 2 đơn được trả thiếu." in v.reason.vi
     assert evidence(v, "SHORT_ORDERS").count == 2 and evidence(v, "UNAPPLIED_ORDERS").count == 0
+
+
+def test_a_transfer_without_an_order_code_is_named_as_the_cause_is() -> None:
+    sheet = changed_sheet("SND", "POS", unapplied_orders=2, short_orders=0, reference_vnd=0)
+    cand = next(
+        c
+        for c in candidates_of(case("SND"), "POS", sheet=sheet)
+        if str(c.rule).endswith("REFERENCE_QR")
+    )
+    assert cand.clauses == ("UNAPPLIED",)
+    said = PHRASES["UNAPPLIED"]
+    assert said.vi == "Trong kỳ có {n} khoản chuyển khoản không ghi mã đơn."
+    assert said.en == "This period {n} transfer{n_s} came without an order code."
 
 
 def test_a_single_part_paid_order_is_not_a_pattern() -> None:
@@ -1345,7 +1357,8 @@ def test_ac36_the_drop_verdict_of_a_small_channel_with_money_not_right() -> None
     assert v.chosen.money_at_stake_vnd == sheet.totals.earned.total_vnd
     tdr = sheet.measures.total_deduction_rate.bps
     assert v.reason.en.startswith(
-        f"Consider dropping Shopee. It brings {bps(741)} of your gross sales; {bps(tdr)} of its "
+        f"Consider dropping Shopee. It brings {bps(741)} of the business's gross sales; {bps(tdr)} "
+        f"of its "
         "gross is deducted and 3 of its 8 due orders have money that is not right."
     )
     assert v.reason.vi.startswith("Cân nhắc dừng kênh Shopee. Kênh chỉ chiếm")
@@ -1818,7 +1831,7 @@ def test_ac42_a_block_priced_on_another_providers_row_says_so() -> None:
     ) in en
     assert "Cheaper only if" not in en and f"below {bps(0)}" not in en
     assert f"thấp hơn {bps(0, 'vi')}" not in gateway.better_if.vi
-    assert "as your contract does" not in en
+    assert "as the current contract does" not in en
     assert "your cost today" not in en
     assert "Figures for comparison only; this is not an offer." in en
 
@@ -1833,14 +1846,14 @@ def test_ac42_the_block_of_moved_cod_orders_names_every_current_provider_and_the
     assert current.priced_on == ("GHN", "JNT", "VIETQR")  # sorted
     assert figure(vietqr, "TOP_CHOICE_COST").priced_on == ("VIETQR",)
     assert "(VietQR) does" in vietqr.better_if.en
-    assert "as your contract does" not in vietqr.better_if.en
+    assert "as the current contract does" not in vietqr.better_if.en
 
 
 def test_ac42_a_block_priced_only_on_its_own_rows_has_no_current_cost_and_the_plain_form() -> None:
     v = verdict("CDN", "WEB")
     gateway = block_of(v, "MerchantQR", "QR_GATEWAY")
     assert figure(gateway, "CURRENT_CONTRACT_COST") is None
-    assert "as your contract does" in gateway.better_if.en
+    assert "as the current contract does" in gateway.better_if.en
     assert "cheapest supported contracted option" not in gateway.better_if.en
     assert "VPBank không công bố thời gian quyết toán." in gateway.better_if.vi
 

@@ -161,7 +161,7 @@ def test_ac15_the_two_cheaper_blocks_are_those_of_one_merchant(recs: dict[str, A
 def test_ac42_the_option_form_blocks_of_the_package(recs: dict[str, Any]) -> None:
     option = [b for _, _, b in all_blocks(recs) if figure(b, "CURRENT_CONTRACT_COST") is not None]
     assert len(option) == EXPECTED["option_form_blocks_with_priced_orders"]
-    assert all("as your contract does" not in b.better_if.en for b in option)
+    assert all("as the current contract does" not in b.better_if.en for b in option)
     assert all("your cost today" not in b.better_if.en for b in option)
     assert all("cheapest supported contracted option" in b.better_if.en for b in option)
 

@@ -217,6 +217,7 @@ def _attempt(view: InvestigationView, shown_position: int) -> InvestigationAttem
             )
         ],
         shown=check.position == shown_position,
+        investigation_id=view.investigation.investigation_id,
     )
 
 

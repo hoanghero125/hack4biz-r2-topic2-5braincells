@@ -735,7 +735,7 @@ def test_ac15_an_escrow_block_is_adjacent_unpriced_and_not_ranked() -> None:
     text = b.better_if.en
     for phrase in (
         "Nothing at VPBank replaces a marketplace; "
-        "EcomPay serves buyers you move to your own website.",
+        "EcomPay serves buyers the business moves to its own website.",
         "Figures for comparison only; this is not an offer.",
     ):
         assert phrase in text
@@ -1015,11 +1015,11 @@ def test_the_better_if_text_of_a_block_priced_on_its_own_rows_is_the_plain_form(
 
     assert (
         "Better for these orders only if it pays out within 1 business day, "
-        "as your contract does; VPBank does not publish a settlement time."
+        "as the current contract does; VPBank does not publish a settlement time."
     ) in en
     assert (
         f"Cheaper only if the total it charges stays below {bps_text(share, 'en')} "
-        "of these orders, your cost today (fees exclude VAT)."
+        "of these orders, today's cost (fees exclude VAT)."
     ) in en
     assert "Figures for comparison only; this is not an offer." in en
     assert (
@@ -1040,7 +1040,7 @@ def test_the_better_if_text_with_a_same_day_payout_does_not_say_zero_days() -> N
     assert share is not None
     assert (
         "Better for these orders only if it pays out the same business day, "
-        "as your contract does; VPBank does not publish a settlement time."
+        "as the current contract does; VPBank does not publish a settlement time."
     ) in en
     assert "nếu tiền về ngay trong ngày làm việc như hợp đồng hiện tại;" in vi
     assert "within 0 business days" not in en
@@ -1072,7 +1072,7 @@ def test_a_cost_above_zero_that_rounds_to_zero_bps_is_not_said_to_be_nothing() -
     for phrase in ("Không thể rẻ hơn", "không tốn phí"):
         assert phrase not in vi, phrase
     assert "Cheaper only if the total it charges stays below" in en
-    assert "of these orders, your cost today (fees exclude VAT)." in en
+    assert "of these orders, today's cost (fees exclude VAT)." in en
     assert "thấp hơn" in vi
 
 
@@ -1103,7 +1103,7 @@ def test_the_option_form_of_a_zero_cost_option_with_a_same_day_payout() -> None:
     assert "trong 0 ngày làm việc" not in vi
     # its own block (VietQR itself, plain form) also pays out the same day and costs nothing
     own = one_block("BZO", "POS", "MerchantQR", "VIETQR").better_if
-    assert "pays out the same business day, as your contract does;" in own.en
+    assert "pays out the same business day, as the current contract does;" in own.en
     assert "they cost nothing today" in own.en
 
 

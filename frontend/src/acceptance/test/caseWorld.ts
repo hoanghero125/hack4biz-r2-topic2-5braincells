@@ -272,6 +272,7 @@ export function buildCaseWorld(metaOverrides: Record<string, unknown> = ENGINE_M
     const f = makeFinding(N.pairA, {
       state: 'AWAITING_DETERMINATION',
       tie: 'CONFLICTING',
+      linkConflict: { paymentId: 'T-PAY-PAIR', gatewayOrderId: code(N.pairB), omsOrderId: code(N.pairA) },
       relatedOrderIds: [code(N.pairB)],
       labels: ['CONFLICTING_EVIDENCE'],
       exposureVnd: 1_918_000,
