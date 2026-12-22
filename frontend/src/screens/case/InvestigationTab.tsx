@@ -6,6 +6,7 @@ import { moneyText } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDateTime } from '../../format'
 import { counted, interpolate, useT } from '../../i18n'
+import { pick } from '../../i18n/lookup'
 import { Reveal } from '../../motion'
 import type { CaseData } from './caseData'
 import { Hypotheses } from './Hypotheses'
@@ -161,7 +162,8 @@ export function InvestigationTab({ data }: { data: CaseData }) {
   if (!inv)
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="m-0 text-muted">{c.none}</p>
+        {/* An order that is no exception is never sent to the AI: say so, so the tab does not read as unfinished. */}
+        <p className="m-0 text-muted">{(data.order.isException === false && pick(c.notNeeded, data.order.differenceType ?? '', '')) || c.none}</p>
         <Link to="?tab=summary" className="text-[0.8125rem] font-medium text-accent hover:underline">
           {c.noneNext}
         </Link>

@@ -19,7 +19,7 @@
 <text x="306" y="498">Due under the contract</text><text x="580" y="498">Figure</text><line x1="296" y1="510" x2="652" y2="510"/>
 <text x="306" y="536">Received</text><text x="580" y="536">Figure</text><line x1="296" y1="548" x2="652" y2="548"/>
 <rect class="g" x="296" y="552" width="356" height="34"/><text x="306" y="574">Shortfall / Overpayment to refund</text><text x="580" y="574">Figure</text>
-<rect class="g" x="684" y="440" width="356" height="32"/><text x="694" y="461">Taken by the contract</text><text x="968" y="461">Amount</text>
+<rect class="g" x="684" y="440" width="356" height="32"/><text x="694" y="461">Deductions under contract</text><text x="968" y="461">Amount</text>
 <text x="694" y="498">Fee lines (not zero)</text><text x="968" y="498">Figure</text><line x1="684" y1="510" x2="1040" y2="510"/><text x="694" y="536">Contract</text><text x="968" y="536">Id</text>
 <text x="296" y="624" class="t">Timeline</text>
 <text x="300" y="660">1</text><text x="330" y="660">Clock starts · date time</text><line x1="296" y1="676" x2="1040" y2="676"/>

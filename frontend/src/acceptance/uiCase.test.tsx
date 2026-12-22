@@ -319,10 +319,10 @@ describe('UI AC-17 summary', () => {
     expect(text, 'no zero fee line').not.toMatch(/(^|[^\d.])0 ₫/)
   })
 
-  it('UI AC-17 a pair with no non-zero fee and no contract shows no "Hợp đồng đã trừ" block', async () => {
+  it('UI AC-17 a pair with no non-zero fee and no contract shows no "Các khoản khấu trừ theo hợp đồng" block', async () => {
     await openCase(N.pairA)
     await pageHas(money(1_889_230))
-    expect(textOf(main())).not.toContain('Hợp đồng đã trừ')
+    expect(textOf(main())).not.toContain('Các khoản khấu trừ theo hợp đồng')
   })
 
   it('UI AC-17 on a pair, a date step with no date shows the reason the API gives on the step itself', async () => {
@@ -334,10 +334,10 @@ describe('UI AC-17 summary', () => {
     }
   })
 
-  it('UI AC-17 an order with fees and a contract still shows the "Hợp đồng đã trừ" block', async () => {
+  it('UI AC-17 an order with fees and a contract still shows the "Các khoản khấu trừ theo hợp đồng" block', async () => {
     await openCase(N.loss)
     await pageHas(money(17_540))
-    expect(textOf(main())).toContain('Hợp đồng đã trừ')
+    expect(textOf(main())).toContain('Các khoản khấu trừ theo hợp đồng')
   })
 
   /** The table under the given heading, as rows of [label, note or null, amount]. */
@@ -367,7 +367,7 @@ describe('UI AC-17 summary', () => {
       ['Số phải thu', 'Hợp đồng T-CON-801', money(418_460)],
     ])
     // the fees are in the working, so the shorter block does not repeat them
-    expect(textOf(main())).not.toContain('Hợp đồng đã trừ')
+    expect(textOf(main())).not.toContain('Các khoản khấu trừ theo hợp đồng')
   })
 
   it('UI AC-17 an amount missing from the books shows what the payout took beside what the books carry', async () => {
@@ -541,8 +541,8 @@ describe('UI AC-18 evidence', () => {
   })
 
   it.each([
-    ['vi', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 16/09/2026'],
-    ['en', 'No credit on the bank statement', 'Due 16/09/2026'],
+    ['vi', 'Chưa có khoản ghi có trên sao kê', 'Ngày thu dự kiến 16/09/2026'],
+    ['en', 'No credit on the bank statement', 'Expected receipt 16/09/2026'],
   ] as const)('UI AC-18 when a credit never came, the last row says so with the amount and the date it was due (%s)', async (language, title, due) => {
     const world = buildCaseWorld()
     const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
