@@ -31,9 +31,8 @@ function prepare() {
   for (const table of document.querySelectorAll('main table')) {
     if (table.scrollWidth > width + 1 || table.offsetWidth > width + 1) table.classList.add('tight');
     if (table.offsetWidth > width + 1) problems.push(`table wider than the page: ${table.textContent.trim().slice(0, 60)}`);
-    // In the closing table of the stories a long row may split, so that pages fill; elsewhere only a very long one.
-    const limit = document.body.classList.contains('stories') ? 300 : 600;
-    for (const row of table.rows) if (row.offsetHeight > limit) row.classList.add('tall');
+    // Only a very long row may split.
+    for (const row of table.rows) if (row.offsetHeight > 600) row.classList.add('tall');
   }
   // In the API specification a name that fits its column stays on one line.
   for (const code of document.querySelectorAll('.api main td code')) {
