@@ -143,13 +143,14 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 
 1. Thanh bên: **Việc cần làm** (`{ name: /Việc cần làm/ }`), bấm liên kết **ORD-00047**.
 2. Tab **Tóm tắt**: bảng **Đối chiếu số tiền** (Phải thu theo hợp đồng 418.460 ₫, Đã thu 0 ₫). Dừng 3 giây.
-3. Tab **Bằng chứng**: đơn hàng, thanh toán, vận đơn, bút toán với thời điểm và số tiền; dòng cuối "Chưa có khoản ghi có trên sao kê". Dừng 4 giây.
+3. Cuộn xuống bảng **Cách tính số phải thu**: 411.000 + 25.000 − 17.540 = 418.460 ₫, phí `1,5% × 436.000 ₫ + 11.000 ₫`, hợp đồng CTR-0211. Dừng 4 giây.
+4. Tab **Bằng chứng**: đơn hàng, thanh toán, vận đơn, bút toán với thời điểm và số tiền; dòng cuối "Chưa có khoản ghi có trên sao kê". Dừng 4 giây.
 
-**Làm nổi bật:** ở Tóm tắt, "Phải thu theo hợp đồng 418.460 ₫"; ở Bằng chứng, dòng vận đơn (436.000 ₫) và dòng "Chưa có khoản ghi có trên sao kê".
+**Làm nổi bật:** ở Tóm tắt, "Phải thu theo hợp đồng 418.460 ₫", rồi ba dòng cộng trừ và tổng của **Cách tính số phải thu**; ở Bằng chứng, dòng vận đơn (436.000 ₫) và dòng "Chưa có khoản ghi có trên sao kê".
 
-**Lời đọc:** Tình huống một: tiền có rủi ro. Đơn bốn mươi bảy đã giao, hãng vận chuyển đã thu tiền của khách, đáng lẽ phải chuyển về từ giữa tháng chín. Phần bằng chứng chỉ rõ: sao kê chưa có khoản nào.
+**Lời đọc:** Tình huống một: tiền có rủi ro. Đơn bốn mươi bảy đã giao, hãng vận chuyển đã thu tiền của khách, đáng lẽ phải chuyển về từ giữa tháng chín. Số phải thu tính từ hợp đồng: tiền hàng, cộng phí vận chuyển, trừ phí thanh toán. Phần bằng chứng chỉ rõ: sao kê chưa có khoản nào.
 
-**Phụ đề:** Situation 1: money at risk. Order ORD-00047 was delivered, the carrier collected the buyer's cash and should have paid it over in mid-September. The evidence shows it plainly: no credit on the bank statement.
+**Phụ đề:** Situation 1: money at risk. Order ORD-00047 was delivered, the carrier collected the buyer's cash and should have paid it over in mid-September. The amount due comes from the contract: goods, plus shipping, less the payment fee. The evidence shows it plainly: no credit on the bank statement.
 
 ### C06 · SCREEN · AI điều tra
 
@@ -333,16 +334,16 @@ Mỗi dấu ✓ rơi vào hai cột cùng một lúc, theo lời đọc. Ngày l
 **Màn hình:** (đăng nhập **Chủ doanh nghiệp, MCH-030** ngoài khung hình)
 
 1. **Việc cần làm**, liên kết **ORD-02095**, tab **Phân tích AI**, khối **Các lần chạy**: lần 1 `claude-haiku-5-5` không đạt, 7 dẫn chiếu không có trong hồ sơ; lần 2 `claude-opus-5-5` đạt, được hiển thị. Dừng 5 giây.
-2. Vùng **Kết luận**: MoMo thu 25.170 ₫ theo hợp đồng mới CTR-0343; sổ ghi 18.458 ₫ theo hợp đồng cũ CTR-0342; chênh 6.712 ₫. Dừng 4 giây.
+2. Tab **Tóm tắt**, bảng **Đối chiếu sổ sách**: phí đã bị trừ 25.170 ₫ (`1,5% × 1.678.000 ₫`, hợp đồng CTR-0343 đang áp dụng); đã ghi trên sổ 18.458 ₫ (`1,1% × 1.678.000 ₫`, hợp đồng CTR-0342 đã hết hiệu lực); sổ còn ghi thiếu 6.712 ₫. Dừng 5 giây.
 3. Khung **Đề xuất**: "Điều chỉnh sổ · 6.712 ₫".
 
 **Làm nổi bật:** dòng lần 1 và lý do bị từ chối; hai số phí; "Điều chỉnh sổ". Không nói mô hình nhỏ chọn sai nguyên nhân: nó chọn đúng, và bị từ chối vì dẫn chiếu.
 
 **Dấu kết luận:** SỬA SỔ.
 
-**Lời đọc:** Tình huống bốn, do đội chọn: khi câu trả lời của ây-ai không đạt. Lần đầu, mô hình nhỏ dẫn chiếu những bản ghi không có trong hồ sơ, nên bị chặn. Mô hình lớn chạy lại và đạt. Kết luận: Mô-Mô thu phí đúng, sổ mới sai. Sửa sổ, không khiếu nại.
+**Lời đọc:** Tình huống bốn, do đội chọn: khi câu trả lời của ây-ai không đạt. Lần đầu, mô hình nhỏ dẫn chiếu những bản ghi không có trong hồ sơ, nên bị chặn. Mô hình lớn chạy lại và đạt. Kết luận: Mô-Mô thu phí đúng hợp đồng mới, còn sổ vẫn ghi theo hợp đồng cũ. Sửa sổ, không khiếu nại.
 
-**Phụ đề:** Situation 4, the team's choice: when the AI's answer fails the checks. The small model first cited records that are not in the case, so it was stopped. The larger model ran again and passed. Conclusion: MoMo charged the right fee and the books are wrong. Correct the books, do not claim.
+**Phụ đề:** Situation 4, the team's choice: when the AI's answer fails the checks. The small model first cited records that are not in the case, so it was stopped. The larger model ran again and passed. Conclusion: MoMo charged the fee of the new contract, and the books still use the old one. Correct the books, do not claim.
 
 ### C18 · MOTION · Kết quả AI trên cả tập dữ liệu
 
