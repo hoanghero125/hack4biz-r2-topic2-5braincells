@@ -1,13 +1,16 @@
 # Business requirements document
 
-Deliverable 2: the one BRD of REVIA, version 1.10. It says who the product is for, which pains it answers, what it must do, by which rules, and what it is worth.
+Deliverable 2: the one BRD of REVIA, version 1.11. It says who the product is for, which pains it answers, what it must do, by which rules, and what it is worth.
 
 | File | Use it to |
 |---|---|
-| [REVIA-BRD-v1.10.docx](REVIA-BRD-v1.10.docx) | Read or print the submitted document in Word |
-| [REVIA-BRD-v1.10.pdf](REVIA-BRD-v1.10.pdf) | Read the same document without Word |
+| [REVIA-BRD-v1.11.docx](REVIA-BRD-v1.11.docx) | Read or print the submitted document in Word |
+| [REVIA-BRD-v1.11.pdf](REVIA-BRD-v1.11.pdf) | Read the same document without Word |
 | [brd.md](brd.md) | Read it on GitHub, or edit it: the Word file is built from this text |
 | [export/](export/README.md) | Rebuild the Word file |
+| [figures/](figures) | The charts of the appendices and the script that draws them, `build.mjs` |
+
+The As-Is and To-Be drawings are not in the BRD. They are deliverable 3, in [`docs/diagrams/`](../diagrams/README.md).
 
 ## What each section answers
 
@@ -27,10 +30,10 @@ The body, up to section 7, is within the organisers' limit of 20 pages.
 | Appendix | What it adds |
 |---|---|
 | [A](brd.md#appendix-a-where-this-brd-answers-the-case) | Where each requirement of the case is answered |
-| [B](brd.md#appendix-b-evidence-behind-the-pains) | More evidence for each pain, the evidence against it, and what the data package shows |
+| [B](brd.md#appendix-b-evidence-behind-the-pains) | More evidence for each pain, the evidence against it, what the data package shows, and how a pilot tests it |
 | [C](brd.md#appendix-c-competitors) | Six competing tools compared with REVIA |
-| [D](brd.md#appendix-d-process-diagrams) | The As-Is and To-Be diagrams, and where the MVP differs from the To-Be |
-| [E](brd.md#appendix-e-rule-parameters-and-business-case-inputs) | Thresholds of the channel advice and inputs of the business case |
-| [F](brd.md#appendix-f-use-cases-and-worked-examples) | Acceptance criteria, and five worked examples from the records to the action |
+| [D](brd.md#appendix-d-how-the-work-is-shared-and-the-products-screens) | Who acts at each step, what became of the agent's answers, and the product's main screens |
+| [E](brd.md#appendix-e-rule-parameters-and-business-case-inputs) | Thresholds of the channel advice, inputs of the business case, and what would turn it negative |
+| [F](brd.md#appendix-f-use-cases-and-worked-examples) | Acceptance criteria, five worked examples from the records to the action, and VPBank's services beside the merchant's own |
 | [G](brd.md#appendix-g-glossary) | Terms and id codes |
 | [H](brd.md#appendix-h-sources) | Every market source, with its date |

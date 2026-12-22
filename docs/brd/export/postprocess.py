@@ -1,5 +1,5 @@
 """Typesets the pandoc output of the BRD: Segoe UI throughout (headings Segoe UI Semibold, from reference.docx), tables, cover page, running header and footer,
-diagrams on landscape pages, plain text for links to other repository files, no author other than the team.
+wide tables on landscape pages, plain text for links to other repository files, no author other than the team.
 Reads the Markdown source (Document control table) and README.md (competition line, team table) for the cover.
 Run from the repository root.
 Usage: python postprocess.py <in.docx> <out.docx> <team name> <source.md>"""
@@ -196,8 +196,7 @@ def balance_widths(items, mins, total):
         if best is None or best[0] >= base: return widths
         widths = best[2]
 
-A4_SHORT, A3_SHORT, A3_LONG = 11906, 16838, 23811  # page edges in twips
-A4_LONG = A3_SHORT
+A4_SHORT, A4_LONG = 11906, 16838  # page edges in twips
 LAND_TW = A4_LONG - int((sec.left_margin + sec.right_margin) / 635)   # text width of an A4 landscape page
 landscape_tables = []
 TABLE_PT = 9
@@ -218,7 +217,7 @@ for ti, t in enumerate(d.tables):
         sub(b, "w:" + side, w_val="single", w_sz=4, w_space=0, w_color=RULE)
     sub(pr, "w:tblLayout", w_type="fixed")
     m = sub(pr, "w:tblCellMar")
-    for side, w in (("top", 30), ("left", 100), ("bottom", 30), ("right", 100)):
+    for side, w in (("top", 20), ("left", 100), ("bottom", 20), ("right", 100)):
         sub(m, "w:" + side, w_w=w, w_type="dxa")
     ncols = len(t.columns)
     texts = [[row.cells[ci].text for row in t.rows] for ci in range(ncols)]
@@ -286,8 +285,9 @@ for ti, t in enumerate(d.tables):
             if ri == 0: sub(tcpr, "w:shd", w_val="clear", w_color="auto", w_fill="E4EEEB")
             for p in c.paragraphs:
                 pf = p.paragraph_format
-                pf.space_before = Pt(1); pf.space_after = Pt(1); pf.line_spacing = 1.05
+                pf.space_before = Pt(1); pf.space_after = Pt(1); pf.line_spacing = 1.0
                 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if ci in right else WD_ALIGN_PARAGRAPH.LEFT
+                if 0 < ri == len(t.rows) - 2: pf.keep_with_next = True  # the last row never stands alone on a page
                 for r in p.runs:
                     r.font.size = Pt(fs)
                     if ri == 0: r.font.bold = True
@@ -457,22 +457,15 @@ if first_appendix is not None:
         if in_appendix and el.tag == qn("w:p") and style_of(el) == "Heading2":
             el.find(qn("w:pPr")).find(qn("w:pStyle")).set(qn("w:val"), "AppendixHeading2")
 
-# ---------- figures: in the body inline, in the appendices each diagram on its own landscape page ----------
-# A figure before the first appendix (the compact To-Be overview) stays in the portrait text, at most text width and
-# half a page high. An appendix diagram more than 4000 pixels wide goes on an A3 page, the others on A4: the dense
-# ones are unreadable at A4.
+# ---------- figures inline, wide tables on landscape pages ----------
+# A figure stays in the portrait text, at most text width and half a page high, with its caption.
 sect = body.find(qn("w:sectPr"))
-all_figs = [p for p in body.findall(qn("w:p")) if style_of(p) == "CaptionedFigure"]
-position = {id(el): i for i, el in enumerate(body)}
-def before_appendices(el): return first_appendix is None or position[id(el)] < position[id(first_appendix)]
-inline_figs = [f for f in all_figs if before_appendices(f)]
-figs = [f for f in all_figs if not before_appendices(f)]
-blocks_expected = bool(figs or landscape_tables)
+figs = [p for p in body.findall(qn("w:p")) if style_of(p) == "CaptionedFigure"]
 first_sect = copy.deepcopy(sect)  # the cover's section keeps the "different first page" header and footer
 later_portrait = copy.deepcopy(sect)
 for tag in ("w:titlePg", "w:headerReference", "w:footerReference"):
     for e in later_portrait.findall(qn(tag)): later_portrait.remove(e)
-if blocks_expected:  # the last section is no longer the first one: no blank first-page header there
+if landscape_tables:  # the last section is no longer the first one: no blank first-page header there
     for e in sect.findall(qn("w:titlePg")): sect.remove(e)
     for tag in ("w:headerReference", "w:footerReference"):
         for e in sect.findall(qn(tag)):
@@ -503,35 +496,19 @@ def lead_in(el):
         start = prev; prev = start.getprevious()
     return start
 
-INLINE_MAX_H = 12 * 360000   # EMU: half of the 24.7 cm text height
-for fig in inline_figs:
+INLINE_MAX_H = 11 * 360000   # EMU: two figures with their captions fit in the 24.7 cm text height
+TALL_MAX_H = 17.5 * 360000   # a figure taller than it is wide is read at text width
+for fig in figs:
     caption = fig.getnext()
     if caption is None or style_of(caption) != "ImageCaption":
         fail("a figure is not followed by its caption")
     text_w = int(sec.page_width) - margin_l - margin_r   # EMU
     ext = fig.find(".//" + WP + "extent")
-    if ext is None: fail("a figure of the body has no image")
+    if ext is None: fail("a figure has no image")
     cx, cy = int(ext.get("cx")), int(ext.get("cy"))
-    new_cx = min(text_w, int(INLINE_MAX_H * cx / cy)); new_cy = int(cy * new_cx / cx)
+    new_cx = min(text_w, int((TALL_MAX_H if cy > cx else INLINE_MAX_H) * cx / cy)); new_cy = int(cy * new_cx / cx)
     ext.set("cx", str(new_cx)); ext.set("cy", str(new_cy))
     for a in fig.iter(A + "ext"): a.set("cx", str(new_cx)); a.set("cy", str(new_cy))
-for fig in figs:
-    caption = fig.getnext()
-    if caption is None or style_of(caption) != "ImageCaption":
-        fail("a figure is not followed by its caption")
-    blip = fig.find(".//" + A + "blip")
-    px = d.part.related_parts[blip.get(qn("r:embed"))].image.px_width
-    a3 = px > 4000
-    page_w = A3_LONG if a3 else A4_LONG       # long edge of the page, twips
-    page_h = A3_SHORT if a3 else A4_SHORT
-    land_w = page_w * 635 - margin_l - margin_r   # EMU
-    max_h = (18 if a3 else 11.5) * 360000   # an A4 page also holds the heading, the note on the MVP and the caption
-    ext = fig.find(".//" + WP + "extent")
-    cx, cy = int(ext.get("cx")), int(ext.get("cy"))
-    new_cx = min(land_w, int(max_h * cx / cy)); new_cy = int(cy * new_cx / cx)
-    ext.set("cx", str(new_cx)); ext.set("cy", str(new_cy))
-    for a in fig.iter(A + "ext"): a.set("cx", str(new_cx)); a.set("cy", str(new_cy))
-    blocks.append((lead_in(fig), caption, (page_w, page_h)))
 for tbl in landscape_tables:
     blocks.append((lead_in(tbl), tbl, (A4_LONG, A4_SHORT)))
 order = {id(el): i for i, el in enumerate(body)}
@@ -583,9 +560,12 @@ for tbl in body.findall(qn("w:tbl")):   # a paragraph before a table stays with 
     trs = tbl.findall(qn("w:tr"))
     for tr in trs[:2 if len(trs) >= 6 else 1]:
         for p in tr.iter(qn("w:p")): keep(p)
-for fig in all_figs:
+    for tr in trs[1:]:   # a row with text in one cell only is the heading of the rows below it
+        if len(tr.findall(qn("w:tc"))) > 2 and sum(bool("".join(tc.xpath(".//w:t/text()")).strip()) for tc in tr.findall(qn("w:tc"))) == 1:
+            for p in tr.iter(qn("w:p")): keep(p)
+for fig in figs:
     prev = fig.getprevious()
-    if prev is not None and prev.tag == qn("w:p"): keep(prev)
+    if prev is not None and prev.tag == qn("w:p") and style_of(prev) != "ImageCaption": keep(prev)   # but figures in a row may part
 
 prev_end = None   # the paragraph that closes the previous landscape section, and its page size
 for start, end, page in sorted(blocks, key=lambda b: order[id(b[0])]):
@@ -650,6 +630,16 @@ for p in body.iter(qn("w:p")):
     if ppr is not None and ppr.find(qn("w:numPr")) is not None and p.getparent().tag != qn("w:tc"):
         for e in ppr.findall(qn("w:jc")): ppr.remove(e)
         sub(ppr, "w:jc", w_val="both")
+
+# ---------- a paragraph with a long file path is set left: justified, the path leaves wide gaps on the line before it ----------
+for p in body.findall(qn("w:p")):
+    if any(len("".join(t.text or "" for t in r.iter(qn("w:t")))) > 20 for r in p.iter(qn("w:r"))
+           if r.find(qn("w:rPr")) is not None and r.find(qn("w:rPr")).find(qn("w:rStyle")) is not None
+           and r.find(qn("w:rPr")).find(qn("w:rStyle")).get(qn("w:val")) == "VerbatimChar"):
+        ppr = p.find(qn("w:pPr"))
+        if ppr is None: ppr = OxmlElement("w:pPr"); p.insert(0, ppr)
+        for e in ppr.findall(qn("w:jc")): ppr.remove(e)
+        sub(ppr, "w:jc", w_val="left")
 
 # ---------- every direct font setting is Segoe UI (inline code keeps its character style) ----------
 for rpr in body.iter(qn("w:rPr")):

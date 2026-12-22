@@ -11,8 +11,8 @@ docs/brd/export/export.sh
 docs/brd/export/update_contents.sh
 ```
 
-1. `export.sh` builds the Word file: cover, header and footer, tables, diagrams.
-2. `update_contents.sh` opens it in Word, fills the table of contents with the real page numbers embeds the fonts and saves it in the current Word format. Without this step the contents list is empty until Word updates it, and Word opens the file in compatibility mode.
+1. `export.sh` builds the Word file: cover, header and footer, tables, charts.
+2. `update_contents.sh` opens it in Word, fills the table of contents with the real page numbers, embeds the fonts and saves it in the current Word format. Without this step the contents list is empty until Word updates it, and Word opens the file in compatibility mode.
 
 Then save the PDF from Word (File, Save As, PDF) beside the Word file.
 
@@ -31,7 +31,7 @@ The rest of the cover comes from the first line and the Document control table o
 | File | Purpose |
 |---|---|
 | [`export.sh`](export.sh) | Step 1. Converts the Markdown with pandoc, then calls `postprocess.py` |
-| [`postprocess.py`](postprocess.py) | Builds the cover, header and footer; sets the column widths and repeats the header row of each table; starts each appendix on a new page; puts wide tables and the Appendix D diagrams on landscape pages |
+| [`postprocess.py`](postprocess.py) | Builds the cover, header and footer; sets the column widths and repeats the header row of each table; starts each appendix on a new page; puts wide tables on landscape pages |
 | [`update_contents.sh`](update_contents.sh) | Step 2. Calls `update_contents.ps1`, then writes the page count and the team name into the file properties |
 | [`update_contents.ps1`](update_contents.ps1) | The part that runs in Word. It uses its own Word window and leaves open documents alone |
 | [`reference.docx`](reference.docx) | The styles: Segoe UI 10.5 pt, headings in the brand green, A4 |
@@ -45,5 +45,5 @@ The rest of the cover comes from the first line and the Document control table o
 3. No heading is numbered twice.
 4. Every table fits its page, and the header row repeats when a table runs over.
 5. Vietnamese words display correctly.
-6. The two diagrams of Appendix D sit on landscape A3 pages. Print them on A3, or use the [As-Is](../../diagrams/REVIA-BPMN-as-is.pdf) and [To-Be](../../diagrams/REVIA-BPMN-to-be.pdf) PDFs.
+6. Each chart and screen of the appendices sits above its caption, on the same page. The charts are drawn by [`figures/build.mjs`](../figures/build.mjs); the screens are in [`docs/images/`](../../images/README.md) and [`docs/business/slides/images/`](../../business/slides/images).
 7. Links to other files of the repository are plain text with the path printed.

@@ -503,7 +503,7 @@ There is no separate reject: an approver who does not approve returns the propos
 
 **Goal.** An approved action leaves the product as a document that a person sends or posts by hand; the product records the export and sends nothing.
 
-**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver. The To-Be diagram (BRD Appendix D.2) has one lane, "Approvers"; BRD §2.1 and the workflow store name the three roles.
+**Actor.** Any approver of the merchant: merchant owner, merchant accountant or designated second approver. The To-Be diagram (deliverable 3) has one lane, "Approvers"; BRD §2.1 and the workflow store name the three roles.
 
 **Trigger.** A proposal is `APPROVED`.
 
