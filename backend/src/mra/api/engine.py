@@ -37,7 +37,7 @@ from mra.core.records import OrderId
 from mra.core.scope import MerchantScope
 from mra.core.sizing import OrderAssessment
 from mra.core.vpbank import packaged_reference
-from mra.core.working import books_gap, due_lines
+from mra.core.working import books_gap, due_lines, unpaid_either_way
 from mra.proposals import decisions_of
 
 PACKAGE_COMPANY = "company"  # business_type value of a company in the package
@@ -221,6 +221,7 @@ def _detail(
         money_position=assembly.money_position(assessment),
         due_lines=assembly.due_lines_of(due_lines(assessment, evidence, contract, DEFAULT_PARAMS)),
         books_gap=assembly.books_gap_of(books_gap(assessment, evidence, scope.contracts)),
+        unpaid_either_way_vnd=unpaid_either_way(evidence),
         evidence=assembly.evidence_records(trail.rows(assessment, evidence)),
         missing_credit=assembly.missing_credit_of(missing_credit(assessment, evidence)),
         related_order_ids=assembly.related_orders(assessment),

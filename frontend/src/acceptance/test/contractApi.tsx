@@ -68,6 +68,7 @@ export interface Detail {
   moneyPosition: unknown
   dueLines: unknown[]
   booksGap?: unknown
+  unpaidEitherWayVnd?: number
   evidence: unknown[]
   relatedOrderIds: string[]
   latestInvestigation: unknown

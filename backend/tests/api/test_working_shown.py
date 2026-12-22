@@ -186,3 +186,35 @@ def test_org_what_the_books_miss_is_shown_beside_what_the_payout_took(
             "terms": {"baseVnd": 1_678_000, "ratesBps": [110], "fixedVnd": 0},
         },
     }
+
+
+def assert_what_holds_under_either_link(details: dict[str, tuple[str, Json]], root: Path) -> int:
+    """Both orders of every pair name one amount: the price each was delivered for."""
+    orders = {row["order_id"]: row for row in read(root / "data" / "sales_orders.csv")}
+    checked = 0
+    for order, (_, body) in details.items():
+        amount = body["unpaidEitherWayVnd"]
+        if amount is None:
+            continue
+        (other,) = body["relatedOrderIds"]
+        assert details[other][1]["unpaidEitherWayVnd"] == amount, order
+        for side in (orders[order], orders[other]):
+            assert side["fulfillment_status"] == "delivered", order
+            assert int(side["customer_payable_vnd"]) == amount, order
+        checked += 1
+    return checked
+
+
+def test_mini_what_holds_for_a_mislinked_payment_whichever_link_is_right(
+    mini_details: dict[str, tuple[str, Json]],
+) -> None:
+    assert assert_what_holds_under_either_link(mini_details, MINI_ROOT) == 2
+
+
+@pytest.mark.data
+def test_us13_one_delivered_sale_is_unpaid_whichever_link_is_right(
+    org_details: dict[str, tuple[str, Json]], data_root: Path
+) -> None:
+    assert assert_what_holds_under_either_link(org_details, data_root) == 16
+    for order in ("ORD-01482", "ORD-01483"):
+        assert org_details[order][1]["unpaidEitherWayVnd"] == 1_918_000

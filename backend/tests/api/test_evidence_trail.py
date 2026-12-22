@@ -17,6 +17,7 @@ from tests.api.support import Json, signed_in
 
 SERVED = {"kind", "recordId", "occurredAt", "amountVnd", "partnerRef", "status"}
 AWAITED_CAUSES = {"COD_NOT_REMITTED", "SETTLEMENT_LATE", "PROVIDER_HOLD"}
+NO_FINDING = {None, "NONE", "CAUSE_PENDING"}  # nothing to prove, or a cause a person still names
 
 
 def rows(root: Path, name: str) -> list[dict[str, str]]:
@@ -147,6 +148,27 @@ def assert_the_shipment_of_every_cod_order_is_listed(
     return len(shipments)
 
 
+def assert_the_books_and_the_contract_of_every_finding_are_listed(
+    details: dict[str, tuple[str, Json]], root: Path
+) -> int:
+    """An order with a finding lists its own book row and the contract row its amount due was
+    priced on, each once and in force; an order with nothing to prove lists neither."""
+    booked = {r["order_id"] for r in rows(root, "ar_subledger.csv")}
+    checked = 0
+    for order, (_, body) in details.items():
+        listed = [(e["kind"], e["recordId"]) for e in body["evidence"]]
+        assert len(listed) == len(set(listed)), order
+        if body["rootCause"] in NO_FINDING:
+            assert not {kind for kind, _ in listed} & {"BOOK_ROW", "CONTRACT_ROW"}, order
+            continue
+        assert (("BOOK_ROW", order) in listed) == (order in booked), order
+        if body["contractId"] is not None:
+            states = {e["recordId"]: e["status"] for e in body["evidence"]}
+            assert states[body["contractId"]] == "IN_FORCE", order
+        checked += 1
+    return checked
+
+
 # --- mini ---------------------------------------------------------------------------------------
 
 
@@ -165,6 +187,12 @@ def test_mini_the_shipment_of_every_cod_order_is_listed(
     mini_details: dict[str, tuple[str, Json]],
 ) -> None:
     assert assert_the_shipment_of_every_cod_order_is_listed(mini_details, MINI_ROOT) > 0
+
+
+def test_mini_the_books_and_the_contract_of_every_finding_are_listed(
+    mini_details: dict[str, tuple[str, Json]],
+) -> None:
+    assert assert_the_books_and_the_contract_of_every_finding_are_listed(mini_details, MINI_ROOT)
 
 
 def test_mini_the_missing_credit_is_named_only_where_it_is_the_finding(
@@ -233,3 +261,30 @@ def test_org_a_missing_credit_is_the_exposure_of_the_overdue_order(
         "dueDate": "2026-09-14",
         "labels": cod["labels"],
     }
+
+
+@pytest.mark.data
+def test_org_the_books_and_the_contract_of_every_finding_are_listed(
+    org_details: dict[str, tuple[str, Json]], data_root: Path
+) -> None:
+    count = assert_the_books_and_the_contract_of_every_finding_are_listed(org_details, data_root)
+    assert count == 367 + 220  # the exceptions and the orders still inside their window
+
+
+@pytest.mark.data
+def test_us10_the_evidence_of_a_claim_is_the_payment_the_waybill_the_books_and_the_contract(
+    org_details: dict[str, tuple[str, Json]],
+) -> None:
+    body = org_details["ORD-00047"][1]
+    seen = {(e["kind"], e["recordId"]): (e["status"], e["amountVnd"]) for e in body["evidence"]}
+    assert seen["PAYMENT", "PAY-000045"] == ("COLLECTED_BY_CARRIER", 436_000)
+    assert seen["SHIPMENT", "SHP-000003"] == ("COD_NOT_REMITTED", 436_000)
+    assert seen["BOOK_ROW", "ORD-00047"] == ("OPEN_RECEIVABLE", 418_460)
+    assert seen["CONTRACT_ROW", "CTR-0211"] == ("IN_FORCE", None)
+    assert not {kind for kind, _ in seen} & {"PAYOUT_LINE", "BANK_LINE"}
+    # read as the money goes: the sale, the payment, the waybill, the books, the contract
+    kinds = [kind for kind, _ in seen]
+    assert kinds == ["ORDER", "PAYMENT", "SHIPMENT", "BOOK_ROW", "CONTRACT_ROW"]
+    # books on an old fee: the row the provider charged by stands beside the row the books used
+    last = [(e["recordId"], e["status"]) for e in org_details["ORD-02095"][1]["evidence"]][-2:]
+    assert last == [("CTR-0342", "ENDED"), ("CTR-0343", "IN_FORCE")]

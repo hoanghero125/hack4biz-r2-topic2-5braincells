@@ -7227,6 +7227,18 @@
             ],
             "description": "Set when the finding is an amount missing from the books."
           },
+          "unpaidEitherWayVnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unpaideitherwayvnd",
+            "description": "Set on the two orders of a mis-linked payment when both were delivered for the same price: the amount one of them leaves unpaid, whichever link is right."
+          },
           "evidence": {
             "items": {
               "$ref": "#/components/schemas/EvidenceRecord"
