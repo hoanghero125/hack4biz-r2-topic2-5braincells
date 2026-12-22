@@ -5,22 +5,26 @@ box, text, table cell, chart mark and picture to layout.json. This script turns 
 boxes, shapes, tables and line marks on a 16:9 slide, in the same places (one CSS pixel of the
 1920 x 1080 slide is 6350 EMU, half a point), groups each panel, chip and card so it moves as one,
 and puts the slide's words in its speaker notes. Only the screens of the product and the logo are
-pictures. The theme fonts are Lexend, embedded in the file (src/fonts/*.fntdata, as PowerPoint saves them) and
-marked as a sans, so that a program that ignores embedded fonts falls back to one.
+pictures. The only typeface is Lexend. Its Regular and Bold are embedded whole, so the deck looks the same and can
+be edited where Lexend is not installed; a program that ignores embedded fonts falls back to a sans.
 
 From the repository root, with the front end's packages installed (npm run setup):
-    uv run --no-project --with python-pptx --with pillow python docs/business/slides/build_pptx.py
+    uv run --no-project --with python-pptx --with pillow --with fonttools python docs/business/slides/build_pptx.py
 Pass a folder as the first argument to keep layout.json and the logo PNGs there (default out/slides-pptx).
 """
+import io
 import json
 import math
 import re
+import struct
 import subprocess
 import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -496,11 +500,10 @@ def place(shapes, items, logos):
             add_glow(shapes, item)
 
 
-def set_theme_fonts(deck):
+def set_theme_fonts(master):
     """Lexend for headings and body, marked as a proportional sans (pitchFamily 34) so PowerPoint
     without Lexend falls back to a sans such as Arial."""
-    master = deck.slide_masters[0]
-    theme_part = master.part.part_related_by("http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme")
+    theme_part = master.part.part_related_by(RT.THEME)
     root = etree.fromstring(theme_part.blob)
     for scheme in ("a:majorFont", "a:minorFont"):
         latin = root.find(f".//{qn('a:fontScheme')}/{qn(scheme)}/{qn('a:latin')}")
@@ -513,15 +516,54 @@ def set_theme_fonts(deck):
     theme_part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
+def static_font(weight, style):
+    """One weight of the variable Lexend as a font of its own, with every character. PowerPoint's own
+    "embed fonts" puts the same data in the file for both weights of a variable font, so bold is lost."""
+    font = instantiateVariableFont(TTFont(HERE / "src" / "fonts" / "Lexend-Variable.ttf"), {"wght": weight})
+    names = font["name"]
+    for name_id in (16, 17, 21, 22, 25):
+        names.removeNames(nameID=name_id)
+    full = FONT if style == "Regular" else f"{FONT} {style}"
+    for name_id, text in ((1, FONT), (2, style), (3, f"{full} static"), (4, full), (6, f"{FONT}-{style}")):
+        names.removeNames(nameID=name_id)
+        names.setName(text, name_id, 3, 1, 0x409)
+    bold = style == "Bold"
+    font["OS/2"].usWeightClass = weight
+    font["OS/2"].fsSelection = (font["OS/2"].fsSelection & ~0x61) | (0x20 if bold else 0x40)
+    font["head"].macStyle = 1 if bold else 0
+    out = io.BytesIO()
+    font.save(out)
+    return out.getvalue()
+
+
+def eot(data):
+    """The font in the Embedded OpenType wrapper (version 2.1, not compressed) that .fntdata parts hold."""
+    font = TTFont(io.BytesIO(data))
+    os2, names = font["OS/2"], font["name"]
+    panose = bytes(getattr(os2.panose, k) for k in (
+        "bFamilyType", "bSerifStyle", "bWeight", "bProportion", "bContrast",
+        "bStrokeVariation", "bArmStyle", "bLetterForm", "bMidline", "bXHeight"))
+    head = panose + struct.pack("<BBIHH", 1, 0, os2.usWeightClass, os2.fsType, 0x504C)
+    head += struct.pack("<6I", os2.ulUnicodeRange1, os2.ulUnicodeRange2, os2.ulUnicodeRange3, os2.ulUnicodeRange4,
+                        os2.ulCodePageRange1, os2.ulCodePageRange2)
+    head += struct.pack("<5I", font["head"].checkSumAdjustment, 0, 0, 0, 0)
+    for name_id in (1, 2, 5, 4):
+        text = names.getDebugName(name_id).encode("utf-16-le")
+        head += struct.pack("<HH", 0, len(text)) + text
+    head += struct.pack("<HH", 0, 0)  # no root string: the font is not tied to an address
+    return struct.pack("<4I", 16 + len(head) + len(data), len(data), 0x00020001, 0) + head + data
+
+
 def embed_fonts(deck):
-    """Puts the two weights of Lexend in the file, so that it looks the same where Lexend is not installed."""
+    """Puts Lexend Regular and Bold in the file."""
     root = deck.part._element
     root.set("embedTrueTypeFonts", "1")
+    root.attrib.pop("saveSubsetFonts", None)  # saving again keeps every character
     fonts = etree.Element(qn("p:embeddedFontLst"))
     font = etree.SubElement(fonts, qn("p:embeddedFont"))
     etree.SubElement(font, qn("p:font")).set("typeface", FONT)
-    for i, (tag, name) in enumerate((("p:regular", "Lexend-Regular"), ("p:bold", "Lexend-Bold")), 1):
-        blob = (HERE / "src" / "fonts" / f"{name}.fntdata").read_bytes()
+    for i, (tag, weight, style) in enumerate((("p:regular", 400, "Regular"), ("p:bold", 700, "Bold")), 1):
+        blob = eot(static_font(weight, style))
         part = Part(PackURI(f"/ppt/fonts/font{i}.fntdata"), "application/x-fontdata", deck.part.package, blob)
         etree.SubElement(font, qn(tag)).set(qn("r:id"), deck.part.relate_to(part, RT.FONT))
     root.find(qn("p:notesSz")).addnext(fonts)  # its place in the schema
@@ -552,7 +594,7 @@ def main():
     deck = Presentation()
     deck.slide_width, deck.slide_height = Emu(12192000), Emu(6858000)  # 13.333 by 7.5 inches, 16:9
     deck.part._element.find(qn("p:sldSz")).attrib.pop("type", None)
-    set_theme_fonts(deck)
+    set_theme_fonts(deck.slide_masters[0])
     blank = deck.slide_layouts[6]
     for n in sorted(data["slides"]):
         s = data["slides"][n]
@@ -570,6 +612,7 @@ def main():
     props.comments = props.keywords = props.category = ""
     props.created = props.modified = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
     props.revision = 1
+    set_theme_fonts(deck.notes_master)
     embed_fonts(deck)
     deck.save(str(TARGET))
     replace_app_xml(TARGET, len(data["slides"]))
