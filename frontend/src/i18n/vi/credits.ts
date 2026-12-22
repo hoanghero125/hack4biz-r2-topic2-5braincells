@@ -3,12 +3,12 @@ export const credits = {
   tabsLabel: 'Lọc khoản ghi có theo trạng thái xử lý',
   tabs: { OPEN: 'Chưa xử lý', CONFIRMED: 'Đã gắn đơn', NO_MATCH: 'Không có đơn khớp', books: 'Ghi sổ, chưa có ghi có' },
   intro:
-    'Khoản tiền khách chuyển về có trên sao kê nhưng chưa gắn được vào đơn nào được liệt kê ở đây. Hệ thống gợi ý các đơn có thể khớp theo số tiền, thời điểm đặt hàng và phương thức thanh toán; kế toán xác nhận hoặc loại từng gợi ý.',
+    'Màn hình này liệt kê các khoản tiền khách chuyển về có trên sao kê nhưng chưa gắn được vào đơn nào. Hệ thống gợi ý các đơn có thể khớp theo số tiền, thời điểm đặt hàng và phương thức thanh toán; kế toán xác nhận hoặc loại từng gợi ý.',
   summary: '{count} khoản chưa xử lý, tổng {amount}',
   loading: 'Đang tải các khoản ghi có…',
   error: 'Không tải được các khoản ghi có chưa gắn đơn.',
   empty: {
-    OPEN: 'Mọi khoản khách chuyển về đều đã tìm được đơn của mình. Khoản chưa ghi vào sổ nằm ở Việc cần làm.',
+    OPEN: 'Mọi khoản khách chuyển về đều đã tìm được đơn tương ứng. Nếu có khoản chưa ghi vào sổ, khoản đó nằm ở Việc cần làm.',
     CONFIRMED: 'Chưa có khoản ghi có nào được xác nhận gắn đơn.',
     NO_MATCH: 'Chưa có khoản ghi có nào được đánh dấu là không có đơn khớp.',
   },

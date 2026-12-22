@@ -10,7 +10,7 @@ export const credits: typeof vi = {
   loading: 'Loading the credits…',
   error: 'The credits not tied to an order could not be loaded.',
   empty: {
-    OPEN: 'Every customer credit has found its order. Credits not yet recorded in the books are in To do.',
+    OPEN: 'Every customer credit has found its order. Any credit not yet recorded in the books is in To do.',
     CONFIRMED: 'No credit has been confirmed against an order yet.',
     NO_MATCH: 'No credit has been marked as having no matching order.',
   },

@@ -16,7 +16,7 @@ describe('the names of causes, records and dates', () => {
   it('a transfer no order code came with is named for that, a false success is not only a POS one', () => {
     expect([v.common.rootCauses.TRANSFER_UNMATCHED, e.common.rootCauses.TRANSFER_UNMATCHED]).toEqual(['Chuyển khoản không ghi mã đơn', 'Transfer without an order code'])
     expect([v.common.rootCauses.FALSE_PAYMENT_SUCCESS, e.common.rootCauses.FALSE_PAYMENT_SUCCESS]).toEqual([
-      'Báo thanh toán thành công nhưng chưa nhận được tiền',
+      'Báo đã thanh toán, chưa nhận tiền',
       'Reported as paid, no money received',
     ])
   })
@@ -33,6 +33,19 @@ describe('the names of causes, records and dates', () => {
     expect(v.caseFile.evidence.missing.due).toBe(`${v.caseFile.summary.steps.expected} {date}`)
     expect(e.caseFile.evidence.missing.due).toBe(`${e.caseFile.summary.steps.expected} {date}`)
     expect(v.caseFile.summary.steps.baseDayNonBusiness).toContain('chuyển sang')
+  })
+
+  it('a date the contract has not yet set is called provisional', () => {
+    expect(v.caseFile.evidence.missing.dueProjected).toBe(`${v.caseFile.investigation.derivedFields.projected_payout_date} {date}`)
+    expect(e.caseFile.evidence.missing.dueProjected).toBe(`${e.caseFile.investigation.derivedFields.projected_payout_date} {date}`)
+  })
+
+  it('the letter dates the contract date by the same name', () => {
+    expect([v.caseFile.letter.details.DUE_DATE, e.caseFile.letter.details.DUE_DATE]).toEqual(['Ngày thu dự kiến theo hợp đồng', 'Expected receipt under the contract'])
+  })
+
+  it('a bank credit of a payout is not read as the amount of one order', () => {
+    expect([v.caseFile.evidence.statuses.PAYOUT, e.caseFile.evidence.statuses.PAYOUT]).toEqual(['Ghi có của cả đợt chi trả', 'Credit of the whole payout'])
   })
 })
 
