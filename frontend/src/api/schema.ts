@@ -828,6 +828,11 @@ export interface components {
          */
         BlankReason: "NO_PAYMENT" | "AWAITING_DELIVERY" | "NO_CAPTURE" | "CAPTURE_TIE" | "NO_CONTRACT" | "CONTRACT_OVERLAP" | "SHARED_REFERENCE";
         /**
+         * BookItem
+         * @enum {string}
+         */
+        BookItem: "PAYMENT_FEE" | "COMMISSION" | "WITHHOLDING" | "PLATFORM_SUBSIDY";
+        /**
          * BookedWithoutCredit
          * @description An order whose bank receipt the books record while no bank credit supports it: no payout of
          *     the order reached the bank and no customer credit is tied to it. Only a bank credit proves money
@@ -858,6 +863,24 @@ export interface components {
         BookedWithoutCreditList: {
             /** Data */
             data: components["schemas"]["BookedWithoutCredit"][];
+        };
+        /**
+         * BooksGap
+         * @description An amount the books carry too little of: what the payout shows, what the books carry and
+         *     the difference the proposed entry books.
+         */
+        BooksGap: {
+            item: components["schemas"]["BookItem"];
+            /** Onpayoutvnd */
+            onPayoutVnd: number;
+            /** Bookedvnd */
+            bookedVnd: number;
+            /** Gapvnd */
+            gapVnd: number;
+            /** @description Only for a fee booked on an old schedule: the row in force, which prices the fee taken. */
+            payoutPricedOn?: components["schemas"]["PricedOn"] | null;
+            /** @description Only for a fee booked on an old schedule: the superseded row the books used. */
+            bookedPricedOn?: components["schemas"]["PricedOn"] | null;
         };
         /** BridgeAmount */
         BridgeAmount: {
@@ -1217,6 +1240,22 @@ export interface components {
          */
         DifferenceType: "DELAY" | "LOSS" | "EXCESS" | "BOOKKEEPING" | "NONE" | "NOT_ASSESSED";
         /**
+         * DueLine
+         * @description One part of the amount due, with the signed amount it adds.
+         */
+        DueLine: {
+            part: components["schemas"]["DuePart"];
+            /** Amountvnd */
+            amountVnd: number;
+            /** @description Only on a fee whose contract row is known. */
+            terms?: components["schemas"]["FeeTerms"] | null;
+        };
+        /**
+         * DuePart
+         * @enum {string}
+         */
+        DuePart: "SELLING_PRICE" | "PLATFORM_SUBSIDY" | "BUYER_SHIPPING" | "PAYMENT_FEE" | "COMMISSION" | "CONTRACT_DEDUCTION" | "SELLER_SHIPPING" | "LATE_DELIVERY_PENALTY" | "REFUND";
+        /**
          * EntitlementBasis
          * @enum {string}
          */
@@ -1339,6 +1378,18 @@ export interface components {
             commissionVnd: number;
             /** Payoutdeductionvnd */
             payoutDeductionVnd: number;
+        };
+        /**
+         * FeeTerms
+         * @description The contract's terms behind a fee: each rate on `baseVnd`, plus the fixed part.
+         */
+        FeeTerms: {
+            /** Basevnd */
+            baseVnd: number;
+            /** Ratesbps */
+            ratesBps: number[];
+            /** Fixedvnd */
+            fixedVnd: number;
         };
         /**
          * Figure
@@ -1972,6 +2023,14 @@ export interface components {
             /** Findings */
             findings: components["schemas"]["Finding"][];
             moneyPosition: components["schemas"]["MoneyPosition"] | null;
+            /**
+             * Duelines
+             * @description The parts the amount due is made of; they add up to `moneyPosition.entitlementVnd`. Empty when nothing is due or no such split exists.
+             * @default []
+             */
+            dueLines: components["schemas"]["DueLine"][];
+            /** @description Set when the finding is an amount missing from the books. */
+            booksGap?: components["schemas"]["BooksGap"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRecord"][];
             /** @description Set when the finding is that a credit never came: no record can be cited. */
@@ -2149,6 +2208,20 @@ export interface components {
             onTheWay: components["schemas"]["Pile"];
             needsAction: components["schemas"]["Pile"];
             notAssessed: components["schemas"]["Pile"];
+        };
+        /**
+         * PricedOn
+         * @description The contract row a fee was priced on, the day it came into force and its terms.
+         */
+        PricedOn: {
+            /** Contractid */
+            contractId: string;
+            /**
+             * Effectivefrom
+             * Format: date
+             */
+            effectiveFrom: string;
+            terms: components["schemas"]["FeeTerms"] | null;
         };
         /**
          * Priority

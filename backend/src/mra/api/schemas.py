@@ -733,6 +733,70 @@ class MoneyPosition(ApiModel):
     labels: list[LabelCode]
 
 
+class DuePart(StrEnum):
+    SELLING_PRICE = "SELLING_PRICE"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+    BUYER_SHIPPING = "BUYER_SHIPPING"
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    CONTRACT_DEDUCTION = "CONTRACT_DEDUCTION"
+    SELLER_SHIPPING = "SELLER_SHIPPING"
+    LATE_DELIVERY_PENALTY = "LATE_DELIVERY_PENALTY"
+    REFUND = "REFUND"
+
+
+class FeeTerms(ApiModel):
+    """The contract's terms behind a fee: each rate on `baseVnd`, plus the fixed part."""
+
+    base_vnd: int
+    rates_bps: list[int]
+    fixed_vnd: int
+
+
+class DueLine(ApiModel):
+    """One part of the amount due, with the signed amount it adds."""
+
+    part: DuePart
+    amount_vnd: int
+    terms: FeeTerms | None = Field(
+        default=None, description="Only on a fee whose contract row is known."
+    )
+
+
+class BookItem(StrEnum):
+    PAYMENT_FEE = "PAYMENT_FEE"
+    COMMISSION = "COMMISSION"
+    WITHHOLDING = "WITHHOLDING"
+    PLATFORM_SUBSIDY = "PLATFORM_SUBSIDY"
+
+
+class PricedOn(ApiModel):
+    """The contract row a fee was priced on, the day it came into force and its terms."""
+
+    contract_id: str
+    effective_from: date
+    terms: FeeTerms | None
+
+
+class BooksGap(ApiModel):
+    """An amount the books carry too little of: what the payout shows, what the books carry and
+    the difference the proposed entry books."""
+
+    item: BookItem
+    on_payout_vnd: int
+    booked_vnd: int
+    gap_vnd: int
+    payout_priced_on: PricedOn | None = Field(
+        default=None,
+        description="Only for a fee booked on an old schedule: the row in force, which prices the"
+        " fee taken.",
+    )
+    booked_priced_on: PricedOn | None = Field(
+        default=None,
+        description="Only for a fee booked on an old schedule: the superseded row the books used.",
+    )
+
+
 class EvidenceRecord(ApiModel):
     """One record of the evidence trail: its kind, id and source values, never its personal
     fields."""
@@ -861,6 +925,15 @@ class OrderDetail(OrderSummary):
     fees: FeeBreakdown | None
     findings: list[Finding]
     money_position: MoneyPosition | None
+    due_lines: list[DueLine] = Field(
+        default=[],
+        description="The parts the amount due is made of; they add up to"
+        " `moneyPosition.entitlementVnd`. Empty when nothing is due or no such split exists.",
+    )
+    books_gap: BooksGap | None = Field(
+        default=None,
+        description="Set when the finding is an amount missing from the books.",
+    )
     evidence: list[EvidenceRecord]
     missing_credit: MissingCredit | None = Field(
         default=None,

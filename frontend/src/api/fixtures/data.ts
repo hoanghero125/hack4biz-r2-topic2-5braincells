@@ -203,7 +203,7 @@ function build({ n }: Spec): OrderDetail {
     differenceType: BLANK_EXCEPTIONS.has(n) ? 'BOOKKEEPING' : null,
     exposureVnd: null,
   }
-  const noLinks = { findings: [], moneyPosition: null, evidence: [], relatedOrderIds: [], latestInvestigation: null, proposal: null }
+  const noLinks = { findings: [], moneyPosition: null, dueLines: [], evidence: [], relatedOrderIds: [], latestInvestigation: null, proposal: null }
 
   if (blank !== null) {
     return {

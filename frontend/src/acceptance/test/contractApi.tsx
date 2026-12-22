@@ -66,6 +66,8 @@ export interface Detail {
   fees: { processingFeeVnd: number; commissionVnd: number; payoutDeductionVnd: number } | null
   findings: unknown[]
   moneyPosition: unknown
+  dueLines: unknown[]
+  booksGap?: unknown
   evidence: unknown[]
   relatedOrderIds: string[]
   latestInvestigation: unknown
@@ -120,6 +122,7 @@ export function makeOrder(n: number, overrides: Partial<Detail> = {}): Detail {
     fees: { processingFeeVnd: 11_111, commissionVnd: 22_222, payoutDeductionVnd: 33_333 },
     findings: [],
     moneyPosition: null,
+    dueLines: [],
     evidence: [],
     relatedOrderIds: [],
     latestInvestigation: null,

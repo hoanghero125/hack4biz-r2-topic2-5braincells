@@ -5,7 +5,7 @@ value, a figure becomes a field. It holds no rule. Which order decides a finding
 state and its rank come from `mra.core.queue`; the policy's decisions come from `mra.core.policy`.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol, TypedDict
@@ -19,6 +19,8 @@ from mra.api.schemas import (
     AuditEvent,
     AuditEventType,
     BilingualText,
+    BookItem,
+    BooksGap,
     CaseLeg,
     CaseStage,
     CloseBasis,
@@ -29,10 +31,13 @@ from mra.api.schemas import (
     ConsentStatus,
     DemoUser,
     DifferenceType,
+    DueLine,
+    DuePart,
     EntitlementBasis,
     EvidenceKind,
     EvidenceRecord,
     ExportPack,
+    FeeTerms,
     Finding,
     FindingState,
     InvestigationSource,
@@ -44,6 +49,7 @@ from mra.api.schemas import (
     NoRecheckReason,
     OrderDetail,
     PartnerReply,
+    PricedOn,
     Priority,
     ProposalRef,
     ProposalState,
@@ -80,6 +86,10 @@ from mra.core.queue import (
 )
 from mra.core.records import OrderId
 from mra.core.sizing import OrderAssessment
+from mra.core.working import BooksGap as CoreBooksGap
+from mra.core.working import DueLine as CoreDueLine
+from mra.core.working import FeeTerms as CoreFeeTerms
+from mra.core.working import PricedOn as CorePricedOn
 from mra.proposals import current_snapshot_hash
 from mra.workflow import (
     Approval,
@@ -164,6 +174,48 @@ def missing_credit_of(missing: CoreMissingCredit | None) -> MissingCredit | None
         expected_vnd=missing.expected_vnd,
         due_date=missing.due_date,
         labels=[LabelCode(label.value) for label in missing.labels],
+    )
+
+
+def fee_terms_of(terms: CoreFeeTerms | None) -> FeeTerms | None:
+    if terms is None:
+        return None
+    return FeeTerms(
+        base_vnd=terms.base_vnd, rates_bps=list(terms.rates_bps), fixed_vnd=terms.fixed_vnd
+    )
+
+
+def due_lines_of(lines: Iterable[CoreDueLine]) -> list[DueLine]:
+    return [
+        DueLine(
+            part=DuePart(line.part.value),
+            amount_vnd=line.amount_vnd,
+            terms=fee_terms_of(line.terms),
+        )
+        for line in lines
+    ]
+
+
+def _priced_on(row: CorePricedOn | None) -> PricedOn | None:
+    if row is None:
+        return None
+    return PricedOn(
+        contract_id=row.contract_id,
+        effective_from=row.effective_from,
+        terms=fee_terms_of(row.terms),
+    )
+
+
+def books_gap_of(gap: CoreBooksGap | None) -> BooksGap | None:
+    if gap is None:
+        return None
+    return BooksGap(
+        item=BookItem(gap.item.value),
+        on_payout_vnd=gap.on_payout_vnd,
+        booked_vnd=gap.booked_vnd,
+        gap_vnd=gap.gap_vnd,
+        payout_priced_on=_priced_on(gap.payout_priced_on),
+        booked_priced_on=_priced_on(gap.booked_priced_on),
     )
 
 

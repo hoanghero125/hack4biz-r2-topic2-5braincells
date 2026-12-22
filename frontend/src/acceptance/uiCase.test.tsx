@@ -340,6 +340,75 @@ describe('UI AC-17 summary', () => {
     expect(textOf(main())).toContain('Hợp đồng đã trừ')
   })
 
+  /** The table under the given heading, as rows of [label, note or null, amount]. */
+  function tableRows(heading: string): (string | null)[][] {
+    const table = within(panel()).getByText(heading, { exact: true }).closest('table')!
+    return [...table.querySelectorAll('tbody tr')].map((row) => {
+      const [label, amount] = [...row.querySelectorAll('td')] as HTMLElement[]
+      const note = label!.querySelector('span')
+      return [textOf(label!).replace(note ? textOf(note) : '', '').trim(), note ? textOf(note) : null, textOf(amount!)]
+    })
+  }
+
+  it('UI AC-17 the amount due is taken apart: each part with its sign, each fee with the contract rate, and the total', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.loss))!
+    order.dueLines = [
+      { part: 'SELLING_PRICE', amountVnd: 411_000, terms: null },
+      { part: 'BUYER_SHIPPING', amountVnd: 25_000, terms: null },
+      { part: 'PAYMENT_FEE', amountVnd: -17_540, terms: { baseVnd: 436_000, ratesBps: [150], fixedVnd: 11_000 } },
+    ]
+    await openCase(N.loss, undefined, { world })
+    await pageHas('Cách tính số phải thu')
+    expect(tableRows('Cách tính số phải thu')).toEqual([
+      ['Giá bán sau giảm giá của cửa hàng', null, money(411_000)],
+      ['Phí vận chuyển khách trả', null, money(25_000)],
+      ['Phí thanh toán', `1,5% × ${money(436_000)} + ${money(11_000)}`, `-${money(17_540)}`],
+      ['Số phải thu', 'Hợp đồng T-CON-801', money(418_460)],
+    ])
+    // the fees are in the working, so the shorter block does not repeat them
+    expect(textOf(main())).not.toContain('Hợp đồng đã trừ')
+  })
+
+  it('UI AC-17 an amount missing from the books shows what the payout took beside what the books carry', async () => {
+    const world = buildCaseWorld()
+    const order = world.orders[MERCHANT_A]!.find((o) => o.orderId === code(N.books))!
+    order.booksGap = {
+      item: 'PAYMENT_FEE',
+      onPayoutVnd: 25_170,
+      bookedVnd: 18_458,
+      gapVnd: 6_712,
+      payoutPricedOn: { contractId: 'T-CON-NEW', effectiveFrom: '2026-10-15', terms: { baseVnd: 1_678_000, ratesBps: [150], fixedVnd: 0 } },
+      bookedPricedOn: { contractId: 'T-CON-OLD', effectiveFrom: '2026-01-01', terms: { baseVnd: 1_678_000, ratesBps: [110], fixedVnd: 0 } },
+    }
+    const rows = [
+      ['Phí thanh toán đã bị trừ', `1,5% × ${money(1_678_000)} Hợp đồng T-CON-NEW áp dụng từ 15/10/2026`, money(25_170)],
+      ['Đã ghi trên sổ', `1,1% × ${money(1_678_000)} Hợp đồng T-CON-OLD đã hết hiệu lực`, money(18_458)],
+      ['Sổ còn ghi thiếu', null, money(6_712)],
+    ]
+    const app = await openCase(N.books, undefined, { world })
+    await pageHas('Đối chiếu sổ sách')
+    expect(tableRows('Đối chiếu sổ sách')).toEqual(rows)
+    // the approver reads the same comparison above the entry
+    await app.user.click(screen.getByRole('tab', { name: 'Đề xuất' }))
+    await waitFor(() => expect(tableRows('Khoản')).toEqual(rows))
+  })
+
+  it('UI AC-17 a finding that is not about the books shows no books table', async () => {
+    await openCase(N.loss)
+    await pageHas(money(418_460))
+    expect(page()).not.toContain('Đối chiếu sổ sách')
+  })
+
+  it('UI AC-17 the facts name the team that answers for the finding', async () => {
+    const world = buildCaseWorld()
+    world.proposals[MERCHANT_A]!.find((p) => p.proposalId === proposalIdOf(N.loss))!.ownerTeam = 'carrier_ops'
+    await openCase(N.loss, undefined, { world })
+    await pageHas('Nhóm phụ trách')
+    const fact = within(panel()).getByText('Nhóm phụ trách:', { exact: false }).parentElement!
+    expect(textOf(fact)).toBe('Nhóm phụ trách: Vận hành vận chuyển')
+  })
+
   it('UI AC-17 the date steps come in order, each with its date', async () => {
     await openCase(N.loss)
     await pageHas('Bắt đầu tính')
@@ -922,6 +991,12 @@ describe('UI AC-21 decision: approving and rejecting', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: opener })))
     expect(document.activeElement).toBe(button)
+  })
+
+  it('UI AC-21 the return form asks for no personal data of customers, as the description of its field', async () => {
+    const app = await openCase(N.loss, 'proposal')
+    const dialog = await openDialog(app, 'Trả lại')
+    expect(within(dialog).getByRole('textbox')).toHaveAccessibleDescription(/Không nhập tên, số điện thoại hoặc địa chỉ của khách/)
   })
 
   it('UI AC-21 confirming sends APPROVE; one approval is enough here, so the rail shows the new state and offers the export', async () => {

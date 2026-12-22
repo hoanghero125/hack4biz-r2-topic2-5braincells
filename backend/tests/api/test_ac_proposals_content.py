@@ -23,6 +23,7 @@ from tests.api.proposal_support import (
     MINI_B,
     MINI_C,
     MINI_ROOT,
+    ONE_APPROVER,
     OWNER,
     actor_for,
     approve,
@@ -125,7 +126,7 @@ def test_ac51_a_carrier_claim_has_one_component_one_approval_no_entry_and_no_dat
     assert body["actionAmountVnd"] == 383_000
     assert body["changesBooks"] is False
     assert (body["approvalsRequired"], body["approvalRule"]) == (1, "SINGLE_APPROVAL")
-    assert body["explanation"] == "One approver is required."
+    assert body["explanation"] == ONE_APPROVER
     assert body["journalLines"] == []
     assert body["referenceDates"] == []
     assert "17/09/2026" in body["draft"]["en"]  # the contract's expected date, stated in the draft

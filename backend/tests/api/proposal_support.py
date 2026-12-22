@@ -48,12 +48,17 @@ from tests.api.route_support import (
 from tests.api.support import Json
 from tests.core.package_copy import edit_rows
 
+ONE_APPROVER = (
+    "The amount is not above 1.000.000 ₫ and the books do not change, so one approver is required."
+)
+
 __all__ = [
     "ACCOUNTANT",
     "MINI_A",
     "MINI_B",
     "MINI_C",
     "MINI_ROOT",
+    "ONE_APPROVER",
     "OWNER",
     "SECOND",
     "CommandRun",

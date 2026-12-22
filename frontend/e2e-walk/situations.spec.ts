@@ -60,6 +60,8 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
   // the summary: the statement and the five date steps
   await expectAll(page, ['Loại chênh lệch: Thiếu hụt', 'Phải thu theo hợp đồng', money(418_460), 'Thiếu hụt', 'CTR-0211', money(17_540), 'COD đã thu nhưng chưa nộp về', 'J&T Express'])
+  // how the amount due is worked out, and the team that answers for it
+  await expectAll(page, ['Cách tính số phải thu', money(411_000), money(25_000), `1,5% × ${money(436_000)} + ${money(11_000)}`, 'Nhóm phụ trách: Vận hành vận chuyển'])
   const steps = await dateSteps(page)
   expect(steps).toHaveLength(5)
   expect(steps[0]).toContain('02/09/2026')
@@ -103,7 +105,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
   // decide and hand over
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Khiếu nại', 'J&T Express', money(418_460), 'Cần một người phê duyệt.'])
+  await expectAll(page, ['Khiếu nại', 'J&T Express', money(418_460), 'Số tiền không vượt 1.000.000 ₫ và sổ sách không thay đổi, nên cần một người phê duyệt.'])
   await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toHaveCount(0)
   await decide(page, 'Duyệt')
   await expect(page.getByRole('button', { name: 'Xuất hồ sơ' })).toBeVisible()
@@ -228,6 +230,8 @@ test('D4 books wrong, money right: ORD-02095, a book correction by two people', 
   await openFromWork(page, 'ORD-02095', 'Sai lệch sổ sách')
   await tab(page, 'Tóm tắt')
   await expectAll(page, ['Sai lệch sổ sách', 'Chênh lệch', money(1_652_830), 'CTR-0343', money(25_170), 'Nội bộ đang dùng biểu phí cũ'])
+  const books = ['Đối chiếu sổ sách', money(25_170), `1,5% × ${money(1_678_000)} Hợp đồng CTR-0343 áp dụng từ 15/10/2026`, money(18_458), `1,1% × ${money(1_678_000)} Hợp đồng CTR-0342 đã hết hiệu lực`, money(6_712)]
+  await expectAll(page, books)
   expect(await mainText(page), 'no money is short').not.toContain('Thiếu hụt')
 
   await tab(page, 'Bằng chứng')
@@ -242,7 +246,8 @@ test('D4 books wrong, money right: ORD-02095, a book correction by two people', 
     await expect(runs.filter({ hasText: 'claude-opus-5-5' })).toContainText('Đang hiển thị')
   }
   await tab(page, 'Đề xuất')
-  await expectAll(page, ['Điều chỉnh sổ', money(6_712), '642', '131'])
+  // the approver reads what was taken, what was booked and the entry on one tab
+  await expectAll(page, ['Điều chỉnh sổ', ...books, '642', '131'])
   await decide(page, 'Duyệt')
   await expect(page.getByText(WAITING)).toBeVisible()
 

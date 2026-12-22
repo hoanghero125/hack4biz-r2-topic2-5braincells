@@ -37,6 +37,7 @@ from mra.core.records import OrderId
 from mra.core.scope import MerchantScope
 from mra.core.sizing import OrderAssessment
 from mra.core.vpbank import packaged_reference
+from mra.core.working import books_gap, due_lines
 from mra.proposals import decisions_of
 
 PACKAGE_COMPANY = "company"  # business_type value of a company in the package
@@ -186,6 +187,7 @@ def _detail(
     """An order as the forecast and the assessment give it, before anything stored is read."""
     order = scope.orders[forecast.order_id]
     fees = forecast.fees
+    contract = next((c for c in scope.contracts if c.contract_id == forecast.contract_id), None)
     return OrderDetail(
         order_id=forecast.order_id,
         order_time=local_time(order.order_time),
@@ -217,6 +219,8 @@ def _detail(
         ),
         findings=[],
         money_position=assembly.money_position(assessment),
+        due_lines=assembly.due_lines_of(due_lines(assessment, evidence, contract, DEFAULT_PARAMS)),
+        books_gap=assembly.books_gap_of(books_gap(assessment, evidence, scope.contracts)),
         evidence=assembly.evidence_records(trail.rows(assessment, evidence)),
         missing_credit=assembly.missing_credit_of(missing_credit(assessment, evidence)),
         related_order_ids=assembly.related_orders(assessment),

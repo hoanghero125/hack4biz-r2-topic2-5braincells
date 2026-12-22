@@ -130,6 +130,9 @@ NEW_ENUMS = {
     "StandInReason",
     "RefundDeductedOn",
     "LetterDetailKind",
+    # the case file: the amount due taken apart, and what the books miss
+    "DuePart",
+    "BookItem",
 }
 
 # The only new response fields that carry a default, with their type.
@@ -198,6 +201,9 @@ DEFAULTED_FIELDS = {
     "EvidenceRecord.partnerRef": "null|string",
     "EvidenceRecord.status": "RecordStatus|null",
     "OrderDetail.missingCredit": "MissingCredit|null",
+    # the case file: the amount due taken apart, and what the books miss
+    "OrderDetail.dueLines": "list[DueLine]",
+    "OrderDetail.booksGap": "BooksGap|null",
     # the case file: what the AI asks, and what became of its answers
     "InvestigationResult.actionSummary": "BilingualText|null",
     "InvestigationResult.question": "BilingualText|null",
@@ -508,6 +514,18 @@ def test_ac141_the_new_enums_are_the_named_ones_with_their_values() -> None:
         "CASH_DAY_CONVENTION",
         "NOT_ASSESSED",
     }
+    assert now["DuePart"] == {
+        "SELLING_PRICE",
+        "PLATFORM_SUBSIDY",
+        "BUYER_SHIPPING",
+        "PAYMENT_FEE",
+        "COMMISSION",
+        "CONTRACT_DEDUCTION",
+        "SELLER_SHIPPING",
+        "LATE_DELIVERY_PENALTY",
+        "REFUND",
+    }
+    assert now["BookItem"] == {"PAYMENT_FEE", "COMMISSION", "WITHHOLDING", "PLATFORM_SUBSIDY"}
     assert now["PartStatus"] == {"REAL", "SAMPLE", "NOT_AVAILABLE"}
     assert now["NoRecheckReason"] == {"AWAITING_DELIVERY"}
     assert now["RuleOutcome"] == {"PASSED", "FIRED", "NOT_APPLICABLE", "NOT_RUN"}

@@ -9,6 +9,7 @@ import { Reveal } from '../../motion'
 import { useSession } from '../../session'
 import type { CaseData } from './caseData'
 import { CaseLifecycle } from './CaseLifecycle'
+import { BooksTable } from './FigureTables'
 import { keepWordsWhole } from './keepWordsWhole'
 import { ProposalLetter } from './ProposalLetter'
 import { SectionTitle } from './SectionTitle'
@@ -49,6 +50,16 @@ export function ProposalTab({ data, merchantId, onProposal }: { data: CaseData; 
         </Fact>
         <Fact label={c.owner}>{pick(c.ownerTeams, p.ownerTeam, c.unknownOwner)}</Fact>
       </dl>
+
+      {/* Why the books change, right above the entry that changes them. */}
+      {data.order.booksGap && p.changesBooks && (
+        <section>
+          <SectionTitle>{t.caseFile.summary.booksTitle}</SectionTitle>
+          <div className="mt-2">
+            <BooksTable gap={data.order.booksGap} titled={false} />
+          </div>
+        </section>
+      )}
 
       {p.journalLines.length > 0 && (
         <section>
