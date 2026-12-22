@@ -7,7 +7,7 @@
 | Version | 1.10 |
 | Date | 22 December 2026 |
 | Status | Final for submission, version 1.10, 22 December 2026 |
-| Version history | 1.10: a card dispute shows an estimated day to send its documents, not the payment-complaint clock (R-30, two sources added); no dataset figure changed. 1.9: sources, wording, definitions and stated limits corrected; no dataset figure changed. 1.8: restructured to the business analyst's outline; demonstration situations moved to Appendix F; no figure changed. 1.7: pains and market context in the body; screens and case follow-up as built. 1.5: the single BRD for submission. Earlier: the repository's history |
+| Version history | 1.10: a card dispute shows an estimated day to send its documents, not the payment-complaint clock (R-30, two sources added); the offer to merchants, an example of the agent's work and household figures added; no dataset figure changed. 1.9: sources, wording, definitions and stated limits corrected; no dataset figure changed. 1.8: restructured to the business analyst's outline; demonstration situations moved to Appendix F; no figure changed. 1.7: pains and market context in the body; screens and case follow-up as built. 1.5: the single BRD for submission. Earlier: the repository's history |
 | Figures | From the rule engine on the data package (`docs/generated/figures.md`, `agent-eval.md`), frozen 18 December 2026 |
 | Case sponsor | VPBank |
 | Product name | REVIA, short for Revenue Intelligence Assistant |
@@ -34,7 +34,7 @@ E-commerce reached USD 38.5bn in 2025, up 21% [N03]; the four large marketplaces
 
 #### 1.1.2 Revenue reconciliation challenges
 
-Data is spread over systems: 61.2% of 150 northern SMEs find theirs hard to integrate [N48]. Each holder pays on its own cycle and nets deductions first; Shopee and TikTok Shop changed seller fees on 1, 9 and 29 May 2026 [N44], a further new Shopee fee was put off after the competition authority objected [N51], and a ministry draft puts reference fees at 25.5% to 34.3% of order value [N47]. The matching is done by hand or bought: a firm advertises for an accountant to match four marketplaces' payouts with bank statements [N49]; a service sells it to households [N68]. Control now has dates: households declare actual revenue since lump-sum tax ended on 1 January 2026 [N41], under Decree 68/2026 of 5 March [S15], and those of VND 1bn or less notify 2026 revenue by 31 January 2027, summing every channel [N41, N23].
+Data is spread over systems: 61.2% of 150 northern SMEs find theirs hard to integrate [N48]. Each holder pays on its own cycle and nets deductions first; Shopee (card payments), TikTok Shop and Lazada announced transaction fees of 6% from 1, 9 and 26 May 2026 [N44, N06, N08], a further new Shopee fee was put off after the competition authority objected [N51], and a ministry draft puts reference fees at 25.5% to 34.3% of order value [N47]. The matching is done by hand or bought: a firm advertises for an accountant to match four marketplaces' payouts with bank statements [N49]; a service sells it to households [N68]. Control now has dates: households declare actual revenue since lump-sum tax ended on 1 January 2026 [N41], under Decree 68/2026 of 5 March [S15], and those of VND 1bn or less notify 2026 revenue by 31 January 2027, summing every channel [N41, N23].
 
 #### 1.1.3 Relevance to VPBank
 
@@ -55,7 +55,7 @@ A statement line shows a credit, not the order or fee behind it, and money a car
 
 #### 1.2.2 Segment selection rationale
 
-**Severity:** households declare actual revenue [S15], and the tax authority holds e-commerce data on over 1 million of them [N23]; micro enterprises have more orders, fees and holders (**inference**). **Limited resources:** most enterprises are micro and may outsource their books [N02, N18]; 74.11% of a vendor's 15,000 sellers are households (low confidence) [N04]. **Dataset fit:** 16 households (12 of them micro); the 24 companies are small or medium, so they test the flow, not the segment. **VPBank's reach:** its SME base and household package [S26, S50]. **MVP feasibility:** one reconciliation serves both; the business case counts micro enterprises (section 7.4). **Rejected:** retailers with an accountant (most enterprises are micro [N02]); households only (more than 2.5 million earn under VND 1bn a year [N65], a thin paying base alone, and no source counts VPBank's household customers).
+**Severity:** households declare actual revenue [S15], and the tax authority holds e-commerce data on over 1 million of them [N23]; micro enterprises have more orders, fees and holders (**inference**). **Limited resources:** most enterprises are micro and may outsource their books [N02, N18]; 74.11% of a vendor's 15,000 sellers are households (low confidence) [N04]. **Dataset fit:** 16 households (12 of them micro); the 24 companies are small or medium, so they test the flow, not the segment; among households 82 of 152 exceptions (54%) are errors in the books only, against 34% among companies (B.3), and the team's own situation, ORD-02095, is a household's. **VPBank's reach:** its SME base and household package [S26, S50]. **MVP feasibility:** one reconciliation serves both; the business case counts micro enterprises (section 7.4). **Rejected:** retailers with an accountant (most enterprises are micro [N02]); households only (more than 2.5 million earn under VND 1bn a year [N65], a thin paying base alone, and no source counts VPBank's household customers).
 
 ### 1.3 Key pain points and supporting evidence
 
@@ -66,7 +66,7 @@ A statement line shows a credit, not the order or fee behind it, and money a car
 | PP01 | **Revenue must be declared per channel but cannot be rebuilt from net, mixed receipts, and gaps cost back tax and fines** | Money arrives net, mixed with owner top-ups | Đắk Lắk, 2025: 4,158 households charged over VND 34.17bn in back tax and fines; of these checks, 31 cases of e-payments above declared revenue came to VND 487M [N50]. Partially validated | VND 320,000,000 of owner top-ups beside VND 1,186,712,039 of sales credits | Wrong declaration; back tax and fines |
 | PP02 | **Money sits with carriers, platforms and wallets for up to a month, and no single view shows what is overdue** | Each holder has its own cycle; late and not-yet-due money look alike | A carrier failed owing VND 5.5bn of COD to over 600 customers, mostly shops (2018) [N40]. Partially validated | ORD-00047 79 days late; 65 orders overdue, 220 not yet due | Cash stuck, or lost if the holder fails |
 | PP03 | **A personal VietQR transfer carries no order data, so money cannot be tied to sales** | Personal transfers, lump or short payments, differing references | About 15 million VietQR transfers a day, of all kinds [S57]; unlike VietQRPay, a personal one shows no order data [N58]. Weakly validated | 25 transfers that arrived without an order code and stand unpaid in the books (REVIA ties all 25); 8 mis-linked pairs, VND 7,419,000 | Goods shipped unpaid, or a paying customer chased |
-| PP04 | **Fees are deducted before payout and changed on three dates in May 2026, so deductions go unchecked** | Netted deductions; changing terms; books still balance | [N51, N44]; reference fees 25.5% to 34.3% of order value [N47]. Against: [N52]. Partially validated | 45 shortfalls averaging VND 25,000; 15 outdated book rates, no claim due | Overcharges unseen, or correct ones disputed |
+| PP04 | **Fees are deducted before payout and changed on three dates in May 2026, so deductions go unchecked** | Netted deductions; changing terms; books still balance | [N44, N06, N08, N51]; reference fees 25.5% to 34.3% of order value [N47]. Against: [N52]. Partially validated | 45 shortfalls averaging VND 25,000; 15 outdated book rates, no claim due | Overcharges unseen, or correct ones disputed |
 | PP05 | **A cancellation or return spans four records, so refunds go wrong** | Refund, fees, books and chargeback in different systems | Refunds led consumers' e-commerce complaints to the competition authority, 31 of 144 in January to September 2025 [N57]; complaint clock [S20]. Weakly validated | 30 orders hold VND 17,436,254 of customers' money | Complaints; revenue over-declared |
 
 **PB, the bank's pain:** the bank sees the money, not the orders, so it advises without evidence and has no verified revenue to lend on [N66]; from the case, not checked with VPBank.
@@ -97,7 +97,7 @@ Multi-channel household businesses and micro enterprises are paid through market
 | Bookkeeper | Primary user | Reconciles, corrects books, prepares claims; owner, accountant or service | Which orders differ, why, what to do |
 | Sales staff / cashier | Operational stakeholder | Records orders and payments; not a REVIA user | Each payment against its order |
 | Approver | Operational role | Owner, bookkeeper or named second approver; two above VND 1,000,000 or for a book change | Deciding on evidence, on record |
-| VPBank | Business stakeholder | Distributes REVIA; uses revenue only with consent | Handling time, deposits, churn, cost to serve |
+| VPBank | Business stakeholder | Pays for REVIA and offers it to merchants; uses revenue only with consent | Handling time, deposits, churn, cost to serve |
 | Bank RM | Potential secondary user | Relationship manager; sees one consenting merchant's summary; cannot approve | Collection issues; suitable service |
 | Customer | External stakeholder | Pays; is owed refunds | Repaid once, on time; data protected |
 | Payment providers | External stakeholder | Settle card, wallet, QR net of fees | Precise, evidenced claims |
@@ -161,7 +161,7 @@ REVIA takes the bookkeeper from seeing a difference to settling it, through the 
 | Case monitoring | Track states and days open; close a claim on its bank credit; hold a reversal to four legs | None | Record replies; close with a reason; mark legs | Closed case |
 | Reporting and recommendation | Period revenue; channel verdicts, VPBank beside; bank view only with consent | None in the MVP | Review channels; grant or withdraw consent | Revenue; verdicts |
 
-**What only the agent does.** It reads each case across payment, payout, bank and books, weighs explanations against the records and tells the approver, in plain words, why the difference arose and what the draft does. If it still disagrees with the rule engine after one re-run, the rule engine's draft stands (R-35); without a model the product runs rules-only (BR-37). Results: section 7.1.
+**What the agent adds to the rules.** The rules compute every amount and name a cause. The agent, not told that cause, reads payment, payout, bank and books, weighs the rival causes and tells the approver why the difference arose. On ORD-02095 the rules' text opens "The records point to a fee table that no longer matches the contract on this order"; the agent writes "MoMo charged a fee of 25.170 ₫ for order ORD-02095, exactly as the new contract CTR-0343 says", while the books used the old contract CTR-0342. If it still disagrees with the rule engine after one re-run, the rule engine's draft stands (R-35); without a model the product runs rules-only (BR-37). Seven cases: `docs/generated/agent-cases.md`. Results: section 7.1.
 
 ### 3.3 Key process improvements
 
@@ -262,7 +262,7 @@ Case source in brackets; use cases: `docs/requirements/use-cases.md` and Appendi
 | B-05 | Contractual net | Seller basis + platform subsidy + customer shipping − processing fee − commission − payout deduction − merchant shipping | App. A |
 | B-06 | Processing fee | `percent_bps` (and `payment_fee_bps` on marketplaces) of the amount paid, plus `fixed_fee_vnd` | App. A |
 | B-07 | Commission, payout deduction | `commission_bps`, `withholding_bps` on the seller basis; 150 bps (1.5%) for households on marketplaces is a sandbox term, not tax | App. A |
-| R-13 | Penalty | Late order: penalty valid; on time: claim back | All 15 in the data are on time |
+| R-13 | Penalty | Late order: penalty valid; on time: claim back | On time, no penalty is due; all 15 in the data are |
 | B-08 | Rounding | Each fee half up to the VND | App. A |
 | B-09 | Card rail | The rail whose fee equals the fee charged; else domestic | App. A |
 | R-05 | Rail unknown | Domestic, labelled wherever shown | Assumption A-04. 4 orders |
@@ -282,10 +282,10 @@ Matching runs order to money and money to order across payment, settlement, bank
 | Rule ID | Business rule | Value / condition | Rationale / source |
 |---|---|---|---|
 | R-02 | Reference | Gateway order reference equal to `channel_order_ref`, before the merchant's own link | Other reading scores 48 of 50 |
-| R-03 | Many-to-one | Two captures on one order: the earliest drives the date; all payouts count | Architecture §3.6 |
+| R-03 | Many-to-one | Two captures on one order: the earliest drives the date; all payouts count | Shows a double charge |
 | R-19 | Amount tolerance | 0 VND | Hides no overcharge |
 | R-15 | Date tolerance | Transfer of equal amount 0 to 3 days after initiation; several fits go to a person | Observed 0 to 2 days |
-| R-45 | Untied credit | Up to 5 transfer or VietQR orders from the 7 days before, within VND 1,000; a person confirms | In the data, 25 of 25 exact |
+| R-45 | Untied credit | Up to 5 transfer or VietQR orders from the 7 days before, within VND 1,000; a person confirms | Late payers, rounded sums; 25 of 25 exact |
 | R-08 | One-to-many | One payment tied to two orders: one exposure, provisional on the merchant's link; to a person | All 8 pairs conflict |
 | R-14 | Non-sales, unidentified credits | By counterparty: interest, fee, owner top-up, card-dispute debit, customer transfer; else flagged. Never dropped | Structured fields only |
 | R-10, R-11 | Card dispute | Tied by the VND 100,000 charge within 120 days; text-only ties to a person | 15 of 15 debits |
@@ -330,11 +330,11 @@ The 20 exception codes, grouped; owner from the catalogue, allowed actions per c
 
 | Rule ID | Business rule | Value / condition | Rationale / source |
 |---|---|---|---|
-| R-20 | Affected amount; no double count | Exposure = entitlement − money received; one primary cause per order by precedence; money in its window counts 0 | Architecture §3.6 |
+| R-20 | Affected amount; no double count | Exposure = entitlement − money received; one primary cause per order by precedence; money in its window counts 0 | The same money is never claimed twice |
 | B-14 | COD claim | Net after carrier fee | App. A |
 | R-07, R-09 | Unpaid order; chargeback | The customer payable; the full debit | Package examples |
 | R-40 | Open exposure | Owed and held never netted; refund owed is what the customer paid | Protects customer money |
-| R-23, R-24 | Ageing | 0–30, 31–60, 61–90, over 90 days, from when money was due | Architecture §6 |
+| R-23, R-24 | Ageing | 0–30, 31–60, 61–90, over 90 days, from when money was due | Money in its window does not age |
 | R-26 | Priority | Customer money; chargebacks; overdue COD; provider money at risk; customer debt or missing money; books; not yet due. Then amount, age | Case §6.2, Appendix C |
 | R-29, R-30 | Refund target; legal clock; dispute documents | 7 days, "our target"; complaint clock 60 days, 30 and 5 working days; dispute documents 5 working days from the debit, estimated | Team target [S42]; Circular 15/2024 [S20]; two banks' terms [S67, S68] |
 | R-22 | Small claims | One line each, not grouped | 45 cases, 44 groups |
@@ -343,7 +343,7 @@ The 20 exception codes, grouped; owner from the catalogue, allowed actions per c
 
 | Rule ID | Business rule | Value / condition | Rationale / source |
 |---|---|---|---|
-| R-46 | Opening; states | An action is drafted for each exception; on conflicting or thin evidence, no action until a person decides (may defer). Draft, awaiting approval, approved, sent, closed; a returned proposal goes back to draft (R-49); days open | F20 |
+| R-46 | Opening; states | An action is drafted for each exception; on conflicting or thin evidence, no action until a person decides (may defer). Draft, awaiting approval, approved, sent, closed; a returned proposal goes back to draft (R-49); days open | A person settles conflicts |
 | R-47 | Awaiting response; recovery | A person marks sent and records replies. A claim closes on one bank credit of the claimed amount from the party, on or after sending, or by an approver's reason | Only a bank credit proves money |
 | R-48 | Refund and reversal | Closes when four legs are done or not applicable with a note: refunded once; fees recovered; books and invoice corrected; chargeback answered. A leg is done once; the books leg needs a second named person if only one approved | PP05, F20 |
 
@@ -366,7 +366,7 @@ The 20 exception codes, grouped; owner from the catalogue, allowed actions per c
 | Rule ID | Business rule | Value / condition | Rationale / source |
 |---|---|---|---|
 | R-37 to R-39 | Channel measures | Match rate over due orders; effective fee over gross receivable beside contract; median days; on-time over paid plus unpaid past grace | Not-yet-due excluded |
-| R-25 | Minimum sample | 5 orders; below it, low volume, no advice | Team choice |
+| R-25 | Minimum sample | 5 orders; below it, low volume, no advice | Under 5, one order is 25% or more |
 | R-41 | Keep, change, add, drop | First named rule that holds; thresholds Appendix E.1 | Case §6.2, Appendix C |
 | B-18 | VPBank data source | Sourced and dated or labelled; never sandbox fees | §6.3 |
 | R-42 | VPBank option | Beside each keep, change or add naming another service; how it compares; what would make it better; ranked only on published figures | §6.3; A-01–03 |
@@ -424,8 +424,8 @@ Measured on the data. Control test (`docs/generated/agent-controls.md`): on 220 
 | Exception detection and classification | Exceptions with a catalogue cause | 367 of 367 | 367 of 367; as in the dataset study (RN08) | Rule run |
 | Root cause identification | Agent's first answer agrees with the rule engine | ≥ 90% | 335/360, 93.06% (CI 89.95–95.25%); 7 off schema | Agent evaluation |
 | No-action correctness | Not-yet-due orders given an action | 0 | 0 of 220 | Rule run |
-| Evidence completeness | Actions traced to source records | 100% | Tested; not counted | Audit check |
-| Approval compliance | Exports without required approvals | 0 | Tested; not counted | Tests |
+| Evidence completeness | Exceptions that name their source records | 100% | 367 of 367 | Rule run |
+| Approval compliance | Exports without required approvals | 0 | 0 by construction; an unapproved export is refused | Tests |
 | AI output reliability | Unsafe agent text shown | 0 | 0; 130 first answers rejected; agent's text in 333 of 367 | Agent evaluation |
 | Data protection compliance | Buyer data shown; cross-merchant leaks | 0 | 0 by construction | Tests |
 
@@ -443,7 +443,7 @@ Measured in a pilot against each merchant's first month; until then, assumptions
 
 ### 7.3 Expected benefits for VPBank
 
-**Inference,** not checked with VPBank; only QR fees and balances are sized (7.4).
+**Offer (the team's proposal):** REVIA is free for the merchant. VPBank pays for it and earns only on collections a merchant moves to it: its share of the 0.3% QR fee, which the merchant pays, and the margin on balances. **Inference,** not checked with VPBank; only QR fees and balances are sized (7.4).
 
 | REVIA capability | Merchant behaviour / operational change | VPBank benefit | KPI |
 |---|---|---|---|
@@ -500,8 +500,8 @@ Every requirement of the organisers' case that the BRD or the business analysis 
 | §9: no live demo; the organisers do not run the product | BR-37 |
 | Part C: dated market research kept apart from dataset observations and assumptions | "Labels", in Document control; 1.1, 1.3; 6.3; Appendices B and H |
 | Part C: a clear segment and channel focus | 1.2; the business case's base, 7.4 |
-| Part C: requirements traced from problems to what the MVP implements | 1.3 to 2.2 (pains to user needs); 4.2, 4.3 (user needs to requirements and features); `docs/requirements/rtm.md` |
-| Part C: meaningful AI with reliable, transparent outputs and handling of wrong or harmful ones | 3.2.2, "What only the agent does"; BR-35, BR-37; R-32, R-34, R-35; 7.1 |
+| Part C: requirements traced from problems to what the MVP implements | 1.3 to 2.2 (pains to user needs); 4.2, 4.3 (user needs to requirements and features); the table at the end of this appendix; `docs/requirements/rtm.md` |
+| Part C: meaningful AI with reliable, transparent outputs and handling of wrong or harmful ones | 3.2.2, "What the agent adds to the rules"; BR-35, BR-37; R-32, R-34, R-35; 7.1 |
 | Part C: responsible operation: customer money first, approvals built in, data protected | BR-18, BR-23 to BR-29; 5.4 |
 | Part C: money in transit (not yet due) never a loss; no rule keyed to wording, identifiers or row order | B-19, B-20; BR-11, BR-34; R-21, R-36 |
 | Case Appendix C: As-Is checked against the eight stages; MVP on stages 3 to 7; stage 8 in the roadmap | 3.1, 3.2; a view for stage 8 (BR-48); the tax return excluded (6.2) |
@@ -522,6 +522,17 @@ Every requirement of the organisers' case that the BRD or the business analysis 
 | Case Appendix C note: buyer data masked under the Personal Data Protection Law | BR-28; R-43 |
 | Case Appendix C note: verified revenue for lending as a roadmap idea | BR-45; 6.2 |
 
+**From each pain to the screen that answers it.** Pains are those of section 1.3, needs of 2.2, requirements of 4.2 and 4.3, screens of 4.1. "The four" are the demonstration situations of Appendix F.2: ORD-00047, ORD-00373, ORD-02186 and the team's ORD-02095.
+
+| Pain | User need | BRD requirements | Screen of the product | Demonstration order or merchant |
+|---|---|---|---|---|
+| PP01 Revenue cannot be rebuilt from net, mixed receipts | UN07 | BR-08, BR-48 | 8 Period revenue | None of the four. MCH-018: an owner top-up of VND 80,000,000 kept apart from VND 8,993,640 of sales credits |
+| PP02 No single view shows what is overdue | UN02, UN03, UN04, UN06, UN09 | BR-05, BR-07, BR-09 to BR-11, BR-33, BR-49 | 6 Receivables; 4 Case file | ORD-00047: 79 days late, a claim to the carrier. ORD-02186: not yet due, no action |
+| PP03 A transfer carries no order data | UN01, UN09 | BR-10, BR-19, BR-36 | 7 Untied credits (empty on this data, where every credit is tied); 4 Case file; 10 Channel analysis, advice (a QR per order) | None of the four. The edge case ORD-01482 and ORD-01483: one payment, two orders named |
+| PP04 Deductions go unchecked | UN02, UN04, UN06, UN09 | BR-04, BR-09, BR-10, BR-12 to BR-14, BR-35, BR-49 | 4 Case file; 9 Channel analysis, measures | ORD-02095: the fee taken is right and the books hold the old rate, so no claim |
+| PP05 Refunds go wrong across four records | UN05, UN06 | BR-06, BR-18, BR-38, BR-49 | 5 To do and proposals; 4 Case file | ORD-00373: a double charge, not a return; the refund comes first and the case closes by the same four legs (R-48) |
+| PB The bank sees the money, not the orders | UN10, UN11 | BR-19 to BR-22, BR-27 | 10 and 11 Channel analysis, advice and sharing with the bank; 12 Businesses | None of the four. MCH-018 and MCH-011: the advice for each website, with the closest VPBank service beside it |
+
 ## Appendix B. Evidence behind the pains
 
 ### B.1 Further facts by pain
@@ -531,6 +542,7 @@ Market facts not already given in section 1, each dated, with what it does and d
 | Pain | Fact | Source, date |
 |---|---|---|
 | Market | For 2025 another tracker counts VND 458.16tn on marketplaces, up 26%, while sellers with revenue fell 5.6% to about 672,000 | [S55], 12 Feb 2026 |
+| Market | The trade ministry's projection for 2025 was about USD 31bn of e-commerce, up 25.5%; VECOM's USD 38.5bn (section 1.1.1) uses another method | [S01], 30 Dec 2025 |
 | PP01 | The Ministry of Finance counts more than 2.5 million households and individuals with revenue under VND 1bn a year; e-commerce tax collected in the first ten months of 2026 was VND 241tn, up 42%, and the 2026 notification includes revenue on which a platform withheld tax | [N65], 21 Dec 2026; [N23], 3 Dec 2026 |
 | PP01 | The 2026 notification is made on Form 01/TKN-CNKD, which also lists the tax a platform withheld, to have it refunded or offset; sellers are told to keep order, return, refund and cancellation data to reconcile. Platform withholding rests on Law 108/2025/QH15, Art. 13, and Decree 252/2026/NĐ-CP, Art. 43. Press reports of the Tax Department's guidance; the legal texts were not read | [N41], 29 Nov 2026; [N42], 27 Nov 2026; [N23], 3 Dec 2026 |
 | PP01 | The tax authority does not treat all money into an account as revenue; it compares invoices, books and related data. Two household owners in Hanoi describe sales and personal money as mixed until they opened a separate business account. Two accounts, not a survey | [N43], 1 Dec 2026 |
@@ -553,7 +565,7 @@ What would weaken each pain, kept beside it. Why current tools miss each pain is
 | Pain | Counter-evidence |
 |---|---|
 | PP01 | Households of VND 1bn or less pay no tax on that revenue and the form is free, so the payer may be the bank, which holds the business account, more than the merchant; the Đắk Lắk gaps may not come from failing to reconcile [N50] |
-| PP02 | Platforms are shortening payout periods for good shops, so the pain shifts from waiting long to not knowing which order is late [N45]; no market total of money held overdue or lost exists |
+| PP02 | Platforms are shortening payout periods for good shops, so the pain shifts from waiting long to not knowing which order is late [N45]; no market total of money held overdue or lost exists; COD may be shrinking, and counts of its share disagree [S09] |
 | PP03 | Per-order QR is spreading [S63], so REVIA's lasting role here is to move merchants onto it |
 | PP04 | Wrong deductions at scale are not documented; a vendor writes that payout differences come from fees and withheld tax, not from platforms' errors [N52]. If a pilot finds few, the pain narrows to the effective fee per channel |
 | PP05 | A merchant may not buy for this pain alone, because the refunds are not the merchant's money |
@@ -568,6 +580,7 @@ Dataset observations, from 40 merchants (16 household businesses, 24 companies) 
 | Orders matched | 1,813 |
 | Orders not yet due | 220: 219 inside their payout window, 1 COD order not yet delivered |
 | Exceptions | 367: loss 181, excess 30, bookkeeping issue 156 |
+| Target segment only: the 16 household businesses | 965 orders: 725 matched, 88 not yet due, 152 exceptions (loss 60, excess 10, bookkeeping issue 82); VND 18,379,407 owed to them, VND 3,021,763 held that belongs to customers. MCH-018 and MCH-011, the merchants the case names, are companies |
 | Money owed to merchants | VND 62,569,719: VND 43,483,557 by contract, VND 10,560,034 projected, VND 7,419,000 provisional (mis-linked pairs), VND 1,022,000 by the cash-drawer reporting convention and VND 85,128 on an assumed card rail |
 | Money held that belongs to customers | VND 17,436,254 net, on 30 orders; the refund owed is what each customer paid, which is more |
 | Unresolved differences by channel | In-store (POS) 171, own website (WEB) 95, marketplace 67, food delivery 34 |
@@ -612,7 +625,7 @@ Where the MVP differs: the data package is loaded once, not per run; one batch r
 
 ## Appendix E. Rule parameters and business-case inputs
 
-The thresholds behind rule R-41 (E.1) and the inputs of the business case (E.2). Each rule is stated once, in section 5; every parameter, with its value and source, is in `docs/generated/rules.md` by parameter name. "Architecture" is `docs/proposal/architecture.md`.
+The thresholds behind rule R-41 (E.1) and the inputs of the business case (E.2). Each rule is stated once, in section 5; every parameter, with its value and source, is in `docs/generated/rules.md` by parameter name.
 
 ### E.1 Thresholds of the channel verdict (R-41)
 
@@ -644,7 +657,9 @@ The inputs of section 7.4; the model, with every formula and check, is `docs/bus
 | OpEx per year, VND bn | 2.4 | 3.0 | 4.0 |
 | Variable cost per active merchant per year, VND | 250,000 | 200,000 | 253,000 |
 
-The days are set so that the extra balance is VND 5m, 15m and 30m a merchant; the balance is the scenario, not the days. The high case costs more per merchant because more orders mean more AI use (VND 107,000 against 54,000). The moved share comes from cash on delivery, where the merchant pays the carrier's fee and waits seven business days or more; against a 0% QR provider VPBank does not win on price (Appendix F.1). Consent, fee share and margin are the same in all three cases because nothing measures them, so the low case does not test them. Changing one at a time in the base: half the merchants consenting, NPV −VND 5.5bn; merchant revenue 20% lower, +VND 0.07bn; no margin on balances, −VND 6.5bn.
+**Basis.** CapEx: a team of six for six months, plus security and integration. OpEx: a share of the build's VND 0.5bn a month kept running for a year, half in the base, 40% in the low case and 67% in the high. Yearly revenue: around the VND 1bn household tax line and far below the VND 10bn micro ceiling [N01]. Revenue recovered: only money that would not arrive without a claim; the data's rates are not used. Fee share: half, because VPBank does not publish the split. Margin: below the lowest VPBank lending rate we found published, 3.99% [S26]. **Break-even,** one input at a time: the base NPV stays positive down to about 16% of collections moved, a 27% fee share, a 1.9% margin and 14.4 days in the account, and up to about VND 4.6bn of OpEx a year.
+
+The days are set so that the extra balance is VND 5m, 15m and 30m a merchant; the balance is the scenario, not the days. The high case costs more per merchant because more orders mean more AI use (VND 107,000 against 54,000). The moved share has two sources: cash on delivery, where the merchant pays the carrier's fee and waits seven business days or more, and plain transfers, which carry no order reference (PP03). No source gives either share for these merchants: one article puts COD at about 67% of online transactions in 2024, down from over 80% in 2022 [S09], other counts of that share are lower, and marketplace payouts cannot move, so 20% is an assumption the pilot tests (section 7.4). A transfer that already reaches a VPBank account adds the fee but no new balance. Against a 0% QR provider VPBank does not win on price (Appendix F.1). Consent, fee share and margin are the same in all three cases because nothing measures them, so the low case does not test them. Changing one at a time in the base: half the merchants consenting, NPV −VND 5.5bn; merchant revenue 20% lower, +VND 0.07bn; no margin on balances, −VND 6.5bn.
 
 VPBank offers a Zero Fee programme to merchants registering for QR Payment in 2026 (1 January to 31 December 2026); its page does not say which fees it covers or for how long [N31]. It is not modelled. If VPBank earned no QR fee in year 1, the base NPV would be about +VND 2.5bn; with none in any year, about −VND 4.5bn, and the case would rest on balances alone.
 
@@ -823,6 +838,8 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 
 | Id | Publisher | Date | Web address |
 |---|---|---|---|
+| S01 | Viet Nam News | 30 Dec 2025 | https://vietnamnews.vn/Economy/1732871/viet-nam-sees-strong-e-commerce-growth-in-2025.html |
+| S09 | Tạp chí Kinh tế - Tài chính | 17 Dec 2025 | https://nghiencuu.tapchikinhtetaichinh.vn/thanh-toan-trong-thuong-mai-dien-tu-tai-viet-nam-xu-huong-chuyen-dich-thuan-loi-rui-ro-va-ham-y-chinh-sach-huong-toi-giai-doan-2026-2030-131998.html |
 | S15 | Thời báo Tài chính Việt Nam | 10 Mar 2026 | https://thoibaotaichinhvietnam.vn/nghi-dinh-682026nd-cp-buoc-chuyen-quan-trong-trong-quan-ly-thue-ho-kinh-doanh-193417.html |
 | S20 | State Bank of Vietnam (consolidated text) | 30 Jun 2026 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/75-vbhn-nhnn.signed.pdf |
 | S26 | VPBank | Mar 2026 | https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2025/annual-report-2025.pdf |
@@ -840,6 +857,8 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | N02 | Statistics Office | 6 Oct 2026 | https://www.nso.gov.vn/wp-content/uploads/2026/10/Sach-trang-doanh-nghiep-Viet-Nam-nam-2026.pdf |
 | N03 | VECOM | 27 May 2026 | https://vecom.vn/bao-cao-chi-so-thuong-mai-dien-tu-viet-nam-2026 (survey figures: the full report linked there, Figures 9, 15, 16, 31 and 40) |
 | N04 | Sapo (vendor) | 30 Jan 2026 | https://www.sapo.vn/blog/buc-tranh-kinh-doanh-2025 |
+| N06 | VCCI | 4 May 2026 | https://www.vcci.com.vn/news/tu-9-5-tiktok-shop-tiep-tuc-tang-bieu-phi-voi-nha-ban-hang |
+| N08 | VCCI | 23 May 2026 | https://vcci.com.vn/tin-tuc/san-thuong-mai-dien-tu-dua-tang-phi-day-nguoi-ban-hang-vao-the-kho |
 | N10 | Shopee | 22 Mar 2026 | https://shopee.vn/blog/so-du-tai-khoan-shopee-la-gi/ |
 | N11 | Sapo (vendor) | 1 Apr 2025 (last updated) | https://www.sapo.vn/cap-nhat-tinh-nang/doi-soat-don-chua-thanh-toan |
 | N18 | Hà Tĩnh provincial portal | 28 May 2026 | https://hatinh.gov.vn/vi/bai-viet/tu-17-doanh-nghiep-sieu-nho-duoc-bo-tri-nguoi-than-lam-ke-toan |
@@ -890,6 +909,6 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 |---|---|
 | Case | Official Round 2 case study, Topic 2: AI Merchant Revenue Assurance Agent (11 pages). Binding sources, in order: the published clarifications log, the case, the data package (Case §9) |
 | Data package | The organisers' synthetic dataset: 40 merchants, 2,400 orders, contracts, root-cause catalogue, practice set of 50 orders, VPBank merchant-services snapshot |
-| Team documents | `docs/proposal/architecture.md`, the design of the MVP ("Architecture"); `docs/generated/figures.md`, `rules.md` and `agent-eval.md`, every dataset figure, every parameter and the agent's measured results, produced by the product; research notes `docs/research/08-dataset-study.md` (RN08) and `10-model-cost.md` (RN10); the business case, `docs/business/financial-model.md` and `.xlsx` |
+| Team documents | `docs/proposal/architecture.md`, the design of the MVP; `docs/generated/figures.md`, `rules.md` and `agent-eval.md`, every dataset figure, every parameter and the agent's measured results, produced by the product; research notes `docs/research/08-dataset-study.md` (RN08) and `10-model-cost.md` (RN10); the business case, `docs/business/financial-model.md` and `.xlsx` |
 | Requirements | `docs/requirements/use-cases.md`, use cases and user stories with acceptance criteria (deliverable 4); `docs/requirements/rtm.md`, from each case requirement to features, screens, tests and owners |
 | Diagrams | `docs/diagrams/`: the Business Flow Diagram (deliverable 3), `REVIA-BPMN-as-is.pdf` and `REVIA-BPMN-to-be.pdf`, shown in Appendix D; `REVIA-business-flow-as-is.pdf` and `-to-be.pdf`, the same journey from the AI's role |
