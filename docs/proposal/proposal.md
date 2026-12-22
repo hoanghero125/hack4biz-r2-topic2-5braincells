@@ -1,8 +1,8 @@
-# Proposal: REVIA, an AI revenue assurance agent for multi-channel SME retailers
+# Proposal: REVIA, an AI revenue assurance agent for multi-channel sellers
 
 Hack4Biz Season 1, Round 2, Topic 2 (VPBank). Team 5 braincells. Status: as built, 18 December 2026 (version 1: 10 December 2026; version 2: 14 December 2026).
 
-REVIA: an AI-powered collection assurance service for multi-channel SME retailers.
+REVIA: an AI-powered collection assurance service for multi-channel sellers. The target customer was changed after this proposal to household businesses and micro enterprises (BRD section 1.2); sections 1, 5 and 12 keep the earlier wording.
 
 The team agreed the product idea on 14 December 2026: the customer, the users, the problem and the solution. It is in Vietnamese in [`revia-de-xuat-nhom.md`](revia-de-xuat-nhom.md), and it wins over this document where the two differ on the product. This document keeps the design, the evidence and the plan.
 
@@ -44,7 +44,7 @@ Product name: **REVIA**, short for Revenue Intelligence Assistant, decided on 17
 
 **What we build.** A web product with an AI agent that, for every order, works out what the merchant should have received and when, compares that with what actually arrived, and sorts each difference into one of four kinds: a **delay** (wait), a **loss** (claim), an **excess** (give back) or a **bookkeeping issue** (correct the books). For each one it names the cause, the amount, who should act, and what approval is needed. It never moves money or changes the books itself.
 
-**Who it is for.** Small and medium retail businesses (SME) that sell on several channels (their own website and social channels, marketplaces, possibly physical stores) and collect by COD, bank transfer, QR, card and e-wallet through several providers. Household businesses with a similar reconciliation process are the secondary segment. The primary user is the accountant or staff member who reconciles revenue; the secondary user is the owner, director or finance manager.
+**Who it was for in this proposal.** Small and medium retail businesses (SME) that sell on several channels (their own website and social channels, marketplaces, possibly physical stores) and collect by COD, bank transfer, QR, card and e-wallet through several providers. Household businesses with a similar reconciliation process are the secondary segment. The primary user is the accountant or staff member who reconciles revenue; the secondary user is the owner, director or finance manager.
 
 **Why this should win.**
 
@@ -171,7 +171,7 @@ This round delivers the eleven items listed in section 14: a working MVP on the 
 | **In scope** | The whole journey on the data package: Analyze, Forecast, Evaluate and Recommend, and act with approval. For every order: what the merchant should receive and when, with the reasons behind both (which contract row, which time the clock started from, and whether the date was moved past the cut-off hour or a non-business day), which also serve as the audit trail; whether a difference is a delay, a loss, an excess or a bookkeeping error, its cause and the money at stake. An AI agent that investigates each exception, explains it and drafts the action, with a checker on its output. The screens below, numbered 1 to 10 as in BRD section 4 and architecture section 8.3 (1 Sign in, 2 Overview, 3 Orders, 4 Case file, 5 To do and Proposals and approvals, 6 Not yet due, 7 to 9 the tabs of Channel analysis, 10 Businesses and Business summary for bank staff), with the bank's portfolio view cut. One-person and two-person approval, the audit trail and the consent step. The channel recommendation with the VPBank alternative. The four demonstration situations and the edge case. The eleven deliverables |
 | **Out of scope** | The bank's portfolio view and the live re-run of an investigation, cut on 14 December to recover lost time: one consent-gated merchant page and the stored result stay. Executing anything: the product moves no money, posts nothing to the books and sends nothing to a provider or a customer. Live connections to banks, payment providers, marketplaces, carriers or accounting software: the MVP reads the data package. Uploading a bank statement file: named in the team's product idea, but the MVP reads bank lines from the data package, and the upload is a roadmap item. Real merchants and real personal data. Lending on verified revenue, which is a roadmap idea. A mobile app. Grouping small claims into one claim per provider, which is a roadmap idea |
 | **Not built** | The plain-language question box, and a screen that lists the rules and method |
-| **Focus, not a limit** | The product and the pitch are aimed at multi-channel SME retailers, with household businesses as the secondary segment. Orders from every channel in the data are still processed |
+| **Focus, not a limit** | The product and the pitch were aimed at multi-channel SME retailers, with household businesses as the secondary segment. Orders from every channel in the data are still processed |
 
 What is cut first if time runs short, and what is never cut, is in section 13.
 
@@ -193,7 +193,7 @@ The user in this journey is the accountant or staff member who reconciles revenu
 |---|---|---|
 | Overview | What is due under the contract against what was received; money owed to the merchant and money held for customers; the head of the to-do list; orders by status; matching by sales channel; payouts due soon | Analyze |
 | Orders, To do, Not yet due | Every order with its expected net and date; the exceptions in priority order, customer money first; the orders still inside their payout window, with no action | Forecast, Evaluate, Recommend |
-| Case file | Tabs Summary, Evidence, AI investigation, Proposal and History: expected against actual, the evidence trail, the agent's reasoning beside the rule engine's view and whether they agree, the proposal and its record; a pair view for a mis-linked payment | Forecast, Evaluate, Recommend |
+| Case file | Tabs Summary, Evidence, AI analysis, Proposal and History: expected against actual, the evidence trail, the agent's reasoning beside the rule engine's view and whether they agree, the proposal and its record; a pair view for a mis-linked payment | Forecast, Evaluate, Recommend |
 | Proposals and approvals | Proposals by state, the approvers, approve or reject with a note, the second approver, the export | Recommend, protections |
 | Channel analysis | Tab Measures (match rate, fees, settlement speed, owed and held, by channel or by provider); tab Advice (keep, change provider, add or drop, with the VPBank comparison and what is an assumption); tab Sharing with the bank (the merchant's consent) | Analyze, Recommend, section 6.3, protections |
 | Businesses, Business summary | For bank staff: the businesses, and one consenting business's totals and the verdict for each channel | Bank staff |
@@ -209,7 +209,7 @@ Together they cover all four kinds of difference the case names.
 | 1 | ORD-00047, MCH-018 (fixed) | Loss: money at risk | COD collected by the carrier on 3 September, expected 14 September, still unpaid. Claim VND 418,460 after the carrier fee. Owner: carrier operations. One approver |
 | 2 | ORD-00373, MCH-011 (fixed) | Excess: customer money | Two successful charges of VND 931,000 three minutes apart, both paid out. The customer is owed VND 931,000. The merchant received VND 922,807 too much after fees, so a full refund costs it the VND 8,193 fee unless the provider returns it. Refund proposal, top of the queue. Two approvers, because the books also change |
 | 3 | ORD-02186, MCH-018 (fixed) | Delay: no loss, no chase | COD ordered on a Saturday evening, expected 2 December, grace to 3 December. In transit. The product says: do nothing, look again after 3 December |
-| 4 | ORD-02095, MCH-030 (ours) | Bookkeeping | A household business (the secondary segment) on its own website. MoMo charged VND 25,170, which is correct under the contract in force since 15 October. The books recorded VND 18,458 at the old rate, leaving VND 6,712 open. The agent weighs "provider overcharged" against "books out of date", checks the contract by date, and concludes: correct the books, do not claim. Two approvers, because the books change |
+| 4 | ORD-02095, MCH-030 (ours) | Bookkeeping | A household business on its own website. MoMo charged VND 25,170, which is correct under the contract in force since 15 October. The books recorded VND 18,458 at the old rate, leaving VND 6,712 open. The agent weighs "provider overcharged" against "books out of date", checks the contract by date, and concludes: correct the books, do not claim. Two approvers, because the books change |
 
 **Why this fourth situation.** The fixed three are a loss, an excess and a delay. This adds the bookkeeping kind, on a merchant of the secondary segment, on the own-website channel. It also shows the product stopping a wrong action: a claim to a provider that did nothing wrong.
 
@@ -245,7 +245,7 @@ In this dataset the rule engine can settle every cause on its own: each of the 2
 1. **A second reading of every exception,** reached without the engine's answer.
 2. **The explanation.** It sets out the competing explanations and the records that rule each one out. In situation 4, an open amount on a MoMo order could be a provider overcharge or books on an old rate; the agent shows why it is the second.
 3. **Conflicting evidence stated, not guessed away.** When the gateway reference and the OMS link point at different orders, the agent says so and the rules send the case to a person (the headline edge case).
-4. **A draft in the recipient's terms, checked but not shown.** The agent drafts the action; the checker tests the draft, but the proposal always carries the rules' draft and the agent's draft is not served.
+4. **A draft in the recipient's terms, checked.** The agent drafts the action; the checker tests the draft. An accepted draft whose amounts are the proposal's is the text of the letter; otherwise the letter carries the rules' draft.
 5. **Channel advice in plain words,** from the cost and speed the engine measured for each channel. Not built: the channel verdicts are the rules' (section 10).
 
 Real merchant data is messier than this dataset: references go missing, formats differ, and one order can have several problems. That is where a second reading that weighs evidence earns its place.

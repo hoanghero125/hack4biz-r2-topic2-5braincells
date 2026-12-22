@@ -49,7 +49,7 @@ REVIA (Revenue Intelligence Assistant) tells a household business or micro enter
 | Part | State | Detail |
 |---|---|---|
 | Rule engine | Built and tested | All 21 causes, bank lines classified |
-| Workflow store | Built and tested | Two-person approvals, hash-chained audit trail |
+| Workflow store | Built and tested | Two-person approvals, audit trail in which each entry carries a fingerprint of the one before, so a changed entry is detected |
 | API behind the contract | Built and tested | Every read and write of the screens answers from the engine and the store; the recommendation is worked out from the loaded data at each start, so there is nothing stored to regenerate |
 | Web app | Built | Screens 1 to 12 of BRD section 4.1, among them Receivables, Untied credits and Period revenue; screens 13 (rules and method) and 14 (Ask) are out of this round. The case file shows the evidence with time, amount, partner reference and status, every AI run and the question to confirm |
 | Case follow-up | Built and tested | Sent, replies, the steps of a reversal (a step is recorded done once; the books need a second person), closing and days open |
@@ -76,7 +76,7 @@ The `mra` commands and the API read a `.env` file at the repository root when th
 ### Run the API
 
 `npm run dev:api` serves on http://127.0.0.1:8000. `MRA_SESSION_SECRET` signs the sign-in cookie (set your own outside development); `npm run gen:api` rewrites `docs/api/openapi.json` after a route change. Specification: [`docs/api/README.md`](docs/api/README.md).
-With the data package, every read answers from the engine and the workflow store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET`. On sample data every write route answers `501`. An AI text is served only when the checker accepted it unchanged.
+With the data package, every read answers from the engine and the workflow store, and only the regeneration of the recommendation answers `501 NOT_AVAILABLE_YET`. There is nothing to regenerate: the recommendation is worked out again at each start. On sample data every write route answers `501`. An AI text is served only when the checker accepted it unchanged.
 
 ### Front end
 
@@ -90,7 +90,7 @@ uv run --project backend mra agent run --data DIR --merchant ID [--order ID] [--
 ```
 
 It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only: `mra agent rules-only` gives every exception the rules' own reading, checked like an answer of the AI and labelled "Rules only" on the AI tab. Our stored run is not committed; [`agent-cases.md`](docs/generated/agent-cases.md) tells seven of its cases: what the AI read, the causes it weighed, what the checker refused and the letter it drafted.
-Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case.
+Three commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case; `mra agent controls` runs the control test and asks only the calls missing from its results file (none, as committed).
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default.
 
 ## Testing
@@ -131,7 +131,7 @@ MRA_DATA_DIR="$PWD/backend/tests/fixtures/mini" MRA_DB_PATH="$(mktemp -d)/mra.sq
 
 The verdicts are computed by rules, each shown with the closest VPBank service ([`figures.md`](docs/generated/figures.md), section 9).
 
-Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day and carries the order reference; VPBank publishes no settlement time. Stores keep their provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
+Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day and carries the order reference; VPBank publishes no settlement time. MCH-018's store keeps its provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
 
 ### Edge cases covered by tests
 
@@ -157,14 +157,14 @@ Holidays, weekends and the cut-off hour to the second; a short payout inside and
 
 | No. | Deliverable | Where |
 |---|---|---|
-| 1 | Project Overview (.pptx) | [`docs/business/slides/`](docs/business/slides/) |
+| 1 | Project Overview (.pptx) | [REVIA-deck.pptx](docs/business/slides/REVIA-deck.pptx), [editable](docs/business/slides/REVIA-deck-editable.pptx), [PDF](docs/business/slides/REVIA-deck.pdf); 12 slides, the organisers' limit of 20 December 2026 |
 | 2 | BRD (.docx) | [REVIA-BRD-v1.10.docx](docs/brd/REVIA-BRD-v1.10.docx), [PDF](docs/brd/REVIA-BRD-v1.10.pdf), [source](docs/brd/brd.md) |
 | 3 | Business Flow Diagram, As-Is and To-Be | [As-Is](docs/diagrams/REVIA-BPMN-as-is.pdf), [To-Be](docs/diagrams/REVIA-BPMN-to-be.pdf) |
 | 4 | Use Cases and User Stories | [`use-cases.md`](docs/requirements/use-cases.md) |
 | 5 | Wireframe or UI Mockup | [`ui-mockup.md`](docs/design/ui-mockup.md) |
 | 6 | Sequence Diagram | [`sequence-exception.png`](docs/diagrams/sequence-exception.png) |
 | 7 | API Specification | [`docs/api/README.md`](docs/api/README.md) |
-| 8 | Prompt Engineering Document | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md) |
+| 8 | Prompt Engineering Document | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md); results in [`agent-eval.md`](docs/generated/agent-eval.md) and [`agent-controls.md`](docs/generated/agent-controls.md) |
 | 9 | Source code | This repository, tag `r2-submission` (hash in the submission form and the video) |
 | 10 | README | This page |
 | 11 | Video Demo (3 to 5 minutes) | [Release `r2-submission`](https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/releases/tag/r2-submission); script: [`demo-script.md`](docs/demo-script.md) |

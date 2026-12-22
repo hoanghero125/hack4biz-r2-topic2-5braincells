@@ -109,7 +109,7 @@ The channel recommendation is built from the rules only (`backend/tests/core/tes
 - MCH-018's WEB channel is CHANGE_PROVIDER by `CHANGE_PROVIDER_COD_TO_PREPAID` and its POS channel is KEEP by `KEEP_NO_SUPPORTED_ALTERNATIVE`, with the merchant-level `ADD_SEPARATE_BUSINESS_ACCOUNT`;
 - MCH-011's WEB is CHANGE_PROVIDER by the same COD rule, SHOPEE is KEEP (`KEEP_NO_SUPPORTED_ALTERNATIVE`) and TIKTOK is KEEP (`KEEP_SOUND`).
 
-Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day and carries the order reference; VPBank publishes no settlement time. Stores keep their provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
+Recommended move for both websites: offer cash-on-delivery buyers VietQR, which each shop already accepts. MCH-018 has 2 website cash-on-delivery orders past due (VND 1,161,970), MCH-011 has 1 (VND 1,723,585). The closest VPBank service, MerchantQR (published fee 0.30% before VAT), costs more than VietQR, which is free under the current contract, so it is the better choice only if it pays within 1 business day and carries the order reference; VPBank publishes no settlement time. MCH-018's store keeps its provider (closest VPBank services: MerchantQR 0.30%, POS and SoftPOS 0.70% on domestic debit cards). No VPBank service replaces marketplace escrow.
 
 ## The agent
 

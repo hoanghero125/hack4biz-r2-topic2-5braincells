@@ -196,7 +196,7 @@ CHANGES: list[tuple[str, str, str | None, str]] = [
         "R5",
         "R",
         "One command uses it today, `mra agent smoke`: it investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost.",
-        "Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case.",
+        "Three commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case; `mra agent controls` runs the control test",
     ),
     (
         "R6",
