@@ -6,7 +6,7 @@ import { SectionCard } from '../../components/Card'
 import { outlineLinkClass } from '../../components/Button'
 import { DownloadIcon, InfoIcon } from '../../components/Icons'
 import { LabelChip, Money } from '../../components/Money'
-import { TableScroll, Td, Th, tableClass } from '../../components/Table'
+import { TableScroll, Td, Th, compactTable, tableClass } from '../../components/Table'
 import { OneLine, Tooltip } from '../../components/Tooltip'
 import { formatDate } from '../../format'
 import { counted, interpolate, useT } from '../../i18n'
@@ -143,10 +143,10 @@ function BridgeTable({ data, merchantId }: { data: PeriodRevenue; merchantId: st
   return (
     <>
       <TableScroll plain shadow label={b.tableLabel}>
-        <table className={`${tableClass} [&_th]:align-middle`}>
+        <table className={`${tableClass} ${compactTable} [&_th]:align-middle`}>
           <thead>
             <tr>
-              <Th className="left-0 z-20 min-w-40 sm:min-w-56">{b.item}</Th>
+              <Th className="left-0 z-20 min-w-40 sm:min-w-56 @max-[50rem]/table:min-w-40">{b.item}</Th>
               {columns.map((c) => (
                 <Th key={c.name} align="right" className={c.channel === null ? `${pinned} z-20` : ''}>
                   <span className="flex flex-col items-end gap-0.5 py-1">
