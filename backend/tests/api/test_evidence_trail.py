@@ -258,6 +258,39 @@ def test_mini_the_missing_credit_was_due_on_the_contract_date_not_at_the_end_of_
         assert body["missingCredit"]["dueDate"] == body["expectedPayoutDate"], order
 
 
+def bank_lines_of(body: Json) -> list[str]:
+    return [e["recordId"] for e in body["evidence"] if e["kind"] == "BANK_LINE"]
+
+
+def test_mini_a_duplicate_capture_lists_the_bank_credit_of_its_payout(
+    mini_details: dict[str, tuple[str, Json]],
+) -> None:
+    reference = {
+        r["settlement_id"]: r["bank_reference"] for r in rows(MINI_ROOT, "settlements.csv")
+    }
+    payout_of = {r["line_id"]: r["settlement_id"] for r in rows(MINI_ROOT, "settlement_lines.csv")}
+    credit = {
+        r["end_to_end_id"]: r["statement_line_id"]
+        for r in rows(MINI_ROOT, "bank_statement.csv")
+        if r["end_to_end_id"]
+    }
+    body = mini_details["ORD-0008"][1]
+    assert body["rootCause"] == "DUPLICATE_CAPTURE"
+    listed = [e["recordId"] for e in body["evidence"] if e["kind"] == "PAYOUT_LINE"]
+    assert listed
+    assert bank_lines_of(body) == sorted({credit[reference[payout_of[x]]] for x in listed})
+    kinds = [e["kind"] for e in body["evidence"]]
+    assert kinds.index("PAYOUT_LINE") < kinds.index("BANK_LINE")
+
+
+def test_mini_an_order_awaiting_its_credit_lists_no_bank_line(
+    mini_details: dict[str, tuple[str, Json]],
+) -> None:
+    for order in ("ORD-0032", "ORD-0033", "ORD-0043"):
+        assert mini_details[order][1]["missingCredit"] is not None, order
+        assert bank_lines_of(mini_details[order][1]) == [], order
+
+
 # --- the package --------------------------------------------------------------------------------
 
 

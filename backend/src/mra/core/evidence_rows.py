@@ -170,13 +170,18 @@ class EvidenceTrail:
         }
 
     def rows(self, a: OrderAssessment, ev: OrderEvidence) -> tuple[EvidenceRow, ...]:
-        """Every record the order's findings cite, or on an order with none the records of its own
-        sale and money, each once, with the shipment of a cash-on-delivery order, its book row and
-        the contract row its amount due is priced on. They come in the order of `TRAIL`. A record
-        is named by its table and its id: two tables may give a row the same id."""
-        refs = [ref for finding in a.findings for ref in finding.evidence]
-        if not a.findings:
-            refs = self._own_records(ev)
+        """Every record the order's findings cite and the payout and bank lines of its own money,
+        or on an order with no finding the records of its own sale and money, each once, with the
+        shipment of a cash-on-delivery order, its book row and the contract row its amount due is
+        priced on. They come in the order of `TRAIL`. A record is named by its table and its id:
+        two tables may give a row the same id."""
+        refs = self._own_records(ev)
+        if a.findings:
+            money = ("settlement_line", "bank_statement")
+            refs = [
+                *(ref for ref in refs if ref.table in money),
+                *(ref for finding in a.findings for ref in finding.evidence),
+            ]
         if ev.shipment is not None and ev.shipment.cod_amount_vnd > 0:
             refs.append(EvidenceRef("shipment", ev.shipment.shipment_id))
         order_id, contract_id = ev.order.order_id, ev.forecast.contract_id
