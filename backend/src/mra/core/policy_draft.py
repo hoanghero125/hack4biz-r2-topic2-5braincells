@@ -101,8 +101,27 @@ _APPROVAL: dict[str, dict[ApprovalRule, str]] = {
 }
 
 
-def approval_text(rule: ApprovalRule, threshold_vnd: int, lang: str) -> str:
-    return _APPROVAL[lang][rule].format(threshold=format_vnd(threshold_vnd, lang))
+# One approver on a plan that refunds a customer: money leaves, so the books may need a correction.
+_REFUND_ONE_APPROVER: dict[str, str] = {
+    "vi": (
+        "Số tiền hoàn không vượt {threshold}, nên cần một người phê duyệt. "
+        "Bút toán điều chỉnh sổ sách, nếu có, cần thêm người phê duyệt thứ hai."
+    ),
+    "en": (
+        "The refund is not above {threshold}, so one approver. "
+        "A correction of the books, if needed, takes a second approver."
+    ),
+}
+
+
+def approval_text(
+    rule: ApprovalRule, threshold_vnd: int, lang: str, *, refund: bool = False
+) -> str:
+    """The reason for the number of approvers; `refund` says that the plan refunds a customer."""
+    template = _APPROVAL[lang][rule]
+    if refund and rule is ApprovalRule.SINGLE_APPROVAL:
+        template = _REFUND_ONE_APPROVER[lang]
+    return template.format(threshold=format_vnd(threshold_vnd, lang))
 
 
 _RECIPIENT: dict[str, dict[Recipient, str]] = {
