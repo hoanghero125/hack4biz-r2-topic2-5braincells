@@ -216,6 +216,21 @@ def test_ac86_the_two_purposes_are_independent_and_precheck_does_not_open_the_su
     assert got[ADVISORY]["status"] == "GRANTED" and got[PRECHECK]["status"] == "WITHDRAWN"
 
 
+def test_us44_bank_advice_is_granted_and_withdrawn_without_touching_the_financing_consent(
+    mini_app: FastAPI,
+) -> None:
+    assert grant(mini_app, MINI_A, ADVISORY).status_code == 201
+    got = consents(mini_app, MINI_A)
+    assert got[ADVISORY]["status"] == "GRANTED" and got[PRECHECK]["status"] == "NOT_ASKED"
+    assert grant(mini_app, MINI_A, PRECHECK).status_code == 201
+    assert grant(mini_app, MINI_A, ADVISORY, "WITHDRAW").status_code == 201
+    got = consents(mini_app, MINI_A)
+    assert got[ADVISORY]["status"] == "WITHDRAWN" and got[PRECHECK]["status"] == "GRANTED"
+    assert_error(
+        bank_client(mini_app).get(f"/api/bank/merchants/{MINI_A}/summary"), 403, "CONSENT_REQUIRED"
+    )
+
+
 def test_ac87_mini_shared_with_bank_follows_the_latest_advisory_record(mini_app: FastAPI) -> None:
     def shared(merchant: str) -> bool:
         owner = client_of(mini_app, "MERCHANT_OWNER", merchant)

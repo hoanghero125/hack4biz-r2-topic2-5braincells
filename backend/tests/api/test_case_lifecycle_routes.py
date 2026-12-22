@@ -148,9 +148,14 @@ def test_a_case_that_is_not_approved_cannot_be_marked_sent(tmp_path: Path) -> No
 
 def test_the_bank_cannot_take_a_step_of_a_merchants_case(tmp_path: Path) -> None:
     app, db = setup(tmp_path)
-    pid, _ = approved_claim(app, db)
+    pid, owner = approved_claim(app, db)
     response = client_of(app, BANK).post(path(MINI_C, pid, "sent"), json={})
-    assert response.status_code == 403
+    assert_error(response, 403, "FORBIDDEN_MERCHANT")
+    owner.post(path(MINI_C, pid, "sent"), json={})
+    for outsider in (client_of(app, BANK), client_of(app, OWNER, MINI_A)):
+        response = outsider.post(path(MINI_C, pid, "close"), json={"reason": "x"})
+        assert_error(response, 403, "FORBIDDEN_MERCHANT")
+    assert owner.get(path(MINI_C, pid)).json()["state"] == "SENT"
 
 
 # --- a reversal: four legs, then closed -----------------------------------------------------
@@ -182,6 +187,18 @@ def test_a_reversal_closes_only_when_its_four_legs_are_marked(tmp_path: Path) ->
     assert (closed["state"], closed["closeBasis"]) == ("CLOSED", "LEGS")
     kinds = [kind for kind, _ in events_of(owner, MINI_A, pid)]
     assert kinds.count("LEG_RECORDED") == 4 and kinds[-1] == "PROPOSAL_CLOSED"
+
+
+def test_a_refund_step_already_done_is_refused_a_second_time(tmp_path: Path) -> None:
+    app, db = setup(tmp_path)
+    pid = approved_reversal(app, db)
+    owner = client_of(app, OWNER, MINI_A)
+    owner.post(path(MINI_A, pid, "sent"), json={})
+    refunded = {"leg": "CUSTOMER_REFUND", "status": "DONE"}
+    assert owner.post(path(MINI_A, pid, "legs"), json=refunded).status_code == 200
+    before = events_of(owner, MINI_A, pid)
+    assert_error(owner.post(path(MINI_A, pid, "legs"), json=refunded), 409, "INVALID_STATE")
+    assert events_of(owner, MINI_A, pid) == before
 
 
 def test_an_unknown_leg_is_refused(tmp_path: Path) -> None:
