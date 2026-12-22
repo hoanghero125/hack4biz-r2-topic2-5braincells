@@ -47,15 +47,20 @@ export function fixtureOverview(merchantId: string): MerchantOverview {
   const onTheWay = orders.filter((o) => o.isException === false && o.insideWindow === true)
   const matched = orders.filter((o) => o.isException === false && o.insideWindow !== true)
   const earned = breakdown([...matched, ...onTheWay], net)
+  const received = breakdown(matched, net).totalVnd
+  const owed = breakdown(needsAction, exposure)
+  const held = { ...NO_PARTS, totalVnd: 120_000, contractualVnd: 120_000 }
+  const way = pile(onTheWay)
   return {
     merchantId,
     cutoffDate: fixtureMeta.cutoffDate,
     earnedVnd: earned.totalVnd,
     earnedParts: earned,
-    receivedVnd: breakdown(matched, net).totalVnd,
-    piles: { matched: pile(matched), onTheWay: pile(onTheWay), needsAction: pile(needsAction), notAssessed: pile(notAssessed) },
-    owed: breakdown(needsAction, exposure),
-    held: { ...NO_PARTS, totalVnd: 120_000, contractualVnd: 120_000 },
+    receivedVnd: received,
+    piles: { matched: pile(matched), onTheWay: way, needsAction: pile(needsAction), notAssessed: pile(notAssessed) },
+    owed,
+    held,
+    tiesOut: earned.totalVnd - received === owed.totalVnd + way.amountVnd - held.totalVnd,
     priorities: [],
   }
 }

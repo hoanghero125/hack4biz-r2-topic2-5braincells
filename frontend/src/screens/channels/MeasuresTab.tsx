@@ -163,7 +163,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
     const c = m.columns
     body = (
       <TableScroll plain shadow label={m.tableLabel[group]}>
-        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1.5 [&_th:not(:first-child)]:px-1.5'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[3.75rem] [&_th]:leading-4`}>
+        <table className={`${tableClass} ${narrow ? PHONE_PADDING : '[&_td:not(:first-child)]:px-1 [&_th:not(:first-child)]:px-1'} [&_th]:align-middle [&_th]:text-balance [&_th:not(:first-child)]:min-w-[3.5rem] [&_th]:leading-4 @max-[64rem]/table:[&_[data-tone=label]]:max-w-[6.5rem] @max-[64rem]/table:[&_[data-tone=label]]:whitespace-normal`}>
           <thead>
             <tr>
               <Th className={`left-0 z-20 ${'@min-[48rem]/table:w-[15%]'}`}>{m.group[group]}</Th>
@@ -230,7 +230,7 @@ export function MeasuresTab({ merchantId }: { merchantId: string }) {
               narrow={narrow}
               name={m.total}
               ordersOf={(kind) => ordersPath(merchantId, behind(kind))}
-              first={<span className={`font-semibold ${narrow ? '' : 'whitespace-nowrap'}`}>{m.total}</span>} />
+              first={<span className={`font-semibold ${narrow ? '' : '@min-[64rem]/table:whitespace-nowrap'}`}>{m.total}</span>} />
           </tbody>
         </table>
       </TableScroll>

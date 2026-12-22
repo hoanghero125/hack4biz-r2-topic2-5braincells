@@ -66,7 +66,8 @@ export function ScreenHeader({
   const { t } = useT()
   const { merchantId } = useParams()
   const { merchants, meta } = useSession()
-  const tradeName = merchants.find((m) => m.merchantId === merchantId)?.tradeName ?? t.common.emptyValue
-  const context = meta ? interpolate(t.shell.context, { tradeName, date: formatDate(meta.cutoffDate) }) : tradeName
+  const tradeName = merchants.find((m) => m.merchantId === merchantId)?.tradeName
+  // An address of a business that is not the person's names none.
+  const context = tradeName === undefined ? undefined : meta ? interpolate(t.shell.context, { tradeName, date: formatDate(meta.cutoffDate) }) : tradeName
   return <PageHeader title={title} meta={meta} context={context} crumbRef={crumbRef} titleRef={titleRef} notes={false} />
 }

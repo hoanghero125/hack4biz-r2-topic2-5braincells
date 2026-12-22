@@ -111,7 +111,7 @@ export function PayoutDays({
                 >
                   {order.orderId}
                 </Link>{' '}
-                <span className="truncate text-xs leading-4 text-muted">
+                <span className="text-xs leading-4 text-muted">
                   {interpolate(c.rowDates, {
                     expected: dayAndMonth(order.expectedPayoutDate, dash),
                     grace: dayAndMonth(order.graceEnds, dash),

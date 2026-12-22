@@ -11,6 +11,7 @@ import {
   dict,
   headers,
   idsOf,
+  makeMeasureRow,
   makeOrder,
   makeWorld,
   openApp,
@@ -107,7 +108,8 @@ describe('API AC-2 sorting offers exactly what the contract sorts by', () => {
       // wait for the answer before pressing the next header
       await waitFor(() => expect(sortedHeader(screen.getByRole('table'))).toBeDefined())
     }
-    expect([...seen].sort()).toEqual([...SORT_BY].sort())
+    // The forecast's net is still a sort value of the API; the column shows, and sorts by, the amount due.
+    expect([...seen].sort()).toEqual(SORT_BY.filter((value) => value !== 'contractualNetVnd').sort())
     noRequestFailed(app)
   })
 
@@ -209,17 +211,24 @@ describe('API AC-2 page sizes and pages', () => {
 })
 
 describe('API AC-2 filters', () => {
-  async function typeFilter(app: App, label: string, value: string) {
-    const box = screen.getAllByLabelText(label).find((e) => e.tagName === 'INPUT')!
-    await app.user.clear(box)
-    await app.user.type(box, value)
+  /** The choices of the two filters are the channels and providers the business's measures list. */
+  const openWithChoices = () => {
+    const world = makeWorld()
+    const rows = (keys: string[]) => keys.map((key) => makeMeasureRow(key, { orders: 1, dueOrders: 1, matched: 1, inTransit: 0, owedVnd: 0 }))
+    world.measures[MERCHANT_A] = { CHANNEL: rows(['CH_EVEN', 'CH_ODD', 'WEB']), PROVIDER: rows(['PV_THREE', 'PV_OTHER', 'BANK_TRANSFER', 'NO_PAYMENT']) }
+    return open('vi', world)
+  }
+  async function choose(app: App, label: string, value: string) {
+    const select = screen.getByLabelText(label)
+    await waitFor(() => expect(select.querySelector(`option[value="${value}"]`)).not.toBeNull())
+    await app.user.selectOptions(select, value)
   }
   const all = makeWorld().orders[MERCHANT_A]!
   const byChannel = (c: string) => all.filter((o) => o.channel === c)
 
   it('API AC-2 the channel filter sends channel= and shows only that channel\'s orders', async () => {
-    const { app } = await open()
-    await typeFilter(app, t.orders.filters.channel, 'CH_EVEN')
+    const { app } = await openWithChoices()
+    await choose(app, t.orders.filters.channel, 'CH_EVEN')
     await waitFor(() => expect(app.lastList()!.params.get('channel')).toBe('CH_EVEN'))
     await waitFor(() => expect(app.lastList()!.status).toBe(200))
     await waitFor(() => expect(idsOnScreen()).toHaveLength(25))
@@ -227,32 +236,23 @@ describe('API AC-2 filters', () => {
     noRequestFailed(app)
   })
 
-  // Added (demo wording): the filters take the names the table shows, in either language, and ask by code; a name
-  // shared by a channel and a provider (GrabFood) stands for the code of the filter's own kind.
-  for (const [label, typed, code] of [
-    ['channel', 'Website', 'WEB'],
-    ['channel', 'grabfood', 'GRAB'],
-    ['provider', 'GrabFood', 'GRABFOOD'],
-    ['provider', 'Chuyển khoản', 'BANK_TRANSFER'],
-    ['provider', 'Bank transfer', 'BANK_TRANSFER'],
-  ] as const) {
-    it(`API AC-2 the ${label} filter asks for ${code} when "${typed}" is typed`, async () => {
-      const { app } = await open()
-      await typeFilter(app, t.orders.filters[label], typed)
-      await waitFor(() => expect(app.lastList()!.params.get(label)).toBe(code))
-    })
-  }
+  it('API AC-2 the two filters offer the business\'s channels and providers by name', async () => {
+    await openWithChoices()
+    const names = (label: string) => [...(screen.getByLabelText(label) as HTMLSelectElement).options].map((o) => o.textContent)
+    await waitFor(() => expect(names(t.orders.filters.channel)).toEqual([t.orders.filters.all, 'CH_EVEN', 'CH_ODD', 'Website']))
+    expect(names(t.orders.filters.provider)).toEqual([t.orders.filters.all, 'Chuyển khoản', 'PV_OTHER', 'PV_THREE'])
+  })
 
   it('API AC-2 the channel filter opened from an address shows the channel by its name', async () => {
     const app = await openApp({ path: `${ORDERS}?channel=WEB`, signedInAs: OWNER, world: makeWorld(), language: 'vi' })
-    const box = (await screen.findAllByLabelText(t.orders.filters.channel)).find((e) => e.tagName === 'INPUT') as HTMLInputElement
-    expect(box.value).toBe('Website')
+    const box = (await screen.findByLabelText(t.orders.filters.channel)) as HTMLSelectElement
+    expect(box.selectedOptions[0]!.textContent).toBe('Website')
     await waitFor(() => expect(app.lastList()!.params.get('channel')).toBe('WEB'))
   })
 
   it('API AC-2 the provider filter sends provider= and shows only that provider\'s orders', async () => {
-    const { app } = await open()
-    await typeFilter(app, t.orders.filters.provider, 'PV_THREE')
+    const { app } = await openWithChoices()
+    await choose(app, t.orders.filters.provider, 'PV_THREE')
     await waitFor(() => expect(app.lastList()!.params.get('provider')).toBe('PV_THREE'))
     await waitFor(() => expect(app.lastList()!.status).toBe(200))
     await waitFor(() => expect(idsOnScreen().length).toBeGreaterThan(0))
@@ -280,17 +280,17 @@ describe('API AC-2 filters', () => {
   })
 
   it('API AC-2 a filter that matches nothing shows the empty state, not an error', async () => {
-    const { app } = await open()
-    await typeFilter(app, t.orders.filters.channel, 'NO_SUCH_CHANNEL')
+    const { app } = await openWithChoices()
+    await app.user.type(screen.getByLabelText(t.orders.filters.orderId), 'NO-SUCH-CODE')
     expect(await screen.findByText(t.orders.states.empty)).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('API AC-2 changing a filter returns to page 1', async () => {
-    const { app } = await open()
+    const { app } = await openWithChoices()
     await app.user.click(screen.getByRole('button', { name: t.orders.paging.next }))
     await waitFor(() => expect(app.lastList()!.params.get('page')).toBe('2'))
-    await typeFilter(app, t.orders.filters.channel, 'CH_ODD')
+    await choose(app, t.orders.filters.channel, 'CH_ODD')
     await waitFor(() => expect(app.lastList()!.params.get('channel')).toBe('CH_ODD'))
     expect(app.lastList()!.params.get('page') ?? '1').toBe('1')
   })

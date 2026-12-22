@@ -45,6 +45,14 @@ export const orders: typeof vi = {
       label: 'No capture recorded',
       explanation: 'There is a payment, but no successful capture of the money.',
     },
+    DIRECT_TRANSFER: {
+      label: 'Direct transfer, no payout date',
+      explanation: 'The customer transfers straight to the seller, not through a payout, so there is no expected payout date.',
+    },
+    PARTIAL_PAYMENT: {
+      label: 'Paid in part, no date yet',
+      explanation: 'The customer has paid only part of the order, so the expected payout date cannot be worked out yet.',
+    },
     CAPTURE_TIE: {
       label: 'Captures tied',
       explanation: 'Several captures share the same time, so the right one cannot be chosen.',
@@ -107,8 +115,8 @@ export const orders: typeof vi = {
     exceptionsOnly: 'Exceptions only',
     withoutExceptions: 'Without exceptions',
     reset: 'Clear filters',
-    channelPlaceholder: 'All channels',
-    providerPlaceholder: 'All providers',
+    orderId: 'Order code',
+    orderIdPlaceholder: 'Whole code or part of it',
   },
   sort: {
     label: 'Sort by',

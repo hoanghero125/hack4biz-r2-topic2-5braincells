@@ -232,7 +232,7 @@ export function WatchingScreen() {
                     <Td tight className="whitespace-nowrap">
                       {status === 'OVERDUE' ? (
                         <Badge tone="action" dot>
-                          {order && !order.graceEnds ? t.common.kinds.LOSS : w.status.overdue}
+                          {w.status.overdue}
                         </Badge>
                       ) : (
                         <Badge tone="neutral">{w.status.inTerm}</Badge>

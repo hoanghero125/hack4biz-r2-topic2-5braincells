@@ -45,6 +45,14 @@ export const orders = {
       label: 'Chưa ghi nhận thu tiền',
       explanation: 'Có thanh toán nhưng chưa có giao dịch ghi nhận thu tiền thành công.',
     },
+    DIRECT_TRANSFER: {
+      label: 'Chuyển khoản trực tiếp, không có đợt chi trả',
+      explanation: 'Khách chuyển khoản trực tiếp cho người bán, không qua đợt chi trả nào, nên không có ngày thu dự kiến.',
+    },
+    PARTIAL_PAYMENT: {
+      label: 'Mới thu một phần, chưa có ngày thu',
+      explanation: 'Khách mới trả một phần số tiền của đơn nên chưa xác định được ngày thu dự kiến.',
+    },
     CAPTURE_TIE: {
       label: 'Nhiều giao dịch thu tiền ngang nhau',
       explanation: 'Có nhiều giao dịch thu tiền cùng thời điểm, không chọn được giao dịch đúng.',
@@ -107,8 +115,8 @@ export const orders = {
     exceptionsOnly: 'Chỉ ngoại lệ',
     withoutExceptions: 'Không có ngoại lệ',
     reset: 'Xóa bộ lọc',
-    channelPlaceholder: 'Tất cả kênh',
-    providerPlaceholder: 'Tất cả nhà cung cấp',
+    orderId: 'Mã đơn',
+    orderIdPlaceholder: 'Cả mã hoặc một phần',
   },
   sort: {
     label: 'Sắp xếp theo',
