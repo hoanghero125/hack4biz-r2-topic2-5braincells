@@ -5,7 +5,7 @@ value, a figure becomes a field. It holds no rule. Which order decides a finding
 state and its rank come from `mra.core.queue`; the policy's decisions come from `mra.core.policy`.
 """
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol, TypedDict
@@ -83,6 +83,7 @@ from mra.core.queue import (
     determination_subject,
     entry_state,
     has_verdict,
+    lacks_second_approver,
 )
 from mra.core.records import OrderId
 from mra.core.sizing import OrderAssessment
@@ -539,9 +540,10 @@ def legs_of(stored: Proposal) -> list[CaseLeg]:
     return legs
 
 
-def proposal_of(stored: Proposal, changed: bool) -> ProposalAnswer:
+def proposal_of(stored: Proposal, changed: bool, approvers: Set[str]) -> ProposalAnswer:
     """A stored proposal as the contract's. The money, the lines, the dates and the texts are what
-    was stored with it, never recomputed; `changed` says whether the run now gives another plan."""
+    was stored with it, never recomputed; `changed` says whether the run now gives another plan,
+    and `approvers` are the users of the merchant who may decide."""
     lead = stored.components[0]
     return ProposalAnswer(
         proposal_id=stored.proposal_id,
@@ -556,6 +558,9 @@ def proposal_of(stored: Proposal, changed: bool) -> ProposalAnswer:
         approvals_required=stored.approvals_required,
         approval_rule=ApprovalRule(stored.approval_rule.value),
         approvals_given=[approval_record_of(a) for a in stored.approvals],
+        second_approver_missing=lacks_second_approver(
+            stored.state.value, approvers, {a.user_id for a in stored.approvals}
+        ),
         finding_changed_since_snapshot=changed,
         explanation=stored.approval_rule_text,
         journal_lines=journal_lines_of(stored.finding_snapshot),
@@ -600,12 +605,14 @@ def proposals_of(
     run_id: str,
     stored: Sequence[Proposal],
     p: RuleParams,
+    approvers: Set[str],
 ) -> list[ProposalAnswer]:
     """The stored proposals as the contract's, each compared with what the run says now."""
     return [
         proposal_of(
             s,
             current_snapshot_hash(s, run, run_id, answer_of(store, ctx, s), p) != s.substance_hash,
+            approvers,
         )
         for s in stored
     ]

@@ -496,6 +496,14 @@ def test_ac67_awaits_is_false_for_every_other_state(proposal_state: str) -> None
     assert queue().awaits(proposal_state, False, False) is False
 
 
+def test_us26_a_second_approver_is_missing_only_when_everyone_who_may_approve_has_decided() -> None:
+    lacks = queue().lacks_second_approver
+    assert lacks("AWAITING_SECOND", {"owner"}, {"owner"}) is True
+    assert lacks("AWAITING_SECOND", {"owner", "accountant"}, {"owner"}) is False
+    assert lacks("PROPOSED", {"owner"}, set()) is False  # the first approval is still to come
+    assert lacks("APPROVED", {"owner"}, {"owner"}) is False
+
+
 # --- which entry takes an answer ------------------------------------------------------------------
 
 

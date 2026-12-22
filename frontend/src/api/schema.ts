@@ -2316,6 +2316,12 @@ export interface components {
             legs?: components["schemas"]["CaseLeg"][];
             /** Replies */
             replies?: components["schemas"]["PartnerReply"][];
+            /**
+             * Secondapprovermissing
+             * @description The proposal waits for its second approval and the business has no other user who may give it: a second approver must be named.
+             * @default false
+             */
+            secondApproverMissing: boolean;
             /** @description Null when nothing leaves the company, and in a list of proposals. */
             letter?: components["schemas"]["ProposalLetter"] | null;
         };

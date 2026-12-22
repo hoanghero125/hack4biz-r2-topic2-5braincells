@@ -6,7 +6,7 @@ one merchant-level record. The policy's decision for the order that decides an e
 can be done; a stored proposal or answer, passed in as a plain string, says where the entry stands.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass
 from datetime import date
 
@@ -339,6 +339,12 @@ def awaits(proposal_state: str, finding_changed: bool, already_decided: bool) ->
     return proposal_state in ("PROPOSED", "AWAITING_SECOND") and not (
         finding_changed or already_decided
     )
+
+
+def lacks_second_approver(proposal_state: str, approvers: Set[str], decided_by: Set[str]) -> bool:
+    """True when the proposal awaits its second approval and every user who may give one has
+    already decided on it: another approver must be named first."""
+    return proposal_state == "AWAITING_SECOND" and approvers <= decided_by
 
 
 def accepts_determination(entry: QueueEntry, d0: PolicyDecision | None, state: str) -> bool:

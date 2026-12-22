@@ -194,6 +194,7 @@ export function fixtureProposals(merchantId: string): Proposal[] {
         approvalsRequired: 1,
         approvalRule: 'SINGLE_APPROVAL',
         approvalsGiven: [],
+        secondApproverMissing: false,
         findingChangedSinceSnapshot: false,
         explanation: '',
         journalLines: [],

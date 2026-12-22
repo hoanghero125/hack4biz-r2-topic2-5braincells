@@ -8106,6 +8106,12 @@
             "type": "array",
             "title": "Replies"
           },
+          "secondApproverMissing": {
+            "type": "boolean",
+            "title": "Secondapprovermissing",
+            "description": "The proposal waits for its second approval and the business has no other user who may give it: a second approver must be named.",
+            "default": false
+          },
           "letter": {
             "anyOf": [
               {
