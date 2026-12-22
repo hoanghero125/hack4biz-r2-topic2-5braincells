@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import type { DifferenceType, Finding, OrderDetail } from '../../api/types'
 import { Code } from '../../components/Code'
 import { Money } from '../../components/Money'
@@ -9,6 +10,7 @@ import { useSession } from '../../session'
 import { StatementCheck, hasStatementCheck } from '../credits/StatementCheck'
 import { causeLabel } from '../shared/causeLabel'
 import type { CaseData } from './caseData'
+import { checkOutcomes } from './checkOutcomes'
 import { BooksTable, Head, Row, WorkingTable } from './FigureTables'
 import { PairView } from './PairView'
 import { SectionTitle } from './SectionTitle'
@@ -51,7 +53,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * The date steps in the order the contract counts them, with the data cut-off placed where its date falls, so that the dates
- * never read backwards; a step with no date says why, from the order's blank reason.
+ * never read backwards; the first of the steps with no date says why, from the order's blank reason.
  */
 function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: string | null; blank: string | null }) {
   const { t } = useT()
@@ -86,6 +88,7 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
   // ISO days compare as strings; the cut-off goes before the first dated step that is later than it, else last.
   const later = cutoffDate === null ? -1 : contract.findIndex((step) => step.day !== null && step.day > cutoffDate)
   const steps = later < 0 ? [...contract, cutoff] : [...contract.slice(0, later), cutoff, ...contract.slice(later)]
+  const saysWhy = blank === null ? -1 : steps.findIndex((step) => step.missing)
 
   return (
     // Where the date has no column of its own (a phone), it stands above the step it belongs to.
@@ -100,11 +103,11 @@ function Steps({ order, cutoffDate, blank }: { order: OrderDetail; cutoffDate: s
           >
             <span className="cap-centre tnum">{i + 1}</span>
           </span>
-          <span className={`tnum font-semibold ${step.missing && blank ? 'hidden @min-[26rem]:inline' : ''}`}>{step.date}</span>
+          <span className="tnum font-semibold">{step.date}</span>
           <span className="min-w-0">
             {step.title}
             {step.note && `: ${step.note}`}
-            {step.missing && blank && <span className="block text-xs text-muted">{interpolate(s.blankDate, { reason: blank })}</span>}
+            {i === saysWhy && blank && <span className="block text-xs text-muted">{interpolate(s.blankDate, { reason: blank })}</span>}
           </span>
         </li>
       ))}
@@ -139,13 +142,21 @@ export function SummaryTab({ data }: { data: CaseData }) {
   const books = related ? null : (order.booksGap ?? null)
   const owner = proposal?.ownerTeam ?? cause?.defaultOwner ?? null
 
+  // Money still within its payment term is no difference: it is named as not yet due, with the amount the API gives.
+  const notDueVnd = finding?.waiting?.stillDueVnd ?? 0
   const difference = position
     ? position.exposureVnd > 0
       ? { label: c.summary.shortfall, vnd: position.exposureVnd }
       : position.exposureVnd < 0
         ? { label: c.summary.held, vnd: -position.exposureVnd }
-        : { label: c.summary.difference, vnd: 0 }
+        : notDueVnd > 0
+          ? { label: t.common.kinds.DELAY, vnd: notDueVnd }
+          : { label: c.summary.difference, vnd: 0 }
     : null
+
+  // What the AI's run came to, in one line; a case answered by the rules alone says nothing about it.
+  const hypotheses = investigation?.source === 'LIVE' ? (investigation.result?.hypotheses ?? []) : []
+  const checks = investigation && checkOutcomes(investigation)
 
   // An excess refunded at more than what arrived (a duplicate capture refunds the customer's whole payment, fee included):
   // the gap is shown as the fee only when it equals one of the order's fees and the proposed entry debits exactly it.
@@ -183,6 +194,20 @@ export function SummaryTab({ data }: { data: CaseData }) {
         )}
       </dl>
 
+      {checks && hypotheses.length > 0 && (
+        <p className="m-0 text-[0.8125rem]">
+          {interpolate(c.summary.ai, {
+            n: hypotheses.length,
+            rejected: hypotheses.filter((h) => h.status === 'REJECTED').length,
+            passed: checks.passed,
+            applicable: checks.applicable,
+          })}{' '}
+          <Link to="?tab=investigation" className="whitespace-nowrap font-medium text-brand underline">
+            {c.summary.aiLink}
+          </Link>
+        </p>
+      )}
+
       {hasStatementCheck(order) && (
         <section>
           <SectionTitle>{t.credits.order.title}</SectionTitle>
@@ -192,7 +217,7 @@ export function SummaryTab({ data }: { data: CaseData }) {
         </section>
       )}
 
-      {related && <PairView a={order} b={related} />}
+      {related && <PairView a={order} b={related} conflict={finding?.linkConflict} />}
 
       {(!related || hasDeductions) && (
         // The two tables sit side by side only where each has room for its labels on one line; narrower, they stack.

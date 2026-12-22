@@ -325,13 +325,12 @@ describe('UI AC-17 summary', () => {
     expect(textOf(main())).not.toContain('Hợp đồng đã trừ')
   })
 
-  it('UI AC-17 on a pair, a date step with no date shows the reason the API gives on the step itself', async () => {
+  it('UI AC-17 on a pair, the first date step with no date shows the reason the API gives, and the others do not repeat it', async () => {
     await openCase(N.pairA)
     await pageHas('Bắt đầu tính')
     const steps = dateSteps()
-    for (const i of [1, 2, 3]) {
-      expect(textOf(steps[i] as HTMLElement), `step ${i + 1}`).toContain('Chưa có thanh toán')
-    }
+    expect(textOf(steps[1] as HTMLElement)).toContain('Chưa có thanh toán')
+    for (const i of [2, 3]) expect(textOf(steps[i] as HTMLElement), `step ${i + 1}`).not.toContain('Chưa có thanh toán')
   })
 
   it('UI AC-17 an order with fees and a contract still shows the "Hợp đồng đã trừ" block', async () => {
@@ -1345,7 +1344,8 @@ describe('UI AC-24 history', () => {
     await openCase(N.loss, 'history', { world })
     await pageHas('Actor Six')
     const text = textOf(panel())
-    const at = ['Actor One', 'Actor Two', 'Actor Three', 'Actor Four', 'Actor Five', 'Actor Six'].map((n) => text.indexOf(n))
+    // The comparison with the rules is the rules' own step, whoever the trail names.
+    const at = ['Actor One', 'Bộ quy tắc REVIA', 'Actor Three', 'Actor Four', 'Actor Five', 'Actor Six'].map((n) => text.indexOf(n))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(text).not.toContain('Actor Elsewhere')

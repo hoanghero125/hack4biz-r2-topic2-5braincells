@@ -8,6 +8,7 @@ import { formatDateTime } from '../../format'
 import { counted, interpolate, useT } from '../../i18n'
 import { Reveal } from '../../motion'
 import type { CaseData } from './caseData'
+import { checkOutcomes } from './checkOutcomes'
 import { Hypotheses } from './Hypotheses'
 import { RefText } from './RefText'
 import { SectionTitle } from './SectionTitle'
@@ -23,14 +24,8 @@ function Checks({ inv }: { inv: Investigation }) {
   const c = t.caseFile.investigation
   const listId = useId()
   const [shown, setShown] = useState(false)
-  const outcomeOf = (passed: boolean, outcome: RuleOutcome | null | undefined): RuleOutcome => outcome ?? (passed ? 'PASSED' : 'FIRED')
-  const checks = inv.checkReport
-    .map((check) => ({ ...check, result: outcomeOf(check.passed, check.outcome) }))
-    .sort((a, b) => OUTCOME_ORDER[a.result] - OUTCOME_ORDER[b.result])
-  const passed = checks.filter((check) => check.result === 'PASSED').length
-  const notApplicable = checks.filter((check) => check.result === 'NOT_APPLICABLE').length
-  // The total is the checks that apply here: one that did not apply is neither passed nor failed.
-  const applicable = checks.length - notApplicable
+  const { checks, passed, notApplicable, applicable } = checkOutcomes(inv)
+  checks.sort((a, b) => OUTCOME_ORDER[a.result] - OUTCOME_ORDER[b.result])
   const nameOf = (rule: string) => (Object.hasOwn(c.checkNames, rule) ? c.checkNames[rule] : rule)
   const failed = checks.filter((check) => check.result === 'FIRED').map((check) => nameOf(check.rule))
   const notRun = checks.filter((check) => check.result === 'NOT_RUN').map((check) => nameOf(check.rule))
@@ -174,6 +169,9 @@ export function InvestigationTab({ data }: { data: CaseData }) {
   const explanation = result ? (result.explanation?.[lang] ?? result.summary) : ''
 
   const live = inv.source === 'LIVE'
+  // Once a person has decided, the question is answered; a deferral leaves it open.
+  const decision = data.order.determination
+  const question = decision && decision.answer !== 'DEFER' ? null : result?.question
 
   return (
     <div className="flex flex-col gap-5">
@@ -214,11 +212,11 @@ export function InvestigationTab({ data }: { data: CaseData }) {
         </section>
       )}
 
-      {result?.question && (
+      {question && (
         <section>
           <SectionTitle>{c.question}</SectionTitle>
           <p className="mb-0 mt-2 max-w-[70ch] text-sm leading-6">
-            <RefText text={result.question[lang]} references={inv.references} />
+            <RefText text={question[lang]} references={inv.references} />
           </p>
         </section>
       )}
