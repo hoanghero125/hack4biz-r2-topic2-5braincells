@@ -51,6 +51,8 @@ p { margin: .5rem 0 .75rem; orphans: 3; widows: 3; }
 p.label, p:has(+ blockquote), p:has(+ ul), p:has(+ ol), p:has(+ table), p:has(+ pre) { break-after: avoid; }
 ul, ol { margin: .4rem 0 .9rem; padding-left: 1.6rem; }
 li { margin: .2rem 0; }
+p, li { break-inside: avoid; } /* a sentence does not leave its last line alone on the next page */
+.whole { white-space: nowrap; }
 li > p { margin: .2rem 0; }
 hr { display: none; }
 blockquote { margin: .8rem 0; padding: .1rem 1rem; border-left: .2rem solid var(--green); color: #333; }
@@ -65,6 +67,8 @@ th { background: var(--band); font-weight: 600; text-align: left; }
 th, td { border: .05rem solid var(--rule); padding: .35rem .5rem; vertical-align: top; }
 tr { break-inside: avoid; }
 tr.tall { break-inside: auto; }
+table:not(:has(tbody tr:nth-child(6))) { break-inside: avoid; }
+.stories th, .stories td { padding-block: .22rem; }
 table.tight { font-size: .82rem; }
 table.tight td { overflow-wrap: break-word; }
 table.evidence { table-layout: fixed; }
@@ -87,18 +91,27 @@ table.evidence th:nth-child(3) { width: 10%; }
 .sheet figcaption:empty { display: none; }
 .sheet.join { break-before: auto; margin-top: 1.6rem; }
 
-/* UI mockup: a screen per page; the steps of a journey two by two */
+/* UI mockup: a screen starts a page; at most two pictures in a row; the steps of a journey two by two */
 .mockup .cover { zoom: .9; height: calc(var(--cover-height) / .9); }
 .mockup { --picture-height: 9.4cm; }
 .mockup h3:has(+ .pictures), .mockup h3:has(+ p + ol), .mockup main > h2 { break-before: page; }
 .mockup h2 + p + h3:has(+ .pictures) { break-before: auto; }
 .mockup .contents h2, .mockup .cover h2 { break-before: auto; }
 .mockup main > h2 { margin-top: 0; }
+.mockup main > h2:first-of-type { break-before: auto; margin-top: 1.6rem; }
+/* A main screen or a picture of the AI at work, alone in its paragraph, takes the page. */
+.mockup .pictures figure:only-child img:is([src$="/mockup-overview.png"], [src$="/shot-overview-en.png"], [src$="/shot-case-summary-en.png"],
+  [src$="/shot-case-timeline-en.png"], [src$="/shot-case-proposal-en.png"], [src$="/shot-bank-en.png"],
+  [src$="/shot-period-revenue-credits-en.png"], [src$="/case-ord-00047.png"]) { max-height: 14.8cm; }
+.mockup img[src$="/case-ord-00047.png"] { object-view-box: inset(0 0 260px 0); }
+.mockup img[src*="/case-ord-02095-ai.png"] { max-height: 14.8cm; }
+.mockup .pictures img:is([src$="/shot-period-revenue-en.png"], [src$="/shot-period-revenue-orders-en.png"]) { max-height: 10cm; }
 .mockup ol:has(img) { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1.6rem; padding: 0; list-style-position: inside; }
 .mockup ol:has(img) li { margin: 0; break-inside: avoid; }
 .mockup ol:has(img) li:last-child:nth-child(odd) { grid-column: 1 / -1; text-align: center; }
-.mockup ol:has(img) li:last-child:nth-child(odd) img { width: auto; height: 14.2cm; margin-inline: auto; }
+.mockup img[src$="/shot-watching-en.png"] { max-height: 9cm; }
 .mockup ol:has(img) img { display: block; width: 100%; margin-top: .4rem; border: .05rem solid #cfd8d3; border-radius: .25rem; }
+.mockup ol:has(img) li:last-child:nth-child(odd) img { width: 62%; margin-inline: auto; }
 
 /* API specification: the five columns of a route table at the same place on every page */
 .api table:has(th:nth-child(5)) { table-layout: fixed; }
@@ -107,3 +120,9 @@ table.evidence th:nth-child(3) { width: 10%; }
 .api th:nth-child(3):nth-last-child(3) { width: 22%; }
 .api th:nth-child(4):nth-last-child(2) { width: 17%; }
 .api th:nth-child(5):nth-last-child(1) { width: 10%; }
+/* The appendix of fields: two columns, so that six types stay within three pages */
+.api .fields { columns: 2; column-gap: 1.4rem; }
+.api .fields h3 { margin: .2rem 0 .3rem; }
+.api .fields table { table-layout: fixed; font-size: .72rem; line-height: 1.18; margin: 0 0 .6rem; }
+.api .fields th, .api .fields td { padding: .08rem .35rem; overflow-wrap: anywhere; }
+.api .fields th:first-child { width: 50%; }

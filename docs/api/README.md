@@ -59,7 +59,7 @@ The API itself calls no model. `aiAvailable` in `Meta` is `true` only when a cas
 
 | Route | What it does | Inputs | Answer | Errors |
 |---|---|---|---|---|
-| `GET {m}/orders` | Lists the orders with their expected payout and what the rules found | Filters `differenceType`, `rootCause`, `channel`, `provider`, `orderId`, `isException`, `isDue`; `sortBy` `orderTime`, `expectedPayoutDate`, `contractualNetVnd`, `amountDueVnd`, `exposureVnd`, `differenceType`; paging | `OrderSummaryPage` | 401, 403, 422 |
+| `GET {m}/orders` | Lists the orders with their expected payout and what the rules found | Filters `differenceType`, `rootCause`, `channel`, `provider`, `orderId`, `isException`, `isDue`<br>`sortBy` `orderTime`, `expectedPayoutDate`, `contractualNetVnd`, `amountDueVnd`, `exposureVnd`, `differenceType`<br>paging | `OrderSummaryPage` | 401, 403, 422 |
 | `GET {m}/orders/{orderId}` | Shows one order: the amount due, the evidence records, the findings, the proposal and the recorded answer | None | `OrderDetail` | 401, 403, 404, 422 |
 | `GET {m}/investigations/{investigationId}` | Shows one stored investigation: its steps, hypotheses, checks and conclusion | None | `Investigation` | 401, 403, 404, 422 |
 
@@ -71,7 +71,7 @@ In `OrderDetail`, `dueLines` splits the amount due into its parts, and `missingC
 
 | Route | What it does | Inputs | Answer | Errors |
 |---|---|---|---|---|
-| `GET {m}/findings` | Lists the findings to act on or watch, the customer's money first | Filters `state`, `differenceType`, `priority`; `sortBy` `priority`, `exposureVnd`; paging | `FindingPage` | 401, 403, 422 |
+| `GET {m}/findings` | Lists the findings to act on or watch, the customer's money first | Filters `state`, `differenceType`, `priority`<br>`sortBy` `priority`, `exposureVnd`<br>paging | `FindingPage` | 401, 403, 422 |
 | `POST {m}/findings/{findingId}/determinations` | Records a person's answer to a finding, together with the proposal that follows from it | `answer` and `note`, both required | `201` `DeterminationResult` | 401, 403, 404, 409, 422, 501 |
 
 `state` is `WATCHING`, `AWAITING_DETERMINATION`, `OPEN`, `PROPOSED` or `CLOSED`; `priority` is `HIGH`, `MEDIUM` or `LOW`.
@@ -82,7 +82,7 @@ In `OrderDetail`, `dueLines` splits the amount due into its parts, and `missingC
 
 | Route | What it does | Inputs | Answer | Errors |
 |---|---|---|---|---|
-| `GET {m}/proposals` | Lists the proposed actions | Filters `state`, `awaitingMe`, `open`; `sortBy` `createdAt`, `actionAmountVnd`, `daysOpen`; paging | `ProposalPage` | 401, 403, 422 |
+| `GET {m}/proposals` | Lists the proposed actions | Filters `state`, `awaitingMe`, `open`<br>`sortBy` `createdAt`, `actionAmountVnd`, `daysOpen`<br>paging | `ProposalPage` | 401, 403, 422 |
 | `GET {m}/proposals/{proposalId}` | Shows one proposal: amount, components, approvals, journal lines, draft and letter | None | `Proposal` | 401, 403, 404, 422 |
 | `POST {m}/proposals/{proposalId}/approvals` | Approves the proposal, or returns it with a reason | `decision`: `APPROVE`, `REJECT`; `note`, required for `REJECT` | `201` `ApprovalResult` | 401, 403, 404, 409, 422, 501 |
 | `POST {m}/proposals/{proposalId}/export` | Hands over an approved proposal as one pack; nothing is sent | None | `ExportPack` | 401, 403, 404, 409, 422, 501 |
@@ -122,7 +122,7 @@ An untied credit is a customer's transfer on the bank statement that no order is
 
 | Route | What it does | Inputs | Answer | Errors |
 |---|---|---|---|---|
-| `GET {m}/unmatched-credits` | Lists the untied credits, each with its suggested orders and the decision that stands | Filter `status`: `OPEN`, `CONFIRMED`, `NO_MATCH`; `sortBy` `bookingDate`, `amountVnd`; paging | `UnmatchedCreditPage` | 401, 403, 422 |
+| `GET {m}/unmatched-credits` | Lists the untied credits, each with its suggested orders and the decision that stands | Filter `status`: `OPEN`, `CONFIRMED`, `NO_MATCH`<br>`sortBy` `bookingDate`, `amountVnd`<br>paging | `UnmatchedCreditPage` | 401, 403, 422 |
 | `POST {m}/unmatched-credits/{statementLineId}/decision` | Confirms a suggested order, rejects one, or records that none fits | `decision`: `CONFIRM`, `REJECT`, `NONE_FITS`; `orderId`, for `CONFIRM` and `REJECT` only | `201` `UnmatchedCredit` | 401, 403, 404, 409, 422, 501 |
 | `DELETE {m}/unmatched-credits/{statementLineId}/decision` | Takes back the latest decision that stands | None | `UnmatchedCredit` | 401, 403, 404, 409, 422, 501 |
 | `GET {m}/books-without-credit` | Lists the orders booked as received in the bank with no bank credit behind them | None | `BookedWithoutCreditList` | 401, 403, 422 |
@@ -154,7 +154,7 @@ The merchant must have granted `BANK_ADVISORY` consent; after a withdrawal the r
 
 | Route | What it does | Inputs | Answer | Errors |
 |---|---|---|---|---|
-| `GET {m}/audit-events` | Lists the merchant's own audit events | Filters `subjectType`, `subjectId`; `sortBy` `sequence`, `occurredAt`; paging | `AuditEventPage` | 401, 403, 422 |
+| `GET {m}/audit-events` | Lists the merchant's own audit events | Filters `subjectType`, `subjectId`<br>`sortBy` `sequence`, `occurredAt`<br>paging | `AuditEventPage` | 401, 403, 422 |
 
 `subjectType` is `ORDER`, `FINDING`, `INVESTIGATION`, `PROPOSAL`, `CONSENT`, `RECOMMENDATION` or `BANK_LINE`. Each event says who acted and when, and carries its own `hash` and the `previousHash` of the event before it.
 

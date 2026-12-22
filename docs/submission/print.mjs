@@ -32,7 +32,23 @@ function prepare() {
   for (const table of document.querySelectorAll('main table')) {
     if (table.scrollWidth > width + 1 || table.offsetWidth > width + 1) table.classList.add('tight');
     if (table.offsetWidth > width + 1) problems.push(`table wider than the page: ${table.textContent.trim().slice(0, 60)}`);
-    for (const row of table.rows) if (row.offsetHeight > 300) row.classList.add('tall');
+    // In the closing table of the stories a long row may split, so that pages fill; elsewhere only a very long one.
+    const limit = document.body.classList.contains('stories') ? 300 : 600;
+    for (const row of table.rows) if (row.offsetHeight > limit) row.classList.add('tall');
+  }
+  // In the API specification a name that fits its column stays on one line.
+  for (const code of document.querySelectorAll('.api main td code')) {
+    const cell = code.closest('td');
+    const style = getComputedStyle(cell);
+    const room = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const table = code.closest('table');
+    const fixed = getComputedStyle(table).tableLayout === 'fixed';
+    code.style.whiteSpace = 'nowrap';
+    for (const br of code.querySelectorAll('wbr')) br.hidden = true;
+    if (fixed ? code.offsetWidth > room : table.offsetWidth > width + 1) {
+      code.style.whiteSpace = '';
+      for (const br of code.querySelectorAll('wbr')) br.hidden = false;
+    }
   }
   for (const image of document.images) if (!image.naturalWidth) problems.push(`picture not loaded: ${image.src}`);
   return problems;

@@ -2,7 +2,7 @@
 
 REVIA, the Revenue Intelligence Assistant, is a web app that tells a merchant who sells on several channels what is due, what arrived, what is missing and what to do about it. The business owner, the accountant and the second approver work in it; bank staff see a business only with its consent.
 
-Each screen below has a grey wireframe, a screenshot of the running product, or both; where they differ, the screenshot is the product. The screenshots use an invented data set with the AI off. Two more, in 2.6 and 2.7, use the organisers' data and show the AI at work.
+Each screen below has a grey wireframe, a screenshot of the running product, or both. The wireframes are layout sketches that have not followed every change; where they differ, the screenshot is the product, and a line under the screen says what changed. In all of them, the side bar now has three groups and two more entries, Period revenue and Untied credits. The screenshots use an invented data set with the AI off. Two more, in 2.6 and 2.7, use the organisers' data and show the AI at work.
 
 Every screen keeps to five rules:
 
@@ -16,13 +16,13 @@ Every screen keeps to five rules:
 
 The product designer's mockup of the Overview set the look: white cards on a pale green page, with a light side bar. An element of the mockup with no data behind it was replaced or left out. The mockup is in Vietnamese, the product's default language.
 
-![The product designer's mockup of the Overview screen](images/mockup-overview.png)
-
 - Amber marks money owed to the merchant, or a step that waits for a person. Blue marks money held for a customer.
 - Green marks a match or an approval, and grey a mismatch in the books. Red marks errors and returned proposals, never an amount.
 - Text is set in Inter, with figures of equal width so that amounts line up. Titles and large figures are set in Lexend.
 - The side bar has three groups: Cash flow, Actions and Analysis. In a case file, the decision stays beside the evidence.
 - The user chooses a light or a dark palette, and one of four text sizes from 16 to 22 px.
+
+![The product designer's mockup of the Overview screen](images/mockup-overview.png)
 
 The colour values, the page widths and the behaviour of each screen are in the [design notes](design-notes.md).
 
@@ -47,8 +47,9 @@ The user picks a demo account and enters REVIA in that role.
 
 ### 2.2 Overview
 
-![Wireframe: Overview](images/wf-overview.svg)
 ![Screenshot: Overview](images/shot-overview-en.png)
+
+![Wireframe: Overview](images/wf-overview.svg)
 ![Screenshot: Overview in Vietnamese](images/shot-overview-vi.png)
 
 The user sees how much money is missing and where to start.
@@ -56,9 +57,11 @@ The user sees how much money is missing and where to start.
 - The Shortfall card leads, with a link to the items to resolve. Due under contract, Received and Excess received stand beside it.
 - The line under the cards ties them out: due less received equals shortfall plus not yet due less overpayment.
 - "Orders by status" counts orders reconciled, not yet due and needing action. Each name opens its orders.
-- "Expected receipts" lists the money to come by day, and the table below compares the channels.
+- "Expected receipts" lists the money to come by day (filled in Journey 3, step 1), and the table below compares the channels.
 
 **AI and people.** No AI acts here: the rules compute every figure. A person acts from the To do list.
+
+**Since the wireframe.** The To do panel became its own page, which has room for its tabs and actions. Shortfall now leads, because the money still owed matters most.
 
 **API** `GET …/overview`, `GET …/orders?differenceType=DELAY`, `GET …/measures?groupBy=CHANNEL`, `GET /api/meta`; for the counts in the side bar, `GET …/findings`, `GET …/proposals`, `GET …/unmatched-credits` · **Requirements** RTM-03, RTM-06, RTM-07, RTM-11, RTM-18, RTM-37
 
@@ -76,12 +79,15 @@ The user finds an order and checks what it should pay, when, and whether it did.
 
 **AI and people.** No AI acts here: the rules forecast every order. Nothing is approved on this screen.
 
+**Since the wireframe.** Order code and status filters help to find one order. A row opens the side panel itself, so the Details button went.
+
 **API** `GET …/orders`, `GET …/orders/{orderId}`, `GET …/measures` · **Requirements** RTM-09, RTM-11
 
 ### 2.4 Case file: Summary
 
-![Wireframe: Case file, Summary tab](images/wf-case-summary.svg)
 ![Screenshot: Case file, Summary tab](images/shot-case-summary-en.png)
+
+![Wireframe: Case file, Summary tab](images/wf-case-summary.svg)
 ![Screenshot: Case file, Summary tab, in Vietnamese](images/shot-case-summary-vi.png)
 
 The user reads what happened to one order and decides on the proposal beside it.
@@ -93,7 +99,11 @@ The user reads what happened to one order and decides on the proposal beside it.
 
 **AI and people.** The rules reach the conclusion, and a named person approves the proposal or returns it with a reason. Where the rules cannot conclude, a person decides first.
 
+**Since the wireframe.** The owning team was added. The fee table moved under the amounts, because the decision panel takes the width beside them.
+
 **API** `GET …/orders/{orderId}`, `GET …/proposals/{proposalId}`, `POST …/proposals/{proposalId}/approvals`, `POST …/proposals/{proposalId}/export`, `POST …/findings/{findingId}/determinations` · **Requirements** RTM-09, RTM-12, RTM-15, RTM-16, RTM-33 to RTM-36, RTM-39
+
+![Screenshot: Case file, Summary tab, the Timeline](images/shot-case-timeline-en.png)
 
 ### 2.5 Case file: Evidence
 
@@ -109,42 +119,51 @@ The user checks the conclusion against the records behind it.
 
 **AI and people.** No AI acts here. A person can look up any record ID in the source data.
 
+**Since the wireframe.** The table gained each record's state and the partner's reference, so a record can be checked at its source.
+
 **API** `GET …/orders/{orderId}` · **Requirements** RTM-10, RTM-13, RTM-17, RTM-31
 
 ### 2.6 Case file: AI analysis
 
 ![Wireframe: Case file, AI analysis tab](images/wf-case-investigation.svg)
 ![Screenshot: Case file, AI analysis tab](images/shot-case-investigation-en.png)
-![Screenshot: the AI analysis of ORD-02095](../images/case-ord-02095-ai.png)
 
 The user reads whether the AI agrees with the rules, and on what evidence.
 
 - The first block gives the verdict, its source, the confidence and the explanation.
 - Each hypothesis lists the evidence for and against it, by record, field and value. Rejected ones are folded.
 - The first screenshot shows the text the rules supply when there is no AI answer to show.
-- The second is ORD-02095 with the AI on: run 1 failed the checks and is not shown, and run 2 passed.
+- The AI screenshot is ORD-02095 with the AI on: run 1 failed the checks and is not shown, and run 2 passed.
 
 **AI and people.** The AI investigates and explains, and a checker tests each answer before anyone sees it. The AI approves nothing.
 
+**Since the wireframe.** The tab adds what is suggested and lists the live runs. The checks are summed in one line, so the explanation comes first.
+
 **API** `GET …/investigations/{investigationId}` · **Requirements** RTM-12, RTM-38, RTM-C4
+
+![Screenshot: the AI analysis of ORD-02095](../images/case-ord-02095-ai.png)
 
 ### 2.7 Case file: Proposal
 
-![Wireframe: Case file, Proposal tab](images/wf-case-proposal.svg)
 ![Screenshot: Case file, Proposal tab](images/shot-case-proposal-en.png)
+
+![Wireframe: Case file, Proposal tab](images/wf-case-proposal.svg)
 ![Screenshot: Case file, History tab](images/shot-case-history-en.png)
-![Screenshot: the case file of ORD-00047](../images/case-ord-00047.png)
 
 The user reads what will be sent or booked, then follows the case until it closes.
 
 - "Case progress" goes from Draft to Closed in five steps.
 - The letter gives the order, the calculation, the amount, the expected receipt and the contract.
-- The History tab lists each event, its time and its author.
+- The History tab lists each event, its time and its author. With the AI off, its analysis entry records the rules-only analysis.
 - The last picture is ORD-00047: the AI wrote this letter, which asks J&T Express for VND 418,460.
 
 **AI and people.** The rules set the action, the amount and the recipient; the AI words the letter, or the rules do when its text fails the checks. A person approves and sends it: REVIA sends nothing.
 
+**Since the wireframe.** Case progress was added so that a case is followed until it closes, and the draft became the letter itself.
+
 **API** `GET …/proposals/{proposalId}`, `POST …/proposals/{proposalId}/sent`, `/replies`, `/legs`, `/close`, `/resubmit`, `GET …/audit-events` · **Requirements** RTM-14 to RTM-17, RTM-26 to RTM-29, RTM-64
+
+![Screenshot: the case file of ORD-00047](../images/case-ord-00047.png)
 
 ### 2.8 To do
 
@@ -159,6 +178,8 @@ The user works through the cases that need a person.
 - Three icon buttons open the case, the decision or the proposal. One that does not apply is dimmed and says why.
 
 **AI and people.** The rules set the order of the list. The decision itself is taken in the case file, by a named person.
+
+**Since the wireframe.** A Progress column shows which cases wait for a decision and which for an approval.
 
 **API** `GET …/findings?state=AWAITING_DETERMINATION`, `?state=PROPOSED`, `?state=OPEN`, `GET …/proposals`, `GET /api/reference/root-causes` · **Requirements** RTM-11, RTM-14, RTM-18
 
@@ -176,6 +197,8 @@ The user sees who holds the money not yet received, and how much of it is overdu
 
 **AI and people.** No AI acts here, and there is nothing to approve. The checker refuses any proposal to chase money that is not yet due.
 
+**Since the wireframe.** The screen grew from money not yet due to all money not received, with the overdue amounts by holder and age.
+
 **API** `GET …/receivables/holders`, `GET …/findings?state=WATCHING`, `GET …/orders?differenceType=DELAY`, `?differenceType=LOSS` · **Requirements** RTM-35, RTM-44, RTM-C1
 
 ### 2.10 Proposals
@@ -190,6 +213,8 @@ An approver finds the proposals waiting for them and decides.
 - Approve and Return open a side panel, where the decision is confirmed.
 
 **AI and people.** A named person approves. Where two are needed they must be different people: the API refuses a second approval from the same person.
+
+**Since the wireframe.** Three icon buttons replaced the single review button, so a proposal can be approved or returned from its row. "Open cases" was added, and the order code is now a link.
 
 **API** `GET …/proposals?awaitingMe=true`, `?open=true`, `?state=`, `GET …/findings`, `POST …/proposals/{proposalId}/approvals` · **Requirements** RTM-16, RTM-27, RTM-28, RTM-64
 
@@ -206,6 +231,8 @@ The user compares sales channels, or payment providers, on what they cost and ho
 - Two smaller tables give the age of the unresolved differences, and the unresolved exceptions by kind.
 
 **AI and people.** No AI acts here: the rules compute every rate. There is nothing to approve.
+
+**Since the wireframe.** Two tables were added, so that old and unresolved differences can be seen.
 
 **API** `GET …/measures?groupBy=CHANNEL`, `?groupBy=PROVIDER` · **Requirements** RTM-03 to RTM-07
 
@@ -237,13 +264,16 @@ The owner decides whether the bank may see the business, and for what purpose.
 
 **AI and people.** No AI acts here. Only the business owner can agree or withdraw, and the bank sees nothing before that.
 
+**Since the wireframe.** Each purpose is now a block of text, because what the bank may see needs more room than a table cell.
+
 **API** `GET …/consents`, `POST …/consents` · **Requirements** RTM-30
 
 ### 2.14 Businesses and Business summary (bank staff)
 
-![Wireframe: Businesses, the summary of one business for bank staff](images/wf-bank.svg)
-![Screenshot: Businesses, the list for bank staff](images/shot-businesses-en.png)
-![Screenshot: Business summary, the summary of one business for bank staff](images/shot-bank-en.png)
+![Screenshot: Business summary](images/shot-bank-en.png)
+
+![Wireframe: Business summary (bank staff)](images/wf-bank.svg)
+![Screenshot: Businesses (list)](images/shot-businesses-en.png)
 
 Bank staff read a summary of each business that agreed to share.
 
@@ -253,6 +283,8 @@ Bank staff read a summary of each business that agreed to share.
 - Once the owner withdraws, the summary no longer opens.
 
 **AI and people.** The verdicts are the rules'. Bank staff can only read: they decide and approve nothing for a business.
+
+**Since the wireframe.** The "Overdue receivables" card is now "Shortfall", the name the merchant's own Overview uses.
 
 **API** `GET /api/merchants`, `GET /api/bank/merchants/{merchantId}/summary` · **Requirements** RTM-30
 
@@ -276,7 +308,7 @@ The user sets how REVIA looks, in a dialog over the current screen.
 ![Screenshot: Period revenue](images/shot-period-revenue-en.png)
 ![Screenshot: Period revenue, the orders behind an amount](images/shot-period-revenue-orders-en.png)
 
-The accountant rebuilds the period's revenue from the money received.
+The accountant or the owner rebuilds the period's revenue from the money received.
 
 - Each channel has a column, from "Sales money received" down to "Sales revenue for the period".
 - The lines between add back the deductions, take out what is not part of the selling price, and adjust for returns and open amounts.
@@ -286,6 +318,8 @@ The accountant rebuilds the period's revenue from the money received.
 **AI and people.** No AI acts here. The accountant reviews the table before filing; it does not replace the tax return.
 
 **API** `GET …/period-revenue` · **Requirements** RTM-63
+
+![Screenshot: Period revenue, the credits other than sales](images/shot-period-revenue-credits-en.png)
 
 ### 2.17 Credits not tied to an order
 
@@ -323,7 +357,7 @@ The carrier collected VND 400,000 and never paid it on. Less its fee of VND 17,0
 3. Proposal: the letter that claims the money from J&T Express, ready to approve. ![Journey 1, step 3](images/journey-1-proposal.png)
 4. Approved: the letter can now be copied, printed or saved as PDF, and the case file exported. ![Journey 1, step 4](images/journey-1-approved.png)
 5. Exported: the panel says that nothing was sent, and offers the file. ![Journey 1, step 5](images/journey-1-exported.png)
-6. The letter as the carrier receives it, with the references, the calculation, the amount and the due date. ![Journey 1, step 6](images/journey-1-letter.png)
+6. The letter to the carrier, with the references, the calculation, the amount and the expected receipt date. ![Journey 1, step 6](images/journey-1-letter.png)
 7. Sent: the accountant sent the letter and confirms it. The case now waits for the carrier's reply or the bank credit. ![Journey 1, step 7](images/journey-1-sent.png)
 
 ### Journey 2. The customer's money: ORD-0008
@@ -334,6 +368,7 @@ The customer was charged twice, and both payments were paid out. The merchant ho
 2. Proposal: the case progress, the four steps of the reversal and the letter. ![Journey 2, step 2](images/journey-2-proposal.png)
 3. The owner approves, and reads that a second approver is required. ![Journey 2, step 3](images/journey-2-first-approval.png)
 4. The second approver signs in and finds the proposal under "Waiting for me", with one approval of two. ![Journey 2, step 4](images/journey-2-second-approver.png)
+5. The second approver approves: 2 of 2, and the case file can be exported. ![Journey 2, step 5](images/journey-2-approved.png)
 
 ### Journey 3. No loss, nothing to chase: ORD-0028
 
