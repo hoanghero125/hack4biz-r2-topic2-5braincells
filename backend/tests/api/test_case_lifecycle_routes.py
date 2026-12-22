@@ -205,7 +205,8 @@ def test_a_returned_case_is_back_in_drafting_and_is_resubmitted_as_a_new_proposa
     returned = approve(owner, MINI_C, pid, "REJECT", "Thiếu biên bản đối soát của hãng")
     assert returned.json()["state"] == "REJECTED"
     assert owner.get(path(MINI_C, pid)).json()["lifecycle"] == "DRAFT"
-    assert finding_of(owner, MINI_C, "ORD-0043")["state"] == "OPEN"
+    # it still waits for a person, so it stays among the cases to act on
+    assert finding_of(owner, MINI_C, "ORD-0043")["state"] == "PROPOSED"
 
     again = accountant.post(path(MINI_C, pid, "resubmit"), json={"note": "Đã bổ sung biên bản"})
     assert again.status_code == 201
@@ -216,6 +217,9 @@ def test_a_returned_case_is_back_in_drafting_and_is_resubmitted_as_a_new_proposa
     finding = finding_of(owner, MINI_C, "ORD-0043")
     assert (finding["state"], finding["proposalId"]) == ("PROPOSED", fresh["proposalId"])
     assert events_of(owner, MINI_C, pid)[-1][0] == "PROPOSAL_RESUBMITTED"
+    # the order names both, so the case's history can show the returned one too
+    order = owner.get(f"/api/merchants/{MINI_C}/orders/ORD-0043").json()
+    assert order["proposalIds"] == [pid, fresh["proposalId"]]
 
 
 def test_only_a_returned_case_can_be_resubmitted(tmp_path: Path) -> None:

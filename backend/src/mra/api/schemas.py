@@ -843,6 +843,14 @@ class Waiting(ApiModel):
     no_recheck_reason: NoRecheckReason | None
 
 
+class LinkConflict(ApiModel):
+    """One payment that two sources link to two orders."""
+
+    payment_id: str
+    gateway_order_id: str = Field(description="The order the payment gateway's reference names.")
+    oms_order_id: str = Field(description="The order the merchant's own system links.")
+
+
 class UncoveredFinding(ApiModel):
     """A finding on the order that the order's action does not cover."""
 
@@ -872,6 +880,14 @@ class Finding(ApiModel):
     )
     uncovered: list[UncoveredFinding] = []
     needs_person: bool = False
+    deferred: bool = Field(
+        default=False,
+        description="A person put the decision off; the finding still waits for it.",
+    )
+    link_conflict: LinkConflict | None = Field(
+        default=None,
+        description="Set when the finding is that one payment is linked to two orders.",
+    )
 
 
 class ProposalRef(ApiModel):
@@ -918,6 +934,16 @@ class OrderCreditMatch(ApiModel):
     decided_at: AwareDatetime
 
 
+class RecordedDetermination(ApiModel):
+    """The answer a person gave where the rules sent the order to one, as it was recorded."""
+
+    answer: DeterminationAnswer
+    note: str
+    display_name: str
+    role: UserRole
+    recorded_at: AwareDatetime
+
+
 class OrderDetail(OrderSummary):
     contract_id: str | None
     capture_payment_id: str | None
@@ -957,6 +983,16 @@ class OrderDetail(OrderSummary):
         default=None,
         description="A person's confirmation of a bank credit for this order. A record only: no"
         " figure of the run changes with it.",
+    )
+    proposal_ids: list[str] = Field(
+        default_factory=list,
+        description="Every proposal made for the primary finding, oldest first: a returned one and"
+        " the one drafted after it both count.",
+    )
+    determination: RecordedDetermination | None = Field(
+        default=None,
+        description="The answer that stands for the order's primary finding. A `DEFER` can be"
+        " followed by another answer; any other is final.",
     )
 
 
@@ -1026,6 +1062,9 @@ class InvestigationAttempt(ApiModel):
     agreement: Agreement
     failed_checks: list[FailedCheck]
     shown: bool
+    investigation_id: str = Field(
+        default="", description="The run's id, which its events in the audit trail carry."
+    )
 
 
 class StandIn(ApiModel):

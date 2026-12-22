@@ -5608,6 +5608,23 @@
             "type": "boolean",
             "title": "Needsperson",
             "default": false
+          },
+          "deferred": {
+            "type": "boolean",
+            "title": "Deferred",
+            "description": "A person put the decision off; the finding still waits for it.",
+            "default": false
+          },
+          "linkConflict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkConflict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the finding is that one payment is linked to two orders."
           }
         },
         "type": "object",
@@ -5925,6 +5942,12 @@
           "shown": {
             "type": "boolean",
             "title": "Shown"
+          },
+          "investigationId": {
+            "type": "string",
+            "title": "Investigationid",
+            "description": "The run's id, which its events in the audit trail carry.",
+            "default": ""
           }
         },
         "type": "object",
@@ -6375,6 +6398,32 @@
         ],
         "title": "LetterDetailKind",
         "description": "A row of a letter's reference block."
+      },
+      "LinkConflict": {
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "title": "Paymentid"
+          },
+          "gatewayOrderId": {
+            "type": "string",
+            "title": "Gatewayorderid",
+            "description": "The order the payment gateway's reference names."
+          },
+          "omsOrderId": {
+            "type": "string",
+            "title": "Omsorderid",
+            "description": "The order the merchant's own system links."
+          }
+        },
+        "type": "object",
+        "required": [
+          "paymentId",
+          "gatewayOrderId",
+          "omsOrderId"
+        ],
+        "title": "LinkConflict",
+        "description": "One payment that two sources link to two orders."
       },
       "MeasureGroupBy": {
         "type": "string",
@@ -7355,6 +7404,25 @@
               }
             ],
             "description": "A person's confirmation of a bank credit for this order. A record only: no figure of the run changes with it."
+          },
+          "proposalIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Proposalids",
+            "description": "Every proposal made for the primary finding, oldest first: a returned one and the one drafted after it both count."
+          },
+          "determination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordedDetermination"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer that stands for the order's primary finding. A `DEFER` can be followed by another answer; any other is final."
           }
         },
         "type": "object",
@@ -8700,6 +8768,39 @@
         ],
         "title": "RecordStatus",
         "description": "The state of a record of the evidence trail, or what kind of line it is."
+      },
+      "RecordedDetermination": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/DeterminationAnswer"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recordedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "note",
+          "displayName",
+          "role",
+          "recordedAt"
+        ],
+        "title": "RecordedDetermination",
+        "description": "The answer a person gave where the rules sent the order to one, as it was recorded."
       },
       "ReferenceDate": {
         "properties": {

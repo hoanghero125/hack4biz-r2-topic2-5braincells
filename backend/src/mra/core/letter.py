@@ -301,6 +301,19 @@ _UNNAMED = {
     Recipient.CARRIER: Bilingual("đơn vị vận chuyển", "the carrier"),
 }
 
+# The addressee in the first line of a letter the AI wrote, up to its comma or colon.
+_ADDRESSEE_VI = re.compile(r"^Kính gửi [^,:\n]+(?=[,:])")
+_ADDRESSEE_EN = re.compile(r"^(To|Dear) [^,:\n]+(?=[,:])")
+
+
+def addressed(body: Bilingual, name: Bilingual) -> Bilingual:
+    """The letter with its first line naming the recipient. A first line in another form is left."""
+    return Bilingual(
+        _ADDRESSEE_VI.sub(lambda _: f"Kính gửi {name.vi}", body.vi),
+        _ADDRESSEE_EN.sub(lambda found: f"{found[1]} {name.en}", body.en),
+    )
+
+
 # --- the letter written by the rules --------------------------------------------------------------
 
 

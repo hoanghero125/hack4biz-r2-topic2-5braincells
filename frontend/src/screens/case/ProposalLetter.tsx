@@ -7,7 +7,7 @@ import { Button } from '../../components/Button'
 import { formatDateTime, formatTimestampDate } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
-import { keepWordsWhole } from './keepWordsWhole'
+import { keepWordsWhole } from '../shared/keepWordsWhole'
 import { useFilledText } from './RefText'
 import { SectionTitle } from './SectionTitle'
 
@@ -95,10 +95,6 @@ function LetterSheet({ letter, proposal }: { letter: Letter; proposal: Proposal 
             </li>
           ))}
         </ul>
-        <p className="mb-0 mt-[2mm] break-all">
-          {c.auditCode}: {letter.auditCode}
-        </p>
-        <p className="mb-0 mt-[2mm]">{c.notSent}</p>
       </footer>
     </article>,
     document.body,

@@ -434,13 +434,24 @@ def seed_rows(env: Env) -> WorkflowStore:
     store.record_determination(
         MERCHANT_A, "F-DET-1", "q", DeterminationAnswer.ACCEPT_RULES, "n", OWNER_A
     )
+    for answer in (DeterminationAnswer.DEFER, DeterminationAnswer.ACCEPT_RULES):
+        store.record_determination(MERCHANT_A, "F-DET-2", "q", answer, "n", OWNER_A)
     store.record_consent(
         MERCHANT_A, ConsentPurpose.BANK_ADVISORY, ConsentDecision.GRANT, "v1", OWNER_A
     )
     return store
 
 
-@pytest.mark.parametrize("table", ["approvals", "determinations", "consents", "proposal_findings"])
+@pytest.mark.parametrize(
+    "table",
+    [
+        "approvals",
+        "determinations",
+        "determinations_after_deferral",
+        "consents",
+        "proposal_findings",
+    ],
+)
 def test_ac8_rows_of_the_append_only_tables_cannot_be_updated_or_deleted(
     env: Env, table: str
 ) -> None:

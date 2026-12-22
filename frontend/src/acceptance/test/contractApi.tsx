@@ -70,10 +70,12 @@ export interface Detail {
   dueLines: unknown[]
   booksGap?: unknown
   unpaidEitherWayVnd?: number
+  determination?: { answer: string; note: string; displayName: string; role: string; recordedAt: string }
   evidence: unknown[]
   relatedOrderIds: string[]
   latestInvestigation: unknown
   proposal: unknown
+  proposalIds?: string[]
 }
 
 const SUMMARY_KEYS = [
@@ -157,12 +159,14 @@ export interface Finding {
   bookGapVnd: number | null
   tie: string
   relatedOrderIds: string[]
+  linkConflict?: { paymentId: string; gatewayOrderId: string; omsOrderId: string }
   labels: string[]
   referenceDates: unknown[]
   proposalId: string | null
   waiting: { stillDueVnd: number; recheckDate: string | null; noRecheckReason: string | null } | null
   uncovered: unknown[]
   needsPerson: boolean
+  deferred: boolean
 }
 
 export const findingIdOf = (n: number) => `T-FND-${pad(n, 4)}`
@@ -188,6 +192,7 @@ export function makeFinding(n: number, overrides: Partial<Finding> = {}): Findin
     waiting: null,
     uncovered: [],
     needsPerson: false,
+    deferred: false,
     ...overrides,
   }
 }
@@ -975,12 +980,19 @@ function determinationAnswer(world: World, merchantId: string, findingId: string
   if (!contractEnum('DeterminationAnswer').includes(request?.answer ?? '') || !(request?.note ?? '').trim()) {
     return failure(422, 'VALIDATION_ERROR', [{ field: 'note', message: 'not valid' }])
   }
-  if (finding.state !== 'AWAITING_DETERMINATION') return failure(409, 'INVALID_STATE')
+  const orders = (world.orders[merchantId] ?? []).filter((o) => (o.findings as Finding[]).some((f) => f.findingId === findingId))
+  // One answer stands; a deferral can be followed by any other.
+  if (finding.state !== 'AWAITING_DETERMINATION' || (finding.deferred && request!.answer === 'DEFER')) return failure(409, 'INVALID_STATE')
   const pair = finding.tie === 'CONFLICTING' && finding.relatedOrderIds.length > 0
   const allowed = pair ? ['ACCEPT_GATEWAY_LINK', 'ACCEPT_OMS_LINK', 'DEFER'] : ['ACCEPT_RULES', 'DEFER']
   if (!allowed.includes(request!.answer!)) return failure(422, 'VALIDATION_ERROR', [{ field: 'answer', message: 'This answer does not apply' }])
+  const recordedAt = '2026-12-10T10:30:00+07:00'
+  for (const o of orders) o.determination = { answer: request!.answer!, note: request!.note!, displayName: me.displayName, role: me.role, recordedAt }
   let proposalRef: { proposalId: string; state: string } | null = null
-  if (request!.answer !== 'DEFER') {
+  if (request!.answer === 'DEFER') {
+    finding.deferred = true
+    for (const o of orders) for (const f of o.findings as Finding[]) if (f.findingId === findingId) f.deferred = true
+  } else {
     determinedCount += 1
     const created = makeProposal(900 + determinedCount, {
       findingIds: [findingId],
@@ -993,18 +1005,20 @@ function determinationAnswer(world: World, merchantId: string, findingId: string
     })
     world.proposals[merchantId]!.push(created)
     finding.state = 'PROPOSED'
+    finding.deferred = false
     finding.proposalId = created.proposalId
     proposalRef = { proposalId: created.proposalId, state: created.state }
     for (const o of world.orders[merchantId] ?? []) {
       const inner = (o.findings as Finding[]).find((f) => f.findingId === findingId)
       if (inner) {
         inner.state = 'PROPOSED'
+        inner.deferred = false
         inner.proposalId = created.proposalId
         o.proposal = { ...proposalRef }
       }
     }
   }
-  return json({ findingId, answer: request!.answer, recordedByUserId: me.userId, recordedAt: '2026-12-10T10:30:00+07:00', findingState: finding.state, proposal: proposalRef }, 201)
+  return json({ findingId, answer: request!.answer, recordedByUserId: me.userId, recordedAt, findingState: finding.state, proposal: proposalRef }, 201)
 }
 
 function auditAnswer(world: World, merchantId: string, q: URLSearchParams): Response {

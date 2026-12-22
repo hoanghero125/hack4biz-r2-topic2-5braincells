@@ -1,34 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
-import type { DeterminationResult, ErrorCode, Finding, Proposal } from '../../api/types'
+import type { DeterminationResult, ErrorCode, Finding, OrderDetail, Proposal } from '../../api/types'
 import { linkButtonClass } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { Tabs, panelId, tabId } from '../../components/Tabs'
 import { formatDate, formatDateTime } from '../../format'
 import { interpolate, useT } from '../../i18n'
 import { InHeader } from '../../layout/HeaderSlots'
+import { useNavCounts } from '../../layout/NavCounts'
 import { SwapProvider, useSwapScope } from '../../motion'
 import { useSession } from '../../session'
 import { Failed, Loading } from '../shared/states'
 import { useLoad } from '../shared/useLoad'
 import { DeterminationForm } from '../shared/DeterminationForm'
 import { KindBadge } from '../shared/KindBadge'
+import { ordersOfFinding } from '../shared/pair'
 import { FindingStateBadge, ProposalStateBadge } from '../shared/StateBadge'
 import { ProposalDecision } from '../shared/ProposalDecision'
-import type { CaseData } from './caseData'
+import { CASE_TABS, TABS, type CaseData, type TabId } from './caseData'
 import { EvidenceTab } from './EvidenceTab'
 import { HistoryTab } from './HistoryTab'
 import { InvestigationTab } from './InvestigationTab'
 import { ProposalTab } from './ProposalTab'
+import { RecordedDecision } from './RecordedDecision'
 import { RefText } from './RefText'
 import { SectionTitle } from './SectionTitle'
 import { SummaryTab } from './SummaryTab'
 import { partyName } from '../shared/partyName'
 
-const TABS = ['summary', 'evidence', 'investigation', 'proposal', 'history'] as const
-type TabId = (typeof TABS)[number]
-const PREFIX = 'case'
+/** What the last action on the card ran into: an error of the API, or an answer someone else recorded first. */
+type RailNotice = ErrorCode | 'DECIDED_ELSEWHERE'
 
 /** The title of the page, put here (not in the shell) so it appears together with the case it names. */
 function CaseTitle({ orderId }: { orderId: string }) {
@@ -82,34 +84,62 @@ function Rail({
   merchantId,
   onProposal,
   onRecorded,
-  error,
+  onRefused,
+  decided,
+  notice,
 }: {
   data: CaseData
   merchantId: string
   onProposal: (next: Proposal) => void
-  onRecorded: (result: DeterminationResult) => void
-  error: ErrorCode | null
+  onRecorded: (result: DeterminationResult) => Promise<void>
+  onRefused: () => Promise<boolean>
+  /** How many times an answer came in while the page was open: each one takes the focus to the decision, as its form is gone. */
+  decided: number
+  notice: RailNotice | null
 }) {
   const { t, lang } = useT()
   const r = t.caseFile.rail
   const { finding, proposal, order } = data
-  const question = data.investigation?.result?.question
-  const needsAnswer = finding !== null && needsAnswerOf(finding, proposal)
+  const decision = order.determination
+  const deferred = decision?.answer === 'DEFER'
+  const question = decision && !deferred ? null : data.investigation?.result?.question
+  const decisionRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (decided > 0) decisionRef.current?.focus()
+  }, [decided])
+  const noticeLine = notice && (
+    <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
+      {notice === 'DECIDED_ELSEWHERE' ? t.caseFile.determination.decidedElsewhere : t.common.errors[notice]}
+    </p>
+  )
+  const recorded = decision && (
+    <>
+      {/* Over the decision it speaks of, so it is in view with it. */}
+      {notice === 'DECIDED_ELSEWHERE' && noticeLine}
+      <div ref={decisionRef} tabIndex={-1} role="status" className="focus-target">
+        <RecordedDecision decision={decision} conflict={finding?.linkConflict} />
+      </div>
+    </>
+  )
 
   let body
-  if (needsAnswer) {
+  if (finding !== null && (deferred || needsAnswerOf(finding, proposal))) {
     body = (
       <>
         <SectionTitle>{r.determinationTitle}</SectionTitle>
-        <DeterminationForm finding={finding} merchantId={merchantId} onRecorded={onRecorded} />
+        {recorded}
+        <DeterminationForm key={String(deferred)} finding={finding} merchantId={merchantId} onRecorded={onRecorded} onRefused={onRefused} deferred={deferred} />
       </>
     )
   } else if (proposal) {
     body = (
       <>
         <SectionTitle>{r.title}</SectionTitle>
+        {recorded}
         <ProposalDecision
           proposal={proposal}
+          orderId={order.orderId}
+          orderIds={finding ? ordersOfFinding(finding) : undefined}
           labels={finding?.labels}
           merchantId={merchantId}
           onChanged={onProposal}
@@ -123,6 +153,7 @@ function Rail({
     body = (
       <>
         <SectionTitle>{r.title}</SectionTitle>
+        {recorded}
         <p className="m-0 text-sm font-semibold">{r.nothingToDo}</p>
         {finding?.state === 'WATCHING' && waiting && graceEnds && (
           <p className="m-0 text-[0.8125rem] text-muted">
@@ -144,11 +175,7 @@ function Rail({
   return (
     <aside aria-label={r.title} className="flex flex-col gap-3 rounded-card border border-rule bg-sheet px-[1.125rem] py-3.5">
       {body}
-      {error && (
-        <p role="alert" className="m-0 rounded-control bg-danger-bg px-3 py-2 text-[0.8125rem] text-danger">
-          {t.common.errors[error]}
-        </p>
-      )}
+      {notice !== 'DECIDED_ELSEWHERE' && noticeLine}
     </aside>
   )
 }
@@ -157,11 +184,13 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   const { t } = useT()
   const { client } = useSession()
   const [params, setParams] = useSearchParams()
+  const counts = useNavCounts()
+  const [order, setOrder] = useState<OrderDetail>(initial.order)
   const [finding, setFinding] = useState<Finding | null>(initial.finding)
   const [proposal, setProposal] = useState<Proposal | null>(initial.proposal)
-  const [railError, setRailError] = useState<ErrorCode | null>(null)
-  const data: CaseData = { ...initial, finding, proposal }
-  const { order } = data
+  const [railNotice, setRailNotice] = useState<RailNotice | null>(null)
+  const [decided, setDecided] = useState(0)
+  const data: CaseData = { ...initial, order, finding, proposal }
   const c = t.caseFile
   // The card of tabs is one block: a tab change cross-fades its panel and eases the card to the panel's height.
   const [tabsRef, swapTabs] = useSwapScope()
@@ -172,26 +201,51 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
   const tab: TabId = TABS.find((id) => id === requested) ?? 'summary'
   const kind = order.differenceType ?? finding?.differenceType ?? null
   // A proposal's state shows once, in the proposal card; while the card asks a question, or there is no proposal, the header
-  // names the state. A waiting finding is named by its kind chip ("Tiền đang về").
-  const stateChip = proposal ? (
+  // names the state. A waiting finding is named by its kind chip ("Tiền đang về"), and one put off by a person as deferred.
+  const stateChip = order.determination?.answer === 'DEFER' ? (
+    <ProposalStateBadge state="DEFERRED" />
+  ) : proposal ? (
     needsAnswerOf(finding, proposal) ? <ProposalStateBadge state={proposal.state} /> : null
   ) : finding && finding.state !== 'WATCHING' ? (
     <FindingStateBadge state={finding.state} />
   ) : null
   const time = formatDateTime(order.orderTime)
 
-  async function recorded(result: DeterminationResult) {
-    swapRail(() => {
-      setRailError(null)
-      setFinding((f) => (f ? { ...f, state: result.findingState, proposalId: result.proposal?.proposalId ?? f.proposalId } : f))
-    })
-    if (!result.proposal) return
-    try {
-      const next = await client.getProposal(merchantId, result.proposal.proposalId)
-      swapRail(() => setProposal(next))
-    } catch (e) {
-      swapRail(() => setRailError(e instanceof ApiError ? e.code : 'INTERNAL'))
+  // What a person did moves the counts beside the menu's entries, which are read again.
+  function changed(next: Proposal) {
+    setProposal(next)
+    // A redrafted proposal is a new one: the case keeps the ids of both, for its history.
+    setOrder((o) => ({ ...o, proposalIds: [...new Set([...(o.proposalIds ?? []), next.proposalId])] }))
+    setRailNotice(null)
+    counts.refresh()
+  }
+
+  /**
+   * The order is read again with its proposal, so the answer shows as it was stored, and everything changes once.
+   * `result` is the answer recorded here; null when the API refused it, which changes the page only if someone else's
+   * answer is the reason. Says whether the page changed.
+   */
+  async function readAgain(result: DeterminationResult | null): Promise<boolean> {
+    let failed: ErrorCode | null = null
+    const unread = (e: unknown) => {
+      failed = e instanceof ApiError ? e.code : 'INTERNAL'
+      return null
     }
+    const next = await client.getOrder(merchantId, order.orderId).catch(unread)
+    if (!result && (next?.determination?.recordedAt ?? null) === (order.determination?.recordedAt ?? null)) return false
+    const now = result?.proposal ?? next?.proposal
+    const read = now ? await client.getProposal(merchantId, now.proposalId).catch(unread) : null
+    swapTabs(() =>
+      swapRail(() => {
+        setRailNotice(failed ?? (result ? null : 'DECIDED_ELSEWHERE'))
+        if (next) setOrder(next)
+        setFinding((f) => next?.findings[0] ?? (f && result && { ...f, state: result.findingState, proposalId: result.proposal?.proposalId ?? f.proposalId }))
+        if (read) setProposal(read)
+        setDecided((n) => n + 1)
+      }),
+    )
+    counts.refresh()
+    return true
   }
 
   return (
@@ -207,34 +261,36 @@ function CaseBody({ initial, merchantId }: { initial: CaseData; merchantId: stri
             : interpolate(c.context, { channel: partyName(t, order.channel), time })}
         </span>
       </div>
-      <div className="grid items-start gap-4 @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
-        <div ref={tabsRef} className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[80rem]:order-1">
+      <div className="grid items-start gap-4 @min-[70rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[75rem]:grid-cols-[minmax(0,1fr)_18rem] @min-[80rem]:grid-cols-[minmax(0,1fr)_21rem]">
+        <div ref={tabsRef} className="order-2 min-w-0 rounded-card border border-rule bg-sheet px-[1.125rem] pt-1 @min-[70rem]:order-1">
           <Tabs
             label={c.tabsLabel}
-            prefix={PREFIX}
+            prefix={CASE_TABS}
             value={tab}
             onChange={(id) => swapTabs(() => setParams({ tab: id }), 'rise')}
             items={TABS.map((id) => ({ id, label: c.tabs[id] }))}
           />
-          <div role="tabpanel" id={panelId(PREFIX)} aria-labelledby={tabId(PREFIX, tab)} className="py-4">
+          <div role="tabpanel" id={panelId(CASE_TABS)} aria-labelledby={tabId(CASE_TABS, tab)} className="py-4">
             <SwapProvider run={swapTabs}>
               {tab === 'summary' && <SummaryTab data={data} />}
               {tab === 'evidence' && <EvidenceTab data={data} />}
               {tab === 'investigation' && <InvestigationTab data={data} />}
-              {tab === 'proposal' && <ProposalTab data={data} merchantId={merchantId} onProposal={(next) => swapRail(() => setProposal(next))} />}
+              {tab === 'proposal' && <ProposalTab data={data} merchantId={merchantId} onProposal={(next) => swapRail(() => changed(next))} />}
               {tab === 'history' && <HistoryTab data={data} />}
             </SwapProvider>
           </div>
         </div>
         {/* Beside the tabs the card stays in view while the evidence scrolls, on a window tall enough to hold it whole. */}
-        <div ref={railRef} className="order-1 min-w-0 @min-[80rem]:order-2 @min-[80rem]:[@media(min-height:40rem)]:sticky @min-[80rem]:top-0">
+        <div ref={railRef} className="order-1 min-w-0 @min-[70rem]:order-2 @min-[70rem]:[@media(min-height:40rem)]:sticky @min-[70rem]:top-0">
           <SwapProvider run={swapRail}>
             <Rail
               data={data}
               merchantId={merchantId}
-              onProposal={(next) => setProposal(next)}
-              onRecorded={(result) => void recorded(result)}
-              error={railError}
+              onProposal={changed}
+              onRecorded={async (result) => void (await readAgain(result))}
+              onRefused={() => readAgain(null)}
+              decided={decided}
+              notice={railNotice}
             />
           </SwapProvider>
         </div>

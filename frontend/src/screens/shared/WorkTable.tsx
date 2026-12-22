@@ -14,6 +14,7 @@ import { KIND_COLUMN, KindBadge } from './KindBadge'
 import { ProposalStateBadge } from './StateBadge'
 import { ACTION_ICON_CLASS, STEP_ICONS } from './actionIcon'
 import { leadAction } from './actionVerb'
+import { internalWords } from './internalWork'
 import { useLoad } from './useLoad'
 
 /** The cause's name in the language shown; the code when the catalogue lists it but nothing names it, `fallback` when it is not listed. */
@@ -83,9 +84,10 @@ export function WorkTable({
     const amount = f.differenceType === 'BOOKKEEPING' ? (f.bookGapVnd ?? proposal?.actionAmountVnd ?? null) : Math.abs(f.exposureVnd)
     // A refund gives the customer back the whole payment, so it can be more than the money that arrived: both show.
     const refund = f.differenceType === 'EXCESS' && proposal?.components.includes('REFUND_CUSTOMER') && proposal.actionAmountVnd !== amount ? proposal.actionAmountVnd : null
-    // The step the proposal has reached; a row with no proposal yet that waits for a decision says so.
-    const step = proposal?.state ?? (awaiting ? 'NEEDS_DETERMINATION' : null)
-    const badge = step === null ? null : <ProposalStateBadge state={step} />
+    // The step the case has reached: a decision put off, else the state of the proposal; a row with no proposal yet that
+    // waits for a decision says so.
+    const step = f.deferred ? 'DEFERRED' : (proposal?.state ?? (awaiting ? 'NEEDS_DETERMINATION' : null))
+    const badge = step === null ? null : <ProposalStateBadge state={step} internal={proposal && internalWords(t, proposal)} />
     const cause = causeName(t, lang, f.rootCause, causes.find((c) => c.code === f.rootCause), w.unknownCause)
     const orderId = f.orderId
     const link =

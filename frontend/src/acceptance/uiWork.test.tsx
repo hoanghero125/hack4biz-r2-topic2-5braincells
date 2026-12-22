@@ -126,6 +126,25 @@ describe('UI AC-26 work', () => {
     expect(codes).toEqual([...AWAITING, ...PROPOSED].map(orderIdOf))
   })
 
+  it('UI AC-26 a decision put off and a proposal returned stay in the list, each with its badge; the other rows have none', async () => {
+    const world = makeWorld({}, ENGINE_META)
+    world.orders[MERCHANT_A] = [901, 902, 910, 911].map((n) => makeOrder(n))
+    world.findings[MERCHANT_A] = [
+      makeFinding(901, { state: 'AWAITING_DETERMINATION', proposalId: null, needsPerson: true, deferred: true }),
+      makeFinding(902, { state: 'AWAITING_DETERMINATION', proposalId: null, needsPerson: true }),
+      makeFinding(910),
+      makeFinding(911),
+    ]
+    world.proposals[MERCHANT_A] = [makeProposal(910, { state: 'REJECTED' }), makeProposal(911)]
+    await openWork('work', world)
+    await workReady()
+    const row = (n: number) => rowsOf().find((r) => textOf(r).includes(orderIdOf(n)))!
+    expect(within(row(901)).getByText('Đã hoãn')).toBeInTheDocument()
+    expect(within(row(901)).getByRole('button', { name: /^Quyết định/ })).toBeEnabled()
+    expect(within(row(910)).getByText('Đã trả lại')).toBeInTheDocument()
+    for (const n of [902, 911]) expect(textOf(row(n))).not.toMatch(/Đã hoãn|Đã trả lại/)
+  })
+
   it('UI AC-26 a first page shorter than the whole list has a way to the next page', async () => {
     await openWork('work')
     await workReady()
