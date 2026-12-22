@@ -6,6 +6,11 @@ import { formatDate } from '../../format'
 import { counted, interpolate, useT, type Dictionary, type Language } from '../../i18n'
 import { formatBps, formatDecimal } from './formatRate'
 
+/** The source the API gives a figure computed from the business's own records. */
+const OWN_DATA = 'Merchant data'
+/** Terms the reference file records as not published by VPBank; without a value they say so. */
+const UNPUBLISHED = new Set(['VPBANK_SETTLEMENT_TIME', 'VPBANK_RECONCILIATION_DATA'])
+
 const isWebAddress = (url: string) => /^https?:\/\//i.test(url)
 
 /** The value of a figure by the kind the API filled in, or null when it carries none. */
@@ -68,7 +73,8 @@ function Source({ figure }: { figure: Figure }) {
       </span>
     )
   }
-  return <span>{f.status[figure.status]}</span>
+  // A contract term names the contract; a figure worked out from the orders and the statement names the business's data.
+  return <span>{figure.source === OWN_DATA ? f.ownData : f.status[figure.status]}</span>
 }
 
 /** One figure per row: its caption in the screen language, its value with the chips it needs, and its source. */
@@ -105,7 +111,11 @@ export function FigureTable({ figures, label }: { figures: Figure[]; label: stri
                       {/* The tags come before the value, as with every amount (see Money), so values keep one right edge. */}
                       {value !== null && figure.excludesVat && <Badge tone="neutral">{t.channels.figure.excludesVat}</Badge>}
                       {value !== null && [...new Set(figure.labels)].map((l) => <LabelChip key={l} label={l} />)}{' '}
-                      <span className="tnum whitespace-nowrap font-medium">{value ?? t.common.emptyValue}</span>
+                      {value !== null ? (
+                        <span className="tnum whitespace-nowrap font-medium">{value}</span>
+                      ) : (
+                        <span className="text-[0.8125rem] text-muted">{UNPUBLISHED.has(figure.code ?? '') ? t.channels.figure.notPublished : t.channels.figure.noData}</span>
+                      )}
                     </span>
                   </Td>
                   <Td role="cell" className="py-2 text-[0.8125rem] text-muted @max-[36rem]:block @max-[36rem]:h-auto @max-[36rem]:border-b-0 @max-[36rem]:px-0 @max-[36rem]:py-0 @max-[36rem]:last:pr-0">

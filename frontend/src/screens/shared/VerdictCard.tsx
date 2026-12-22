@@ -10,7 +10,7 @@ import { Fold } from './Fold'
 import { VpbankSection } from './VpbankSection'
 import { partyName } from './partyName'
 
-function Providers({ providers }: { providers: ProviderFacts[] }) {
+function Providers({ providers, measuresTab }: { providers: ProviderFacts[]; measuresTab: boolean }) {
   const { t } = useT()
   const p = t.channels.advice.providers
   // Below the width the four columns need, each provider stacks into a block: the name, then each figure with its
@@ -20,7 +20,10 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
   const figure = `${block} @max-[38rem]:flex @max-[38rem]:justify-between @max-[38rem]:gap-3 @max-[38rem]:whitespace-normal @max-[38rem]:before:text-[0.8125rem] @max-[38rem]:before:font-normal @max-[38rem]:before:text-muted @max-[38rem]:before:content-[attr(data-label)_/_'']`
   return (
     <>
-      <p className="m-0 mb-1.5 text-[0.8125rem] text-muted">{p.owedNote}</p>
+      <p className="m-0 mb-1.5 text-[0.8125rem] text-muted">
+        {p.owedNote}
+        {measuresTab && <span> {p.owedTabNote}</span>}
+      </p>
       <div className="@container">
         <TableScroll plain label={p.title}>
           <table role="table" className="w-full border-collapse text-sm @max-[38rem]:block">
@@ -75,7 +78,7 @@ function Providers({ providers }: { providers: ProviderFacts[] }) {
  * The verdict for one channel (or for the whole business): the chip, the rule, the reason and the switch line stay
  * open; the figures behind it, the providers and the VPBank comparison are closed until the reader opens them.
  */
-export function VerdictCard({ verdict, wholeBusiness = false }: { verdict: ChannelVerdict; wholeBusiness?: boolean }) {
+export function VerdictCard({ verdict, wholeBusiness = false, measuresTab = true }: { verdict: ChannelVerdict; wholeBusiness?: boolean; measuresTab?: boolean }) {
   const { t, lang } = useT()
   const a = t.channels.advice
   const titleId = useId()
@@ -117,7 +120,7 @@ export function VerdictCard({ verdict, wholeBusiness = false }: { verdict: Chann
       )}
       {verdict.providers.length > 0 && (
         <Fold title={a.providers.title} count={verdict.providers.length}>
-          <Providers providers={verdict.providers} />
+          <Providers providers={verdict.providers} measuresTab={measuresTab} />
         </Fold>
       )}
       <VpbankSection blocks={blocks} />

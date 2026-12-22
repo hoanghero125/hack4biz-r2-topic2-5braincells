@@ -85,11 +85,11 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
           const decided = consent.status !== 'NOT_ASKED' && consent.recordedAt !== null
           return (
             <li key={consent.purpose} className="flex flex-col gap-1.5 border-b border-rule py-3 first:pt-1 last:border-b-0">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-sm font-semibold">{name}</span>
                 <Badge tone={consent.status === 'GRANTED' ? 'ok' : 'neutral'}>{pick(s.status, consent.status, consent.status)}</Badge>
               </div>
-              <p className="m-0 max-w-[60ch] text-[0.8125rem] leading-[1.125rem]">
+              <p className="m-0 max-w-[90ch] text-[0.8125rem] leading-[1.125rem]">
                 <span className="text-muted">{s.columns.shared}: </span>
                 {purpose?.shared ?? t.common.emptyValue}
               </p>
@@ -103,7 +103,7 @@ export function SharingTab({ merchantId }: { merchantId: string }) {
                 </p>
               )}
               {mayDecide && (
-                <div className="flex justify-end">
+                <div className="flex justify-start">
                   {consent.status === 'GRANTED' ? (
                     <Button
                       variant="outline"

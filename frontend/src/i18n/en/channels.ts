@@ -38,6 +38,7 @@ export const channels: typeof vi = {
       total: 'Total',
       oldest: 'Oldest: shortfall {owed}, overpayment {held}.',
       days: '{n} days',
+      noOldest: 'none',
       unresolvedTitle: 'Unresolved exceptions',
       unresolvedLabel: {
         CHANNEL: 'Unresolved exceptions by channel and kind of difference',
@@ -93,13 +94,17 @@ export const channels: typeof vi = {
     providers: {
       title: 'Providers on the channel',
       columns: { provider: 'Provider', settled: 'Settled orders', exceptions: 'Exceptions by the provider', owed: 'Shortfall caused by the provider' },
-      owedNote: 'Counts only the shortfall this provider caused. The shortfall for the whole channel is in the Measures tab.',
+      owedNote: 'Counts only the shortfall this provider caused.',
+      owedTabNote: 'The shortfall for the whole channel is in the Measures tab.',
       counterpartyRisk: 'Counterparty risk',
       counterpartyRiskHint: 'The money sits with a party that is not a licensed payment intermediary.',
     },
   },
   figure: {
     status: { CONTRACT: 'Contract', PUBLISHED: 'Published', ASSUMPTION: 'Assumption' },
+    ownData: 'Business data',
+    noData: 'No data yet',
+    notPublished: 'Not published by VPBank',
     publishedOn: 'Published {date}',
     sourceName: 'source {source}',
     retrievedHint: 'retrieved {date}',
@@ -112,7 +117,7 @@ export const channels: typeof vi = {
   },
   vpbank: {
     title: 'Reference comparison with VPBank',
-    note: 'For reference only: this is not an offer or a commitment by VPBank, and REVIA does not send any data to the bank.',
+    note: 'For reference only: this is not an offer or a commitment by VPBank. REVIA shares data with the bank only when the business owner agrees.',
     figuresLabel: 'Figures in the comparison',
     services: '{n} services',
     servicesOne: '{n} service',
