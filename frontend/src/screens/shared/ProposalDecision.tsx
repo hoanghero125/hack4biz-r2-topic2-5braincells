@@ -19,11 +19,11 @@ const DECIDERS = ['MERCHANT_OWNER', 'MERCHANT_ACCOUNTANT', 'SECOND_APPROVER']
 type Asking = null | 'approve' | 'reject'
 
 /** Why a person cannot approve or reject a proposal now, or null when they can. The rail and the lists use this one rule. */
-export type DecisionBlock = 'role' | 'mine' | 'decided' | 'noWrites'
+export type DecisionBlock = 'role' | 'mine' | 'alone' | 'decided' | 'noWrites'
 export function decisionBlock(proposal: Proposal, user: { userId: string; role: string } | null, writesStored: boolean): DecisionBlock | null {
   if (user === null || !DECIDERS.includes(user.role)) return 'role'
   const mine = proposal.approvalsGiven.some((a) => a.userId === user.userId && a.decision === 'APPROVE')
-  if (proposal.state === 'AWAITING_SECOND' && mine) return 'mine'
+  if (proposal.state === 'AWAITING_SECOND' && mine) return proposal.secondApproverMissing ? 'alone' : 'mine'
   if (proposal.state !== 'PROPOSED' && proposal.state !== 'AWAITING_SECOND') return 'decided'
   return writesStored ? null : 'noWrites'
 }
@@ -224,7 +224,7 @@ export function ProposalDecision({
             ))}
           </ul>
         )}
-        {waitingForOther && <p className="m-0">{r.approvedByMe}</p>}
+        {waitingForOther && <p className="m-0">{proposal.secondApproverMissing ? r.noSecondApprover : r.approvedByMe}</p>}
         {pack && (
           <>
             {/* "Nothing was sent" speaks of the export; it is not true of a case someone has confirmed as sent. */}

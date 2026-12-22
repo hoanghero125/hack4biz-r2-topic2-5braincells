@@ -30,6 +30,7 @@ export const proposals = {
   unavailable: {
     decided: 'đề xuất đã được xử lý',
     mine: 'bạn đã duyệt; cần người phê duyệt thứ hai',
+    alone: 'bạn đã duyệt; cần chỉ định người phê duyệt thứ hai',
     role: 'vai trò của bạn không có quyền phê duyệt',
     noWrites: 'chế độ dữ liệu mẫu không lưu thao tác',
   },

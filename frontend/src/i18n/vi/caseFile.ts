@@ -689,6 +689,7 @@ export const caseFile = {
     exportPack: 'Xuất hồ sơ',
     noApprovals: 'Chưa có lượt duyệt',
     approvedByMe: 'Bạn đã duyệt. Cần người phê duyệt thứ hai.',
+    noSecondApprover: 'Bạn đã duyệt. Doanh nghiệp chưa có người phê duyệt thứ hai: cần chỉ định thêm một người thì đề xuất mới hoàn tất.',
     rejectedNote: 'Lý do trả lại: {note}',
     sample: 'Dữ liệu mẫu: thao tác duyệt không được lưu.',
     nothingSent: 'REVIA không tự gửi nội dung nào ra ngoài. Sau khi duyệt, bạn xuất hồ sơ để gửi cho bên liên quan.',

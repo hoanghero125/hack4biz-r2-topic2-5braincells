@@ -25,13 +25,14 @@ export function Row({ label, note, children, total = false, code = false }: { la
   )
 }
 
+/** A short table that scrolls with the page: its header stays with its rows (`static`), or it would stop below the page's padding and let the rows show above it. */
 export function Head({ first }: { first: string }) {
   const { t } = useT()
   return (
     <thead>
       <tr>
-        <Th className="w-[60%]">{first}</Th>
-        <Th align="right">{t.caseFile.summary.statementColumns.amount}</Th>
+        <Th className="static! w-[60%]">{first}</Th>
+        <Th align="right" className="static!">{t.caseFile.summary.statementColumns.amount}</Th>
       </tr>
     </thead>
   )

@@ -660,6 +660,7 @@ export const caseFile: typeof vi = {
     exportPack: 'Export case file',
     noApprovals: 'No approvals yet',
     approvedByMe: 'You have approved. A second approver is required.',
+    noSecondApprover: 'You have approved. The business has no second approver: one must be named before the proposal can be completed.',
     rejectedNote: 'Reason for returning: {note}',
     sample: 'Sample data: approvals are not stored.',
     nothingSent: 'REVIA does not send anything externally. After approval, export the case file and send it to the relevant party.',

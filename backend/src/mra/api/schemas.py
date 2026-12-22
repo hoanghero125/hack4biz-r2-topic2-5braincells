@@ -1242,6 +1242,11 @@ class Proposal(ApiModel):
         default_factory=list, description="The four legs of a reversal; empty for any other case."
     )
     replies: list[PartnerReply] = Field(default_factory=list)
+    second_approver_missing: bool = Field(
+        default=False,
+        description="The proposal waits for its second approval and the business has no other user "
+        "who may give it: a second approver must be named.",
+    )
     letter: ProposalLetter | None = Field(
         default=None,
         description="Null when nothing leaves the company, and in a list of proposals.",
