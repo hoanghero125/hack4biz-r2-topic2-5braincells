@@ -29,7 +29,9 @@ export const common: typeof vi = {
     TIKTOK: 'TikTok Shop',
     LAZADA: 'Lazada',
     CASH: 'Cash',
-    // rows of the provider table that are not a provider
+  } as Record<string, string>,
+  // The rows of the provider table that are not a provider.
+  notAProviderNames: {
     NO_PAYMENT: 'No payment',
     SEVERAL_PROVIDERS: 'Several providers',
   } as Record<string, string>,

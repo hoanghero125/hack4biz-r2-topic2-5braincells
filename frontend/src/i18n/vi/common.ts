@@ -29,7 +29,9 @@ export const common = {
     TIKTOK: 'TikTok Shop',
     LAZADA: 'Lazada',
     CASH: 'Tiền mặt',
-    // rows of the provider table that are not a provider
+  } as Record<string, string>,
+  // The rows of the provider table that are not a provider.
+  notAProviderNames: {
     NO_PAYMENT: 'Chưa có thanh toán',
     SEVERAL_PROVIDERS: 'Nhiều nhà cung cấp',
   } as Record<string, string>,
