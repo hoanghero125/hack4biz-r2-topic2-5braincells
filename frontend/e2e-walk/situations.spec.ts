@@ -78,7 +78,7 @@ test('D1 money at risk: ORD-00047, claim the carrier, approve, export', async ({
 
   await tab(page, 'Bằng chứng')
   // the sale, the payment, the waybill, the books and the contract, and the bank credit that is missing with its amount and date
-  await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003', 'Công nợ phải thu còn mở', 'CTR-0211', 'Đang hiệu lực', 'Chưa có khoản ghi có trên sao kê', 'Đến hạn 14/09/2026', money(418_460)])
+  await expectAll(page, ['ORD-00047', 'PAY-000045', 'SHP-000003', 'Công nợ phải thu còn mở', 'CTR-0211', 'Đang hiệu lực', 'Chưa có khoản ghi có trên sao kê', 'Ngày thu dự kiến 14/09/2026', money(418_460)])
   expect(await page.getByRole('tabpanel').getByRole('row').filter({ hasText: /(ORD|PAY|SHP|STL|BNK|CTR)-\d/ }).count()).toBe(5)
 
   // the stored investigation, written by the model
@@ -187,7 +187,7 @@ test('D3 not lost, nothing to chase: ORD-02186 waits and has no button anywhere'
     expect(await actionButtons(page), name).toEqual([])
   }
   await tab(page, 'Phân tích AI')
-  await expectAll(page, ['Chưa có phân tích AI cho đơn này.'])
+  await expectAll(page, ['Khoản này chưa đến hạn nên không cần AI phân tích.'])
   await tab(page, 'Đề xuất')
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
 
