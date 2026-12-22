@@ -90,7 +90,7 @@ uv run --project backend mra agent run --data DIR --merchant ID [--order ID] [--
 ```
 
 It needs `ANTHROPIC_API_KEY`; the spend is capped at USD 15 (`run_budget_cents`). Without a key the product works on rules only: `mra agent rules-only` gives every exception the rules' own reading, checked like an answer of the AI and labelled "Rules only" on the AI tab. Our stored run is not committed; [`agent-cases.md`](docs/generated/agent-cases.md) tells seven of its cases: what the AI read, the causes it weighed, what the checker refused and the letter it drafted.
-Two commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case. A third, `mra agent controls`, runs the control test and calls the model only for calls missing from its results file (none, as committed).
+Three commands use it: `mra agent smoke` investigates one order with a real model call on each tier (or on one, with `--tier`) and prints the cost; `mra agent run` investigates one order or a merchant's exceptions and stores each case; `mra agent controls` runs the control test and asks only the calls missing from its results file (none, as committed).
 Proposals, approvals, determinations, consent, the agent's investigations and the audit trail live in one SQLite file, `var/mra.sqlite3` by default.
 
 ## Testing

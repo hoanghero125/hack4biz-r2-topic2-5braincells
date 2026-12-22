@@ -391,7 +391,7 @@ The 20 exception codes, grouped; owner from the catalogue, allowed actions per c
 | Category | Content |
 |---|---|
 | Out of scope | Executing transactions; booking entries; replacing accounting software; tax returns; credit decisions; the bank's portfolio view; acquirer fraud signals |
-| MVP limitations | One batch run: no statement upload, live feeds or re-check after grace; replies typed in; differences by kind per channel and maximum payout days on no screen (API only); not built: verified revenue statement, hard-case routing, screens 13 and 14; no bank request dates for chargebacks in the data (R-30). Every credit is tied, so Untied credits lists none; a sent claim closes on its bank credit when new statement lines load (the data ends on 2 December 2026) |
+| MVP limitations | One batch run: no statement upload, live feeds or re-check after grace; replies typed in; maximum payout days on no screen (API only); not built: verified revenue statement, hard-case routing, screens 13 and 14; no bank request dates for chargebacks in the data (R-30). Every credit is tied, so Untied credits lists none; a sent claim closes on its bank credit when new statement lines load (the data ends on 2 December 2026) |
 | Future enhancements | Live connections (F18); RM page (F19); provider-behaviour forecasts; lending on verified revenue; grouped small claims; mobile app |
 
 ### 6.3 Assumptions and dependencies
