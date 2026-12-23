@@ -9,7 +9,7 @@
 
 - Hack4Biz Season 1, Round 2, Topic 2 · Team 5 braincells · case sponsor VPBank
 
-[Demo video][video] · [Slides](docs/business/slides/REVIA-deck.pdf) · [BRD](docs/brd/REVIA-BRD-v1.14.pdf) · [Run it](#run-it) · [Test it](#testing) · [All deliverables](#deliverables)
+[Slides](docs/business/slides/REVIA-deck.pdf) · [BRD](docs/brd/REVIA-BRD-v1.14.pdf) · [Run it](#run-it) · [Test it](#testing) · [All deliverables](#deliverables)
 
 ![The case file of order ORD-00047: the progress of the case, the letter the AI drafted to the carrier, and the approval beside it](docs/images/case-ord-00047.png)
 
@@ -136,7 +136,7 @@ The bank sees nothing until the owner agrees. Sign in as `Owner MCH-018`, open C
 - The checker proves that every figure comes from a record or from the rules. It does not prove that a sentence uses the right one: the AI's explanations of ORD-00047 and ORD-00373 each hold one loose sentence. In both, the amount, the letter and the number of approvals are right.
 - The first model does not always repeat itself. Asked three times about 60 exceptions, it named the same cause every time on 43; on 15 at least one answer was unusable, and on 2 the cause changed.
 - A sent claim closes by itself when a later bank statement shows the credit. The data ends on 2 December 2026, so only a test can show this.
-- Two of the 54 user stories are built in part: [US-17 and US-44](docs/requirements/use-cases.md#story-summary-and-state-today).
+- Two of the 54 user stories are built in part: [US-17 and US-44](docs/requirements/use-cases.md#story-summary-and-state-today). The side-by-side view of US-17 (the rules' conclusion beside the AI's, when they differ) was added after the BRD and the use cases were closed.
 
 The data package holds buyers' names, masked phone numbers and cities. REVIA keeps none of these values, so none of it reaches a screen, a log or the AI.
 
@@ -154,7 +154,7 @@ The data package holds buyers' names, masked phone numbers and cities. REVIA kee
 | 8 | Prompt Engineering Documents | [PDF](docs/submission/5%20braincells_Prompt%20Engineering%20Documents.pdf) | [`prompt-engineering.generated.md`](docs/generated/prompt-engineering.generated.md) |
 | 9 | Source code | This repository, tag `r2-submission` | |
 | 10 | README | This page | |
-| 11 | Demo video | [Watch][video] | [`demo-script.md`](docs/demo-script.md), in Vietnamese |
+| 11 | Demo video | Handed in with the submission, outside this repository | [`demo-script.md`](docs/demo-script.md), in Vietnamese |
 
 ## In this repository
 
@@ -175,5 +175,3 @@ The data package holds buyers' names, masked phone numbers and cities. REVIA kee
 | Vũ Thùy Linh | Product and marketing | `linhvuuu79` |
 | Nguyễn Tiến Đạt | AI and data engineer | `datptitudu2` |
 | Đỗ Phạm Bảo Hoàng | Fullstack engineer, repository owner | `hoanghero125` |
-
-[video]: https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/releases/tag/r2-submission
