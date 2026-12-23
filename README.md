@@ -80,7 +80,7 @@ Run these in the terminal where `MRA_DATA_DIR` is set; without it, the tests on 
 | Check | Command | Expected |
 |---|---|---|
 | Practice set | `npm run check` | The first line reads `PRACTICE SET GATE: net 50 of 50, date 50 of 50` |
-| Back-end and front-end tests | `npm test` | Back end 9,692 passed, 10 skipped; front end 1,305 passed |
+| Back-end and front-end tests | `npm test` | Back end 9,692 passed, 10 skipped; front end 1,312 passed |
 | The four situations, the edge case and the two merchant views, clicked through in a browser | The command under this table | 7 of 7 passed |
 
 ```bash
