@@ -1888,11 +1888,24 @@ def _better_if(
 ) -> Text:
     """What would have to be true for VPBank to be better, in the fixed phrases."""
     parts: list[Text] = []
+    compared = ceiling_bps is not None and fit in (Fit.DIRECT, Fit.SUBSTITUTE)
     if settles_in is not None:
         same_day = settles_in == 0
         key = ("SETTLES_SAME_DAY_" if same_day else "SETTLES_") + ("OPTION" if option else "PLAIN")
-        parts.append(render(key, lambda lang: {"T": str(settles_in), "option": ", ".join(option)}))
-    if ceiling_bps is not None and fit in (Fit.DIRECT, Fit.SUBSTITUTE):
+        # Free orders: the same speed is not enough, the fee must be earned in tracing work.
+        earned = compared and ceiling_vnd == 0
+        saves = render("SAVES_TRACING", lambda lang: {}) if earned else Text(vi="", en="")
+        parts.append(
+            render(
+                key,
+                lambda lang: {
+                    "T": str(settles_in),
+                    "option": ", ".join(option),
+                    "saves": saves.vi if lang == "vi" else saves.en,
+                },
+            )
+        )
+    if ceiling_bps is not None and compared:
         kind = "OPTION" if current_cost is not None else "PLAIN"
         parts.append(
             render(

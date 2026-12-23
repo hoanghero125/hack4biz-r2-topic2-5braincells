@@ -303,33 +303,39 @@ PHRASES: Mapping[str, Text] = {
     ),
     "SETTLES_PLAIN": Text(
         vi="Chỉ tốt hơn cho các đơn này nếu tiền về trong {T} ngày làm việc như hợp đồng hiện "
-        "tại; VPBank không công bố thời gian quyết toán.",
+        "tại{saves}; VPBank không công bố thời gian quyết toán.",
         en="Better for these orders only if it pays out within {T} business day{T_s}, as the "
         "current "
-        "contract does; VPBank does not publish a settlement time.",
+        "contract does{saves}; VPBank does not publish a settlement time.",
     ),
     "SETTLES_OPTION": Text(
         vi="Chỉ tốt hơn cho các đơn này nếu tiền về trong {T} ngày làm việc như phương án rẻ "
-        "nhất đã ký hợp đồng được dữ liệu ủng hộ ({option}); VPBank không công bố thời gian "
-        "quyết toán.",
+        "nhất đã ký hợp đồng được dữ liệu ủng hộ ({option}){saves}; VPBank không công bố thời "
+        "gian quyết toán.",
         en="Better for these orders only if it pays out within {T} business day{T_s}, as the "
-        "cheapest supported contracted option ({option}) does; VPBank does not publish a "
+        "cheapest supported contracted option ({option}) does{saves}; VPBank does not publish a "
         "settlement time.",
     ),
     "SETTLES_SAME_DAY_PLAIN": Text(
         vi="Chỉ tốt hơn cho các đơn này nếu tiền về ngay trong ngày làm việc như hợp đồng hiện "
-        "tại; VPBank không công bố thời gian quyết toán.",
+        "tại{saves}; VPBank không công bố thời gian quyết toán.",
         en="Better for these orders only if it pays out the same business day, as the current "
         "contract "
-        "does; VPBank does not publish a settlement time.",
+        "does{saves}; VPBank does not publish a settlement time.",
     ),
     "SETTLES_SAME_DAY_OPTION": Text(
         vi="Chỉ tốt hơn cho các đơn này nếu tiền về ngay trong ngày làm việc như phương án rẻ "
-        "nhất đã ký hợp đồng được dữ liệu ủng hộ ({option}); VPBank không công bố thời gian "
-        "quyết toán.",
+        "nhất đã ký hợp đồng được dữ liệu ủng hộ ({option}){saves}; VPBank không công bố thời "
+        "gian quyết toán.",
         en="Better for these orders only if it pays out the same business day, as the cheapest "
-        "supported contracted option ({option}) does; VPBank does not publish a settlement "
-        "time.",
+        "supported contracted option ({option}) does{saves}; VPBank does not publish a "
+        "settlement time.",
+    ),
+    # Fills `{saves}` above where the orders cost nothing today: a paid service then has to earn
+    # its fee in tracing work besides paying out as fast.
+    "SAVES_TRACING": Text(
+        vi=", và tiết kiệm công truy vết lớn hơn phần phí phải trả",
+        en=", and saves more tracing work than its fee costs",
     ),
     "CANNOT_BE_CHEAPER_PLAIN": Text(
         vi="Không thể rẻ hơn cho các đơn này: hiện tại các đơn này không tốn phí (phí chưa gồm "

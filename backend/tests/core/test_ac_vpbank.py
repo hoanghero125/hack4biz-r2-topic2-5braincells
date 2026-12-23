@@ -1083,7 +1083,8 @@ def test_the_option_form_of_a_zero_cost_option_with_a_same_day_payout() -> None:
     today = "14.148 ₫"
     assert (
         "Better for these orders only if it pays out the same business day, as the cheapest "
-        "supported contracted option (VietQR) does; VPBank does not publish a settlement time."
+        "supported contracted option (VietQR) does, and saves more tracing work than its fee "
+        "costs; VPBank does not publish a settlement time."
     ) in en
     assert (
         "It cannot be cheaper for these orders: the cheapest supported contracted option "
@@ -1092,7 +1093,7 @@ def test_the_option_form_of_a_zero_cost_option_with_a_same_day_payout() -> None:
     ) in en
     assert (
         "nếu tiền về ngay trong ngày làm việc như phương án rẻ nhất đã ký hợp đồng được dữ liệu "
-        "ủng hộ (VietQR);"
+        "ủng hộ (VietQR), và tiết kiệm công truy vết lớn hơn phần phí phải trả;"
     ) in vi
     assert (
         "Không thể rẻ hơn cho các đơn này: phương án rẻ nhất đã ký hợp đồng được dữ liệu ủng hộ "
@@ -1103,7 +1104,10 @@ def test_the_option_form_of_a_zero_cost_option_with_a_same_day_payout() -> None:
     assert "trong 0 ngày làm việc" not in vi
     # its own block (VietQR itself, plain form) also pays out the same day and costs nothing
     own = one_block("BZO", "POS", "MerchantQR", "VIETQR").better_if
-    assert "pays out the same business day, as the current contract does;" in own.en
+    assert (
+        "pays out the same business day, as the current contract does, "
+        "and saves more tracing work than its fee costs;"
+    ) in own.en
     assert "they cost nothing today" in own.en
 
 
