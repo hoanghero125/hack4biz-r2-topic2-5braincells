@@ -4,8 +4,8 @@ The documents handed in to the organisers, in one zip named by their rule, `5 br
 
 | No. | File in the zip | Built from |
 |---|---|---|
-| 1 | `5 braincells_Project Overview.pptx` | [`REVIA-deck.pptx`](../business/slides/REVIA-deck.pptx), see [`docs/business/slides/`](../business/slides/README.md) |
-| 2 | `5 braincells_BRD.docx` | [`REVIA-BRD-v1.14.docx`](../brd/REVIA-BRD-v1.14.docx), see [`docs/brd/`](../brd/README.md) |
+| 1 | `5 braincells_Project Overview.pptx`, in PDF here: [`5 braincells_Project Overview.pdf`](5%20braincells_Project%20Overview.pdf) | The team's final slides, made in Canva from the content of [`docs/business/slides/`](../business/slides/README.md); `build.py` still packs the earlier design |
+| 2 | `5 braincells_BRD.docx` | [`REVIA-BRD-v1.15.docx`](../brd/REVIA-BRD-v1.15.docx), see [`docs/brd/`](../brd/README.md) |
 | 3 | [`5 braincells_Business Flow Diagram.pdf`](5%20braincells_Business%20Flow%20Diagram.pdf) | [`src/business-flow.md`](src/business-flow.md) and the BPMN diagrams of [`docs/diagrams/`](../diagrams/README.md) |
 | 4 | [`5 braincells_Use Cases & User Stories.pdf`](5%20braincells_Use%20Cases%20%26%20User%20Stories.pdf) | [`REVIA-use-cases-v1.5.docx`](../requirements/REVIA-use-cases-v1.5.docx), printed by Word; see [`docs/requirements/`](../requirements/README.md#after-an-edit-of-the-use-cases) |
 | 5 | [`5 braincells_Wireframe UI Mockup.pdf`](5%20braincells_Wireframe%20UI%20Mockup.pdf) | The team's final PDF, which has more wireframes than its source [`ui-mockup.md`](../design/ui-mockup.md); a rebuild would replace it |

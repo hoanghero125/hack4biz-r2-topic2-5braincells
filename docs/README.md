@@ -9,7 +9,7 @@ The list is the one of section 8 of the [case](../assignment/H4B%20S1_Round%202_
 | No. | Deliverable | Open |
 |---|---|---|
 | 1 | Project Overview | [PowerPoint](business/slides/REVIA-deck.pptx), [PDF](business/slides/REVIA-deck.pdf) |
-| 2 | BRD | [Word](brd/REVIA-BRD-v1.14.docx), [PDF](brd/REVIA-BRD-v1.14.pdf), [Markdown](brd/brd.md) |
+| 2 | BRD | [Word](brd/REVIA-BRD-v1.15.docx), [PDF](brd/REVIA-BRD-v1.15.pdf), [Markdown](brd/brd.md) |
 | 3 | Business Flow Diagram | [As-Is](diagrams/REVIA-BPMN-as-is.pdf), [To-Be](diagrams/REVIA-BPMN-to-be.pdf) |
 | 4 | Use Cases and User Stories | [use-cases.md](requirements/use-cases.md) |
 | 5 | Wireframe and UI Mockup | [ui-mockup.md](design/ui-mockup.md) |

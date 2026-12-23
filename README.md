@@ -9,7 +9,7 @@
 
 - Hack4Biz Season 1, Round 2, Topic 2 · Team 5 braincells · case sponsor VPBank
 
-[Slides](docs/business/slides/REVIA-deck.pdf) · [BRD](docs/brd/REVIA-BRD-v1.14.pdf) · [Run it](#run-it) · [Test it](#testing) · [All deliverables](#deliverables)
+[Slides](docs/submission/5%20braincells_Project%20Overview.pdf) · [BRD](docs/brd/REVIA-BRD-v1.15.pdf) · [Run it](#run-it) · [Test it](#testing) · [All deliverables](#deliverables)
 
 ![The case file of order ORD-00047: the progress of the case, the letter the AI drafted to the carrier, and the approval beside it](docs/images/case-ord-00047.png)
 
@@ -144,8 +144,8 @@ The data package holds buyers' names, masked phone numbers and cities. REVIA kee
 
 | No. | Deliverable | File | Source |
 |---|---|---|---|
-| 1 | Project Overview | [PowerPoint](docs/business/slides/REVIA-deck.pptx), [PDF](docs/business/slides/REVIA-deck.pdf) | [`docs/business/slides/`](docs/business/slides/) |
-| 2 | BRD | [Word](docs/brd/REVIA-BRD-v1.14.docx), [PDF](docs/brd/REVIA-BRD-v1.14.pdf) | [`brd.md`](docs/brd/brd.md) |
+| 1 | Project Overview | [PDF](docs/submission/5%20braincells_Project%20Overview.pdf) of the slides handed in; [the earlier design](docs/business/slides/REVIA-deck.pdf) | [`docs/business/slides/`](docs/business/slides/) |
+| 2 | BRD | [Word](docs/brd/REVIA-BRD-v1.15.docx), [PDF](docs/brd/REVIA-BRD-v1.15.pdf) | [`brd.md`](docs/brd/brd.md) |
 | 3 | Business Flow Diagram | [PDF](docs/submission/5%20braincells_Business%20Flow%20Diagram.pdf) | [`docs/diagrams/`](docs/diagrams/) |
 | 4 | Use Cases and User Stories | [PDF](docs/submission/5%20braincells_Use%20Cases%20%26%20User%20Stories.pdf) | [`use-cases.md`](docs/requirements/use-cases.md) |
 | 5 | Wireframe and UI Mockup | [PDF](docs/submission/5%20braincells_Wireframe%20UI%20Mockup.pdf) | [`ui-mockup.md`](docs/design/ui-mockup.md) |
