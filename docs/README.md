@@ -18,7 +18,7 @@ The list is the one of section 8 of the [case](../assignment/H4B%20S1_Round%202_
 | 8 | Prompt Engineering Document | [prompt-engineering.generated.md](generated/prompt-engineering.generated.md) |
 | 9 | Source code | [`backend/`](../backend) and [`frontend/`](../frontend), tag `r2-submission` |
 | 10 | README | [README.md](../README.md) at the root |
-| 11 | Video Demo | [Release `r2-submission`](https://github.com/hoanghero125/hack4biz-r2-topic2-5braincells/releases/tag/r2-submission), [script in Vietnamese](demo-script.md) |
+| 11 | Video Demo | Handed in outside this repository; [script in Vietnamese](demo-script.md) |
 
 ## Find an answer
 
