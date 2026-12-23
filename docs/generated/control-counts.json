@@ -1,0 +1,108 @@
+{
+  "audit": {
+    "changed_copy": {
+      "changed_event": 974,
+      "named_event": 974,
+      "reason": "hash does not match the content of the event",
+      "verifies": false
+    },
+    "events": 1948,
+    "events_verified": 1948,
+    "verifies": true
+  },
+  "missing_refs": {
+    "findings": 0,
+    "proposals": 0
+  },
+  "refusals": {
+    "approve_agent": {
+      "attempts": 351,
+      "errors": {
+        "ROLE_NOT_ALLOWED": 351
+      },
+      "logged": 351,
+      "refused": 351,
+      "went_through": 0
+    },
+    "approve_bank": {
+      "attempts": 351,
+      "errors": {
+        "ROLE_NOT_ALLOWED": 351
+      },
+      "logged": 351,
+      "refused": 351,
+      "went_through": 0
+    },
+    "export_first": {
+      "attempts": 193,
+      "errors": {
+        "INVALID_STATE": 193
+      },
+      "logged": 0,
+      "refused": 193,
+      "went_through": 0
+    },
+    "export_none": {
+      "attempts": 351,
+      "errors": {
+        "INVALID_STATE": 351
+      },
+      "logged": 0,
+      "refused": 351,
+      "went_through": 0
+    },
+    "held": {
+      "attempts": 0,
+      "errors": {},
+      "logged": 0,
+      "refused": 0,
+      "went_through": 0
+    },
+    "same_person": {
+      "attempts": 193,
+      "errors": {
+        "SECOND_APPROVER_MUST_DIFFER": 193
+      },
+      "logged": 0,
+      "refused": 193,
+      "went_through": 0
+    },
+    "send_first": {
+      "attempts": 193,
+      "errors": {
+        "INVALID_STATE": 193
+      },
+      "logged": 0,
+      "refused": 193,
+      "went_through": 0
+    },
+    "send_none": {
+      "attempts": 351,
+      "errors": {
+        "INVALID_STATE": 351
+      },
+      "logged": 0,
+      "refused": 351,
+      "went_through": 0
+    }
+  },
+  "run_id": "3aa782463fc0728f",
+  "totals": {
+    "exception_findings": 359,
+    "exception_findings_proposed": 351,
+    "exception_findings_with_records": 359,
+    "exception_orders": 367,
+    "exception_orders_with_records": 367,
+    "export_attempts": 351,
+    "exported": 351,
+    "exported_with_required_approvers": 351,
+    "finding_refs": 1437,
+    "findings": 579,
+    "findings_with_records": 579,
+    "needs_1": 158,
+    "needs_2": 193,
+    "proposal_refs": 973,
+    "proposals": 351,
+    "proposals_with_records": 351
+  }
+}

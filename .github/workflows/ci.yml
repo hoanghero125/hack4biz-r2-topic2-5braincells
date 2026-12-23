@@ -1,0 +1,81 @@
+# One job. It has no API key and no data package: tests that need the data
+# skip with a notice. The engine-mode smoke runs over the small data set kept in the repository.
+
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.6"
+          enable-cache: true
+          python-version: "3.12.16"
+
+      - name: Install
+        run: uv sync --project backend --locked
+
+      - name: Lint
+        run: |
+          uv run --project backend ruff check backend
+          uv run --project backend ruff format --check backend
+
+      - name: Type-check
+        run: uv run --directory backend mypy
+
+      - name: Test
+        run: uv run --project backend pytest backend/tests
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: "Front end: install"
+        working-directory: frontend
+        run: npm ci
+
+      - name: "Front end: lint and type-check"
+        working-directory: frontend
+        run: npm run lint
+
+      - name: "Front end: test"
+        working-directory: frontend
+        run: npm test
+
+      - name: "Front end: build"
+        working-directory: frontend
+        run: npm run build
+
+      - name: "Front end: install Chromium"
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: "Front end: end-to-end smoke against the API"
+        working-directory: frontend
+        run: npm run test:smoke
+
+      - name: "Front end: end-to-end smoke against the engine, over the mini data set"
+        working-directory: frontend
+        env:
+          MRA_DATA_DIR: ${{ github.workspace }}/backend/tests/fixtures/mini
+          MRA_DB_PATH: ${{ runner.temp }}/smoke-engine.sqlite3
+        run: npm run test:smoke

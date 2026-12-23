@@ -1,0 +1,3 @@
+﻿refund_id,payment_id,order_id,merchant_id,provider_refund_id,requested_at,completed_at,status,amount_vnd,reason_code,reason_text
+RFD-0001,PAY-0012,ORD-0011,MCH-A,PRF-0001,2026-09-10T11:00:00+07:00,2026-09-10T13:00:00+07:00,completed,120000,CUSTOMER_RETURN,
+RFD-0002,PAY-0013,ORD-0012,MCH-A,PRF-0002,2026-09-10T11:00:00+07:00,2026-09-10T13:00:00+07:00,completed,10000,CUSTOMER_RETURN,

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: who it is for</title>
+<link rel="stylesheet" href="deck.css">
+<script src="charts.js"></script>
+<style>
+  .board { display: grid; grid-template-columns: 1.05fr 1.1fr 0.85fr; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .p4 { grid-column: 1 / 2; } .p5 { grid-column: 2 / 4; }
+  .row2 { grid-column: 1 / 4; display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; }
+  .banner { grid-column: 1 / 4; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+  dt { font-weight: 700; color: var(--green-bright); }
+  dd { margin: 0; }
+  .quote { font-size: 26px; line-height: 1.32; font-weight: 500; color: var(--ink); }
+  .then { display: flex; align-items: center; gap: 18px; }
+  .then svg { flex: none; }
+  .legend-row { font-size: 21px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>Who it is for</h1>
+    <p class="claim">The customer is the multi-channel household business or micro enterprise, the user whoever keeps its books: a segment the evidence can bound but cannot size.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel">
+      <h2><span class="n">01</span>Customer and user</h2>
+      <dl>
+        <dt>Customer</dt><dd>Household businesses and micro enterprises on two to four of: marketplace, website, food app, store.</dd>
+        <dt>User</dt><dd>The bookkeeper: owner, accountant or outside service. The owner approves and consents.</dd>
+        <dt>Focus</dt><dd>Cash on delivery first, then other held money; every order is checked.</dd>
+      </dl>
+      <p class="src push">BRD §1.2.1, §2.1</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>How they sell and get paid</h2>
+      <div class="legend-row" id="lg"></div>
+      <svg id="vecom" class="chart"></svg>
+      <p class="src push">Share of responding enterprises, %. VECOM E-Business Index 2026, 27 May 2026 [N03]; BRD §1.1.1; research note 11</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">03</span>How many</h2>
+      <div class="stat"><div class="hero green" style="font-size:58px">1 million+</div><p>households and individuals, and over 104,000 enterprises, sell online, <strong>on one channel or several</strong>. In 2024, 67.1% of all enterprises were micro.</p></div>
+      <p>VPBank: about 200,000 SME customers.</p>
+      <p class="src push">Tax Department, in the press [N23]; Statistics Office [N02]; VPBank Annual Report 2025 [S26]</p>
+    </article>
+
+    <div class="row2">
+      <article class="panel">
+        <h2><span class="n">04</span>What the evidence does not show</h2>
+        <ul class="facts">
+          <li>No source counts multi-channel sellers.</li>
+          <li>Of the sellers Sapo surveyed, 74.11% are households.</li>
+          <li>No seller interviewed; no Vietnamese measure of time or money lost.</li>
+        </ul>
+        <p class="lead">Hence low, base and high cases, counting micro enterprises only.</p>
+        <p class="src push">BRD §1.2.2, §1.3, App. E.2; research note 11 [N04]</p>
+      </article>
+
+      <article class="panel">
+        <h2><span class="n">05</span>The insight for the bank</h2>
+        <p class="quote">The bank sees a payout when it lands, but not the orders behind it, nor the money while a carrier, e-wallet or marketplace holds it.</p>
+        <div class="then">
+          <svg width="40" height="40" viewBox="0 0 40 40"><path d="M6 20 H30 M20 9 L32 20 L20 31" fill="none" stroke="#5cd698" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p>Collections moved from COD to QR land on rails the bank sees: VPBank's 2026 pillar of "a modern Merchant ecosystem and acquiring services".</p>
+        </div>
+        <p class="src push">BRD §1.1.3 (inference) [S26], §7.3; Proposal §10</p>
+      </article>
+    </div>
+
+    <div class="banner risk"><div>The customer and user are clear; the market is bounded but not sized, so the business case runs low, base and high.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">04 / 12</span></footer>
+</section>
+<script>
+  legend('#lg', [{ name: 'How they sell', tone: 'main' }, { name: 'How they get paid, keep books', tone: 'ctx' }]);
+  drawHBars('#vecom', {
+    width: 600, labelW: 300, valueW: 70, rowH: 30, barH: 18, max: 100,
+    rows: [
+      { label: 'Sell on social networks', value: 52, text: '52%' },
+      { label: 'Have their own website', value: 46, text: '46%' },
+      { label: 'Sell on platforms', value: 25, text: '25%' },
+      { label: 'Take bank transfers', value: 91, text: '91%', tone: 'ctx' },
+      { label: 'Take cash', value: 85, text: '85%', tone: 'ctx' },
+      { label: 'Use accounting software', value: 88, text: '88%', tone: 'ctx' },
+    ],
+  });
+</script>
+</body>
+</html>

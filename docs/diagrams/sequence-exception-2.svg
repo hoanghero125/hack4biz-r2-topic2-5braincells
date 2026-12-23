@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1600 1194" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq2-title sq2-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="1194">
+  <title id="sq2-title">Sequence, panel 2 of 4: opening the case and deciding</title>
+  <desc id="sq2-desc">The user opens an order; the API reads the rule engine's forecast and findings and, from the workflow store, the findings' state, the proposal and the latest investigation. A second call reads that stored investigation with its check report and agreement. No model is called. Where the rules send a finding to a person, the accountant or the owner records an answer; the API asks the rule engine for the plan with that answer, and the workflow store records the answer and, in one transaction, creates the proposal or releases the held one.</desc>
+  <defs>
+    
+    
+    
+  </defs>
+  <rect width="1600" height="1194" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="40" y="34" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="40.00" y="34.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Panel 2 of 4.</tspan> No model is called while a case is viewed: the screen shows the investigation the batch run stored.</text>
+
+  <!-- lifelines -->
+  <line x1="160" y1="164" x2="160" y2="1096" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="480" y1="164" x2="480" y2="1096" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="800" y1="164" x2="800" y2="1096" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1120" y1="164" x2="1120" y2="1096" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1440" y1="164" x2="1440" y2="1096" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+
+  <!-- frames, with the condition of each -->
+  <rect x="44" y="636" width="1512" height="446" rx="4" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+  <rect x="44" y="636" width="48" height="28" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/><text x="68" y="656" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</text>
+  <rect x="98" y="641" width="1125" height="22" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="104" y="658" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">[the rules send the finding to a person: a mis-linked pair, an unclear chargeback, a pending cause, or a second finding the action leaves out]</text>
+
+  <!-- messages and notes -->
+  <path id="sq2-m1" d="M 160 204 H 479" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="468.00,199.00 480.00,204.00 468.00,209.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="172" y="194" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Open the case</text>
+  <path id="sq2-m2" d="M 480 232 H 799" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="788.00,227.00 800.00,232.00 788.00,237.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="492" y="222" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">GET order detail</text>
+  <path id="sq2-m3" d="M 800 260 H 1119" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1108.00,255.00 1120.00,260.00 1108.00,265.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="812" y="250" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Get the forecast and findings</text>
+  <path id="sq2-m4" d="M 1120 300 H 801" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="812.00,305.00 800.00,300.00 812.00,295.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="1108" y="290" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Forecast, findings, amounts</text>
+  <path id="sq2-m5" d="M 800 364 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,359.00 1440.00,364.00 1428.00,369.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="812" y="332" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="812" y="332" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Get the findings' state, the</tspan><tspan x="812" y="354" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">proposal, the latest investigation</tspan></text>
+  <path id="sq2-m6" d="M 1440 404 H 801" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="812.00,409.00 800.00,404.00 812.00,399.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="1428" y="394" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">State and references</text>
+  <path id="sq2-m7" d="M 800 432 H 481" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="492.00,437.00 480.00,432.00 492.00,427.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="788" y="422" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Order detail</text>
+  <path id="sq2-m8" d="M 480 476 H 799" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="788.00,471.00 800.00,476.00 788.00,481.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="492" y="466" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">GET investigation</text>
+  <path id="sq2-m9" d="M 800 504 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,499.00 1440.00,504.00 1428.00,509.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="812" y="494" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Read the stored investigation</text>
+  <path id="sq2-m10" d="M 1440 544 H 801" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="812.00,549.00 800.00,544.00 812.00,539.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="1428" y="534" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Answer, checks, agreement</text>
+  <path id="sq2-m11" d="M 800 582 H 481" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="492.00,587.00 480.00,582.00 492.00,577.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="788" y="550" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="788" y="550" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">AI text only if accepted, else</tspan><tspan x="788" y="572" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">the rules' text, or none</tspan></text>
+  <path id="sq2-m12" d="M 480 610 H 161" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="172.00,615.00 160.00,610.00 172.00,605.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="468" y="600" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Case file</text>
+  <path id="sq2-m13" d="M 160 708 H 479" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="466.00,702.00 480.00,708.00 466.00,714.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/>
+  <rect x="172" y="680" width="84" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="214" y="698" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Decides</text>
+  <text x="264" y="698" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record the answer</text>
+  <path id="sq2-m14" d="M 480 736 H 799" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="788.00,731.00 800.00,736.00 788.00,741.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="492" y="726" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST determination</text>
+  <path id="sq2-m15" d="M 800 764 H 1119" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1108.00,759.00 1120.00,764.00 1108.00,769.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="812" y="754" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Get the plan for this answer</text>
+  <path id="sq2-m16" d="M 1120 804 H 801" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="812.00,809.00 800.00,804.00 812.00,799.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="1108" y="794" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Plan: figures, approvals needed</text>
+  <path id="sq2-m17" d="M 800 892 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,887.00 1440.00,892.00 1428.00,897.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="812" y="838" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="812" y="838" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">In one transaction: record the</tspan><tspan x="812" y="860" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">answer, then create the proposal</tspan><tspan x="812" y="882" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">or release the held one</tspan></text>
+  <text x="1132" y="860" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="1132" y="860" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">DETERMINATION_RECORDED,</tspan><tspan x="1132" y="882" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">PROPOSAL_CREATED</tspan></text>
+  <path id="sq2-m18" d="M 1440 932 H 801" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="812.00,937.00 800.00,932.00 812.00,927.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="1428" y="922" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The answer and the proposal</text>
+  <path id="sq2-m19" d="M 800 960 H 481" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="492.00,965.00 480.00,960.00 492.00,955.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="788" y="950" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Finding's state, proposal</text>
+  <path id="sq2-m20" d="M 480 988 H 161" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="172.00,993.00 160.00,988.00 172.00,983.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text text-anchor="end" x="468" y="978" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Proposal, ready to approve</text>
+  <rect x="60" y="1008" width="1480" height="60" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+  <text x="72" y="1032" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="72" y="1032" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Defer (DEFER): no proposal is created, and a held one becomes DEFERRED. The case stays on the To do list and can be answered later.</tspan><tspan x="72" y="1054" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The rules' finding holds (ACCEPT_RULES): a held proposal becomes PROPOSED, with no new PROPOSAL_CREATED event.</tspan></text>
+
+  <!-- heads -->
+  <g transform="translate(40,56)">
+    <rect width="240" height="108" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">User</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Accountant or owner</tspan></text>
+  </g>
+  <g transform="translate(360,56)">
+    <rect width="240" height="108" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Web app</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">The screens</tspan></text>
+  </g>
+  <g transform="translate(680,56)">
+    <rect width="240" height="108" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">API</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Routes, sign-in, one</tspan><tspan x="12" y="74" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">merchant per request</tspan></text>
+  </g>
+  <g transform="translate(1000,56)">
+    <rect width="240" height="108" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Rule engine</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Every figure, date</tspan><tspan x="12" y="74" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">and cause</tspan></text>
+  </g>
+  <g transform="translate(1320,56)">
+    <rect width="240" height="108" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Workflow store</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Proposals, approvals,</tspan><tspan x="12" y="74" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">investigations and the</tspan><tspan x="12" y="96" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">audit trail</tspan></text>
+  </g>
+
+  <!-- legend -->
+  <line x1="40" y1="1112" x2="1560" y2="1112" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <text x="40" y="1144" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Legend</text>
+  <path d="M 124 1138 H 164" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="153.00,1133.00 165.00,1138.00 153.00,1143.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="174" y="1144" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Call</text>
+  <path d="M 234 1138 H 274" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2" stroke-dasharray="7, 5"/><polygon points="263.00,1133.00 275.00,1138.00 263.00,1143.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="284" y="1144" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Reply</text>
+  <path d="M 356 1138 H 396" fill="none" stroke="rgb(154, 66, 0)" stroke-width="4"/><polygon points="383.00,1132.00 397.00,1138.00 383.00,1144.00" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><rect x="406" y="1126" width="84" height="24" rx="3" fill="rgb(154, 66, 0)" stroke="none" stroke-width="1"/><text x="448" y="1144" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(255, 255, 255)" stroke="none" stroke-width="1">Decides</text>
+  <text x="500" y="1144" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A person decides or approves</text>
+  <rect x="762" y="1126" width="70" height="24" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/><text x="797" y="1144" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Store</text>
+  <text x="842" y="1144" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The only part that writes</text>
+  <text x="124" y="1174" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="124.00" y="1174.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</tspan>: only when the condition in brackets holds.</text>
+</svg>

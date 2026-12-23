@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: the product</title>
+<link rel="stylesheet" href="deck.css">
+<style>
+  .board { display: grid; grid-template-columns: 1fr 1353px; gap: 20px; }
+  .journey { display: flex; flex-direction: column; gap: 16px; }
+  .journey li { list-style: none; }
+  .journey ol { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .journey b { display: block; font-size: 22px; color: var(--ink); }
+  .journey .k { color: var(--green-bright); font-weight: 850; margin-right: 8px; }
+  .journey p { margin: 2px 0 0; }
+  .showcase { display: flex; flex-direction: column; gap: 8px; margin: 0; align-self: start; }
+  .showcase img { width: 1350px; height: auto; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>The product</h1>
+    <p class="claim">The built product on the organisers' data: what is overdue, what is not yet due, and what needs action.</p>
+  </header>
+
+  <main class="board">
+    <article class="panel journey">
+      <h2><span class="n">01</span>A working day</h2>
+      <ol>
+        <li><b><span class="k">1</span>See what is owed</b><p>The shortfall past its contractual date comes first. Receivables names who holds the money; Period revenue, what came in.</p></li>
+        <li><b><span class="k">2</span>Work in order</b><p>One row per case with its kind, cause and amount; untied credits get a suggested order.</p></li>
+        <li><b><span class="k">3</span>Open the case</b><p>The conclusion, the amounts under the contract, the timeline, the evidence and the AI's investigation.</p></li>
+        <li><b><span class="k">4</span>Approve and follow up</b><p>A named person approves; two above VND 1,000,000 or for any change to the books. REVIA sends nothing: you print the letter and track the case to its close.</p></li>
+      </ol>
+      <p class="src push">BRD §3.2.2, §4.1, R-27, R-46, BR-48</p>
+    </article>
+
+    <figure class="showcase">
+      <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Reconciliation overview, merchant MCH-018</span></div><img src="../images/case-overview.png" alt="The REVIA reconciliation overview of merchant MCH-018: the side bar with Overview, Orders, Receivables, Period revenue, To do, Untied credits, Proposals and Channel analysis; a Shortfall card of 1.853.890 ₫ not received in full under the contract; cards for 13.801.399 ₫ due under contract, 10.435.640 ₫ received and no overpayments to refund; 59 orders by status, 45 reconciled, 6 not yet due and 8 needing action; and the expected receipts, with ORD-02186 expected on 02/12 and due on 03/12"></div>
+      <figcaption class="src">The product at its default text size; no buyer data. Amounts read 1.853.890 ₫ for VND 1,853,890</figcaption>
+    </figure>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">06 / 12</span></footer>
+</section>
+</body>
+</html>

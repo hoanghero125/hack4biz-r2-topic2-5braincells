@@ -1,0 +1,79 @@
+{
+  "as_of": "2026-12-02",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "order_cases": 55,
+  "files": {
+    "data/merchants.csv": {
+      "rows": 3,
+      "md5": "0e4eb75bb6d32884eafd747a232efa82"
+    },
+    "data/sales_orders.csv": {
+      "rows": 55,
+      "md5": "e1d7c452bff102717fe48518b2f0c878"
+    },
+    "data/order_lines.csv": {
+      "rows": 55,
+      "md5": "db537ad1c91ab640193bcb82ffbae77f"
+    },
+    "data/payments.csv": {
+      "rows": 55,
+      "md5": "a08a8357646924ead20ba404b9f5ac2a"
+    },
+    "data/refunds.csv": {
+      "rows": 2,
+      "md5": "74faa6f9604612bc82c2712f384d93a4"
+    },
+    "data/cod_shipments.csv": {
+      "rows": 3,
+      "md5": "d39adda8db31be446d84402d44775f95"
+    },
+    "data/settlements.csv": {
+      "rows": 33,
+      "md5": "a586e6e16106d6a1664d79ef54459353"
+    },
+    "data/settlement_lines.csv": {
+      "rows": 87,
+      "md5": "daa480ea3501c3703e6f78f5a1084177"
+    },
+    "data/bank_statement.csv": {
+      "rows": 49,
+      "md5": "c268a5f63c7038684913e17009e190d5"
+    },
+    "data/bank_accounts.csv": {
+      "rows": 3,
+      "md5": "4197566a5bc7bba8d31bedececedeeb2"
+    },
+    "data/gl_journal.csv": {
+      "rows": 308,
+      "md5": "c0a7dbcc20f18157364264676ca0d612"
+    },
+    "data/ar_subledger.csv": {
+      "rows": 55,
+      "md5": "11ee8dc8503b7387eeda6b2b55ef9848"
+    },
+    "data/cash_drawer_daily.csv": {
+      "rows": 2,
+      "md5": "feaf233696f754e5d85e7a20b164dc13"
+    },
+    "data/ops_tickets.csv": {
+      "rows": 0,
+      "md5": "7c552e6d52008574f915176e40466365"
+    },
+    "reference/merchant_provider_contracts.csv": {
+      "rows": 16,
+      "md5": "e8849983ef90fa6aa4803a9b0993b716"
+    },
+    "reference/sla_policies.csv": {
+      "rows": 9,
+      "md5": "a243877cc68f036a2b97913baca93a53"
+    },
+    "reference/chart_of_accounts.csv": {
+      "rows": 10,
+      "md5": "5dbac52798c1119e908fb1e60027e15f"
+    },
+    "reference/root_causes.csv": {
+      "rows": 22,
+      "md5": "016825d433205156a848cec115dede14"
+    }
+  }
+}

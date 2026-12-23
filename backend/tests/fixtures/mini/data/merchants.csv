@@ -1,0 +1,4 @@
+﻿merchant_id,legal_name,trade_name,business_type,mst,industry_code,industry_name,city,district,address,vat_registered,size_band,bank_name,bank_account_no,bank_account_name,contact_email,onboarded_date,channels
+MCH-A,Demo business A,Demo shop A,household,,DEMO,Demo industry,Demo city,Demo district,,0,small,DEMO BANK A,,OWNER ACCOUNT A,,2025-01-01,POS|WEB|SHOPEE
+MCH-B,Demo business B,Demo shop B,company,,DEMO,Demo industry,Demo city,Demo district,,1,small,DEMO BANK B,,OWNER ACCOUNT B,,2025-01-01,POS|WEB|TIKTOK
+MCH-C,Demo business C,Demo shop C,company,,DEMO,Demo industry,Demo city,Demo district,,0,small,DEMO BANK C,,OWNER ACCOUNT C,,2025-01-01,POS|WEB|SHOPEE

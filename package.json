@@ -1,0 +1,21 @@
+{
+  "name": "hack4biz-merchant-revenue-assurance",
+  "private": true,
+  "scripts": {
+    "setup": "uv sync --project backend --locked && npm --prefix frontend ci",
+    "test": "uv run --project backend pytest backend/tests && npm --prefix frontend test",
+    "lint": "uv run --directory backend ruff check --no-cache && uv run --directory backend ruff format --check --no-cache && uv run --directory backend mypy --no-incremental && npm --prefix frontend run lint",
+    "check": "uv run --project backend mra check",
+    "start": "uv run --project backend mra serve",
+    "dev:api": "uv run --project backend mra serve --reload",
+    "dev:web": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "gen:api": "uv run --project backend mra openapi --out docs/api/openapi.json && npm --prefix frontend run gen:api",
+    "gen:figures": "uv run --project backend mra figures --out docs/generated",
+    "gen:control-counts": "uv run --project backend mra audit controls --out docs/generated",
+    "gen:prompt-document": "uv run --project backend mra prompt-document --out docs/generated",
+    "gen:agent-eval": "uv run --project backend mra agent eval --out docs/generated",
+    "gen:agent-cases": "uv run --project backend mra agent cases --order ORD-00047 --order ORD-00373 --order ORD-02186 --order ORD-02095 --order ORD-01482 --order ORD-00426 --order ORD-00197 --out docs/generated",
+    "gen:agent-controls": "uv run --project backend mra agent controls --results docs/generated/agent-controls-calls.jsonl --out docs/generated"
+  }
+}

@@ -1,0 +1,306 @@
+/* REVIA deck: shared styles. One slide is 1920 x 1080 CSS pixels. */
+
+@font-face {
+  font-family: 'Lexend';
+  src: url('fonts/Lexend-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+:root {
+  --ground: #021712;
+  --brand: #024a3f;
+  --green-2: #23784b;
+  --green-bright: #5cd698;
+  --green-bar: #3db878;
+  --amber: #f0a12e;
+  --ink: #f3f7ec;
+  --ink-2: #d3e2d9;
+  --ink-3: #9fbcae;
+  --rule: rgba(243, 247, 236, 0.14);
+  --line: rgba(92, 214, 152, 0.55);
+  --panel-a: rgba(10, 74, 61, 0.5);
+  --panel-b: rgba(3, 38, 31, 0.6);
+  --left: 64px;
+}
+
+@page { size: 1920px 1080px; margin: 0; }
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; background: var(--ground); }
+
+body {
+  font-family: 'Lexend', sans-serif;
+  font-weight: 350;
+  color: var(--ink-2);
+  font-size: 22px;
+  line-height: 1.36;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background:
+    radial-gradient(1100px 760px at 12% -12%, rgba(16, 96, 78, 0.55) 0%, rgba(16, 96, 78, 0) 70%),
+    radial-gradient(900px 700px at 104% 112%, rgba(12, 82, 66, 0.5) 0%, rgba(12, 82, 66, 0) 70%),
+    var(--ground);
+}
+
+/* Head: the section name and the slide's claim, in the same place on every slide. */
+.head {
+  position: absolute;
+  left: var(--left);
+  right: var(--left);
+  top: 44px;
+  height: 128px;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 56px;
+  align-items: center;
+}
+
+h1 {
+  margin: 0;
+  font-weight: 900;
+  font-size: 84px;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  position: relative;
+}
+/* A glow behind the heading, drawn as a shape so the PDF keeps one copy of the heading's text. */
+h1::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(farthest-side, rgba(92, 214, 152, 0.22), rgba(92, 214, 152, 0));
+}
+
+.claim {
+  margin: 0;
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.28;
+  color: var(--ink);
+  max-width: 1000px;
+  justify-self: end;
+  text-wrap: balance;
+}
+
+/* Board: the panels. */
+.board {
+  position: absolute;
+  left: var(--left);
+  right: var(--left);
+  top: 196px;
+  bottom: 92px;
+}
+
+.grid { display: grid; gap: 20px; }
+
+.panel {
+  position: relative;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--panel-a), var(--panel-b));
+  box-shadow: 0 0 26px rgba(92, 214, 152, 0.13), inset 0 0 0 1px rgba(92, 214, 152, 0.06);
+  padding: 20px 26px 22px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel.plain { background: rgba(3, 38, 31, 0.35); box-shadow: none; border-color: rgba(92, 214, 152, 0.32); }
+
+h2 {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+h2 .n {
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  color: var(--green-bright);
+  flex: none;
+}
+
+p { margin: 0; }
+
+.lead { color: var(--ink); font-weight: 400; }
+
+strong, b { font-weight: 650; color: var(--ink); }
+
+.src {
+  font-size: 20px;
+  line-height: 1.3;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-3);
+}
+
+.push { margin-top: auto; }
+
+/* Big numbers. */
+.hero {
+  font-weight: 900;
+  font-size: 76px;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--amber);
+}
+.hero.green { color: var(--green-bright); }
+.hero.white { color: var(--ink); }
+.hero small { font-size: 0.42em; font-weight: 800; letter-spacing: 0; margin-left: 6px; }
+.mid { font-weight: 850; font-size: 46px; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+.mid.amber { color: var(--amber); }
+.mid.green { color: var(--green-bright); }
+.stat { display: flex; flex-direction: column; gap: 6px; }
+
+/* Slanted chips for short facts. */
+.chips { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.chip {
+  display: inline-block;
+  transform: skewX(-12deg);
+  background: rgba(2, 74, 63, 0.9);
+  border: 1.5px solid var(--green-bright);
+  padding: 5px 16px 6px;
+}
+.chip > span { display: inline-block; transform: skewX(12deg); font-weight: 600; font-size: 21px; color: var(--ink); white-space: nowrap; }
+.chip.amber { background: var(--amber); border-color: var(--amber); }
+.chip.amber > span { color: #241500; }
+.chip.ghost { background: transparent; border-color: rgba(243, 247, 236, 0.45); }
+
+/* The takeaway banner: the conclusion of the panels above it. */
+.banner { position: relative; }
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #5cd698;
+  clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+  filter: blur(16px);
+  opacity: 0.45;
+}
+.banner > div {
+  position: relative;
+  background: linear-gradient(90deg, #5cd698 0%, #3db878 100%);
+  color: #02221b;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.25;
+  padding: 16px 44px 16px 40px;
+  clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+}
+
+/* A banner that ends the slide on a risk: outlined, not filled. */
+.banner.risk::before { display: none; }
+.banner.risk > div { clip-path: none; background: rgba(2, 30, 25, 0.85); color: var(--ink); border: 2.5px solid var(--green-bright); border-radius: 12px; padding: 14px 40px; }
+.banner.risk > div b { color: var(--green-bright); }
+
+/* Arrows that carry the reader from evidence to conclusion. */
+.arrow { display: flex; align-items: center; justify-content: center; color: var(--green-bright); }
+.arrow svg { display: block; }
+
+/* Tables. */
+table { border-collapse: collapse; width: 100%; font-size: 21px; line-height: 1.25; }
+th { text-align: right; font-weight: 600; color: var(--ink-3); padding: 6px 12px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { text-align: right; padding: 7px 12px; border-bottom: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+td:first-child { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+.col-hl { position: relative; }
+.amber-t { color: var(--amber) !important; font-weight: 700; }
+.green-t { color: var(--green-bright) !important; }
+.neg { color: #f2c1b8 !important; }
+
+/* A highlight box drawn over a table column or row. */
+.hl-box { position: absolute; border: 2.5px solid var(--amber); border-radius: 8px; pointer-events: none; box-shadow: 0 0 16px rgba(240, 161, 46, 0.35); }
+
+/* Lists. */
+ul.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+ul.facts li { position: relative; padding-left: 22px; }
+ul.facts li::before { content: ''; position: absolute; left: 0; top: 13px; width: 9px; height: 9px; background: var(--green-bright); transform: skewX(-12deg); }
+
+/* A screen of the product in a plain browser frame. Replaceable: see images/manifest.json. */
+.screen {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #edf5e8;
+  border: 1.5px solid rgba(92, 214, 152, 0.45);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  flex: none;
+}
+.screen .bar {
+  height: 36px;
+  background: #0c3a31;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.screen .bar i { width: 11px; height: 11px; border-radius: 50%; background: rgba(243, 247, 236, 0.35); flex: none; }
+.screen .bar span { margin-left: 10px; }
+.screen img { display: block; }
+
+/* Diagram nodes drawn in the deck. */
+.node {
+  border: 1.5px solid rgba(243, 247, 236, 0.4);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: rgba(2, 30, 25, 0.6);
+  color: var(--ink-2);
+}
+.node b { display: block; }
+.node.ai { border-color: var(--green-bright); background: rgba(92, 214, 152, 0.12); }
+.node.person { border-color: var(--amber); background: rgba(240, 161, 46, 0.1); }
+.node.money { border: 2.5px solid var(--amber); }
+.tag { font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.tag.code { color: var(--ink-3); }
+.tag.ai { color: var(--green-bright); }
+.tag.person { color: var(--amber); }
+
+/* Charts drawn by charts.js. */
+svg text { font-family: 'Lexend', sans-serif; }
+.chart { display: block; flex: none; }
+
+/* Footer: the lockup, the competition and the page number on every slide. */
+.foot {
+  position: absolute;
+  left: var(--left);
+  right: var(--left);
+  bottom: 28px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 20px;
+  color: var(--ink-3);
+}
+.foot img { height: 34px; width: auto; display: block; }
+.foot .page { margin-left: auto; font-weight: 600; color: var(--ink); letter-spacing: 0.04em; }
+
+/* No single word left alone on a last line. */
+p, li, td { text-wrap: pretty; }

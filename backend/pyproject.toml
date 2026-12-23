@@ -1,0 +1,53 @@
+[project]
+name = "mra"
+version = "0.1.0"
+description = "Merchant revenue assurance: contractual net and expected payout date under Appendix A"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "pydantic>=2.8,<3",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic>=1.17,<2"]
+
+[project.scripts]
+mra = "mra.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "mypy", "httpx2"]
+
+[build-system]
+requires = ["hatchling>=1.33,<2"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+exclude-newer = "2026-12-08T00:00:00Z"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mra"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-rs"
+markers = ["data: needs the organisers' data package (set MRA_DATA_DIR)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+files = ["src", "tests"]
+
+# The SDK is the optional extra `ai`: the check passes with or without it installed.
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
+ignore_missing_imports = true

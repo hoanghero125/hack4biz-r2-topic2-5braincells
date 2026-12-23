@@ -1,0 +1,23 @@
+﻿root_cause_code,is_exception,difficulty,loss_stage,default_owner,name_vi,definition_vi,default_action_vi
+NONE,0,n/a,none,,Đã khớp tiền và sổ,Money and books agree.,Review the order
+IN_TRANSIT,0,n/a,in_transit,,Tiền chưa đến hạn,Money not yet due.,Review the order
+FEE_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Phí chưa vào sổ,Fee unbooked.,Review the order
+FEE_OVERCHARGE,1,n/a,at_risk,payment_ops,Thu phí quá mức,Fee above contract.,Review the order
+STALE_FEE_SCHEDULE,1,n/a,accounting,merchant_finance,Sổ dùng phí cũ,Old rate.,Review the order
+SETTLEMENT_LATE,1,n/a,at_risk,payment_ops,Tiền về chậm,"No payout, overdue.",Review the order
+REFUND_NOT_SYNCED,1,n/a,accounting,merchant_finance,Hoàn tiền chưa vào sổ,Refund.,Review the order
+COD_NOT_REMITTED,1,n/a,at_risk,carrier_ops,Hãng chưa trả tiền COD,Carrier holds.,Review the order
+TRANSFER_UNMATCHED,1,n/a,unapplied,bank_recon,Tiền vào chưa gắn đơn,Credit.,Review the order
+DUPLICATE_CAPTURE,1,n/a,excess,payment_ops,Thu tiền hai lần,Two captures.,Review the order
+PARTIAL_PAYMENT,1,n/a,at_risk,merchant_finance,Khách trả thiếu,Part payment.,Review the order
+PLATFORM_SUBSIDY_MISSING,1,n/a,accounting,merchant_finance,Thiếu khoản sàn hỗ trợ,Subsidy.,Review the order
+COMMISSION_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Hoa hồng chưa vào sổ,Unbooked.,Review the order
+PROVIDER_HOLD,1,n/a,at_risk,payment_ops,Tiền bị tạm giữ,Held payment.,Review the order
+SHIPPING_OMITTED,1,n/a,at_risk,payment_ops,Thiếu phí vận chuyển,Short sale.,Review the order
+CHARGEBACK,1,n/a,realized,payment_ops,Khách khiếu nại thẻ,Debit by acquirer.,Review the order
+CANCEL_NOT_REFUNDED,1,n/a,excess,merchant_finance,Hủy đơn chưa hoàn tiền,Kept.,Review the order
+ORDER_MAPPING_ERROR,1,n/a,allocation,payment_ops,Ghép sai đơn hàng,Two keys.,Review the order
+FALSE_PAYMENT_SUCCESS,1,n/a,at_risk,payment_ops,Báo đã thu khống,No capture.,Review the order
+CASH_DRAWER_SHORT,1,n/a,realized,store_ops,Két tiền mặt thiếu,Shortage.,Review the order
+WITHHOLDING_NOT_ACCRUED,1,n/a,accounting,merchant_finance,Khấu trừ chưa vào sổ,Unbooked.,Review the order
+PAYOUT_NETTING,1,n/a,at_risk,marketplace_ops,Bị trừ phạt oan,Penalty on time.,Review the order

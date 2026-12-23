@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: for VPBank</title>
+<link rel="stylesheet" href="deck.css">
+<script src="charts.js"></script>
+<style>
+  .board { display: grid; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .r1 { display: grid; grid-template-columns: 620px 1fr; gap: 20px; }
+  .r2 { display: grid; grid-template-columns: 560px 712px 1fr; gap: 20px; }
+  .shot { margin: 0; width: 712px; align-self: stretch; display: flex; flex-direction: column; gap: 8px; }
+  .shot img { width: 707px; height: auto; display: block; }
+  .shot .screen { width: 710px; }
+  .shot .says { margin: 6px 0 0; }
+  .ttable th, .ttable td { text-align: left; white-space: normal; vertical-align: top; }
+  .ttable td:first-child, .ttable th:first-child { padding-left: 12px; }
+  .ttable td:first-child { font-weight: 700; white-space: nowrap; }
+  .ttable td:nth-child(3) { white-space: nowrap; }
+  .ttable .hl-row { outline: 2.5px solid var(--green-bright); outline-offset: -2px; }
+  .stuck .hero { font-size: 50px; }
+  .stuck, .r2 .panel { gap: 10px; padding-top: 16px; padding-bottom: 16px; }
+  .stuck { gap: 4px; }
+  .split { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; }
+  .split .v { font-weight: 850; font-size: 30px; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>For VPBank</h1>
+    <p class="claim">COD and plain transfers account for 50 of the 367 exceptions. A VPBank QR for each order would make them unlikely to arise, and REVIA advises a QR per order only where the evidence supports it.</p>
+  </header>
+
+  <main class="board">
+    <div class="r1">
+    <article class="panel stuck">
+      <h2><span class="n">01</span>Stuck in COD and transfers</h2>
+      <div class="hero">50<small>of 367 exceptions</small></div>
+      <div class="split">
+        <span class="v">25</span><span>COD orders the carrier has not handed over: VND 19.66M, <strong>31% of all the money owed</strong></span>
+        <span class="v">25</span><span>bank transfers without an order code</span>
+      </div>
+      <p class="src push">Seeded data. Assumes buyers accept QR (A-06) and the QR returns its reference (A-02). Not counted: 18 short payments, 12 already by VietQR</p>
+    </article>
+
+    <article class="panel">
+      <h2><span class="n">02</span>An honest comparison</h2>
+      <table class="ttable">
+        <colgroup><col style="width:190px"><col style="width:285px"><col style="width:190px"><col></colgroup>
+        <thead><tr><th>Used now</th><th>Closest VPBank service</th><th>VPBank fee</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>VietQR</td><td>MerchantQR, VietQR Pay</td><td>0.3%</td><td>Dearer than today's 0% (sandbox)</td></tr>
+          <tr><td>Cards online</td><td>EcomPay</td><td>0.7% + VND 1,500</td><td>Cheaper above about VND 142,000 if domestic debit (assumed)</td></tr>
+          <tr class="hl-row"><td>Cash on delivery</td><td>MerchantQR at delivery</td><td><strong>0.3%</strong></td><td>Far cheaper where buyers pay by QR</td></tr>
+        </tbody>
+      </table>
+      <p class="src push">VPBank's published fees, effective 1 August 2026, excl. VAT [S27]; 3 of 20 terms assumed, never raising its rank</p>
+    </article>
+    </div>
+
+    <div class="r2">
+      <article class="panel">
+        <h2><span class="n">03</span>Fee on one VND 436,000 order</h2>
+        <svg id="fee" class="chart"></svg>
+        <p>Why move: COD's fee and its wait of at least seven business days.</p>
+        <p class="src push">MCH-018; sandbox contracts. BRD App. F.2; Proposal §10</p>
+      </article>
+
+      <figure class="shot">
+        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Channel advice, MCH-018: website, COD to VietQR</span></div><img src="../images/case-advice-cod.png" alt="Channel advice for the website of MCH-018, which is to move cash on delivery to VietQR. Closest VPBank service: MerchantQR, published fee 0.3% before VAT; on the same 9 orders 5.139 ₫ with VPBank, 0 ₫ with VietQR, 92.570 ₫ under the current contract; VPBank is better only if it pays within 1 business day"></div>
+        <p class="says">On these orders VPBank costs far less than today's COD contracts, and more than the 0% QR the shop already has. Faster payout alone would not win: it must also save tracing work.</p>
+        <figcaption class="src push">99 verdicts: 66 keep, 20 change provider, 11 add a method, 2 drop</figcaption>
+      </figure>
+
+      <article class="panel">
+        <h2><span class="n">04</span>Banks today</h2>
+        <ul class="facts">
+          <li>OCB and VPBank's Shop Thịnh Vượng Pro reconcile only their own accounts.</li>
+          <li>REVIA adds other channels' money and each gap's reason.</li>
+          <li>Bank staff see a summary only with consent.</li>
+        </ul>
+        <p class="src push">BRD §1.4, App. C, BR-27</p>
+      </article>
+    </div>
+
+    <div class="banner risk"><div>VPBank earns when COD and plain transfers move to its QR. Against a 0% QR it is dearer, and REVIA says so.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">09 / 12</span></footer>
+</section>
+<script>
+  drawHBars('#fee', {
+    width: 508, labelW: 272, valueW: 80, rowH: 33, barH: 20, max: 18000,
+    rows: [
+      { label: 'Cash on delivery', value: 17540, text: '17,540', tone: 'ctx' },
+      { label: 'VietQR today (sandbox)', value: 0, text: '0', tone: 'ctx' },
+      { label: 'VPBank VietQR Pay', value: 1308, text: '1,308', tone: 'hl' },
+    ],
+  });
+</script>
+</body>
+</html>

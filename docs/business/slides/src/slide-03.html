@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REVIA: the problem</title>
+<link rel="stylesheet" href="deck.css">
+<style>
+  .board { display: grid; grid-template-columns: 1fr 752px; grid-template-rows: 1fr auto; gap: 20px; }
+  .left { display: grid; grid-template-rows: auto 1fr; gap: 20px; min-height: 0; }
+  .lower { display: grid; grid-template-columns: 0.82fr 1.18fr; gap: 20px; }
+  .banner { grid-column: 1 / 3; }
+  .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 30px; font-size: 21px; line-height: 1.25; }
+  .stage { position: relative; border: 1.5px solid rgba(243, 247, 236, 0.35); border-radius: 10px; padding: 8px 12px 9px; background: rgba(2, 30, 25, 0.55); }
+  .stage .k { font-weight: 900; color: var(--green-bright); margin-right: 8px; }
+  .stage b { font-weight: 650; }
+  .stage .who { display: block; font-size: 20px; color: var(--ink-3); margin-top: 2px; }
+  .stage.money { border: 2.5px solid var(--amber); box-shadow: 0 0 16px rgba(240, 161, 46, 0.3); }
+  .stage .loss { display: block; font-size: 20px; color: var(--amber); font-weight: 600; }
+  .stage:not(:nth-child(4n))::after { content: ''; position: absolute; right: -24px; top: 50%; width: 16px; height: 16px; border-top: 3px solid var(--green-bright); border-right: 3px solid var(--green-bright); transform: translateY(-50%) rotate(45deg); }
+  .pair { display: flex; flex-direction: column; gap: 14px; }
+  .screen .bar { justify-content: flex-start; }
+  .screen .bar .verdict { margin-left: auto; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
+  .verdict.overdue { color: var(--ink); } .verdict.on-way { color: var(--green-bright); }
+  .screen img { width: 100%; height: auto; }
+  .screen .bar span.id { color: var(--ink-3); font-weight: 400; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <header class="head">
+    <h1>The problem</h1>
+    <p class="claim">A merchant that sells on several channels cannot tell money that is overdue from money not yet due.</p>
+  </header>
+
+  <main class="board">
+    <div class="left">
+      <article class="panel">
+        <h2><span class="n">01</span>Order to cash today, eight stages</h2>
+        <div class="stages">
+          <div class="stage"><span class="k">1</span><b>Sell and collect</b><span class="who">Cashier</span></div>
+          <div class="stage"><span class="k">2</span><b>Daily close</b><span class="who">Cashier, owner</span></div>
+          <div class="stage"><span class="k">3</span><b>Reconcile</b><span class="who">Bookkeeper</span></div>
+          <div class="stage money"><span class="k">4</span><b>Detect differences</b><span class="who">Cashier, bookkeeper</span></div>
+          <div class="stage"><span class="k">5</span><b>Find the cause</b><span class="who">Bookkeeper</span></div>
+          <div class="stage"><span class="k">6</span><b>Remediate</b><span class="who">Bookkeeper, owner</span></div>
+          <div class="stage money"><span class="k">7</span><b>Track and close</b><span class="who">Bookkeeper, owner</span></div>
+          <div class="stage"><span class="k">8</span><b>Report and tax</b><span class="who">Bookkeeper, owner</span></div>
+        </div>
+        <p class="src">Amber: where money is lost, found late at 4 and not recovered at 7. Case Appendix C; roles: BRD §2.1</p>
+      </article>
+
+      <div class="lower">
+        <article class="panel">
+          <h2><span class="n">02</span>The books hide it</h2>
+          <div class="stat"><div class="hero">220<small>of 451</small></div><p>open receivables belong to orders only waiting for their payout; <strong>136 exceptions</strong> leave no open receivable at all.</p></div>
+          <p class="src push">BRD App. B.3, dataset observation</p>
+        </article>
+        <article class="panel">
+          <h2><span class="n">03</span>Rising fees, no measure</h2>
+          <ul class="facts">
+            <li>In May 2026 TikTok Shop's transaction fee and Lazada's processing fee rose from 5% to 6%; Lazada added VND 3,000 an order.</li>
+            <li>No Vietnamese study measures the time or money at stake; the support we found for the case's 6 hours a week is one vendor's survey of 435 Australian SMEs and one press estimate.</li>
+          </ul>
+          <p class="src push">Note 11 [N06, N08]; BRD §1.3 [N39], App. E.2 [S31]</p>
+        </article>
+      </div>
+    </div>
+
+    <article class="panel">
+      <h2><span class="n">04</span>Two orders that look the same</h2>
+      <p>In the case data, ORD-00047 is 79 days past its date and ORD-02186 is still inside its window; both show only an open receivable. Only the contract's date rule tells them apart.</p>
+      <div class="pair">
+        <figure class="screen" style="margin:0"><div class="bar"><i></i><i></i><i></i><span class="id">ORD-00047</span><span class="verdict overdue">Shortfall: past its payment date</span></div><img src="../images/case-order-overdue.png" alt="Part of the case file of ORD-00047: conclusion: no payment has been received and the contractual payment date has passed"></figure>
+        <figure class="screen" style="margin:0"><div class="bar"><i></i><i></i><i></i><span class="id">ORD-02186</span><span class="verdict on-way">Not yet due: inside its term</span></div><img src="../images/case-order-in-window.png" alt="Part of the case file of ORD-02186: conclusion: no payment has been received for this order yet; it is still within the contractual payment term"></figure>
+      </div>
+      <p class="src push">Case orders: BRD App. F.2, examples 1 and 3; README, Testing. Screens: the two orders in the product</p>
+    </article>
+
+    <div class="banner"><div>Today the bookkeeper finds a missing payout late, if at all, and cannot tell money not yet due from overdue money.</div></div>
+  </main>
+
+  <footer class="foot"><img src="../../../brand/revia-horizontal-on-dark.svg" alt="REVIA"><span>Hack4Biz Season 1, Round 2, Topic 2</span><span class="page">03 / 12</span></footer>
+</section>
+</body>
+</html>

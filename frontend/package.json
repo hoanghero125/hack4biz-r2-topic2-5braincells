@@ -1,0 +1,52 @@
+{
+  "name": "revia-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "dev:fixtures": "vite --port 5173 --strictPort --mode fixtures",
+    "build": "tsc --noEmit && vite build",
+    "lint": "eslint . && tsc --noEmit",
+    "test": "vitest run",
+    "test:layout": "playwright test",
+    "gen:api": "openapi-typescript ../docs/api/openapi.json -o src/api/schema.ts",
+    "test:smoke": "playwright test -c playwright.smoke.config.ts",
+    "shots:docs": "playwright test -c playwright.docs.config.ts",
+    "test:walk": "playwright test -c e2e-walk/test/playwright.walk.config.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "openapi-typescript": "7.13.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript",
+      "@redocly/openapi-core": "1.34.24"
+    }
+  }
+}

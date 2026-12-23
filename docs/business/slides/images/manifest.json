@@ -1,0 +1,177 @@
+{
+  "about": "Screens of the product used in the deck, all on the organisers' data package and only of the orders and the merchants the case names (ORD-02095 is the team's own choice). No buyer data can appear, because the loader does not read it. capture.mjs signs in as the demo user named, opens the page and the tab or the folded part named, and takes the clip at twice the pixel density. The clip is in CSS pixels of the window, 1440 x 900 unless viewport says otherwise.",
+  "shots": [
+    {
+      "file": "case-order-overdue.png",
+      "slide": 3,
+      "use": "Two orders that look alike: ORD-00047, cash on delivery past its contractual payment date (shortfall)",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-00047",
+      "clip": {
+        "x": 319,
+        "y": 134,
+        "width": 693,
+        "height": 164
+      },
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "case-order-in-window.png",
+      "slide": 3,
+      "use": "Two orders that look alike: ORD-02186, still before its contractual payment date (not yet due)",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-02186",
+      "clip": {
+        "x": 319,
+        "y": 134,
+        "width": 693,
+        "height": 164
+      },
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "case-timeline.png",
+      "slide": 5,
+      "use": "How the rules date an order: the timeline of ORD-00047, a public holiday and the grace day included",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-00047",
+      "viewport": [
+        1440,
+        1500
+      ],
+      "clip": {
+        "x": 330,
+        "y": 1072,
+        "width": 673,
+        "height": 314
+      }
+    },
+    {
+      "file": "case-overview.png",
+      "slide": 6,
+      "use": "The product as a window: the reconciliation overview of MCH-018, with the shortfall, the orders by status and the expected receipts",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/overview",
+      "viewport": [
+        1350,
+        900
+      ],
+      "clip": {
+        "x": 0,
+        "y": 6,
+        "width": 1350,
+        "height": 696
+      }
+    },
+    {
+      "file": "case-proposal-claim.png",
+      "slide": 7,
+      "use": "The case's own order ORD-00047: a claim from J&T Express, one approver",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-00047",
+      "clip": {
+        "x": 1031,
+        "y": 178,
+        "width": 378,
+        "height": 322
+      },
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "case-proposal-refund.png",
+      "slide": 7,
+      "use": "The case's own order ORD-00373: a refund to the customer, two approvers",
+      "user": "Owner MCH-011",
+      "path": "/merchants/MCH-011/orders/ORD-00373",
+      "clip": {
+        "x": 1031,
+        "y": 178,
+        "width": 378,
+        "height": 276
+      },
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "case-proposal-wait.png",
+      "slide": 7,
+      "use": "The case's own order ORD-02186: nothing to do, look again after the window",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/orders/ORD-02186",
+      "clip": {
+        "x": 1031,
+        "y": 178,
+        "width": 378,
+        "height": 148
+      },
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "case-proposal-books.png",
+      "slide": 7,
+      "use": "The team's fourth order ORD-02095: correct the books, two approvers",
+      "user": "Owner MCH-030",
+      "path": "/merchants/MCH-030/orders/ORD-02095",
+      "clip": {
+        "x": 1031,
+        "y": 178,
+        "width": 378,
+        "height": 276
+      },
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "file": "case-ai-answer.png",
+      "slide": 8,
+      "use": "What the agent wrote about ORD-02095, on the AI analysis tab: the answer that passed the checks",
+      "user": "Owner MCH-030",
+      "path": "/merchants/MCH-030/orders/ORD-02095",
+      "tab": "AI analysis",
+      "clip": {
+        "x": 341,
+        "y": 208,
+        "width": 770,
+        "height": 211
+      },
+      "viewport": [
+        1560,
+        1100
+      ]
+    },
+    {
+      "file": "case-advice-cod.png",
+      "slide": 9,
+      "use": "The channel advice for the website of MCH-018: the move out of cash on delivery and the closest VPBank service, with the cost of each on the same orders",
+      "user": "Owner MCH-018",
+      "path": "/merchants/MCH-018/channels",
+      "tab": "Advice",
+      "viewport": [
+        1100,
+        1400
+      ],
+      "clip": {
+        "x": 341,
+        "y": 850,
+        "width": 707,
+        "height": 156
+      }
+    }
+  ]
+}

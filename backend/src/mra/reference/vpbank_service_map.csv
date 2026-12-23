@@ -1,0 +1,17 @@
+map_id,channel,covered,rail_code,service,fit,mapping_status,buyer_change,fee_terms,per_transaction_terms,monthly_terms,device_terms,eligibility_terms,info_terms,note
+M01,POS,VIETQR,*,MerchantQR,DIRECT,PUBLISHED,N,T01,,,,,T18;T19,Architecture 7.2
+M02,POS,TRANSFER,*,MerchantQR,DIRECT,PUBLISHED,N,T01,,,,,T18;T19,Architecture 7.2
+M03,WEB,VIETQR,*,MerchantQR,DIRECT,PUBLISHED,N,T01,,,,,T18;T19,Architecture 7.2
+M04,WEB,TRANSFER,*,MerchantQR,DIRECT,PUBLISHED,N,T01,,,,,T18;T19,Architecture 7.2
+M05,POS,CARD,CARD_DOM,POS and softPOS,DIRECT,ASSUMPTION,N,T05,,,T08;T09;T10,,T18;T19,Only the domestic debit rate is published; the data does not separate debit from credit
+M06,POS,CARD,CARD_INT,POS and softPOS,DIRECT,PUBLISHED,N,T06;T07,,,T08;T09;T10,,T18;T19,Place of issue unknown: the range spans both rows
+M07,POS,EWALLET,*,MerchantQR,SUBSTITUTE,ASSUMPTION,Y,T01,,,,,T18;T19,A bank-app QR instead of a wallet; wallets are a different comparable group
+M08,POS,QR_GATEWAY,*,MerchantQR,DIRECT,PUBLISHED,Y,T01,,,,,T18;T19,Same comparable group as VietQR (the standard used for sandbox moves)
+M09,WEB,CARD,CARD_DOM,EcomPay,DIRECT,ASSUMPTION,N,T11,T12,T13,,,T18;T19,Only the domestic debit rate is published
+M10,WEB,CARD,CARD_INT,EcomPay,DIRECT,PUBLISHED,N,T14;T15,T16,T13;T17,,,T18;T19,Place of issue unknown: the range spans both rows
+M11,WEB,EWALLET,*,EcomPay,DIRECT,PUBLISHED,N,,,,,,T18;T19,VPBank publishes no e-wallet fee: not priced
+M12,WEB,QR_GATEWAY,*,MerchantQR,DIRECT,PUBLISHED,Y,T01,,,,,T18;T19,Same comparable group as VietQR
+M13,WEB,COD,*,MerchantQR,SUBSTITUTE,ASSUMPTION,Y,T01,,,,T20,T18;T19,A QR per order paid at the door
+M14,*,ESCROW,*,EcomPay,ADJACENT,ASSUMPTION,N,,,,,,T18;T19,Nothing replaces a marketplace
+M15,*,PREPAID_AT_CHECKOUT,*,EcomPay,DIRECT,ASSUMPTION,Y,T11,T12,T13,,,T18;T19,Card at checkout replacing COD; card type unknown
+M16,*,DYNAMIC_QR_PER_ORDER,*,MerchantQR,DIRECT,PUBLISHED,Y,T01,,,,T20,T18;T19,Whether the reference returns is assumption T20

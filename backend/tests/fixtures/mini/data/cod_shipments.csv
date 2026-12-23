@@ -1,0 +1,4 @@
+﻿shipment_id,order_id,merchant_id,carrier,tracking_no,picked_at,delivered_at,cod_amount_vnd,carrier_fee_vnd,expected_remit_date,remittance_status,remitted_at
+SHP-0001,ORD-0043,MCH-C,JNT,TRK-0001,2026-09-08T12:00:00+07:00,2026-09-09T15:00:00+07:00,400000,17000,2026-09-17,pending,
+SHP-0002,ORD-0044,MCH-C,JNT,TRK-0002,2026-09-08T12:00:00+07:00,2026-09-09T15:00:00+07:00,300000,15500,2026-09-17,remitted,2026-09-17T16:00:00+07:00
+SHP-0003,ORD-0045,MCH-C,JNT,TRK-0003,2026-09-08T12:00:00+07:00,,250000,14750,2026-09-17,pending,

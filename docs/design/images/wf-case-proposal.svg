@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" font-family="system-ui, sans-serif" font-size="14">
+<title>Wireframe: Case file, Proposal tab</title>
+<style>rect,circle{stroke:#555555;stroke-width:1.5}.w{fill:#FFFFFF}.g{fill:#F2F2F2}.d{stroke-dasharray:6 4}text{fill:#222222;font-size:14px}.t{font-weight:700}line{stroke:#555555;stroke-width:1.5}.n{fill:none}</style>
+<rect class="w" x="0" y="0" width="1440" height="900"/>
+<rect class="g" x="0" y="0" width="248" height="900"/>
+<rect class="w" x="24" y="24" width="32" height="32"/><text x="35" y="45" class="t">R</text><text x="68" y="45" class="t">REVIA</text>
+<text x="28" y="93">Overview</text><rect class="w" x="16" y="110" width="216" height="32"/><text x="28" y="131" class="t">Orders</text><text x="28" y="169">To do</text><text x="28" y="207">Receivables</text><text x="28" y="245">Proposals</text><text x="28" y="283">Channel analysis</text>
+<rect class="w d" x="16" y="724" width="216" height="26"/><text x="24" y="742">Chips: Sample data · AI off</text><line x1="16" y1="772" x2="232" y2="772"/><rect class="w" x="16" y="784" width="216" height="56"/><circle class="w" cx="40" cy="812" r="14"/><text x="64" y="806" class="t">Business name</text><text x="64" y="826">Role</text><text x="212" y="817">⌃</text><text x="24" y="870">Menu: Settings, Sign out</text>
+<text x="276" y="34">Link: Orders / order code</text>
+<text x="276" y="70" class="t">Heading: Case file for order (code)</text>
+<text x="276" y="108">Business name · Data as of dd/mm/yyyy</text>
+<rect class="g" x="276" y="158" width="100" height="26"/><text x="284" y="176">Chip: kind</text><rect class="w" x="386" y="158" width="100" height="26"/><text x="394" y="176">Chip: state</text><text x="500" y="176">Channel · Paid through (provider) · Ordered (time)</text>
+<rect class="w" x="276" y="198" width="784" height="616"/>
+<text x="296" y="228">Summary</text><text x="392" y="228">Evidence</text><text x="476" y="228">AI analysis</text><text x="612" y="228" class="t">Tab: Proposal</text><text x="736" y="228">History</text><line x1="277" y1="242" x2="1059" y2="242"/>
+<text x="296" y="274">Parts of the action</text><text x="452" y="274">1. Action word</text>
+<text x="452" y="298">2. Second action word, if any</text>
+<text x="452" y="322">Numbered list; recipient and amount stay in the rail</text><line x1="296" y1="336" x2="1040" y2="336"/>
+<text x="296" y="362">Owning team</text><text x="452" y="362">Team name</text><line x1="296" y1="376" x2="1040" y2="376"/>
+<text x="296" y="412" class="t">Planned journal lines (when the books change)</text>
+<rect class="g" x="296" y="426" width="744" height="32"/><text x="306" y="447">Account</text><text x="520" y="447">Debit</text><text x="700" y="447">Credit</text><text x="880" y="447">Order</text>
+<text x="306" y="482">Account</text><text x="520" y="482">Figure</text><text x="700" y="482">Figure</text><text x="880" y="482">Order code</text><line x1="296" y1="496" x2="1040" y2="496"/>
+<text x="306" y="520">Table · one row per line; no total is computed</text>
+<text x="296" y="560" class="t">Reference dates</text><text x="296" y="584">Date · what it is</text><text x="296" y="604">Basis of the date</text><line x1="296" y1="616" x2="1040" y2="616"/>
+<text x="296" y="652" class="t">Draft</text>
+<rect class="g" x="296" y="666" width="744" height="128"/><text x="312" y="694">The rules' draft, in the screen's language, line breaks kept:</text><text x="312" y="716">what would be sent, to whom, the amount and the dates.</text><text x="312" y="738">This draft and the proposal are what a person approves.</text><text x="312" y="760">REVIA sends nothing externally.</text>
+<rect class="w" x="1076" y="198" width="336" height="360"/><text x="1096" y="228" class="t">Rail: Proposal</text>
+<text x="1096" y="262" class="t">Action in one line</text><text x="1096" y="284">Recipient</text><text x="1096" y="316">Proposed amount</text><text x="1096" y="342">Figure</text>
+<text x="1096" y="378">Approval rule text</text><text x="1096" y="412" class="t">Approval state</text><text x="1096" y="434">Who approved, or "No approvals yet"</text>
+<rect class="w" x="1096" y="456" width="140" height="40"/><text x="1108" y="481">Button: Return</text><rect class="g" x="1248" y="456" width="148" height="40"/><text x="1260" y="481">Button: Approve</text>
+<text x="1096" y="524">Text: REVIA sends nothing externally</text><text x="1096" y="546">Link: View the draft</text>
+<rect class="w d" x="1076" y="576" width="336" height="150"/><text x="1096" y="604" class="t">Dialogs (dashed: shown on a click)</text><text x="1096" y="630">Approve: Confirm approval</text><text x="1096" y="654">Return: note required, then confirm</text><text x="1096" y="678">After approval: Button: Export case file;</text><text x="1096" y="702">then the notice and the .json download</text>
+</svg>

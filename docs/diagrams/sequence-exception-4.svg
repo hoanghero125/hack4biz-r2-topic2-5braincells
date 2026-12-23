@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1600 968" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sq4-title sq4-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" width="1600" height="968">
+  <title id="sq4-title">Sequence, panel 4 of 4: following the case to its end</title>
+  <desc id="sq4-desc">The accountant or the owner confirms that the approved case was sent and records the partner's reply. For a refund, a cancellation or a chargeback they mark four steps done or not applicable. Any approver closes the case: with a written reason, or a reversal once its four steps are marked. A claim also closes without a person when newly loaded bank data shows exactly one credit of the claimed amount from that partner.</desc>
+  <defs>
+    
+    
+    
+  </defs>
+  <rect width="1600" height="968" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="40" y="34" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="40.00" y="34.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Panel 4 of 4.</tspan> Starts from an approved proposal. REVIA sends nothing: people act outside it and record what happened.</text>
+
+  <!-- lifelines -->
+  <line x1="160" y1="164" x2="160" y2="780" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="587" y1="164" x2="587" y2="780" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1013" y1="164" x2="1013" y2="780" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+  <line x1="1440" y1="164" x2="1440" y2="780" fill="rgb(0, 0, 0)" stroke="rgb(22, 24, 29)" stroke-width="1.5" stroke-dasharray="5, 5"/>
+
+  <!-- frames, with the condition of each -->
+  <rect x="44" y="408" width="1512" height="230" rx="4" fill="none" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+  <rect x="44" y="408" width="48" height="28" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/><text x="68" y="428" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</text>
+  <rect x="98" y="413" width="343" height="22" fill="rgb(248, 247, 244)" stroke="none" stroke-width="1"/>
+  <text x="104" y="430" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">[a refund, a cancellation or a chargeback]</text>
+
+  <!-- messages and notes -->
+  <path id="sq4-m1" d="M 160 204 H 586" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="575.00,199.00 587.00,204.00 575.00,209.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="172" y="194" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Confirm that the case was sent</text>
+  <path id="sq4-m2" d="M 587 232 H 1012" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1001.00,227.00 1013.00,232.00 1001.00,237.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="599" y="222" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST sent</text>
+  <path id="sq4-m3" d="M 1013 260 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,255.00 1440.00,260.00 1428.00,265.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1025" y="250" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">SENT; writes PROPOSAL_SENT</text>
+  <path id="sq4-m4" d="M 160 312 H 586" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="575.00,307.00 587.00,312.00 575.00,317.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="172" y="302" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Record the partner's reply</text>
+  <path id="sq4-m5" d="M 587 340 H 1012" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1001.00,335.00 1013.00,340.00 1001.00,345.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="599" y="330" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST replies</text>
+  <path id="sq4-m6" d="M 1013 384 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,379.00 1440.00,384.00 1428.00,389.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1025" y="352" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1025" y="352" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">ACCEPTED or DISPUTED; writes</tspan><tspan x="1025" y="374" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">PARTNER_REPLY_RECORDED</tspan></text>
+  <path id="sq4-m7" d="M 160 498 H 586" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="575.00,493.00 587.00,498.00 575.00,503.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="172" y="466" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="172" y="466" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Mark each of four steps done, or not</tspan><tspan x="172" y="488" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">applicable</tspan></text>
+  <path id="sq4-m8" d="M 587 526 H 1012" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1001.00,521.00 1013.00,526.00 1001.00,531.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="599" y="516" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST legs</text>
+  <path id="sq4-m9" d="M 1013 570 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,565.00 1440.00,570.00 1428.00,575.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1025" y="538" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="1025" y="538" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Refund, fees, books, chargeback;</tspan><tspan x="1025" y="560" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">writes LEG_RECORDED</tspan></text>
+  <rect x="172" y="586" width="1256" height="38" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+  <text x="184" y="610" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">If only one person approved, someone else marks the books step; the second approver may do it.</text>
+  <path id="sq4-m10" d="M 160 704 H 586" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="575.00,699.00 587.00,704.00 575.00,709.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="172" y="672" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="172" y="672" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Close (any approver): with a reason, or</tspan><tspan x="172" y="694" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">once the four steps are marked</tspan></text>
+  <path id="sq4-m11" d="M 587 732 H 1012" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1001.00,727.00 1013.00,732.00 1001.00,737.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="599" y="722" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">POST close</text>
+  <path id="sq4-m12" d="M 1013 760 H 1439" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="1428.00,755.00 1440.00,760.00 1428.00,765.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="1025" y="750" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">CLOSED; writes PROPOSAL_CLOSED</text>
+  <rect x="40" y="786" width="1520" height="82" rx="4" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5" stroke-dasharray="2, 4"/>
+  <text x="52" y="810" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan x="52" y="810" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">A claim also closes without a person when newly loaded bank data shows exactly one credit of the claimed amount from that partner,</tspan><tspan x="52" y="832" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">booked on or after the day the claim was sent. The command <tspan font-family="'Liberation Mono', Consolas, monospace" x="544.94" y="832.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">mra proposals create</tspan> checks this.</tspan><tspan x="52" y="854" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Replies are left out: each call answers with the case's new state.</tspan></text>
+
+  <!-- heads -->
+  <g transform="translate(40,56)">
+    <rect width="240" height="108" rx="10" fill="rgb(255, 255, 255)" stroke="rgb(74, 81, 99)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">User</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Accountant or owner;</tspan><tspan x="12" y="74" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">any approver may close</tspan></text>
+  </g>
+  <g transform="translate(467,56)">
+    <rect width="240" height="108" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Web app</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">The screens</tspan></text>
+  </g>
+  <g transform="translate(893,56)">
+    <rect width="240" height="108" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="1.5"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">API</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Routes, sign-in, one</tspan><tspan x="12" y="74" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">merchant per request</tspan></text>
+  </g>
+  <g transform="translate(1320,56)">
+    <rect width="240" height="108" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/>
+    <text x="12" y="28" font-size="20" font-weight="700" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Workflow store</text>
+    <text x="12" y="52" font-size="18" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"><tspan x="12" y="52" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Proposals, approvals,</tspan><tspan x="12" y="74" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">investigations and the</tspan><tspan x="12" y="96" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">audit trail</tspan></text>
+  </g>
+
+  <!-- legend -->
+  <line x1="40" y1="886" x2="1560" y2="886" fill="rgb(0, 0, 0)" stroke="rgb(200, 203, 210)" stroke-width="1"/>
+  <text x="40" y="918" font-size="18" font-weight="700" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1">Legend</text>
+  <path d="M 124 912 H 164" fill="none" stroke="rgb(74, 81, 99)" stroke-width="2"/><polygon points="153.00,907.00 165.00,912.00 153.00,917.00" fill="rgb(74, 81, 99)" stroke="none" stroke-width="1"/>
+  <text x="174" y="918" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Call</text>
+  <rect x="234" y="900" width="70" height="24" rx="2" fill="rgb(255, 255, 255)" stroke="rgb(22, 24, 29)" stroke-width="4"/><text x="269" y="918" font-size="18" font-weight="700" text-anchor="middle" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">Store</text>
+  <text x="314" y="918" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">The only part that writes</text>
+  <text x="124" y="948" font-size="18" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1"><tspan font-weight="700" x="124.00" y="948.00" fill="rgb(22, 24, 29)" stroke="none" stroke-width="1">opt</tspan>: only when the condition in brackets holds.</text>
+</svg>
