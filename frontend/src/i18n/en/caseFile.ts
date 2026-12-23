@@ -251,6 +251,16 @@ export const caseFile: typeof vi = {
       NO_ANSWER: 'The AI returned no answer.',
     },
     standInNext: "What follows is the rule engine's conclusion.",
+    compare: {
+      title: 'The two conclusions side by side',
+      rules: 'Rule engine conclusion',
+      ai: 'AI agent conclusion',
+      cause: 'Primary cause',
+      action: 'Action',
+      notShown: 'The AI named another primary cause. Its answer is not shown.',
+      runNotShown: 'Run {n} named another primary cause. Its answer is not shown.',
+      agreedLater: 'A later run agreed with the rules; that answer is the one shown.',
+    },
     checkShortNames: {
       C1: 'the output format',
       C2: 'references',

@@ -1,12 +1,14 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { Agreement, Investigation, InvestigationAttempt, RuleOutcome } from '../../api/types'
 import { Badge, type Tone } from '../../components/Badge'
-import { moneyText } from '../../components/Money'
+import { Money, moneyText } from '../../components/Money'
 import { TableScroll, Td, Th, tableClass } from '../../components/Table'
 import { formatDateTime } from '../../format'
 import { counted, interpolate, useT } from '../../i18n'
 import { pick } from '../../i18n/lookup'
 import { Reveal } from '../../motion'
+import { actionSentence } from '../shared/actionSentence'
+import { causeLabel } from '../shared/causeLabel'
 import type { CaseData } from './caseData'
 import { checkOutcomes } from './checkOutcomes'
 import { Hypotheses } from './Hypotheses'
@@ -95,6 +97,81 @@ function RefundLine({ refund }: { refund: NonNullable<Investigation['refund']> }
       {interpolate(c.refund, { amount: moneyText(refund.amountVnd) })}
       {refund.deductedVnd > 0 && <span className="font-normal"> {interpolate(c.refundIncludes[refund.deductedOn], { fee: moneyText(refund.deductedVnd) })}</span>}
     </p>
+  )
+}
+
+/** One of the two conclusions: whose it is, the cause it names and what it would do. */
+function Reading({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId()
+  return (
+    <div role="group" aria-labelledby={titleId} className="min-w-0 rounded-control border border-rule px-3.5 py-3 text-[0.8125rem] leading-5">
+      <h3 id={titleId} className="m-0 text-[0.8125rem] font-semibold">
+        {title}
+      </h3>
+      {children}
+    </div>
+  )
+}
+
+function ReadingFact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="mt-1.5">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="m-0 break-words">{children}</dd>
+    </div>
+  )
+}
+
+/**
+ * The rules' conclusion beside the AI's, when a run named another primary cause. The AI's side has words only for the
+ * answer the API serves as the case's own; of a run that is not shown it says that it disagreed, and nothing it wrote.
+ */
+function Comparison({ data, inv }: { data: CaseData; inv: Investigation }) {
+  const { t, lang } = useT()
+  const c = t.caseFile.investigation.compare
+  const { order, finding, proposal, causes } = data
+  const refused = inv.attempts.findLast((a) => a.agreement === 'DISAGREE' && !a.shown)
+  const disagrees = inv.source === 'LIVE' && inv.agreement === 'DISAGREE'
+  if (!disagrees && !refused) return null
+
+  // Shown only as the case's live answer; a list of runs that marks no such run as shown keeps it back.
+  const served = disagrees && !inv.standIn && (inv.attempts.length === 0 || inv.attempts.some((a) => a.agreement === 'DISAGREE' && a.shown))
+  const answer = served ? inv.result : null
+  const agreedLater = refused && inv.attempts.some((a) => a.position > refused.position && a.agreement === 'AGREE' && a.shown)
+  const causeName = (code: string | null) => (code === null ? t.common.emptyValue : (causeLabel(t, lang, code, causes?.find((x) => x.code === code)) ?? code))
+  return (
+    <section className="@container">
+      <SectionTitle>{c.title}</SectionTitle>
+      <div className="mt-2 grid gap-3 @md:grid-cols-2">
+        <Reading title={c.rules}>
+          <dl className="m-0">
+            <ReadingFact label={c.cause}>{causeName(finding?.rootCause ?? order.rootCause)}</ReadingFact>
+            <ReadingFact label={c.action}>
+              {proposal ? (
+                <>
+                  {actionSentence(t, proposal)} · <Money start vnd={proposal.actionAmountVnd} labels={finding?.labels} />
+                </>
+              ) : (
+                t.caseFile.proposal.none
+              )}
+            </ReadingFact>
+          </dl>
+        </Reading>
+        <Reading title={c.ai}>
+          {answer ? (
+            <dl className="m-0">
+              <ReadingFact label={c.cause}>{causeName(answer.rootCause)}</ReadingFact>
+              <ReadingFact label={c.action}>{answer.actionSummary ? <RefText text={answer.actionSummary[lang]} references={inv.references} /> : t.common.emptyValue}</ReadingFact>
+            </dl>
+          ) : (
+            <p className="mb-0 mt-1.5 text-muted">
+              {refused ? interpolate(c.runNotShown, { n: refused.position }) : c.notShown}
+              {agreedLater && ` ${c.agreedLater}`}
+            </p>
+          )}
+        </Reading>
+      </div>
+    </section>
   )
 }
 
@@ -204,6 +281,8 @@ export function InvestigationTab({ data }: { data: CaseData }) {
           {c.completedAt} {inv.completedAt ? formatDateTime(inv.completedAt) : t.common.emptyValue}
         </p>
       </section>
+
+      <Comparison data={data} inv={inv} />
 
       {result?.actionSummary && (
         <section>
