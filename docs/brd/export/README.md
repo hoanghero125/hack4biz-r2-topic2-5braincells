@@ -3,8 +3,8 @@
 The Word file, `docs/brd/REVIA-BRD-v<version>.docx`, is the master. Edit it in Word, then run these two scripts from the repository root:
 
 ```bash
-docs/brd/export/update_contents.sh docs/brd/REVIA-BRD-v1.14.docx
-uv run --no-project --with pypandoc-binary python docs/brd/export/to_markdown.py docs/brd/REVIA-BRD-v1.14.docx
+docs/brd/export/update_contents.sh docs/brd/REVIA-BRD-v1.15.docx
+uv run --no-project --with pypandoc-binary python docs/brd/export/to_markdown.py docs/brd/REVIA-BRD-v1.15.docx
 ```
 
 1. `update_contents.sh` opens the file in Word, fills in the contents list and page numbers, embeds the fonts and saves the PDF beside it.

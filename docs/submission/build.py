@@ -108,7 +108,7 @@ DOCUMENTS = [
 # The deliverables made elsewhere, and the file each one is copied from.
 COPIED = {
     f"{TEAM}_Project Overview.pptx": "docs/business/slides/REVIA-deck.pptx",
-    f"{TEAM}_BRD.docx": "docs/brd/REVIA-BRD-v1.14.docx",
+    f"{TEAM}_BRD.docx": "docs/brd/REVIA-BRD-v1.15.docx",
     f"{TEAM}_Use Cases & User Stories.pdf": f"docs/submission/{TEAM}_Use Cases & User Stories.pdf",  # printed by Word
 }
 

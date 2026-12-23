@@ -1,11 +1,11 @@
 # Business requirements document
 
-Deliverable 2: the one BRD of REVIA, version 1.14. It says who the product is for, which pains it answers, what it must do, by which rules, and what it is worth.
+Deliverable 2: the one BRD of REVIA, version 1.15. It says who the product is for, which pains it answers, what it must do, by which rules, and what it is worth.
 
 | File | Use it to |
 |---|---|
-| [REVIA-BRD-v1.14.docx](REVIA-BRD-v1.14.docx) | Read, print or edit the submitted document. This is the master |
-| [REVIA-BRD-v1.14.pdf](REVIA-BRD-v1.14.pdf) | Read the same document without Word |
+| [REVIA-BRD-v1.15.docx](REVIA-BRD-v1.15.docx) | Read, print or edit the submitted document. This is the master |
+| [REVIA-BRD-v1.15.pdf](REVIA-BRD-v1.15.pdf) | Read the same document without Word |
 | [brd.md](brd.md) | Read the same text on GitHub. It is written from the Word file |
 | [export/](export/README.md) | Finish the Word file after an edit, and write the PDF and `brd.md` again |
 | [figures/](figures) | The 14 figures of the document, for `brd.md` |
