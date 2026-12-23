@@ -143,3 +143,51 @@ describe('the refund the rules computed', () => {
     expect(textOf(panel())).not.toContain('(gồm')
   })
 })
+
+describe('the two conclusions side by side when a run disagrees', () => {
+  const DISAGREED = { ...PASSED, position: 1, agreement: 'DISAGREE' }
+  const HELD_BACK = { ...DISAGREED, shown: false }
+  const answer = {
+    rootCause: 'T_CAUSE_OTHER',
+    explanation: { vi: 'Lời của AI.', en: 'Words of the AI.' },
+    actionSummary: { vi: 'AI đề nghị chờ thêm.', en: 'The AI suggests waiting.' },
+  }
+  const side = (name: string) => textOf(within(panel()).getByRole('group', { name }))
+
+  it('puts the cause and action of the rules beside those of the answer that is shown', async () => {
+    await openTab(N.loss, worldWith(N.loss, { agreement: 'DISAGREE', attempts: [DISAGREED] }, answer), 'en')
+    await panelHas('The two conclusions side by side')
+    const rules = side('Rule engine conclusion')
+    expect(rules).toContain('Primary cause')
+    expect(rules).toMatch(/Action.* · [\d.]+ ₫/)
+    expect(rules).not.toContain('T_CAUSE_OTHER')
+    const ai = side('AI agent conclusion')
+    expect(ai).toContain('T_CAUSE_OTHER')
+    expect(ai).toContain('The AI suggests waiting.')
+  })
+
+  it('says of a refused run only that it disagreed, with nothing the case holds in its place', async () => {
+    const world = worldWith(N.rulesOnly, { attempts: [HELD_BACK], standIn: { reason: 'DISAGREEMENT', rules: [] } }, answer)
+    await openTab(N.rulesOnly, world)
+    await panelHas('Hai kết luận đặt cạnh nhau')
+    expect(side('Kết luận của AI')).toBe('Kết luận của AILần chạy 1 nêu một nguyên nhân chính khác. Câu trả lời đó không được hiển thị.')
+  })
+
+  it('keeps back a live answer whose run is not marked as shown', async () => {
+    await openTab(N.loss, worldWith(N.loss, { agreement: 'DISAGREE', attempts: [HELD_BACK] }, answer), 'en')
+    await panelHas('The two conclusions side by side')
+    expect(side('AI agent conclusion')).toBe('AI agent conclusionRun 1 named another primary cause. Its answer is not shown.')
+  })
+
+  it('says when a later run agreed, and the answer shown is that one', async () => {
+    await openTab(N.loss, worldWith(N.loss, { attempts: [HELD_BACK, PASSED] }), 'en')
+    await panelHas('The two conclusions side by side')
+    expect(side('AI agent conclusion')).toContain('Run 1 named another primary cause. Its answer is not shown. A later run agreed with the rules; that answer is the one shown.')
+  })
+
+  it.each([['AGREE'], ['PARTIAL'], ['NO_OPINION']])('has no such block when every run is %s', async (agreement) => {
+    await openTab(N.loss, worldWith(N.loss, { agreement, attempts: [{ ...PASSED, agreement }] }), 'en')
+    await panelHas('Runs')
+    expect(textOf(panel())).not.toContain('The two conclusions side by side')
+  })
+})

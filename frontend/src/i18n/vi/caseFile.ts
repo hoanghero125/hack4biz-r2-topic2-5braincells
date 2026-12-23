@@ -280,6 +280,17 @@ export const caseFile = {
       NO_ANSWER: 'AI không trả về câu trả lời.',
     } satisfies Record<StandInReason, string>,
     standInNext: 'Nội dung dưới đây là kết luận của bộ quy tắc.',
+    // Both conclusions when a run disagreed; `{n}` is the run. A run that is not shown is only said to disagree.
+    compare: {
+      title: 'Hai kết luận đặt cạnh nhau',
+      rules: 'Kết luận của bộ quy tắc',
+      ai: 'Kết luận của AI',
+      cause: 'Nguyên nhân chính',
+      action: 'Hành động',
+      notShown: 'AI nêu một nguyên nhân chính khác. Câu trả lời đó không được hiển thị.',
+      runNotShown: 'Lần chạy {n} nêu một nguyên nhân chính khác. Câu trả lời đó không được hiển thị.',
+      agreedLater: 'Lần chạy sau đó khớp với bộ quy tắc và là câu trả lời đang hiển thị.',
+    },
     checkShortNames: {
       C1: 'định dạng kết quả',
       C2: 'dẫn chiếu',

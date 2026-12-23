@@ -1822,7 +1822,8 @@ def test_ac42_a_block_priced_on_another_providers_row_says_so() -> None:
     en = gateway.better_if.en
     assert (
         "Better for these orders only if it pays out within 1 business day, as the cheapest "
-        "supported contracted option (VietQR) does; VPBank does not publish a settlement time."
+        "supported contracted option (VietQR) does, and saves more tracing work than its fee "
+        "costs; VPBank does not publish a settlement time."
     ) in en
     assert (
         "It cannot be cheaper for these orders: the cheapest supported contracted option "
