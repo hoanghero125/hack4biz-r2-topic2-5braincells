@@ -4,19 +4,19 @@
 
 | **Item** | **Detail** |
 |:---|:---|
-| Version | 1.14 |
+| Version | 1.15 |
 | Date | 23 December 2026 |
 | Status | Final for submission |
-| Version history | 1.14: what the agent adds counted, the sixteen refused answers explained, the pilot gate made clearer, most figures moved to the appendices. 1.13: executive summary, pilot gates and the VPBank comparison revised, one worked example added. 1.10 to 1.12: the agent's part measured, VPBank's published terms and the sensitivity of the business case added. Earlier versions: the repository's history |
+| Version history | 1.15: a pilot test for the agent, VPBank's fee offers, the results of MCH-018 and MCH-011 in text, what the agent adds stated first. 1.14: what the agent adds counted, most figures moved to the appendices. 1.10 to 1.13: executive summary, pilot gates, VPBank's published terms, sensitivity. Earlier versions: the repository's history |
 | Figures | From the rule engine and the stored agent runs on the data package, frozen 18 December 2026 (H.2) |
 | Case sponsor | VPBank |
 | Product name | REVIA, short for Revenue Intelligence Assistant |
 
-**Labels.** A market fact has a source code, such as [S26], dated in Appendix H; a dataset observation comes from the organisers' synthetic data and is never a market rate (Case §4); an inference is a conclusion no source states; an assumption has an A- id. Money is in VND. The bookkeeper is the primary user; the rule engine is code, without AI, that computes every figure; the agent is the AI that investigates and explains. Every order has one of three statuses: matched; not yet due, which the case calls a delay and which needs no action; or exception.
+**Labels.** A market fact has a source code, such as [S26], dated in Appendix H; a dataset observation comes from the organisers' synthetic data and is never a market rate (Case §4); an inference is a conclusion no source states; an assumption has an A- id. Money is in VND. The bookkeeper is the primary user; the rule engine is code, without AI, that computes every figure; the agent is the AI that investigates and explains. Every order has one of three statuses: matched; not yet due (in transit), which the case calls a delay and which needs no action; or exception.
 
 Glossary: Appendix G; "Case §n": a section of the case; Appendix A maps the case to this document. Short on time: sections 0, 1.3, 3.2.3 and 7.4, and Appendix F.1.
 
-**Limits of the evidence.** No Vietnamese measure was found of how much money sellers lose, or how often; the pilot of section 7.4 is designed to measure both (B.4). Nothing here was checked with VPBank: its figures come from published sources, its needs from the case.
+**Evidence standard.** Every market figure has a dated source (Appendix H), and what would weaken each pain is kept beside it (B.2). VPBank's figures come from its published documents and the press, not from internal data. The sources give no Vietnamese figure for how much money sellers lose, or how often, so this document claims none; the pilot measures both from sellers' own records (B.4).
 
 ## 0. Executive summary
 
@@ -24,17 +24,16 @@ Glossary: Appendix G; "Case §n": a section of the case; Appendix A maps the cas
 
 **Problem.** Money reaches the bank net of fees, often late, mixed with other receipts and often without an order reference. The bookkeeper sees that totals differ, but not which orders are affected, whether the money is late or lost, whom to claim from, or whether only the books are wrong. The tools we reviewed each cover part of this, some of them several sources at once; we saw none that gives every difference a cause, an approver and a close (Appendix C). VPBank sees the credit, not the order or the fee behind it.
 
-**Solution.** REVIA tells the seller which money to claim, which to wait for, which to give back and which entry to fix. Rules compute what each order should pay and when, under the contract in force, and every amount at stake. An AI agent reads the same records without being told the rules' cause, weighs rival explanations, and writes the explanation and the letter; a checker refuses answers that cite facts or figures not in the records. A named person approves each action, and each case has a closing condition. REVIA never pays, books or sends anything. The merchant gets claims it can evidence, repays each customer once and can trace its revenue to orders. VPBank gets sellers with a reason to collect and keep their money with it.
+**Solution.** REVIA runs the case's four capabilities, Analyze, Forecast, Evaluate and Recommend, end to end, with cash on delivery as its first focus. It tells the seller which money to claim, wait for or give back, and which entry to fix. Rules compute what each order should pay and when, and every amount at stake. An AI agent reads the same records without being told the rules' cause, weighs rival explanations, and writes the explanation and the letter; a checker refuses answers that cite facts or figures not in the records. A named person approves each action; REVIA never pays, books or sends anything. The merchant gets claims it can evidence, repays each customer once and can trace its revenue to orders. VPBank gets sellers with a reason to collect and keep their money with it; new deposits are the larger part of its income (7.4).
 
 | **Result on synthetic data** | **Figure** |
 |:---|:---|
+| Orders checked | 2,400: 1,813 matched; 220 not yet due (in transit), none chased; 367 exceptions, each with a cause, an amount and an owner |
 | Net amount and payout date against the practice set | 50 of 50 on both |
-| Customers' money held by merchants | VND 17.44M net, on 30 orders |
-| Orders not yet due that were chased | 0 of 220 |
-| Agent's first answer, not told the rules' cause | Same cause as the rules in 335 of 367 exceptions (91.3%); approvers see the agent's text on 333, each passed by the checker |
+| Owed to merchants | VND 62.57M, of which 43.48M by contract (parts: figure 6) |
+| Customers' money, handled first | VND 17.44M net, on 30 orders |
+| Agent's first answer, not told the rules' cause | Same cause as the rules in 335 of 367 (91.3%). Approvers see its text on 333, of which 108 add a step, entry or question. On 320 orders with nothing to claim it chased none |
 | VPBank's NPV over three years, on assumptions | +VND 3.3 billion base; −8.9 billion low; +83.5 billion high |
-
-Appendix B.3 charts the orders checked and the money owed to merchants (figures 5 and 6).
 
 ## 1. Market context, target segment and problem statement
 
@@ -154,7 +153,7 @@ The Business Flow Diagram (Case §8, deliverable 3) is a separate file of the su
 
 ### 3.1 As-Is business process
 
-Figure 2 shows how a seller does this today. Step 1 covers stages 1 and 2 of the case's journey, step 2 stages 3 and 4, and step 3 stages 5 to 7; stage 8, tax, uses the revenue rebuilt in step 2.
+Figure 2 shows today's work (in words: Appendix D). Step 1 covers stages 1 and 2 of the case's journey, step 2 stages 3 and 4, step 3 stages 5 to 7; stage 8, tax, uses the revenue of step 2.
 
 ![Figure 2. Today's work in three steps, and where each breaks](figures/figure-02.png)
 
@@ -164,7 +163,7 @@ Figure 2 shows how a seller does this today. Step 1 covers stages 1 and 2 of the
 
 #### 3.2.1 Proposed solution overview
 
-REVIA takes the bookkeeper from seeing a difference to settling it, through the case's four capabilities, and never executes (BR-23). Figure 3 shows them.
+REVIA takes the bookkeeper from seeing a difference to settling it, through Analyze, Forecast, Evaluate and Recommend (figure 3), and never executes (BR-23).
 
 ![Figure 3. REVIA's four capabilities](figures/figure-03.png)
 
@@ -172,7 +171,7 @@ REVIA takes the bookkeeper from seeing a difference to settling it, through the 
 
 #### 3.2.2 To-Be process description
 
-**System:** code; the rule engine computes, the product records, checks and blocks. **AI:** the agent investigates and writes, and decides nothing. **Human:** a named person decides. Figure 4 shows who acts at each step; Appendix D.1 gives each step in detail.
+**System:** code; the rule engine computes, the product records, checks and blocks. **AI:** the agent weighs evidence, names what is missing and writes; it decides nothing. **Human:** a named person decides. Figure 4 shows who acts at each step; Appendix D.1 gives the detail.
 
 ![Figure 4. Who acts at each step of the To-Be process](figures/figure-04.png)
 
@@ -180,7 +179,7 @@ REVIA takes the bookkeeper from seeing a difference to settling it, through the 
 
 #### 3.2.3 What the agent adds, measured
 
-Rules find only the patterns written in advance. The agent is a second reader: it investigates payment, payout, bank and book records without being told the rules' answer, tests rival causes, and writes for the approver. It is not given the cause; some facts it reads are comparisons made in code, such as whether a contract row is superseded (figure 11). No amount comes from it.
+Rules find only the patterns written in advance. The agent is a second reader: it investigates payment, payout, bank and book records without being told the rules' answer, tests rival causes, and writes for the approver. Some facts it reads are comparisons made in code, such as whether a contract row is superseded. No amount comes from it.
 
 | **Case** | **Rules alone** | **With the agent** |
 |:---|:---|:---|
@@ -188,11 +187,13 @@ Rules find only the patterns written in advance. The agent is a second reader: i
 | ORD-00047, COD unpaid | A fixed sentence for the cause, the record ids, VND 418,460 and a standard claim letter | Rules out a provider paying late, because a carrier holds this cash; says when the order was delivered, what was collected and when it was due |
 | ORD-02095, books wrong | "The records point to a fee table that no longer matches the contract on this order"; correct the entry | "MoMo charged a fee of 25.170 ₫ for order ORD-02095, exactly as the new contract CTR-0343 says"; correct the entry and update the fee table, so that later orders book right |
 
-**When the two differ.** The first answer is the only independent measure. The agent named the rules' cause in 335 of 367 exceptions and another in 16; it gave no opinion in 9 and missed the required form in 7. The checker refused all 16, because the action they proposed did not fit the rules' cause. In eight the money is right and only a platform subsidy is missing from the books: the agent proposed nothing. The other eight concern late, held or untied money: it proposed the action of another cause. The check holds an answer to the rules' cause, so it refuses nearly every answer that differs, against 108 of the 335 that agreed (32%), and this run cannot show how often a sound answer would differ from the rules. A case that differs, is refused or has no usable answer is asked once more, again without the rules' answer, on the larger model; all 140 asked again named the rules' cause. Only such cases are asked again, so this is not a second measure of agreement. Had one still differed, the screen would say so and keep the rules' text (R-35).
+**What the agent adds.** On 333 of the 367 exceptions the approver reads the agent's explanation and, where a letter is due, its draft if that passes every check. In 108 of those 333 (32%) it also gives something the rules' text leaves out: in 58 a further step, such as updating the fee table or tracing the cashier's shift; in 35 the book entry that goes with the action; in 15 the question which of two named orders a payment belongs to. These steps come from the case's own catalogue of causes.
 
-**What this does and does not show.** On this data the agent corrected no cause the rules had named. That was to be expected: the organisers' data holds each problem in a pattern the rules know. What the agent adds here is the explanation, the letter and, in 108 of the 333 answers approvers see (a different 108), something the rules' text does not say: in 58 a further step, such as updating the fee table or tracing the cashier's shift; in 35 the book entry that goes with the action, which the rules' text only says may follow; in 15 the question which of two named orders a payment belongs to. These steps come from the case's own catalogue of causes. Whether it catches what no rule covers has to be shown on real records; the pilot counts those cases (7.4).
+**How far it agrees.** The rules apply the contract, so on this data agreement is the result to expect. The first answer, given without the rules' cause, is the measure we report: the same cause in 335 of 367 (91.3%), another in 16, no opinion in 9, the wrong form in 7. The checker holds an answer to the actions allowed for the rules' cause, so none of the 16 reached an approver. The 140 doubtful cases were asked again on the larger model, in a new investigation told neither the rules' cause nor why the first answer was refused; all 140 named the rules' cause, which we do not count as agreement, as only doubtful cases are asked again. Had one still differed, the screen would say so and keep the rules' text (R-35).
 
-**What the checker stops.** It refused 130 first answers, for a fact not in the records, a figure typed instead of cited, or an action the policy does not allow. In all, approvers see the agent's text on 333 exceptions and the rules' text on 34. The counts by fault and the path of the 367: Appendix D.2.
+**What the pilot adds.** Real records will hold patterns no rule covers. Whether the agent catches them, and whether approvers work better with it, is gate B of the pilot (7.4).
+
+**What the checker stops.** Eleven checks read every answer. They refused 130 first answers, for a fact not in the records, a figure typed instead of cited, or an action the policy does not allow; the rules' text stands on 34 exceptions (Appendix D.2). Asked blind about 320 orders with nothing to claim, the agent proposed chasing money on none (7.1).
 
 ### 3.3 Key process improvements
 
@@ -217,7 +218,7 @@ Rules find only the patterns written in advance. The agent is a second reader: i
 | Could have | Useful, not required | Not built this round |
 | Won't have | Not this round | Roadmap |
 
-BR-48 and BR-49 are Should because the case names them only in its Appendix C; both are built. Case source in brackets; acceptance criteria: Appendix F.1. **Screens:** 1 Sign in, 2 Overview, 3 Orders, 4 Case file, 5 To do and proposals, 6 Receivables, 7 Untied credits, 8 Period revenue, 9 to 11 Channel analysis, 12 Businesses (bank staff).
+BR-48 and BR-49 are Should because the case names them only in its Appendix C; both are built. BR-48 answers PP01. Case source in brackets; acceptance criteria: Appendix F.1. **Screens:** 1 Sign in, 2 Overview, 3 Orders, 4 Case file, 5 To do and proposals, 6 Receivables, 7 Untied credits, 8 Period revenue, 9 to 11 Channel analysis, 12 Businesses (bank staff).
 
 ### 4.2 Functional business requirements
 
@@ -281,7 +282,7 @@ BR-48 and BR-49 are Should because the case names them only in its Appendix C; b
 
 ## 5. Business rules and parameters
 
-**B-** rules are binding (the case, its Appendix A, the contract file); **R-** rules are the team's where those are silent (Case §5.2), with the reason beside each; assumptions carry A- ids. "App." is an appendix of the case, "§" a section. A number missing from a series is a retired id. Every parameter, with its source, is in `docs/generated/rules.md` or `core/params.py`. The rules reproduce all 50 practice orders on net and date.
+**B-** rules are binding (the case, its Appendix A, the contract file); **R-** rules are the team's where those are silent (Case §5.2), with the reason beside each; assumptions carry A- ids. "App." is an appendix of the case, "§" a section. A number missing from a series is a retired id. Every parameter, with its source, is in the team documents (H.2). The rules reproduce all 50 practice orders on net and date.
 
 ### 5.1 Settlement and calculation rules
 
@@ -320,7 +321,7 @@ Matching runs order to money and money to order across payment, settlement, bank
 | R-19 | Amount tolerance | 0 VND between contract and payout | A tolerance would hide small overcharges | 45 shortfalls, VND 25,000 on average |
 | R-15 | Date tolerance | Transfer of equal amount 0 to 3 days after initiation; several fits go to a person | A short window limits false ties | 0 to 2 days seen |
 | R-45 | Untied credit | Up to 5 transfer or VietQR orders from the 7 days before, within VND 1,000; a person confirms | Late payers, rounded sums; a list short enough to check | Not exercised: R-15 ties all 25 |
-| R-08 | One-to-many | One payment tied to two orders: one exposure, provisional on the merchant's link; to a person | Either customer may have paid | 8 pairs, all in conflict |
+| R-08 | One-to-many | One payment tied to two orders: one exposure, provisional on the order the gateway's reference leaves unpaid (R-02); to a person | Either customer may have paid | 8 pairs, all in conflict |
 | R-14 | Non-sales, unidentified credits | By counterparty: interest, fee, owner top-up, card-dispute debit, customer transfer; else flagged. Never dropped | Case App. C. Watching for suspicious transfers stays with the bank's anti-money-laundering function | Owner top-ups of VND 320M kept out of revenue |
 | R-10, R-11 | Card dispute | Tied by the VND 100,000 charge within 120 days; text-only ties to a person | A debit names no order, so date and amount must fit | 15 of 15 debits |
 | B-20 | Evidence; cash drawer | No rule on wording, identifiers or row order. A chargeback is tied by its amount, its date and the VND 100,000 charge, which ties all 15 in the data; where only its text could tie it, a person decides. A cash shortage sits on one order of the day, by the package's convention | Part C; the package's cash convention | 15 cash orders, labelled |
@@ -371,7 +372,7 @@ In plain words: money owed to the seller and money owed to customers are counted
 | R-23, R-24 | Ageing | 0–30, 31–60, 61–90, over 90 days, from when it arose | Money in its window does not age |
 | R-26 | Priority | Customer money; chargebacks; overdue COD; provider money at risk; customer debt or missing money; books; not yet due. Then amount, age | Case §6.2, Appendix C |
 | R-29, R-30 | Refund target; legal clock; dispute documents | 7 days, "our target"; complaint clock 60 days, 30 and 5 working days; dispute documents 5 working days from the debit, estimated (A-18) | Team target [S42]; Circular 15/2024 [S20]; the shorter of two banks' terms [S67, S68] |
-| R-22 | Small claims | One line each, not grouped | 45 cases, 44 groups |
+| R-22 | Small claims | One line each, not grouped, so a partner can answer each claim; grouping is roadmap (BR-46) | 45 cases, 44 groups |
 
 #### 5.3.4 Case lifecycle and closure conditions
 
@@ -394,7 +395,7 @@ In plain words: one named person approves, two above VND 1,000,000 or when the b
 | R-49 | Return with a reason and resubmission | There is no reject: an approver returns the proposal with a written reason to draft; the preparer resubmits; no approval carries over | §6.4 |
 | B-17 | AI execution restrictions | Never executes, books or sends; a person exports and marks sent | §6.4 |
 | R-32, R-34, R-35 | AI output control | Each case starts on Claude Haiku 5.5. The checker rejects typed figures, records not given, buyer data and actions outside the policy; one re-run on Claude Opus 5.5; then the rule engine stands, and the approver sees it when the two differ | Part C |
-| R-50 | Audit trail | Every step hash-chained with person and time; `mra audit verify` | §6.4 |
+| R-50 | Audit trail | Every step hash-chained with person and time; the chain can be verified | §6.4 |
 | R-44 | Merchant consent | Two purposes, "Payment channel advice" and "Financing pre-check"; the owner grants or withdraws each; each change recorded. The second purpose is for the roadmap: consent can be recorded, but nothing built uses it (BR-45) | §6.4 |
 | R-43, R-51 | Data privacy and isolation | Buyer data never loaded; records scoped to one merchant | §6.4 |
 
@@ -432,42 +433,43 @@ On the data, 47 of 295 comparisons with a VPBank service could be ranked (figure
 | **Category** | **Content** |
 |:---|:---|
 | Out of scope | Executing transactions; booking entries; replacing accounting software; tax returns; credit decisions; the bank's portfolio view; acquirer fraud signals, which need card data only the acquirer holds |
-| MVP limitations | One batch run: no statement upload, live feeds or re-check after grace; replies typed in; maximum payout days on no screen (API only); built in part: conflicting conclusions side by side (US-17) and consent for financing, without its revenue statement (US-44); not built: routing hard cases straight to the larger model, question box, rules screen; no bank request dates for chargebacks in the data (R-30). Every credit is tied, so Untied credits lists none; a sent claim closes on its bank credit when new statement lines load, which the data, ending on 2 December 2026, has not yet exercised |
+| MVP limitations | One batch run: no statement upload, live feeds or re-check after grace; replies typed in; maximum payout days on no screen (API only); built in part: the agent's and the rules' conclusions when they differ, listed run by run but not side by side (US-17); consent for financing, without its revenue statement (US-44); not built: routing hard cases straight to the larger model, question box, rules screen; no bank request dates for chargebacks in the data (R-30). Every credit is tied, so Untied credits lists none; a sent claim closes on its bank credit when new statement lines load, which the data, ending on 2 December 2026, has not yet exercised |
 | Future enhancements | Live connections (F18); RM page (F19); provider-behaviour forecasts; lending on verified revenue; grouped small claims; mobile app |
 
 ### 6.3 Assumptions and dependencies
 
-**How real data would arrive:** first the files a seller exports itself; then marketplace access the seller authorises; then sales software. Each route needs a data agreement and the owner's consent; the MVP simulates all of them. Synthetic data may go to the model provider (A-12). **Data quality:** real exception rate 5% against 15.3% in the data (A-07); readings of R-05, R-06, R-08 stand until the organisers answer (A-13). **Contracts:** rows by effective date (B-03); unknown card rails domestic (A-04), re-priced cards domestic debit (A-05); a small seller with no contract of its own would be checked against the marketplace's published fee table by effective date, labelled a market configuration. **Merchants:** the owner consents and names the second approver (A-17); household books follow the same flows (A-11); COD buyers accept QR or card (A-06). **VPBank's terms:** the press reports that MerchantQR money arrives almost at once [S25], but VPBank's own pages publish no settlement time (A-01); a dynamic QR is created per order [S25], but no source says its reference comes back on the statement (A-02) or in reconciliation data (A-03); dispute terms are taken from two other banks (A-18). **Business case:** VND 26,000 per USD (A-10); inputs of Appendix E.2 (A-14). Two earlier assumptions are now measured: AI cost, USD 0.0306 per exception (A-08), and second asks, 140 of 367 (38%, A-09).
+**How real data would arrive:** first the files a seller exports itself; then marketplace access the seller authorises; then sales software. Each route needs a data agreement and the owner's consent; the MVP simulates all of them. Synthetic data may go to the model provider (A-12). **Data quality:** real exception rate 5% against 15.3% in the data (A-07); readings of R-05, R-06, R-08 stand until the organisers answer (A-13). **Contracts:** rows by effective date (B-03); unknown card rails domestic (A-04), re-priced cards domestic debit (A-05); a small seller with no contract of its own would be checked against the marketplace's published fee table by effective date, labelled a market configuration. **Merchants:** the owner consents and names the second approver (A-17); household books follow the same flows (A-11); COD buyers accept QR or card (A-06). **VPBank's terms**: the standing fees apply, as the 0% offer ended on 26 November 2026 (F.3); the press reports that MerchantQR money arrives almost at once [S25], but VPBank's own pages publish no settlement time (A-01); a dynamic QR is created per order [S25], but no source says its reference comes back on the statement (A-02) or in reconciliation data (A-03); dispute terms are taken from two other banks (A-18). **Business case:** VND 26,000 per USD (A-10); inputs of Appendix E.2 (A-14). Now measured: AI cost, USD 0.0306 per exception (A-08), and second asks, 140 of 367 (38%, A-09).
 
-**Before real data is used,** the pilot agreement has to settle who is controller and who is processor among the merchant, VPBank and the team; how long the model provider keeps prompts and where it processes them; deletion when a merchant withdraws consent; and a new review if the provider's terms change. Until these are signed, the pilot runs in rules-only mode (BR-37): its gate (7.4) needs no model, and the agent is measured only from the day they are signed.
+**Before real data is used,** the pilot agreement has to settle who is controller and who is processor among the merchant, VPBank and the team; how long the model provider keeps prompts and where it processes them; deletion when a merchant withdraws consent; and a new review if the provider's terms change. Until these are signed, the pilot runs in rules-only mode (BR-37), so they cannot delay the baseline month; then the agent joins and faces its own test, gate B (7.4).
 
 ### 6.4 Risks and mitigation
 
 | **Risk ID** | **Risk** | **Likelihood** | **Business impact** | **Mitigation** |
 |:---|:---|:---|:---|:---|
 | RK-01 | Incorrect matching | Low | Paying customer chased; loss missed | Zero tolerance; ambiguous fits to a person (R-15, R-45) |
-| RK-02 | AI hallucination | High in first answers (3.2.3) | Wrong cause reaches approver | Rules compute figures; checker; rule engine stands (R-34, R-35) |
+| RK-02 | AI hallucination | High at first (3.2.3) | Wrong cause reaches approver | Rules compute figures; checker; rule engine stands (R-34, R-35) |
 | RK-03 | Missing or conflicting evidence | Medium | Wrong party contacted | Nothing proposed until a person decides (R-08, R-46) |
 | RK-04 | Incorrect fee configuration | Medium | Overcharge missed | Contract line in force applied; practice set 50 of 50 |
 | RK-05 | Data leakage | Low | Legal breach; lost trust | Buyer data never loaded; tenant scope (R-43, R-51) |
 | RK-06 | Unauthorised action | Low | Money or books changed unapproved | Never executes; dual approval; audit (B-17, R-27, R-50) |
 | RK-07 | Low use, or little income per merchant | High | Negative business case | Pilot measures collections moved and income per merchant before the main spend (7.4) |
 | RK-08 | Model unavailable | Medium | Investigation stops | Rules-only mode (BR-37) |
-| RK-09 | Sellers fear that sharing data exposes their revenue | High | No data, no product | REVIA works without sharing with the bank; consent per purpose, withdrawable; the screen says who sees what (R-44) |
-| RK-10 | Marketplaces, or vendors that compete with REVIA, cut access | Medium | Channels go blind | Start from the seller's own files; depend on no single vendor |
-| RK-11 | Sending real data to an AI provider abroad breaks data law | Medium | Fine; service stopped | The agent reads no names or buyer data; impact file within 60 days of the first transfer, Law 91/2025 [N74, N75]; rules-only mode if refused |
+| RK-09 | Sellers fear sharing exposes their revenue | High | No data, no product | Works without sharing; consent per purpose, withdrawable; the screen says who sees what (R-44) |
+| RK-10 | Marketplaces or rival vendors cut access | Medium | Channels go blind | Start from the seller's own files; depend on no single vendor |
+| RK-11 | Real data sent to an AI abroad breaks data law | Medium | Fine; service stopped | The agent reads no names or buyer data; impact file within 60 days of the first transfer, Law 91/2025 [N74, N75]; rules-only mode if refused |
+| RK-12 | A partner does not answer a claim | Medium | Money stays out; case stays open | Evidenced claim; days open shown; closable with a reason (BR-49, R-47) |
 
 ## 7. Success metrics and expected benefits
 
 ### 7.1 MVP success metrics
 
-Measured on the data, which has no answer key for causes, so root cause is measured as agreement with the rules. Control test: on 220 orders not yet due and 100 clean look-alikes, asked without being told, the agent proposed chasing money on none; 6 got no valid answer. The repeat test is in Appendix D.2. Control counts: `docs/generated/control-counts.md`.
+Measured on the data, which has no answer key for causes, so root cause is measured as agreement with the rules. Control test: on 220 orders not yet due and 100 clean look-alikes, asked without being told, the agent proposed chasing money on none; 6 got no valid answer. The repeat test is in Appendix D.2.
 
 | **Metric** | **Definition** | **Target** | **Actual result** | **Measurement method** |
 |:---|:---|---:|:---|:---|
 | Contractual net accuracy | Practice orders with the organisers' net | 50 of 50 | 50 of 50 | Practice set |
 | Expected payout date accuracy | Practice orders with the organisers' date | 50 of 50 | 50 of 50 | Practice set |
-| Exception detection and classification | Exceptions with a catalogue cause | 367 of 367 | 367 of 367; as in the dataset study (RN08) | Rule run |
+| Exception detection and classification | Exceptions with a catalogue cause | 367 of 367 | 367 of 367; as in the team's dataset study (H.2) | Rule run |
 | Agreement with the rules on the cause | First answer, not told the rules' cause, names the same one | ≥ 90% | 335 of 367, 91.3% (95% interval 88.0 to 93.8%); 93.1% of the 360 in the required form | Agent evaluation |
 | No-action correctness | Not-yet-due orders given an action | 0 | 0 of 220 | Rule run |
 | Evidence completeness | Exceptions whose source records all exist in the merchant's own data | 100% | 367 of 367; 351 of 351 proposals | Control count |
@@ -490,7 +492,7 @@ Measured in a pilot against each merchant's first month; until then, assumptions
 
 ### 7.3 Expected benefits for VPBank
 
-**Offer (the team's proposal):** REVIA is free for the merchant; VPBank pays for it. Its first gain is deposits: a seller that sees all its money in one place has a reason to collect at VPBank and stay. Its share of the 0.3% QR fee, which the merchant pays, comes on top. **Inference,** with only balances and QR fees sized (7.4).
+**Offer (the team's proposal):** REVIA is free for the merchant; VPBank pays for it. Its first gain is deposits: a seller that sees all its money in one place has a reason to collect at VPBank and stay. Its share of the 0.3% QR fee, which the merchant pays, comes on top. In the base, new balances bring VND 13.5bn of the 24.3bn and QR fees 10.8bn. **Inference,** with only balances and QR fees sized (7.4).
 
 | **REVIA capability** | **Merchant behaviour / operational change** | **VPBank benefit** | **KPI** |
 |:---|:---|:---|:---|
@@ -513,9 +515,13 @@ Bank view over three years, VND bn; model and inputs: Appendix E.2.
 | ROI, % | −85 | +30 | +295 |
 | NPV at 12%, VND bn | −8.9 | +3.3 | +83.5 |
 
-**Feasibility.** The case is positive but thin. In the base each active merchant earns the bank VND 810,000 a year and costs VND 221,000, of which VND 75,000 is AI at its measured cost. In the low case it earns VND 240,000 and costs VND 260,000, so more merchants would not help. Three things decide: how much of a seller's collections move to a VPBank QR, how long that money stays, and how much the seller sells. The base NPV falls to zero at 16.5% of collections moved (20% assumed), 15.5 days in the account (22.8 assumed) or VND 0.99bn of yearly revenue (1.2bn assumed). Merchants would gain about seven times what the bank earns (E.2). Figure 13 changes one input at a time.
+**Feasibility.** The base case returns 30% over three years and pays back early in year 3; the low case does not pay back, so the spending is staged behind a pilot. In the base an active merchant earns the bank VND 810,000 a year, 450,000 from new balances and 360,000 from QR fees, and costs VND 221,000, of which VND 75,000 is AI at its measured cost. In the low case it earns VND 240,000 and costs VND 260,000: a reason to stop at the gate, not to scale. The base NPV falls to zero at 16.5% of collections moved to a VPBank QR (20% assumed), 15.5 days in the account (22.8 assumed) or VND 0.99bn of yearly revenue (1.2bn assumed). Neither income carries the base alone (figure 13). Merchants would gain about seven times what the bank earns (E.2).
 
-**Pilot before the main spend.** The team proposes 200 merchants over 90 days, households and micro enterprises with much cash on delivery, on both sides of VND 1bn of yearly revenue. Days 1 to 30 only measure (B.4), the advice is live from day 31, and the gate is read on days 61 to 90. VND 1.0bn of the CapEx, two months of the build team (A-14), is spent before the gate; the rest only if it passes. **We stop if an active merchant brings the bank less than VND 666,000 a year in new balances and fees together, or if fewer than 17% of collections move to a VPBank QR.** At break-even, about VND 370,000 of the 666,000 comes from new balances and 296,000 from VPBank's half of the QR fee. The fee is counted at the published 0.3% even if VPBank renews its Zero Fee offer, which closes to new registrations on 31 December 2026 [N31], so a waiver alone cannot fail the pilot; what it costs the bank is shown apart (figure 13). The share alone is not enough: at 17%, with only half of that money new to VPBank, the base NPV would be −VND 3.9bn. A pass holds for such sellers only: before the rest is released, the target base is recounted as VPBank's SME customers with a similar share of cash on delivery, and the NPV with it. Cost and consent are measured too and, from the day the agreements of 6.3 are signed, so are the cases where the agent and the rules differ.
+**Pilot before the main spend.** The team proposes 200 merchants over 90 days, households and micro enterprises with much cash on delivery, on both sides of VND 1bn of yearly revenue. Days 1 to 30 only measure (B.4), the advice is live from day 31, and two gates are read on days 61 to 90. Before them VPBank risks at most VND 1.75bn: 1.0bn of the CapEx, two months of the build team (A-14), and up to 0.75bn to run the pilot, which is not in the three cases (E.2). The other VND 2.0bn waits for gate A.
+
+**Gate A, the investment.** **We stop if an active merchant brings the bank less than VND 666,000 a year in new balances and fees together, or if fewer than 17% of collections move to a VPBank QR.** The fee counts at the published 0.3% even while an offer waives it, so a temporary waiver cannot fail the pilot; waived for good, about 30% would have to move. The share alone is not enough: at 17%, with only half of that money new to VPBank, the base NPV would be −VND 3.9bn. A pass holds for such sellers only (E.2).
+
+**Gate B, the agent.** Once the agreements of 6.3 are signed, exceptions are split at random between the rules' text alone and the agent's. **The agent stays if approvers decide faster or reverse fewer decisions with it, make no fewer correct ones, and see no unsupported claim.** Otherwise REVIA goes on in rules-only mode (B.4). Neither gate has been run yet.
 
 ## Appendix A. Where this BRD answers the case
 
@@ -543,15 +549,15 @@ Every requirement of the organisers' case that the BRD or the business analysis 
 | §6.3: the closest VPBank service, how it compares, what would make it better; VPBank figures sourced or labelled; honest ranking | BR-20 to BR-22; B-18, R-42; A-01 to A-03; Appendix F.3 |
 | §6.4: propose, never execute; named approval and a second approver above VND 1,000,000 or for a book change; audit trail; consent before use of verified revenue; buyer data masked; no data across merchants | 4.3; BR-23 to BR-29; 5.4 |
 | §7: the four situations, with problem, records, method, finding and action | BR-30, BR-32; Appendix F.2 |
-| §7: merchant view and channel recommendation for MCH-018 and MCH-011, with the VPBank alternative | BR-31; Appendix F.1 (UC-09 and the verdicts table) |
+| §7: merchant view and channel recommendation for MCH-018 and MCH-011, with the VPBank alternative | BR-31; Appendix F.1 (the merchant view, UC-09 and the verdicts table) |
 | §8, deliverable 3: As-Is and To-Be, showing where AI acts and where people approve | The Business Flow Diagram, a separate file; in this document 3.1, 3.2.2 and figure 4 |
-| §8, deliverable 4: use cases with acceptance criteria, at least one "no action, wait" case | 4.1; Appendix F.1 (UC-07 is the wait case); `docs/requirements/use-cases.md` |
+| §8, deliverable 4: use cases with acceptance criteria, at least one "no action, wait" case | 4.1; Appendix F.1 (UC-07 is the wait case); the requirements document (H.2) |
 | §8.2 and Case Appendix B: CapEx, OpEx, benefits, ROI in low, base and high scenarios; defaults unless a dated source; changed values listed | 7.4; Appendix E.2 |
 | §9: no live demo; the organisers do not run the product | BR-37 |
 | Part C: dated market research kept apart from dataset observations and assumptions | "Labels", in Document control; 1.1, 1.3; 6.3; Appendices B and H |
 | Part C: a clear segment and channel focus | 1.2; the business case's base, 7.4 |
-| Part C: requirements traced from problems to what the MVP implements | 1.3 to 2.2 (pains to user needs); 4.2, 4.3 (user needs to requirements and features); the table at the end of this appendix; `docs/requirements/rtm.md` |
-| Part C: meaningful AI with reliable, transparent outputs and handling of wrong or harmful ones | 3.2.3; BR-35, BR-37; R-32, R-34, R-35; 7.1; RK-02, RK-11; figure 8 |
+| Part C: requirements traced from problems to what the MVP implements | 1.3 to 2.2 (pains to user needs); 4.2, 4.3 (user needs to requirements and features); the table at the end of this appendix; the traceability matrix (H.2) |
+| Part C: meaningful AI with reliable, transparent outputs and handling of wrong or harmful ones | 3.2.3; BR-35, BR-37; R-32, R-34, R-35; 7.1; gate B of the pilot, 7.4 and B.4; RK-02, RK-11; figure 8 |
 | Part C: responsible operation: customer money first, approvals built in, data protected | BR-18, BR-23 to BR-29; 5.4 |
 | Part C: money in transit (not yet due) never a loss; no rule keyed to wording, identifiers or row order | B-19, B-20; BR-11, BR-34; R-21, R-36 |
 | Case Appendix C: As-Is checked against the eight stages; MVP on stages 3 to 7; stage 8 in the roadmap | 3.1, 3.2; a view for stage 8 (BR-48); the tax return excluded (6.2) |
@@ -633,13 +639,13 @@ Dataset observations, from 40 merchants (16 household businesses, 24 companies) 
 | Exceptions | 367: loss 181, excess 30, bookkeeping issue 156; 5.3.1 shows 16 of these apart |
 | Orders with an open receivable in the books | 451, of which 220 are only not yet due; 136 of the 367 exceptions have none, so an open balance is no sign of a problem |
 | Target segment only: the 16 household businesses | 965 orders: 725 matched, 88 not yet due, 152 exceptions (loss 60, excess 10, bookkeeping issue 82); VND 18,379,407 owed to them, VND 3,021,763 held that belongs to customers. MCH-018 and MCH-011, the merchants the case names, are companies |
-| Money owed to merchants | VND 62,569,719, in the parts of figure 6 |
+| Money owed to merchants | VND 62,569,719: 43,483,557 by contract; 10,560,034 on payments a provider holds, projected; 7,419,000 on 8 payments two orders claim, until a person decides; 1,107,128 by convention or assumption (figure 6) |
 | Money held that belongs to customers | VND 17,436,254 net, on 30 orders; the refund owed is what each customer paid, which is more |
 | Unresolved differences by channel | In-store (POS) 171, own website (WEB) 95, marketplace 67, food delivery 34 |
 
-![Figure 5. What the 2,400 orders of the data package turned out to be](figures/figure-05.png)
+![Figure 5. What the 2,400 orders of the data package turned out to be. Loss and bookkeeping issue each include 8 orders waiting for a person's decision (5.3.1)](figures/figure-05.png)
 
-*Figure 5. What the 2,400 orders of the data package turned out to be*
+*Figure 5. What the 2,400 orders of the data package turned out to be. Loss and bookkeeping issue each include 8 orders waiting for a person's decision (5.3.1)*
 
 ![Figure 6. Money owed to merchants, by how firm each part is](figures/figure-06.png)
 
@@ -649,7 +655,7 @@ The exception rate, 15.3%, is that of a package built to test the rules; the bus
 
 ### B.4 How the pilot tests each pain
 
-No seller was interviewed for this document. The pilot of section 7.4 (200 merchants, 90 days) starts with a first month in which REVIA only measures, so that each pain gets a baseline from real sellers.
+The evidence so far is documentary: no seller has been interviewed yet. The pilot of section 7.4 (200 merchants, 90 days) starts with a first month in which REVIA only measures, so that each pain gets a baseline from real sellers.
 
 | **Pain** | **What the first month measures** | **The pain is weaker than we think if** |
 |:---|:---|:---|
@@ -662,9 +668,21 @@ No seller was interviewed for this document. The pilot of section 7.4 (200 merch
 
 Four questions go to every seller at the start: when did you last find money missing, and how; what did you do about it; who keeps the books; and what would stop you from sharing your sales data.
 
+**How gate B tests the agent.** Each exception is given at random the rules' text alone or the agent's, and the same approver meets both kinds. At the exception rate the business case assumes, 200 merchants bring about 3,100 exceptions in the 60 days after the baseline month; if the agreements are signed later there are fewer, and the result is reported with its count and interval. The product already writes both texts; the switch that assigns one per case is still to be built. These are the team's proposals, and no result exists yet.
+
+| **Measure** | **How it is taken** | **Use** |
+|:---|:---|:---|
+| Time to decide | From opening the case to the decision, with each text | Gate: shorter, or fewer reversals |
+| Decisions reversed | Decisions later returned or corrected, over all decisions | Gate: fewer, or shorter time |
+| Correct decisions | Against a reference set by an accountant outside the case who sees neither text | Gate: no fewer |
+| Unsupported claims | Shown answers with a cause or fact the records do not bear out, on a sample read by that accountant | Gate: none |
+| Agent and rules differ | How often, which side the approver takes, and which was right against the reference | Reported |
+| Evidence it adds | Cases where the agent names a missing or conflicting record, a step or a question the rules' text lacks, and the approver used it | Reported; 108 of 333 in the data add one, not yet judged for use |
+| Drafts used | Letters approved as written, over letters shown | Reported |
+
 ## Appendix C. Competitors
 
-Capabilities as the public pages opened on 21 December 2026 describe them. "Not seen" means the capability was not seen in the material read; it does not mean the product lacks it. The REVIA column is the MVP scope.
+Capabilities as the public pages opened on 21 and 22 December 2026 describe them. "Not seen" means the capability was not seen in the material read; it does not mean the product lacks it. The REVIA column is the MVP scope.
 
 | **Capability** | **Sapo** | **MISA eShop** | **Nhanh.vn** | **VAR eCOM** | **Đình Đại** | **SePay** | **REVIA** |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -684,7 +702,9 @@ Capabilities as the public pages opened on 21 December 2026 describe them. "Not 
 
 ## Appendix D. How the work is shared, and the product's screens
 
-The As-Is and To-Be drawings are the submission's separate Business Flow Diagram (Case §8, deliverable 3; `docs/diagrams/REVIA-BPMN-as-is.pdf` and `REVIA-BPMN-to-be.pdf`). This appendix gives each To-Be step in detail, the run behind the agent's figures, and the letter screen.
+The As-Is and To-Be drawings are the submission's separate Business Flow Diagram (Case §8, deliverable 3; H.2). This appendix gives each To-Be step in detail, the run behind the agent's figures, and the letter screen.
+
+**Today, in words (figure 2).** Step 1, record orders and payments: cash is counted, transfers are checked by bank alert, cards and wallets by transaction id, COD by waybill and marketplaces by order status; a personal transfer names no order (PP02, PP03). Step 2, reconcile each period: orders, payouts and statements are compiled in Excel and checked against contracts and books; payouts are net lump sums, late money is taken for lost and revenue is rebuilt by hand (PP01 to PP04). Step 3, handle exceptions: the partner is asked and the owner approves or rejects, but refunds wait for a complaint, an overcharge and a book error look alike, and no approval is recorded (PP04, PP05).
 
 ### D.1 Rules, AI and people
 
@@ -709,39 +729,39 @@ A proposal addressed to a partner or a customer shows its letter to the approver
 
 ### D.2 What became of the agent's answers
 
-The counts and the cost of the run are in `docs/generated/agent-eval.md`. At the published prices, cache writes included, it cost USD 11.24, or USD 0.0306 per exception, and the median case took 28 seconds. Six of the nine answers with no opinion, and all sixteen that named another cause, are among the 130 the checker refused. By the rules' cause, the sixteen are eight missing platform subsidies, three provider holds, two unpaid cash-on-delivery orders, two late payouts and one untied transfer. Asked again, all sixteen named the rules' cause; approvers see eleven of those second answers, and the rules' text on the other five. The store keeps what the check found in a refused answer, not the answer. The 108 answers that go further than the rules' text are listed one by one in docs/research/13-agent-beyond-rules.csv.
+The counts and the cost of the run are in the evaluation report (H.2). At the published prices, cache writes included, it cost USD 11.24, or USD 0.0306 per exception, and the median case took 28 seconds. Six of the nine answers with no opinion, and all sixteen that named another cause, are among the 130 the checker refused. By the rules' cause, the sixteen are eight missing platform subsidies, three provider holds, two unpaid cash-on-delivery orders, two late payouts and one untied transfer. In the eight subsidy cases the money is right and the agent proposed nothing; in the other eight it proposed the action of another cause. So the agent changed no cause the rules had named. The second ask is a new investigation on the larger model with the same records and tools; the rules' cause helps decide which cases are asked again but is never shown to the model. Asked again, all sixteen named the rules' cause; approvers see eleven of those second answers, and the rules' text on the other five. The store keeps what the check found in a refused answer, not the answer. The 108 answers that go further than the rules' text (3.2.3) are listed one by one in the team documents (H.2).
 
-**What the checker stops.** It refused 130 first answers. By first fault, 84 cited a fact not in the records, 28 typed a figure instead of citing it, 18 drafted an action the policy does not allow or left out a required one. After the second ask 106 of them were shown and 24 kept the rules' text. In all, approvers see the agent's text on 333 exceptions and the rules' text on 34: these 24, nine first answers with a wording fault, and one more second answer. Seven cases side by side: `docs/generated/agent-cases.md`; the path of the 367: figure 8.
+**What the checker stops.** It refused 130 first answers; 108 of these had named the rules' cause and were refused for a fact, a figure or an action (a different 108 from that of 3.2.3), 16 had named another cause and 6 gave no opinion. By first fault, 84 cited a fact not in the records, 28 typed a figure instead of citing it, 18 drafted an action the policy does not allow or left out a required one. After the second ask 106 of them were shown and 24 kept the rules' text. In all, approvers see the agent's text on 333 exceptions and the rules' text on 34: these 24, nine first answers with a wording fault, and one more second answer. A wording fault is not a refusal: the answer passed every check of fact, figure and action but uses a word about loss, collection or provision that is not allowed for that order. The check does not read a negation, so "do not ask the customer to pay again" is caught too, and as a precaution the rules' text is shown instead. Seven cases side by side are in the team documents (H.2); figure 8 shows the path of the 367.
 
 ![Figure 8. The path of the 367 exceptions through the agent and the checker](figures/figure-08.png)
 
 *Figure 8. The path of the 367 exceptions through the agent and the checker*
 
-**Asked three times.** In the repeat test, 60 exceptions were asked three times each on the smaller model: 161 of 180 answers were valid and 159 of them named the rules' cause; 43 exceptions kept one cause all three times, 15 missed a valid answer at least once and 2 changed cause (docs/generated/agent-controls.md).
+**Asked three times.** In the repeat test, 60 exceptions were asked three times each on the smaller model: 161 of 180 answers were valid and 159 of them named the rules' cause; 43 exceptions kept one cause all three times, 15 missed a valid answer at least once and 2 changed cause (H.2).
 
 ### D.3 Screens
 
-Taken from the running product on the organisers' data. Money is written the Vietnamese way: 418.460 ₫ is VND 418,460. Figures 9 to 12 are the overview, the receivables, the AI analysis and the letter an approver sees. The channel advice screen and the others: `docs/design/ui-mockup.md`.
+Taken from the running product on the organisers' data. Money is written the Vietnamese way: 418.460 ₫ is VND 418,460. Figures 9 to 12 are the overview, the receivables, the AI analysis and the letter an approver sees. Figures 9 and 10 belong to MCH-018, whose results are in text in F.1. The channel advice screen and the others are in the UI mockup (H.2).
 
-![Figure 9. Overview: what the contract owes, what arrived, the shortfall, and money not yet due](figures/figure-09.png)
+![Figure 9. Overview of MCH-018 (Organic Góc Bếp): what the contract owes, what arrived, the shortfall, and money not yet due](figures/figure-09.png)
 
-*Figure 9. Overview: what the contract owes, what arrived, the shortfall, and money not yet due*
+*Figure 9. Overview of MCH-018 (Organic Góc Bếp): what the contract owes, what arrived, the shortfall, and money not yet due*
 
-![Figure 10. Receivables: who holds the money, not yet due or overdue, by age](figures/figure-10.png)
+![Figure 10. Receivables of MCH-018: who holds the money, not yet due or overdue, by age](figures/figure-10.png)
 
-*Figure 10. Receivables: who holds the money, not yet due or overdue, by age*
+*Figure 10. Receivables of MCH-018: who holds the money, not yet due or overdue, by age*
 
-![Figure 11. Case file, AI analysis: the explanation, its evidence, and the two runs, the first refused by the checker](figures/figure-11.png)
+![Figure 11. Case file of ORD-02095, MCH-030, AI analysis: the explanation, its evidence, and the two runs, the first refused by the checker](figures/figure-11.png)
 
-*Figure 11. Case file, AI analysis: the explanation, its evidence, and the two runs, the first refused by the checker*
+*Figure 11. Case file of ORD-02095, MCH-030, AI analysis: the explanation, its evidence, and the two runs, the first refused by the checker*
 
-![Figure 12. Case file, proposal: the letter to the carrier with its calculation, waiting for a named approver](figures/figure-12.png)
+![Figure 12. Case file of ORD-00047, MCH-018, proposal: the letter to the carrier with its calculation, waiting for a named approver](figures/figure-12.png)
 
-*Figure 12. Case file, proposal: the letter to the carrier with its calculation, waiting for a named approver*
+*Figure 12. Case file of ORD-00047, MCH-018, proposal: the letter to the carrier with its calculation, waiting for a named approver*
 
 ## Appendix E. Rule parameters and business-case inputs
 
-The thresholds behind rule R-41 (E.1) and the inputs of the business case (E.2). Each rule is stated once, in section 5; every parameter, with value and source, is in `docs/generated/rules.md` or `core/params.py`.
+The thresholds behind rule R-41 (E.1) and the inputs of the business case (E.2). Each rule is stated once, in section 5; every parameter, with value and source, is in the team documents (H.2).
 
 ### E.1 Thresholds of the channel verdict (R-41)
 
@@ -758,7 +778,7 @@ The thresholds behind rule R-41 (E.1) and the inputs of the business case (E.2).
 
 ### E.2 Business-case inputs
 
-The inputs of section 7.4; the model, with every formula and check, is `docs/business/financial-model.md` and `financial-model.xlsx`. Case Appendix B defaults, unchanged: 3 years, a 12% discount rate, 1,760 productive hours per FTE a year (44 weeks), adoption of 20%, 50% and 80%, about 6 hours of reconciliation per merchant a week (the only survey found is Australian [S31]; a Vietnamese press estimate is one to several hours a day for busy shops [N39]). The target base counts micro enterprises in VPBank's SME base; household businesses are not counted, because no source counts VPBank's household customers, so its V20000 package [S26] is upside. An hour is valued at VND 25,500, the Region I minimum wage [S41], so benefits are understated.
+The inputs of section 7.4; the model, with every formula and check, is in the team documents (H.2). Case Appendix B defaults, unchanged: 3 years, a 12% discount rate, 1,760 productive hours per FTE a year (44 weeks), adoption of 20%, 50% and 80%, about 6 hours of reconciliation per merchant a week (the only survey found is Australian [S31]; a Vietnamese press estimate is one to several hours a day for busy shops [N39]). The target base counts micro enterprises in VPBank's SME base; household businesses are not counted, because no source counts VPBank's household customers, so its V20000 package [S26] is upside. An hour is valued at VND 25,500, the Region I minimum wage under Decree 293/2025/NĐ-CP, in force since 1 January 2026 [S41], so benefits are understated. Adoption is 20%, 50% and 80% of the target base in years 1, 2 and 3 of every scenario. In the base an active merchant saves about 185 hours a year (6 × 44 × 70%), or 0.105 of an FTE at 1,760 hours.
 
 | **Input (Assumption A-14 unless marked)** | **Low** | **Base** | **High** |
 |:---|---:|---:|---:|
@@ -783,13 +803,13 @@ The inputs of section 7.4; the model, with every formula and check, is `docs/bus
 | Variable cost                          | −260,000 | −221,000 |   −295,000 |
 | Left to pay for the build and the team |  −20,000 | +589,000 | +1,685,000 |
 
-**Basis.** AI cost: USD 0.0306 per exception (measured, `docs/generated/agent-eval.md`) × 47, 94 and 187 exceptions a year, which are 5% (A-07) of the orders a merchant's revenue makes at a mean order of VND 641,192, taken from the data as an assumption (A-14), not a market figure: if real orders are half that size, the AI cost doubles and the base NPV falls to about +VND 1.6bn. CapEx: a team of six for six months, plus security and integration; VND 1.0bn of it falls before the pilot's gate (7.4). Fixed OpEx: a share of the build's VND 0.5bn a month kept running for a year, half in the base, 40% in the low case and 67% in the high. Yearly revenue: around the VND 1bn household tax line and far below the VND 10bn micro ceiling [N01]. Revenue recovered: only money that would not arrive without a claim; the data's rates are not used. QR fee: 0.3%, published, excluding VAT [S27]; VPBank's half is assumed, because it does not publish the split. Margin: 3%, below the lowest VPBank lending rate we found published, 3.99% [S26]. Time saved: matching falls from 3.5 hours a week to 0.4, finding causes from 1.5 to 0.6, actions from 0.6 to 0.4, and follow-up stays at 0.4.
+**Basis.** AI cost: USD 0.0306 per exception (measured, H.2) × 47, 94 and 187 exceptions a year, which are 5% (A-07) of the orders a merchant's revenue makes at a mean order of VND 641,192, taken from the data as an assumption (A-14), not a market figure: if real orders are half that size, the AI cost doubles and the base NPV falls to about +VND 1.6bn. The VND 75,000 a year compares with about VND 1.0M of merchant time the base assumes is saved in finding causes (0.9 hours × 44 weeks × VND 25,500), the step the agent supports; gate B measures how much of that is the agent's. CapEx: a team of six for six months, plus security and integration; VND 1.0bn of it falls before the pilot's gates (7.4). Running the pilot is not in the three cases, whose OpEx starts at go-live: at the base rate three months are VND 0.75bn, and if all of it is spent the base NPV is +VND 2.6bn. Fixed OpEx: a share of the build's VND 0.5bn a month kept running for a year, half in the base, 40% in the low case and 67% in the high. Yearly revenue: around the VND 1bn household tax line and far below the VND 10bn micro ceiling [N01]. Revenue recovered: only money that would not arrive without a claim; the data's rates are not used. QR fee: 0.3%, published, excluding VAT [S27]; VPBank's half is assumed, because it does not publish the split. Margin: 3%, below the lowest VPBank lending rate we found published, 3.99% [S26]. Time saved: matching falls from 3.5 hours a week to 0.4, finding causes from 1.5 to 0.6, actions from 0.6 to 0.4, and follow-up stays at 0.4.
 
 **What a merchant gains in the base.** Time, 6 hours × 44 weeks × 70% × VND 25,500 = VND 4.7M a year, plus 0.15% of VND 1.2bn recovered = VND 1.8M, less the 0.3% QR fee on VND 240M moved = VND 0.7M: VND 5.8M, about seven times the VND 0.81M the bank earns.
 
 **The days and the moved share.** The days are set so that the extra balance is VND 5m, 15m and 30m a merchant; the balance is the scenario. The moved share has two sources: cash on delivery, where the merchant pays the carrier's fee and waits seven business days or more, and plain transfers, which carry no order reference (PP03). No source gives either share for these merchants: one article puts COD at about 67% of online transactions in 2024, down from over 80% in 2022 [S09], and other counts are lower. Marketplace payouts cannot move. So 20% is the assumption the pilot tests first. It is an average over every active merchant, including those who move nothing: if half of them act on the advice, each of those must move 40%. Money that already reaches a VPBank account, by transfer or as remitted cash on delivery, adds the fee but little or no new balance, so the base assumes the moved collections now go to another bank; the pilot measures how many do. Against a 0% QR provider VPBank does not win on price (F.1).
 
-**Where our own advice cuts the fee.** REVIA ranks a free VietQR above VPBank's QR when the merchant already has one, so not every moved payment pays a fee. With no fee at all the base NPV is −VND 5.0bn, and 30% of collections, not 20%, must move to break even; if only half of the moved money is new to VPBank it is −VND 1.9bn. The gate of 7.4 therefore reads income as well as the share moved.
+**Where our own advice cuts the fee.** REVIA ranks a free VietQR above VPBank's QR when the merchant already has one, so not every moved payment pays a fee. With no fee at all the base NPV is −VND 5.0bn, and 30% of collections, not 20%, must move to break even; if only half of the moved money is new to VPBank it is −VND 1.9bn. Gate A of 7.4 therefore reads income as well as the share moved: at break-even about VND 370,000 of the 666,000 is margin on new balances and 296,000 is VPBank's half of the QR fee. After a pass, and before the rest is released, the target base is recounted as VPBank's SME customers with a similar share of cash on delivery, and the NPV with it.
 
 **Who is counted where.** The product serves households and micro enterprises; the pilot tests 200 merchants; only micro enterprises among VPBank's SME customers count as income. At the case's adoption rates the base needs 4,000 active merchants in year 1 and 16,000 in year 3. One article counts over 140,000 businesses on VPBank's digital banking platform and over 2,000 businesses and households using its payment solutions [N77]. The base cannot rest on the second group: year 3 is eight times its size, and with only 2,000 active merchants in year 3 the NPV would be −VND 8.5bn. It rests on the first, businesses that already bank with VPBank online: year 1 needs about 3% of them and year 3 about 11%. The article does not say how many of them are micro enterprises or sell through several channels, so the target base is the first figure VPBank should replace with its own.
 
@@ -812,13 +832,13 @@ The inputs of section 7.4; the model, with every formula and check, is `docs/bus
 | Moved money that pays the QR fee  |        100% |                60% |
 | Moved money that is new to VPBank |        100% |                68% |
 
-VPBank offers a Zero Fee programme to merchants registering for QR Payment from 1 January to 31 December 2026; its page does not say which fees it covers or for how long [N31]. It is not in the three cases, only in figure 13.
+Two VPBank fee offers were published for 2026, and the sources do not say whether they are linked: a Zero Fee programme for merchants registering for QR Payment during the year, whose page names neither the fees covered nor for how long [N31]; and 0% on domestic MerchantQR payments until 26 November 2026 [S25]. Neither is in the three cases, which use the published 0.3%. If such offers went on, fee income would shrink: the base NPV is +VND 2.0bn with no QR fee in year 1 and −VND 5.0bn with none in any year (figure 13). Risks add up: with no fee in any year and only half of the moved money new to VPBank it is −VND 10.1bn. New balances are the larger income, but at the base volumes they do not carry the case without the fee.
 
 ## Appendix F. Use cases and worked examples
 
 ### F.1 Key use cases and acceptance criteria
 
-Each is run on the data package with the cut-off of 2 December 2026 (B-01); the ids are those of `docs/requirements/use-cases.md`. The first four rows are the demonstration situations of Case §7 and the fifth is the edge case; their full working is in F.2.
+Each is run on the data package with the cut-off of 2 December 2026 (B-01); the ids are those of the requirements document (H.2). The first four rows are the demonstration situations of Case §7 and the fifth is the edge case; their full working is in F.2.
 
 | **Use case** | **Given** | **Then (acceptance criterion), with the arithmetic** |
 |:---|:---|:---|
@@ -832,25 +852,44 @@ Each is run on the data package with the cut-off of 2 December 2026 (B-01); the 
 | UC-10 Consent and the bank view (BR-27) | Any merchant's owner, then bank staff | Only the owner grants or withdraws each purpose; without consent the bank's request gets no data; each change recorded |
 | UC-12, UC-13 Revenue and follow-up (BR-48, BR-49) | Any merchant | Revenue per channel and in total from the money received, credits apart; revenue amounts open the orders behind them, and the table downloads for Excel; each case open until its closing condition, with days open |
 
-**Channel recommendation on the 40 merchants** (BR-19 to BR-22, BR-31; dataset observations). 99 verdicts: keep 66, change provider 20, add 11 (10 of them a per-order QR, PP03), drop 2; and 4 merchants advised to open a separate business account (PP01). Of 295 VPBank comparisons, each against the cheapest supported option the merchant already has under contract, VPBank is cheaper in 2, dearer in 45 and not ranked in 248, for the reasons in F.3. In 22 of the 45 it still costs less than what the merchant pays under contract today, as on both demonstration merchants' websites (MCH-018: VND 5,139 against 92,570 on the same 9 orders). This assumes that the carrier's contract fee is for collecting the cash and that delivery cost does not change; VND 77,000 of the 92,570 is the flat VND 11,000 on 7 parcels. If that flat fee stayed payable as delivery, today's cost would be VND 15,570, still three times VPBank's 5,139. Both demonstration merchants' websites move from COD to prepaid, with VPBank's MerchantQR beside it.
+**Channel recommendation on the 40 merchants** (BR-19 to BR-22, BR-31; dataset observations). 99 verdicts: keep 66, change provider 20, add 11 (10 of them a per-order QR, PP03), drop 2; and 4 merchants advised to open a separate business account (PP01). Of 295 VPBank comparisons, each against the cheapest supported option the merchant already has under contract, on the standing fee schedule VPBank is cheaper in 2, dearer in 45 and not ranked in 248, for the reasons in F.3. In 22 of the 45 it still costs less than what the merchant pays under contract today, as on both demonstration merchants' websites (MCH-018: VND 5,139 against 92,570 on the same 9 orders). This assumes that the carrier's contract fee is for collecting the cash and that delivery cost does not change; VND 77,000 of the 92,570 is the flat VND 11,000 on 7 parcels. If that flat fee stayed payable as delivery, today's cost would be VND 15,570, still three times VPBank's 5,139. Both demonstration merchants' websites move from COD to prepaid, with VPBank's MerchantQR beside it.
+
+**Merchant view of the two demonstration merchants** (Case §6.2 Analyze and §7; dataset observations at the cut-off, in VND; orders in all channels). For each, earned = received + not yet due + owed to the merchant − customers' money held.
+
+| **Measure** | **MCH-018, Organic Góc Bếp** | **MCH-011, Denim Dust Studio** |
+|:---|:---|:---|
+| Profile | Small company, grocery, Đà Nẵng; store and own website | Medium company, fashion, Ho Chi Minh City; own website, Shopee, TikTok Shop |
+| Orders | 59: 45 matched, 6 not yet due, 8 exceptions (7 loss, 1 bookkeeping issue) | 59: 46 matched, 5 not yet due, 8 exceptions (3 loss, 2 excess, 3 bookkeeping issue) |
+| Match rate, over orders due (R-37) | 84.9% (45 of 53); money right on 86.8% (46 of 53) | 85.2% (46 of 54); money right on 90.7% (49 of 54) |
+| Earned under contract | 13,801,399 | 52,189,103 |
+| Received, cash included | 10,435,640 | 48,456,219 |
+| Not yet due | 1,511,869 | 3,614,346 |
+| Owed to the merchant | 1,853,890; oldest 89 days | 1,838,585; oldest 75 days |
+| Who holds it | GHN 743,510; J&T 418,460; ZaloPay 335,920; OnePay 70,000; a customer still owes 23,000; holder not identified 263,000 (marked paid, no money found) | J&T 1,723,585; a customer still owes 100,000; Shopee 15,000 |
+| Its age | 31 to 60 days 1,137,430; 61 to 90 days 716,460 | 31 to 60 days 1,723,585; 61 to 90 days 115,000 |
+| Customers' money held | 0 | 1,720,047 net, on ORD-00373 and ORD-00700; the refunds owed are 931,000 and 923,000 |
+| Effective fee, settled orders | 1.94%, as contracted (178,360 of 9,171,000) | 7.24%, as contracted (3,703,588 of 51,124,000) |
+| Settlement speed | Median 2 days, longest 11; 92.9% on time (39 of 42) | Median 3.5 days, longest 11; 98.1% on time (52 of 53) |
+| Sales credits at the bank | 8,993,640; the other 1,442,000 received is cash in the till (9 orders) | 46,656,219; the other 1,800,000 is advertising Shopee netted from two payouts |
+| Credits kept apart | Owner top-up 80,000,000; interest 235,000 | Interest 380,000 |
 
 **Channel verdicts of the two demonstration merchants** (dataset observations; VPBank fee published [S27]; thresholds in Appendix E.1):
 
 | **Merchant, channel** | **Verdict (rule)** | **Closest VPBank service** | **Why** |
 |:---|:---|:---|:---|
-| MCH-018, own website | Change provider: offer COD buyers VietQR, which the channel already takes (`CHANGE_PROVIDER_COD_TO_PREPAID`) | MerchantQR, published 0.30% before VAT; EcomPay at checkout | COD via JNT: 7.85%, a median 9 days, 1 of 6 unpaid past grace; GHN also holds VND 743,510 overdue, 1 of its 3 orders due, more than JNT but under the 5 orders a rate needs (R-25); MoMo: 1.29%, within 2 days. On fee alone VietQR costs less, VND 0 against VND 5,139 on the same 9 orders, so VPBank's QR ranks below it; paying as fast would not change that. When it would be the better choice: F.3 |
-| MCH-018, store | Keep (`KEEP_NO_SUPPORTED_ALTERNATIVE`) | MerchantQR; for cards, POS and softPOS | 0.77% on average over all methods, all 14 paid on time; no rule finds a better option. VietQR costs nothing under contract, so MerchantQR at 0.30% is dearer. On domestic debit cards VPBank publishes 0.70% against 1.76% in the sandbox contract, plus device rental: the better choice above about VND 15M of such sales a month with a POS (160,000 ÷ 1.06%), or VND 4.7M with softPOS (50,000 ÷ 1.06%). In the data the store took two card payments in three months, VND 589,000 (about VND 0.2M a month); with the website, ten for VND 2,741,000 (0.9M a month). Both are far below, so the condition is not met |
-| MCH-018, whole merchant | Add a separate business account (`ADD_SEPARATE_BUSINESS_ACCOUNT`) | None shown for merchant-level advice | Owner top-ups or unexplained credits mix business and personal money (PP01) |
-| MCH-011, own website | Change provider: offer COD buyers VietQR, which the channel already takes (`CHANGE_PROVIDER_COD_TO_PREPAID`) | MerchantQR, published 0.30% before VAT; EcomPay at checkout | 1 of its 5 COD orders unpaid past grace; carriers 2.44% to 3.07%, paid in 11 days: VND 107,030 on the 4 paid orders, against VND 12,606 at 0.30% (the product shows VND 30,774, as it adds the 6 VietQR orders); e-wallets 1.20% to 1.50%. On fee alone VietQR costs less, so VPBank's QR ranks below it; paying as fast would not change that. When it would be the better choice: F.3 |
-| MCH-011, Shopee and TikTok Shop | Keep (Shopee `KEEP_NO_SUPPORTED_ALTERNATIVE`; TikTok Shop `KEEP_SOUND`) | EcomPay, for the merchant's own website; none replaces marketplace escrow | TikTok Shop's 11.91% is the price of selling there, not of collecting; all 20 orders were paid on time. No VPBank service replaces marketplace escrow, so there is no fee to compare; EcomPay becomes the better choice only for buyers who order on the merchant's own website instead |
+| MCH-018, own website | Change provider: offer COD buyers VietQR, which the channel already takes (`CHANGE_PROVIDER_COD_TO_PREPAID`) | MerchantQR, published 0.30% before VAT; EcomPay at checkout | COD via JNT: 7.85%, a median 9 days, 1 of 6 unpaid past grace; GHN also holds VND 743,510 overdue, 1 of its 3 orders due, more than JNT but under the 5 orders a rate needs (R-25); MoMo: 1.29%, within 2 days. On fee alone VietQR costs less, VND 0 against VND 5,139 on the same 9 orders, so VPBank's QR ranks below it. Paying as fast is needed but not enough; the two conditions: F.3 |
+| MCH-018, store | Keep (`KEEP_NO_SUPPORTED_ALTERNATIVE`) | MerchantQR; for cards, POS and SoftPOS | 0.77% on average over all methods, all 14 paid on time; no rule finds a better option. VietQR costs nothing under contract, so MerchantQR at 0.30% is dearer. On domestic debit cards VPBank publishes 0.70% against 1.76% in the sandbox contract, plus device rental: the better choice above about VND 15M of such sales a month with a POS (160,000 ÷ 1.06%), or VND 4.7M with SoftPOS (50,000 ÷ 1.06%). In the data the store took two card payments in three months, VND 589,000 (about VND 0.2M a month); with the website, ten for VND 2,741,000 (0.9M a month). Both are far below, so the condition is not met |
+| MCH-018, whole merchant | Add a separate business account (`ADD_SEPARATE_BUSINESS_ACCOUNT`) | A VPBank business account; terms not compared, not on the screen (F.3) | Owner top-ups or unexplained credits mix business and personal money (PP01) |
+| MCH-011, own website | Change provider: offer COD buyers VietQR, which the channel already takes (`CHANGE_PROVIDER_COD_TO_PREPAID`) | MerchantQR, published 0.30% before VAT; EcomPay at checkout | 1 of its 5 COD orders unpaid past grace; carriers 2.44% to 3.07%, paid in 11 days: VND 107,030 on the 4 paid orders, against VND 12,606 at 0.30% (the product shows VND 30,774, as it adds the 6 VietQR orders); e-wallets 1.20% to 1.50%. On fee alone VietQR costs less, so VPBank's QR ranks below it. Paying as fast is needed but not enough; the two conditions: F.3 |
+| MCH-011, Shopee and TikTok Shop | Keep (Shopee `KEEP_NO_SUPPORTED_ALTERNATIVE`; TikTok Shop `KEEP_SOUND`) | EcomPay, for the merchant's own website; none replaces marketplace escrow | TikTok Shop's 11.91% is the price of selling there, not of collecting; all 20 orders were paid on time. No VPBank service replaces marketplace escrow, so there is no fee to compare; EcomPay becomes the better choice only for buyers who order on the merchant's own website instead. |
 
 ### F.2 Worked examples
 
-Dataset observations: records, amounts and dates from the data package, with the findings `mra assess` gives. The case fixes ORD-00047, ORD-00373 and ORD-02186; the team chose ORD-02095, a household business whose books are wrong and money right, and the edge case ORD-01482 and ORD-01483. Examples 1 to 4 are the four demonstration situations (BR-30), example 5 the edge case and example 6 a cancelled order; the channel view of BR-31 is the verdicts table of F.1.
+Dataset observations: records, amounts and dates from the data package, with the findings of the rule run. The case fixes ORD-00047, ORD-00373 and ORD-02186; the team chose ORD-02095, a household business whose books are wrong and money right, and the edge case ORD-01482 and ORD-01483. Examples 1 to 4 are the four demonstration situations (BR-30), example 5 the edge case and example 6 a cancelled order; the channel view of BR-31 is the verdicts table of F.1.
 
 **Cash in scope: a shortage at MCH-001 on 19 October 2026.** Expected cash VND 52,000, counted VND 42,000: a shortage of VND 10,000, which belongs to the merchant and the day, not to an order. To report it per order, it sits on the day's cash order, ORD-01335, labelled `REPORTING_CONVENTION` (B-20); it says nothing about what caused the shortage.
 
-**Example 1. Money at risk: ORD-00047, merchant MCH-018**
+**Example 1 (Case §7). Money at risk: ORD-00047, merchant MCH-018**
 
 | **Item** | **Value** |
 |:---|:---|
@@ -861,7 +900,7 @@ Dataset observations: records, amounts and dates from the data package, with the
 | Finding | `COD_NOT_REMITTED`; open exposure VND 418,460 |
 | Proposed action | A claim to the carrier for VND 418,460, the net after the carrier fee. One approver, because nothing in the books changes |
 
-**Example 2. Customer money: ORD-00373, merchant MCH-011**
+**Example 2 (Case §7). Customer money: ORD-00373, merchant MCH-011**
 
 | **Item** | **Value** |
 |:---|:---|
@@ -872,7 +911,7 @@ Dataset observations: records, amounts and dates from the data package, with the
 | Finding | `DUPLICATE_CAPTURE`, an excess; action amount VND 931,000 |
 | Proposed action | A refund of VND 931,000 to the customer, first in the work list, and its book entry; two different approvers, because the books change; the payment-complaint clock shown (R-30). The fee of VND 8,193 on the second capture stays with the merchant unless the provider returns it |
 
-**Example 3. No loss, no chase: ORD-02186, merchant MCH-018**
+**Example 3 (Case §7). No loss, no chase: ORD-02186, merchant MCH-018**
 
 | **Item** | **Value** |
 |:---|:---|
@@ -882,7 +921,7 @@ Dataset observations: records, amounts and dates from the data package, with the
 | Finding | `IN_TRANSIT`; open exposure VND 0; VND 120,990 is not yet due |
 | Proposed action | None: no claim, no approval. Look again on 4 December 2026, the day after grace ends. Only the date rule separates this order from example 1 |
 
-**Example 4. Books wrong, money right: ORD-02095, merchant MCH-030**
+**Example 4 (Case §7, the team's choice). Books wrong, money right: ORD-02095, merchant MCH-030**
 
 | **Item** | **Value** |
 |:---|:---|
@@ -892,14 +931,14 @@ Dataset observations: records, amounts and dates from the data package, with the
 | Finding | `STALE_FEE_SCHEDULE`, a bookkeeping issue; open exposure VND 0 |
 | Proposed action | A book correction: raise the payment-fee expense and lower the receivable by VND 6,712. Two different approvers, because the books change. No claim to the provider. It separates a gap in the money from a gap in the books, and tests the approval of a household business |
 
-**Example 5. Two identifiers disagree: ORD-01482 and ORD-01483, merchant MCH-031**
+**Example 5 (edge case). Two identifiers disagree: ORD-01482 and ORD-01483, merchant MCH-031**
 
 | **Item** | **Value** |
 |:---|:---|
 | Records | Payment PAY-001484, one `MOMO` payment of VND 1,918,000. The merchant's system links it to ORD-01482. The gateway's order reference and the payout line name ORD-01483. Both orders are delivered and worth VND 1,918,000, so the amount does not say which customer still owes |
 | Finding | `ORDER_MAPPING_ERROR`: one finding spanning both orders, labelled `CONFLICTING_EVIDENCE`. The exposure of VND 1,918,000 sits provisionally on ORD-01482, and ORD-01483 shows VND 0 |
 | Why it needs a person | Under R-02 the gateway's reference ties the payment to ORD-01483, so ORD-01482 is provisionally the unpaid order; the merchant's own link says the opposite. The amounts are equal and both orders are delivered, so no record REVIA reads settles it. The payer's name is buyer data it does not load (R-43); the person deciding can check it outside REVIA |
-| What happens | Nothing is proposed for either customer until a person answers (`AWAITING_DETERMINATION`). Screen 4 shows the two orders side by side and the agent's two readings with their evidence. The owner's or bookkeeper's answer creates a link correction and a book correction, which need two approvers (R-08) |
+| What happens | Nothing is proposed for either customer until a person answers (`AWAITING_DETERMINATION`). Screen 4 shows the two orders side by side and, under AI analysis, the two possible links with the records for and against each (US-13). The owner's or bookkeeper's answer creates a link correction and a book correction, which need two approvers (R-08) |
 
 **Example 6. A cancelled order not refunded: ORD-00192, merchant MCH-007**
 
@@ -919,20 +958,22 @@ Dataset observations: records, amounts and dates from the data package, with the
 |:---|:---|:---|:---|
 | MerchantQR | Own website, store, payment at the door | VietQR Pay 0.30%; VietQR Global 0.60%; international card by QR 0.6% to 2.2% (issued in Vietnam), 1.5% to 3.8% (abroad) | Transfers that cannot be tied to an order cost more to resolve than the fee difference, and the order reference comes back on the statement (A-02) |
 | POS, SmartPOS | Store, cards | Domestic debit 0.70%; international scheme 1.2% to 2.2% (issued in Vietnam), 3.5% to 3.8% (abroad). Rental VND 160,000 or 200,000 a month, waived from VND 60M of monthly turnover | Domestic debit sales are above about VND 15M a month, or VND 19M with the VND 200,000 device, against the sandbox fee of 1.76% (F.1) |
-| softPOS | Store, few card sales | As POS; VND 50,000 a month, waived from VND 100M | The merchant wants no device, and domestic debit sales are above about VND 4.7M a month (F.1) |
+| SoftPOS | Store, few card sales | As POS; VND 50,000 a month, waived from VND 100M | The merchant wants no device, and domestic debit sales are above about VND 4.7M a month (F.1) |
 | EcomPay | Website checkout, cards | Domestic debit 0.70% plus VND 1,500 per transaction, no monthly fee; international 1.4% to 3.8% plus VND 2,500 to 3,000, and VND 700,000 a month | Orders are large enough to absorb the fixed fee |
 
 VPBank's own pages publish no settlement time for any of these. The press reports that MerchantQR money arrives almost at once and that a dynamic QR is created for each order [S25]; it does not say that the order reference comes back on the statement (A-01, A-02). REVIA therefore ranks on cost only and shows settlement time as information (R-42).
 
-**When MerchantQR beats a free VietQR.** It has to pay within one business day, as the free VietQR does; that is the condition the product shows. Equal speed is needed but not enough, since VPBank still charges 0.30%. It is the better choice when, besides, the cost of tracing transfers without an order code (share traced × minutes each × value of a minute) is more than the fee difference per order, and its order reference comes back on the statement (A-02). At MCH-018 the difference is 5,139 ÷ 9 = VND 571 an order: at VND 25,500 an hour, 1.3 minutes if every transfer is traced, 13 if one in ten is. The pilot measures the share and the minutes (B.4). In the data every VietQR payout already names its order, so MCH-018 gains nothing here; a seller paid by personal VietQR would (PP03).
+**Offers.** The press reported 0% on domestic MerchantQR payments, and 0.3% for international customers, until 26 November 2026 [S25]. That is before the cut-off of 2 December, so REVIA ranks on the standing schedule [S27], the fee a merchant would pay from now on. The article gives no start date; the offer may have covered most of the data's period, and while it ran MerchantQR cost a merchant no more than a free VietQR. VPBank's Zero Fee programme for merchants registering in 2026 does not name the fees it covers [N31], so it is not counted as a lower price; a merchant should ask before choosing.
 
-**Why 248 of 295 comparisons are not ranked.** Each is counted once, under the first reason that applies, in the order of figure 14.
+**When MerchantQR beats a free VietQR.** Two conditions, both needed. First, it pays within one business day, as the free VietQR does; the product's screen states only this one. Second, since VPBank still charges 0.30%, the cost of tracing transfers without an order code (share traced × minutes each × value of a minute) is more than the fee difference per order, which needs the order reference to come back on the statement (A-02). At MCH-018 the difference is 5,139 ÷ 9 = VND 571 an order: at VND 25,500 an hour, 1.3 minutes if every transfer is traced, 13 if one in ten is. The pilot measures the share and the minutes (B.4). In the data every VietQR payout already names its order, so MCH-018 gains nothing here; a seller paid by personal VietQR would (PP03).
+
+**Why 248 of 295 comparisons are not ranked.** Each is counted once, under the first reason that applies, in the order of figure 14: 132 have fewer than 5 orders, 54 are not a direct match for the service used, 39 rest on a VPBank term that is an assumption, and 23 have an order that could not be priced.
 
 ![Figure 14. The 295 comparisons with VPBank: ranked, and why the rest are not](figures/figure-14.png)
 
 *Figure 14. The 295 comparisons with VPBank: ranked, and why the rest are not*
 
-**What would let more be ranked:** a published fee for domestic credit cards and for e-wallets, and confirmation that the order reference comes back. A settlement time per service would not change the cost ranking, but it would let REVIA compare speed too. Low volume only needs more months of data.
+**What would let more be ranked on cost:** a published fee for domestic credit cards and for e-wallets and, for low volume, more months of data. A published settlement time, and confirmation that the order reference comes back, would not change the cost ranking; they would let REVIA compare speed and tracing work beside it.
 
 **A separate business account.** Four merchants are advised to open one, because owner top-ups or unexplained credits sit among their sales. For the one household among them the closest VPBank offer is the household package V20000 [S26] with Shop Thịnh Vượng Pro, which matches sales against a VPBank account automatically and free of charge [N30]. The other three are companies and need a VPBank business account, whose terms are not compared here.
 
@@ -1005,14 +1046,14 @@ VPBank's own pages publish no settlement time for any of these. The press report
 | UN | User need | Section 2.2 |
 | BP- | Business process of REVIA | Appendix G.1, "Business process" |
 | BR- | Business requirement | Sections 4.2, 4.3 |
-| F01 to F20 | Feature: F01 load data; F02 limit data by merchant; F03 mask buyer data; F04 money due; F05 date due; F06 match and classify; F07 money that should wait; F08 rank exceptions; F09 verify the cause; F10 proposal and evidence; F11 approve or return; F12 history; F13 non-sales credits; F14 results by channel; F15 channel advice; F16 VPBank option; F17 consent; F18 partner feeds; F19 RM page; F20 follow a case to close. P1 built; P2 (F18, F19) roadmap | Section 4; the master list is `docs/requirements/rtm.md` |
-| UC- | Use case | `docs/requirements/use-cases.md` |
+| F01 to F20 | Feature: F01 load data; F02 limit data by merchant; F03 mask buyer data; F04 money due; F05 date due; F06 match and classify; F07 money that should wait; F08 rank exceptions; F09 verify the cause; F10 proposal and evidence; F11 approve or return; F12 history; F13 non-sales credits; F14 results by channel; F15 channel advice; F16 VPBank option; F17 consent; F18 partner feeds; F19 RM page; F20 follow a case to close. P1 built; P2 (F18, F19) roadmap | Section 4; the master list is the traceability matrix (H.2) |
+| UC-, US- | Use case (UC-01 to UC-13) and user story (US-01 to US-54), none missing. F.1 shows the key ones; UC-01, whether a payment arrived, and UC-11, rules-only mode, are only in the full list | The requirements document (H.2) |
 | B- | Binding rule, given by the case or the contract file | Section 5 |
 | R- | Rule or parameter chosen by the team; a number missing from a series is a retired id | Section 5; Appendix E.1 |
 | A- | Assumption | Section 6.3 |
 | RK- | Risk | Section 6.4 |
 | S, N | Market source | Appendix H |
-| RN | Research note of the team: RN08 the dataset study, RN10 AI running cost | `docs/research/08-dataset-study.md`, `10-model-cost.md` |
+| RN | Research note of the team: RN08 the dataset study, RN10 AI running cost | Appendix H.2 |
 | Case §n | Section n of the organisers' case; "Case Appendix A, B, C" are the case's appendices | The case |
 | ORD-, MCH- | Order and merchant identifiers of the data package | The data package |
 
@@ -1020,7 +1061,7 @@ VPBank's own pages publish no settlement time for any of these. The press report
 
 ### H.1 Market sources cited
 
-S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N75, S25, S67 and S68 were read for this document and checked against it on 22 December 2026; what each page supports is in `docs/research/12-brd-sources.csv`. N76 and N77 were read on 23 December 2026: N76 for the VND 1bn threshold, N77 for the counts of businesses in E.2. Each web address leads to the page read, or to an archived copy where noted; the titles of the S sources and of N01 to N39 are in those lists.
+S codes come from the team's market research of 10 December 2026 (`docs/research/09-market-research-sources.csv`) and N01 to N39 from that of 15 December 2026 (`docs/research/11-market-sme-multichannel-sources.csv`), where each row also records the access date and what the source supports. N40 to N75, S25, S67 and S68 were read for this document and checked against it on 22 December 2026; what each page supports is in `docs/research/12-brd-sources.csv`. N76 and N77 were read on 23 December 2026: N76 for the VND 1bn threshold, N77 for the counts of businesses in E.2; S25 was read again that day for its fee offer. Each web address leads to the page read, or to an archived copy where noted; the titles of the S sources and of N01 to N39 are in those lists.
 
 | **Id** | **Publisher** | **Date** | **Web address** |
 |:---|:---|:---|:---|
@@ -1033,7 +1074,7 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | S26 | VPBank | Mar 2026 | https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/bao-cao-thuong-nien/2025/annual-report-2025.pdf |
 | S27 | VPBank | 24 Jul 2026 | https://www.vpbank.com.vn/-/media/tin-tuc/2026/BIEU-PHI-CAC-DICH-VU-THANH-TOAN-CHAP-NHAN-THE.pdf |
 | S31 | IT Brief Australia | 12 May 2025 | https://itbrief.com.au/story/australian-smes-lose-time-to-payment-inefficiencies-survey-finds |
-| S41 | Hà Tĩnh provincial portal | 11 Nov 2025 | https://hatinh.gov.vn/vi/bai-viet/tang-luong-toi-thieu-vung-tu-112026 |
+| S41 | Hà Tĩnh provincial portal, on Decree 293/2025/NĐ-CP | 11 Nov 2025 | https://hatinh.gov.vn/vi/bai-viet/tang-luong-toi-thieu-vung-tu-112026 |
 | S42 | Caselaw.vn (law text) | 20 Jun 2023 (law date) | https://caselaw.vn/van-ban-phap-luat/411464-luat-bao-ve-quyen-loi-nguoi-tieu-dung-so-19-2023-qh15-ngay-20-06-2023-cua-quoc-hoi |
 | S50 | tapchitoaan.vn | 9 Mar 2026 | https://tapchitoaan.vn/index.php/vpbank-hop-tac-cuc-thue-ho-tro-54-trieu-ho-kinh-doanh-bang-giai-phap-so-%E2%80%9Call-in-one%E2%80%9D15124.html |
 | S55 | VietnamNet (YouNet ECI) | 12 Feb 2026 | https://vietnamnet.vn/en/online-shopping-rises-26-but-easy-growth-is-over-2490039.html |
@@ -1096,6 +1137,8 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 | N75 | EY Vietnam | 3 Mar 2026 | https://www.ey.com/vi_vn/technical/tax/tax-and-law-updates/nghi-dinh-so-356-2025-nd-cp-quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-luat-bao-ve-du-lieu-ca-nhan |
 | N76 | Thư viện Pháp luật (law text) | 29 Apr 2026 (law date) | https://thuvienphapluat.vn/documents/law.aspx?id=k%3DpBek9EZ3Tn |
 | N77 | Nông nghiệp và Môi trường | 3 Jul 2026 | https://nongnghiepmoitruong.vn/vpbank-sme-thuc-day-tai-chinh-toan-dien-cho-doanh-nghiep-sme-tai-viet-nam-d819698.html |
+| N78 | Quốc hội | 10 Dec 2025 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/108-qh15.signed.pdf |
+| N79 | Chính phủ | 30 Jun 2026 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/252-ndcp.signed.pdf |
 
 ### H.2 Organisers' material and team documents
 
@@ -1103,6 +1146,6 @@ S codes come from the team's market research of 10 December 2026 (`docs/research
 |:---|:---|
 | Case | Official Round 2 case study, Topic 2 (11 pages). Binding sources, in order: the published clarifications log, the case, the data package (Case §9) |
 | Data package | The organisers' synthetic dataset: 40 merchants, 2,400 orders, contracts, root-cause catalogue, practice set of 50 orders, VPBank merchant-services snapshot |
-| Team documents | `docs/proposal/architecture.md`, the design of the MVP; `docs/generated/figures.md`, `rules.md`, `agent-eval.md`, `agent-controls.md`, `agent-cases.md` and `control-counts.md`: figures, parameters, the agent's results and tests, seven cases side by side and the control counts, all produced by the product; research notes `docs/research/08-dataset-study.md` (RN08) and `10-model-cost.md` (RN10); the business case, `docs/business/financial-model.md` and `.xlsx` |
+| Team documents | `docs/proposal/architecture.md`, the design of the MVP; `docs/generated/figures.md`, `rules.md`, `agent-eval.md`, `agent-controls.md`, `agent-cases.md` and `control-counts.md`: figures, parameters, the agent's results and tests, seven cases side by side and the control counts, all produced by the product; docs/research/13-agent-beyond-rules.csv, the 108 answers that go further than the rules' text; research notes docs/research/08-dataset-study.md (RN08) and 10-model-cost.md (RN10); the business case, `docs/business/financial-model.md` and `.xlsx` |
 | Requirements | `docs/requirements/use-cases.md`, use cases and user stories with acceptance criteria (deliverable 4); `docs/requirements/rtm.md`, from each case requirement to features, screens, tests and owners |
-| Diagrams | `docs/diagrams/`: the Business Flow Diagram (deliverable 3), `REVIA-BPMN-as-is.pdf` and `REVIA-BPMN-to-be.pdf`, submitted as a separate file |
+| Diagrams | `docs/diagrams/`: the Business Flow Diagram (deliverable 3), `REVIA-BPMN-as-is.pdf` and `REVIA-BPMN-to-be.pdf`, submitted as a separate file; docs/design/ui-mockup.md, the UI mockup (deliverable 5) |
